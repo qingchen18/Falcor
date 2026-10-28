@@ -1,0 +1,16 @@
+from falcor import *
+
+# P6 no-emitter fixture: visible diffuse geometry, no analytic/emissive source.
+receiver = StandardMaterial('UnlitPhotonReceiver')
+receiver.baseColor = float4(0.7, 0.7, 0.7, 1.0)
+receiver.roughness = 1.0
+receiver.metallic = 0.0
+receiver.indexOfRefraction = 1.0
+mesh = sceneBuilder.addTriangleMesh(TriangleMesh.createCube(float3(2.0)), receiver)
+sceneBuilder.addMeshInstance(sceneBuilder.addNode('Receiver', Transform()), mesh)
+camera = Camera()
+camera.position = float3(0.0, 1.0, 5.0)
+camera.target = float3(0.0, 0.0, 0.0)
+camera.up = float3(0.0, 1.0, 0.0)
+camera.focalLength = 18.0
+sceneBuilder.addCamera(camera)

@@ -1,0 +1,24 @@
+from falcor import *
+
+# One zero-thickness opaque sheet, one instance/material ID on both sides.
+# Camera sees the +Y face; the point source illuminates only the -Y face.
+# Oriented geometric normals must reject all back-face photon deposits into
+# the camera-visible front receiver, even though position/depth/IDs coincide.
+sheet = StandardMaterial('AdaptiveOpaqueThinSheet')
+sheet.baseColor = float4(0.6, 0.4, 0.2, 1.0)
+sheet.roughness = 1.0
+sheet.metallic = 0.0
+sheet.indexOfRefraction = 1.0
+sheet.doubleSided = True
+mesh = sceneBuilder.addTriangleMesh(TriangleMesh.createQuad(float2(20.0, 20.0)), sheet)
+sceneBuilder.addMeshInstance(sceneBuilder.addNode('OneOpaqueThinSheet', Transform()), mesh)
+light = PointLight('BackSideOnlyPoint')
+light.position = float3(0.0, -2.0, 0.0)
+light.intensity = float3(30.0)
+sceneBuilder.addLight(light)
+camera = Camera()
+camera.position = float3(0.0, 5.0, 0.0)
+camera.target = float3(0.0, 0.0, 0.0)
+camera.up = float3(0.0, 0.0, -1.0)
+camera.focalLength = 35.0
+sceneBuilder.addCamera(camera)

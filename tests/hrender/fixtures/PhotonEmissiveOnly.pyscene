@@ -1,0 +1,36 @@
+from falcor import *
+
+# Native Falcor9 mesh-light branch fixture. There are no analytic lights.
+receiver = StandardMaterial('EmissiveTestReceiver')
+receiver.baseColor = float4(0.65, 0.55, 0.45, 1.0)
+receiver.roughness = 1.0
+receiver.metallic = 0.0
+receiver.indexOfRefraction = 1.0
+
+emitter = StandardMaterial('EmissiveTestAreaLight')
+emitter.baseColor = float4(0.0, 0.0, 0.0, 1.0)
+emitter.roughness = 1.0
+emitter.metallic = 0.0
+emitter.emissiveColor = float3(1.0, 0.95, 0.9)
+emitter.emissiveFactor = 10.0
+
+def instance(name, mesh, material, transform):
+    mesh_id = sceneBuilder.addTriangleMesh(mesh, material)
+    sceneBuilder.addMeshInstance(sceneBuilder.addNode(name, transform), mesh_id)
+
+instance('DiffuseFloor', TriangleMesh.createQuad(float2(4.0, 4.0)), receiver,
+         Transform(translation=float3(0.0, -0.75, 0.0)))
+instance('DiffuseBox', TriangleMesh.createCube(float3(0.9, 1.2, 0.9)), receiver,
+         Transform(translation=float3(-0.5, -0.15, 0.0)))
+instance('DiffuseBackWall', TriangleMesh.createCube(float3(4.0, 3.0, 0.1)), receiver,
+         Transform(translation=float3(0.0, 0.75, -2.0)))
+# createQuad() has local +Y normal; a 180-degree X rotation emits toward the floor.
+instance('DownwardEmissiveQuad', TriangleMesh.createQuad(float2(1.8, 1.8)), emitter,
+         Transform(translation=float3(0.0, 2.2, 0.0), rotationEulerDeg=float3(180.0, 0.0, 0.0)))
+
+camera = Camera()
+camera.position = float3(0.0, 1.1, 5.0)
+camera.target = float3(0.0, 0.35, -0.3)
+camera.up = float3(0.0, 1.0, 0.0)
+camera.focalLength = 18.0
+sceneBuilder.addCamera(camera)

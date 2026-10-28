@@ -1,0 +1,22 @@
+from falcor import *
+
+# Analytic reference: pure Lambert plane y=0, isotropic point at (0,2,0).
+# L_o(x,z) = rho * I * 2 / (pi * (x*x + z*z + 4)**1.5).
+# IOR=1 removes dielectric Fresnel; no environment/emission/other geometry.
+receiver = StandardMaterial('AdaptiveAnalyticLambert')
+receiver.baseColor = float4(0.6, 0.4, 0.2, 1.0)
+receiver.roughness = 1.0
+receiver.metallic = 0.0
+receiver.indexOfRefraction = 1.0
+mesh = sceneBuilder.addTriangleMesh(TriangleMesh.createQuad(float2(20.0, 20.0)), receiver)
+sceneBuilder.addMeshInstance(sceneBuilder.addNode('LambertPlane', Transform()), mesh)
+light = PointLight('AnalyticIsotropicPoint')
+light.position = float3(0.0, 2.0, 0.0)
+light.intensity = float3(16.0, 12.0, 8.0)
+sceneBuilder.addLight(light)
+camera = Camera()
+camera.position = float3(0.0, 5.0, 0.0)
+camera.target = float3(0.0, 0.0, 0.0)
+camera.up = float3(0.0, 0.0, -1.0)
+camera.focalLength = 35.0
+sceneBuilder.addCamera(camera)

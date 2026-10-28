@@ -1,0 +1,19 @@
+from falcor import *
+
+# Deterministic composition fixture. Directly visible emitter radiance is
+# (2, 1, .5), with black reflection and no analytic light.
+material = StandardMaterial('AdaptiveVisibleEmission')
+material.baseColor = float4(0.0, 0.0, 0.0, 1.0)
+material.roughness = 1.0
+material.metallic = 0.0
+material.indexOfRefraction = 1.0
+material.emissiveColor = float3(1.0, 0.5, 0.25)
+material.emissiveFactor = 2.0
+mesh = sceneBuilder.addTriangleMesh(TriangleMesh.createQuad(float2(4.0, 4.0)), material)
+sceneBuilder.addMeshInstance(sceneBuilder.addNode('VisibleEmitter', Transform()), mesh)
+camera = Camera()
+camera.position = float3(0.0, 5.0, 0.0)
+camera.target = float3(0.0, 0.0, 0.0)
+camera.up = float3(0.0, 0.0, -1.0)
+camera.focalLength = 35.0
+sceneBuilder.addCamera(camera)

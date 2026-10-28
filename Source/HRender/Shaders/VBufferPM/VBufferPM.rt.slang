@@ -11,6 +11,8 @@ cbuffer PerFrame
     uint gMaxPathLength;
     float gRoughnessCutoff;
     uint gHistoryValid;
+    uint gAdaptiveSSPM;
+    uint gUpdateReceiverAtlas;
 };
 
 RWTexture2D<PackedHitInfo> gVBuffer;
@@ -26,6 +28,11 @@ RWTexture2D<float> gLinDepth;
 RWTexture2D<float2> gMVec;
 RWTexture2D<float4> gDiffuseDepth;
 RWTexture2D<float4> gPathInfo;
+RWTexture2D<float4> sspmReceiverPosition;
+RWTexture2D<float4> sspmReceiverNormalArea;
+RWTexture2D<uint2> sspmReceiverSurface;
+RWTexture2D<float4> sspmTerminalNormal;
+RWTexture2D<uint2> sspmTerminalSurface;
 RWStructuredBuffer<uint> gStatistics;
 
 // Statistics layout matches VBufferPM::Statistics, reset on every execute.
@@ -43,7 +50,18 @@ struct RayData
     UniformSampleGenerator sg;
 };
 
-struct DepthData { uint hit; };
+struct DepthData
+{
+    uint hit;
+    float3 position;
+    float3 normal;
+    uint2 surface;
+};
+
+bool isDiffuseReceiver(BSDFProperties properties)
+{
+    return any(properties.diffuseReflectionAlbedo > 1e-6f);
+}
 
 TriangleHit currentTriangle(BuiltInTriangleIntersectionAttributes attributes)
 {
@@ -68,7 +86,7 @@ void writeTerminal(uint2 pixel, TriangleHit hit, VertexData vertex, ShadingData 
     gVBuffer[pixel] = HitInfo(hit).pack();
     gViewWorld[pixel] = float4(-WorldRayDirection(), 1.f);
     gThp[pixel] = float4(path.throughput, 1.f);
-    gEmissive[pixel] = float4(properties.emission, 1.f);
+    if (gAdaptiveSSPM == 0u) gEmissive[pixel] = float4(properties.emission, 1.f);
     gPosW[pixel] = float4(vertex.posW, 1.f);
     gNormalWRoughnessMaterialID[pixel] = float4(ndir_to_oct_unorm(normal), properties.roughness, 0.f);
     gDiffuseRadianceHitDist[pixel] = float4(properties.diffuseReflectionAlbedo, viewZ);
@@ -94,6 +112,11 @@ void writeTerminal(uint2 pixel, TriangleHit hit, VertexData vertex, ShadingData 
         }
     }
     gPathInfo[pixel] = float4(float(path.pathLength), path.pathDistance, float(path.transmissions), float(sd.materialID));
+    if (gAdaptiveSSPM != 0u)
+    {
+        sspmTerminalNormal[pixel] = float4(sd.getOrientedFaceNormal(), 1.f);
+        sspmTerminalSurface[pixel] = uint2(hit.instanceID.index, uint(sd.materialID));
+    }
     count(0);
 }
 
@@ -123,9 +146,16 @@ void primaryClosestHit(inout RayData path, BuiltInTriangleIntersectionAttributes
     let properties = material.getProperties(sd);
     path.pathLength++;
     path.pathDistance += RayTCurrent();
+    if (gAdaptiveSSPM != 0u)
+    {
+        float3 emitted = path.throughput * properties.emission;
+        if (all(isfinite(emitted)))
+            gEmissive[DispatchRaysIndex().xy] += float4(emitted, 0.f);
+        else count(7);
+    }
     // A rough terminal surface is a receiver, even if its outgoing BSDF has no
     // valid sample. Do not scatter past it or consume uninitialized sample data.
-    if (properties.roughness > gRoughnessCutoff)
+    if (gAdaptiveSSPM != 0u ? isDiffuseReceiver(properties) : properties.roughness > gRoughnessCutoff)
     {
         writeTerminal(DispatchRaysIndex().xy, hit, vertex, sd, properties, path);
         path.terminated = 1;
@@ -169,13 +199,25 @@ void depthAnyHit(inout DepthData depth, BuiltInTriangleIntersectionAttributes at
     if (gScene.materials.alphaTest(vertex, materialID, 0.f)) { IgnoreHit(); return; }
     ShadingData sd = gScene.materials.prepareShadingData(vertex, materialID, -WorldRayDirection());
     let material = gScene.materials.getMaterialInstance(sd, ExplicitLodTextureSampler(0.f));
-    if (material.getProperties(sd).roughness <= gRoughnessCutoff) IgnoreHit();
+    let properties = material.getProperties(sd);
+    if (gAdaptiveSSPM != 0u ? !isDiffuseReceiver(properties) : properties.roughness <= gRoughnessCutoff) IgnoreHit();
 }
 
 [shader("closesthit")]
 void depthClosestHit(inout DepthData depth, BuiltInTriangleIntersectionAttributes attributes)
 {
     VertexData vertex = getVertexData(getGeometryInstanceID(), PrimitiveIndex(), attributes);
+    if (gAdaptiveSSPM != 0u)
+    {
+        if (all(isfinite(vertex.posW)) && all(isfinite(vertex.faceNormalW)))
+        {
+            depth.hit = 1u;
+            depth.position = vertex.posW;
+            depth.normal = dot(-WorldRayDirection(), vertex.faceNormalW) >= 0.f ? vertex.faceNormalW : -vertex.faceNormalW;
+            depth.surface = uint2(getGeometryInstanceID().index, gScene.getMaterialID(getGeometryInstanceID()));
+        }
+        return;
+    }
     float4 projected = mul(gScene.camera.data.viewProjMatNoJitter, float4(vertex.posW, 1.f));
     float z = projected.z / projected.w;
     if (all(isfinite(vertex.posW)) && isfinite(z))
@@ -185,6 +227,58 @@ void depthClosestHit(inout DepthData depth, BuiltInTriangleIntersectionAttribute
         count(6);
     }
     else count(7);
+}
+
+RayDesc receiverRay(float2 imagePosition, uint2 dimensions)
+{
+    float2 ndc = imagePosition / float2(dimensions) * float2(2.f, -2.f) + float2(-1.f, 1.f);
+    float3 direction = normalize(ndc.x * gScene.camera.data.cameraU + ndc.y * gScene.camera.data.cameraV
+                               + gScene.camera.data.cameraW);
+    RayDesc ray;
+    ray.Origin = gScene.camera.data.posW;
+    ray.Direction = direction;
+    float invCos = 1.f / dot(normalize(gScene.camera.data.cameraW), direction);
+    ray.TMin = gScene.camera.data.nearZ * invCos;
+    ray.TMax = gScene.camera.data.farZ * invCos;
+    return ray;
+}
+
+void writeReceiverAtlas(uint2 pixel, uint2 dimensions, DepthData center)
+{
+    if (center.hit == 0u) return;
+    float4 projected = mul(gScene.camera.data.viewProjMatNoJitter, float4(center.position, 1.f));
+    if (projected.w <= 0.f || !all(isfinite(projected))) return;
+    gDiffuseDepth[pixel] = float4(center.position, projected.z / projected.w);
+    count(6);
+
+    // A plane-intersection footprint is only valid when all four corner rays
+    // actually see this same planar receiver. Reject partially covered pixels;
+    // this is a conservative visible-area estimate, not an exact edge integral.
+    float3 corners[4];
+    float2 offsets[4] = {float2(0.f, 0.f), float2(1.f, 0.f), float2(1.f, 1.f), float2(0.f, 1.f)};
+    bool fullCoverage = true;
+    for (uint i = 0u; i < 4u; ++i)
+    {
+        RayDesc ray = receiverRay(float2(pixel) + offsets[i], dimensions);
+        float denominator = dot(center.normal, ray.Direction);
+        if (abs(denominator) < 1e-5f) { fullCoverage = false; break; }
+        float t = dot(center.normal, center.position - ray.Origin) / denominator;
+        if (!isfinite(t) || t < ray.TMin || t > ray.TMax) { fullCoverage = false; break; }
+        corners[i] = ray.Origin + t * ray.Direction;
+        DepthData corner = {};
+        TraceRay(gScene.rtAccel, RAY_FLAG_FORCE_NON_OPAQUE, 0xff, 1, getRayTypeCount(), 1, ray, corner);
+        float planeTolerance = max(1e-6f, length(corners[i] - center.position) * 1e-3f);
+        if (corner.hit == 0u || any(corner.surface != center.surface) || dot(corner.normal, center.normal) < 0.999f ||
+            abs(dot(center.normal, corner.position - center.position)) > planeTolerance)
+        { fullCoverage = false; break; }
+    }
+    if (!fullCoverage) return;
+    float area = 0.5f * (length(cross(corners[1] - corners[0], corners[2] - corners[0])) +
+                         length(cross(corners[2] - corners[0], corners[3] - corners[0])));
+    if (!(area > 1e-12f) || !isfinite(area)) return;
+    sspmReceiverPosition[pixel] = float4(center.position, 1.f);
+    sspmReceiverNormalArea[pixel] = float4(center.normal, area);
+    sspmReceiverSurface[pixel] = center.surface;
 }
 
 [shader("raygeneration")]
@@ -211,6 +305,10 @@ void rayGen()
         ray.TMin = 0.f;
     }
     if (path.terminated == 0u) count(5);
-    DepthData depth = {};
-    TraceRay(gScene.rtAccel, RAY_FLAG_FORCE_NON_OPAQUE, 0xff, 1, getRayTypeCount(), 1, cameraRay.toRayDesc(), depth);
+    if (gAdaptiveSSPM == 0u || gUpdateReceiverAtlas != 0u)
+    {
+        DepthData depth = {};
+        TraceRay(gScene.rtAccel, RAY_FLAG_FORCE_NON_OPAQUE, 0xff, 1, getRayTypeCount(), 1, cameraRay.toRayDesc(), depth);
+        if (gAdaptiveSSPM != 0u) writeReceiverAtlas(pixel, dimensions, depth);
+    }
 }

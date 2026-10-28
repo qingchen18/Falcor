@@ -7,6 +7,7 @@
 #include "Passes/DenoiseAndShade.h"
 #include "Passes/VBufferPM.h"
 #include "Passes/SSPM.h"
+#include "Passes/AdaptiveSSPM.h"
 #include "Passes/RTPM.h"
 #include <nlohmann/json.hpp>
 
@@ -38,6 +39,11 @@ struct Options
     bool profileGpu = false;
     bool regenerateEveryFrame = false;
     uint32_t benchmarkWarmup = 8;
+    uint32_t kernelMinRadius = 1;
+    uint32_t kernelMaxRadius = 7;
+    uint32_t kernelTargetPhotons = 24;
+    float kernelNormalThreshold = 0.9f;
+    float kernelPlaneTolerance = 0.25f;
     float cameraStepX = 0.f;
     std::vector<uint32_t> captureFrames;
 };
@@ -66,11 +72,11 @@ private:
     std::shared_ptr<DenoiseAndShade> mpDenoise;
     std::shared_ptr<VBufferPM> mpVBuffer;
     std::shared_ptr<SSPM> mpSSPM;
+    std::shared_ptr<AdaptiveSSPM> mpAdaptiveSSPM;
     std::shared_ptr<RTPM> mpRTPM;
     Falcor::ref<Falcor::Scene> mpScene;
     Falcor::ref<Falcor::RasterPass> mpPreview;
     nlohmann::ordered_json mReport;
-    nlohmann::ordered_json mAppFrameIntervals = nlohmann::ordered_json::array();
     uint32_t mRenderedFrames = 0;
     bool mCompleted = false;
     Falcor::float4x4 mPreviousViewProjection = Falcor::float4x4::identity();

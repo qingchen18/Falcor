@@ -22,6 +22,11 @@ bool VBufferPM::initialize(RenderContext* context, const ResourceManager::Shared
     resources->requestTextureResource("gLinDepth", ResourceFormat::R32Float);
     resources->requestTextureResource("gMVec", ResourceFormat::RG32Float);
     resources->requestTextureResource("SVGF_NormalFwidth", ResourceFormat::RG32Float);
+    resources->requestTextureResource("sspmReceiverPosition", ResourceFormat::RGBA32Float);
+    resources->requestTextureResource("sspmReceiverNormalArea", ResourceFormat::RGBA32Float);
+    resources->requestTextureResource("sspmReceiverSurface", ResourceFormat::RG32Uint);
+    resources->requestTextureResource("sspmTerminalNormal", ResourceFormat::RGBA32Float);
+    resources->requestTextureResource("sspmTerminalSurface", ResourceFormat::RG32Uint);
     resources->initializeResources();
     mpStatistics = mpDevice->createStructuredBuffer(sizeof(uint32_t), 8);
     context->clearUAV(mpStatistics->getUAV().get(), uint4(0));
@@ -33,12 +38,18 @@ void VBufferPM::setScene(const ref<Scene>& scene)
     RenderPass::setScene(scene);
     mpProgram = nullptr;
     mpVars = nullptr;
+    mReceiverAtlasDirty = true;
 }
 
 void VBufferPM::setSamplingMode(uint32_t mode)
 {
     if (mode > 2) FALCOR_THROW("VBufferPM sampling mode must be 0, 1 or 2");
     if (mSamplingMode != mode) { mSamplingMode = mode; refresh(); }
+}
+
+void VBufferPM::setAdaptiveSSPM(bool enabled)
+{
+    if (mAdaptiveSSPM != enabled) { mAdaptiveSSPM = enabled; mReceiverAtlasDirty = true; refresh(); }
 }
 
 void VBufferPM::setMaxPathLength(uint32_t value)
@@ -77,6 +88,15 @@ void VBufferPM::createProgram()
 void VBufferPM::execute(RenderContext* context)
 {
     if (!mpScene) return;
+    const auto atlasUpdates = IScene::UpdateFlags::GeometryMoved | IScene::UpdateFlags::CameraSwitched |
+        IScene::UpdateFlags::SceneGraphChanged | IScene::UpdateFlags::MaterialsChanged | IScene::UpdateFlags::GeometryChanged |
+        IScene::UpdateFlags::MeshesChanged | IScene::UpdateFlags::DisplacementChanged | IScene::UpdateFlags::RecompileNeeded;
+    const auto& frame = mpResources->getFrameState();
+    const auto screenSize = mpResources->getScreenSize();
+    const bool updateAtlas = mAdaptiveSSPM && (mReceiverAtlasDirty || !frame.historyValid ||
+        screenSize.x != mReceiverAtlasSize.x || screenSize.y != mReceiverAtlasSize.y ||
+        std::memcmp(&frame.viewProjection, &mReceiverAtlasViewProjection, sizeof(float4x4)) != 0 ||
+        is_set(mpScene->getUpdates(), atlasUpdates));
     if (!mpProgram || is_set(mpScene->getUpdates(), IScene::UpdateFlags::RecompileNeeded)) createProgram();
     auto var = mpVars->getRootVar();
     mpScene->bindShaderData(var["gScene"]);
@@ -87,16 +107,37 @@ void VBufferPM::execute(RenderContext* context)
         mpResources->clearTexture(context, texture, float4(0.f));
         var[name] = texture;
     }
-    auto depth = mpResources->getClearedTexture(context, "gDiffuseDepth", float4(0.f, 0.f, 0.f, 1.f));
+    auto depth = mpResources->getTexture("gDiffuseDepth");
+    if (!mAdaptiveSSPM || updateAtlas) mpResources->clearTexture(context, depth, float4(0.f, 0.f, 0.f, 1.f));
     var["gDiffuseDepth"] = depth;
+    for (const char* name : {"sspmReceiverPosition", "sspmReceiverNormalArea", "sspmReceiverSurface"})
+    {
+        auto texture = mpResources->getTexture(name);
+        if (updateAtlas) mpResources->clearTexture(context, texture, float4(0.f));
+        var[name] = texture;
+    }
+    for (const char* name : {"sspmTerminalNormal", "sspmTerminalSurface"})
+    {
+        auto texture = mpResources->getTexture(name);
+        if (mAdaptiveSSPM) mpResources->clearTexture(context, texture, float4(0.f));
+        var[name] = texture;
+    }
     context->clearUAV(mpStatistics->getUAV().get(), uint4(0));
     var["gStatistics"] = mpStatistics;
     auto cb = var["PerFrame"];
-    cb["gSamplingMode"] = mSamplingMode;
+    cb["gSamplingMode"] = mAdaptiveSSPM ? 0u : mSamplingMode;
     cb["gMaxPathLength"] = mMaxPathLength;
     cb["gRoughnessCutoff"] = 0.5f;
     cb["gHistoryValid"] = mpResources->getFrameState().historyValid ? 1u : 0u;
+    cb["gAdaptiveSSPM"] = mAdaptiveSSPM ? 1u : 0u;
+    cb["gUpdateReceiverAtlas"] = updateAtlas ? 1u : 0u;
     mpScene->raytrace(context, mpProgram.get(), mpVars, uint3(mpResources->getScreenSize(), 1));
+    if (updateAtlas)
+    {
+        mReceiverAtlasDirty = false;
+        mReceiverAtlasSize = screenSize;
+        mReceiverAtlasViewProjection = frame.viewProjection;
+    }
     acknowledgeRefresh();
 }
 

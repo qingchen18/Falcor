@@ -1,0 +1,39 @@
+from falcor import *
+
+# The left upper quad interior is rejected by alpha testing; the right upper
+# interior is accepted. A force-opaque traversal would incorrectly hide the lower
+# floor on the left. A single opposite-alpha corner texel keeps each texture
+# nonuniform so material optimization cannot bake/remove its alpha channel.
+# The inspected world ROI is more than two filtered texels from all corners.
+floor = StandardMaterial('AlphaMaskLowerReceiver')
+floor.baseColor = float4(0.6, 0.4, 0.2, 1.0)
+floor.roughness = 1.0
+floor.metallic = 0.0
+floor.indexOfRefraction = 1.0
+mesh = sceneBuilder.addTriangleMesh(TriangleMesh.createQuad(float2(12.0, 12.0)), floor)
+sceneBuilder.addMeshInstance(sceneBuilder.addNode('AlphaMaskFloor', Transform()), mesh)
+
+for name, x, texture in [('Rejected', -2.0, 'textures/alpha-rejected.png'),
+                         ('Accepted', 2.0, 'textures/alpha-accepted.png')]:
+    material = StandardMaterial('AlphaMask' + name)
+    material.baseColor = float4(0.3, 0.6, 0.25, 1.0)
+    material.roughness = 1.0
+    material.metallic = 0.0
+    material.indexOfRefraction = 1.0
+    material.alphaThreshold = 0.5
+    assert material.loadTexture(MaterialTextureSlot.BaseColor, texture, False)
+    material.alphaMode = AlphaMode.Mask
+    mesh = sceneBuilder.addTriangleMesh(TriangleMesh.createQuad(float2(4.0, 8.0)), material)
+    node = sceneBuilder.addNode('AlphaMask' + name, Transform(translation=float3(x, 1.0, 0.0)))
+    sceneBuilder.addMeshInstance(node, mesh)
+
+light = PointLight('AlphaMaskPoint')
+light.position = float3(0.0, 3.0, 0.0)
+light.intensity = float3(16.0, 12.0, 8.0)
+sceneBuilder.addLight(light)
+camera = Camera()
+camera.position = float3(0.0, 6.0, 0.0)
+camera.target = float3(0.0, 0.0, 0.0)
+camera.up = float3(0.0, 0.0, -1.0)
+camera.focalLength = 35.0
+sceneBuilder.addCamera(camera)

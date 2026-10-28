@@ -1,0 +1,24 @@
+from falcor import *
+
+# Adjacent coplanar geometry with distinct instances and materials. Identical
+# normals and zero plane distance alone must not admit the other surface.
+for name, x, color in [('Left', -1.0, float4(0.65, 0.15, 0.1, 1.0)),
+                       ('Right', 1.0, float4(0.1, 0.2, 0.65, 1.0))]:
+    material = StandardMaterial('AdaptiveSplit' + name)
+    material.baseColor = color
+    material.roughness = 1.0
+    material.metallic = 0.0
+    material.indexOfRefraction = 1.0
+    mesh = sceneBuilder.addTriangleMesh(TriangleMesh.createQuad(float2(2.0, 4.0)), material)
+    node = sceneBuilder.addNode(name, Transform(translation=float3(x, 0.0, 0.0)))
+    sceneBuilder.addMeshInstance(node, mesh)
+light = PointLight('SplitSurfacePoint')
+light.position = float3(-0.8, 2.0, 0.0)
+light.intensity = float3(16.0)
+sceneBuilder.addLight(light)
+camera = Camera()
+camera.position = float3(0.0, 5.0, 0.0)
+camera.target = float3(0.0, 0.0, 0.0)
+camera.up = float3(0.0, 0.0, -1.0)
+camera.focalLength = 35.0
+sceneBuilder.addCamera(camera)
