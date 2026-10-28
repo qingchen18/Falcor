@@ -74,6 +74,8 @@ void HRenderApp::configurePipeline(RenderContext* context)
 {
     mpPipeline = std::make_unique<RenderingPipeline>(mpResources);
     mpVBuffer.reset();
+    mpSSPM.reset();
+    mpDenoise.reset();
     if (mOptions.renderer == "preview")
     {
         mpPipeline->addPass(std::make_shared<PreviewPass>([this](RenderContext* renderContext)
@@ -88,13 +90,31 @@ void HRenderApp::configurePipeline(RenderContext* context)
         mpVBuffer = std::make_shared<VBufferPM>(getDevice());
         mpVBuffer->setSamplingMode(mOptions.samplingMode);
         mpPipeline->addPass(mpVBuffer, context);
+        if (mOptions.renderer == "sspm")
+        {
+            SSPM::Settings settings;
+            settings.photonCount = mOptions.photonCount;
+            settings.randomSeed = mOptions.seed;
+            settings.samplingMode = mOptions.samplingMode;
+            settings.enableGlobal = mOptions.enableGlobal;
+            settings.enableCaustic = mOptions.enableCaustic;
+            settings.useBilateralFilter = mOptions.bilateral;
+            mpSSPM = std::make_shared<SSPM>(settings);
+            mpPipeline->addPass(mpSSPM, context);
+        }
+        if (mpSSPM)
+        {
+            mpDenoise = std::make_shared<DenoiseAndShade>(false);
+            mpDenoise->setEnabled(mOptions.denoise);
+            mpPipeline->addPass(mpDenoise, context);
+        }
     }
     mpResources->clearAll(context); // Includes channels newly requested while initializing passes.
     if (mpScene) mpPipeline->setScene(mpScene);
     mpResources->invalidateHistory();
     mReport["stage"] = mOptions.renderer == "preview" ? "P0-P2" : "P3-P6";
     mReport["renderer"] = mOptions.renderer;
-    mReport["photonAlgorithmsMigrated"] = false;
+    mReport["photonAlgorithmsMigrated"] = bool(mpSSPM);
     mReport["samplingMode"] = mOptions.samplingMode;
     mReport["denoise"] = mOptions.denoise;
     mReport["seed"] = mOptions.seed;
@@ -156,6 +176,11 @@ void HRenderApp::onFrameRender(RenderContext* context, const ref<Fbo>& target)
         mReport["cameraMoveExercised"] = true;
     }
     if (mOptions.exerciseLifecycle && mRenderedFrames == 3 && mpScene) loadScene(mLoadedScene);
+    if (mOptions.exerciseLifecycle && mpDenoise && mOptions.denoise)
+    {
+        if (mRenderedFrames == 4) mpDenoise->setEnabled(false);
+        if (mRenderedFrames == 5) { mpDenoise->setEnabled(true); mReport["nrdToggleExercised"] = true; }
+    }
     const auto& frameTarget = getTargetFbo();
     context->clearFbo(frameTarget.get(), float4(0.07f, 0.10f, 0.14f, 1), 1.0f, 0, FboAttachmentType::All);
     if (mpScene)
@@ -310,7 +335,7 @@ void HRenderApp::saveEvidence(const ref<Fbo>& target, bool snapshot)
     auto context = getDevice()->getRenderContext();
     mReport["samplingMode"] = mpVBuffer ? mpVBuffer->getSamplingMode() : mOptions.samplingMode;
     mReport["photonCount"] = mOptions.photonCount;
-    mReport["denoise"] = false;
+    mReport["denoise"] = mpDenoise ? mpDenoise->isEnabled() : mOptions.denoise;
     mReport["enableGlobal"] = mOptions.enableGlobal;
     mReport["enableCaustic"] = mOptions.enableCaustic;
     if (mpVBuffer)
@@ -319,6 +344,29 @@ void HRenderApp::saveEvidence(const ref<Fbo>& target, bool snapshot)
         mReport["vbuffer"] = {{"terminalHits", s.terminalHits}, {"misses", s.misses}, {"transmissionEvents", s.transmissionEvents},
             {"reflectionEvents", s.reflectionEvents}, {"rejectedSamples", s.rejectedSamples}, {"maxDepth", s.maxDepth},
             {"depthHits", s.depthHits}, {"nonfinite", s.nonfinite}};
+    }
+    if (mpSSPM)
+    {
+        const auto& settings = mpSSPM->getSettings();
+        mReport["samplingMode"] = settings.samplingMode;
+        mReport["photonCount"] = settings.photonCount;
+        mReport["enableGlobal"] = settings.enableGlobal;
+        mReport["enableCaustic"] = settings.enableCaustic;
+        mpSSPM->readbackStats(context);
+        const auto& s = mpSSPM->getStats();
+        mReport["sspm"] = {{"generatedFrames", s.generatedFrames}, {"frameSinceReset", s.frameSinceReset},
+            {"dispatchedPhotons", s.dispatchedPhotons}, {"allocatedPhotons", s.allocatedPhotons},
+            {"analyticPhotons", s.analyticPhotons}, {"emissivePhotons", s.emissivePhotons},
+            {"launchedPhotons", s.launchedPhotons}, {"eligiblePhotons", s.eligiblePhotons},
+            {"causticHits", s.causticHits}, {"globalHits", s.globalHits}, {"screenDeposits", s.screenDeposits},
+            {"invalidProjection", s.invalidProjection}, {"invalidSample", s.invalidSample}, {"depthRejected", s.depthRejected}};
+    }
+    if (mpDenoise)
+    {
+        mReport["nrdHistoryResets"] = mpDenoise->getHistoryResets();
+        mReport["nrdProperties"] = mpDenoise->getDenoiserProperties().toJson();
+        mReport["composition"] = {{"mode", mpDenoise->isRadianceInput() ? "radiance" : "albedo-flux"},
+            {"fluxSource", mpDenoise->getFinalFluxName()}};
     }
     if (!captureDirectory.empty())
     {
@@ -371,14 +419,16 @@ void HRenderApp::saveEvidence(const ref<Fbo>& target, bool snapshot)
 void HRenderApp::onGuiRender(Gui* gui)
 {
     Gui::Window window(gui, "HRenderNew", {360, 340}, {10, 10});
-    const Gui::DropdownList renderers = {{0, "preview"},{1, "vbuffer"}};
-    uint32_t renderer = mOptions.renderer == "preview" ? 0u : 1u;
+    const Gui::DropdownList renderers = {{0, "preview"},{1, "vbuffer"},{2, "sspm"}};
+    uint32_t renderer = mOptions.renderer == "preview" ? 0u : mOptions.renderer == "vbuffer" ? 1u : 2u;
     if (window.dropdown("Renderer", renderers, renderer))
     {
-        const char* names[] = {"preview","vbuffer"};
+        const char* names[] = {"preview","vbuffer","sspm"};
         mOptions.renderer = names[renderer];
         configurePipeline(getDevice()->getRenderContext());
     }
+    if (mpDenoise && window.checkbox("NRD", mOptions.denoise)) mpDenoise->setEnabled(mOptions.denoise);
+    if (mpSSPM) mpSSPM->renderUI(window);
     if (mpVBuffer)
     {
         const Gui::DropdownList modes = {{0,"Falcor 9 native"},{1,"Legacy importance"},{2,"Reference"}};
@@ -473,7 +523,7 @@ int runMain(int argc, char** argv)
     if (!std::isfinite(options.cameraOffsetX)) FALCOR_THROW("Camera offset must be finite.");
     options.enableGlobal = !causticOnly;
     options.enableCaustic = !globalOnly;
-    if (options.renderer != "preview" && options.renderer != "vbuffer")
+    if (options.renderer != "preview" && options.renderer != "vbuffer" && options.renderer != "sspm")
         FALCOR_THROW("Unknown renderer '{}'.", options.renderer);
     if (options.samplingMode > 2 || !options.photonCount || (causticOnly && globalOnly))
         FALCOR_THROW("Invalid sampling mode, photon count or mutually exclusive photon selection.");
