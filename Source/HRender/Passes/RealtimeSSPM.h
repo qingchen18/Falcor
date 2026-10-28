@@ -16,6 +16,7 @@ public:
     struct Settings
     {
         uint32_t mode = 0; // 0 R20 raw control, 1 stratified emission, 2 experimental first-receiver footprints
+        uint32_t cameraPolicy = 0; // 0 original two paths, 1 legacy single, 2 native single, 3 ideal transmission single
         uint32_t sampleOffset = 0;
         float footprintScale = 1.f;
         float footprintMaxRadius = .06f;

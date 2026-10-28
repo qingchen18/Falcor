@@ -19,6 +19,7 @@ RealtimeSSPM::RealtimeSSPM(const Settings& settings) : RenderPass("RealtimeSSPM"
     mSettings.accumulate = mSettings.progressive = mSettings.spatial = mSettings.temporal = false;
     mSettings.adaptiveBudget = mSettings.previewReuse = false;
     mSettings.stage = 6;
+    if (settings.cameraPolicy > 3) throw std::invalid_argument("Realtime camera policy must be in [0,3]");
     if (settings.mode > 2 || !(settings.footprintScale > 0.f) || !std::isfinite(settings.footprintScale) ||
         !(settings.footprintMaxRadius > 0.f) || !std::isfinite(settings.footprintMaxRadius))
         throw std::invalid_argument("Invalid realtime footprint settings");
@@ -91,6 +92,7 @@ void RealtimeSSPM::programs()
     defines.add("QUALITY_NATIVE_RECEIVERS", mSettings.nativeReceivers ? "1" : "0");
     defines.add("QUALITY_ENABLE_REUSE", "0");
     defines.add("REALTIME_MODE", std::to_string(mSettings.mode));
+    defines.add("REALTIME_CAMERA_POLICY", std::to_string(mSettings.cameraPolicy));
     const bool fast = mSettings.stage >= 6 && mSettings.fastQueries;
     defines.add("QUALITY_FAST_BINS", fast ? "1" : "0");
     auto makeRay = [&](const char* file, ref<Program>& program, ref<RtProgramVars>& vars, bool probePass=false)
@@ -211,7 +213,7 @@ void RealtimeSSPM::bindCommon(const ShaderVar& var)
     cb["cellSize"] = mSettings.globalRadius;
     cb["fastCellSize"] = std::clamp(mSettings.causticRadius * scale * .5f, .0075f, .0125f);
     cb["pilotCellSize"] = std::max(.015f, mSettings.causticRadius);
-    cb["splitCamera"] = mSettings.splitCamera;
+    cb["splitCamera"] = mSettings.cameraPolicy == 0 && mSettings.splitCamera;
     cb["jitterCamera"] = mSettings.jitter;
     cb["worldFallback"] = mSettings.worldFallback && mSettings.stage >= 5;
     cb["anisotropic"] = mSettings.anisotropic && mSettings.stage >= 3;
@@ -422,9 +424,9 @@ nlohmann::ordered_json RealtimeSSPM::readReport(RenderContext* context)
         "photonRoulette", "splitInterfaces", "nativeCameraEvents", "environmentMiss", "queryOverflow", "screenQueries",
         "validTerminals", "coverageMissing", "nonfinite", "surfaceRejected", "acceptedCaustic", "acceptedGlobal",
         "binFallbackPhotons", "fastQueries", "aggregateCells", "boundaryVisits", "pilotBinFailures", "fineBinFailures", "fastIncomplete",
-        "temporalAccepted", "temporalRejected", "interpolatedQueries", "detailFallbackQueries", "completeQueries", "reserved36",
+        "temporalAccepted", "temporalRejected", "interpolatedQueries", "detailFallbackQueries", "completeQueries", "fixedCameraEvents",
         "acceptedCausticHigh", "acceptedGlobalHigh", "candidateVisitsHigh", "footprintsBuilt", "footprintsRejected",
-        "probeRaySegments", "mainRaySegments", "footprintsClamped", "footprintContributions", "footprintVisits", "reserved47"};
+        "probeRaySegments", "mainRaySegments", "footprintsClamped", "footprintContributions", "footprintVisits", "cameraRaySegments"};
     auto counts = nlohmann::ordered_json::object();
     for (uint32_t i = 0; i < kCounterCount; ++i) counts[names[i]] = counters[i];
     counts["candidateVisits"] = uint64_t(counters[6]) + (uint64_t(counters[39]) << 32);
@@ -437,6 +439,11 @@ nlohmann::ordered_json RealtimeSSPM::readReport(RenderContext* context)
         uint64_t(std::max(kHashSize, ((d.x+3)/4) * ((d.y+3)/4)) + kHashSize) * 4 +
         (mpFastKeys ? uint64_t(kFastSize) * 12 + uint64_t(kHashSize) * (12 + 48 * 8) : 0);
     return {{"realtimeMode",mSettings.mode},{"sampleOffset",mSettings.sampleOffset},
+        {"cameraPolicy",mSettings.cameraPolicy},
+        {"cameraPolicyName",mSettings.cameraPolicy==3 ? "ideal-transmission-single" : mSettings.cameraPolicy==1 ? "legacy-bsdf-single" : mSettings.cameraPolicy==2 ? "native-bsdf-single" : "original-two-path"},
+        {"cameraPathBudget",mSettings.cameraPolicy==0 ? 2 : 1},
+        {"cameraApproximation",mSettings.cameraPolicy==3 ? "pure Standard non-thin delta dielectric: retain weighted transmission and TIR reflection; omit non-TIR camera reflection; all other materials native" : mSettings.cameraPolicy==1 ? "legacy fixed lobe choices and legacy throughput conventions" : "none added"},
+        {"photonSamplingPolicy","native; unchanged by camera policy"},
         {"footprintScale",mSettings.footprintScale},{"footprintMaxRadius",mSettings.footprintMaxRadius},
         {"radianceHistoryRead",false},{"imageDenoisingExecuted",false},{"temporalAccumulationExecuted",false},
         {"realtimeContract","current-frame photon estimate only; mode 2 includes two finite-difference probe paths per eligible source sample; no radiance reuse"},
@@ -446,7 +453,7 @@ nlohmann::ordered_json RealtimeSSPM::readReport(RenderContext* context)
         {"allocatedPhotons", mAllocated}, {"capacity", mCapacity}, {"sourceAllocations", mSources},
         {"sourceAllocationBuilds", mSourceRebuilds},
         {"sourceCacheContract", "cache only emitter/fold quotas and launch indices; trace fresh photons each batch; invalidate on emitter, budget or relevant geometry changes"},
-        {"radiusC", mSettings.causticRadius}, {"radiusG", mSettings.globalRadius}, {"splitCamera", mSettings.splitCamera},
+        {"radiusC", mSettings.causticRadius}, {"radiusG", mSettings.globalRadius}, {"splitCamera", mSettings.cameraPolicy == 0 && mSettings.splitCamera},
         {"jitter", mSettings.jitter}, {"progressive", mSettings.progressive}, {"accumulate", mSettings.accumulate},
         {"spatial", mSettings.spatial}, {"temporal", mSettings.temporal}, {"anisotropic", mSettings.anisotropic},
         {"historyAgeContract", "no history allocation or dispatch; diagnostic alpha is zero"},
@@ -474,5 +481,9 @@ void RealtimeSSPM::renderUI(Gui::Widgets& widget)
     widget.text("Single frame | no NRD | no image filtering | no radiance history");
     const Gui::DropdownList modes={{0,"RT1 / R20 raw control"},{1,"RT2 / stratified control"},{2,"RT2 / photon footprints"}};
     if (widget.dropdown("Estimator",modes,mSettings.mode)) { mProgramsDirty=true;refresh(); }
+    const Gui::DropdownList cameras={{0,"Original two-path control"},{1,"Legacy BSDF / single path"},{2,"Native BSDF / single path"},{3,"Ideal transmission / single path"}};
+    if (widget.dropdown("Camera sampling",cameras,mSettings.cameraPolicy)) { mProgramsDirty=true;refresh(); }
+    if (mSettings.cameraPolicy==1) widget.text("Legacy camera approximation; photon sampling remains native");
+    if (mSettings.cameraPolicy==3) widget.text("Transparent camera approximation; transmission + TIR, other reflection omitted");
 }
 }

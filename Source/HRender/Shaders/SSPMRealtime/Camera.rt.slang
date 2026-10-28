@@ -26,7 +26,7 @@ void saveTerminal(inout CameraPath path, TriangleHit hit, VertexData vertex, Sha
     Terminal t = {};
     t.position = float4(vertex.posW,1);
     t.normal = float4(sd.getOrientedFaceNormal(), properties.roughness);
-    float scale = path.split != 0u ? 1.f : .5f;
+    float scale = path.split != 0u || REALTIME_CAMERA_POLICY != 0 ? 1.f : .5f;
     t.throughput = float4(path.throughput * scale,1);
     t.emission = float4(path.emission * scale,1);
     bool transmission=any(properties.diffuseTransmissionAlbedo>0.f) || any(properties.specularTransmissionAlbedo>0.f);
@@ -70,9 +70,11 @@ void closestHit(inout CameraPath path, BuiltInTriangleIntersectionAttributes a)
     bool receiver = any(properties.diffuseReflectionAlbedo > 1e-6f) || (nativeReceivers && properties.roughness > 0.f);
     if (receiver) { saveTerminal(path, hit, vertex, sd, properties); return; }
 
-    // Explicit two-way integration only for a pure Standard delta dielectric.
-    // No mixture selection probability is hidden in the branch throughput.
-    if (splitCamera && path.split == 0u && properties.roughness == 0.f &&
+    // Policy 3 follows one deterministic transmission path through ideal
+    // dielectric interfaces, with physical transmission weights. It deliberately
+    // omits non-TIR camera reflection; this is a material approximation, not an
+    // unbiased estimator of the full BSDF. All TIR events remain reflections.
+    if (((splitCamera && path.split == 0u) || REALTIME_CAMERA_POLICY == 3) && properties.roughness == 0.f &&
         sd.mtl.getMaterialType() == MaterialType::Standard && !sd.mtl.isThinSurface())
     {
         let instance = setupLegacyStandardInstance(gScene.materials, sd, hints);
@@ -82,11 +84,11 @@ void closestHit(inout CameraPath path, BuiltInTriangleIntersectionAttributes a)
             float eta = instance.data.eta;
             float cosT;
             float F = evalFresnelDielectric(eta, wi.z, cosT);
-            bool reflection = path.branch == 0u;
+            bool reflection = REALTIME_CAMERA_POLICY == 3 ? F >= 1.f : path.branch == 0u;
             path.split = 1u;
             // Shared emission before the split is integrated once across the
             // two siblings; emission reached after it keeps the branch weight.
-            path.emission *= .5f;
+            if (REALTIME_CAMERA_POLICY == 0) path.emission *= .5f;
             path.signature = path.signature * 16777619u ^ (reflection ? 1u : 2u);
             if (!reflection && F >= 1.f) { path.throughput = {}; path.terminated = 3u; return; }
             float3 wo = reflection ? float3(-wi.x,-wi.y,wi.z) : float3(-eta*wi.x,-eta*wi.y,-cosT);
@@ -96,12 +98,18 @@ void closestHit(inout CameraPath path, BuiltInTriangleIntersectionAttributes a)
             path.origin = sd.computeRayOrigin(reflection);
             if (path.branch != 0u) sampleNext1D(path.sg);
             if (!all(isfinite(path.throughput)) || !all(isfinite(path.direction))) { path.terminated=5u; event(20); }
-            event(13);
+            event(REALTIME_CAMERA_POLICY == 3 ? 36u : 13u);
             return;
         }
     }
     BSDFSample sample = {};
+#if REALTIME_CAMERA_POLICY == 1
+    // Isolate the old camera choice/weight policy. Photon transport and the
+    // receiver estimator remain unchanged; this is not the full thesis port.
+    bool valid=sampleHRenderMaterial(gScene.materials,sd,material,path.sg,sample,1u,hints);
+#else
     bool valid=material.sample(sd,path.sg,sample,true);
+#endif
     if (!valid) { path.terminated=2u;event(11);return; }
     if (!all(isfinite(sample.wo)) || !all(isfinite(sample.weight)))
     { path.terminated=5u;event(20);return; }
@@ -120,13 +128,16 @@ void closestHit(inout CameraPath path, BuiltInTriangleIntersectionAttributes a)
     if (!all(isfinite(path.throughput))) { path.terminated=5u;event(20);return; }
     path.signature = path.signature * 16777619u ^ (sample.isLobe(LobeType::Transmission) ? 2u : 1u);
     path.origin = sd.computeRayOrigin(sample.isLobe(LobeType::Reflection)); path.direction = sample.wo;
-    event(14);
+    event(REALTIME_CAMERA_POLICY == 1 ? 36u : 14u);
 }
 [shader("raygeneration")]
 void rayGen()
 {
     uint2 pixel = DispatchRaysIndex().xy;
-    for (uint branch=0u; branch<2u; ++branch)
+    const uint pathBudget = REALTIME_CAMERA_POLICY == 0 ? 2u : 1u;
+    // A policy switch must not leave a previous second receiver or its emission.
+    if (pathBudget == 1u) gTerminals[terminalIndex(pixel,1u)] = {};
+    for (uint branch=0u; branch<pathBudget; ++branch)
     {
         uint index = terminalIndex(pixel,branch);
         gTerminals[index] = {};
@@ -140,16 +151,19 @@ void rayGen()
         path.origin = camera.posW;
         path.direction = normalize(ndc.x*camera.cameraU + ndc.y*camera.cameraV + camera.cameraW);
         RayDesc ray; ray.Origin=path.origin; ray.Direction=path.direction; ray.TMin=0.f; ray.TMax=10000.f;
+        uint segments=0u;
         for (uint bounce=0u; bounce<maxBounces && path.terminated==0u; ++bounce)
         {
             TraceRay(gScene.rtAccel, RAY_FLAG_NONE, 0xff, 0,1,0,ray,path);
+            ++segments;
             ray.Origin=path.origin; ray.Direction=path.direction;
         }
+        addCounter(47u,segments);
         if (path.terminated==0u) event(10);
         if (gTerminals[index].position.w==0.f)
         {
             Terminal t = {};
-            t.emission = float4(path.emission * (path.split != 0u ? 1.f : .5f),1);
+            t.emission = float4(path.emission * (path.split != 0u || pathBudget == 1u ? 1.f : .5f),1);
             t.view.w=float(path.terminated==0u?4u:path.terminated);
             t.key.w=path.signature;
             gTerminals[index] = t;

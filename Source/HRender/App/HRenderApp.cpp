@@ -1021,6 +1021,7 @@ int runMain(int argc, char** argv)
     args::Flag legacyCameraSampling(parser, "", "V6 camera only: reproduce original fixed lobe choices (biased compatibility); photons retain native sampling.", {"legacy-camera-sampling"});
     args::Flag auxCellBins(parser, "", "V6 opt-in: share auxiliary cell deposits only when every original plane predicate accepts.", {"v6-aux-cell-bins"});
     args::ValueFlag<uint32_t> realtimeMode(parser, "mode", "Realtime: 0 raw control, 1 stratified emission, 2 experimental photon footprints.", {"realtime-mode"}, 0);
+    args::ValueFlag<uint32_t> realtimeCamera(parser, "policy", "Realtime camera: 0 original two paths, 1 legacy single, 2 native single, 3 weighted ideal transmission single (approximation).", {"realtime-camera-policy"}, 0);
     args::ValueFlag<uint32_t> sampleOffset(parser, "index", "Realtime deterministic initial camera/photon sample index.", {"realtime-sample-offset"}, 0);
     args::ValueFlag<float> footprintScale(parser, "scale", "Realtime light-domain cell footprint scale.", {"realtime-footprint-scale"}, 1.f);
     args::ValueFlag<float> footprintMaxRadius(parser, "world", "Realtime footprint maximum support bound.", {"realtime-max-radius"}, .06f);
@@ -1113,6 +1114,9 @@ int runMain(int argc, char** argv)
     options.legacyCameraSampling = bool(legacyCameraSampling);
     options.v6AuxCellBins = bool(auxCellBins);
     options.realtime.mode = args::get(realtimeMode);
+    options.realtime.cameraPolicy = args::get(realtimeCamera);
+    if (options.realtime.cameraPolicy > 3 || (realtimeCamera && options.renderer != "sspm-realtime"))
+        FALCOR_THROW("--realtime-camera-policy requires sspm-realtime and a value in [0,3].");
     options.realtime.sampleOffset = args::get(sampleOffset);
     options.realtime.footprintScale = args::get(footprintScale);
     options.realtime.footprintMaxRadius = args::get(footprintMaxRadius);
