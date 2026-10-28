@@ -1,0 +1,3291 @@
+{
+  "reference": "$DEVELOPMENT_ROOT\\build\\sspm-quality\\Q0-reference-seed1337-4096\\water.exr",
+  "referenceSha256": "6975d48992584bd8c5e75772d8d20a84860a3a8430ab9e92aa1eecd3142712af",
+  "referenceStatus": "provisional high-sample PBRT SPPM, not certified converged ground truth",
+  "contract": "1920x1080; 200000 primary photons; fixed exposure; current frame only in RT modes; extra probe cost included",
+  "quality": [
+    {
+      "mode": 0,
+      "seed": 1337,
+      "case": "$RT_ARCHIVE\\quality\\rt1-quality-s1337",
+      "metrics": {
+        "full": {
+          "rectangle": [
+            0,
+            0,
+            1920,
+            1080
+          ],
+          "nrmse": 0.251847596043918,
+          "meanRGB": [
+            0.2020069931306642,
+            0.17349768298271864,
+            0.13007844034458863
+          ],
+          "referenceMeanRGB": [
+            0.2013875601735012,
+            0.17294867077175483,
+            0.12953379116676472
+          ],
+          "meanRelativeErrorRGB": [
+            0.003075825322226117,
+            0.003174422841840537,
+            0.004204688003941064
+          ],
+          "nonpositiveFraction": 0.5013850308641975
+        },
+        "room": {
+          "rectangle": [
+            450,
+            26,
+            1470,
+            1046
+          ],
+          "nrmse": 0.251847596043918,
+          "meanRGB": [
+            0.402616013990528,
+            0.3457946899586365,
+            0.2592566838701835
+          ],
+          "referenceMeanRGB": [
+            0.40138143480946953,
+            0.3447004649291722,
+            0.2581711547129982
+          ],
+          "meanRelativeErrorRGB": [
+            0.003075825322226221,
+            0.003174422841840686,
+            0.00420468800394104
+          ],
+          "nonpositiveFraction": 0.006220684352172242
+        },
+        "causticWall": {
+          "rectangle": [
+            870,
+            450,
+            1320,
+            800
+          ],
+          "nrmse": 0.3102955317022169,
+          "meanRGB": [
+            0.261902848887822,
+            0.2469871372161995,
+            0.1898010640648031
+          ],
+          "referenceMeanRGB": [
+            0.264319332062252,
+            0.2477134517609127,
+            0.191082371109251
+          ],
+          "meanRelativeErrorRGB": [
+            -0.009142286928376733,
+            -0.002932075507204263,
+            -0.00670552200608456
+          ],
+          "nonpositiveFraction": 0.0
+        },
+        "waterEdge": {
+          "rectangle": [
+            460,
+            200,
+            1458,
+            402
+          ],
+          "nrmse": 0.23537368616549595,
+          "meanRGB": [
+            0.6540669217455032,
+            0.5969576877174374,
+            0.4649126970090244
+          ],
+          "referenceMeanRGB": [
+            0.653920570960435,
+            0.5965045164183929,
+            0.4641339815562461
+          ],
+          "meanRelativeErrorRGB": [
+            0.00022380514020723364,
+            0.0007597114297902206,
+            0.0016777815969588332
+          ],
+          "nonpositiveFraction": 0.005302684577074942
+        },
+        "contact": {
+          "rectangle": [
+            602,
+            945,
+            845,
+            1010
+          ],
+          "nrmse": 0.2939494153497941,
+          "meanRGB": [
+            0.2618837564610518,
+            0.2125896536844189,
+            0.1705958440633483
+          ],
+          "referenceMeanRGB": [
+            0.26439258059809273,
+            0.21385565960320463,
+            0.17052171881646436
+          ],
+          "meanRelativeErrorRGB": [
+            -0.009489011118865916,
+            -0.005919908414557374,
+            0.00043469680811580684
+          ],
+          "nonpositiveFraction": 0.0
+        },
+        "floorDetail": {
+          "rectangle": [
+            840,
+            990,
+            1070,
+            1025
+          ],
+          "nrmse": 0.2516705287794626,
+          "meanRGB": [
+            0.5364062593312737,
+            0.4856382077525121,
+            0.41478742138615676
+          ],
+          "referenceMeanRGB": [
+            0.5432355759899068,
+            0.49022726307744563,
+            0.42003548379270184
+          ],
+          "meanRelativeErrorRGB": [
+            -0.012571556356905376,
+            -0.009361077342221497,
+            -0.012494331095929803
+          ],
+          "nonpositiveFraction": 0.0
+        }
+      },
+      "counters": {
+        "emitted": 200000,
+        "stored": 555345,
+        "recordOverflow": 0,
+        "causticHits": 114886,
+        "globalHits": 440459,
+        "screenInserted": 555345,
+        "candidateVisits": 277888974,
+        "worldQueries": 0,
+        "emptyQueries": 0,
+        "cameraMiss": 1806801,
+        "cameraMaxDepth": 0,
+        "invalidSamples": 1610,
+        "photonRoulette": 133258,
+        "splitInterfaces": 1569448,
+        "nativeCameraEvents": 76843,
+        "environmentMiss": 0,
+        "queryOverflow": 0,
+        "screenQueries": 0,
+        "validTerminals": 1050395,
+        "coverageMissing": 0,
+        "nonfinite": 0,
+        "surfaceRejected": 0,
+        "acceptedCaustic": 4576535,
+        "acceptedGlobal": 29553745,
+        "binFallbackPhotons": 0,
+        "fastQueries": 1050395,
+        "aggregateCells": 66334408,
+        "boundaryVisits": 190992269,
+        "pilotBinFailures": 0,
+        "fineBinFailures": 0,
+        "fastIncomplete": 0,
+        "temporalAccepted": 0,
+        "temporalRejected": 0,
+        "interpolatedQueries": 0,
+        "detailFallbackQueries": 0,
+        "completeQueries": 1050395,
+        "reserved36": 0,
+        "acceptedCausticHigh": 0,
+        "acceptedGlobalHigh": 0,
+        "candidateVisitsHigh": 0,
+        "footprintsBuilt": 0,
+        "footprintsRejected": 0,
+        "probeRaySegments": 0,
+        "mainRaySegments": 968670,
+        "footprintsClamped": 0,
+        "footprintContributions": 0,
+        "footprintVisits": 0,
+        "reserved47": 0
+      },
+      "ownBytes": 1309597696,
+      "noHistoryOrDenoising": true
+    },
+    {
+      "mode": 1,
+      "seed": 1337,
+      "case": "$RT_ARCHIVE\\quality\\strata-quality-s1337",
+      "metrics": {
+        "full": {
+          "rectangle": [
+            0,
+            0,
+            1920,
+            1080
+          ],
+          "nrmse": 0.17879279982745777,
+          "meanRGB": [
+            0.20154905912937848,
+            0.17299532223196804,
+            0.12947975610177762
+          ],
+          "referenceMeanRGB": [
+            0.2013875601735012,
+            0.17294867077175483,
+            0.12953379116676472
+          ],
+          "meanRelativeErrorRGB": [
+            0.0008019311408219064,
+            0.00026974165227772564,
+            -0.0004171503396943034
+          ],
+          "nonpositiveFraction": 0.5013850308641975
+        },
+        "room": {
+          "rectangle": [
+            450,
+            26,
+            1470,
+            1046
+          ],
+          "nrmse": 0.17879279982745777,
+          "meanRGB": [
+            0.401703315081391,
+            0.34479344500212317,
+            0.2580634585281104
+          ],
+          "referenceMeanRGB": [
+            0.40138143480946953,
+            0.3447004649291722,
+            0.2581711547129982
+          ],
+          "meanRelativeErrorRGB": [
+            0.0008019311408218825,
+            0.0002697416522778655,
+            -0.00041715033969416584
+          ],
+          "nonpositiveFraction": 0.006220684352172242
+        },
+        "causticWall": {
+          "rectangle": [
+            870,
+            450,
+            1320,
+            800
+          ],
+          "nrmse": 0.2875683651068276,
+          "meanRGB": [
+            0.26077734119615387,
+            0.24413841302032982,
+            0.18793720922335272
+          ],
+          "referenceMeanRGB": [
+            0.264319332062252,
+            0.2477134517609127,
+            0.191082371109251
+          ],
+          "meanRelativeErrorRGB": [
+            -0.013400423035511944,
+            -0.014432154229692056,
+            -0.01645971769996531
+          ],
+          "nonpositiveFraction": 0.0
+        },
+        "waterEdge": {
+          "rectangle": [
+            460,
+            200,
+            1458,
+            402
+          ],
+          "nrmse": 0.13861767186028517,
+          "meanRGB": [
+            0.656352631049471,
+            0.5995887491949986,
+            0.46598167243572264
+          ],
+          "referenceMeanRGB": [
+            0.653920570960435,
+            0.5965045164183929,
+            0.4641339815562461
+          ],
+          "meanRelativeErrorRGB": [
+            0.0037191980143152724,
+            0.005170510351077442,
+            0.003980942902050036
+          ],
+          "nonpositiveFraction": 0.005302684577074942
+        },
+        "contact": {
+          "rectangle": [
+            602,
+            945,
+            845,
+            1010
+          ],
+          "nrmse": 0.28042768639561255,
+          "meanRGB": [
+            0.26426520747270865,
+            0.2107072848794217,
+            0.16932654092278498
+          ],
+          "referenceMeanRGB": [
+            0.26439258059809273,
+            0.21385565960320463,
+            0.17052171881646436
+          ],
+          "meanRelativeErrorRGB": [
+            -0.00048175756330205065,
+            -0.014721961203292623,
+            -0.0070089481971839845
+          ],
+          "nonpositiveFraction": 0.0
+        },
+        "floorDetail": {
+          "rectangle": [
+            840,
+            990,
+            1070,
+            1025
+          ],
+          "nrmse": 0.24439348236777292,
+          "meanRGB": [
+            0.53441249519494,
+            0.48073056917197954,
+            0.41283115654119423
+          ],
+          "referenceMeanRGB": [
+            0.5432355759899068,
+            0.49022726307744563,
+            0.42003548379270184
+          ],
+          "meanRelativeErrorRGB": [
+            -0.01624172124384334,
+            -0.019372023183389972,
+            -0.017151711056542836
+          ],
+          "nonpositiveFraction": 0.0
+        }
+      },
+      "counters": {
+        "emitted": 200000,
+        "stored": 556316,
+        "recordOverflow": 0,
+        "causticHits": 114686,
+        "globalHits": 441630,
+        "screenInserted": 556316,
+        "candidateVisits": 276966569,
+        "worldQueries": 0,
+        "emptyQueries": 0,
+        "cameraMiss": 1806801,
+        "cameraMaxDepth": 0,
+        "invalidSamples": 1627,
+        "photonRoulette": 133263,
+        "splitInterfaces": 1569448,
+        "nativeCameraEvents": 76843,
+        "environmentMiss": 0,
+        "queryOverflow": 0,
+        "screenQueries": 0,
+        "validTerminals": 1050395,
+        "coverageMissing": 0,
+        "nonfinite": 0,
+        "surfaceRejected": 0,
+        "acceptedCaustic": 4580031,
+        "acceptedGlobal": 29545841,
+        "binFallbackPhotons": 0,
+        "fastQueries": 1050395,
+        "aggregateCells": 66296586,
+        "boundaryVisits": 191122196,
+        "pilotBinFailures": 0,
+        "fineBinFailures": 0,
+        "fastIncomplete": 0,
+        "temporalAccepted": 0,
+        "temporalRejected": 0,
+        "interpolatedQueries": 0,
+        "detailFallbackQueries": 0,
+        "completeQueries": 1050395,
+        "reserved36": 0,
+        "acceptedCausticHigh": 0,
+        "acceptedGlobalHigh": 0,
+        "candidateVisitsHigh": 0,
+        "footprintsBuilt": 0,
+        "footprintsRejected": 0,
+        "probeRaySegments": 0,
+        "mainRaySegments": 969908,
+        "footprintsClamped": 0,
+        "footprintContributions": 0,
+        "footprintVisits": 0,
+        "reserved47": 0
+      },
+      "ownBytes": 1309597696,
+      "noHistoryOrDenoising": true
+    },
+    {
+      "mode": 2,
+      "seed": 1337,
+      "case": "$RT_ARCHIVE\\quality\\rt2-quality-s1337",
+      "metrics": {
+        "full": {
+          "rectangle": [
+            0,
+            0,
+            1920,
+            1080
+          ],
+          "nrmse": 0.3675920284933247,
+          "meanRGB": [
+            0.2010795108673191,
+            0.17256398045493998,
+            0.1291032127881303
+          ],
+          "referenceMeanRGB": [
+            0.2013875601735012,
+            0.17294867077175483,
+            0.12953379116676472
+          ],
+          "meanRelativeErrorRGB": [
+            -0.0015296342332004954,
+            -0.002224303402265125,
+            -0.003324062198411842
+          ],
+          "nonpositiveFraction": 0.5013850308641975
+        },
+        "room": {
+          "rectangle": [
+            450,
+            26,
+            1470,
+            1046
+          ],
+          "nrmse": 0.3675920284933247,
+          "meanRGB": [
+            0.4007674680262138,
+            0.34393374651226793,
+            0.2573129777368964
+          ],
+          "referenceMeanRGB": [
+            0.40138143480946953,
+            0.3447004649291722,
+            0.2581711547129982
+          ],
+          "meanRelativeErrorRGB": [
+            -0.0015296342332005112,
+            -0.00222430340226501,
+            -0.0033240621984117888
+          ],
+          "nonpositiveFraction": 0.006220684352172242
+        },
+        "causticWall": {
+          "rectangle": [
+            870,
+            450,
+            1320,
+            800
+          ],
+          "nrmse": 0.4098292344790643,
+          "meanRGB": [
+            0.26076756864722284,
+            0.24412884443880073,
+            0.18792804204125016
+          ],
+          "referenceMeanRGB": [
+            0.264319332062252,
+            0.2477134517609127,
+            0.191082371109251
+          ],
+          "meanRelativeErrorRGB": [
+            -0.013437395544691595,
+            -0.014470781851490835,
+            -0.016507692727956345
+          ],
+          "nonpositiveFraction": 0.0
+        },
+        "waterEdge": {
+          "rectangle": [
+            460,
+            200,
+            1458,
+            402
+          ],
+          "nrmse": 0.1584949086133828,
+          "meanRGB": [
+            0.6546900284254378,
+            0.5979251337027772,
+            0.46439339325787954
+          ],
+          "referenceMeanRGB": [
+            0.653920570960435,
+            0.5965045164183929,
+            0.4641339815562461
+          ],
+          "meanRelativeErrorRGB": [
+            0.0011766833758917533,
+            0.002381570038923109,
+            0.0005589155544346281
+          ],
+          "nonpositiveFraction": 0.005302684577074942
+        },
+        "contact": {
+          "rectangle": [
+            602,
+            945,
+            845,
+            1010
+          ],
+          "nrmse": 0.3263357517718115,
+          "meanRGB": [
+            0.26281027029368387,
+            0.20928272016581717,
+            0.16796174122285346
+          ],
+          "referenceMeanRGB": [
+            0.26439258059809273,
+            0.21385565960320463,
+            0.17052171881646436
+          ],
+          "meanRelativeErrorRGB": [
+            -0.005984700103268621,
+            -0.021383298650464764,
+            -0.015012618987064352
+          ],
+          "nonpositiveFraction": 0.0
+        },
+        "floorDetail": {
+          "rectangle": [
+            840,
+            990,
+            1070,
+            1025
+          ],
+          "nrmse": 0.346950582563732,
+          "meanRGB": [
+            0.5338088832804876,
+            0.48013955823845744,
+            0.41226494009728015
+          ],
+          "referenceMeanRGB": [
+            0.5432355759899068,
+            0.49022726307744563,
+            0.42003548379270184
+          ],
+          "meanRelativeErrorRGB": [
+            -0.017352863336024132,
+            -0.02057760879242357,
+            -0.01849973155900477
+          ],
+          "nonpositiveFraction": 0.0
+        }
+      },
+      "counters": {
+        "emitted": 200000,
+        "stored": 556316,
+        "recordOverflow": 0,
+        "causticHits": 114686,
+        "globalHits": 441630,
+        "screenInserted": 556316,
+        "candidateVisits": 533813686,
+        "worldQueries": 0,
+        "emptyQueries": 0,
+        "cameraMiss": 1806801,
+        "cameraMaxDepth": 0,
+        "invalidSamples": 1627,
+        "photonRoulette": 133263,
+        "splitInterfaces": 1569448,
+        "nativeCameraEvents": 76843,
+        "environmentMiss": 0,
+        "queryOverflow": 0,
+        "screenQueries": 0,
+        "validTerminals": 1050395,
+        "coverageMissing": 0,
+        "nonfinite": 0,
+        "surfaceRejected": 0,
+        "acceptedCaustic": 7636606,
+        "acceptedGlobal": 27156799,
+        "binFallbackPhotons": 0,
+        "fastQueries": 1050395,
+        "aggregateCells": 66296586,
+        "boundaryVisits": 191122196,
+        "pilotBinFailures": 0,
+        "fineBinFailures": 0,
+        "fastIncomplete": 0,
+        "temporalAccepted": 0,
+        "temporalRejected": 0,
+        "interpolatedQueries": 0,
+        "detailFallbackQueries": 0,
+        "completeQueries": 1050395,
+        "reserved36": 0,
+        "acceptedCausticHigh": 0,
+        "acceptedGlobalHigh": 0,
+        "candidateVisitsHigh": 0,
+        "footprintsBuilt": 169736,
+        "footprintsRejected": 7845,
+        "probeRaySegments": 621712,
+        "mainRaySegments": 969908,
+        "footprintsClamped": 93844,
+        "footprintContributions": 8412206,
+        "footprintVisits": 256847117,
+        "reserved47": 0
+      },
+      "ownBytes": 1309597696,
+      "noHistoryOrDenoising": true
+    },
+    {
+      "mode": 0,
+      "seed": 2112,
+      "case": "$RT_ARCHIVE\\quality\\rt1-quality-s2112",
+      "metrics": {
+        "full": {
+          "rectangle": [
+            0,
+            0,
+            1920,
+            1080
+          ],
+          "nrmse": 0.24778868114655117,
+          "meanRGB": [
+            0.20135998290812024,
+            0.17316401104437712,
+            0.12947380181505616
+          ],
+          "referenceMeanRGB": [
+            0.2013875601735012,
+            0.17294867077175483,
+            0.12953379116676472
+          ],
+          "meanRelativeErrorRGB": [
+            -0.00013693629019195347,
+            0.0012451108855672255,
+            -0.00046311739329338254
+          ],
+          "nonpositiveFraction": 0.5013922646604938
+        },
+        "room": {
+          "rectangle": [
+            450,
+            26,
+            1470,
+            1046
+          ],
+          "nrmse": 0.24778868114655117,
+          "meanRGB": [
+            0.40132647112483477,
+            0.34512965523031564,
+            0.258051591160804
+          ],
+          "referenceMeanRGB": [
+            0.40138143480946953,
+            0.3447004649291722,
+            0.2581711547129982
+          ],
+          "meanRelativeErrorRGB": [
+            -0.00013693629019201472,
+            0.0012451108855672712,
+            -0.0004631173932931586
+          ],
+          "nonpositiveFraction": 0.006235101883890811
+        },
+        "causticWall": {
+          "rectangle": [
+            870,
+            450,
+            1320,
+            800
+          ],
+          "nrmse": 0.3185782239383862,
+          "meanRGB": [
+            0.26545431185307955,
+            0.24867077558383582,
+            0.19177072346598384
+          ],
+          "referenceMeanRGB": [
+            0.264319332062252,
+            0.2477134517609127,
+            0.191082371109251
+          ],
+          "meanRelativeErrorRGB": [
+            0.004293971923931172,
+            0.0038646420536221637,
+            0.0036023854672563
+          ],
+          "nonpositiveFraction": 0.0
+        },
+        "waterEdge": {
+          "rectangle": [
+            460,
+            200,
+            1458,
+            402
+          ],
+          "nrmse": 0.22932826435654913,
+          "meanRGB": [
+            0.6534070811221544,
+            0.597569418851019,
+            0.4642311451077857
+          ],
+          "referenceMeanRGB": [
+            0.653920570960435,
+            0.5965045164183929,
+            0.4641339815562461
+          ],
+          "meanRelativeErrorRGB": [
+            -0.0007852480271822769,
+            0.001785237836957474,
+            0.00020934375719229302
+          ],
+          "nonpositiveFraction": 0.005416774142344094
+        },
+        "contact": {
+          "rectangle": [
+            602,
+            945,
+            845,
+            1010
+          ],
+          "nrmse": 0.2933783990728,
+          "meanRGB": [
+            0.25381009559247003,
+            0.2092753399706535,
+            0.16337212581634428
+          ],
+          "referenceMeanRGB": [
+            0.26439258059809273,
+            0.21385565960320463,
+            0.17052171881646436
+          ],
+          "meanRelativeErrorRGB": [
+            -0.04002565042363764,
+            -0.021417808820442766,
+            -0.04192775588788967
+          ],
+          "nonpositiveFraction": 0.0
+        },
+        "floorDetail": {
+          "rectangle": [
+            840,
+            990,
+            1070,
+            1025
+          ],
+          "nrmse": 0.25794263219582125,
+          "meanRGB": [
+            0.5398928145092466,
+            0.4862668152375621,
+            0.4154980884881123
+          ],
+          "referenceMeanRGB": [
+            0.5432355759899068,
+            0.49022726307744563,
+            0.42003548379270184
+          ],
+          "meanRelativeErrorRGB": [
+            -0.006153428877644527,
+            -0.008078799646966721,
+            -0.01080240950983284
+          ],
+          "nonpositiveFraction": 0.0
+        }
+      },
+      "counters": {
+        "emitted": 200000,
+        "stored": 555817,
+        "recordOverflow": 0,
+        "causticHits": 114793,
+        "globalHits": 441024,
+        "screenInserted": 555817,
+        "candidateVisits": 278383636,
+        "worldQueries": 0,
+        "emptyQueries": 0,
+        "cameraMiss": 1806796,
+        "cameraMaxDepth": 0,
+        "invalidSamples": 1597,
+        "photonRoulette": 133227,
+        "splitInterfaces": 1569492,
+        "nativeCameraEvents": 76712,
+        "environmentMiss": 0,
+        "queryOverflow": 0,
+        "screenQueries": 0,
+        "validTerminals": 1050414,
+        "coverageMissing": 0,
+        "nonfinite": 0,
+        "surfaceRejected": 0,
+        "acceptedCaustic": 4596557,
+        "acceptedGlobal": 29548613,
+        "binFallbackPhotons": 0,
+        "fastQueries": 1050414,
+        "aggregateCells": 66340690,
+        "boundaryVisits": 191429136,
+        "pilotBinFailures": 0,
+        "fineBinFailures": 0,
+        "fastIncomplete": 0,
+        "temporalAccepted": 0,
+        "temporalRejected": 0,
+        "interpolatedQueries": 0,
+        "detailFallbackQueries": 0,
+        "completeQueries": 1050414,
+        "reserved36": 0,
+        "acceptedCausticHigh": 0,
+        "acceptedGlobalHigh": 0,
+        "candidateVisitsHigh": 0,
+        "footprintsBuilt": 0,
+        "footprintsRejected": 0,
+        "probeRaySegments": 0,
+        "mainRaySegments": 969470,
+        "footprintsClamped": 0,
+        "footprintContributions": 0,
+        "footprintVisits": 0,
+        "reserved47": 0
+      },
+      "ownBytes": 1309597696,
+      "noHistoryOrDenoising": true
+    },
+    {
+      "mode": 1,
+      "seed": 2112,
+      "case": "$RT_ARCHIVE\\quality\\strata-quality-s2112",
+      "metrics": {
+        "full": {
+          "rectangle": [
+            0,
+            0,
+            1920,
+            1080
+          ],
+          "nrmse": 0.2362866451659161,
+          "meanRGB": [
+            0.20146511236334777,
+            0.1733441314778861,
+            0.12968920597150782
+          ],
+          "referenceMeanRGB": [
+            0.2013875601735012,
+            0.17294867077175483,
+            0.12953379116676472
+          ],
+          "meanRelativeErrorRGB": [
+            0.0003850892765161373,
+            0.002286578464966517,
+            0.0011998012514202845
+          ],
+          "nonpositiveFraction": 0.5013922646604938
+        },
+        "room": {
+          "rectangle": [
+            450,
+            26,
+            1470,
+            1046
+          ],
+          "nrmse": 0.2362866451659161,
+          "meanRGB": [
+            0.40153600249580734,
+            0.3454886495891432,
+            0.25848090878750346
+          ],
+          "referenceMeanRGB": [
+            0.40138143480946953,
+            0.3447004649291722,
+            0.2581711547129982
+          ],
+          "meanRelativeErrorRGB": [
+            0.00038508927651620335,
+            0.0022865784649665185,
+            0.0011998012514203278
+          ],
+          "nonpositiveFraction": 0.006235101883890811
+        },
+        "causticWall": {
+          "rectangle": [
+            870,
+            450,
+            1320,
+            800
+          ],
+          "nrmse": 0.3279449825917086,
+          "meanRGB": [
+            0.26597142600516477,
+            0.2494999540004347,
+            0.192310547505328
+          ],
+          "referenceMeanRGB": [
+            0.264319332062252,
+            0.2477134517609127,
+            0.191082371109251
+          ],
+          "meanRelativeErrorRGB": [
+            0.006250371208276475,
+            0.007211971036786082,
+            0.006427470985142812
+          ],
+          "nonpositiveFraction": 0.0
+        },
+        "waterEdge": {
+          "rectangle": [
+            460,
+            200,
+            1458,
+            402
+          ],
+          "nrmse": 0.22349827140750358,
+          "meanRGB": [
+            0.652358739043164,
+            0.5968661300161515,
+            0.46349366607342746
+          ],
+          "referenceMeanRGB": [
+            0.653920570960435,
+            0.5965045164183929,
+            0.4641339815562461
+          ],
+          "meanRelativeErrorRGB": [
+            -0.002388412273033528,
+            0.0006062210558436412,
+            -0.0013795919029062176
+          ],
+          "nonpositiveFraction": 0.005416774142344094
+        },
+        "contact": {
+          "rectangle": [
+            602,
+            945,
+            845,
+            1010
+          ],
+          "nrmse": 0.2870418630331921,
+          "meanRGB": [
+            0.25602348452942797,
+            0.20595445193547252,
+            0.1654718914775761
+          ],
+          "referenceMeanRGB": [
+            0.26439258059809273,
+            0.21385565960320463,
+            0.17052171881646436
+          ],
+          "meanRelativeErrorRGB": [
+            -0.031654050388754115,
+            -0.036946451089451146,
+            -0.029613983332665555
+          ],
+          "nonpositiveFraction": 0.0
+        },
+        "floorDetail": {
+          "rectangle": [
+            840,
+            990,
+            1070,
+            1025
+          ],
+          "nrmse": 0.25754270540728336,
+          "meanRGB": [
+            0.5522736322546598,
+            0.49854664827263134,
+            0.4283364850416872
+          ],
+          "referenceMeanRGB": [
+            0.5432355759899068,
+            0.49022726307744563,
+            0.42003548379270184
+          ],
+          "meanRelativeErrorRGB": [
+            0.016637452818297902,
+            0.0169704661934957,
+            0.01976261903882891
+          ],
+          "nonpositiveFraction": 0.0
+        }
+      },
+      "counters": {
+        "emitted": 200000,
+        "stored": 555997,
+        "recordOverflow": 0,
+        "causticHits": 114957,
+        "globalHits": 441040,
+        "screenInserted": 555997,
+        "candidateVisits": 276976914,
+        "worldQueries": 0,
+        "emptyQueries": 0,
+        "cameraMiss": 1806796,
+        "cameraMaxDepth": 0,
+        "invalidSamples": 1605,
+        "photonRoulette": 133394,
+        "splitInterfaces": 1569492,
+        "nativeCameraEvents": 76712,
+        "environmentMiss": 0,
+        "queryOverflow": 0,
+        "screenQueries": 0,
+        "validTerminals": 1050414,
+        "coverageMissing": 0,
+        "nonfinite": 0,
+        "surfaceRejected": 0,
+        "acceptedCaustic": 4589820,
+        "acceptedGlobal": 29567743,
+        "binFallbackPhotons": 0,
+        "fastQueries": 1050414,
+        "aggregateCells": 66085176,
+        "boundaryVisits": 191358148,
+        "pilotBinFailures": 0,
+        "fineBinFailures": 0,
+        "fastIncomplete": 0,
+        "temporalAccepted": 0,
+        "temporalRejected": 0,
+        "interpolatedQueries": 0,
+        "detailFallbackQueries": 0,
+        "completeQueries": 1050414,
+        "reserved36": 0,
+        "acceptedCausticHigh": 0,
+        "acceptedGlobalHigh": 0,
+        "candidateVisitsHigh": 0,
+        "footprintsBuilt": 0,
+        "footprintsRejected": 0,
+        "probeRaySegments": 0,
+        "mainRaySegments": 969875,
+        "footprintsClamped": 0,
+        "footprintContributions": 0,
+        "footprintVisits": 0,
+        "reserved47": 0
+      },
+      "ownBytes": 1309597696,
+      "noHistoryOrDenoising": true
+    },
+    {
+      "mode": 2,
+      "seed": 2112,
+      "case": "$RT_ARCHIVE\\quality\\rt2-quality-s2112",
+      "metrics": {
+        "full": {
+          "rectangle": [
+            0,
+            0,
+            1920,
+            1080
+          ],
+          "nrmse": 0.2739241994769846,
+          "meanRGB": [
+            0.20086705823939952,
+            0.17276077975065426,
+            0.12920831237606537
+          ],
+          "referenceMeanRGB": [
+            0.2013875601735012,
+            0.17294867077175483,
+            0.12953379116676472
+          ],
+          "meanRelativeErrorRGB": [
+            -0.002584578380378927,
+            -0.0010863976014509318,
+            -0.002512694083664459
+          ],
+          "nonpositiveFraction": 0.5013922646604938
+        },
+        "room": {
+          "rectangle": [
+            450,
+            26,
+            1470,
+            1046
+          ],
+          "nrmse": 0.2739241994769846,
+          "meanRGB": [
+            0.40034403303077554,
+            0.3443259831708542,
+            0.25752244957997805
+          ],
+          "referenceMeanRGB": [
+            0.40138143480946953,
+            0.3447004649291722,
+            0.2581711547129982
+          ],
+          "meanRelativeErrorRGB": [
+            -0.0025845783803788345,
+            -0.0010863976014507224,
+            -0.002512694083664265
+          ],
+          "nonpositiveFraction": 0.006235101883890811
+        },
+        "causticWall": {
+          "rectangle": [
+            870,
+            450,
+            1320,
+            800
+          ],
+          "nrmse": 0.535682918403824,
+          "meanRGB": [
+            0.2660425787385494,
+            0.24956962141009076,
+            0.19237729213018384
+          ],
+          "referenceMeanRGB": [
+            0.264319332062252,
+            0.2477134517609127,
+            0.191082371109251
+          ],
+          "meanRelativeErrorRGB": [
+            0.006519563525121056,
+            0.0074932129683841124,
+            0.0067767686438874805
+          ],
+          "nonpositiveFraction": 0.0
+        },
+        "waterEdge": {
+          "rectangle": [
+            460,
+            200,
+            1458,
+            402
+          ],
+          "nrmse": 0.17086642412723543,
+          "meanRGB": [
+            0.6502235135503033,
+            0.5948345260522087,
+            0.461695443329572
+          ],
+          "referenceMeanRGB": [
+            0.653920570960435,
+            0.5965045164183929,
+            0.4641339815562461
+          ],
+          "meanRelativeErrorRGB": [
+            -0.005653679627636914,
+            -0.0027996273627756744,
+            -0.005253953219494109
+          ],
+          "nonpositiveFraction": 0.005416774142344094
+        },
+        "contact": {
+          "rectangle": [
+            602,
+            945,
+            845,
+            1010
+          ],
+          "nrmse": 0.3262894041909282,
+          "meanRGB": [
+            0.25508249409746786,
+            0.20503310504065483,
+            0.16458919804688307
+          ],
+          "referenceMeanRGB": [
+            0.26439258059809273,
+            0.21385565960320463,
+            0.17052171881646436
+          ],
+          "meanRelativeErrorRGB": [
+            -0.035213115585785965,
+            -0.04125471628349456,
+            -0.034790411513307376
+          ],
+          "nonpositiveFraction": 0.0
+        },
+        "floorDetail": {
+          "rectangle": [
+            840,
+            990,
+            1070,
+            1025
+          ],
+          "nrmse": 0.363568490983073,
+          "meanRGB": [
+            0.5512821860343032,
+            0.49757589963929993,
+            0.4274064624082783
+          ],
+          "referenceMeanRGB": [
+            0.5432355759899068,
+            0.49022726307744563,
+            0.42003548379270184
+          ],
+          "meanRelativeErrorRGB": [
+            0.014812376803072163,
+            0.014990264955324148,
+            0.017548466498640426
+          ],
+          "nonpositiveFraction": 0.0
+        }
+      },
+      "counters": {
+        "emitted": 200000,
+        "stored": 555997,
+        "recordOverflow": 0,
+        "causticHits": 114957,
+        "globalHits": 441040,
+        "screenInserted": 555997,
+        "candidateVisits": 534442389,
+        "worldQueries": 0,
+        "emptyQueries": 0,
+        "cameraMiss": 1806796,
+        "cameraMaxDepth": 0,
+        "invalidSamples": 1605,
+        "photonRoulette": 133394,
+        "splitInterfaces": 1569492,
+        "nativeCameraEvents": 76712,
+        "environmentMiss": 0,
+        "queryOverflow": 0,
+        "screenQueries": 0,
+        "validTerminals": 1050414,
+        "coverageMissing": 0,
+        "nonfinite": 0,
+        "surfaceRejected": 0,
+        "acceptedCaustic": 7558986,
+        "acceptedGlobal": 27144288,
+        "binFallbackPhotons": 0,
+        "fastQueries": 1050414,
+        "aggregateCells": 66085176,
+        "boundaryVisits": 191358148,
+        "pilotBinFailures": 0,
+        "fineBinFailures": 0,
+        "fastIncomplete": 0,
+        "temporalAccepted": 0,
+        "temporalRejected": 0,
+        "interpolatedQueries": 0,
+        "detailFallbackQueries": 0,
+        "completeQueries": 1050414,
+        "reserved36": 0,
+        "acceptedCausticHigh": 0,
+        "acceptedGlobalHigh": 0,
+        "candidateVisitsHigh": 0,
+        "footprintsBuilt": 169828,
+        "footprintsRejected": 7787,
+        "probeRaySegments": 622076,
+        "mainRaySegments": 969875,
+        "footprintsClamped": 94241,
+        "footprintContributions": 8337804,
+        "footprintVisits": 257465475,
+        "reserved47": 0
+      },
+      "ownBytes": 1309597696,
+      "noHistoryOrDenoising": true
+    },
+    {
+      "mode": 0,
+      "seed": 4099,
+      "case": "$RT_ARCHIVE\\quality\\rt1-quality-s4099",
+      "metrics": {
+        "full": {
+          "rectangle": [
+            0,
+            0,
+            1920,
+            1080
+          ],
+          "nrmse": 0.2500569100198377,
+          "meanRGB": [
+            0.20062094567020441,
+            0.1727095909962145,
+            0.1290683895778153
+          ],
+          "referenceMeanRGB": [
+            0.2013875601735012,
+            0.17294867077175483,
+            0.12953379116676472
+          ],
+          "meanRelativeErrorRGB": [
+            -0.003806662649055043,
+            -0.0013823741719058934,
+            -0.0035928971487467136
+          ],
+          "nonpositiveFraction": 0.5013671875
+        },
+        "room": {
+          "rectangle": [
+            450,
+            26,
+            1470,
+            1046
+          ],
+          "nrmse": 0.2500569100198377,
+          "meanRGB": [
+            0.3998535110935562,
+            0.34422395990941024,
+            0.25724357230734124
+          ],
+          "referenceMeanRGB": [
+            0.40138143480946953,
+            0.3447004649291722,
+            0.2581711547129982
+          ],
+          "meanRelativeErrorRGB": [
+            -0.003806662649055008,
+            -0.0013823741719057336,
+            -0.003592897148746547
+          ],
+          "nonpositiveFraction": 0.006185121107266436
+        },
+        "causticWall": {
+          "rectangle": [
+            870,
+            450,
+            1320,
+            800
+          ],
+          "nrmse": 0.31696993413132896,
+          "meanRGB": [
+            0.26479945561900026,
+            0.2491098054929858,
+            0.19090858709472158
+          ],
+          "referenceMeanRGB": [
+            0.264319332062252,
+            0.2477134517609127,
+            0.191082371109251
+          ],
+          "meanRelativeErrorRGB": [
+            0.001816452671101559,
+            0.005636971759696126,
+            -0.000909471729498557
+          ],
+          "nonpositiveFraction": 0.0
+        },
+        "waterEdge": {
+          "rectangle": [
+            460,
+            200,
+            1458,
+            402
+          ],
+          "nrmse": 0.2325516343196808,
+          "meanRGB": [
+            0.6477117658405642,
+            0.5930581462041581,
+            0.4610170864204881
+          ],
+          "referenceMeanRGB": [
+            0.653920570960435,
+            0.5965045164183929,
+            0.4641339815562461
+          ],
+          "meanRelativeErrorRGB": [
+            -0.009494738956983238,
+            -0.00577760958949297,
+            -0.0067155072880184016
+          ],
+          "nonpositiveFraction": 0.004980257544792556
+        },
+        "contact": {
+          "rectangle": [
+            602,
+            945,
+            845,
+            1010
+          ],
+          "nrmse": 0.2989278460362815,
+          "meanRGB": [
+            0.25957080894286927,
+            0.2084288860599877,
+            0.16610937662933867
+          ],
+          "referenceMeanRGB": [
+            0.26439258059809273,
+            0.21385565960320463,
+            0.17052171881646436
+          ],
+          "meanRelativeErrorRGB": [
+            -0.018237167035156373,
+            -0.025375870590874084,
+            -0.02587554370053456
+          ],
+          "nonpositiveFraction": 0.0
+        },
+        "floorDetail": {
+          "rectangle": [
+            840,
+            990,
+            1070,
+            1025
+          ],
+          "nrmse": 0.25304581022008016,
+          "meanRGB": [
+            0.5468560205492544,
+            0.4942038073099178,
+            0.4233187294695873
+          ],
+          "referenceMeanRGB": [
+            0.5432355759899068,
+            0.49022726307744563,
+            0.42003548379270184
+          ],
+          "meanRelativeErrorRGB": [
+            0.006664593998193688,
+            0.00811163419902244,
+            0.007816591225197173
+          ],
+          "nonpositiveFraction": 0.0
+        }
+      },
+      "counters": {
+        "emitted": 200000,
+        "stored": 555845,
+        "recordOverflow": 0,
+        "causticHits": 115104,
+        "globalHits": 440741,
+        "screenInserted": 555845,
+        "candidateVisits": 278129623,
+        "worldQueries": 0,
+        "emptyQueries": 0,
+        "cameraMiss": 1806860,
+        "cameraMaxDepth": 0,
+        "invalidSamples": 1543,
+        "photonRoulette": 133317,
+        "splitInterfaces": 1569503,
+        "nativeCameraEvents": 76873,
+        "environmentMiss": 0,
+        "queryOverflow": 0,
+        "screenQueries": 0,
+        "validTerminals": 1050439,
+        "coverageMissing": 0,
+        "nonfinite": 0,
+        "surfaceRejected": 0,
+        "acceptedCaustic": 4593263,
+        "acceptedGlobal": 29529883,
+        "binFallbackPhotons": 0,
+        "fastQueries": 1050439,
+        "aggregateCells": 66282666,
+        "boundaryVisits": 191222628,
+        "pilotBinFailures": 0,
+        "fineBinFailures": 0,
+        "fastIncomplete": 0,
+        "temporalAccepted": 0,
+        "temporalRejected": 0,
+        "interpolatedQueries": 0,
+        "detailFallbackQueries": 0,
+        "completeQueries": 1050439,
+        "reserved36": 0,
+        "acceptedCausticHigh": 0,
+        "acceptedGlobalHigh": 0,
+        "candidateVisitsHigh": 0,
+        "footprintsBuilt": 0,
+        "footprintsRejected": 0,
+        "probeRaySegments": 0,
+        "mainRaySegments": 969309,
+        "footprintsClamped": 0,
+        "footprintContributions": 0,
+        "footprintVisits": 0,
+        "reserved47": 0
+      },
+      "ownBytes": 1309597696,
+      "noHistoryOrDenoising": true
+    },
+    {
+      "mode": 1,
+      "seed": 4099,
+      "case": "$RT_ARCHIVE\\quality\\strata-quality-s4099",
+      "metrics": {
+        "full": {
+          "rectangle": [
+            0,
+            0,
+            1920,
+            1080
+          ],
+          "nrmse": 0.24455994007452472,
+          "meanRGB": [
+            0.2013199499784991,
+            0.17283261155903593,
+            0.12928113892614784
+          ],
+          "referenceMeanRGB": [
+            0.2013875601735012,
+            0.17294867077175483,
+            0.12953379116676472
+          ],
+          "meanRelativeErrorRGB": [
+            -0.0003357218039875223,
+            -0.0006710616057411989,
+            -0.0019504736049268368
+          ],
+          "nonpositiveFraction": 0.5013671875
+        },
+        "room": {
+          "rectangle": [
+            450,
+            26,
+            1470,
+            1046
+          ],
+          "nrmse": 0.24455994007452472,
+          "meanRGB": [
+            0.4012466823100882,
+            0.34446914968167713,
+            0.257667598690177
+          ],
+          "referenceMeanRGB": [
+            0.40138143480946953,
+            0.3447004649291722,
+            0.2581711547129982
+          ],
+          "meanRelativeErrorRGB": [
+            -0.0003357218039875089,
+            -0.0006710616057411454,
+            -0.0019504736049266987
+          ],
+          "nonpositiveFraction": 0.006185121107266436
+        },
+        "causticWall": {
+          "rectangle": [
+            870,
+            450,
+            1320,
+            800
+          ],
+          "nrmse": 0.34500373294031517,
+          "meanRGB": [
+            0.2628026027844184,
+            0.24753176185485154,
+            0.18980557233558762
+          ],
+          "referenceMeanRGB": [
+            0.264319332062252,
+            0.2477134517609127,
+            0.191082371109251
+          ],
+          "meanRelativeErrorRGB": [
+            -0.005738245727241648,
+            -0.0007334680646916113,
+            -0.006681928669041748
+          ],
+          "nonpositiveFraction": 0.0
+        },
+        "waterEdge": {
+          "rectangle": [
+            460,
+            200,
+            1458,
+            402
+          ],
+          "nrmse": 0.23425844328013531,
+          "meanRGB": [
+            0.6542787292079154,
+            0.5955785089488945,
+            0.4639209162114405
+          ],
+          "referenceMeanRGB": [
+            0.653920570960435,
+            0.5965045164183929,
+            0.4641339815562461
+          ],
+          "meanRelativeErrorRGB": [
+            0.0005477091001348732,
+            -0.0015523897036997902,
+            -0.0004590599983461132
+          ],
+          "nonpositiveFraction": 0.004980257544792556
+        },
+        "contact": {
+          "rectangle": [
+            602,
+            945,
+            845,
+            1010
+          ],
+          "nrmse": 0.28350666356501825,
+          "meanRGB": [
+            0.2583338534035527,
+            0.21132582308881953,
+            0.1669419100925258
+          ],
+          "referenceMeanRGB": [
+            0.26439258059809273,
+            0.21385565960320463,
+            0.17052171881646436
+          ],
+          "meanRelativeErrorRGB": [
+            -0.022915647560284615,
+            -0.011829644906658285,
+            -0.020993271407213406
+          ],
+          "nonpositiveFraction": 0.0
+        },
+        "floorDetail": {
+          "rectangle": [
+            840,
+            990,
+            1070,
+            1025
+          ],
+          "nrmse": 0.259356484273669,
+          "meanRGB": [
+            0.546472077602,
+            0.4936820757324281,
+            0.42418389217823926
+          ],
+          "referenceMeanRGB": [
+            0.5432355759899068,
+            0.49022726307744563,
+            0.42003548379270184
+          ],
+          "meanRelativeErrorRGB": [
+            0.0059578233737647285,
+            0.007047369485929016,
+            0.009876328418921798
+          ],
+          "nonpositiveFraction": 0.0
+        }
+      },
+      "counters": {
+        "emitted": 200000,
+        "stored": 556506,
+        "recordOverflow": 0,
+        "causticHits": 114790,
+        "globalHits": 441716,
+        "screenInserted": 556506,
+        "candidateVisits": 276963058,
+        "worldQueries": 0,
+        "emptyQueries": 0,
+        "cameraMiss": 1806860,
+        "cameraMaxDepth": 0,
+        "invalidSamples": 1515,
+        "photonRoulette": 133138,
+        "splitInterfaces": 1569503,
+        "nativeCameraEvents": 76873,
+        "environmentMiss": 0,
+        "queryOverflow": 0,
+        "screenQueries": 0,
+        "validTerminals": 1050439,
+        "coverageMissing": 0,
+        "nonfinite": 0,
+        "surfaceRejected": 0,
+        "acceptedCaustic": 4593986,
+        "acceptedGlobal": 29506464,
+        "binFallbackPhotons": 0,
+        "fastQueries": 1050439,
+        "aggregateCells": 66276278,
+        "boundaryVisits": 191533502,
+        "pilotBinFailures": 0,
+        "fineBinFailures": 0,
+        "fastIncomplete": 0,
+        "temporalAccepted": 0,
+        "temporalRejected": 0,
+        "interpolatedQueries": 0,
+        "detailFallbackQueries": 0,
+        "completeQueries": 1050439,
+        "reserved36": 0,
+        "acceptedCausticHigh": 0,
+        "acceptedGlobalHigh": 0,
+        "candidateVisitsHigh": 0,
+        "footprintsBuilt": 0,
+        "footprintsRejected": 0,
+        "probeRaySegments": 0,
+        "mainRaySegments": 970964,
+        "footprintsClamped": 0,
+        "footprintContributions": 0,
+        "footprintVisits": 0,
+        "reserved47": 0
+      },
+      "ownBytes": 1309597696,
+      "noHistoryOrDenoising": true
+    },
+    {
+      "mode": 2,
+      "seed": 4099,
+      "case": "$RT_ARCHIVE\\quality\\rt2-quality-s4099",
+      "metrics": {
+        "full": {
+          "rectangle": [
+            0,
+            0,
+            1920,
+            1080
+          ],
+          "nrmse": 0.26033501450715396,
+          "meanRGB": [
+            0.20077373287925082,
+            0.172400563989884,
+            0.1288932248849834
+          ],
+          "referenceMeanRGB": [
+            0.2013875601735012,
+            0.17294867077175483,
+            0.12953379116676472
+          ],
+          "meanRelativeErrorRGB": [
+            -0.0030479901227342707,
+            -0.00316918759435966,
+            -0.00494516740389888
+          ],
+          "nonpositiveFraction": 0.5013671875
+        },
+        "room": {
+          "rectangle": [
+            450,
+            26,
+            1470,
+            1046
+          ],
+          "nrmse": 0.260335014507154,
+          "meanRGB": [
+            0.4001580281607214,
+            0.3436080444919487,
+            0.25689445513408454
+          ],
+          "referenceMeanRGB": [
+            0.40138143480946953,
+            0.3447004649291722,
+            0.2581711547129982
+          ],
+          "meanRelativeErrorRGB": [
+            -0.0030479901227342112,
+            -0.003169187594359597,
+            -0.004945167403898796
+          ],
+          "nonpositiveFraction": 0.006185121107266436
+        },
+        "causticWall": {
+          "rectangle": [
+            870,
+            450,
+            1320,
+            800
+          ],
+          "nrmse": 0.6251972203382771,
+          "meanRGB": [
+            0.26264364225791087,
+            0.24737611980975147,
+            0.18965645994865113
+          ],
+          "referenceMeanRGB": [
+            0.264319332062252,
+            0.2477134517609127,
+            0.191082371109251
+          ],
+          "meanRelativeErrorRGB": [
+            -0.006339641490719544,
+            -0.001361782934125089,
+            -0.007462285255946539
+          ],
+          "nonpositiveFraction": 0.0
+        },
+        "waterEdge": {
+          "rectangle": [
+            460,
+            200,
+            1458,
+            402
+          ],
+          "nrmse": 0.17361478757382032,
+          "meanRGB": [
+            0.6530874738612821,
+            0.5950076606482771,
+            0.463240086579431
+          ],
+          "referenceMeanRGB": [
+            0.653920570960435,
+            0.5965045164183929,
+            0.4641339815562461
+          ],
+          "meanRelativeErrorRGB": [
+            -0.0012740035046294926,
+            -0.002509378770681103,
+            -0.0019259416727425134
+          ],
+          "nonpositiveFraction": 0.004980257544792556
+        },
+        "contact": {
+          "rectangle": [
+            602,
+            945,
+            845,
+            1010
+          ],
+          "nrmse": 0.30572134975216103,
+          "meanRGB": [
+            0.25755046539282206,
+            0.21055878862955593,
+            0.16620705531557461
+          ],
+          "referenceMeanRGB": [
+            0.26439258059809273,
+            0.21385565960320463,
+            0.17052171881646436
+          ],
+          "meanRelativeErrorRGB": [
+            -0.02587862030694226,
+            -0.015416337261150012,
+            -0.025302721147994606
+          ],
+          "nonpositiveFraction": 0.0
+        },
+        "floorDetail": {
+          "rectangle": [
+            840,
+            990,
+            1070,
+            1025
+          ],
+          "nrmse": 0.47358518086916485,
+          "meanRGB": [
+            0.5453206556942892,
+            0.4925546903760167,
+            0.42310380437822076
+          ],
+          "referenceMeanRGB": [
+            0.5432355759899068,
+            0.49022726307744563,
+            0.42003548379270184
+          ],
+          "meanRelativeErrorRGB": [
+            0.0038382605936345586,
+            0.004747649659385356,
+            0.00730490804684782
+          ],
+          "nonpositiveFraction": 0.0
+        }
+      },
+      "counters": {
+        "emitted": 200000,
+        "stored": 556506,
+        "recordOverflow": 0,
+        "causticHits": 114790,
+        "globalHits": 441716,
+        "screenInserted": 556506,
+        "candidateVisits": 533823850,
+        "worldQueries": 0,
+        "emptyQueries": 0,
+        "cameraMiss": 1806860,
+        "cameraMaxDepth": 0,
+        "invalidSamples": 1515,
+        "photonRoulette": 133138,
+        "splitInterfaces": 1569503,
+        "nativeCameraEvents": 76873,
+        "environmentMiss": 0,
+        "queryOverflow": 0,
+        "screenQueries": 0,
+        "validTerminals": 1050439,
+        "coverageMissing": 0,
+        "nonfinite": 0,
+        "surfaceRejected": 0,
+        "acceptedCaustic": 7602341,
+        "acceptedGlobal": 27115188,
+        "binFallbackPhotons": 0,
+        "fastQueries": 1050439,
+        "aggregateCells": 66276278,
+        "boundaryVisits": 191533502,
+        "pilotBinFailures": 0,
+        "fineBinFailures": 0,
+        "fastIncomplete": 0,
+        "temporalAccepted": 0,
+        "temporalRejected": 0,
+        "interpolatedQueries": 0,
+        "detailFallbackQueries": 0,
+        "completeQueries": 1050439,
+        "reserved36": 0,
+        "acceptedCausticHigh": 0,
+        "acceptedGlobalHigh": 0,
+        "candidateVisitsHigh": 0,
+        "footprintsBuilt": 169396,
+        "footprintsRejected": 8343,
+        "probeRaySegments": 621909,
+        "mainRaySegments": 970964,
+        "footprintsClamped": 94275,
+        "footprintContributions": 8367051,
+        "footprintVisits": 256860792,
+        "reserved47": 0
+      },
+      "ownBytes": 1309597696,
+      "noHistoryOrDenoising": true
+    }
+  ],
+  "contracts": {
+    "r20RawEquivalence": {
+      "maxAbs": 1.5497207641601562e-06,
+      "relativeL2": 2.939820143582543e-08,
+      "passed": true
+    },
+    "lambert": [
+      {
+        "case": "lambert-s1337",
+        "seed": 1337,
+        "relativeMeanErrorRGB": [
+          0.00011253935123756165,
+          0.00011263235100189561,
+          0.0001126321278726028
+        ],
+        "nrmse": 0.0009634655423307437,
+        "passed": true
+      },
+      {
+        "case": "lambert-s2112",
+        "seed": 2112,
+        "relativeMeanErrorRGB": [
+          0.00012016869884634573,
+          0.000120261476806105,
+          0.00012026149941091191
+        ],
+        "nrmse": 0.0015381839272662664,
+        "passed": true
+      },
+      {
+        "case": "lambert-s4099",
+        "seed": 4099,
+        "relativeMeanErrorRGB": [
+          9.30701795092137e-05,
+          9.316316601348795e-05,
+          9.316292644334645e-05
+        ],
+        "nrmse": 0.0016265717365557203,
+        "passed": true
+      },
+      {
+        "case": "tessellated",
+        "seed": 1337,
+        "relativeMeanErrorRGB": [
+          0.00011256351835009504,
+          0.00011265617141598128,
+          0.0001126563456301799
+        ],
+        "nrmse": 0.0009631387113694475,
+        "passed": true
+      }
+    ],
+    "triangulation": {
+      "relativeL2": 2.722289126315191e-05,
+      "maxAbs": 0.00011181831359863281,
+      "meanRelativeRGB": [
+        2.416439315311436e-08,
+        2.381773156479028e-08,
+        2.421503020322291e-08
+      ]
+    },
+    "thinwall": {
+      "maxRGB": 0.0,
+      "meanRGB": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "passed": true,
+      "scope": "unlit front side of opaque double-sided sheet"
+    },
+    "occlusion": {
+      "maxRGB": 1.0865340982491034e-06,
+      "meanRGB": [
+        2.844564021495547e-08,
+        9.474167908086751e-09,
+        1.5790279760612041e-09
+      ],
+      "passed": false,
+      "scope": "deep hard shadow ring"
+    },
+    "occlusion-absorber": {
+      "maxRGB": 0.0,
+      "meanRGB": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "passed": true,
+      "scope": "deep hard shadow ring"
+    },
+    "motionColdReplay": {
+      "maxAbs": 1.9073486328125e-06,
+      "relativeL2": 3.937237852389613e-08,
+      "passed": true,
+      "scope": "same scene state, camera pose and sample index; floating atomic summation allowed"
+    },
+    "lightColdReplay": {
+      "maxAbs": 2.384185791015625e-07,
+      "relativeL2": 4.101483597107266e-08,
+      "passed": true,
+      "scope": "same scene state, camera pose and sample index; floating atomic summation allowed"
+    },
+    "waterColdReplay": {
+      "maxAbs": 1.9073486328125e-06,
+      "relativeL2": 4.1626230363822706e-08,
+      "passed": true,
+      "scope": "same scene state, camera pose and sample index; floating atomic summation allowed"
+    }
+  },
+  "performance": [
+    {
+      "case": "profile-r0-m0",
+      "mode": 0,
+      "passed": true,
+      "profiled": true,
+      "samples": 224,
+      "pipelineGpuP50Ms": 43.570688,
+      "pipelineGpuP95Ms": 44.340224,
+      "sceneAndPipelineGpuP50Ms": 44.77952,
+      "sceneAndPipelineGpuP95Ms": 46.0553216,
+      "appFps": 21.366763486436042,
+      "applicationWindow": "headless",
+      "appSteadyIntervalSamples": 223,
+      "appSteadyFps": 21.54273869776179,
+      "appSteadyMeanMs": 46.41935336215614,
+      "appSteadyP50Ms": 46.22869996819645,
+      "appSteadyP95Ms": 48.177510022651404,
+      "rawStartupSensitiveTrackerFps": 21.366763486436042,
+      "eligibleForSteadyRanking": true,
+      "competingProcessesObserved": [],
+      "fpsScope": "Observed application frame tracker; synchronized profiling adds benchmark overhead",
+      "acquisitionWallSecondsIncludingStartupAndCapture": 50.47172589995898,
+      "stageFields": [
+        "frame",
+        "cameraMs",
+        "generationMs",
+        "gatherMs",
+        "reconstructionMs",
+        "composeMs"
+      ],
+      "stageP50": {
+        "cameraMs": 9.171456,
+        "generationMs": 2.378752,
+        "gatherMs": 29.89312,
+        "reconstructionMs": 0.0,
+        "composeMs": 2.0157439999999998
+      }
+    },
+    {
+      "case": "profile-r0-m1",
+      "mode": 1,
+      "passed": true,
+      "profiled": true,
+      "samples": 224,
+      "pipelineGpuP50Ms": 42.77504,
+      "pipelineGpuP95Ms": 43.9407104,
+      "sceneAndPipelineGpuP50Ms": 43.832831999999996,
+      "sceneAndPipelineGpuP95Ms": 45.920512,
+      "appFps": 22.027594555114568,
+      "applicationWindow": "headless",
+      "appSteadyIntervalSamples": 223,
+      "appSteadyFps": 21.88195681332061,
+      "appSteadyMeanMs": 45.699752016293694,
+      "appSteadyP50Ms": 45.3845999436453,
+      "appSteadyP95Ms": 47.86425996571779,
+      "rawStartupSensitiveTrackerFps": 22.027594555114568,
+      "eligibleForSteadyRanking": true,
+      "competingProcessesObserved": [],
+      "fpsScope": "Observed application frame tracker; synchronized profiling adds benchmark overhead",
+      "acquisitionWallSecondsIncludingStartupAndCapture": 48.52845969994087,
+      "stageFields": [
+        "frame",
+        "cameraMs",
+        "generationMs",
+        "gatherMs",
+        "reconstructionMs",
+        "composeMs"
+      ],
+      "stageP50": {
+        "cameraMs": 9.220607999999999,
+        "generationMs": 2.11456,
+        "gatherMs": 29.32736,
+        "reconstructionMs": 0.0,
+        "composeMs": 2.018816
+      }
+    },
+    {
+      "case": "profile-r0-m2",
+      "mode": 2,
+      "passed": true,
+      "profiled": true,
+      "samples": 224,
+      "pipelineGpuP50Ms": 61.955584,
+      "pipelineGpuP95Ms": 64.35210239999999,
+      "sceneAndPipelineGpuP50Ms": 63.26732799999999,
+      "sceneAndPipelineGpuP95Ms": 65.9615232,
+      "appFps": 15.221178952589202,
+      "applicationWindow": "headless",
+      "appSteadyIntervalSamples": 223,
+      "appSteadyFps": 15.309097019636354,
+      "appSteadyMeanMs": 65.32063901073596,
+      "appSteadyP50Ms": 64.93290001526475,
+      "appSteadyP95Ms": 68.20008998038246,
+      "rawStartupSensitiveTrackerFps": 15.221178952589202,
+      "eligibleForSteadyRanking": true,
+      "competingProcessesObserved": [],
+      "fpsScope": "Observed application frame tracker; synchronized profiling adds benchmark overhead",
+      "acquisitionWallSecondsIncludingStartupAndCapture": 66.19852710003033,
+      "stageFields": [
+        "frame",
+        "cameraMs",
+        "generationMs",
+        "gatherMs",
+        "reconstructionMs",
+        "composeMs"
+      ],
+      "stageP50": {
+        "cameraMs": 9.102848,
+        "generationMs": 2.552832,
+        "gatherMs": 48.151039999999995,
+        "reconstructionMs": 0.0,
+        "composeMs": 2.026496
+      }
+    },
+    {
+      "case": "profile-r1-m0",
+      "mode": 0,
+      "passed": true,
+      "profiled": true,
+      "samples": 224,
+      "pipelineGpuP50Ms": 49.381376,
+      "pipelineGpuP95Ms": 55.1583232,
+      "sceneAndPipelineGpuP50Ms": 50.656256,
+      "sceneAndPipelineGpuP95Ms": 56.1773056,
+      "appFps": 17.834654741287874,
+      "applicationWindow": "headless",
+      "appSteadyIntervalSamples": 223,
+      "appSteadyFps": 19.484239255414195,
+      "appSteadyMeanMs": 51.32353318450062,
+      "appSteadyP50Ms": 52.32689995318651,
+      "appSteadyP95Ms": 57.616710010915995,
+      "rawStartupSensitiveTrackerFps": 17.834654741287874,
+      "eligibleForSteadyRanking": true,
+      "competingProcessesObserved": [],
+      "fpsScope": "Observed application frame tracker; synchronized profiling adds benchmark overhead",
+      "acquisitionWallSecondsIncludingStartupAndCapture": 56.3150957999751,
+      "stageFields": [
+        "frame",
+        "cameraMs",
+        "generationMs",
+        "gatherMs",
+        "reconstructionMs",
+        "composeMs"
+      ],
+      "stageP50": {
+        "cameraMs": 9.5744,
+        "generationMs": 2.379264,
+        "gatherMs": 34.858496,
+        "reconstructionMs": 0.0,
+        "composeMs": 2.036224
+      }
+    },
+    {
+      "case": "profile-r1-m1",
+      "mode": 1,
+      "passed": true,
+      "profiled": true,
+      "samples": 224,
+      "pipelineGpuP50Ms": 42.765311999999994,
+      "pipelineGpuP95Ms": 43.48702719999999,
+      "sceneAndPipelineGpuP50Ms": 43.802623999999994,
+      "sceneAndPipelineGpuP95Ms": 45.28824319999999,
+      "appFps": 22.014578277333595,
+      "applicationWindow": "headless",
+      "appSteadyIntervalSamples": 223,
+      "appSteadyFps": 21.972916223511024,
+      "appSteadyMeanMs": 45.51057264442668,
+      "appSteadyP50Ms": 45.27210001833737,
+      "appSteadyP95Ms": 47.54044999135658,
+      "rawStartupSensitiveTrackerFps": 22.014578277333595,
+      "eligibleForSteadyRanking": true,
+      "competingProcessesObserved": [],
+      "fpsScope": "Observed application frame tracker; synchronized profiling adds benchmark overhead",
+      "acquisitionWallSecondsIncludingStartupAndCapture": 56.04574810003396,
+      "stageFields": [
+        "frame",
+        "cameraMs",
+        "generationMs",
+        "gatherMs",
+        "reconstructionMs",
+        "composeMs"
+      ],
+      "stageP50": {
+        "cameraMs": 9.193984,
+        "generationMs": 2.108416,
+        "gatherMs": 29.338112,
+        "reconstructionMs": 0.0,
+        "composeMs": 2.019328
+      }
+    },
+    {
+      "case": "profile-r1-m2",
+      "mode": 2,
+      "passed": true,
+      "profiled": true,
+      "samples": 224,
+      "pipelineGpuP50Ms": 61.974528,
+      "pipelineGpuP95Ms": 64.4651008,
+      "sceneAndPipelineGpuP50Ms": 63.548928000000004,
+      "sceneAndPipelineGpuP95Ms": 66.37363199999999,
+      "appFps": 15.129569251336461,
+      "applicationWindow": "headless",
+      "appSteadyIntervalSamples": 223,
+      "appSteadyFps": 15.145399879088457,
+      "appSteadyMeanMs": 66.02664888239228,
+      "appSteadyP50Ms": 65.51089999265969,
+      "appSteadyP95Ms": 68.99827995803207,
+      "rawStartupSensitiveTrackerFps": 15.129569251336461,
+      "eligibleForSteadyRanking": true,
+      "competingProcessesObserved": [],
+      "fpsScope": "Observed application frame tracker; synchronized profiling adds benchmark overhead",
+      "acquisitionWallSecondsIncludingStartupAndCapture": 62.76300369994715,
+      "stageFields": [
+        "frame",
+        "cameraMs",
+        "generationMs",
+        "gatherMs",
+        "reconstructionMs",
+        "composeMs"
+      ],
+      "stageP50": {
+        "cameraMs": 9.14176,
+        "generationMs": 2.55488,
+        "gatherMs": 48.15616,
+        "reconstructionMs": 0.0,
+        "composeMs": 2.033152
+      }
+    },
+    {
+      "case": "profile-r2-m0",
+      "mode": 0,
+      "passed": true,
+      "profiled": true,
+      "samples": 224,
+      "pipelineGpuP50Ms": 43.610112,
+      "pipelineGpuP95Ms": 45.6733184,
+      "sceneAndPipelineGpuP50Ms": 44.839935999999994,
+      "sceneAndPipelineGpuP95Ms": 47.152742399999994,
+      "appFps": 20.950366589781677,
+      "applicationWindow": "headless",
+      "appSteadyIntervalSamples": 223,
+      "appSteadyFps": 21.291199950127798,
+      "appSteadyMeanMs": 46.96776143864064,
+      "appSteadyP50Ms": 46.564599964767694,
+      "appSteadyP95Ms": 49.866959953214966,
+      "rawStartupSensitiveTrackerFps": 20.950366589781677,
+      "eligibleForSteadyRanking": true,
+      "competingProcessesObserved": [],
+      "fpsScope": "Observed application frame tracker; synchronized profiling adds benchmark overhead",
+      "acquisitionWallSecondsIncludingStartupAndCapture": 55.6720855999738,
+      "stageFields": [
+        "frame",
+        "cameraMs",
+        "generationMs",
+        "gatherMs",
+        "reconstructionMs",
+        "composeMs"
+      ],
+      "stageP50": {
+        "cameraMs": 9.177088,
+        "generationMs": 2.3966719999999997,
+        "gatherMs": 29.909504,
+        "reconstructionMs": 0.0,
+        "composeMs": 2.0147199999999996
+      }
+    },
+    {
+      "case": "profile-r2-m1",
+      "mode": 1,
+      "passed": true,
+      "profiled": true,
+      "samples": 224,
+      "pipelineGpuP50Ms": 42.735104,
+      "pipelineGpuP95Ms": 43.7512192,
+      "sceneAndPipelineGpuP50Ms": 43.924992,
+      "sceneAndPipelineGpuP95Ms": 45.77873919999999,
+      "appFps": 21.785373836567157,
+      "applicationWindow": "headless",
+      "appSteadyIntervalSamples": 223,
+      "appSteadyFps": 21.852463085051365,
+      "appSteadyMeanMs": 45.761431839876714,
+      "appSteadyP50Ms": 45.55519996210933,
+      "appSteadyP95Ms": 47.616429976187646,
+      "rawStartupSensitiveTrackerFps": 21.785373836567157,
+      "eligibleForSteadyRanking": true,
+      "competingProcessesObserved": [],
+      "fpsScope": "Observed application frame tracker; synchronized profiling adds benchmark overhead",
+      "acquisitionWallSecondsIncludingStartupAndCapture": 56.547757699969225,
+      "stageFields": [
+        "frame",
+        "cameraMs",
+        "generationMs",
+        "gatherMs",
+        "reconstructionMs",
+        "composeMs"
+      ],
+      "stageP50": {
+        "cameraMs": 9.16992,
+        "generationMs": 2.091008,
+        "gatherMs": 29.307392,
+        "reconstructionMs": 0.0,
+        "composeMs": 2.016256
+      }
+    },
+    {
+      "case": "profile-r2-m2",
+      "mode": 2,
+      "passed": true,
+      "profiled": true,
+      "samples": 224,
+      "pipelineGpuP50Ms": 62.012415999999995,
+      "pipelineGpuP95Ms": 65.2611584,
+      "sceneAndPipelineGpuP50Ms": 63.434239999999996,
+      "sceneAndPipelineGpuP95Ms": 66.7963904,
+      "appFps": 15.294925549444415,
+      "applicationWindow": "headless",
+      "appSteadyIntervalSamples": 223,
+      "appSteadyFps": 15.246073853931316,
+      "appSteadyMeanMs": 65.59065695081507,
+      "appSteadyP50Ms": 65.18070003949106,
+      "appSteadyP95Ms": 68.66189003922045,
+      "rawStartupSensitiveTrackerFps": 15.294925549444415,
+      "eligibleForSteadyRanking": true,
+      "competingProcessesObserved": [],
+      "fpsScope": "Observed application frame tracker; synchronized profiling adds benchmark overhead",
+      "acquisitionWallSecondsIncludingStartupAndCapture": 66.26771309995092,
+      "stageFields": [
+        "frame",
+        "cameraMs",
+        "generationMs",
+        "gatherMs",
+        "reconstructionMs",
+        "composeMs"
+      ],
+      "stageP50": {
+        "cameraMs": 9.153535999999999,
+        "generationMs": 2.5640959999999997,
+        "gatherMs": 48.157696,
+        "reconstructionMs": 0.0,
+        "composeMs": 2.0316159999999996
+      }
+    },
+    {
+      "case": "uncaptured-moving-m0",
+      "mode": 0,
+      "passed": true,
+      "profiled": false,
+      "samples": 0,
+      "pipelineGpuP50Ms": null,
+      "pipelineGpuP95Ms": null,
+      "sceneAndPipelineGpuP50Ms": null,
+      "sceneAndPipelineGpuP95Ms": null,
+      "appFps": 23.1080113521437,
+      "applicationWindow": "headless",
+      "appSteadyIntervalSamples": 223,
+      "appSteadyFps": 22.99256550558015,
+      "appSteadyMeanMs": 43.49231927847749,
+      "appSteadyP50Ms": 43.26690000016242,
+      "appSteadyP95Ms": 45.53962002974003,
+      "rawStartupSensitiveTrackerFps": 23.1080113521437,
+      "eligibleForSteadyRanking": true,
+      "competingProcessesObserved": [],
+      "fpsScope": "Observed application frame tracker without synchronized profiling",
+      "acquisitionWallSecondsIncludingStartupAndCapture": 47.977080299984664
+    },
+    {
+      "case": "uncaptured-moving-m1",
+      "mode": 1,
+      "passed": true,
+      "profiled": false,
+      "samples": 0,
+      "pipelineGpuP50Ms": null,
+      "pipelineGpuP95Ms": null,
+      "sceneAndPipelineGpuP50Ms": null,
+      "sceneAndPipelineGpuP95Ms": null,
+      "appFps": 23.898127063892993,
+      "applicationWindow": "headless",
+      "appSteadyIntervalSamples": 223,
+      "appSteadyFps": 23.58059540159259,
+      "appSteadyMeanMs": 42.40775022722547,
+      "appSteadyP50Ms": 42.26130002643913,
+      "appSteadyP95Ms": 44.23799995565787,
+      "rawStartupSensitiveTrackerFps": 23.898127063892993,
+      "eligibleForSteadyRanking": true,
+      "competingProcessesObserved": [],
+      "fpsScope": "Observed application frame tracker without synchronized profiling",
+      "acquisitionWallSecondsIncludingStartupAndCapture": 55.10378270002548
+    },
+    {
+      "case": "uncaptured-moving-m2",
+      "mode": 2,
+      "passed": true,
+      "profiled": false,
+      "samples": 0,
+      "pipelineGpuP50Ms": null,
+      "pipelineGpuP95Ms": null,
+      "sceneAndPipelineGpuP50Ms": null,
+      "sceneAndPipelineGpuP95Ms": null,
+      "appFps": 16.539629903548505,
+      "applicationWindow": "headless",
+      "appSteadyIntervalSamples": 223,
+      "appSteadyFps": 16.28462070270168,
+      "appSteadyMeanMs": 61.40763228425063,
+      "appSteadyP50Ms": 61.10469996929169,
+      "appSteadyP95Ms": 65.43828998692334,
+      "rawStartupSensitiveTrackerFps": 16.539629903548505,
+      "eligibleForSteadyRanking": true,
+      "competingProcessesObserved": [],
+      "fpsScope": "Observed application frame tracker without synchronized profiling",
+      "acquisitionWallSecondsIncludingStartupAndCapture": 59.36045360006392
+    }
+  ],
+  "videos": [
+    {
+      "passed": true,
+      "variant": "footprints",
+      "path": "$RT_ARCHIVE\\videos\\video-footprints\\dolly-8s.mp4",
+      "sha256": "a855de300bfca4e4a2625608a899431bd45407665f91e798c6d44056ef5e20cc",
+      "width": 1920,
+      "height": 1080,
+      "durationSeconds": 8.0,
+      "encodedFrames": 240,
+      "encodedFps": 30,
+      "realFrames": 105,
+      "distinctDisplayedFrames": 104,
+      "recordingMeanFps": 13.146419063976229,
+      "firstCompletionSeconds": 0.1287576,
+      "lastPoseTimeSeconds": 7.9715513,
+      "playback": "Black until the first completed framebuffer, then hold the latest completed real frame; no acceleration, frame interpolation, or motion smoothing.",
+      "performanceScope": "Recording includes readback and disk I/O; separate uncaptured runs determine performance.",
+      "radianceHistory": false,
+      "imageDenoising": false,
+      "nrd": false,
+      "vr": false,
+      "emissionPhotonsPerFrame": 200000,
+      "internalResolution": [
+        1920,
+        1080
+      ]
+    },
+    {
+      "passed": true,
+      "variant": "r20-dynamic",
+      "path": "$RT_ARCHIVE\\videos\\video-r20-dynamic\\dolly-8s.mp4",
+      "sha256": "b3d1c6175d335d7a6981c02fa9af052d12e977404aab20ff7e316de126b5c5b9",
+      "width": 1920,
+      "height": 1080,
+      "durationSeconds": 8.0,
+      "encodedFrames": 240,
+      "encodedFps": 30,
+      "realFrames": 125,
+      "distinctDisplayedFrames": 123,
+      "recordingMeanFps": 15.5937349151836,
+      "firstCompletionSeconds": 0.1044767,
+      "lastPoseTimeSeconds": 7.9973979,
+      "playback": "Black until the first completed framebuffer, then hold the latest completed real frame; no acceleration, frame interpolation, or motion smoothing.",
+      "performanceScope": "Recording includes readback and disk I/O; separate uncaptured runs determine performance.",
+      "radianceHistory": true,
+      "imageDenoising": true,
+      "nrd": false,
+      "vr": false,
+      "emissionPhotonsPerFrame": 200000,
+      "internalResolution": [
+        1920,
+        1080
+      ]
+    },
+    {
+      "passed": true,
+      "variant": "r20-raw",
+      "path": "$RT_ARCHIVE\\videos\\video-r20-raw\\dolly-8s.mp4",
+      "sha256": "82147ea0b54bdf8e05c402e15dd5a5ac753366a71c12f1fb2727188a7ba90af7",
+      "width": 1920,
+      "height": 1080,
+      "durationSeconds": 8.0,
+      "encodedFrames": 240,
+      "encodedFps": 30,
+      "realFrames": 129,
+      "distinctDisplayedFrames": 128,
+      "recordingMeanFps": 16.18108269874519,
+      "firstCompletionSeconds": 0.0937825,
+      "lastPoseTimeSeconds": 7.9495885,
+      "playback": "Black until the first completed framebuffer, then hold the latest completed real frame; no acceleration, frame interpolation, or motion smoothing.",
+      "performanceScope": "Recording includes readback and disk I/O; separate uncaptured runs determine performance.",
+      "radianceHistory": false,
+      "imageDenoising": false,
+      "nrd": false,
+      "vr": false,
+      "emissionPhotonsPerFrame": 200000,
+      "internalResolution": [
+        1920,
+        1080
+      ]
+    },
+    {
+      "passed": true,
+      "variant": "rt1",
+      "path": "$RT_ARCHIVE\\videos\\video-rt1\\dolly-8s.mp4",
+      "sha256": "72c21b0c0ee8537a31ebc053f9888c63c5bd3de8cc9e91a2724b26b99d37a01e",
+      "width": 1920,
+      "height": 1080,
+      "durationSeconds": 8.0,
+      "encodedFrames": 240,
+      "encodedFps": 30,
+      "realFrames": 136,
+      "distinctDisplayedFrames": 135,
+      "recordingMeanFps": 17.05676973082901,
+      "firstCompletionSeconds": 0.0953428,
+      "lastPoseTimeSeconds": 7.9612049,
+      "playback": "Black until the first completed framebuffer, then hold the latest completed real frame; no acceleration, frame interpolation, or motion smoothing.",
+      "performanceScope": "Recording includes readback and disk I/O; separate uncaptured runs determine performance.",
+      "radianceHistory": false,
+      "imageDenoising": false,
+      "nrd": false,
+      "vr": false,
+      "emissionPhotonsPerFrame": 200000,
+      "internalResolution": [
+        1920,
+        1080
+      ]
+    },
+    {
+      "passed": true,
+      "variant": "strata",
+      "path": "$RT_ARCHIVE\\videos\\video-strata\\dolly-8s.mp4",
+      "sha256": "e9f1666dab984368f36b72149ac0cecb3a32c469bea3eacb65d96f2a3f13bd2b",
+      "width": 1920,
+      "height": 1080,
+      "durationSeconds": 8.0,
+      "encodedFrames": 240,
+      "encodedFps": 30,
+      "realFrames": 142,
+      "distinctDisplayedFrames": 140,
+      "recordingMeanFps": 17.751946387611103,
+      "firstCompletionSeconds": 0.0949044,
+      "lastPoseTimeSeconds": 7.988709,
+      "playback": "Black until the first completed framebuffer, then hold the latest completed real frame; no acceleration, frame interpolation, or motion smoothing.",
+      "performanceScope": "Recording includes readback and disk I/O; separate uncaptured runs determine performance.",
+      "radianceHistory": false,
+      "imageDenoising": false,
+      "nrd": false,
+      "vr": false,
+      "emissionPhotonsPerFrame": 200000,
+      "internalResolution": [
+        1920,
+        1080
+      ]
+    },
+    {
+      "passed": true,
+      "variant": "v6",
+      "path": "$RT_ARCHIVE\\videos\\video-v6\\dolly-8s.mp4",
+      "sha256": "37a52e4892ba7628e297556513581b9e31818345e4b9f2fda897e601923b8c99",
+      "width": 1920,
+      "height": 1080,
+      "durationSeconds": 8.0,
+      "encodedFrames": 240,
+      "encodedFps": 30,
+      "realFrames": 199,
+      "distinctDisplayedFrames": 197,
+      "recordingMeanFps": 24.918998467192132,
+      "firstCompletionSeconds": 0.0739963,
+      "lastPoseTimeSeconds": 7.9870881,
+      "playback": "Black until the first completed framebuffer, then hold the latest completed real frame; no acceleration, frame interpolation, or motion smoothing.",
+      "performanceScope": "Recording includes readback and disk I/O; separate uncaptured runs determine performance.",
+      "radianceHistory": false,
+      "imageDenoising": false,
+      "nrd": false,
+      "vr": false,
+      "emissionPhotonsPerFrame": 200000,
+      "internalResolution": [
+        1920,
+        1080
+      ]
+    }
+  ],
+  "referenceIndependentSeedDifference": {
+    "full": {
+      "rectangle": [
+        0,
+        0,
+        1920,
+        1080
+      ],
+      "nrmse": 0.011139448310865498,
+      "meanRGB": [
+        0.2013852752211653,
+        0.17294402185965468,
+        0.1295328613628208
+      ],
+      "referenceMeanRGB": [
+        0.2013875601735012,
+        0.17294867077175483,
+        0.12953379116676472
+      ],
+      "meanRelativeErrorRGB": [
+        -1.1346045078093806e-05,
+        -2.688029968311638e-05,
+        -7.1780802178869905e-06
+      ],
+      "nonpositiveFraction": 0.4997386188271605
+    },
+    "room": {
+      "rectangle": [
+        450,
+        26,
+        1470,
+        1046
+      ],
+      "nrmse": 0.011139448310865498,
+      "meanRGB": [
+        0.4013768807176167,
+        0.344691199277374,
+        0.2581693015397397
+      ],
+      "referenceMeanRGB": [
+        0.40138143480946953,
+        0.3447004649291722,
+        0.2581711547129982
+      ],
+      "meanRelativeErrorRGB": [
+        -1.1346045078069877e-05,
+        -2.6880299683120283e-05,
+        -7.178080217828215e-06
+      ],
+      "nonpositiveFraction": 0.0029392541330257593
+    },
+    "causticWall": {
+      "rectangle": [
+        870,
+        450,
+        1320,
+        800
+      ],
+      "nrmse": 0.0183525820689322,
+      "meanRGB": [
+        0.2643643043154762,
+        0.24774369845920138,
+        0.1910989563957093
+      ],
+      "referenceMeanRGB": [
+        0.264319332062252,
+        0.2477134517609127,
+        0.191082371109251
+      ],
+      "meanRelativeErrorRGB": [
+        0.00017014363979099366,
+        0.0001221035760217085,
+        8.679652843972881e-05
+      ],
+      "nonpositiveFraction": 0.0
+    },
+    "waterEdge": {
+      "rectangle": [
+        460,
+        200,
+        1458,
+        402
+      ],
+      "nrmse": 0.00771565154430684,
+      "meanRGB": [
+        0.6538945538304283,
+        0.5964766193395116,
+        0.4641187260029285
+      ],
+      "referenceMeanRGB": [
+        0.653920570960435,
+        0.5965045164183929,
+        0.4641339815562461
+      ],
+      "meanRelativeErrorRGB": [
+        -3.978637645319014e-05,
+        -4.676759037599996e-05,
+        -3.286885667452793e-05
+      ],
+      "nonpositiveFraction": 0.0
+    },
+    "contact": {
+      "rectangle": [
+        602,
+        945,
+        845,
+        1010
+      ],
+      "nrmse": 0.01776102623835077,
+      "meanRGB": [
+        0.2645270511522139,
+        0.2139255930630985,
+        0.17059071810421367
+      ],
+      "referenceMeanRGB": [
+        0.26439258059809273,
+        0.21385565960320463,
+        0.17052171881646436
+      ],
+      "meanRelativeErrorRGB": [
+        0.0005086018443369324,
+        0.00032701243457210465,
+        0.0004046363608589697
+      ],
+      "nonpositiveFraction": 0.0
+    },
+    "floorDetail": {
+      "rectangle": [
+        840,
+        990,
+        1070,
+        1025
+      ],
+      "nrmse": 0.010794043377927685,
+      "meanRGB": [
+        0.5432043229571041,
+        0.4901769337150621,
+        0.41996133176436334
+      ],
+      "referenceMeanRGB": [
+        0.5432355759899068,
+        0.49022726307744563,
+        0.42003548379270184
+      ],
+      "meanRelativeErrorRGB": [
+        -5.7531270380742754e-05,
+        -0.00010266536803273773,
+        -0.0001765375336124891
+      ],
+      "nonpositiveFraction": 0.0
+    }
+  },
+  "earlierCaptures": [
+    {
+      "case": "$RT_ARCHIVE\\rt0-r20-raw-s1337",
+      "metrics": {
+        "full": {
+          "rectangle": [
+            0,
+            0,
+            1920,
+            1080
+          ],
+          "nrmse": 0.2518475960894923,
+          "meanRGB": [
+            0.20200699313741063,
+            0.1734976829773588,
+            0.1300784403449119
+          ],
+          "referenceMeanRGB": [
+            0.2013875601735012,
+            0.17294867077175483,
+            0.12953379116676472
+          ],
+          "meanRelativeErrorRGB": [
+            0.0030758253557258857,
+            0.0031744228108495417,
+            0.004204688006436701
+          ],
+          "nonpositiveFraction": 0.5013850308641975
+        },
+        "room": {
+          "rectangle": [
+            450,
+            26,
+            1470,
+            1046
+          ],
+          "nrmse": 0.2518475960894923,
+          "meanRGB": [
+            0.4026160140039741,
+            0.34579468994795387,
+            0.25925668387082784
+          ],
+          "referenceMeanRGB": [
+            0.40138143480946953,
+            0.3447004649291722,
+            0.2581711547129982
+          ],
+          "meanRelativeErrorRGB": [
+            0.0030758253557258597,
+            0.0031744228108496588,
+            0.004204688006436741
+          ],
+          "nonpositiveFraction": 0.006220684352172242
+        },
+        "causticWall": {
+          "rectangle": [
+            870,
+            450,
+            1320,
+            800
+          ],
+          "nrmse": 0.3102955317994686,
+          "meanRGB": [
+            0.2619028488838247,
+            0.2469871372155254,
+            0.18980106405813899
+          ],
+          "referenceMeanRGB": [
+            0.264319332062252,
+            0.2477134517609127,
+            0.191082371109251
+          ],
+          "meanRelativeErrorRGB": [
+            -0.009142286943499736,
+            -0.0029320755099255516,
+            -0.006705522040960167
+          ],
+          "nonpositiveFraction": 0.0
+        },
+        "waterEdge": {
+          "rectangle": [
+            460,
+            200,
+            1458,
+            402
+          ],
+          "nrmse": 0.23537368616221793,
+          "meanRGB": [
+            0.6540669218386419,
+            0.5969576877206897,
+            0.4649126969693419
+          ],
+          "referenceMeanRGB": [
+            0.653920570960435,
+            0.5965045164183929,
+            0.4641339815562461
+          ],
+          "meanRelativeErrorRGB": [
+            0.00022380528263847544,
+            0.0007597114352424632,
+            0.001677781511460936
+          ],
+          "nonpositiveFraction": 0.005302684577074942
+        },
+        "contact": {
+          "rectangle": [
+            602,
+            945,
+            845,
+            1010
+          ],
+          "nrmse": 0.29394941521832846,
+          "meanRGB": [
+            0.2618837565105808,
+            0.21258965371248537,
+            0.17059584405314768
+          ],
+          "referenceMeanRGB": [
+            0.26439258059809273,
+            0.21385565960320463,
+            0.17052171881646436
+          ],
+          "meanRelativeErrorRGB": [
+            -0.009489010931534458,
+            -0.005919908283317145,
+            0.0004346967482957546
+          ],
+          "nonpositiveFraction": 0.0
+        },
+        "floorDetail": {
+          "rectangle": [
+            840,
+            990,
+            1070,
+            1025
+          ],
+          "nrmse": 0.2516705291924789,
+          "meanRGB": [
+            0.5364062590860061,
+            0.4856382073827597,
+            0.41478742116981226
+          ],
+          "referenceMeanRGB": [
+            0.5432355759899068,
+            0.49022726307744563,
+            0.42003548379270184
+          ],
+          "meanRelativeErrorRGB": [
+            -0.012571556808399342,
+            -0.009361078096468401,
+            -0.012494331610992235
+          ],
+          "nonpositiveFraction": 0.0
+        }
+      }
+    },
+    {
+      "case": "$RT_ARCHIVE\\rt1-raw-s1337-r2",
+      "metrics": {
+        "full": {
+          "rectangle": [
+            0,
+            0,
+            1920,
+            1080
+          ],
+          "nrmse": 0.25184759601700707,
+          "meanRGB": [
+            0.2020069931301311,
+            0.17349768298202867,
+            0.13007844033734123
+          ],
+          "referenceMeanRGB": [
+            0.2013875601735012,
+            0.17294867077175483,
+            0.12953379116676472
+          ],
+          "meanRelativeErrorRGB": [
+            0.0030758253195789756,
+            0.0031744228378510534,
+            0.004204687947991208
+          ],
+          "nonpositiveFraction": 0.5013850308641975
+        },
+        "room": {
+          "rectangle": [
+            450,
+            26,
+            1470,
+            1046
+          ],
+          "nrmse": 0.25184759601700707,
+          "meanRGB": [
+            0.4026160139894654,
+            0.3457946899572613,
+            0.25925668385573897
+          ],
+          "referenceMeanRGB": [
+            0.40138143480946953,
+            0.3447004649291722,
+            0.2581711547129982
+          ],
+          "meanRelativeErrorRGB": [
+            0.0030758253195788776,
+            0.0031744228378511995,
+            0.004204687947991503
+          ],
+          "nonpositiveFraction": 0.006220684352172242
+        },
+        "causticWall": {
+          "rectangle": [
+            870,
+            450,
+            1320,
+            800
+          ],
+          "nrmse": 0.3102955317070919,
+          "meanRGB": [
+            0.2619028488802058,
+            0.24698713721947538,
+            0.18980106406002528
+          ],
+          "referenceMeanRGB": [
+            0.264319332062252,
+            0.2477134517609127,
+            0.191082371109251
+          ],
+          "meanRelativeErrorRGB": [
+            -0.009142286957191065,
+            -0.0029320754939797912,
+            -0.006705522031088525
+          ],
+          "nonpositiveFraction": 0.0
+        },
+        "waterEdge": {
+          "rectangle": [
+            460,
+            200,
+            1458,
+            402
+          ],
+          "nrmse": 0.235373686112689,
+          "meanRGB": [
+            0.6540669217562857,
+            0.596957687718061,
+            0.4649126969525826
+          ],
+          "referenceMeanRGB": [
+            0.653920570960435,
+            0.5965045164183929,
+            0.4641339815562461
+          ],
+          "meanRelativeErrorRGB": [
+            0.00022380515669621792,
+            0.0007597114308356649,
+            0.0016777814753521467
+          ],
+          "nonpositiveFraction": 0.005302684577074942
+        },
+        "contact": {
+          "rectangle": [
+            602,
+            945,
+            845,
+            1010
+          ],
+          "nrmse": 0.2939494153574843,
+          "meanRGB": [
+            0.2618837565077506,
+            0.2125896537170255,
+            0.1705958440881423
+          ],
+          "referenceMeanRGB": [
+            0.26439258059809273,
+            0.21385565960320463,
+            0.17052171881646436
+          ],
+          "meanRelativeErrorRGB": [
+            -0.009489010942239131,
+            -0.00591990826208719,
+            0.0004346969535166412
+          ],
+          "nonpositiveFraction": 0.0
+        },
+        "floorDetail": {
+          "rectangle": [
+            840,
+            990,
+            1070,
+            1025
+          ],
+          "nrmse": 0.25167052870622203,
+          "meanRGB": [
+            0.5364062593210929,
+            0.4856382078177625,
+            0.41478742146552167
+          ],
+          "referenceMeanRGB": [
+            0.5432355759899068,
+            0.49022726307744563,
+            0.42003548379270184
+          ],
+          "meanRelativeErrorRGB": [
+            -0.01257155637564652,
+            -0.009361077209119115,
+            -0.01249433090698171
+          ],
+          "nonpositiveFraction": 0.0
+        }
+      }
+    },
+    {
+      "case": "$RT_ARCHIVE\\rt2-final-s1337",
+      "metrics": {
+        "full": {
+          "rectangle": [
+            0,
+            0,
+            1920,
+            1080
+          ],
+          "nrmse": 0.36759202832453286,
+          "meanRGB": [
+            0.20107951084684986,
+            0.17256398043740886,
+            0.1291032127809951
+          ],
+          "referenceMeanRGB": [
+            0.2013875601735012,
+            0.17294867077175483,
+            0.12953379116676472
+          ],
+          "meanRelativeErrorRGB": [
+            -0.0015296343348415171,
+            -0.0022243035036311276,
+            -0.0033240622534956086
+          ],
+          "nonpositiveFraction": 0.5013850308641975
+        },
+        "room": {
+          "rectangle": [
+            450,
+            26,
+            1470,
+            1046
+          ],
+          "nrmse": 0.36759202832453286,
+          "meanRGB": [
+            0.400767467985417,
+            0.343933746477327,
+            0.25731297772267536
+          ],
+          "referenceMeanRGB": [
+            0.40138143480946953,
+            0.3447004649291722,
+            0.2581711547129982
+          ],
+          "meanRelativeErrorRGB": [
+            -0.001529634334841511,
+            -0.0022243035036311016,
+            -0.0033240622534954534
+          ],
+          "nonpositiveFraction": 0.006220684352172242
+        },
+        "causticWall": {
+          "rectangle": [
+            870,
+            450,
+            1320,
+            800
+          ],
+          "nrmse": 0.4098292343970797,
+          "meanRGB": [
+            0.2607675686250367,
+            0.24412884442080107,
+            0.18792804204300045
+          ],
+          "referenceMeanRGB": [
+            0.264319332062252,
+            0.2477134517609127,
+            0.191082371109251
+          ],
+          "meanRelativeErrorRGB": [
+            -0.013437395628628482,
+            -0.014470781924154056,
+            -0.01650769271879645
+          ],
+          "nonpositiveFraction": 0.0
+        },
+        "waterEdge": {
+          "rectangle": [
+            460,
+            200,
+            1458,
+            402
+          ],
+          "nrmse": 0.15849490772638858,
+          "meanRGB": [
+            0.6546900282735959,
+            0.5979251337013555,
+            0.46439339322001666
+          ],
+          "referenceMeanRGB": [
+            0.653920570960435,
+            0.5965045164183929,
+            0.4641339815562461
+          ],
+          "meanRelativeErrorRGB": [
+            0.0011766831436894351,
+            0.0023815700365396376,
+            0.0005589154728571505
+          ],
+          "nonpositiveFraction": 0.005302684577074942
+        },
+        "contact": {
+          "rectangle": [
+            602,
+            945,
+            845,
+            1010
+          ],
+          "nrmse": 0.3263357494982077,
+          "meanRGB": [
+            0.2628102701054736,
+            0.20928272000944698,
+            0.16796174110819967
+          ],
+          "referenceMeanRGB": [
+            0.26439258059809273,
+            0.21385565960320463,
+            0.17052171881646436
+          ],
+          "meanRelativeErrorRGB": [
+            -0.005984700815127782,
+            -0.021383299381659792,
+            -0.01501261965943493
+          ],
+          "nonpositiveFraction": 0.0
+        },
+        "floorDetail": {
+          "rectangle": [
+            840,
+            990,
+            1070,
+            1025
+          ],
+          "nrmse": 0.3469505824591262,
+          "meanRGB": [
+            0.5338088838959703,
+            0.4801395586355132,
+            0.4122649404786018
+          ],
+          "referenceMeanRGB": [
+            0.5432355759899068,
+            0.49022726307744563,
+            0.42003548379270184
+          ],
+          "meanRelativeErrorRGB": [
+            -0.0173528622030301,
+            -0.02057760798248131,
+            -0.018499730651172802
+          ],
+          "nonpositiveFraction": 0.0
+        }
+      }
+    }
+  ],
+  "blackPixels": [
+    {
+      "case": "$RT_ARCHIVE\\rt0-r20-raw-s1337",
+      "referenceLitPixels": 1020605,
+      "exactZeroPixels": 1661,
+      "darkOutlierPixels": 1663,
+      "darkOutlierFraction": 0.0016294256837855977,
+      "definition": "fixed room ROI; reference luminance >= .05; candidate luminance <= .01 and < .1 reference",
+      "darkReasonCounts": {
+        "miss": 1663,
+        "bsdfTermination": 1061,
+        "tirZeroBranch": 0,
+        "coverageMissing": 0,
+        "zeroPhotonEstimate": 0,
+        "cameraDepthLimit": 0,
+        "nonfinite": 0,
+        "queryOverflow": 0
+      },
+      "darkWithZeroValidReceivers": 1661,
+      "limitations": "Reason bits are ORed across both camera branches, not exclusive causal attribution; reference remains provisional."
+    },
+    {
+      "case": "$RT_ARCHIVE\\rt1-raw-s1337-r2",
+      "referenceLitPixels": 1020605,
+      "exactZeroPixels": 1661,
+      "darkOutlierPixels": 1663,
+      "darkOutlierFraction": 0.0016294256837855977,
+      "definition": "fixed room ROI; reference luminance >= .05; candidate luminance <= .01 and < .1 reference",
+      "darkReasonCounts": {
+        "miss": 1663,
+        "bsdfTermination": 1061,
+        "tirZeroBranch": 0,
+        "coverageMissing": 0,
+        "zeroPhotonEstimate": 0,
+        "cameraDepthLimit": 0,
+        "nonfinite": 0,
+        "queryOverflow": 0
+      },
+      "darkWithZeroValidReceivers": 1661,
+      "limitations": "Reason bits are ORed across both camera branches, not exclusive causal attribution; reference remains provisional."
+    },
+    {
+      "case": "$RT_ARCHIVE\\rt2-final-s1337",
+      "referenceLitPixels": 1020605,
+      "exactZeroPixels": 1661,
+      "darkOutlierPixels": 1662,
+      "darkOutlierFraction": 0.0016284458727911387,
+      "definition": "fixed room ROI; reference luminance >= .05; candidate luminance <= .01 and < .1 reference",
+      "darkReasonCounts": {
+        "miss": 1661,
+        "bsdfTermination": 1062,
+        "tirZeroBranch": 0,
+        "coverageMissing": 0,
+        "zeroPhotonEstimate": 0,
+        "cameraDepthLimit": 0,
+        "nonfinite": 0,
+        "queryOverflow": 0
+      },
+      "darkWithZeroValidReceivers": 1661,
+      "limitations": "Reason bits are ORed across both camera branches, not exclusive causal attribution; reference remains provisional."
+    }
+  ],
+  "qualitySummary": {
+    "0": {
+      "full": 0.2500569100198377,
+      "room": 0.2500569100198377,
+      "causticWall": 0.31696993413132896,
+      "waterEdge": 0.2325516343196808,
+      "contact": 0.2939494153497941,
+      "floorDetail": 0.25304581022008016
+    },
+    "1": {
+      "full": 0.2362866451659161,
+      "room": 0.2362866451659161,
+      "causticWall": 0.3279449825917086,
+      "waterEdge": 0.22349827140750358,
+      "contact": 0.28350666356501825,
+      "floorDetail": 0.25754270540728336
+    },
+    "2": {
+      "full": 0.2739241994769846,
+      "room": 0.2739241994769846,
+      "causticWall": 0.535682918403824,
+      "waterEdge": 0.17086642412723543,
+      "contact": 0.3262894041909282,
+      "floorDetail": 0.363568490983073
+    }
+  },
+  "rt2QualityGate": {
+    "causticWallRelativeReduction": -0.6900117668001802,
+    "requiredReduction": 0.3,
+    "causticWallNrmse": 0.535682918403824,
+    "requiredNrmseMaximum": 0.15,
+    "passed": false,
+    "peakWidthGate": "not certified; must not infer detail preservation from sharper-looking lines"
+  }
+}

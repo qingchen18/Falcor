@@ -1,0 +1,351 @@
+[
+  {
+    "sourceArchive": "Start-HRender.bat",
+    "path": "Start-HRender.bat",
+    "sourceSha256": "c8d9ef0ddcacd1accad5249e69cb7e7d394ffd86583199a14deb81d677576499",
+    "distributedSha256": "c8d9ef0ddcacd1accad5249e69cb7e7d394ffd86583199a14deb81d677576499"
+  },
+  {
+    "sourceArchive": "run-hrender.ps1",
+    "path": "tools/run-hrender.ps1",
+    "sourceSha256": "072803ce503d5b0845aea686d89bfd9684dac92b912bb3a39c1909214f9cc940",
+    "distributedSha256": "072803ce503d5b0845aea686d89bfd9684dac92b912bb3a39c1909214f9cc940"
+  },
+  {
+    "sourceArchive": "run-sspm-v6.ps1",
+    "path": "tools/run-sspm-v6.ps1",
+    "sourceSha256": "dc7c6b4fd69d53707e7fbefde047394998df8427aabbb0e50916a0fa05b6f34c",
+    "distributedSha256": "dc7c6b4fd69d53707e7fbefde047394998df8427aabbb0e50916a0fa05b6f34c"
+  },
+  {
+    "sourceArchive": "run-sspm-quality.ps1",
+    "path": "tools/run-sspm-quality.ps1",
+    "sourceSha256": "6153144d7c6b5663b369809bbb5afbc3e9b6ff46ea52eea50e945295f325fb1e",
+    "distributedSha256": "6153144d7c6b5663b369809bbb5afbc3e9b6ff46ea52eea50e945295f325fb1e"
+  },
+  {
+    "sourceArchive": "run-sspm-realtime.ps1",
+    "path": "tools/run-sspm-realtime.ps1",
+    "sourceSha256": "6d0af6964dae1a7644d1e4766b1703ba77066482cc25f4b2618f962666165fda",
+    "distributedSha256": "6d0af6964dae1a7644d1e4766b1703ba77066482cc25f4b2618f962666165fda"
+  },
+  {
+    "sourceArchive": "run-sspm-bsdf-comparison.ps1",
+    "path": "tools/run-sspm-bsdf-comparison.ps1",
+    "sourceSha256": "92d57f7f7996680be8fd8b5bc8c77326a9ef0e53e408204dcf24d6b940d975d9",
+    "distributedSha256": "92d57f7f7996680be8fd8b5bc8c77326a9ef0e53e408204dcf24d6b940d975d9"
+  },
+  {
+    "sourceArchive": "run-sspm-game.ps1",
+    "path": "tools/run-sspm-game.ps1",
+    "sourceSha256": "2a342346c3856b9fd2a3b5cb5b6fb29648413e2ca22e532df2fe8660d0517b2b",
+    "distributedSha256": "2a342346c3856b9fd2a3b5cb5b6fb29648413e2ca22e532df2fe8660d0517b2b"
+  },
+  {
+    "sourceArchive": "ACCEPTANCE.md",
+    "path": "docs/migration/ACCEPTANCE.md",
+    "sourceSha256": "7abe6883a29201c6cec22c60168aa02466bd39534989c2584b0d5e91803e681f",
+    "distributedSha256": "6f73de176fbb44f9b32ee2b1fdcb556ac0ba22c2817cd9525f960ecff82f03fa",
+    "transformation": "Historical scope notice and portable links added; excluded media links converted to explicit archive references."
+  },
+  {
+    "sourceArchive": "denoising-and-display.md",
+    "path": "docs/migration/denoising-and-display.md",
+    "sourceSha256": "026598370815f380cf3f44529406a8617a7b5a70637ecdcba494b60bd3d58638",
+    "distributedSha256": "eadfa92f472409dcc2a25d9e4575042592139fc219a08c344f79cfca7e5964df",
+    "transformation": "Historical scope notice and portable links added; excluded media links converted to explicit archive references."
+  },
+  {
+    "sourceArchive": "material-compatibility.md",
+    "path": "docs/migration/material-compatibility.md",
+    "sourceSha256": "2f96f691a869f3ecee0b452d5cb54be6b7c6b76aa389b450d912f4a55bfb7381",
+    "distributedSha256": "0920356501b92961bb861980619ad6c643a5fcdcec6dc2913aa123e4d277d9a9",
+    "transformation": "Historical scope notice and portable links added; excluded media links converted to explicit archive references."
+  },
+  {
+    "sourceArchive": "P3-vbuffer-validation.md",
+    "path": "docs/migration/P3-vbuffer-validation.md",
+    "sourceSha256": "1e9a9ad7a2b1df1fbd3110c64ec8644e51542caac3164cad67fd8d5dfd3ff813",
+    "distributedSha256": "13716e86397d8f5facf0975a94354dc34a6ddeddf580302da69cc0da5288e7c6",
+    "transformation": "Historical scope notice and portable links added; excluded media links converted to explicit archive references."
+  },
+  {
+    "sourceArchive": "P4-SSPM.md",
+    "path": "docs/migration/P4-SSPM.md",
+    "sourceSha256": "bb4561a17f7e5c0df4a030020be515c61634f76ef62886b0cd891632f527d2c2",
+    "distributedSha256": "a9d3216745aca7051b7fcea1b2edf6f2e467cb04130253d417349a352e1b3959",
+    "transformation": "Historical scope notice and portable links added; excluded media links converted to explicit archive references."
+  },
+  {
+    "sourceArchive": "P5-temporal-validation.md",
+    "path": "docs/migration/P5-temporal-validation.md",
+    "sourceSha256": "8daefcb510576caee623173fe6cfb4fb6a2ece41329c09f5aa00b339c9d2e39b",
+    "distributedSha256": "0b1ed522a0fae5db67596a35f1f451bbefa773a5d684118c50e02d7634fa8408",
+    "transformation": "Historical scope notice and portable links added; excluded media links converted to explicit archive references."
+  },
+  {
+    "sourceArchive": "p6-display-contract.md",
+    "path": "docs/migration/p6-display-contract.md",
+    "sourceSha256": "755ef8ed61e6f43cbc51b813c522edf01bf073bba8aaa6e2d7ac9d64e6353540",
+    "distributedSha256": "5289235989534006fd182b2b20e4007d41ba12688d0eb35191441df342014528",
+    "transformation": "Historical scope notice and portable links added; excluded media links converted to explicit archive references."
+  },
+  {
+    "sourceArchive": "p6-rtpm.md",
+    "path": "docs/migration/p6-rtpm.md",
+    "sourceSha256": "d2544d086fae2f52ed91ff0ad03c7a833fa887c7378649177ed1f1bd067abf77",
+    "distributedSha256": "946cf56a1b52c0ff9da4e46b1d5c2a6123215db12ad84f287a7a8c0b4e06cc13",
+    "transformation": "Historical scope notice and portable links added; excluded media links converted to explicit archive references."
+  },
+  {
+    "sourceArchive": "resource-contracts.md",
+    "path": "docs/migration/resource-contracts.md",
+    "sourceSha256": "775dc8509ab8aa55845bbe1d5f387ef2f01ade2d4534c9b457934d5f56dc79b2",
+    "distributedSha256": "69f6ab1022c8e383ab8e7bcb99884eef244ebaafc877a0fad26079efa465dd7a",
+    "transformation": "Historical scope notice and portable links added; excluded media links converted to explicit archive references."
+  },
+  {
+    "sourceArchive": "source-port-map.md",
+    "path": "docs/migration/source-port-map.md",
+    "sourceSha256": "6be04200c6fb600bb675a781792ef30e55d84de1e566a38cfd6a52980830dcd2",
+    "distributedSha256": "eb9105650c3224c1fe944a68504317dff178de7faabd8bb18faca7fda6eeefb4",
+    "transformation": "Historical scope notice and portable links added; excluded media links converted to explicit archive references."
+  },
+  {
+    "sourceArchive": "WORKLOG.md",
+    "path": "docs/migration/WORKLOG.md",
+    "sourceSha256": "dc366ce00349eab1b11ba5441976eaa300f19be2edb8f659e5f3ac4a7b8f50d5",
+    "distributedSha256": "35e4cc64a1d17de38ce6b08bb4b6a2f6432b48a781c822d8d4d26bdc65cda160",
+    "transformation": "Historical scope notice and portable links added; excluded media links converted to explicit archive references."
+  },
+  {
+    "sourceArchive": "SSPM-Algorithm-Review.md",
+    "path": "docs/review/SSPM-Algorithm-Review.md",
+    "sourceSha256": "6353669085452270d80bad5101cac4cb879630a1251212a562a23c9ca99bed40",
+    "distributedSha256": "37da9fa8e15bdc71fbb4ea8d54cb749d616ea0a1b64166b71cdc4f6d03932dce",
+    "transformation": "Historical scope notice and portable links added; excluded media links converted to explicit archive references."
+  },
+  {
+    "sourceArchive": "SSPM-BSDF-First-Optimization-Plan.md",
+    "path": "docs/review/SSPM-BSDF-First-Optimization-Plan.md",
+    "sourceSha256": "187d910bad4ce9fbd8203cce316cdee3765a9c5bf13f1abb4495c56ca2f77678",
+    "distributedSha256": "cdcbf0f817d40ce26144852d27e4a8dbd6a79e8ec9ad4f69252e0361ac3b414f",
+    "transformation": "Historical scope notice and portable links added; excluded media links converted to explicit archive references."
+  },
+  {
+    "sourceArchive": "SSPM-Game-Development-Plan.md",
+    "path": "docs/review/SSPM-Game-Development-Plan.md",
+    "sourceSha256": "49fa71a2a6ed0db400c1182fcbd4dd13214c34da52c355c840f31eff6f491aa5",
+    "distributedSha256": "d5143924602c5829141ea2d13f8b9d6168525bd1cd11a987515bcd6056981591",
+    "transformation": "Historical scope notice and portable links added; excluded media links converted to explicit archive references."
+  },
+  {
+    "sourceArchive": "SSPM-Git-Submission-Plan.md",
+    "path": "docs/review/SSPM-Git-Submission-Plan.md",
+    "sourceSha256": "62a9a85e3791a51c515c88acf4dccabeb899cc335b3fc67cbdc0bd5620d7dbff",
+    "distributedSha256": "faa3fe5b744b9b0ef4b429acc7fa9ae3e33d6d0cdc839aac769fa7754400aaff",
+    "transformation": "Historical scope notice and portable links added; excluded media links converted to explicit archive references."
+  },
+  {
+    "sourceArchive": "SSPM-Global-Photons-Quality-Analysis.md",
+    "path": "docs/review/SSPM-Global-Photons-Quality-Analysis.md",
+    "sourceSha256": "9f4e5e5901864a257daa1552ab76024bcb865347d19ffe01dea6734a5e7907ec",
+    "distributedSha256": "7e6491fae537313c03f54f67aebd0777a42d127ffa301d152283cebbaa83a007",
+    "transformation": "Historical scope notice and portable links added; excluded media links converted to explicit archive references."
+  },
+  {
+    "sourceArchive": "SSPM-Offline-Quality-Plan.md",
+    "path": "docs/review/SSPM-Offline-Quality-Plan.md",
+    "sourceSha256": "927ba7723ccaf7f6b0e89c0d0a0a68001c672f0cdcd8051f6bf01bb324f9c81e",
+    "distributedSha256": "00a433334de270812a078e03b9d7621d792a772c4d7075260ad4692065179bd2",
+    "transformation": "Historical scope notice and portable links added; excluded media links converted to explicit archive references."
+  },
+  {
+    "sourceArchive": "SSPM-Realtime-Game-Optimization-Plan.md",
+    "path": "docs/review/SSPM-Realtime-Game-Optimization-Plan.md",
+    "sourceSha256": "a43ca2d64c1e20c4e5d23581fa171456991493edbcf4c137834f95b3c3f34976",
+    "distributedSha256": "7ea9ea2bda47e82e9e031d6ff454a5ed720205f26670b1d1dbd92a797145f445",
+    "transformation": "Historical scope notice and portable links added; excluded media links converted to explicit archive references."
+  },
+  {
+    "sourceArchive": "SSPM-Single-Frame-Black-Pixel-Fix-Plan.md",
+    "path": "docs/review/SSPM-Single-Frame-Black-Pixel-Fix-Plan.md",
+    "sourceSha256": "a4a9727b150666b11e208d226ee067bb794579faaebb831a769da59a5f6eb07c",
+    "distributedSha256": "33de9823c49b72d930e883a00454965ddae6604412e18d9293ec152f3f18547d",
+    "transformation": "Historical scope notice and portable links added; excluded media links converted to explicit archive references."
+  },
+  {
+    "sourceArchive": "SSPM-Adaptive-Acceptance.md",
+    "path": "docs/optimization/SSPM-Adaptive-Acceptance.md",
+    "sourceSha256": "5a87472e2f46b3315b811d7c62af681509b32dceeddd5c59a6401f916b759098",
+    "distributedSha256": "f5ca2c2863d9e7042ccbee4299c8534dc3596077a1e38e27c508c47be65bc4ce",
+    "transformation": "Historical scope notice and portable links added; excluded media links converted to explicit archive references."
+  },
+  {
+    "sourceArchive": "SSPM-Adaptive-Implementation.md",
+    "path": "docs/optimization/SSPM-Adaptive-Implementation.md",
+    "sourceSha256": "6983bd4f958b0d1e0e7be009cbde56e7c046e2e49ac03dd3ecd2a94978b1deab",
+    "distributedSha256": "da82c63fcf4cd7167278b5fc6dd10174a2c2575f1907d828b4770e9960ba275a",
+    "transformation": "Historical scope notice and portable links added; excluded media links converted to explicit archive references."
+  },
+  {
+    "sourceArchive": "SSPM-Adaptive-Validation.md",
+    "path": "docs/optimization/SSPM-Adaptive-Validation.md",
+    "sourceSha256": "07f0b6a47255ff1c4b9ec6e9410a78a3a677a43e05be01b893a8e3e0e7c64355",
+    "distributedSha256": "8557cd32fd295240ce9cdd35b579aebfd3995dd4c716d899392c6f6b9a8ee2ad",
+    "transformation": "Historical scope notice and portable links added; excluded media links converted to explicit archive references."
+  },
+  {
+    "sourceArchive": "SSPM-BSDF-First-Review.md",
+    "path": "docs/optimization/SSPM-BSDF-First-Review.md",
+    "sourceSha256": "3080493af13edb17ab1d1ee1c7eb1f6020b254b71c2e17b81f04c9ec3d0f2a50",
+    "distributedSha256": "7e64a9a12aa4681d95b1ca1c9056cba614b597f4062fab29ac1bc2a28d6a74ac",
+    "transformation": "Historical scope notice and portable links added; excluded media links converted to explicit archive references."
+  },
+  {
+    "sourceArchive": "SSPM-Game-S2-Review.md",
+    "path": "docs/optimization/SSPM-Game-S2-Review.md",
+    "sourceSha256": "45e7bd3b3b7422e053f16213ac8d0190f42273bb696e6db11b16a26c3c01d600",
+    "distributedSha256": "8a0d1c1bcc847fbd0ec258c365541b354586b929231c7d496bbffe6df686a137",
+    "transformation": "Historical scope notice and portable links added; excluded media links converted to explicit archive references."
+  },
+  {
+    "sourceArchive": "SSPM-Quality-Q0-Q6-Acceptance.md",
+    "path": "docs/optimization/SSPM-Quality-Q0-Q6-Acceptance.md",
+    "sourceSha256": "b0d803423620e32f0bfbb937331a568412fbb61454cac988e5890566c55048e8",
+    "distributedSha256": "c199e5ba51da111dfdcb8f86ddeee4f660c6c4e26e26440f8b58df522e9db6d4",
+    "transformation": "Historical scope notice and portable links added; excluded media links converted to explicit archive references."
+  },
+  {
+    "sourceArchive": "SSPM-Realtime-RT0-RT2-Review.md",
+    "path": "docs/optimization/SSPM-Realtime-RT0-RT2-Review.md",
+    "sourceSha256": "3e5fb6d10a21ccd2f60bf2c41d6c6c51d2aea404bb01a969a46bfba271accf0e",
+    "distributedSha256": "74aa61f7ef47186e7b5ada7fac9c9b41d845983e4f93368d29c9f9d1e5e6fb63",
+    "transformation": "Historical scope notice and portable links added; excluded media links converted to explicit archive references."
+  },
+  {
+    "sourceArchive": "SSPM-v6-Acceptance.md",
+    "path": "docs/optimization/SSPM-v6-Acceptance.md",
+    "sourceSha256": "5355b747e55641a4e2b29e8232f4c52996359065d74ab5a33f327cd2525f6bac",
+    "distributedSha256": "979778fc44af469a3c8a00d27d66d735c2cb4b2935045a94c139905a42b2056e",
+    "transformation": "Historical scope notice and portable links added; excluded media links converted to explicit archive references."
+  },
+  {
+    "sourceArchive": "sspm-quality-comparison-v5.png",
+    "path": "docs/delivery/images/v5-comparison.png",
+    "sourceSha256": "af6c90f2be148c6b29dede9dd12aaf496dbc84569f4b9419a28a3e7f32d8ad37",
+    "distributedSha256": "af6c90f2be148c6b29dede9dd12aaf496dbc84569f4b9419a28a3e7f32d8ad37"
+  },
+  {
+    "sourceArchive": "03d-camera-comparison-3m.png",
+    "path": "docs/delivery/images/v6-comparison.png",
+    "sourceSha256": "70c5a0d0d4ae9383a1c43b28f6e745415b6272e23c8cbf81495f6d3dfef4cb7d",
+    "distributedSha256": "70c5a0d0d4ae9383a1c43b28f6e745415b6272e23c8cbf81495f6d3dfef4cb7d"
+  },
+  {
+    "sourceArchive": "Q0-Q6-stage-sheet.png",
+    "path": "docs/delivery/images/Q0-Q6-stages.png",
+    "sourceSha256": "56b7d87d01ac3445fd02da86613cdf5f58ad1af5344e169b726173fe3bc8aa33",
+    "distributedSha256": "56b7d87d01ac3445fd02da86613cdf5f58ad1af5344e169b726173fe3bc8aa33"
+  },
+  {
+    "sourceArchive": "temporal-1337-raw-filtered.png",
+    "path": "docs/delivery/images/Q-dynamic-raw-reconstructed.png",
+    "sourceSha256": "25b5cc6cc2bab8a75c62aa11894d6bb66f7c1046a20a66d6846f914f0f684257",
+    "distributedSha256": "25b5cc6cc2bab8a75c62aa11894d6bb66f7c1046a20a66d6846f914f0f684257"
+  },
+  {
+    "sourceArchive": "stage-comparison.png",
+    "path": "docs/delivery/images/RT0-RT2-comparison.png",
+    "sourceSha256": "fdbb6d6631cbd94339e7ef300cb19279f296e068bd244a1cb1f67d89ffef933a",
+    "distributedSha256": "fdbb6d6631cbd94339e7ef300cb19279f296e068bd244a1cb1f67d89ffef933a"
+  },
+  {
+    "sourceArchive": "S2-single-frame-comparison.png",
+    "path": "docs/delivery/images/S2-single-frame-comparison.png",
+    "sourceSha256": "2d41eaed00f37f929db2bf03c19a6ac19621b548901f687bc34aa1c1590f1808",
+    "distributedSha256": "2d41eaed00f37f929db2bf03c19a6ac19621b548901f687bc34aa1c1590f1808"
+  },
+  {
+    "sourceArchive": "S2-motion-endpoints.png",
+    "path": "docs/delivery/images/S2-motion-endpoints.png",
+    "sourceSha256": "09be7992fa9fe8d2a862e1db3b501e6366723708ada29030b60a6a69317d2951",
+    "distributedSha256": "09be7992fa9fe8d2a862e1db3b501e6366723708ada29030b60a6a69317d2951"
+  },
+  {
+    "sourceArchive": "S2-scene-changes.png",
+    "path": "docs/delivery/images/S2-scene-changes.png",
+    "sourceSha256": "cc0f9e10a672993a7f201e9992b0e312ccbdcbd8e6d174640188af4b946debe9",
+    "distributedSha256": "cc0f9e10a672993a7f201e9992b0e312ccbdcbd8e6d174640188af4b946debe9"
+  },
+  {
+    "sourceArchive": "SSPM-Adaptive-Performance.json",
+    "path": "docs/delivery/evidence/v5-performance.json",
+    "sourceSha256": "b30043145ba101249952068941693df8419779e98ab82bed4312dd3475fbb4db",
+    "distributedSha256": "42f3b044241077c36f336c6b7e03b0c1f7c7bbc22765624f767d8b5d107bf094",
+    "transformation": "Local absolute path prefixes replaced by documented archive tokens; numerical values unchanged."
+  },
+  {
+    "sourceArchive": "SSPM-v6-Performance.json",
+    "path": "docs/delivery/evidence/v6-performance.json",
+    "sourceSha256": "45ce8c18fe50bbc3d5f8464b61dbe56dd29b912c54f7b1f40399769d42a50b76",
+    "distributedSha256": "4ea00d723a20de78f5b70b0f819c7f7dda4ffeec6cc68ed614a5b94c4b2ccfa8",
+    "transformation": "Local absolute path prefixes replaced by documented archive tokens; numerical values unchanged."
+  },
+  {
+    "sourceArchive": "SSPM-v6-Independent-Review.json",
+    "path": "docs/delivery/evidence/v6-independent-review.json",
+    "sourceSha256": "cb01ae5b436e706d7aeb97aa6af90dd4038754c75b6acccd30b2531e13842520",
+    "distributedSha256": "cb01ae5b436e706d7aeb97aa6af90dd4038754c75b6acccd30b2531e13842520",
+    "transformation": "Local absolute path prefixes replaced by documented archive tokens; numerical values unchanged."
+  },
+  {
+    "sourceArchive": "metrics.json",
+    "path": "docs/delivery/evidence/Q-static-metrics.json",
+    "sourceSha256": "c869e1880a2411bd080bf42af0f7306f776341747eb7dfb0cd74d816d12a9361",
+    "distributedSha256": "9379e65eab98ed1aed891da25a9d444adbb3653d248c50c7085821ab851e4cc7",
+    "transformation": "Local absolute path prefixes replaced by documented archive tokens; numerical values unchanged."
+  },
+  {
+    "sourceArchive": "metrics.json",
+    "path": "docs/delivery/evidence/Q-dynamic-metrics.json",
+    "sourceSha256": "6e3643b7b25e2433e73248deb9ccecc043bf5ef7b37309285b171e6a1fa5a2ff",
+    "distributedSha256": "30a8332a5e25919c1d5e0ce0b9260099dfda83f38ad29f8b0b13deba285a8db0",
+    "transformation": "Local absolute path prefixes replaced by documented archive tokens; numerical values unchanged."
+  },
+  {
+    "sourceArchive": "metrics.json",
+    "path": "docs/delivery/evidence/Q-performance-metrics.json",
+    "sourceSha256": "9bb5671df2567908e1fb927d795968a366b41a70fc7989956148a839b5d660c9",
+    "distributedSha256": "5ff55bdd294ca89f4d8919f5733c36b917673c10395b379b84bcd785f1e08030",
+    "transformation": "Local absolute path prefixes replaced by documented archive tokens; numerical values unchanged."
+  },
+  {
+    "sourceArchive": "final-summary.json",
+    "path": "docs/delivery/evidence/RT-final-summary.json",
+    "sourceSha256": "ba50e4d2563a74b1a83fa50c53c928d9f569f9c4c85d95f67d2ef9d7972525eb",
+    "distributedSha256": "8376b2df124b0f1140490d7db0c611fe32b9fe40efc7033e545248725243e9b4",
+    "transformation": "Local absolute path prefixes replaced by documented archive tokens; numerical values unchanged."
+  },
+  {
+    "sourceArchive": "review-metrics.json",
+    "path": "docs/delivery/evidence/RT-review-metrics.json",
+    "sourceSha256": "b5f24686195e7856b6e87f2e9d9ee9e147dfc1deb6b18a58f0616f881f86fb0b",
+    "distributedSha256": "4144fb3a0e830e77ed946f3aec243792a47c4128e67b95d85eb36837f4bef00f",
+    "transformation": "Local absolute path prefixes replaced by documented archive tokens; numerical values unchanged."
+  },
+  {
+    "sourceArchive": "stage-index.json",
+    "path": "docs/delivery/evidence/BSDF-stage-index.json",
+    "sourceSha256": "daf78e60f6dded7dee8b999426b625c485a7cc4ad41f3c6a9963cf3de59da199",
+    "distributedSha256": "36df2ff2c8e0cbfe46006c9ac55f646e5383b7c56e4318a20878eef6165854b4",
+    "transformation": "Local absolute path prefixes replaced by documented archive tokens; numerical values unchanged."
+  },
+  {
+    "sourceArchive": "metrics.json",
+    "path": "docs/delivery/evidence/S2-metrics.json",
+    "sourceSha256": "8cf64c0bed156b7e90f39f39ccd40dd75c806a14ea6947aaea07c0643b1b24b3",
+    "distributedSha256": "eb6869ec02e51ae2c55827656bded6d6963be37ee0e74f299666f55b97ae2de4",
+    "transformation": "Local absolute path prefixes replaced by documented archive tokens; numerical values unchanged."
+  }
+]

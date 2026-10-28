@@ -1,5 +1,7 @@
 # SSPM 表面感知自适应版本：实现与验证边界
 
+> 历史阶段记录：结果只归属于文中当时的配置。当前交付边界及精选图片见[交付记录](../delivery/README.md)。原始 HDR、视频、完整运行库和被清理的中间文件不进入源码仓库。
+
 更新日期：2026-10-23。项目：`D:\Thesis\HRenderNew`，Falcor 9.0。
 
 本轮实现一个独立的 `sspm-adaptive` 渲染模式：先修复发射与沉积中的确定问题，再以接收表面面积和光子计数构建空间自适应核，直接合成最终图像。它不创建或执行 NRD 降噪图。旧 `sspm` 模式及其着色器保留，用于同场景对照。
@@ -43,12 +45,12 @@ finalOutput → 应用显示
 
 实现文件：
 
-- [AdaptiveSSPM.h](D:/Thesis/HRenderNew/Source/HRender/Passes/AdaptiveSSPM.h)、[AdaptiveSSPM.cpp](D:/Thesis/HRenderNew/Source/HRender/Passes/AdaptiveSSPM.cpp)：新 Pass 的配额、生命周期、参数、计时与资源绑定。
-- [Generate.rt.slang](D:/Thesis/HRenderNew/Source/HRender/Shaders/SSPMAdaptive/Generate.rt.slang)：入射功率传播与沉积。
-- [Resolve.cs.slang](D:/Thesis/HRenderNew/Source/HRender/Shaders/SSPMAdaptive/Resolve.cs.slang)：功率和计数输出。
-- [SurfaceEstimate.cs.slang](D:/Thesis/HRenderNew/Source/HRender/Shaders/SSPMAdaptive/SurfaceEstimate.cs.slang)：表面感知自适应核。
-- [Compose.cs.slang](D:/Thesis/HRenderNew/Source/HRender/Shaders/SSPMAdaptive/Compose.cs.slang)：终点查询与合成。
-- [VBufferPM.rt.slang](D:/Thesis/HRenderNew/Source/HRender/Shaders/VBufferPM/VBufferPM.rt.slang)：相机路径及接收表面 atlas。
+- [AdaptiveSSPM.h](../../Source/HRender/Passes/AdaptiveSSPM.h)、[AdaptiveSSPM.cpp](../../Source/HRender/Passes/AdaptiveSSPM.cpp)：新 Pass 的配额、生命周期、参数、计时与资源绑定。
+- [Generate.rt.slang](../../Source/HRender/Shaders/SSPMAdaptive/Generate.rt.slang)：入射功率传播与沉积。
+- [Resolve.cs.slang](../../Source/HRender/Shaders/SSPMAdaptive/Resolve.cs.slang)：功率和计数输出。
+- [SurfaceEstimate.cs.slang](../../Source/HRender/Shaders/SSPMAdaptive/SurfaceEstimate.cs.slang)：表面感知自适应核。
+- [Compose.cs.slang](../../Source/HRender/Shaders/SSPMAdaptive/Compose.cs.slang)：终点查询与合成。
+- [VBufferPM.rt.slang](../../Source/HRender/Shaders/VBufferPM/VBufferPM.rt.slang)：相机路径及接收表面 atlas。
 
 `SSPM.h/.cpp` 与 `Shaders/SSPM/` 继续承担旧版对照。新算法没有改写旧版的发射功率、7×7 求和或 NRD 输入契约。
 
@@ -178,7 +180,7 @@ UI 增加 `FPS: ... | Frame: ... ms`，取自 Falcor 的平均帧时长。该值
 
 v5 将全局诊断计数器的同索引事件按 wave 聚合：先检查 `WaveActiveAllEqual(index)`，再在当前活跃 lanes 中计数，由首个活跃 lane 原子增加该数量；索引不一致时回退为逐 lane 加一。CAU/global 的事件索引用显式分支区分。聚合只涉及整数统计，不对光子 RGB 功率、每 bin 光子计数或随机数流进行归约。v4/v5 的定向原始数据比较已显示整数统计和 bin 计数一致，E 的最大差异约为正常 CAS 浮点顺序差异量级；这些是正确性证据，不能替代提速实测。
 
-最初采样受后台游戏 GPU 负载影响，失效数据和 [原始原因](gpu-benchmark-invalid-background-load.json) 保留。用户退出游戏后，已完成同一 v5 EXE 的串行复测，并以反序、延长预热的独立运行处理首轮漂移。受控计时检查通过；新版静态缓存开销较低，但原分辨率/3M 移动时管线中位 13.06 ms，旧版加 NRD 为 9.31 ms，主要成本在光子追踪和沉积。该结果不证明真实交互 FPS 或等画质提速。样本、剩余时钟漂移、低屏幕覆盖及计时范围见 [验收记录](SSPM-Adaptive-Acceptance.md) 和 [gpu-benchmark-validity.json](gpu-benchmark-validity.json)。
+最初采样受后台游戏 GPU 负载影响，失效数据和 原始原因（历史归档：`gpu-benchmark-invalid-background-load.json`，未随源码分发） 保留。用户退出游戏后，已完成同一 v5 EXE 的串行复测，并以反序、延长预热的独立运行处理首轮漂移。受控计时检查通过；新版静态缓存开销较低，但原分辨率/3M 移动时管线中位 13.06 ms，旧版加 NRD 为 9.31 ms，主要成本在光子追踪和沉积。该结果不证明真实交互 FPS 或等画质提速。样本、剩余时钟漂移、低屏幕覆盖及计时范围见 [验收记录](SSPM-Adaptive-Acceptance.md) 和 gpu-benchmark-validity.json（历史归档：`gpu-benchmark-validity.json`，未随源码分发）。
 
 示例：
 

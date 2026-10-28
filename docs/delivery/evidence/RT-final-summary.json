@@ -1,0 +1,145 @@
+{
+  "timings": {
+    "0": {
+      "p50": 43.610112,
+      "p95": 45.6733184,
+      "runs": [
+        {
+          "case": "profile-r0-m0",
+          "pipelineGpuP50Ms": 43.570688,
+          "pipelineGpuP95Ms": 44.340224,
+          "samples": 224,
+          "eligibleForSteadyRanking": true
+        },
+        {
+          "case": "profile-r1-m0",
+          "pipelineGpuP50Ms": 49.381376,
+          "pipelineGpuP95Ms": 55.1583232,
+          "samples": 224,
+          "eligibleForSteadyRanking": true
+        },
+        {
+          "case": "profile-r2-m0",
+          "pipelineGpuP50Ms": 43.610112,
+          "pipelineGpuP95Ms": 45.6733184,
+          "samples": 224,
+          "eligibleForSteadyRanking": true
+        }
+      ]
+    },
+    "1": {
+      "p50": 42.765311999999994,
+      "p95": 43.7512192,
+      "runs": [
+        {
+          "case": "profile-r0-m1",
+          "pipelineGpuP50Ms": 42.77504,
+          "pipelineGpuP95Ms": 43.9407104,
+          "samples": 224,
+          "eligibleForSteadyRanking": true
+        },
+        {
+          "case": "profile-r1-m1",
+          "pipelineGpuP50Ms": 42.765311999999994,
+          "pipelineGpuP95Ms": 43.48702719999999,
+          "samples": 224,
+          "eligibleForSteadyRanking": true
+        },
+        {
+          "case": "profile-r2-m1",
+          "pipelineGpuP50Ms": 42.735104,
+          "pipelineGpuP95Ms": 43.7512192,
+          "samples": 224,
+          "eligibleForSteadyRanking": true
+        }
+      ]
+    },
+    "2": {
+      "p50": 61.974528,
+      "p95": 64.4651008,
+      "runs": [
+        {
+          "case": "profile-r0-m2",
+          "pipelineGpuP50Ms": 61.955584,
+          "pipelineGpuP95Ms": 64.35210239999999,
+          "samples": 224,
+          "eligibleForSteadyRanking": true
+        },
+        {
+          "case": "profile-r1-m2",
+          "pipelineGpuP50Ms": 61.974528,
+          "pipelineGpuP95Ms": 64.4651008,
+          "samples": 224,
+          "eligibleForSteadyRanking": true
+        },
+        {
+          "case": "profile-r2-m2",
+          "pipelineGpuP50Ms": 62.012415999999995,
+          "pipelineGpuP95Ms": 65.2611584,
+          "samples": 224,
+          "eligibleForSteadyRanking": true
+        }
+      ]
+    }
+  },
+  "movingUncapturedFps": {
+    "0": 22.99256550558015,
+    "1": 23.58059540159259,
+    "2": 16.28462070270168
+  },
+  "qualitySummary": {
+    "0": {
+      "full": 0.2500569100198377,
+      "room": 0.2500569100198377,
+      "causticWall": 0.31696993413132896,
+      "waterEdge": 0.2325516343196808,
+      "contact": 0.2939494153497941,
+      "floorDetail": 0.25304581022008016
+    },
+    "1": {
+      "full": 0.2362866451659161,
+      "room": 0.2362866451659161,
+      "causticWall": 0.3279449825917086,
+      "waterEdge": 0.22349827140750358,
+      "contact": 0.28350666356501825,
+      "floorDetail": 0.25754270540728336
+    },
+    "2": {
+      "full": 0.2739241994769846,
+      "room": 0.2739241994769846,
+      "causticWall": 0.535682918403824,
+      "waterEdge": 0.17086642412723543,
+      "contact": 0.3262894041909282,
+      "floorDetail": 0.363568490983073
+    }
+  },
+  "qualityGate": {
+    "causticWallRelativeReduction": -0.6900117668001802,
+    "requiredReduction": 0.3,
+    "causticWallNrmse": 0.535682918403824,
+    "requiredNrmseMaximum": 0.15,
+    "passed": false,
+    "peakWidthGate": "not certified; must not infer detail preservation from sharper-looking lines"
+  },
+  "blackPixels": {
+    "case": "$RT_ARCHIVE\\rt2-final-s1337",
+    "referenceLitPixels": 1020605,
+    "exactZeroPixels": 1661,
+    "darkOutlierPixels": 1662,
+    "darkOutlierFraction": 0.0016284458727911387,
+    "definition": "fixed room ROI; reference luminance >= .05; candidate luminance <= .01 and < .1 reference",
+    "darkReasonCounts": {
+      "miss": 1661,
+      "bsdfTermination": 1062,
+      "tirZeroBranch": 0,
+      "coverageMissing": 0,
+      "zeroPhotonEstimate": 0,
+      "cameraDepthLimit": 0,
+      "nonfinite": 0,
+      "queryOverflow": 0
+    },
+    "darkWithZeroValidReceivers": 1661,
+    "limitations": "Reason bits are ORed across both camera branches, not exclusive causal attribution; reference remains provisional."
+  },
+  "decision": "RT0/RT1 framework complete; RT2 footprint prototype implemented but not accepted; keep default raw control; prioritize camera-path black-pixel fixes."
+}

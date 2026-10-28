@@ -1,0 +1,1343 @@
+{
+  "contract": "Three independent repetitions, interleaved presets; 512 frames/run, warmup 256; 255 completed application intervals; no captures during measurement",
+  "scopes": [
+    "Application intervals include waits/submission and, in windowed unprofiled cases, UI/presentation; they are not isolated CPU work.",
+    "Pipeline GPU timers exclude scene update and UI/display/presentation; scene+pipeline explicitly adds scene update including geometry/AS work.",
+    "The UI FPS is the final 60-frame tracker window. The primary steady FPS uses all post-warmup application intervals.",
+    "Device telemetry covers the whole run including startup, not an isolated steady power experiment.",
+    "Dynamic/water/v6 configurations differ in quality and workload; their costs are not an equal-quality speed ranking."
+  ],
+  "groups": {
+    "quality-profiled": {
+      "runs": [
+        {
+          "case": "$Q_ARCHIVE\\performance-r20\\quality-profiled-1",
+          "repetition": 1,
+          "executableSha256": "644800b33d484c2f3fafe627359fb8b994a7251b2733b1c59434ce40b37897f0",
+          "performance": {
+            "profiled": true,
+            "samples": 256,
+            "pipelineGpuP50Ms": 31.299584,
+            "pipelineGpuP95Ms": 32.248576,
+            "sceneAndPipelineGpuP50Ms": 32.666112,
+            "sceneAndPipelineGpuP95Ms": 34.090751999999995,
+            "appFps": 29.436911614925393,
+            "applicationWindow": "headless",
+            "appSteadyIntervalSamples": 255,
+            "appSteadyFps": 28.933777368219133,
+            "appSteadyMeanMs": 34.56168156938956,
+            "appSteadyP50Ms": 34.562099957838655,
+            "appSteadyP95Ms": 36.03909000521526,
+            "rawStartupSensitiveTrackerFps": 29.436911614925393,
+            "eligibleForSteadyRanking": true,
+            "competingProcessesObserved": [],
+            "fpsScope": "Observed application frame tracker; synchronized profiling adds benchmark overhead",
+            "acquisitionWallSecondsIncludingStartupAndCapture": 63.09364530001767
+          },
+          "device": {
+            "wholeRunGpuUtilizationMedianPercent": 0.0,
+            "wholeRunMemoryMaximumMiB": 4342.0,
+            "wholeRunPowerMedianWatts": 7.67,
+            "wholeRunPowerP95Watts": 73.25200000000001,
+            "wholeRunClockMedianMHz": 210.0,
+            "wholeRunTemperatureRangeC": [
+              51.0,
+              64.0
+            ]
+          },
+          "stageGpuMediansMs": {
+            "cameraMs": 9.20064,
+            "generationMs": 1.860096,
+            "gatherMs": 16.382464,
+            "reconstructionMs": 0.0,
+            "composeMs": 3.766272
+          },
+          "ownedBytesEstimate": 1871013888,
+          "sourceAllocationBuilds": 1
+        },
+        {
+          "case": "$Q_ARCHIVE\\performance-r20\\quality-profiled-2",
+          "repetition": 2,
+          "executableSha256": "644800b33d484c2f3fafe627359fb8b994a7251b2733b1c59434ce40b37897f0",
+          "performance": {
+            "profiled": true,
+            "samples": 256,
+            "pipelineGpuP50Ms": 31.336959999999998,
+            "pipelineGpuP95Ms": 32.324608,
+            "sceneAndPipelineGpuP50Ms": 32.62464,
+            "sceneAndPipelineGpuP95Ms": 33.823744000000005,
+            "appFps": 29.84505640664571,
+            "applicationWindow": "headless",
+            "appSteadyIntervalSamples": 255,
+            "appSteadyFps": 29.133492472662088,
+            "appSteadyMeanMs": 34.324755294558905,
+            "appSteadyP50Ms": 34.14889995474368,
+            "appSteadyP95Ms": 36.03315004147589,
+            "rawStartupSensitiveTrackerFps": 29.84505640664571,
+            "eligibleForSteadyRanking": true,
+            "competingProcessesObserved": [],
+            "fpsScope": "Observed application frame tracker; synchronized profiling adds benchmark overhead",
+            "acquisitionWallSecondsIncludingStartupAndCapture": 55.986008399981074
+          },
+          "device": {
+            "wholeRunGpuUtilizationMedianPercent": 0.0,
+            "wholeRunMemoryMaximumMiB": 4173.0,
+            "wholeRunPowerMedianWatts": 8.135,
+            "wholeRunPowerP95Watts": 73.375,
+            "wholeRunClockMedianMHz": 217.5,
+            "wholeRunTemperatureRangeC": [
+              49.0,
+              63.0
+            ]
+          },
+          "stageGpuMediansMs": {
+            "cameraMs": 9.146367999999999,
+            "generationMs": 1.9420159999999997,
+            "gatherMs": 16.390144,
+            "reconstructionMs": 0.0,
+            "composeMs": 3.766272
+          },
+          "ownedBytesEstimate": 1871013888,
+          "sourceAllocationBuilds": 1
+        },
+        {
+          "case": "$Q_ARCHIVE\\performance-r20\\quality-profiled-3",
+          "repetition": 3,
+          "executableSha256": "644800b33d484c2f3fafe627359fb8b994a7251b2733b1c59434ce40b37897f0",
+          "performance": {
+            "profiled": true,
+            "samples": 256,
+            "pipelineGpuP50Ms": 31.308799999999998,
+            "pipelineGpuP95Ms": 32.241664,
+            "sceneAndPipelineGpuP50Ms": 32.400895999999996,
+            "sceneAndPipelineGpuP95Ms": 33.650431999999995,
+            "appFps": 29.78629820949594,
+            "applicationWindow": "headless",
+            "appSteadyIntervalSamples": 255,
+            "appSteadyFps": 29.1766877638065,
+            "appSteadyMeanMs": 34.273938429724495,
+            "appSteadyP50Ms": 34.0608999831602,
+            "appSteadyP95Ms": 36.15842997096479,
+            "rawStartupSensitiveTrackerFps": 29.78629820949594,
+            "eligibleForSteadyRanking": true,
+            "competingProcessesObserved": [],
+            "fpsScope": "Observed application frame tracker; synchronized profiling adds benchmark overhead",
+            "acquisitionWallSecondsIncludingStartupAndCapture": 63.643304500030354
+          },
+          "device": {
+            "wholeRunGpuUtilizationMedianPercent": 0.0,
+            "wholeRunMemoryMaximumMiB": 4164.0,
+            "wholeRunPowerMedianWatts": 7.73,
+            "wholeRunPowerP95Watts": 73.405,
+            "wholeRunClockMedianMHz": 210.0,
+            "wholeRunTemperatureRangeC": [
+              49.0,
+              63.0
+            ]
+          },
+          "stageGpuMediansMs": {
+            "cameraMs": 9.150976,
+            "generationMs": 1.908736,
+            "gatherMs": 16.382976,
+            "reconstructionMs": 0.0,
+            "composeMs": 3.764224
+          },
+          "ownedBytesEstimate": 1871013888,
+          "sourceAllocationBuilds": 1
+        }
+      ],
+      "appSteadyFps": {
+        "minimum": 28.933777368219133,
+        "median": 29.133492472662088,
+        "maximum": 29.1766877638065
+      },
+      "appSteadyP95Ms": {
+        "minimum": 36.03315004147589,
+        "median": 36.03909000521526,
+        "maximum": 36.15842997096479
+      },
+      "uiTrackerFps": {
+        "minimum": 29.436911614925393,
+        "median": 29.78629820949594,
+        "maximum": 29.84505640664571
+      },
+      "windowed": false,
+      "allThreeMeanFpsAtLeast30": false,
+      "allThreeApplicationP95Within33_33Ms": false,
+      "pipelineGpuP50Ms": {
+        "minimum": 31.299584,
+        "median": 31.308799999999998,
+        "maximum": 31.336959999999998
+      },
+      "pipelineGpuP95Ms": {
+        "minimum": 32.241664,
+        "median": 32.248576,
+        "maximum": 32.324608
+      },
+      "sceneAndPipelineGpuP50Ms": {
+        "minimum": 32.400895999999996,
+        "median": 32.62464,
+        "maximum": 32.666112
+      },
+      "sceneAndPipelineGpuP95Ms": {
+        "minimum": 33.650431999999995,
+        "median": 33.823744000000005,
+        "maximum": 34.090751999999995
+      }
+    },
+    "quality-unprofiled": {
+      "runs": [
+        {
+          "case": "$Q_ARCHIVE\\performance-r20\\quality-unprofiled-1",
+          "repetition": 1,
+          "executableSha256": "644800b33d484c2f3fafe627359fb8b994a7251b2733b1c59434ce40b37897f0",
+          "performance": {
+            "profiled": false,
+            "samples": 0,
+            "pipelineGpuP50Ms": null,
+            "pipelineGpuP95Ms": null,
+            "sceneAndPipelineGpuP50Ms": null,
+            "sceneAndPipelineGpuP95Ms": null,
+            "appFps": 32.12462125492146,
+            "applicationWindow": "windowed",
+            "appSteadyIntervalSamples": 255,
+            "appSteadyFps": 31.470509540639597,
+            "appSteadyMeanMs": 31.775780392390693,
+            "appSteadyP50Ms": 31.71220002695918,
+            "appSteadyP95Ms": 32.84071997040883,
+            "rawStartupSensitiveTrackerFps": 32.12462125492146,
+            "eligibleForSteadyRanking": true,
+            "competingProcessesObserved": [],
+            "fpsScope": "Observed application frame tracker without synchronized profiling",
+            "acquisitionWallSecondsIncludingStartupAndCapture": 34.212235799990594
+          },
+          "device": {
+            "wholeRunGpuUtilizationMedianPercent": 98.5,
+            "wholeRunMemoryMaximumMiB": 5712.0,
+            "wholeRunPowerMedianWatts": 42.465,
+            "wholeRunPowerP95Watts": 77.771,
+            "wholeRunClockMedianMHz": 2415.0,
+            "wholeRunTemperatureRangeC": [
+              50.0,
+              64.0
+            ]
+          },
+          "stageGpuMediansMs": {},
+          "ownedBytesEstimate": 1871013888,
+          "sourceAllocationBuilds": 1
+        },
+        {
+          "case": "$Q_ARCHIVE\\performance-r20\\quality-unprofiled-2",
+          "repetition": 2,
+          "executableSha256": "644800b33d484c2f3fafe627359fb8b994a7251b2733b1c59434ce40b37897f0",
+          "performance": {
+            "profiled": false,
+            "samples": 0,
+            "pipelineGpuP50Ms": null,
+            "pipelineGpuP95Ms": null,
+            "sceneAndPipelineGpuP50Ms": null,
+            "sceneAndPipelineGpuP95Ms": null,
+            "appFps": 32.063922639149844,
+            "applicationWindow": "windowed",
+            "appSteadyIntervalSamples": 255,
+            "appSteadyFps": 31.548478766807445,
+            "appSteadyMeanMs": 31.697249410710498,
+            "appSteadyP50Ms": 31.625699950382113,
+            "appSteadyP95Ms": 32.73273997474462,
+            "rawStartupSensitiveTrackerFps": 32.063922639149844,
+            "eligibleForSteadyRanking": true,
+            "competingProcessesObserved": [],
+            "fpsScope": "Observed application frame tracker without synchronized profiling",
+            "acquisitionWallSecondsIncludingStartupAndCapture": 33.44206359994132
+          },
+          "device": {
+            "wholeRunGpuUtilizationMedianPercent": 98.0,
+            "wholeRunMemoryMaximumMiB": 5790.0,
+            "wholeRunPowerMedianWatts": 17.53,
+            "wholeRunPowerP95Watts": 78.05,
+            "wholeRunClockMedianMHz": 2460.0,
+            "wholeRunTemperatureRangeC": [
+              51.0,
+              65.0
+            ]
+          },
+          "stageGpuMediansMs": {},
+          "ownedBytesEstimate": 1871013888,
+          "sourceAllocationBuilds": 1
+        },
+        {
+          "case": "$Q_ARCHIVE\\performance-r20\\quality-unprofiled-3",
+          "repetition": 3,
+          "executableSha256": "644800b33d484c2f3fafe627359fb8b994a7251b2733b1c59434ce40b37897f0",
+          "performance": {
+            "profiled": false,
+            "samples": 0,
+            "pipelineGpuP50Ms": null,
+            "pipelineGpuP95Ms": null,
+            "sceneAndPipelineGpuP50Ms": null,
+            "sceneAndPipelineGpuP95Ms": null,
+            "appFps": 32.02425302808842,
+            "applicationWindow": "windowed",
+            "appSteadyIntervalSamples": 255,
+            "appSteadyFps": 31.468901299571808,
+            "appSteadyMeanMs": 31.777404316737517,
+            "appSteadyP50Ms": 31.78660001140088,
+            "appSteadyP95Ms": 32.76855000294745,
+            "rawStartupSensitiveTrackerFps": 32.02425302808842,
+            "eligibleForSteadyRanking": true,
+            "competingProcessesObserved": [],
+            "fpsScope": "Observed application frame tracker without synchronized profiling",
+            "acquisitionWallSecondsIncludingStartupAndCapture": 34.59185239998624
+          },
+          "device": {
+            "wholeRunGpuUtilizationMedianPercent": 56.0,
+            "wholeRunMemoryMaximumMiB": 5840.0,
+            "wholeRunPowerMedianWatts": 29.125,
+            "wholeRunPowerP95Watts": 78.11399999999999,
+            "wholeRunClockMedianMHz": 2212.5,
+            "wholeRunTemperatureRangeC": [
+              51.0,
+              64.0
+            ]
+          },
+          "stageGpuMediansMs": {},
+          "ownedBytesEstimate": 1871013888,
+          "sourceAllocationBuilds": 1
+        }
+      ],
+      "appSteadyFps": {
+        "minimum": 31.468901299571808,
+        "median": 31.470509540639597,
+        "maximum": 31.548478766807445
+      },
+      "appSteadyP95Ms": {
+        "minimum": 32.73273997474462,
+        "median": 32.76855000294745,
+        "maximum": 32.84071997040883
+      },
+      "uiTrackerFps": {
+        "minimum": 32.02425302808842,
+        "median": 32.063922639149844,
+        "maximum": 32.12462125492146
+      },
+      "windowed": true,
+      "allThreeMeanFpsAtLeast30": true,
+      "allThreeApplicationP95Within33_33Ms": true,
+      "pipelineGpuP50Ms": null,
+      "pipelineGpuP95Ms": null,
+      "sceneAndPipelineGpuP50Ms": null,
+      "sceneAndPipelineGpuP95Ms": null
+    },
+    "dynamic-profiled": {
+      "runs": [
+        {
+          "case": "$Q_ARCHIVE\\performance-r20\\dynamic-profiled-1",
+          "repetition": 1,
+          "executableSha256": "644800b33d484c2f3fafe627359fb8b994a7251b2733b1c59434ce40b37897f0",
+          "performance": {
+            "profiled": true,
+            "samples": 256,
+            "pipelineGpuP50Ms": 46.093312,
+            "pipelineGpuP95Ms": 47.253248,
+            "sceneAndPipelineGpuP50Ms": 47.547392,
+            "sceneAndPipelineGpuP95Ms": 49.54854399999999,
+            "appFps": 20.137841510679447,
+            "applicationWindow": "headless",
+            "appSteadyIntervalSamples": 255,
+            "appSteadyFps": 20.27996112650457,
+            "appSteadyMeanMs": 49.30975921315086,
+            "appSteadyP50Ms": 49.05429994687438,
+            "appSteadyP95Ms": 51.5117899980396,
+            "rawStartupSensitiveTrackerFps": 20.137841510679447,
+            "eligibleForSteadyRanking": true,
+            "competingProcessesObserved": [],
+            "fpsScope": "Observed application frame tracker; synchronized profiling adds benchmark overhead",
+            "acquisitionWallSecondsIncludingStartupAndCapture": 70.32163220003713
+          },
+          "device": {
+            "wholeRunGpuUtilizationMedianPercent": 3.0,
+            "wholeRunMemoryMaximumMiB": 4084.0,
+            "wholeRunPowerMedianWatts": 9.120000000000001,
+            "wholeRunPowerP95Watts": 74.61949999999999,
+            "wholeRunClockMedianMHz": 277.5,
+            "wholeRunTemperatureRangeC": [
+              49.0,
+              64.0
+            ]
+          },
+          "stageGpuMediansMs": {
+            "cameraMs": 9.139712,
+            "generationMs": 0.959488,
+            "gatherMs": 28.448768,
+            "reconstructionMs": 3.689472,
+            "composeMs": 3.753984
+          },
+          "ownedBytesEstimate": 1791013888,
+          "sourceAllocationBuilds": 1
+        },
+        {
+          "case": "$Q_ARCHIVE\\performance-r20\\dynamic-profiled-2",
+          "repetition": 2,
+          "executableSha256": "644800b33d484c2f3fafe627359fb8b994a7251b2733b1c59434ce40b37897f0",
+          "performance": {
+            "profiled": true,
+            "samples": 256,
+            "pipelineGpuP50Ms": 46.061056,
+            "pipelineGpuP95Ms": 47.27936,
+            "sceneAndPipelineGpuP50Ms": 47.434751999999996,
+            "sceneAndPipelineGpuP95Ms": 48.97331199999999,
+            "appFps": 20.36182902212152,
+            "applicationWindow": "headless",
+            "appSteadyIntervalSamples": 255,
+            "appSteadyFps": 20.28230631903453,
+            "appSteadyMeanMs": 49.30405764858804,
+            "appSteadyP50Ms": 49.08420005813241,
+            "appSteadyP95Ms": 51.28000999102369,
+            "rawStartupSensitiveTrackerFps": 20.36182902212152,
+            "eligibleForSteadyRanking": true,
+            "competingProcessesObserved": [],
+            "fpsScope": "Observed application frame tracker; synchronized profiling adds benchmark overhead",
+            "acquisitionWallSecondsIncludingStartupAndCapture": 63.26870090002194
+          },
+          "device": {
+            "wholeRunGpuUtilizationMedianPercent": 2.0,
+            "wholeRunMemoryMaximumMiB": 4099.0,
+            "wholeRunPowerMedianWatts": 13.04,
+            "wholeRunPowerP95Watts": 74.558,
+            "wholeRunClockMedianMHz": 1605.0,
+            "wholeRunTemperatureRangeC": [
+              49.0,
+              64.0
+            ]
+          },
+          "stageGpuMediansMs": {
+            "cameraMs": 9.144832000000001,
+            "generationMs": 0.9379839999999999,
+            "gatherMs": 28.443647999999996,
+            "reconstructionMs": 3.649536,
+            "composeMs": 3.7550079999999997
+          },
+          "ownedBytesEstimate": 1791013888,
+          "sourceAllocationBuilds": 1
+        },
+        {
+          "case": "$Q_ARCHIVE\\performance-r20\\dynamic-profiled-3",
+          "repetition": 3,
+          "executableSha256": "644800b33d484c2f3fafe627359fb8b994a7251b2733b1c59434ce40b37897f0",
+          "performance": {
+            "profiled": true,
+            "samples": 256,
+            "pipelineGpuP50Ms": 46.076415999999995,
+            "pipelineGpuP95Ms": 46.847232,
+            "sceneAndPipelineGpuP50Ms": 47.480832,
+            "sceneAndPipelineGpuP95Ms": 49.084672,
+            "appFps": 20.122287164722863,
+            "applicationWindow": "headless",
+            "appSteadyIntervalSamples": 255,
+            "appSteadyFps": 20.242857291080533,
+            "appSteadyMeanMs": 49.40014078153991,
+            "appSteadyP50Ms": 49.16559997946024,
+            "appSteadyP95Ms": 51.253009983338416,
+            "rawStartupSensitiveTrackerFps": 20.122287164722863,
+            "eligibleForSteadyRanking": true,
+            "competingProcessesObserved": [],
+            "fpsScope": "Observed application frame tracker; synchronized profiling adds benchmark overhead",
+            "acquisitionWallSecondsIncludingStartupAndCapture": 69.00734849995933
+          },
+          "device": {
+            "wholeRunGpuUtilizationMedianPercent": 0.0,
+            "wholeRunMemoryMaximumMiB": 4096.0,
+            "wholeRunPowerMedianWatts": 8.36,
+            "wholeRunPowerP95Watts": 74.53,
+            "wholeRunClockMedianMHz": 345.0,
+            "wholeRunTemperatureRangeC": [
+              49.0,
+              64.0
+            ]
+          },
+          "stageGpuMediansMs": {
+            "cameraMs": 9.14176,
+            "generationMs": 0.9461759999999999,
+            "gatherMs": 28.441599999999998,
+            "reconstructionMs": 3.685888,
+            "composeMs": 3.756032
+          },
+          "ownedBytesEstimate": 1791013888,
+          "sourceAllocationBuilds": 1
+        }
+      ],
+      "appSteadyFps": {
+        "minimum": 20.242857291080533,
+        "median": 20.27996112650457,
+        "maximum": 20.28230631903453
+      },
+      "appSteadyP95Ms": {
+        "minimum": 51.253009983338416,
+        "median": 51.28000999102369,
+        "maximum": 51.5117899980396
+      },
+      "uiTrackerFps": {
+        "minimum": 20.122287164722863,
+        "median": 20.137841510679447,
+        "maximum": 20.36182902212152
+      },
+      "windowed": false,
+      "allThreeMeanFpsAtLeast30": false,
+      "allThreeApplicationP95Within33_33Ms": false,
+      "pipelineGpuP50Ms": {
+        "minimum": 46.061056,
+        "median": 46.076415999999995,
+        "maximum": 46.093312
+      },
+      "pipelineGpuP95Ms": {
+        "minimum": 46.847232,
+        "median": 47.253248,
+        "maximum": 47.27936
+      },
+      "sceneAndPipelineGpuP50Ms": {
+        "minimum": 47.434751999999996,
+        "median": 47.480832,
+        "maximum": 47.547392
+      },
+      "sceneAndPipelineGpuP95Ms": {
+        "minimum": 48.97331199999999,
+        "median": 49.084672,
+        "maximum": 49.54854399999999
+      }
+    },
+    "dynamic-unprofiled": {
+      "runs": [
+        {
+          "case": "$Q_ARCHIVE\\performance-r20\\dynamic-unprofiled-1",
+          "repetition": 1,
+          "executableSha256": "644800b33d484c2f3fafe627359fb8b994a7251b2733b1c59434ce40b37897f0",
+          "performance": {
+            "profiled": false,
+            "samples": 0,
+            "pipelineGpuP50Ms": null,
+            "pipelineGpuP95Ms": null,
+            "sceneAndPipelineGpuP50Ms": null,
+            "sceneAndPipelineGpuP95Ms": null,
+            "appFps": 21.48223558492028,
+            "applicationWindow": "windowed",
+            "appSteadyIntervalSamples": 255,
+            "appSteadyFps": 21.464607437781908,
+            "appSteadyMeanMs": 46.58832000066325,
+            "appSteadyP50Ms": 46.48210003506392,
+            "appSteadyP95Ms": 47.68007998354732,
+            "rawStartupSensitiveTrackerFps": 21.48223558492028,
+            "eligibleForSteadyRanking": true,
+            "competingProcessesObserved": [],
+            "fpsScope": "Observed application frame tracker without synchronized profiling",
+            "acquisitionWallSecondsIncludingStartupAndCapture": 41.06390830001328
+          },
+          "device": {
+            "wholeRunGpuUtilizationMedianPercent": 99.0,
+            "wholeRunMemoryMaximumMiB": 5600.0,
+            "wholeRunPowerMedianWatts": 77.19,
+            "wholeRunPowerP95Watts": 78.27,
+            "wholeRunClockMedianMHz": 2475.0,
+            "wholeRunTemperatureRangeC": [
+              51.0,
+              66.0
+            ]
+          },
+          "stageGpuMediansMs": {},
+          "ownedBytesEstimate": 1791013888,
+          "sourceAllocationBuilds": 1
+        },
+        {
+          "case": "$Q_ARCHIVE\\performance-r20\\dynamic-unprofiled-2",
+          "repetition": 2,
+          "executableSha256": "644800b33d484c2f3fafe627359fb8b994a7251b2733b1c59434ce40b37897f0",
+          "performance": {
+            "profiled": false,
+            "samples": 0,
+            "pipelineGpuP50Ms": null,
+            "pipelineGpuP95Ms": null,
+            "sceneAndPipelineGpuP50Ms": null,
+            "sceneAndPipelineGpuP95Ms": null,
+            "appFps": 21.52683528073912,
+            "applicationWindow": "windowed",
+            "appSteadyIntervalSamples": 255,
+            "appSteadyFps": 21.488813963733918,
+            "appSteadyMeanMs": 46.535839608815664,
+            "appSteadyP50Ms": 46.42070003319532,
+            "appSteadyP95Ms": 47.69551001954823,
+            "rawStartupSensitiveTrackerFps": 21.52683528073912,
+            "eligibleForSteadyRanking": true,
+            "competingProcessesObserved": [],
+            "fpsScope": "Observed application frame tracker without synchronized profiling",
+            "acquisitionWallSecondsIncludingStartupAndCapture": 41.14994409994688
+          },
+          "device": {
+            "wholeRunGpuUtilizationMedianPercent": 99.0,
+            "wholeRunMemoryMaximumMiB": 5594.0,
+            "wholeRunPowerMedianWatts": 76.88,
+            "wholeRunPowerP95Watts": 78.43,
+            "wholeRunClockMedianMHz": 2475.0,
+            "wholeRunTemperatureRangeC": [
+              51.0,
+              66.0
+            ]
+          },
+          "stageGpuMediansMs": {},
+          "ownedBytesEstimate": 1791013888,
+          "sourceAllocationBuilds": 1
+        },
+        {
+          "case": "$Q_ARCHIVE\\performance-r20\\dynamic-unprofiled-3",
+          "repetition": 3,
+          "executableSha256": "644800b33d484c2f3fafe627359fb8b994a7251b2733b1c59434ce40b37897f0",
+          "performance": {
+            "profiled": false,
+            "samples": 0,
+            "pipelineGpuP50Ms": null,
+            "pipelineGpuP95Ms": null,
+            "sceneAndPipelineGpuP50Ms": null,
+            "sceneAndPipelineGpuP95Ms": null,
+            "appFps": 21.459395551653248,
+            "applicationWindow": "windowed",
+            "appSteadyIntervalSamples": 255,
+            "appSteadyFps": 21.436622410452156,
+            "appSteadyMeanMs": 46.64914000222423,
+            "appSteadyP50Ms": 46.51020001620054,
+            "appSteadyP95Ms": 47.75220997398719,
+            "rawStartupSensitiveTrackerFps": 21.459395551653248,
+            "eligibleForSteadyRanking": true,
+            "competingProcessesObserved": [],
+            "fpsScope": "Observed application frame tracker without synchronized profiling",
+            "acquisitionWallSecondsIncludingStartupAndCapture": 40.97824980004225
+          },
+          "device": {
+            "wholeRunGpuUtilizationMedianPercent": 99.0,
+            "wholeRunMemoryMaximumMiB": 5601.0,
+            "wholeRunPowerMedianWatts": 76.73,
+            "wholeRunPowerP95Watts": 78.11,
+            "wholeRunClockMedianMHz": 2490.0,
+            "wholeRunTemperatureRangeC": [
+              51.0,
+              65.0
+            ]
+          },
+          "stageGpuMediansMs": {},
+          "ownedBytesEstimate": 1791013888,
+          "sourceAllocationBuilds": 1
+        }
+      ],
+      "appSteadyFps": {
+        "minimum": 21.436622410452156,
+        "median": 21.464607437781908,
+        "maximum": 21.488813963733918
+      },
+      "appSteadyP95Ms": {
+        "minimum": 47.68007998354732,
+        "median": 47.69551001954823,
+        "maximum": 47.75220997398719
+      },
+      "uiTrackerFps": {
+        "minimum": 21.459395551653248,
+        "median": 21.48223558492028,
+        "maximum": 21.52683528073912
+      },
+      "windowed": true,
+      "allThreeMeanFpsAtLeast30": false,
+      "allThreeApplicationP95Within33_33Ms": false,
+      "pipelineGpuP50Ms": null,
+      "pipelineGpuP95Ms": null,
+      "sceneAndPipelineGpuP50Ms": null,
+      "sceneAndPipelineGpuP95Ms": null
+    },
+    "camera-profiled": {
+      "runs": [
+        {
+          "case": "$Q_ARCHIVE\\performance-r20\\camera-profiled-1",
+          "repetition": 1,
+          "executableSha256": "644800b33d484c2f3fafe627359fb8b994a7251b2733b1c59434ce40b37897f0",
+          "performance": {
+            "profiled": true,
+            "samples": 256,
+            "pipelineGpuP50Ms": 45.648384,
+            "pipelineGpuP95Ms": 46.631167999999995,
+            "sceneAndPipelineGpuP50Ms": 47.02515199999999,
+            "sceneAndPipelineGpuP95Ms": 48.929024,
+            "appFps": 20.325764412217286,
+            "applicationWindow": "headless",
+            "appSteadyIntervalSamples": 255,
+            "appSteadyFps": 20.405063720022813,
+            "appSteadyMeanMs": 49.00744313867215,
+            "appSteadyP50Ms": 48.74530003871769,
+            "appSteadyP95Ms": 51.02735998807475,
+            "rawStartupSensitiveTrackerFps": 20.325764412217286,
+            "eligibleForSteadyRanking": true,
+            "competingProcessesObserved": [],
+            "fpsScope": "Observed application frame tracker; synchronized profiling adds benchmark overhead",
+            "acquisitionWallSecondsIncludingStartupAndCapture": 69.67727029998787
+          },
+          "device": {
+            "wholeRunGpuUtilizationMedianPercent": 0.0,
+            "wholeRunMemoryMaximumMiB": 4089.0,
+            "wholeRunPowerMedianWatts": 8.28,
+            "wholeRunPowerP95Watts": 74.488,
+            "wholeRunClockMedianMHz": 210.0,
+            "wholeRunTemperatureRangeC": [
+              48.0,
+              63.0
+            ]
+          },
+          "stageGpuMediansMs": {
+            "cameraMs": 9.139199999999999,
+            "generationMs": 0.9369599999999999,
+            "gatherMs": 28.41088,
+            "reconstructionMs": 3.4775039999999997,
+            "composeMs": 3.586048
+          },
+          "ownedBytesEstimate": 1791013888,
+          "sourceAllocationBuilds": 1
+        },
+        {
+          "case": "$Q_ARCHIVE\\performance-r20\\camera-profiled-2",
+          "repetition": 2,
+          "executableSha256": "644800b33d484c2f3fafe627359fb8b994a7251b2733b1c59434ce40b37897f0",
+          "performance": {
+            "profiled": true,
+            "samples": 256,
+            "pipelineGpuP50Ms": 45.670912,
+            "pipelineGpuP95Ms": 46.621184,
+            "sceneAndPipelineGpuP50Ms": 47.240703999999994,
+            "sceneAndPipelineGpuP95Ms": 49.277184,
+            "appFps": 20.237856883683968,
+            "applicationWindow": "headless",
+            "appSteadyIntervalSamples": 255,
+            "appSteadyFps": 20.229324381001174,
+            "appSteadyMeanMs": 49.433188235350684,
+            "appSteadyP50Ms": 49.04980002902448,
+            "appSteadyP95Ms": 51.852989953476936,
+            "rawStartupSensitiveTrackerFps": 20.237856883683968,
+            "eligibleForSteadyRanking": true,
+            "competingProcessesObserved": [],
+            "fpsScope": "Observed application frame tracker; synchronized profiling adds benchmark overhead",
+            "acquisitionWallSecondsIncludingStartupAndCapture": 67.42687249998562
+          },
+          "device": {
+            "wholeRunGpuUtilizationMedianPercent": 3.0,
+            "wholeRunMemoryMaximumMiB": 4089.0,
+            "wholeRunPowerMedianWatts": 8.94,
+            "wholeRunPowerP95Watts": 74.277,
+            "wholeRunClockMedianMHz": 1605.0,
+            "wholeRunTemperatureRangeC": [
+              50.0,
+              64.0
+            ]
+          },
+          "stageGpuMediansMs": {
+            "cameraMs": 9.145855999999998,
+            "generationMs": 0.9369599999999999,
+            "gatherMs": 28.419584,
+            "reconstructionMs": 3.482112,
+            "composeMs": 3.581952
+          },
+          "ownedBytesEstimate": 1791013888,
+          "sourceAllocationBuilds": 1
+        },
+        {
+          "case": "$Q_ARCHIVE\\performance-r20\\camera-profiled-3",
+          "repetition": 3,
+          "executableSha256": "644800b33d484c2f3fafe627359fb8b994a7251b2733b1c59434ce40b37897f0",
+          "performance": {
+            "profiled": true,
+            "samples": 256,
+            "pipelineGpuP50Ms": 45.681664,
+            "pipelineGpuP95Ms": 46.409728,
+            "sceneAndPipelineGpuP50Ms": 47.16288,
+            "sceneAndPipelineGpuP95Ms": 49.050624,
+            "appFps": 20.50398802745407,
+            "applicationWindow": "headless",
+            "appSteadyIntervalSamples": 255,
+            "appSteadyFps": 20.398208385736723,
+            "appSteadyMeanMs": 49.023913330508066,
+            "appSteadyP50Ms": 48.65919996518642,
+            "appSteadyP95Ms": 50.844079966191195,
+            "rawStartupSensitiveTrackerFps": 20.50398802745407,
+            "eligibleForSteadyRanking": true,
+            "competingProcessesObserved": [],
+            "fpsScope": "Observed application frame tracker; synchronized profiling adds benchmark overhead",
+            "acquisitionWallSecondsIncludingStartupAndCapture": 69.03926249989308
+          },
+          "device": {
+            "wholeRunGpuUtilizationMedianPercent": 2.0,
+            "wholeRunMemoryMaximumMiB": 4101.0,
+            "wholeRunPowerMedianWatts": 10.22,
+            "wholeRunPowerP95Watts": 74.76,
+            "wholeRunClockMedianMHz": 300.0,
+            "wholeRunTemperatureRangeC": [
+              48.0,
+              64.0
+            ]
+          },
+          "stageGpuMediansMs": {
+            "cameraMs": 9.145344,
+            "generationMs": 0.9446399999999999,
+            "gatherMs": 28.41856,
+            "reconstructionMs": 3.472896,
+            "composeMs": 3.586048
+          },
+          "ownedBytesEstimate": 1791013888,
+          "sourceAllocationBuilds": 1
+        }
+      ],
+      "appSteadyFps": {
+        "minimum": 20.229324381001174,
+        "median": 20.398208385736723,
+        "maximum": 20.405063720022813
+      },
+      "appSteadyP95Ms": {
+        "minimum": 50.844079966191195,
+        "median": 51.02735998807475,
+        "maximum": 51.852989953476936
+      },
+      "uiTrackerFps": {
+        "minimum": 20.237856883683968,
+        "median": 20.325764412217286,
+        "maximum": 20.50398802745407
+      },
+      "windowed": false,
+      "allThreeMeanFpsAtLeast30": false,
+      "allThreeApplicationP95Within33_33Ms": false,
+      "pipelineGpuP50Ms": {
+        "minimum": 45.648384,
+        "median": 45.670912,
+        "maximum": 45.681664
+      },
+      "pipelineGpuP95Ms": {
+        "minimum": 46.409728,
+        "median": 46.621184,
+        "maximum": 46.631167999999995
+      },
+      "sceneAndPipelineGpuP50Ms": {
+        "minimum": 47.02515199999999,
+        "median": 47.16288,
+        "maximum": 47.240703999999994
+      },
+      "sceneAndPipelineGpuP95Ms": {
+        "minimum": 48.929024,
+        "median": 49.050624,
+        "maximum": 49.277184
+      }
+    },
+    "water-profiled": {
+      "runs": [
+        {
+          "case": "$Q_ARCHIVE\\performance-r20\\water-profiled-1",
+          "repetition": 1,
+          "executableSha256": "644800b33d484c2f3fafe627359fb8b994a7251b2733b1c59434ce40b37897f0",
+          "performance": {
+            "profiled": true,
+            "samples": 256,
+            "pipelineGpuP50Ms": 46.497792,
+            "pipelineGpuP95Ms": 47.213567999999995,
+            "sceneAndPipelineGpuP50Ms": 59.808256,
+            "sceneAndPipelineGpuP95Ms": 85.77740800000001,
+            "appFps": 14.813293251168282,
+            "applicationWindow": "headless",
+            "appSteadyIntervalSamples": 255,
+            "appSteadyFps": 14.263443416542552,
+            "appSteadyMeanMs": 70.1092976496975,
+            "appSteadyP50Ms": 65.45310001820326,
+            "appSteadyP95Ms": 99.86473999451842,
+            "rawStartupSensitiveTrackerFps": 14.813293251168282,
+            "eligibleForSteadyRanking": true,
+            "competingProcessesObserved": [],
+            "fpsScope": "Observed application frame tracker; synchronized profiling adds benchmark overhead",
+            "acquisitionWallSecondsIncludingStartupAndCapture": 88.82229099993128
+          },
+          "device": {
+            "wholeRunGpuUtilizationMedianPercent": 0.0,
+            "wholeRunMemoryMaximumMiB": 4122.0,
+            "wholeRunPowerMedianWatts": 8.615,
+            "wholeRunPowerP95Watts": 62.565,
+            "wholeRunClockMedianMHz": 975.0,
+            "wholeRunTemperatureRangeC": [
+              49.0,
+              62.0
+            ]
+          },
+          "stageGpuMediansMs": {
+            "cameraMs": 9.192447999999999,
+            "generationMs": 0.958464,
+            "gatherMs": 28.413439999999998,
+            "reconstructionMs": 3.3904639999999997,
+            "composeMs": 3.5783679999999998
+          },
+          "ownedBytesEstimate": 1791013888,
+          "sourceAllocationBuilds": 1
+        },
+        {
+          "case": "$Q_ARCHIVE\\performance-r20\\water-profiled-2",
+          "repetition": 2,
+          "executableSha256": "644800b33d484c2f3fafe627359fb8b994a7251b2733b1c59434ce40b37897f0",
+          "performance": {
+            "profiled": true,
+            "samples": 256,
+            "pipelineGpuP50Ms": 46.562304,
+            "pipelineGpuP95Ms": 47.937023999999994,
+            "sceneAndPipelineGpuP50Ms": 60.468736,
+            "sceneAndPipelineGpuP95Ms": 77.303808,
+            "appFps": 12.959772778203657,
+            "applicationWindow": "headless",
+            "appSteadyIntervalSamples": 255,
+            "appSteadyFps": 14.601751235554094,
+            "appSteadyMeanMs": 68.484936078426,
+            "appSteadyP50Ms": 65.31580002047122,
+            "appSteadyP95Ms": 90.36283999448642,
+            "rawStartupSensitiveTrackerFps": 12.959772778203657,
+            "eligibleForSteadyRanking": true,
+            "competingProcessesObserved": [],
+            "fpsScope": "Observed application frame tracker; synchronized profiling adds benchmark overhead",
+            "acquisitionWallSecondsIncludingStartupAndCapture": 84.03237899998203
+          },
+          "device": {
+            "wholeRunGpuUtilizationMedianPercent": 2.0,
+            "wholeRunMemoryMaximumMiB": 4122.0,
+            "wholeRunPowerMedianWatts": 9.88,
+            "wholeRunPowerP95Watts": 64.716,
+            "wholeRunClockMedianMHz": 1605.0,
+            "wholeRunTemperatureRangeC": [
+              50.0,
+              64.0
+            ]
+          },
+          "stageGpuMediansMs": {
+            "cameraMs": 9.191936,
+            "generationMs": 0.961536,
+            "gatherMs": 28.469248,
+            "reconstructionMs": 3.398656,
+            "composeMs": 3.5717119999999998
+          },
+          "ownedBytesEstimate": 1791013888,
+          "sourceAllocationBuilds": 1
+        },
+        {
+          "case": "$Q_ARCHIVE\\performance-r20\\water-profiled-3",
+          "repetition": 3,
+          "executableSha256": "644800b33d484c2f3fafe627359fb8b994a7251b2733b1c59434ce40b37897f0",
+          "performance": {
+            "profiled": true,
+            "samples": 256,
+            "pipelineGpuP50Ms": 46.542848,
+            "pipelineGpuP95Ms": 48.037887999999995,
+            "sceneAndPipelineGpuP50Ms": 59.24710399999999,
+            "sceneAndPipelineGpuP95Ms": 82.019328,
+            "appFps": 12.767578386730557,
+            "applicationWindow": "headless",
+            "appSteadyIntervalSamples": 255,
+            "appSteadyFps": 14.376923745554672,
+            "appSteadyMeanMs": 69.5559090176853,
+            "appSteadyP50Ms": 63.912700046785176,
+            "appSteadyP95Ms": 96.85663999989625,
+            "rawStartupSensitiveTrackerFps": 12.767578386730557,
+            "eligibleForSteadyRanking": true,
+            "competingProcessesObserved": [],
+            "fpsScope": "Observed application frame tracker; synchronized profiling adds benchmark overhead",
+            "acquisitionWallSecondsIncludingStartupAndCapture": 83.48659440001938
+          },
+          "device": {
+            "wholeRunGpuUtilizationMedianPercent": 2.0,
+            "wholeRunMemoryMaximumMiB": 4123.0,
+            "wholeRunPowerMedianWatts": 11.02,
+            "wholeRunPowerP95Watts": 62.537,
+            "wholeRunClockMedianMHz": 1605.0,
+            "wholeRunTemperatureRangeC": [
+              50.0,
+              63.0
+            ]
+          },
+          "stageGpuMediansMs": {
+            "cameraMs": 9.219584,
+            "generationMs": 0.968704,
+            "gatherMs": 28.434943999999998,
+            "reconstructionMs": 3.392512,
+            "composeMs": 3.572736
+          },
+          "ownedBytesEstimate": 1791013888,
+          "sourceAllocationBuilds": 1
+        }
+      ],
+      "appSteadyFps": {
+        "minimum": 14.263443416542552,
+        "median": 14.376923745554672,
+        "maximum": 14.601751235554094
+      },
+      "appSteadyP95Ms": {
+        "minimum": 90.36283999448642,
+        "median": 96.85663999989625,
+        "maximum": 99.86473999451842
+      },
+      "uiTrackerFps": {
+        "minimum": 12.767578386730557,
+        "median": 12.959772778203657,
+        "maximum": 14.813293251168282
+      },
+      "windowed": false,
+      "allThreeMeanFpsAtLeast30": false,
+      "allThreeApplicationP95Within33_33Ms": false,
+      "pipelineGpuP50Ms": {
+        "minimum": 46.497792,
+        "median": 46.542848,
+        "maximum": 46.562304
+      },
+      "pipelineGpuP95Ms": {
+        "minimum": 47.213567999999995,
+        "median": 47.937023999999994,
+        "maximum": 48.037887999999995
+      },
+      "sceneAndPipelineGpuP50Ms": {
+        "minimum": 59.24710399999999,
+        "median": 59.808256,
+        "maximum": 60.468736
+      },
+      "sceneAndPipelineGpuP95Ms": {
+        "minimum": 77.303808,
+        "median": 82.019328,
+        "maximum": 85.77740800000001
+      }
+    },
+    "complete-profiled": {
+      "runs": [
+        {
+          "case": "$Q_ARCHIVE\\performance-r20\\complete-profiled-1",
+          "repetition": 1,
+          "executableSha256": "644800b33d484c2f3fafe627359fb8b994a7251b2733b1c59434ce40b37897f0",
+          "performance": {
+            "profiled": true,
+            "samples": 256,
+            "pipelineGpuP50Ms": 55.21664,
+            "pipelineGpuP95Ms": 59.763712,
+            "sceneAndPipelineGpuP50Ms": 56.331264,
+            "sceneAndPipelineGpuP95Ms": 60.912383999999996,
+            "appFps": 17.98946932488946,
+            "applicationWindow": "headless",
+            "appSteadyIntervalSamples": 255,
+            "appSteadyFps": 17.10077830644164,
+            "appSteadyMeanMs": 58.476870589177395,
+            "appSteadyP50Ms": 57.81629995908588,
+            "appSteadyP95Ms": 62.710439984221004,
+            "rawStartupSensitiveTrackerFps": 17.98946932488946,
+            "eligibleForSteadyRanking": true,
+            "competingProcessesObserved": [],
+            "fpsScope": "Observed application frame tracker; synchronized profiling adds benchmark overhead",
+            "acquisitionWallSecondsIncludingStartupAndCapture": 79.58796119992621
+          },
+          "device": {
+            "wholeRunGpuUtilizationMedianPercent": 0.0,
+            "wholeRunMemoryMaximumMiB": 4016.0,
+            "wholeRunPowerMedianWatts": 12.91,
+            "wholeRunPowerP95Watts": 76.82199999999999,
+            "wholeRunClockMedianMHz": 1605.0,
+            "wholeRunTemperatureRangeC": [
+              49.0,
+              65.0
+            ]
+          },
+          "stageGpuMediansMs": {
+            "cameraMs": 9.419263999999998,
+            "generationMs": 0.7736319999999999,
+            "gatherMs": 41.202687999999995,
+            "reconstructionMs": 0.0,
+            "composeMs": 3.7678079999999996
+          },
+          "ownedBytesEstimate": 1754621952,
+          "sourceAllocationBuilds": 1
+        },
+        {
+          "case": "$Q_ARCHIVE\\performance-r20\\complete-profiled-2",
+          "repetition": 2,
+          "executableSha256": "644800b33d484c2f3fafe627359fb8b994a7251b2733b1c59434ce40b37897f0",
+          "performance": {
+            "profiled": true,
+            "samples": 256,
+            "pipelineGpuP50Ms": 55.598592,
+            "pipelineGpuP95Ms": 59.785216,
+            "sceneAndPipelineGpuP50Ms": 56.620031999999995,
+            "sceneAndPipelineGpuP95Ms": 60.85887999999999,
+            "appFps": 18.089563599376035,
+            "applicationWindow": "headless",
+            "appSteadyIntervalSamples": 255,
+            "appSteadyFps": 17.164854350167133,
+            "appSteadyMeanMs": 58.25857764940855,
+            "appSteadyP50Ms": 58.11850004829466,
+            "appSteadyP95Ms": 62.44164996314794,
+            "rawStartupSensitiveTrackerFps": 18.089563599376035,
+            "eligibleForSteadyRanking": true,
+            "competingProcessesObserved": [],
+            "fpsScope": "Observed application frame tracker; synchronized profiling adds benchmark overhead",
+            "acquisitionWallSecondsIncludingStartupAndCapture": 78.25841649994254
+          },
+          "device": {
+            "wholeRunGpuUtilizationMedianPercent": 3.5,
+            "wholeRunMemoryMaximumMiB": 4026.0,
+            "wholeRunPowerMedianWatts": 12.879999999999999,
+            "wholeRunPowerP95Watts": 77.283,
+            "wholeRunClockMedianMHz": 1605.0,
+            "wholeRunTemperatureRangeC": [
+              49.0,
+              65.0
+            ]
+          },
+          "stageGpuMediansMs": {
+            "cameraMs": 9.416704,
+            "generationMs": 0.786432,
+            "gatherMs": 41.520128,
+            "reconstructionMs": 0.0,
+            "composeMs": 3.7678079999999996
+          },
+          "ownedBytesEstimate": 1754621952,
+          "sourceAllocationBuilds": 1
+        },
+        {
+          "case": "$Q_ARCHIVE\\performance-r20\\complete-profiled-3",
+          "repetition": 3,
+          "executableSha256": "644800b33d484c2f3fafe627359fb8b994a7251b2733b1c59434ce40b37897f0",
+          "performance": {
+            "profiled": true,
+            "samples": 256,
+            "pipelineGpuP50Ms": 55.220224,
+            "pipelineGpuP95Ms": 59.627776,
+            "sceneAndPipelineGpuP50Ms": 56.344063999999996,
+            "sceneAndPipelineGpuP95Ms": 60.772608,
+            "appFps": 18.086889416588914,
+            "applicationWindow": "headless",
+            "appSteadyIntervalSamples": 255,
+            "appSteadyFps": 17.121384106895338,
+            "appSteadyMeanMs": 58.406492942195456,
+            "appSteadyP50Ms": 58.23880003299564,
+            "appSteadyP95Ms": 62.636630004271865,
+            "rawStartupSensitiveTrackerFps": 18.086889416588914,
+            "eligibleForSteadyRanking": true,
+            "competingProcessesObserved": [],
+            "fpsScope": "Observed application frame tracker; synchronized profiling adds benchmark overhead",
+            "acquisitionWallSecondsIncludingStartupAndCapture": 79.8681770999683
+          },
+          "device": {
+            "wholeRunGpuUtilizationMedianPercent": 2.0,
+            "wholeRunMemoryMaximumMiB": 4025.0,
+            "wholeRunPowerMedianWatts": 12.89,
+            "wholeRunPowerP95Watts": 76.943,
+            "wholeRunClockMedianMHz": 1605.0,
+            "wholeRunTemperatureRangeC": [
+              49.0,
+              65.0
+            ]
+          },
+          "stageGpuMediansMs": {
+            "cameraMs": 9.419263999999998,
+            "generationMs": 0.767488,
+            "gatherMs": 41.26208,
+            "reconstructionMs": 0.0,
+            "composeMs": 3.77088
+          },
+          "ownedBytesEstimate": 1754621952,
+          "sourceAllocationBuilds": 1
+        }
+      ],
+      "appSteadyFps": {
+        "minimum": 17.10077830644164,
+        "median": 17.121384106895338,
+        "maximum": 17.164854350167133
+      },
+      "appSteadyP95Ms": {
+        "minimum": 62.44164996314794,
+        "median": 62.636630004271865,
+        "maximum": 62.710439984221004
+      },
+      "uiTrackerFps": {
+        "minimum": 17.98946932488946,
+        "median": 18.086889416588914,
+        "maximum": 18.089563599376035
+      },
+      "windowed": false,
+      "allThreeMeanFpsAtLeast30": false,
+      "allThreeApplicationP95Within33_33Ms": false,
+      "pipelineGpuP50Ms": {
+        "minimum": 55.21664,
+        "median": 55.220224,
+        "maximum": 55.598592
+      },
+      "pipelineGpuP95Ms": {
+        "minimum": 59.627776,
+        "median": 59.763712,
+        "maximum": 59.785216
+      },
+      "sceneAndPipelineGpuP50Ms": {
+        "minimum": 56.331264,
+        "median": 56.344063999999996,
+        "maximum": 56.620031999999995
+      },
+      "sceneAndPipelineGpuP95Ms": {
+        "minimum": 60.772608,
+        "median": 60.85887999999999,
+        "maximum": 60.912383999999996
+      }
+    },
+    "v6-profiled": {
+      "runs": [
+        {
+          "case": "$Q_ARCHIVE\\performance-r20\\v6-profiled-1",
+          "repetition": 1,
+          "executableSha256": "644800b33d484c2f3fafe627359fb8b994a7251b2733b1c59434ce40b37897f0",
+          "performance": {
+            "profiled": true,
+            "samples": 256,
+            "pipelineGpuP50Ms": 23.998976,
+            "pipelineGpuP95Ms": 24.289279999999998,
+            "sceneAndPipelineGpuP50Ms": 25.897984,
+            "sceneAndPipelineGpuP95Ms": 27.626239999999996,
+            "appFps": 35.616025766655234,
+            "applicationWindow": "headless",
+            "appSteadyIntervalSamples": 255,
+            "appSteadyFps": 35.82552799160086,
+            "appSteadyMeanMs": 27.91305686365448,
+            "appSteadyP50Ms": 27.731699985451996,
+            "appSteadyP95Ms": 29.60736999521032,
+            "rawStartupSensitiveTrackerFps": 35.616025766655234,
+            "eligibleForSteadyRanking": true,
+            "competingProcessesObserved": [],
+            "fpsScope": "Observed application frame tracker; synchronized profiling adds benchmark overhead",
+            "acquisitionWallSecondsIncludingStartupAndCapture": 49.89907319995109
+          },
+          "device": {
+            "wholeRunGpuUtilizationMedianPercent": 1.0,
+            "wholeRunMemoryMaximumMiB": 3453.0,
+            "wholeRunPowerMedianWatts": 8.34,
+            "wholeRunPowerP95Watts": 76.591,
+            "wholeRunClockMedianMHz": 210.0,
+            "wholeRunTemperatureRangeC": [
+              50.0,
+              64.0
+            ]
+          },
+          "stageGpuMediansMs": {},
+          "ownedBytesEstimate": null,
+          "sourceAllocationBuilds": null
+        },
+        {
+          "case": "$Q_ARCHIVE\\performance-r20\\v6-profiled-2",
+          "repetition": 2,
+          "executableSha256": "644800b33d484c2f3fafe627359fb8b994a7251b2733b1c59434ce40b37897f0",
+          "performance": {
+            "profiled": true,
+            "samples": 256,
+            "pipelineGpuP50Ms": 23.985152,
+            "pipelineGpuP95Ms": 24.32512,
+            "sceneAndPipelineGpuP50Ms": 25.538047999999996,
+            "sceneAndPipelineGpuP95Ms": 26.572544,
+            "appFps": 37.08354024877784,
+            "applicationWindow": "headless",
+            "appSteadyIntervalSamples": 255,
+            "appSteadyFps": 36.815837750705754,
+            "appSteadyMeanMs": 27.162223138079487,
+            "appSteadyP50Ms": 27.025099960155785,
+            "appSteadyP95Ms": 28.73862001579255,
+            "rawStartupSensitiveTrackerFps": 37.08354024877784,
+            "eligibleForSteadyRanking": true,
+            "competingProcessesObserved": [],
+            "fpsScope": "Observed application frame tracker; synchronized profiling adds benchmark overhead",
+            "acquisitionWallSecondsIncludingStartupAndCapture": 53.951625199988484
+          },
+          "device": {
+            "wholeRunGpuUtilizationMedianPercent": 0.0,
+            "wholeRunMemoryMaximumMiB": 3449.0,
+            "wholeRunPowerMedianWatts": 8.14,
+            "wholeRunPowerP95Watts": 77.28099999999999,
+            "wholeRunClockMedianMHz": 210.0,
+            "wholeRunTemperatureRangeC": [
+              49.0,
+              63.0
+            ]
+          },
+          "stageGpuMediansMs": {},
+          "ownedBytesEstimate": null,
+          "sourceAllocationBuilds": null
+        },
+        {
+          "case": "$Q_ARCHIVE\\performance-r20\\v6-profiled-3",
+          "repetition": 3,
+          "executableSha256": "644800b33d484c2f3fafe627359fb8b994a7251b2733b1c59434ce40b37897f0",
+          "performance": {
+            "profiled": true,
+            "samples": 256,
+            "pipelineGpuP50Ms": 23.464959999999998,
+            "pipelineGpuP95Ms": 23.784959999999998,
+            "sceneAndPipelineGpuP50Ms": 25.250303999999996,
+            "sceneAndPipelineGpuP95Ms": 26.706176,
+            "appFps": 37.35584844857286,
+            "applicationWindow": "headless",
+            "appSteadyIntervalSamples": 255,
+            "appSteadyFps": 37.16678338853965,
+            "appSteadyMeanMs": 26.905745098951694,
+            "appSteadyP50Ms": 26.813399977982044,
+            "appSteadyP95Ms": 28.784370038192716,
+            "rawStartupSensitiveTrackerFps": 37.35584844857286,
+            "eligibleForSteadyRanking": true,
+            "competingProcessesObserved": [],
+            "fpsScope": "Observed application frame tracker; synchronized profiling adds benchmark overhead",
+            "acquisitionWallSecondsIncludingStartupAndCapture": 52.69414799998049
+          },
+          "device": {
+            "wholeRunGpuUtilizationMedianPercent": 0.0,
+            "wholeRunMemoryMaximumMiB": 3458.0,
+            "wholeRunPowerMedianWatts": 8.04,
+            "wholeRunPowerP95Watts": 77.607,
+            "wholeRunClockMedianMHz": 210.0,
+            "wholeRunTemperatureRangeC": [
+              49.0,
+              63.0
+            ]
+          },
+          "stageGpuMediansMs": {},
+          "ownedBytesEstimate": null,
+          "sourceAllocationBuilds": null
+        }
+      ],
+      "appSteadyFps": {
+        "minimum": 35.82552799160086,
+        "median": 36.815837750705754,
+        "maximum": 37.16678338853965
+      },
+      "appSteadyP95Ms": {
+        "minimum": 28.73862001579255,
+        "median": 28.784370038192716,
+        "maximum": 29.60736999521032
+      },
+      "uiTrackerFps": {
+        "minimum": 35.616025766655234,
+        "median": 37.08354024877784,
+        "maximum": 37.35584844857286
+      },
+      "windowed": false,
+      "allThreeMeanFpsAtLeast30": true,
+      "allThreeApplicationP95Within33_33Ms": true,
+      "pipelineGpuP50Ms": {
+        "minimum": 23.464959999999998,
+        "median": 23.985152,
+        "maximum": 23.998976
+      },
+      "pipelineGpuP95Ms": {
+        "minimum": 23.784959999999998,
+        "median": 24.289279999999998,
+        "maximum": 24.32512
+      },
+      "sceneAndPipelineGpuP50Ms": {
+        "minimum": 25.250303999999996,
+        "median": 25.538047999999996,
+        "maximum": 25.897984
+      },
+      "sceneAndPipelineGpuP95Ms": {
+        "minimum": 26.572544,
+        "median": 26.706176,
+        "maximum": 27.626239999999996
+      }
+    }
+  },
+  "exactQueryPipelineSpeedupAtMatchedSampling": 1.7637285363859363
+}

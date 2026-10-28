@@ -1,0 +1,147 @@
+{
+  "status": "S0 and S1 first iteration implemented and measured; game-quality acceptance failed",
+  "resolution": [
+    1920,
+    1080
+  ],
+  "vr": false,
+  "nrd": false,
+  "imageDenoising": false,
+  "radianceHistory": false,
+  "sourceFilesVerifiedAgainstBefore": 96,
+  "changedSourceFiles": [
+    "Source/HRender/App/HRenderApp.cpp",
+    "Source/HRender/Passes/RealtimeSSPM.cpp",
+    "Source/HRender/Passes/RealtimeSSPM.h",
+    "Source/HRender/Shaders/SSPMRealtime/Camera.rt.slang"
+  ],
+  "existingCmakePreserved": true,
+  "frozenBinariesVerified": {
+    "$DEVELOPMENT_ROOT/build/sspm-quality/v6-frozen-20261023/runtime/HRenderNew.exe": "0432917a9409ab12f3efd2c518e55e1e40a33b7d03a192b2050129da8b0f457d",
+    "$Q_ARCHIVE/candidate-final-r20/runtime/HRenderNew.exe": "644800b33d484c2f3fafe627359fb8b994a7251b2733b1c59434ce40b37897f0"
+  },
+  "candidateExecutableSha256": "929c9026207980630b8740a652450a15b010fee07d4f49d8c4699a8e48bf0d6d",
+  "completedCases": {
+    "quality": 12,
+    "profile": 12,
+    "moving": 4,
+    "historical": 7,
+    "historical-profile": 12,
+    "contracts": 6
+  },
+  "qualityPassed": false,
+  "gameRealtimePassed": false,
+  "allBlackPixelsFixed": false,
+  "equalTimeRankingCompleted": false,
+  "equalQualityRankingCompleted": false,
+  "originalFalcor52BinaryBenchmarked": false,
+  "knownVisualDefects": [
+    "photon grain remains",
+    "remaining outer silhouette black pixels",
+    "triangle-shaped brightness seams during dolly; present in all three camera modes; cause unconfirmed"
+  ],
+  "nextImplementationBase": "thesis Falcor 9 direct screen deposition and local query; expensive RT gather retained as reference",
+  "metrics": "$BSDF_ARCHIVE\\analysis\\metrics.json",
+  "delta": "$BSDF_ARCHIVE\\this-turn.diff",
+  "pdf": {
+    "path": "$DEVELOPMENT_ROOT\\output\\pdf\\SSPM-BSDF-Optimization-Plan-and-First-Review.pdf",
+    "sha256": "a9d8b8351c661486bcf50cc3f3f42d79e2a1dd89861ab0d97707a525079d544c",
+    "pages": 6,
+    "layout": "all pages rendered and visually reviewed"
+  },
+  "video": {
+    "passed": true,
+    "path": "$BSDF_ARCHIVE\\SSPM-BSDF-Comparison-8s.mp4",
+    "sha256": "150833de82a17be7503c8dcd2a7f2775dddf6f776a36aa41dd1bbed8a724ed77",
+    "frames": 240,
+    "seconds": 8.0,
+    "resolution": [
+      1920,
+      1080
+    ],
+    "sources": [
+      {
+        "passed": true,
+        "variant": "original",
+        "path": "$BSDF_ARCHIVE\\videos\\original\\dolly-8s.mp4",
+        "sha256": "f9dfc66b14ba5ccd7b9bf2fdcd964a1dcd2d6930aca9958b4b73d5bf00e73ada",
+        "width": 1920,
+        "height": 1080,
+        "durationSeconds": 8.0,
+        "encodedFrames": 240,
+        "encodedFps": 30,
+        "realFrames": 136,
+        "distinctDisplayedFrames": 135,
+        "recordingMeanFps": 17.027820646192172,
+        "firstCompletionSeconds": 0.0933198,
+        "lastPoseTimeSeconds": 7.9683228,
+        "playback": "Black until the first completed framebuffer, then hold the latest completed real frame; no acceleration, frame interpolation, or motion smoothing.",
+        "performanceScope": "Recording includes readback and disk I/O; separate uncaptured runs determine performance.",
+        "radianceHistory": false,
+        "imageDenoising": false,
+        "nrd": false,
+        "vr": false,
+        "emissionPhotonsPerFrame": 200000,
+        "internalResolution": [
+          1920,
+          1080
+        ]
+      },
+      {
+        "passed": true,
+        "variant": "legacy-single",
+        "path": "$BSDF_ARCHIVE\\videos\\legacy-single\\dolly-8s.mp4",
+        "sha256": "05383ad6bb3ffa0f9d6acaf9144e725d52ec6a2ca5851492a9719cdbf0b74541",
+        "width": 1920,
+        "height": 1080,
+        "durationSeconds": 8.0,
+        "encodedFrames": 240,
+        "encodedFps": 30,
+        "realFrames": 158,
+        "distinctDisplayedFrames": 157,
+        "recordingMeanFps": 19.787760513902004,
+        "firstCompletionSeconds": 0.0789538,
+        "lastPoseTimeSeconds": 7.9692206,
+        "playback": "Black until the first completed framebuffer, then hold the latest completed real frame; no acceleration, frame interpolation, or motion smoothing.",
+        "performanceScope": "Recording includes readback and disk I/O; separate uncaptured runs determine performance.",
+        "radianceHistory": false,
+        "imageDenoising": false,
+        "nrd": false,
+        "vr": false,
+        "emissionPhotonsPerFrame": 200000,
+        "internalResolution": [
+          1920,
+          1080
+        ]
+      },
+      {
+        "passed": true,
+        "variant": "transmission-single",
+        "path": "$BSDF_ARCHIVE\\videos\\transmission-single\\dolly-8s.mp4",
+        "sha256": "7426f0fb3d5af9da872da555ed15ec5d26b61076ac5a0d36212a5095a2f83d65",
+        "width": 1920,
+        "height": 1080,
+        "durationSeconds": 8.0,
+        "encodedFrames": 240,
+        "encodedFps": 30,
+        "realFrames": 147,
+        "distinctDisplayedFrames": 145,
+        "recordingMeanFps": 18.33570336951202,
+        "firstCompletionSeconds": 0.0899447,
+        "lastPoseTimeSeconds": 8.007312,
+        "playback": "Black until the first completed framebuffer, then hold the latest completed real frame; no acceleration, frame interpolation, or motion smoothing.",
+        "performanceScope": "Recording includes readback and disk I/O; separate uncaptured runs determine performance.",
+        "radianceHistory": false,
+        "imageDenoising": false,
+        "nrd": false,
+        "vr": false,
+        "emissionPhotonsPerFrame": 200000,
+        "internalResolution": [
+          1920,
+          1080
+        ]
+      }
+    ],
+    "scope": "Three independent recordings at actual wall timestamps; only crop, scale and labels added. Legacy panel changes camera sampling only."
+  }
+}

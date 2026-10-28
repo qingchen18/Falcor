@@ -1,0 +1,776 @@
+{
+  "recordedUtc": "2026-10-23T13:37:59.096532+00:00",
+  "gpuStarted": false,
+  "originalFailedCampaignStillFailed": true,
+  "boundedCampaignCompleted": true,
+  "telemetryAudit": {
+    "passed": true,
+    "devices": {
+      "GPU-3562b814-22fa-f38d-c832-5915601d8638": {
+        "name": "NVIDIA GeForce RTX 4070 Laptop GPU",
+        "index": "0",
+        "samples": 603,
+        "maxGapSeconds": 1.0220000743865967,
+        "maximumUtilizationPercent": 99.0,
+        "jobCoverage": [
+          {
+            "name": "3m-moving-optimized",
+            "passed": true
+          },
+          {
+            "name": "3m-moving-v5",
+            "passed": true
+          },
+          {
+            "name": "3m-moving-reference",
+            "passed": true
+          },
+          {
+            "name": "3m-moving-opaque-private",
+            "passed": true
+          },
+          {
+            "name": "3m-moving-historical-reference",
+            "passed": true
+          },
+          {
+            "name": "200k-moving-optimized",
+            "passed": true
+          },
+          {
+            "name": "200k-moving-reference",
+            "passed": true
+          },
+          {
+            "name": "200k-moving-v5",
+            "passed": true
+          },
+          {
+            "name": "3m-moving-original-camera",
+            "passed": true
+          }
+        ],
+        "passed": true
+      }
+    },
+    "errors": [],
+    "maximumAllowedGapSeconds": 5.0,
+    "scope": "Whole-device telemetry; named competing processes are checked in snapshots. Review clocks, temperature and timing drift separately.",
+    "stderrEmpty": true,
+    "processAliveUntilOwnedStop": true
+  },
+  "postflightCompeting": [],
+  "postflightIdleSamples": {
+    "raw": [
+      "2026/10/23 21:32:05.876, GPU-3562b814-22fa-f38d-c832-5915601d8638, 0, NVIDIA GeForce RTX 4070 Laptop GPU, P8, 0, 1493, 4.72, 210, 405, 48",
+      "2026/10/23 21:32:07.077, GPU-3562b814-22fa-f38d-c832-5915601d8638, 0, NVIDIA GeForce RTX 4070 Laptop GPU, P8, 0, 1493, 4.74, 210, 405, 48",
+      "2026/10/23 21:32:08.250, GPU-3562b814-22fa-f38d-c832-5915601d8638, 0, NVIDIA GeForce RTX 4070 Laptop GPU, P8, 0, 1493, 4.71, 210, 405, 48",
+      "2026/10/23 21:32:09.452, GPU-3562b814-22fa-f38d-c832-5915601d8638, 0, NVIDIA GeForce RTX 4070 Laptop GPU, P8, 0, 1493, 4.76, 210, 405, 48",
+      "2026/10/23 21:32:10.653, GPU-3562b814-22fa-f38d-c832-5915601d8638, 0, NVIDIA GeForce RTX 4070 Laptop GPU, P8, 0, 1487, 4.76, 210, 405, 48"
+    ],
+    "audit": {
+      "passed": true,
+      "devices": {
+        "GPU-3562b814-22fa-f38d-c832-5915601d8638": {
+          "name": "NVIDIA GeForce RTX 4070 Laptop GPU",
+          "index": "0",
+          "samples": 5,
+          "maxGapSeconds": 1.2019999027252197,
+          "maximumUtilizationPercent": 0.0,
+          "jobCoverage": [],
+          "passed": true
+        }
+      },
+      "errors": [],
+      "maximumAllowedGapSeconds": 5.0,
+      "scope": "Whole-device telemetry; named competing processes are checked in snapshots. Review clocks, temperature and timing drift separately."
+    }
+  },
+  "observedComparisons": {
+    "native3MCombinedReferenceToOptimized": {
+      "referenceP50Ms": 69.312512,
+      "optimizedP50Ms": 43.599872,
+      "observedRatioOfP50": 1.5897411808915403,
+      "observedTimeReductionPercent": 37.09667887956506,
+      "ratiosOfQuarterMedians": [
+        1.6580844369305907,
+        1.6994564387935993,
+        1.5733237761744732,
+        1.554234437662445
+      ]
+    },
+    "native3MIsolatedAuxiliaryToggle": {
+      "opaquePrivateP50Ms": 69.373952,
+      "optimizedP50Ms": 43.599872,
+      "observedRatioOfP50": 1.5911503593405045,
+      "observedTimeReductionPercent": 37.152388262384136
+    },
+    "native3MIsolatedOpaqueTraversal": {
+      "referenceP50Ms": 69.312512,
+      "opaquePrivateP50Ms": 69.373952,
+      "observedTimeReductionPercent": -0.08864200449119064
+    },
+    "native200kCombined": {
+      "referenceP50Ms": 25.792512,
+      "optimizedP50Ms": 25.743872,
+      "observedRatioOfP50": 1.0018893816749865,
+      "observedTimeReductionPercent": 0.18858186437985536
+    }
+  },
+  "strictNativeFinalFrameChain": {
+    "bounded-moving-traversal-ab.json": {
+      "passed": true,
+      "source": "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8\\bounded-moving-traversal-ab.json",
+      "sha256": "f206fd9ac684933b9ff8945e59ee81374076565d8ee4dc3cd7f790bd189c4e66",
+      "worstRgbRelativeRmseChannel": "sspmV6AuxGlobalFlux",
+      "worstRgbRelativeRmse": 2.972500288237729e-08,
+      "allReductionCountsExact": true
+    },
+    "bounded-moving-aux-ab.json": {
+      "passed": true,
+      "source": "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8\\bounded-moving-aux-ab.json",
+      "sha256": "ef7a4f76bc9172a5f36ae3d07be19d619319a4bef554e17eda81988ab2049dc0",
+      "worstRgbRelativeRmseChannel": "sspmV6AuxCausticFlux",
+      "worstRgbRelativeRmse": 1.205436156582935e-06,
+      "allReductionCountsExact": true
+    }
+  },
+  "cases": [
+    {
+      "case": "3m-moving-optimized",
+      "passed": true,
+      "queryMissTerminalPixels": 0,
+      "retainedKnownBaselineFailure": false,
+      "implementationPassed": true,
+      "pipeline": {
+        "samples": 256,
+        "p50Ms": 43.599872,
+        "p95Ms": 45.31968,
+        "minMs": 42.5728,
+        "maxMs": 45.833216,
+        "firstHalfMedianMs": 43.611136,
+        "secondHalfMedianMs": 43.56224,
+        "secondHalfVsFirstHalfPercent": -0.11211815257460289,
+        "quarterMedianMs": [
+          43.610112,
+          43.611648,
+          43.57222399999999,
+          43.534848
+        ],
+        "lastQuarterSamples": 64,
+        "lastQuarterP50Ms": 43.534848,
+        "lastQuarterP95Ms": 45.345740799999994
+      },
+      "passTimingMedians": {
+        "VBufferPM": 2.9818879999999996,
+        "AdaptiveSSPMV6": 40.621055999999996
+      },
+      "lastFrameCoverage": {
+        "finalFrameTerminalPixels": 971744,
+        "finalFrameTerminalFillFraction": 0.46862654320987657,
+        "finalFrameAtlasPixels": 1027070,
+        "finalFrameAtlasFillFraction": 0.4953076774691358,
+        "coverageScope": "Last captured frame only, not an average over all camera-motion frames; low filling does not represent arbitrary scenes"
+      },
+      "allJobTelemetrySamples": 73,
+      "allJobTemperatureC": {
+        "minimum": 48.0,
+        "median": 51.0,
+        "maximum": 63.0
+      },
+      "activeDeviceSamples": 23,
+      "activeCoreMHz": {
+        "minimum": 2370.0,
+        "median": 2415.0,
+        "maximum": 2505.0
+      },
+      "activeMemoryMHz": {
+        "minimum": 8001.0,
+        "median": 8001.0,
+        "maximum": 8001.0
+      },
+      "activeWatts": {
+        "minimum": 47.51,
+        "median": 79.84,
+        "maximum": 80.03
+      },
+      "lastExecutedInternalStageGpuMs": {
+        "generation": 30.64832,
+        "resolve": 1.472512,
+        "kernel": 6.810624,
+        "compose": 1.150976
+      },
+      "internalStageScope": "Last execution observations only; not per-frame samples, P50 or P95. Cached generation may describe an earlier frame."
+    },
+    {
+      "case": "3m-moving-v5",
+      "passed": true,
+      "queryMissTerminalPixels": null,
+      "retainedKnownBaselineFailure": false,
+      "implementationPassed": true,
+      "pipeline": {
+        "samples": 256,
+        "p50Ms": 21.532159999999998,
+        "p95Ms": 23.073472,
+        "minMs": 20.745216,
+        "maxMs": 25.05216,
+        "firstHalfMedianMs": 21.620736,
+        "secondHalfMedianMs": 21.486591999999998,
+        "secondHalfVsFirstHalfPercent": -0.6204414132803038,
+        "quarterMedianMs": [
+          21.502464,
+          21.883392,
+          21.486591999999998,
+          21.486591999999998
+        ],
+        "lastQuarterSamples": 64,
+        "lastQuarterP50Ms": 21.486591999999998,
+        "lastQuarterP95Ms": 22.870784
+      },
+      "passTimingMedians": {
+        "VBufferPM": 3.257344,
+        "AdaptiveSSPM": 18.25792
+      },
+      "lastFrameCoverage": {
+        "finalFrameTerminalPixels": 971744,
+        "finalFrameTerminalFillFraction": 0.46862654320987657,
+        "finalFrameAtlasPixels": 1027070,
+        "finalFrameAtlasFillFraction": 0.4953076774691358,
+        "coverageScope": "Last captured frame only, not an average over all camera-motion frames; low filling does not represent arbitrary scenes"
+      },
+      "allJobTelemetrySamples": 45,
+      "allJobTemperatureC": {
+        "minimum": 49.0,
+        "median": 52.0,
+        "maximum": 63.0
+      },
+      "activeDeviceSamples": 12,
+      "activeCoreMHz": {
+        "minimum": 1605.0,
+        "median": 2160.0,
+        "maximum": 2205.0
+      },
+      "activeMemoryMHz": {
+        "minimum": 8001.0,
+        "median": 8001.0,
+        "maximum": 8001.0
+      },
+      "activeWatts": {
+        "minimum": 6.67,
+        "median": 79.815,
+        "maximum": 80.41
+      },
+      "lastExecutedInternalStageGpuMs": {
+        "generation": 13.718528,
+        "resolve": 0.37785599999999997,
+        "kernel": 3.127296,
+        "compose": 0.598016
+      },
+      "internalStageScope": "Last execution observations only; not per-frame samples, P50 or P95. Cached generation may describe an earlier frame."
+    },
+    {
+      "case": "3m-moving-reference",
+      "passed": true,
+      "queryMissTerminalPixels": 0,
+      "retainedKnownBaselineFailure": false,
+      "implementationPassed": true,
+      "pipeline": {
+        "samples": 256,
+        "p50Ms": 69.312512,
+        "p95Ms": 80.08832,
+        "minMs": 65.06905599999999,
+        "maxMs": 91.606016,
+        "firstHalfMedianMs": 73.543168,
+        "secondHalfMedianMs": 67.887616,
+        "secondHalfVsFirstHalfPercent": -7.690112016931339,
+        "quarterMedianMs": [
+          72.309248,
+          74.116096,
+          68.55321599999999,
+          67.66336000000001
+        ],
+        "lastQuarterSamples": 64,
+        "lastQuarterP50Ms": 67.66336000000001,
+        "lastQuarterP95Ms": 71.01475839999999
+      },
+      "passTimingMedians": {
+        "VBufferPM": 2.88768,
+        "AdaptiveSSPMV6": 66.331136
+      },
+      "lastFrameCoverage": {
+        "finalFrameTerminalPixels": 971744,
+        "finalFrameTerminalFillFraction": 0.46862654320987657,
+        "finalFrameAtlasPixels": 1027070,
+        "finalFrameAtlasFillFraction": 0.4953076774691358,
+        "coverageScope": "Last captured frame only, not an average over all camera-motion frames; low filling does not represent arbitrary scenes"
+      },
+      "allJobTelemetrySamples": 79,
+      "allJobTemperatureC": {
+        "minimum": 49.0,
+        "median": 55.0,
+        "maximum": 65.0
+      },
+      "activeDeviceSamples": 35,
+      "activeCoreMHz": {
+        "minimum": 2460.0,
+        "median": 2520.0,
+        "maximum": 2520.0
+      },
+      "activeMemoryMHz": {
+        "minimum": 8001.0,
+        "median": 8001.0,
+        "maximum": 8001.0
+      },
+      "activeWatts": {
+        "minimum": 11.0,
+        "median": 77.03,
+        "maximum": 79.81
+      },
+      "lastExecutedInternalStageGpuMs": {
+        "generation": 53.999615999999996,
+        "resolve": 1.041408,
+        "kernel": 6.619136,
+        "compose": 1.281024
+      },
+      "internalStageScope": "Last execution observations only; not per-frame samples, P50 or P95. Cached generation may describe an earlier frame."
+    },
+    {
+      "case": "3m-moving-opaque-private",
+      "passed": true,
+      "queryMissTerminalPixels": 0,
+      "retainedKnownBaselineFailure": false,
+      "implementationPassed": true,
+      "pipeline": {
+        "samples": 256,
+        "p50Ms": 69.373952,
+        "p95Ms": 79.86611199999999,
+        "minMs": 64.406528,
+        "maxMs": 85.300224,
+        "firstHalfMedianMs": 70.038016,
+        "secondHalfMedianMs": 68.72832,
+        "secondHalfVsFirstHalfPercent": -1.869978726981647,
+        "quarterMedianMs": [
+          70.31296,
+          69.45638399999999,
+          69.140992,
+          68.557312
+        ],
+        "lastQuarterSamples": 64,
+        "lastQuarterP50Ms": 68.557312,
+        "lastQuarterP95Ms": 71.79898879999999
+      },
+      "passTimingMedians": {
+        "VBufferPM": 2.886144,
+        "AdaptiveSSPMV6": 66.354176
+      },
+      "lastFrameCoverage": {
+        "finalFrameTerminalPixels": 971744,
+        "finalFrameTerminalFillFraction": 0.46862654320987657,
+        "finalFrameAtlasPixels": 1027070,
+        "finalFrameAtlasFillFraction": 0.4953076774691358,
+        "coverageScope": "Last captured frame only, not an average over all camera-motion frames; low filling does not represent arbitrary scenes"
+      },
+      "allJobTelemetrySamples": 78,
+      "allJobTemperatureC": {
+        "minimum": 49.0,
+        "median": 54.0,
+        "maximum": 64.0
+      },
+      "activeDeviceSamples": 35,
+      "activeCoreMHz": {
+        "minimum": 2505.0,
+        "median": 2520.0,
+        "maximum": 2520.0
+      },
+      "activeMemoryMHz": {
+        "minimum": 8001.0,
+        "median": 8001.0,
+        "maximum": 8001.0
+      },
+      "activeWatts": {
+        "minimum": 41.42,
+        "median": 74.69,
+        "maximum": 75.99
+      },
+      "lastExecutedInternalStageGpuMs": {
+        "generation": 57.063424,
+        "resolve": 1.041408,
+        "kernel": 6.448128,
+        "compose": 1.257472
+      },
+      "internalStageScope": "Last execution observations only; not per-frame samples, P50 or P95. Cached generation may describe an earlier frame."
+    },
+    {
+      "case": "3m-moving-historical-reference",
+      "passed": true,
+      "queryMissTerminalPixels": 0,
+      "retainedKnownBaselineFailure": false,
+      "implementationPassed": true,
+      "pipeline": {
+        "samples": 256,
+        "p50Ms": 75.14112,
+        "p95Ms": 80.36377599999999,
+        "minMs": 71.138304,
+        "maxMs": 92.52352,
+        "firstHalfMedianMs": 75.293696,
+        "secondHalfMedianMs": 75.02848,
+        "secondHalfVsFirstHalfPercent": -0.3522419725550452,
+        "quarterMedianMs": [
+          75.66592,
+          74.830848,
+          75.120128,
+          74.76991999999998
+        ],
+        "lastQuarterSamples": 64,
+        "lastQuarterP50Ms": 74.76991999999998,
+        "lastQuarterP95Ms": 79.21029119999999
+      },
+      "passTimingMedians": {
+        "VBufferPM": 2.8815359999999997,
+        "AdaptiveSSPMV6": 72.245248
+      },
+      "lastFrameCoverage": {
+        "finalFrameTerminalPixels": 971744,
+        "finalFrameTerminalFillFraction": 0.46862654320987657,
+        "finalFrameAtlasPixels": 1027070,
+        "finalFrameAtlasFillFraction": 0.4953076774691358,
+        "coverageScope": "Last captured frame only, not an average over all camera-motion frames; low filling does not represent arbitrary scenes"
+      },
+      "allJobTelemetrySamples": 86,
+      "allJobTemperatureC": {
+        "minimum": 50.0,
+        "median": 54.0,
+        "maximum": 64.0
+      },
+      "activeDeviceSamples": 39,
+      "activeCoreMHz": {
+        "minimum": 2520.0,
+        "median": 2520.0,
+        "maximum": 2520.0
+      },
+      "activeMemoryMHz": {
+        "minimum": 8001.0,
+        "median": 8001.0,
+        "maximum": 8001.0
+      },
+      "activeWatts": {
+        "minimum": 43.26,
+        "median": 72.02,
+        "maximum": 74.25
+      },
+      "lastExecutedInternalStageGpuMs": {
+        "generation": 61.43488,
+        "resolve": 1.05984,
+        "kernel": 7.1936,
+        "compose": 1.161216
+      },
+      "internalStageScope": "Last execution observations only; not per-frame samples, P50 or P95. Cached generation may describe an earlier frame."
+    },
+    {
+      "case": "200k-moving-optimized",
+      "passed": true,
+      "queryMissTerminalPixels": 0,
+      "retainedKnownBaselineFailure": false,
+      "implementationPassed": true,
+      "pipeline": {
+        "samples": 256,
+        "p50Ms": 25.743872,
+        "p95Ms": 26.478336,
+        "minMs": 24.563712,
+        "maxMs": 28.01664,
+        "firstHalfMedianMs": 25.741312,
+        "secondHalfMedianMs": 25.745407999999998,
+        "secondHalfVsFirstHalfPercent": 0.01591216485001823,
+        "quarterMedianMs": [
+          25.652735999999997,
+          25.786879999999996,
+          25.744895999999997,
+          25.752063999999997
+        ],
+        "lastQuarterSamples": 64,
+        "lastQuarterP50Ms": 25.752063999999997,
+        "lastQuarterP95Ms": 26.5791488
+      },
+      "passTimingMedians": {
+        "VBufferPM": 2.9189119999999997,
+        "AdaptiveSSPMV6": 22.750208
+      },
+      "lastFrameCoverage": {
+        "finalFrameTerminalPixels": 971744,
+        "finalFrameTerminalFillFraction": 0.46862654320987657,
+        "finalFrameAtlasPixels": 1027070,
+        "finalFrameAtlasFillFraction": 0.4953076774691358,
+        "coverageScope": "Last captured frame only, not an average over all camera-motion frames; low filling does not represent arbitrary scenes"
+      },
+      "allJobTelemetrySamples": 58,
+      "allJobTemperatureC": {
+        "minimum": 50.0,
+        "median": 51.0,
+        "maximum": 64.0
+      },
+      "activeDeviceSamples": 13,
+      "activeCoreMHz": {
+        "minimum": 2445.0,
+        "median": 2490.0,
+        "maximum": 2520.0
+      },
+      "activeMemoryMHz": {
+        "minimum": 8001.0,
+        "median": 8001.0,
+        "maximum": 8001.0
+      },
+      "activeWatts": {
+        "minimum": 57.62,
+        "median": 79.8,
+        "maximum": 80.0
+      },
+      "lastExecutedInternalStageGpuMs": {
+        "generation": 4.404224,
+        "resolve": 1.4745599999999999,
+        "kernel": 15.45216,
+        "compose": 1.317888
+      },
+      "internalStageScope": "Last execution observations only; not per-frame samples, P50 or P95. Cached generation may describe an earlier frame."
+    },
+    {
+      "case": "200k-moving-reference",
+      "passed": true,
+      "queryMissTerminalPixels": 0,
+      "retainedKnownBaselineFailure": false,
+      "implementationPassed": true,
+      "pipeline": {
+        "samples": 256,
+        "p50Ms": 25.792512,
+        "p95Ms": 26.503616,
+        "minMs": 25.310207999999996,
+        "maxMs": 28.099584,
+        "firstHalfMedianMs": 25.766399999999997,
+        "secondHalfMedianMs": 25.802751999999998,
+        "secondHalfVsFirstHalfPercent": 0.14108296075510118,
+        "quarterMedianMs": [
+          25.757184,
+          25.7792,
+          25.805824,
+          25.793024
+        ],
+        "lastQuarterSamples": 64,
+        "lastQuarterP50Ms": 25.793024,
+        "lastQuarterP95Ms": 27.3000448
+      },
+      "passTimingMedians": {
+        "VBufferPM": 2.897408,
+        "AdaptiveSSPMV6": 22.882303999999998
+      },
+      "lastFrameCoverage": {
+        "finalFrameTerminalPixels": 971744,
+        "finalFrameTerminalFillFraction": 0.46862654320987657,
+        "finalFrameAtlasPixels": 1027070,
+        "finalFrameAtlasFillFraction": 0.4953076774691358,
+        "coverageScope": "Last captured frame only, not an average over all camera-motion frames; low filling does not represent arbitrary scenes"
+      },
+      "allJobTelemetrySamples": 59,
+      "allJobTemperatureC": {
+        "minimum": 49.0,
+        "median": 51.0,
+        "maximum": 65.0
+      },
+      "activeDeviceSamples": 14,
+      "activeCoreMHz": {
+        "minimum": 2430.0,
+        "median": 2475.0,
+        "maximum": 2520.0
+      },
+      "activeMemoryMHz": {
+        "minimum": 8001.0,
+        "median": 8001.0,
+        "maximum": 8001.0
+      },
+      "activeWatts": {
+        "minimum": 32.62,
+        "median": 79.735,
+        "maximum": 80.02
+      },
+      "lastExecutedInternalStageGpuMs": {
+        "generation": 5.310464,
+        "resolve": 0.940032,
+        "kernel": 15.03744,
+        "compose": 1.316864
+      },
+      "internalStageScope": "Last execution observations only; not per-frame samples, P50 or P95. Cached generation may describe an earlier frame."
+    },
+    {
+      "case": "200k-moving-v5",
+      "passed": true,
+      "queryMissTerminalPixels": null,
+      "retainedKnownBaselineFailure": false,
+      "implementationPassed": true,
+      "pipeline": {
+        "samples": 256,
+        "p50Ms": 14.163456,
+        "p95Ms": 14.35264,
+        "minMs": 13.87008,
+        "maxMs": 15.102976,
+        "firstHalfMedianMs": 14.153728000000001,
+        "secondHalfMedianMs": 14.167552,
+        "secondHalfVsFirstHalfPercent": 0.09767038055275012,
+        "quarterMedianMs": [
+          14.147072,
+          14.15936,
+          14.162944,
+          14.184448
+        ],
+        "lastQuarterSamples": 64,
+        "lastQuarterP50Ms": 14.184448,
+        "lastQuarterP95Ms": 14.3844352
+      },
+      "passTimingMedians": {
+        "VBufferPM": 3.0049279999999996,
+        "AdaptiveSSPM": 11.162624
+      },
+      "lastFrameCoverage": {
+        "finalFrameTerminalPixels": 971744,
+        "finalFrameTerminalFillFraction": 0.46862654320987657,
+        "finalFrameAtlasPixels": 1027070,
+        "finalFrameAtlasFillFraction": 0.4953076774691358,
+        "coverageScope": "Last captured frame only, not an average over all camera-motion frames; low filling does not represent arbitrary scenes"
+      },
+      "allJobTelemetrySamples": 37,
+      "allJobTemperatureC": {
+        "minimum": 50.0,
+        "median": 52.0,
+        "maximum": 63.0
+      },
+      "activeDeviceSamples": 8,
+      "activeCoreMHz": {
+        "minimum": 2355.0,
+        "median": 2362.5,
+        "maximum": 2430.0
+      },
+      "activeMemoryMHz": {
+        "minimum": 8001.0,
+        "median": 8001.0,
+        "maximum": 8001.0
+      },
+      "activeWatts": {
+        "minimum": 28.05,
+        "median": 79.86,
+        "maximum": 80.26
+      },
+      "lastExecutedInternalStageGpuMs": {
+        "generation": 1.3690879999999999,
+        "resolve": 0.339968,
+        "kernel": 8.657919999999999,
+        "compose": 0.632832
+      },
+      "internalStageScope": "Last execution observations only; not per-frame samples, P50 or P95. Cached generation may describe an earlier frame."
+    },
+    {
+      "case": "3m-moving-original-camera",
+      "passed": true,
+      "queryMissTerminalPixels": 0,
+      "retainedKnownBaselineFailure": false,
+      "implementationPassed": true,
+      "pipeline": {
+        "samples": 256,
+        "p50Ms": 44.163072,
+        "p95Ms": 44.760576,
+        "minMs": 43.41248,
+        "maxMs": 47.572992,
+        "firstHalfMedianMs": 44.2112,
+        "secondHalfMedianMs": 44.144128,
+        "secondHalfVsFirstHalfPercent": -0.1517081644470064,
+        "quarterMedianMs": [
+          44.252159999999996,
+          44.17024,
+          44.16512,
+          44.096000000000004
+        ],
+        "lastQuarterSamples": 64,
+        "lastQuarterP50Ms": 44.096000000000004,
+        "lastQuarterP95Ms": 44.589670399999996
+      },
+      "passTimingMedians": {
+        "VBufferPM": 2.973696,
+        "AdaptiveSSPMV6": 41.216
+      },
+      "lastFrameCoverage": {
+        "finalFrameTerminalPixels": 1033982,
+        "finalFrameTerminalFillFraction": 0.49864101080246914,
+        "finalFrameAtlasPixels": 1027070,
+        "finalFrameAtlasFillFraction": 0.4953076774691358,
+        "coverageScope": "Last captured frame only, not an average over all camera-motion frames; low filling does not represent arbitrary scenes"
+      },
+      "allJobTelemetrySamples": 66,
+      "allJobTemperatureC": {
+        "minimum": 49.0,
+        "median": 52.0,
+        "maximum": 64.0
+      },
+      "activeDeviceSamples": 23,
+      "activeCoreMHz": {
+        "minimum": 2385.0,
+        "median": 2430.0,
+        "maximum": 2475.0
+      },
+      "activeMemoryMHz": {
+        "minimum": 8001.0,
+        "median": 8001.0,
+        "maximum": 8001.0
+      },
+      "activeWatts": {
+        "minimum": 47.5,
+        "median": 79.84,
+        "maximum": 79.97
+      },
+      "lastExecutedInternalStageGpuMs": {
+        "generation": 31.43168,
+        "resolve": 1.32608,
+        "kernel": 6.784,
+        "compose": 1.130496
+      },
+      "internalStageScope": "Last execution observations only; not per-frame samples, P50 or P95. Cached generation may describe an earlier frame."
+    }
+  ],
+  "lowBudgetKernelEvidence": {
+    "3m-moving-optimized": {
+      "validAtlasCenters": 1027070,
+      "maximumOfFourSelectedRadiusHistogram": {
+        "1": 147260,
+        "2": 184339,
+        "3": 234319,
+        "4": 160226,
+        "5": 123172,
+        "6": 70127,
+        "7": 107627
+      },
+      "radius7Fraction": 0.10479032587846983,
+      "geometricSquareBinsVisitedFromRadius": 81365102,
+      "averageSquareBinsVisitedPerValidCenter": 79.22060034856436,
+      "scope": "Final frame geometry and selected maximum radius only. Sum of (2R+1)^2 counts loop coordinates, not accepted bins, texture transactions, warp cost or stage timing."
+    },
+    "200k-moving-optimized": {
+      "validAtlasCenters": 1027070,
+      "maximumOfFourSelectedRadiusHistogram": {
+        "1": 2,
+        "2": 293,
+        "3": 17422,
+        "4": 61810,
+        "5": 55033,
+        "6": 45992,
+        "7": 846518
+      },
+      "radius7Fraction": 0.8242067239818124,
+      "geometricSquareBinsVisitedFromRadius": 210765822,
+      "averageSquareBinsVisitedPerValidCenter": 205.2107665495049,
+      "scope": "Final frame geometry and selected maximum radius only. Sum of (2R+1)^2 counts loop coordinates, not accepted bins, texture transactions, warp cost or stage timing."
+    }
+  },
+  "scope": [
+    "One run per configuration; frames are not independent repeated experiments.",
+    "Whole-job device statistics include startup, warmup and capture/CPU validation. Active diagnostic subset means util>=70%,core>500MHz; it is not aligned with renderer measured-frame timestamps.",
+    "Reference moving half-run drift=-7.69% is retained; quarter ratios show a range, not a new pass/fail criterion.",
+    "Internal generation/resolve/kernel/compose values are last-execution observations, never medians. Per-pass distributions are measured timestamp series.",
+    "V5 differs in estimator/coverage; preferred biased camera is an absolute timing observation, not a causal native speedup.",
+    "Failed wide motion is excluded; six accepted static jobs and nine bounded-motion jobs remain distinct campaigns/trajectories."
+  ]
+}

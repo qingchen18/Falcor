@@ -1,0 +1,3594 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-22T16:26:17.825333+00:00",
+  "scope": "Sum of renderer-pass GPU timestamps; excludes scene updates outside the pipeline, output blit, UI and present. Synchronous readback changes CPU pacing. Enabled diagnostics and adaptive internal timer resolve/copies remain part of the measured implementation.",
+  "limitations": [
+    "A single short run per configuration is not an independent repeated benchmark.",
+    "Idle/background load, GPU clocks, temperature and power require external telemetry and reviewer judgment.",
+    "P50/P95 and half-run drift are descriptive; they do not establish statistical significance.",
+    "Cached, regenerate and moving cases have different work and must be interpreted separately.",
+    "Legacy and adaptive use different sampling/lighting contracts; these are implementation-cost comparisons, not equal-quality speedups.",
+    "Fill fractions describe only the last captured frame and this scene/camera.",
+    "Do not convert pipeline milliseconds directly into measured application FPS."
+  ],
+  "benchmarkValidity": "Not decided by this tool; requires external load evidence and reviewer judgment.",
+  "inputs": [
+    "$DEVELOPMENT_ROOT\\build\\sspm-optimization\\adaptive-performance-cached-warm-v5",
+    "$DEVELOPMENT_ROOT\\build\\sspm-optimization\\adaptive-performance-dynamic-warm-v5"
+  ],
+  "expectedExecutableSha256": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690",
+  "currentExecutableVerification": true,
+  "recordedExecutableSha256": [
+    "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690"
+  ],
+  "checks": {
+    "profiledCasesFound": true,
+    "allCaseChecksPassed": true,
+    "oneRecordedExecutableAcrossCases": true,
+    "expectedExecutableHashMatches": true
+  },
+  "passed": true,
+  "profiledCases": 12,
+  "cases": [
+    {
+      "passed": true,
+      "checks": [
+        {
+          "name": "commandRecorded",
+          "passed": true
+        },
+        {
+          "name": "completedSuccessfully",
+          "passed": true
+        },
+        {
+          "name": "gpuProfilingEnabled",
+          "passed": true
+        },
+        {
+          "name": "synchronousReadbackRecorded",
+          "passed": true
+        },
+        {
+          "name": "integerFrameBudget",
+          "passed": true
+        },
+        {
+          "name": "commandMatchesReport:--frames",
+          "passed": true,
+          "details": {
+            "command": 4096,
+            "report": 4096
+          }
+        },
+        {
+          "name": "commandMatchesReport:--benchmark-warmup",
+          "passed": true,
+          "details": {
+            "command": 1024,
+            "report": 1024
+          }
+        },
+        {
+          "name": "commandMatchesReport:--width",
+          "passed": true,
+          "details": {
+            "command": 640,
+            "report": 640
+          }
+        },
+        {
+          "name": "commandMatchesReport:--height",
+          "passed": true,
+          "details": {
+            "command": 640,
+            "report": 640
+          }
+        },
+        {
+          "name": "commandMatchesReport:--photon-count",
+          "passed": true,
+          "details": {
+            "command": 200000,
+            "report": 200000
+          }
+        },
+        {
+          "name": "commandMatchesReport:--seed",
+          "passed": true,
+          "details": {
+            "command": 1337,
+            "report": 1337
+          }
+        },
+        {
+          "name": "commandMatchesReport:--sampling-mode",
+          "passed": true,
+          "details": {
+            "command": 0,
+            "report": 0
+          }
+        },
+        {
+          "name": "rendererMatchesCommand",
+          "passed": true
+        },
+        {
+          "name": "cameraStepMatchesCommand",
+          "passed": true
+        },
+        {
+          "name": "timingRowsPresent",
+          "passed": true
+        },
+        {
+          "name": "frameSequenceComplete",
+          "passed": true,
+          "details": {
+            "rows": 4096,
+            "expectedFrames": 4096
+          }
+        },
+        {
+          "name": "postWarmupSampleCount",
+          "passed": true,
+          "details": {
+            "observed": 3072,
+            "expected": 3072
+          }
+        },
+        {
+          "name": "allPipelineTimesPositiveFinite",
+          "passed": true,
+          "details": {
+            "badFrames": []
+          }
+        },
+        {
+          "name": "allPassTimesPositiveFinite",
+          "passed": true,
+          "details": {
+            "badFrames": []
+          }
+        },
+        {
+          "name": "passNamesUniqueAndStable",
+          "passed": true,
+          "details": {
+            "badFrames": []
+          }
+        },
+        {
+          "name": "passSumMatchesPipeline",
+          "passed": true,
+          "details": {
+            "badFrames": []
+          }
+        },
+        {
+          "name": "generationCountMatchesWorkload",
+          "passed": true,
+          "details": {
+            "motion": "cached",
+            "observed": 1,
+            "expected": 1
+          }
+        },
+        {
+          "name": "kernelExecutionCountMatchesWorkload",
+          "passed": true
+        },
+        {
+          "name": "kernelCacheFlagMatchesWorkload",
+          "passed": true
+        },
+        {
+          "name": "adaptiveDoesNotRunNRD",
+          "passed": true
+        },
+        {
+          "name": "regenerationSettingMatchesCommand",
+          "passed": true
+        },
+        {
+          "name": "invocationCommandUnchanged",
+          "passed": true
+        },
+        {
+          "name": "summaryCommandUnchanged",
+          "passed": true
+        },
+        {
+          "name": "summaryCasePassed",
+          "passed": true
+        },
+        {
+          "name": "recordedExecutableHashesAgree",
+          "passed": true,
+          "details": {
+            "validation": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690",
+            "invocation": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690",
+            "summary": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690"
+          }
+        },
+        {
+          "name": "coverageInRange:finalFrameTerminalFillFraction",
+          "passed": true
+        },
+        {
+          "name": "coverageInRange:finalFrameAtlasFillFraction",
+          "passed": true
+        },
+        {
+          "name": "currentExecutableMatchesRecorded",
+          "passed": true,
+          "details": {
+            "path": "$DEVELOPMENT_ROOT\\build\\windows-vs2022\\bin\\Release\\HRenderNew.exe",
+            "currentSha256": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690"
+          }
+        }
+      ],
+      "configuration": {
+        "renderer": "sspm-adaptive",
+        "motion": "cached",
+        "regenerateEveryFrame": false,
+        "denoise": false,
+        "width": 640,
+        "height": 640,
+        "photonCount": 200000,
+        "seed": 1337,
+        "allocatedPhotons": 200000,
+        "dispatchedPhotons": 200704,
+        "launchedPhotons": 200000,
+        "samplingMode": 0,
+        "scene": "$DEVELOPMENT_ROOT/data/HRender/scenes/water-caustic/waterCaustic.pyscene",
+        "adapter": "NVIDIA GeForce RTX 4070 Laptop GPU",
+        "focalLength": 18.0,
+        "cameraStepX": 0.0,
+        "frames": 4096,
+        "warmupFrames": 1024,
+        "expectedSamples": 3072,
+        "samplingContract": "extended: expected frames and warmup verified against recorded command flags"
+      },
+      "executableSha256": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690",
+      "pipeline": {
+        "samples": 3072,
+        "p50Ms": 0.14336,
+        "p95Ms": 0.16896,
+        "minMs": 0.11468799999999998,
+        "maxMs": 0.20684799999999998,
+        "firstHalfMedianMs": 0.16793599999999997,
+        "secondHalfMedianMs": 0.11673599999999999,
+        "secondHalfVsFirstHalfPercent": -30.487804878048774,
+        "quarterMedianMs": [
+          0.167936,
+          0.14643199999999998,
+          0.11673599999999999,
+          0.11673599999999999
+        ],
+        "lastQuarterSamples": 768,
+        "lastQuarterP50Ms": 0.11673599999999999,
+        "lastQuarterP95Ms": 0.11776
+      },
+      "passes": {
+        "VBufferPM": {
+          "samples": 3072,
+          "p50Ms": 0.120832,
+          "p95Ms": 0.142336,
+          "minMs": 0.096256,
+          "maxMs": 0.181248,
+          "firstHalfMedianMs": 0.141312,
+          "secondHalfMedianMs": 0.09727999999999999,
+          "secondHalfVsFirstHalfPercent": -31.159420289855078,
+          "quarterMedianMs": [
+            0.142336,
+            0.12287999999999999,
+            0.09727999999999999,
+            0.09727999999999999
+          ],
+          "lastQuarterSamples": 768,
+          "lastQuarterP50Ms": 0.09727999999999999,
+          "lastQuarterP95Ms": 0.099328
+        },
+        "AdaptiveSSPM": {
+          "samples": 3072,
+          "p50Ms": 0.022528,
+          "p95Ms": 0.026624,
+          "minMs": 0.017408,
+          "maxMs": 0.043008,
+          "firstHalfMedianMs": 0.025599999999999998,
+          "secondHalfMedianMs": 0.019455999999999998,
+          "secondHalfVsFirstHalfPercent": -24.0,
+          "quarterMedianMs": [
+            0.025599999999999998,
+            0.023552,
+            0.019455999999999998,
+            0.019455999999999998
+          ],
+          "lastQuarterSamples": 768,
+          "lastQuarterP50Ms": 0.019455999999999998,
+          "lastQuarterP95Ms": 0.019455999999999998
+        }
+      },
+      "lastFrameCoverage": {
+        "finalFrameTerminalPixels": 25229,
+        "finalFrameTerminalFillFraction": 0.06159423828125,
+        "finalFrameAtlasPixels": 25750,
+        "finalFrameAtlasFillFraction": 0.0628662109375,
+        "coverageScope": "Last captured frame only, not an average over all camera-motion frames; low filling does not represent arbitrary scenes"
+      },
+      "generatedFrames": 1,
+      "kernelExecutions": 1,
+      "eligiblePhotons": 451177,
+      "screenDeposits": 387222,
+      "name": "performance-cached-sspm-adaptive-nrd0",
+      "folder": "$DEVELOPMENT_ROOT\\build\\sspm-optimization\\adaptive-performance-cached-warm-v5\\performance-cached-sspm-adaptive-nrd0",
+      "result": "$DEVELOPMENT_ROOT\\build\\sspm-optimization\\adaptive-performance-cached-warm-v5\\performance-cached-sspm-adaptive-nrd0\\result.json",
+      "summary": "$DEVELOPMENT_ROOT\\build\\sspm-optimization\\adaptive-performance-cached-warm-v5\\summary.json"
+    },
+    {
+      "passed": true,
+      "checks": [
+        {
+          "name": "commandRecorded",
+          "passed": true
+        },
+        {
+          "name": "completedSuccessfully",
+          "passed": true
+        },
+        {
+          "name": "gpuProfilingEnabled",
+          "passed": true
+        },
+        {
+          "name": "synchronousReadbackRecorded",
+          "passed": true
+        },
+        {
+          "name": "integerFrameBudget",
+          "passed": true
+        },
+        {
+          "name": "commandMatchesReport:--frames",
+          "passed": true,
+          "details": {
+            "command": 4096,
+            "report": 4096
+          }
+        },
+        {
+          "name": "commandMatchesReport:--benchmark-warmup",
+          "passed": true,
+          "details": {
+            "command": 1024,
+            "report": 1024
+          }
+        },
+        {
+          "name": "commandMatchesReport:--width",
+          "passed": true,
+          "details": {
+            "command": 640,
+            "report": 640
+          }
+        },
+        {
+          "name": "commandMatchesReport:--height",
+          "passed": true,
+          "details": {
+            "command": 640,
+            "report": 640
+          }
+        },
+        {
+          "name": "commandMatchesReport:--photon-count",
+          "passed": true,
+          "details": {
+            "command": 200000,
+            "report": 200000
+          }
+        },
+        {
+          "name": "commandMatchesReport:--seed",
+          "passed": true,
+          "details": {
+            "command": 1337,
+            "report": 1337
+          }
+        },
+        {
+          "name": "commandMatchesReport:--sampling-mode",
+          "passed": true,
+          "details": {
+            "command": 1,
+            "report": 1
+          }
+        },
+        {
+          "name": "rendererMatchesCommand",
+          "passed": true
+        },
+        {
+          "name": "cameraStepMatchesCommand",
+          "passed": true
+        },
+        {
+          "name": "timingRowsPresent",
+          "passed": true
+        },
+        {
+          "name": "frameSequenceComplete",
+          "passed": true,
+          "details": {
+            "rows": 4096,
+            "expectedFrames": 4096
+          }
+        },
+        {
+          "name": "postWarmupSampleCount",
+          "passed": true,
+          "details": {
+            "observed": 3072,
+            "expected": 3072
+          }
+        },
+        {
+          "name": "allPipelineTimesPositiveFinite",
+          "passed": true,
+          "details": {
+            "badFrames": []
+          }
+        },
+        {
+          "name": "allPassTimesPositiveFinite",
+          "passed": true,
+          "details": {
+            "badFrames": []
+          }
+        },
+        {
+          "name": "passNamesUniqueAndStable",
+          "passed": true,
+          "details": {
+            "badFrames": []
+          }
+        },
+        {
+          "name": "passSumMatchesPipeline",
+          "passed": true,
+          "details": {
+            "badFrames": []
+          }
+        },
+        {
+          "name": "generationCountMatchesWorkload",
+          "passed": true,
+          "details": {
+            "motion": "cached",
+            "observed": 1,
+            "expected": 1
+          }
+        },
+        {
+          "name": "legacyNRDSettingMatchesCommand",
+          "passed": true
+        },
+        {
+          "name": "invocationCommandUnchanged",
+          "passed": true
+        },
+        {
+          "name": "summaryCommandUnchanged",
+          "passed": true
+        },
+        {
+          "name": "summaryCasePassed",
+          "passed": true
+        },
+        {
+          "name": "recordedExecutableHashesAgree",
+          "passed": true,
+          "details": {
+            "validation": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690",
+            "invocation": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690",
+            "summary": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690"
+          }
+        },
+        {
+          "name": "coverageInRange:finalFrameTerminalFillFraction",
+          "passed": true
+        },
+        {
+          "name": "currentExecutableMatchesRecorded",
+          "passed": true,
+          "details": {
+            "path": "$DEVELOPMENT_ROOT\\build\\windows-vs2022\\bin\\Release\\HRenderNew.exe",
+            "currentSha256": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690"
+          }
+        }
+      ],
+      "configuration": {
+        "renderer": "sspm",
+        "motion": "cached",
+        "regenerateEveryFrame": false,
+        "denoise": true,
+        "width": 640,
+        "height": 640,
+        "photonCount": 200000,
+        "seed": 1337,
+        "allocatedPhotons": 200000,
+        "dispatchedPhotons": 212992,
+        "launchedPhotons": 200000,
+        "samplingMode": 1,
+        "scene": "$DEVELOPMENT_ROOT/data/HRender/scenes/water-caustic/waterCaustic.pyscene",
+        "adapter": "NVIDIA GeForce RTX 4070 Laptop GPU",
+        "focalLength": 18.0,
+        "cameraStepX": 0.0,
+        "frames": 4096,
+        "warmupFrames": 1024,
+        "expectedSamples": 3072,
+        "samplingContract": "extended: expected frames and warmup verified against recorded command flags"
+      },
+      "executableSha256": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690",
+      "pipeline": {
+        "samples": 3072,
+        "p50Ms": 0.45055999999999996,
+        "p95Ms": 0.461824,
+        "minMs": 0.44134399999999996,
+        "maxMs": 0.794624,
+        "firstHalfMedianMs": 0.45055999999999996,
+        "secondHalfMedianMs": 0.45055999999999996,
+        "secondHalfVsFirstHalfPercent": 0.0,
+        "quarterMedianMs": [
+          0.449536,
+          0.45055999999999996,
+          0.45055999999999996,
+          0.449536
+        ],
+        "lastQuarterSamples": 768,
+        "lastQuarterP50Ms": 0.449536,
+        "lastQuarterP95Ms": 0.4635135999999999
+      },
+      "passes": {
+        "VBufferPM": {
+          "samples": 3072,
+          "p50Ms": 0.171008,
+          "p95Ms": 0.177152,
+          "minMs": 0.161792,
+          "maxMs": 0.221184,
+          "firstHalfMedianMs": 0.17152,
+          "secondHalfMedianMs": 0.171008,
+          "secondHalfVsFirstHalfPercent": -0.29850746268657025,
+          "quarterMedianMs": [
+            0.171008,
+            0.172032,
+            0.172032,
+            0.171008
+          ],
+          "lastQuarterSamples": 768,
+          "lastQuarterP50Ms": 0.171008,
+          "lastQuarterP95Ms": 0.177152
+        },
+        "SSPM": {
+          "samples": 3072,
+          "p50Ms": 0.037888,
+          "p95Ms": 0.039936,
+          "minMs": 0.034816,
+          "maxMs": 0.069632,
+          "firstHalfMedianMs": 0.037888,
+          "secondHalfMedianMs": 0.037888,
+          "secondHalfVsFirstHalfPercent": 0.0,
+          "quarterMedianMs": [
+            0.037888,
+            0.037888,
+            0.037888,
+            0.037888
+          ],
+          "lastQuarterSamples": 768,
+          "lastQuarterP50Ms": 0.037888,
+          "lastQuarterP95Ms": 0.038911999999999995
+        },
+        "NRD and final shading": {
+          "samples": 3072,
+          "p50Ms": 0.24064,
+          "p95Ms": 0.248832,
+          "minMs": 0.23654399999999998,
+          "maxMs": 0.54272,
+          "firstHalfMedianMs": 0.24064,
+          "secondHalfMedianMs": 0.241664,
+          "secondHalfVsFirstHalfPercent": 0.42553191489360653,
+          "quarterMedianMs": [
+            0.24064,
+            0.24064,
+            0.24064,
+            0.241664
+          ],
+          "lastQuarterSamples": 768,
+          "lastQuarterP50Ms": 0.241664,
+          "lastQuarterP95Ms": 0.248832
+        }
+      },
+      "lastFrameCoverage": {
+        "finalFrameTerminalPixels": 26863,
+        "finalFrameTerminalFillFraction": 0.06558349609375,
+        "coverageScope": "Last captured frame only, not an average over all camera-motion frames; low filling does not represent arbitrary scenes"
+      },
+      "generatedFrames": 1,
+      "kernelExecutions": null,
+      "eligiblePhotons": 153309,
+      "screenDeposits": 137232,
+      "name": "performance-cached-sspm-nrd1",
+      "folder": "$DEVELOPMENT_ROOT\\build\\sspm-optimization\\adaptive-performance-cached-warm-v5\\performance-cached-sspm-nrd1",
+      "result": "$DEVELOPMENT_ROOT\\build\\sspm-optimization\\adaptive-performance-cached-warm-v5\\performance-cached-sspm-nrd1\\result.json",
+      "summary": "$DEVELOPMENT_ROOT\\build\\sspm-optimization\\adaptive-performance-cached-warm-v5\\summary.json"
+    },
+    {
+      "passed": true,
+      "checks": [
+        {
+          "name": "commandRecorded",
+          "passed": true
+        },
+        {
+          "name": "completedSuccessfully",
+          "passed": true
+        },
+        {
+          "name": "gpuProfilingEnabled",
+          "passed": true
+        },
+        {
+          "name": "synchronousReadbackRecorded",
+          "passed": true
+        },
+        {
+          "name": "integerFrameBudget",
+          "passed": true
+        },
+        {
+          "name": "commandMatchesReport:--frames",
+          "passed": true,
+          "details": {
+            "command": 4096,
+            "report": 4096
+          }
+        },
+        {
+          "name": "commandMatchesReport:--benchmark-warmup",
+          "passed": true,
+          "details": {
+            "command": 1024,
+            "report": 1024
+          }
+        },
+        {
+          "name": "commandMatchesReport:--width",
+          "passed": true,
+          "details": {
+            "command": 640,
+            "report": 640
+          }
+        },
+        {
+          "name": "commandMatchesReport:--height",
+          "passed": true,
+          "details": {
+            "command": 640,
+            "report": 640
+          }
+        },
+        {
+          "name": "commandMatchesReport:--photon-count",
+          "passed": true,
+          "details": {
+            "command": 200000,
+            "report": 200000
+          }
+        },
+        {
+          "name": "commandMatchesReport:--seed",
+          "passed": true,
+          "details": {
+            "command": 1337,
+            "report": 1337
+          }
+        },
+        {
+          "name": "commandMatchesReport:--sampling-mode",
+          "passed": true,
+          "details": {
+            "command": 1,
+            "report": 1
+          }
+        },
+        {
+          "name": "rendererMatchesCommand",
+          "passed": true
+        },
+        {
+          "name": "cameraStepMatchesCommand",
+          "passed": true
+        },
+        {
+          "name": "timingRowsPresent",
+          "passed": true
+        },
+        {
+          "name": "frameSequenceComplete",
+          "passed": true,
+          "details": {
+            "rows": 4096,
+            "expectedFrames": 4096
+          }
+        },
+        {
+          "name": "postWarmupSampleCount",
+          "passed": true,
+          "details": {
+            "observed": 3072,
+            "expected": 3072
+          }
+        },
+        {
+          "name": "allPipelineTimesPositiveFinite",
+          "passed": true,
+          "details": {
+            "badFrames": []
+          }
+        },
+        {
+          "name": "allPassTimesPositiveFinite",
+          "passed": true,
+          "details": {
+            "badFrames": []
+          }
+        },
+        {
+          "name": "passNamesUniqueAndStable",
+          "passed": true,
+          "details": {
+            "badFrames": []
+          }
+        },
+        {
+          "name": "passSumMatchesPipeline",
+          "passed": true,
+          "details": {
+            "badFrames": []
+          }
+        },
+        {
+          "name": "generationCountMatchesWorkload",
+          "passed": true,
+          "details": {
+            "motion": "cached",
+            "observed": 1,
+            "expected": 1
+          }
+        },
+        {
+          "name": "legacyNRDSettingMatchesCommand",
+          "passed": true
+        },
+        {
+          "name": "invocationCommandUnchanged",
+          "passed": true
+        },
+        {
+          "name": "summaryCommandUnchanged",
+          "passed": true
+        },
+        {
+          "name": "summaryCasePassed",
+          "passed": true
+        },
+        {
+          "name": "recordedExecutableHashesAgree",
+          "passed": true,
+          "details": {
+            "validation": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690",
+            "invocation": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690",
+            "summary": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690"
+          }
+        },
+        {
+          "name": "coverageInRange:finalFrameTerminalFillFraction",
+          "passed": true
+        },
+        {
+          "name": "currentExecutableMatchesRecorded",
+          "passed": true,
+          "details": {
+            "path": "$DEVELOPMENT_ROOT\\build\\windows-vs2022\\bin\\Release\\HRenderNew.exe",
+            "currentSha256": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690"
+          }
+        }
+      ],
+      "configuration": {
+        "renderer": "sspm",
+        "motion": "cached",
+        "regenerateEveryFrame": false,
+        "denoise": false,
+        "width": 640,
+        "height": 640,
+        "photonCount": 200000,
+        "seed": 1337,
+        "allocatedPhotons": 200000,
+        "dispatchedPhotons": 212992,
+        "launchedPhotons": 200000,
+        "samplingMode": 1,
+        "scene": "$DEVELOPMENT_ROOT/data/HRender/scenes/water-caustic/waterCaustic.pyscene",
+        "adapter": "NVIDIA GeForce RTX 4070 Laptop GPU",
+        "focalLength": 18.0,
+        "cameraStepX": 0.0,
+        "frames": 4096,
+        "warmupFrames": 1024,
+        "expectedSamples": 3072,
+        "samplingContract": "extended: expected frames and warmup verified against recorded command flags"
+      },
+      "executableSha256": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690",
+      "pipeline": {
+        "samples": 3072,
+        "p50Ms": 0.24985600000000002,
+        "p95Ms": 0.2984447999999998,
+        "minMs": 0.23347199999999999,
+        "maxMs": 0.3645439999999999,
+        "firstHalfMedianMs": 0.27033599999999997,
+        "secondHalfMedianMs": 0.24575999999999998,
+        "secondHalfVsFirstHalfPercent": -9.090909090909083,
+        "quarterMedianMs": [
+          0.27955199999999997,
+          0.253952,
+          0.24780799999999997,
+          0.24371199999999998
+        ],
+        "lastQuarterSamples": 768,
+        "lastQuarterP50Ms": 0.24371199999999998,
+        "lastQuarterP95Ms": 0.25088
+      },
+      "passes": {
+        "VBufferPM": {
+          "samples": 3072,
+          "p50Ms": 0.1792,
+          "p95Ms": 0.212992,
+          "minMs": 0.16486399999999998,
+          "maxMs": 0.28672,
+          "firstHalfMedianMs": 0.192512,
+          "secondHalfMedianMs": 0.17510399999999998,
+          "secondHalfVsFirstHalfPercent": -9.042553191489366,
+          "quarterMedianMs": [
+            0.201216,
+            0.181248,
+            0.177152,
+            0.17407999999999998
+          ],
+          "lastQuarterSamples": 768,
+          "lastQuarterP50Ms": 0.17407999999999998,
+          "lastQuarterP95Ms": 0.1792
+        },
+        "SSPM": {
+          "samples": 3072,
+          "p50Ms": 0.036864,
+          "p95Ms": 0.043008,
+          "minMs": 0.033791999999999996,
+          "maxMs": 0.095232,
+          "firstHalfMedianMs": 0.038911999999999995,
+          "secondHalfMedianMs": 0.03584,
+          "secondHalfVsFirstHalfPercent": -7.894736842105255,
+          "quarterMedianMs": [
+            0.040959999999999996,
+            0.036864,
+            0.03584,
+            0.03584
+          ],
+          "lastQuarterSamples": 768,
+          "lastQuarterP50Ms": 0.03584,
+          "lastQuarterP95Ms": 0.036864
+        },
+        "NRD and final shading": {
+          "samples": 3072,
+          "p50Ms": 0.034816,
+          "p95Ms": 0.040959999999999996,
+          "minMs": 0.032768,
+          "maxMs": 0.063488,
+          "firstHalfMedianMs": 0.037888,
+          "secondHalfMedianMs": 0.034816,
+          "secondHalfVsFirstHalfPercent": -8.108108108108103,
+          "quarterMedianMs": [
+            0.038911999999999995,
+            0.03584,
+            0.034816,
+            0.033791999999999996
+          ],
+          "lastQuarterSamples": 768,
+          "lastQuarterP50Ms": 0.033791999999999996,
+          "lastQuarterP95Ms": 0.034816
+        }
+      },
+      "lastFrameCoverage": {
+        "finalFrameTerminalPixels": 26863,
+        "finalFrameTerminalFillFraction": 0.06558349609375,
+        "coverageScope": "Last captured frame only, not an average over all camera-motion frames; low filling does not represent arbitrary scenes"
+      },
+      "generatedFrames": 1,
+      "kernelExecutions": null,
+      "eligiblePhotons": 153309,
+      "screenDeposits": 137232,
+      "name": "performance-cached-sspm-nrd0",
+      "folder": "$DEVELOPMENT_ROOT\\build\\sspm-optimization\\adaptive-performance-cached-warm-v5\\performance-cached-sspm-nrd0",
+      "result": "$DEVELOPMENT_ROOT\\build\\sspm-optimization\\adaptive-performance-cached-warm-v5\\performance-cached-sspm-nrd0\\result.json",
+      "summary": "$DEVELOPMENT_ROOT\\build\\sspm-optimization\\adaptive-performance-cached-warm-v5\\summary.json"
+    },
+    {
+      "passed": true,
+      "checks": [
+        {
+          "name": "commandRecorded",
+          "passed": true
+        },
+        {
+          "name": "completedSuccessfully",
+          "passed": true
+        },
+        {
+          "name": "gpuProfilingEnabled",
+          "passed": true
+        },
+        {
+          "name": "synchronousReadbackRecorded",
+          "passed": true
+        },
+        {
+          "name": "integerFrameBudget",
+          "passed": true
+        },
+        {
+          "name": "commandMatchesReport:--frames",
+          "passed": true,
+          "details": {
+            "command": 512,
+            "report": 512
+          }
+        },
+        {
+          "name": "commandMatchesReport:--benchmark-warmup",
+          "passed": true,
+          "details": {
+            "command": 256,
+            "report": 256
+          }
+        },
+        {
+          "name": "commandMatchesReport:--width",
+          "passed": true,
+          "details": {
+            "command": 1322,
+            "report": 1322
+          }
+        },
+        {
+          "name": "commandMatchesReport:--height",
+          "passed": true,
+          "details": {
+            "command": 1362,
+            "report": 1362
+          }
+        },
+        {
+          "name": "commandMatchesReport:--photon-count",
+          "passed": true,
+          "details": {
+            "command": 3000000,
+            "report": 3000000
+          }
+        },
+        {
+          "name": "commandMatchesReport:--seed",
+          "passed": true,
+          "details": {
+            "command": 1337,
+            "report": 1337
+          }
+        },
+        {
+          "name": "commandMatchesReport:--sampling-mode",
+          "passed": true,
+          "details": {
+            "command": 0,
+            "report": 0
+          }
+        },
+        {
+          "name": "rendererMatchesCommand",
+          "passed": true
+        },
+        {
+          "name": "cameraStepMatchesCommand",
+          "passed": true
+        },
+        {
+          "name": "timingRowsPresent",
+          "passed": true
+        },
+        {
+          "name": "frameSequenceComplete",
+          "passed": true,
+          "details": {
+            "rows": 512,
+            "expectedFrames": 512
+          }
+        },
+        {
+          "name": "postWarmupSampleCount",
+          "passed": true,
+          "details": {
+            "observed": 256,
+            "expected": 256
+          }
+        },
+        {
+          "name": "allPipelineTimesPositiveFinite",
+          "passed": true,
+          "details": {
+            "badFrames": []
+          }
+        },
+        {
+          "name": "allPassTimesPositiveFinite",
+          "passed": true,
+          "details": {
+            "badFrames": []
+          }
+        },
+        {
+          "name": "passNamesUniqueAndStable",
+          "passed": true,
+          "details": {
+            "badFrames": []
+          }
+        },
+        {
+          "name": "passSumMatchesPipeline",
+          "passed": true,
+          "details": {
+            "badFrames": []
+          }
+        },
+        {
+          "name": "generationCountMatchesWorkload",
+          "passed": true,
+          "details": {
+            "motion": "moving",
+            "observed": 512,
+            "expected": 512
+          }
+        },
+        {
+          "name": "kernelExecutionCountMatchesWorkload",
+          "passed": true
+        },
+        {
+          "name": "kernelCacheFlagMatchesWorkload",
+          "passed": true
+        },
+        {
+          "name": "adaptiveDoesNotRunNRD",
+          "passed": true
+        },
+        {
+          "name": "regenerationSettingMatchesCommand",
+          "passed": true
+        },
+        {
+          "name": "invocationCommandUnchanged",
+          "passed": true
+        },
+        {
+          "name": "summaryCommandUnchanged",
+          "passed": true
+        },
+        {
+          "name": "summaryCasePassed",
+          "passed": true
+        },
+        {
+          "name": "recordedExecutableHashesAgree",
+          "passed": true,
+          "details": {
+            "validation": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690",
+            "invocation": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690",
+            "summary": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690"
+          }
+        },
+        {
+          "name": "coverageInRange:finalFrameTerminalFillFraction",
+          "passed": true
+        },
+        {
+          "name": "coverageInRange:finalFrameAtlasFillFraction",
+          "passed": true
+        },
+        {
+          "name": "currentExecutableMatchesRecorded",
+          "passed": true,
+          "details": {
+            "path": "$DEVELOPMENT_ROOT\\build\\windows-vs2022\\bin\\Release\\HRenderNew.exe",
+            "currentSha256": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690"
+          }
+        }
+      ],
+      "configuration": {
+        "renderer": "sspm-adaptive",
+        "motion": "moving",
+        "regenerateEveryFrame": false,
+        "denoise": false,
+        "width": 1322,
+        "height": 1362,
+        "photonCount": 3000000,
+        "seed": 1337,
+        "allocatedPhotons": 3000000,
+        "dispatchedPhotons": 3002368,
+        "launchedPhotons": 3000000,
+        "samplingMode": 0,
+        "scene": "$DEVELOPMENT_ROOT/data/HRender/scenes/water-caustic/waterCaustic.pyscene",
+        "adapter": "NVIDIA GeForce RTX 4070 Laptop GPU",
+        "focalLength": 18.0,
+        "cameraStepX": 0.0020000000949949026,
+        "frames": 512,
+        "warmupFrames": 256,
+        "expectedSamples": 256,
+        "samplingContract": "extended: expected frames and warmup verified against recorded command flags"
+      },
+      "executableSha256": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690",
+      "pipeline": {
+        "samples": 256,
+        "p50Ms": 13.059072,
+        "p95Ms": 13.751295999999998,
+        "minMs": 12.365823999999998,
+        "maxMs": 14.317567999999998,
+        "firstHalfMedianMs": 13.173759999999998,
+        "secondHalfMedianMs": 12.95872,
+        "secondHalfVsFirstHalfPercent": -1.6323357947920614,
+        "quarterMedianMs": [
+          13.258751999999998,
+          13.007359999999998,
+          12.993535999999999,
+          12.928512
+        ],
+        "lastQuarterSamples": 64,
+        "lastQuarterP50Ms": 12.928512,
+        "lastQuarterP95Ms": 13.561702399999998
+      },
+      "passes": {
+        "VBufferPM": {
+          "samples": 256,
+          "p50Ms": 0.771072,
+          "p95Ms": 1.032448,
+          "minMs": 0.743424,
+          "maxMs": 1.148928,
+          "firstHalfMedianMs": 0.7690239999999999,
+          "secondHalfMedianMs": 0.772096,
+          "secondHalfVsFirstHalfPercent": 0.3994673768308976,
+          "quarterMedianMs": [
+            0.7690239999999999,
+            0.768512,
+            0.7731199999999999,
+            0.771584
+          ],
+          "lastQuarterSamples": 64,
+          "lastQuarterP50Ms": 0.771584,
+          "lastQuarterP95Ms": 0.7906303999999998
+        },
+        "AdaptiveSSPM": {
+          "samples": 256,
+          "p50Ms": 12.246016,
+          "p95Ms": 12.956928,
+          "minMs": 11.620351999999999,
+          "maxMs": 13.540351999999999,
+          "firstHalfMedianMs": 12.325375999999999,
+          "secondHalfMedianMs": 12.15232,
+          "secondHalfVsFirstHalfPercent": -1.4040626427948233,
+          "quarterMedianMs": [
+            12.476928,
+            12.182015999999999,
+            12.15232,
+            12.135936
+          ],
+          "lastQuarterSamples": 64,
+          "lastQuarterP50Ms": 12.135936,
+          "lastQuarterP95Ms": 12.7611904
+        }
+      },
+      "lastFrameCoverage": {
+        "finalFrameTerminalPixels": 115214,
+        "finalFrameTerminalFillFraction": 0.06398772828958038,
+        "finalFrameAtlasPixels": 120027,
+        "finalFrameAtlasFillFraction": 0.06666077962238498,
+        "coverageScope": "Last captured frame only, not an average over all camera-motion frames; low filling does not represent arbitrary scenes"
+      },
+      "generatedFrames": 512,
+      "kernelExecutions": 512,
+      "eligiblePhotons": 6770702,
+      "screenDeposits": 4657429,
+      "name": "full-performance-moving-adaptive-nrd0",
+      "folder": "$DEVELOPMENT_ROOT\\build\\sspm-optimization\\adaptive-performance-dynamic-warm-v5\\full-performance-moving-adaptive-nrd0",
+      "result": "$DEVELOPMENT_ROOT\\build\\sspm-optimization\\adaptive-performance-dynamic-warm-v5\\full-performance-moving-adaptive-nrd0\\result.json",
+      "summary": "$DEVELOPMENT_ROOT\\build\\sspm-optimization\\adaptive-performance-dynamic-warm-v5\\summary.json"
+    },
+    {
+      "passed": true,
+      "checks": [
+        {
+          "name": "commandRecorded",
+          "passed": true
+        },
+        {
+          "name": "completedSuccessfully",
+          "passed": true
+        },
+        {
+          "name": "gpuProfilingEnabled",
+          "passed": true
+        },
+        {
+          "name": "synchronousReadbackRecorded",
+          "passed": true
+        },
+        {
+          "name": "integerFrameBudget",
+          "passed": true
+        },
+        {
+          "name": "commandMatchesReport:--frames",
+          "passed": true,
+          "details": {
+            "command": 512,
+            "report": 512
+          }
+        },
+        {
+          "name": "commandMatchesReport:--benchmark-warmup",
+          "passed": true,
+          "details": {
+            "command": 256,
+            "report": 256
+          }
+        },
+        {
+          "name": "commandMatchesReport:--width",
+          "passed": true,
+          "details": {
+            "command": 1322,
+            "report": 1322
+          }
+        },
+        {
+          "name": "commandMatchesReport:--height",
+          "passed": true,
+          "details": {
+            "command": 1362,
+            "report": 1362
+          }
+        },
+        {
+          "name": "commandMatchesReport:--photon-count",
+          "passed": true,
+          "details": {
+            "command": 3000000,
+            "report": 3000000
+          }
+        },
+        {
+          "name": "commandMatchesReport:--seed",
+          "passed": true,
+          "details": {
+            "command": 1337,
+            "report": 1337
+          }
+        },
+        {
+          "name": "commandMatchesReport:--sampling-mode",
+          "passed": true,
+          "details": {
+            "command": 1,
+            "report": 1
+          }
+        },
+        {
+          "name": "rendererMatchesCommand",
+          "passed": true
+        },
+        {
+          "name": "cameraStepMatchesCommand",
+          "passed": true
+        },
+        {
+          "name": "timingRowsPresent",
+          "passed": true
+        },
+        {
+          "name": "frameSequenceComplete",
+          "passed": true,
+          "details": {
+            "rows": 512,
+            "expectedFrames": 512
+          }
+        },
+        {
+          "name": "postWarmupSampleCount",
+          "passed": true,
+          "details": {
+            "observed": 256,
+            "expected": 256
+          }
+        },
+        {
+          "name": "allPipelineTimesPositiveFinite",
+          "passed": true,
+          "details": {
+            "badFrames": []
+          }
+        },
+        {
+          "name": "allPassTimesPositiveFinite",
+          "passed": true,
+          "details": {
+            "badFrames": []
+          }
+        },
+        {
+          "name": "passNamesUniqueAndStable",
+          "passed": true,
+          "details": {
+            "badFrames": []
+          }
+        },
+        {
+          "name": "passSumMatchesPipeline",
+          "passed": true,
+          "details": {
+            "badFrames": []
+          }
+        },
+        {
+          "name": "generationCountMatchesWorkload",
+          "passed": true,
+          "details": {
+            "motion": "moving",
+            "observed": 512,
+            "expected": 512
+          }
+        },
+        {
+          "name": "legacyNRDSettingMatchesCommand",
+          "passed": true
+        },
+        {
+          "name": "invocationCommandUnchanged",
+          "passed": true
+        },
+        {
+          "name": "summaryCommandUnchanged",
+          "passed": true
+        },
+        {
+          "name": "summaryCasePassed",
+          "passed": true
+        },
+        {
+          "name": "recordedExecutableHashesAgree",
+          "passed": true,
+          "details": {
+            "validation": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690",
+            "invocation": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690",
+            "summary": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690"
+          }
+        },
+        {
+          "name": "coverageInRange:finalFrameTerminalFillFraction",
+          "passed": true
+        },
+        {
+          "name": "currentExecutableMatchesRecorded",
+          "passed": true,
+          "details": {
+            "path": "$DEVELOPMENT_ROOT\\build\\windows-vs2022\\bin\\Release\\HRenderNew.exe",
+            "currentSha256": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690"
+          }
+        }
+      ],
+      "configuration": {
+        "renderer": "sspm",
+        "motion": "moving",
+        "regenerateEveryFrame": false,
+        "denoise": true,
+        "width": 1322,
+        "height": 1362,
+        "photonCount": 3000000,
+        "seed": 1337,
+        "allocatedPhotons": 3000000,
+        "dispatchedPhotons": 3014656,
+        "launchedPhotons": 3000000,
+        "samplingMode": 1,
+        "scene": "$DEVELOPMENT_ROOT/data/HRender/scenes/water-caustic/waterCaustic.pyscene",
+        "adapter": "NVIDIA GeForce RTX 4070 Laptop GPU",
+        "focalLength": 18.0,
+        "cameraStepX": 0.0020000000949949026,
+        "frames": 512,
+        "warmupFrames": 256,
+        "expectedSamples": 256,
+        "samplingContract": "extended: expected frames and warmup verified against recorded command flags"
+      },
+      "executableSha256": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690",
+      "pipeline": {
+        "samples": 256,
+        "p50Ms": 9.312256,
+        "p95Ms": 9.926912,
+        "minMs": 9.048064,
+        "maxMs": 10.50624,
+        "firstHalfMedianMs": 9.385472,
+        "secondHalfMedianMs": 9.132544,
+        "secondHalfVsFirstHalfPercent": -2.6948884403469653,
+        "quarterMedianMs": [
+          9.39264,
+          9.384447999999999,
+          9.111552,
+          9.225216
+        ],
+        "lastQuarterSamples": 64,
+        "lastQuarterP50Ms": 9.225216,
+        "lastQuarterP95Ms": 9.9226112
+      },
+      "passes": {
+        "VBufferPM": {
+          "samples": 256,
+          "p50Ms": 0.5130239999999999,
+          "p95Ms": 0.679168,
+          "minMs": 0.5089279999999999,
+          "maxMs": 0.7936,
+          "firstHalfMedianMs": 0.5130239999999999,
+          "secondHalfMedianMs": 0.514048,
+          "secondHalfVsFirstHalfPercent": 0.1996007984031989,
+          "quarterMedianMs": [
+            0.513536,
+            0.5130239999999999,
+            0.5130239999999999,
+            0.514048
+          ],
+          "lastQuarterSamples": 64,
+          "lastQuarterP50Ms": 0.514048,
+          "lastQuarterP95Ms": 0.6541311999999991
+        },
+        "SSPM": {
+          "samples": 256,
+          "p50Ms": 7.791615999999999,
+          "p95Ms": 8.371967999999999,
+          "minMs": 7.576575999999999,
+          "maxMs": 8.814592,
+          "firstHalfMedianMs": 7.869952,
+          "secondHalfMedianMs": 7.630848,
+          "secondHalfVsFirstHalfPercent": -3.038188797085417,
+          "quarterMedianMs": [
+            7.874559999999999,
+            7.845376,
+            7.623168,
+            7.640575999999999
+          ],
+          "lastQuarterSamples": 64,
+          "lastQuarterP50Ms": 7.640575999999999,
+          "lastQuarterP95Ms": 8.4436992
+        },
+        "NRD and final shading": {
+          "samples": 256,
+          "p50Ms": 0.9605119999999999,
+          "p95Ms": 1.209856,
+          "minMs": 0.9512959999999999,
+          "maxMs": 1.4796799999999999,
+          "firstHalfMedianMs": 0.959488,
+          "secondHalfMedianMs": 0.9605119999999999,
+          "secondHalfVsFirstHalfPercent": 0.10672358591248265,
+          "quarterMedianMs": [
+            0.958464,
+            0.959488,
+            0.9605119999999999,
+            0.961536
+          ],
+          "lastQuarterSamples": 64,
+          "lastQuarterP50Ms": 0.961536,
+          "lastQuarterP95Ms": 1.2003327999999995
+        }
+      },
+      "lastFrameCoverage": {
+        "finalFrameTerminalPixels": 122670,
+        "finalFrameTerminalFillFraction": 0.06812865302205309,
+        "coverageScope": "Last captured frame only, not an average over all camera-motion frames; low filling does not represent arbitrary scenes"
+      },
+      "generatedFrames": 512,
+      "kernelExecutions": null,
+      "eligiblePhotons": 2297080,
+      "screenDeposits": 1623721,
+      "name": "full-performance-moving-sspm-nrd1",
+      "folder": "$DEVELOPMENT_ROOT\\build\\sspm-optimization\\adaptive-performance-dynamic-warm-v5\\full-performance-moving-sspm-nrd1",
+      "result": "$DEVELOPMENT_ROOT\\build\\sspm-optimization\\adaptive-performance-dynamic-warm-v5\\full-performance-moving-sspm-nrd1\\result.json",
+      "summary": "$DEVELOPMENT_ROOT\\build\\sspm-optimization\\adaptive-performance-dynamic-warm-v5\\summary.json"
+    },
+    {
+      "passed": true,
+      "checks": [
+        {
+          "name": "commandRecorded",
+          "passed": true
+        },
+        {
+          "name": "completedSuccessfully",
+          "passed": true
+        },
+        {
+          "name": "gpuProfilingEnabled",
+          "passed": true
+        },
+        {
+          "name": "synchronousReadbackRecorded",
+          "passed": true
+        },
+        {
+          "name": "integerFrameBudget",
+          "passed": true
+        },
+        {
+          "name": "commandMatchesReport:--frames",
+          "passed": true,
+          "details": {
+            "command": 512,
+            "report": 512
+          }
+        },
+        {
+          "name": "commandMatchesReport:--benchmark-warmup",
+          "passed": true,
+          "details": {
+            "command": 256,
+            "report": 256
+          }
+        },
+        {
+          "name": "commandMatchesReport:--width",
+          "passed": true,
+          "details": {
+            "command": 1322,
+            "report": 1322
+          }
+        },
+        {
+          "name": "commandMatchesReport:--height",
+          "passed": true,
+          "details": {
+            "command": 1362,
+            "report": 1362
+          }
+        },
+        {
+          "name": "commandMatchesReport:--photon-count",
+          "passed": true,
+          "details": {
+            "command": 3000000,
+            "report": 3000000
+          }
+        },
+        {
+          "name": "commandMatchesReport:--seed",
+          "passed": true,
+          "details": {
+            "command": 1337,
+            "report": 1337
+          }
+        },
+        {
+          "name": "commandMatchesReport:--sampling-mode",
+          "passed": true,
+          "details": {
+            "command": 1,
+            "report": 1
+          }
+        },
+        {
+          "name": "rendererMatchesCommand",
+          "passed": true
+        },
+        {
+          "name": "cameraStepMatchesCommand",
+          "passed": true
+        },
+        {
+          "name": "timingRowsPresent",
+          "passed": true
+        },
+        {
+          "name": "frameSequenceComplete",
+          "passed": true,
+          "details": {
+            "rows": 512,
+            "expectedFrames": 512
+          }
+        },
+        {
+          "name": "postWarmupSampleCount",
+          "passed": true,
+          "details": {
+            "observed": 256,
+            "expected": 256
+          }
+        },
+        {
+          "name": "allPipelineTimesPositiveFinite",
+          "passed": true,
+          "details": {
+            "badFrames": []
+          }
+        },
+        {
+          "name": "allPassTimesPositiveFinite",
+          "passed": true,
+          "details": {
+            "badFrames": []
+          }
+        },
+        {
+          "name": "passNamesUniqueAndStable",
+          "passed": true,
+          "details": {
+            "badFrames": []
+          }
+        },
+        {
+          "name": "passSumMatchesPipeline",
+          "passed": true,
+          "details": {
+            "badFrames": []
+          }
+        },
+        {
+          "name": "generationCountMatchesWorkload",
+          "passed": true,
+          "details": {
+            "motion": "moving",
+            "observed": 512,
+            "expected": 512
+          }
+        },
+        {
+          "name": "legacyNRDSettingMatchesCommand",
+          "passed": true
+        },
+        {
+          "name": "invocationCommandUnchanged",
+          "passed": true
+        },
+        {
+          "name": "summaryCommandUnchanged",
+          "passed": true
+        },
+        {
+          "name": "summaryCasePassed",
+          "passed": true
+        },
+        {
+          "name": "recordedExecutableHashesAgree",
+          "passed": true,
+          "details": {
+            "validation": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690",
+            "invocation": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690",
+            "summary": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690"
+          }
+        },
+        {
+          "name": "coverageInRange:finalFrameTerminalFillFraction",
+          "passed": true
+        },
+        {
+          "name": "currentExecutableMatchesRecorded",
+          "passed": true,
+          "details": {
+            "path": "$DEVELOPMENT_ROOT\\build\\windows-vs2022\\bin\\Release\\HRenderNew.exe",
+            "currentSha256": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690"
+          }
+        }
+      ],
+      "configuration": {
+        "renderer": "sspm",
+        "motion": "moving",
+        "regenerateEveryFrame": false,
+        "denoise": false,
+        "width": 1322,
+        "height": 1362,
+        "photonCount": 3000000,
+        "seed": 1337,
+        "allocatedPhotons": 3000000,
+        "dispatchedPhotons": 3014656,
+        "launchedPhotons": 3000000,
+        "samplingMode": 1,
+        "scene": "$DEVELOPMENT_ROOT/data/HRender/scenes/water-caustic/waterCaustic.pyscene",
+        "adapter": "NVIDIA GeForce RTX 4070 Laptop GPU",
+        "focalLength": 18.0,
+        "cameraStepX": 0.0020000000949949026,
+        "frames": 512,
+        "warmupFrames": 256,
+        "expectedSamples": 256,
+        "samplingContract": "extended: expected frames and warmup verified against recorded command flags"
+      },
+      "executableSha256": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690",
+      "pipeline": {
+        "samples": 256,
+        "p50Ms": 8.497664,
+        "p95Ms": 9.09312,
+        "minMs": 8.209408,
+        "maxMs": 9.310208,
+        "firstHalfMedianMs": 8.357887999999999,
+        "secondHalfMedianMs": 8.589312,
+        "secondHalfVsFirstHalfPercent": 2.7689291840235386,
+        "quarterMedianMs": [
+          8.358912,
+          8.352768000000001,
+          8.723968,
+          8.52224
+        ],
+        "lastQuarterSamples": 64,
+        "lastQuarterP50Ms": 8.52224,
+        "lastQuarterP95Ms": 9.003264
+      },
+      "passes": {
+        "VBufferPM": {
+          "samples": 256,
+          "p50Ms": 0.512,
+          "p95Ms": 0.677632,
+          "minMs": 0.50688,
+          "maxMs": 0.771072,
+          "firstHalfMedianMs": 0.512,
+          "secondHalfMedianMs": 0.512,
+          "secondHalfVsFirstHalfPercent": 0.0,
+          "quarterMedianMs": [
+            0.512,
+            0.512,
+            0.512,
+            0.5130239999999999
+          ],
+          "lastQuarterSamples": 64,
+          "lastQuarterP50Ms": 0.5130239999999999,
+          "lastQuarterP95Ms": 0.5246976
+        },
+        "SSPM": {
+          "samples": 256,
+          "p50Ms": 7.860735999999999,
+          "p95Ms": 8.467456,
+          "minMs": 7.580672,
+          "maxMs": 8.684543999999999,
+          "firstHalfMedianMs": 7.730175999999999,
+          "secondHalfMedianMs": 7.958527999999999,
+          "secondHalfVsFirstHalfPercent": 2.954033646840637,
+          "quarterMedianMs": [
+            7.731712,
+            7.721472,
+            8.083455999999998,
+            7.895552
+          ],
+          "lastQuarterSamples": 64,
+          "lastQuarterP50Ms": 7.895552,
+          "lastQuarterP95Ms": 8.374016
+        },
+        "NRD and final shading": {
+          "samples": 256,
+          "p50Ms": 0.113664,
+          "p95Ms": 0.11673599999999999,
+          "minMs": 0.11263999999999999,
+          "maxMs": 0.123904,
+          "firstHalfMedianMs": 0.113664,
+          "secondHalfMedianMs": 0.113664,
+          "secondHalfVsFirstHalfPercent": 0.0,
+          "quarterMedianMs": [
+            0.113664,
+            0.113664,
+            0.113664,
+            0.113664
+          ],
+          "lastQuarterSamples": 64,
+          "lastQuarterP50Ms": 0.113664,
+          "lastQuarterP95Ms": 0.114688
+        }
+      },
+      "lastFrameCoverage": {
+        "finalFrameTerminalPixels": 122670,
+        "finalFrameTerminalFillFraction": 0.06812865302205309,
+        "coverageScope": "Last captured frame only, not an average over all camera-motion frames; low filling does not represent arbitrary scenes"
+      },
+      "generatedFrames": 512,
+      "kernelExecutions": null,
+      "eligiblePhotons": 2297080,
+      "screenDeposits": 1623721,
+      "name": "full-performance-moving-sspm-nrd0",
+      "folder": "$DEVELOPMENT_ROOT\\build\\sspm-optimization\\adaptive-performance-dynamic-warm-v5\\full-performance-moving-sspm-nrd0",
+      "result": "$DEVELOPMENT_ROOT\\build\\sspm-optimization\\adaptive-performance-dynamic-warm-v5\\full-performance-moving-sspm-nrd0\\result.json",
+      "summary": "$DEVELOPMENT_ROOT\\build\\sspm-optimization\\adaptive-performance-dynamic-warm-v5\\summary.json"
+    },
+    {
+      "passed": true,
+      "checks": [
+        {
+          "name": "commandRecorded",
+          "passed": true
+        },
+        {
+          "name": "completedSuccessfully",
+          "passed": true
+        },
+        {
+          "name": "gpuProfilingEnabled",
+          "passed": true
+        },
+        {
+          "name": "synchronousReadbackRecorded",
+          "passed": true
+        },
+        {
+          "name": "integerFrameBudget",
+          "passed": true
+        },
+        {
+          "name": "commandMatchesReport:--frames",
+          "passed": true,
+          "details": {
+            "command": 512,
+            "report": 512
+          }
+        },
+        {
+          "name": "commandMatchesReport:--benchmark-warmup",
+          "passed": true,
+          "details": {
+            "command": 256,
+            "report": 256
+          }
+        },
+        {
+          "name": "commandMatchesReport:--width",
+          "passed": true,
+          "details": {
+            "command": 640,
+            "report": 640
+          }
+        },
+        {
+          "name": "commandMatchesReport:--height",
+          "passed": true,
+          "details": {
+            "command": 640,
+            "report": 640
+          }
+        },
+        {
+          "name": "commandMatchesReport:--photon-count",
+          "passed": true,
+          "details": {
+            "command": 200000,
+            "report": 200000
+          }
+        },
+        {
+          "name": "commandMatchesReport:--seed",
+          "passed": true,
+          "details": {
+            "command": 1337,
+            "report": 1337
+          }
+        },
+        {
+          "name": "commandMatchesReport:--sampling-mode",
+          "passed": true,
+          "details": {
+            "command": 0,
+            "report": 0
+          }
+        },
+        {
+          "name": "rendererMatchesCommand",
+          "passed": true
+        },
+        {
+          "name": "cameraStepMatchesCommand",
+          "passed": true
+        },
+        {
+          "name": "timingRowsPresent",
+          "passed": true
+        },
+        {
+          "name": "frameSequenceComplete",
+          "passed": true,
+          "details": {
+            "rows": 512,
+            "expectedFrames": 512
+          }
+        },
+        {
+          "name": "postWarmupSampleCount",
+          "passed": true,
+          "details": {
+            "observed": 256,
+            "expected": 256
+          }
+        },
+        {
+          "name": "allPipelineTimesPositiveFinite",
+          "passed": true,
+          "details": {
+            "badFrames": []
+          }
+        },
+        {
+          "name": "allPassTimesPositiveFinite",
+          "passed": true,
+          "details": {
+            "badFrames": []
+          }
+        },
+        {
+          "name": "passNamesUniqueAndStable",
+          "passed": true,
+          "details": {
+            "badFrames": []
+          }
+        },
+        {
+          "name": "passSumMatchesPipeline",
+          "passed": true,
+          "details": {
+            "badFrames": []
+          }
+        },
+        {
+          "name": "generationCountMatchesWorkload",
+          "passed": true,
+          "details": {
+            "motion": "moving",
+            "observed": 512,
+            "expected": 512
+          }
+        },
+        {
+          "name": "kernelExecutionCountMatchesWorkload",
+          "passed": true
+        },
+        {
+          "name": "kernelCacheFlagMatchesWorkload",
+          "passed": true
+        },
+        {
+          "name": "adaptiveDoesNotRunNRD",
+          "passed": true
+        },
+        {
+          "name": "regenerationSettingMatchesCommand",
+          "passed": true
+        },
+        {
+          "name": "invocationCommandUnchanged",
+          "passed": true
+        },
+        {
+          "name": "summaryCommandUnchanged",
+          "passed": true
+        },
+        {
+          "name": "summaryCasePassed",
+          "passed": true
+        },
+        {
+          "name": "recordedExecutableHashesAgree",
+          "passed": true,
+          "details": {
+            "validation": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690",
+            "invocation": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690",
+            "summary": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690"
+          }
+        },
+        {
+          "name": "coverageInRange:finalFrameTerminalFillFraction",
+          "passed": true
+        },
+        {
+          "name": "coverageInRange:finalFrameAtlasFillFraction",
+          "passed": true
+        },
+        {
+          "name": "currentExecutableMatchesRecorded",
+          "passed": true,
+          "details": {
+            "path": "$DEVELOPMENT_ROOT\\build\\windows-vs2022\\bin\\Release\\HRenderNew.exe",
+            "currentSha256": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690"
+          }
+        }
+      ],
+      "configuration": {
+        "renderer": "sspm-adaptive",
+        "motion": "moving",
+        "regenerateEveryFrame": false,
+        "denoise": false,
+        "width": 640,
+        "height": 640,
+        "photonCount": 200000,
+        "seed": 1337,
+        "allocatedPhotons": 200000,
+        "dispatchedPhotons": 200704,
+        "launchedPhotons": 200000,
+        "samplingMode": 0,
+        "scene": "$DEVELOPMENT_ROOT/data/HRender/scenes/water-caustic/waterCaustic.pyscene",
+        "adapter": "NVIDIA GeForce RTX 4070 Laptop GPU",
+        "focalLength": 18.0,
+        "cameraStepX": 0.0020000000949949026,
+        "frames": 512,
+        "warmupFrames": 256,
+        "expectedSamples": 256,
+        "samplingContract": "extended: expected frames and warmup verified against recorded command flags"
+      },
+      "executableSha256": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690",
+      "pipeline": {
+        "samples": 256,
+        "p50Ms": 1.3952,
+        "p95Ms": 1.5966719999999999,
+        "minMs": 1.2738559999999999,
+        "maxMs": 1.814528,
+        "firstHalfMedianMs": 1.402368,
+        "secondHalfMedianMs": 1.39008,
+        "secondHalfVsFirstHalfPercent": -0.8762322015334112,
+        "quarterMedianMs": [
+          1.398272,
+          1.4039039999999998,
+          1.401856,
+          1.371136
+        ],
+        "lastQuarterSamples": 64,
+        "lastQuarterP50Ms": 1.371136,
+        "lastQuarterP95Ms": 1.536512
+      },
+      "passes": {
+        "VBufferPM": {
+          "samples": 256,
+          "p50Ms": 0.259584,
+          "p95Ms": 0.273664,
+          "minMs": 0.24064,
+          "maxMs": 0.294912,
+          "firstHalfMedianMs": 0.255488,
+          "secondHalfMedianMs": 0.262144,
+          "secondHalfVsFirstHalfPercent": 2.605210420841675,
+          "quarterMedianMs": [
+            0.253952,
+            0.257536,
+            0.26060799999999995,
+            0.26368
+          ],
+          "lastQuarterSamples": 64,
+          "lastQuarterP50Ms": 0.26368,
+          "lastQuarterP95Ms": 0.27704319999999993
+        },
+        "AdaptiveSSPM": {
+          "samples": 256,
+          "p50Ms": 1.138688,
+          "p95Ms": 1.335296,
+          "minMs": 1.019904,
+          "maxMs": 1.5646719999999998,
+          "firstHalfMedianMs": 1.142784,
+          "secondHalfMedianMs": 1.131008,
+          "secondHalfVsFirstHalfPercent": -1.0304659498207913,
+          "quarterMedianMs": [
+            1.142784,
+            1.142272,
+            1.142272,
+            1.1079679999999998
+          ],
+          "lastQuarterSamples": 64,
+          "lastQuarterP50Ms": 1.1079679999999998,
+          "lastQuarterP95Ms": 1.271808
+        }
+      },
+      "lastFrameCoverage": {
+        "finalFrameTerminalPixels": 25421,
+        "finalFrameTerminalFillFraction": 0.06206298828125,
+        "finalFrameAtlasPixels": 25911,
+        "finalFrameAtlasFillFraction": 0.06325927734375,
+        "coverageScope": "Last captured frame only, not an average over all camera-motion frames; low filling does not represent arbitrary scenes"
+      },
+      "generatedFrames": 512,
+      "kernelExecutions": 512,
+      "eligiblePhotons": 451177,
+      "screenDeposits": 302553,
+      "name": "performance-moving-sspm-adaptive-nrd0",
+      "folder": "$DEVELOPMENT_ROOT\\build\\sspm-optimization\\adaptive-performance-dynamic-warm-v5\\performance-moving-sspm-adaptive-nrd0",
+      "result": "$DEVELOPMENT_ROOT\\build\\sspm-optimization\\adaptive-performance-dynamic-warm-v5\\performance-moving-sspm-adaptive-nrd0\\result.json",
+      "summary": "$DEVELOPMENT_ROOT\\build\\sspm-optimization\\adaptive-performance-dynamic-warm-v5\\summary.json"
+    },
+    {
+      "passed": true,
+      "checks": [
+        {
+          "name": "commandRecorded",
+          "passed": true
+        },
+        {
+          "name": "completedSuccessfully",
+          "passed": true
+        },
+        {
+          "name": "gpuProfilingEnabled",
+          "passed": true
+        },
+        {
+          "name": "synchronousReadbackRecorded",
+          "passed": true
+        },
+        {
+          "name": "integerFrameBudget",
+          "passed": true
+        },
+        {
+          "name": "commandMatchesReport:--frames",
+          "passed": true,
+          "details": {
+            "command": 512,
+            "report": 512
+          }
+        },
+        {
+          "name": "commandMatchesReport:--benchmark-warmup",
+          "passed": true,
+          "details": {
+            "command": 256,
+            "report": 256
+          }
+        },
+        {
+          "name": "commandMatchesReport:--width",
+          "passed": true,
+          "details": {
+            "command": 640,
+            "report": 640
+          }
+        },
+        {
+          "name": "commandMatchesReport:--height",
+          "passed": true,
+          "details": {
+            "command": 640,
+            "report": 640
+          }
+        },
+        {
+          "name": "commandMatchesReport:--photon-count",
+          "passed": true,
+          "details": {
+            "command": 200000,
+            "report": 200000
+          }
+        },
+        {
+          "name": "commandMatchesReport:--seed",
+          "passed": true,
+          "details": {
+            "command": 1337,
+            "report": 1337
+          }
+        },
+        {
+          "name": "commandMatchesReport:--sampling-mode",
+          "passed": true,
+          "details": {
+            "command": 1,
+            "report": 1
+          }
+        },
+        {
+          "name": "rendererMatchesCommand",
+          "passed": true
+        },
+        {
+          "name": "cameraStepMatchesCommand",
+          "passed": true
+        },
+        {
+          "name": "timingRowsPresent",
+          "passed": true
+        },
+        {
+          "name": "frameSequenceComplete",
+          "passed": true,
+          "details": {
+            "rows": 512,
+            "expectedFrames": 512
+          }
+        },
+        {
+          "name": "postWarmupSampleCount",
+          "passed": true,
+          "details": {
+            "observed": 256,
+            "expected": 256
+          }
+        },
+        {
+          "name": "allPipelineTimesPositiveFinite",
+          "passed": true,
+          "details": {
+            "badFrames": []
+          }
+        },
+        {
+          "name": "allPassTimesPositiveFinite",
+          "passed": true,
+          "details": {
+            "badFrames": []
+          }
+        },
+        {
+          "name": "passNamesUniqueAndStable",
+          "passed": true,
+          "details": {
+            "badFrames": []
+          }
+        },
+        {
+          "name": "passSumMatchesPipeline",
+          "passed": true,
+          "details": {
+            "badFrames": []
+          }
+        },
+        {
+          "name": "generationCountMatchesWorkload",
+          "passed": true,
+          "details": {
+            "motion": "moving",
+            "observed": 512,
+            "expected": 512
+          }
+        },
+        {
+          "name": "legacyNRDSettingMatchesCommand",
+          "passed": true
+        },
+        {
+          "name": "invocationCommandUnchanged",
+          "passed": true
+        },
+        {
+          "name": "summaryCommandUnchanged",
+          "passed": true
+        },
+        {
+          "name": "summaryCasePassed",
+          "passed": true
+        },
+        {
+          "name": "recordedExecutableHashesAgree",
+          "passed": true,
+          "details": {
+            "validation": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690",
+            "invocation": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690",
+            "summary": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690"
+          }
+        },
+        {
+          "name": "coverageInRange:finalFrameTerminalFillFraction",
+          "passed": true
+        },
+        {
+          "name": "currentExecutableMatchesRecorded",
+          "passed": true,
+          "details": {
+            "path": "$DEVELOPMENT_ROOT\\build\\windows-vs2022\\bin\\Release\\HRenderNew.exe",
+            "currentSha256": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690"
+          }
+        }
+      ],
+      "configuration": {
+        "renderer": "sspm",
+        "motion": "moving",
+        "regenerateEveryFrame": false,
+        "denoise": true,
+        "width": 640,
+        "height": 640,
+        "photonCount": 200000,
+        "seed": 1337,
+        "allocatedPhotons": 200000,
+        "dispatchedPhotons": 212992,
+        "launchedPhotons": 200000,
+        "samplingMode": 1,
+        "scene": "$DEVELOPMENT_ROOT/data/HRender/scenes/water-caustic/waterCaustic.pyscene",
+        "adapter": "NVIDIA GeForce RTX 4070 Laptop GPU",
+        "focalLength": 18.0,
+        "cameraStepX": 0.0020000000949949026,
+        "frames": 512,
+        "warmupFrames": 256,
+        "expectedSamples": 256,
+        "samplingContract": "extended: expected frames and warmup verified against recorded command flags"
+      },
+      "executableSha256": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690",
+      "pipeline": {
+        "samples": 256,
+        "p50Ms": 0.9994239999999999,
+        "p95Ms": 1.206272,
+        "minMs": 0.9850879999999999,
+        "maxMs": 1.296384,
+        "firstHalfMedianMs": 0.997376,
+        "secondHalfMedianMs": 1.000448,
+        "secondHalfVsFirstHalfPercent": 0.30800821355236874,
+        "quarterMedianMs": [
+          0.9984,
+          0.997376,
+          0.999424,
+          1.000448
+        ],
+        "lastQuarterSamples": 64,
+        "lastQuarterP50Ms": 1.000448,
+        "lastQuarterP95Ms": 1.010688
+      },
+      "passes": {
+        "VBufferPM": {
+          "samples": 256,
+          "p50Ms": 0.152576,
+          "p95Ms": 0.162048,
+          "minMs": 0.142336,
+          "maxMs": 0.173056,
+          "firstHalfMedianMs": 0.151552,
+          "secondHalfMedianMs": 0.152576,
+          "secondHalfVsFirstHalfPercent": 0.6756756756756799,
+          "quarterMedianMs": [
+            0.152576,
+            0.151552,
+            0.151552,
+            0.15462399999999998
+          ],
+          "lastQuarterSamples": 64,
+          "lastQuarterP50Ms": 0.15462399999999998,
+          "lastQuarterP95Ms": 0.161792
+        },
+        "SSPM": {
+          "samples": 256,
+          "p50Ms": 0.603136,
+          "p95Ms": 0.6092799999999999,
+          "minMs": 0.59392,
+          "maxMs": 0.903168,
+          "firstHalfMedianMs": 0.603136,
+          "secondHalfMedianMs": 0.603136,
+          "secondHalfVsFirstHalfPercent": 0.0,
+          "quarterMedianMs": [
+            0.602112,
+            0.603136,
+            0.603136,
+            0.602112
+          ],
+          "lastQuarterSamples": 64,
+          "lastQuarterP50Ms": 0.602112,
+          "lastQuarterP95Ms": 0.606208
+        },
+        "NRD and final shading": {
+          "samples": 256,
+          "p50Ms": 0.242688,
+          "p95Ms": 0.24678399999999998,
+          "minMs": 0.238592,
+          "maxMs": 0.510976,
+          "firstHalfMedianMs": 0.242688,
+          "secondHalfMedianMs": 0.242688,
+          "secondHalfVsFirstHalfPercent": 0.0,
+          "quarterMedianMs": [
+            0.242688,
+            0.242688,
+            0.242688,
+            0.242688
+          ],
+          "lastQuarterSamples": 64,
+          "lastQuarterP50Ms": 0.242688,
+          "lastQuarterP95Ms": 0.24575999999999998
+        }
+      },
+      "lastFrameCoverage": {
+        "finalFrameTerminalPixels": 27000,
+        "finalFrameTerminalFillFraction": 0.06591796875,
+        "coverageScope": "Last captured frame only, not an average over all camera-motion frames; low filling does not represent arbitrary scenes"
+      },
+      "generatedFrames": 512,
+      "kernelExecutions": null,
+      "eligiblePhotons": 153309,
+      "screenDeposits": 106559,
+      "name": "performance-moving-sspm-nrd1",
+      "folder": "$DEVELOPMENT_ROOT\\build\\sspm-optimization\\adaptive-performance-dynamic-warm-v5\\performance-moving-sspm-nrd1",
+      "result": "$DEVELOPMENT_ROOT\\build\\sspm-optimization\\adaptive-performance-dynamic-warm-v5\\performance-moving-sspm-nrd1\\result.json",
+      "summary": "$DEVELOPMENT_ROOT\\build\\sspm-optimization\\adaptive-performance-dynamic-warm-v5\\summary.json"
+    },
+    {
+      "passed": true,
+      "checks": [
+        {
+          "name": "commandRecorded",
+          "passed": true
+        },
+        {
+          "name": "completedSuccessfully",
+          "passed": true
+        },
+        {
+          "name": "gpuProfilingEnabled",
+          "passed": true
+        },
+        {
+          "name": "synchronousReadbackRecorded",
+          "passed": true
+        },
+        {
+          "name": "integerFrameBudget",
+          "passed": true
+        },
+        {
+          "name": "commandMatchesReport:--frames",
+          "passed": true,
+          "details": {
+            "command": 512,
+            "report": 512
+          }
+        },
+        {
+          "name": "commandMatchesReport:--benchmark-warmup",
+          "passed": true,
+          "details": {
+            "command": 256,
+            "report": 256
+          }
+        },
+        {
+          "name": "commandMatchesReport:--width",
+          "passed": true,
+          "details": {
+            "command": 640,
+            "report": 640
+          }
+        },
+        {
+          "name": "commandMatchesReport:--height",
+          "passed": true,
+          "details": {
+            "command": 640,
+            "report": 640
+          }
+        },
+        {
+          "name": "commandMatchesReport:--photon-count",
+          "passed": true,
+          "details": {
+            "command": 200000,
+            "report": 200000
+          }
+        },
+        {
+          "name": "commandMatchesReport:--seed",
+          "passed": true,
+          "details": {
+            "command": 1337,
+            "report": 1337
+          }
+        },
+        {
+          "name": "commandMatchesReport:--sampling-mode",
+          "passed": true,
+          "details": {
+            "command": 1,
+            "report": 1
+          }
+        },
+        {
+          "name": "rendererMatchesCommand",
+          "passed": true
+        },
+        {
+          "name": "cameraStepMatchesCommand",
+          "passed": true
+        },
+        {
+          "name": "timingRowsPresent",
+          "passed": true
+        },
+        {
+          "name": "frameSequenceComplete",
+          "passed": true,
+          "details": {
+            "rows": 512,
+            "expectedFrames": 512
+          }
+        },
+        {
+          "name": "postWarmupSampleCount",
+          "passed": true,
+          "details": {
+            "observed": 256,
+            "expected": 256
+          }
+        },
+        {
+          "name": "allPipelineTimesPositiveFinite",
+          "passed": true,
+          "details": {
+            "badFrames": []
+          }
+        },
+        {
+          "name": "allPassTimesPositiveFinite",
+          "passed": true,
+          "details": {
+            "badFrames": []
+          }
+        },
+        {
+          "name": "passNamesUniqueAndStable",
+          "passed": true,
+          "details": {
+            "badFrames": []
+          }
+        },
+        {
+          "name": "passSumMatchesPipeline",
+          "passed": true,
+          "details": {
+            "badFrames": []
+          }
+        },
+        {
+          "name": "generationCountMatchesWorkload",
+          "passed": true,
+          "details": {
+            "motion": "moving",
+            "observed": 512,
+            "expected": 512
+          }
+        },
+        {
+          "name": "legacyNRDSettingMatchesCommand",
+          "passed": true
+        },
+        {
+          "name": "invocationCommandUnchanged",
+          "passed": true
+        },
+        {
+          "name": "summaryCommandUnchanged",
+          "passed": true
+        },
+        {
+          "name": "summaryCasePassed",
+          "passed": true
+        },
+        {
+          "name": "recordedExecutableHashesAgree",
+          "passed": true,
+          "details": {
+            "validation": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690",
+            "invocation": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690",
+            "summary": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690"
+          }
+        },
+        {
+          "name": "coverageInRange:finalFrameTerminalFillFraction",
+          "passed": true
+        },
+        {
+          "name": "currentExecutableMatchesRecorded",
+          "passed": true,
+          "details": {
+            "path": "$DEVELOPMENT_ROOT\\build\\windows-vs2022\\bin\\Release\\HRenderNew.exe",
+            "currentSha256": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690"
+          }
+        }
+      ],
+      "configuration": {
+        "renderer": "sspm",
+        "motion": "moving",
+        "regenerateEveryFrame": false,
+        "denoise": false,
+        "width": 640,
+        "height": 640,
+        "photonCount": 200000,
+        "seed": 1337,
+        "allocatedPhotons": 200000,
+        "dispatchedPhotons": 212992,
+        "launchedPhotons": 200000,
+        "samplingMode": 1,
+        "scene": "$DEVELOPMENT_ROOT/data/HRender/scenes/water-caustic/waterCaustic.pyscene",
+        "adapter": "NVIDIA GeForce RTX 4070 Laptop GPU",
+        "focalLength": 18.0,
+        "cameraStepX": 0.0020000000949949026,
+        "frames": 512,
+        "warmupFrames": 256,
+        "expectedSamples": 256,
+        "samplingContract": "extended: expected frames and warmup verified against recorded command flags"
+      },
+      "executableSha256": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690",
+      "pipeline": {
+        "samples": 256,
+        "p50Ms": 0.75776,
+        "p95Ms": 0.96256,
+        "minMs": 0.74752,
+        "maxMs": 1.138688,
+        "firstHalfMedianMs": 0.75776,
+        "secondHalfMedianMs": 0.757248,
+        "secondHalfVsFirstHalfPercent": -0.06756756756756133,
+        "quarterMedianMs": [
+          0.758784,
+          0.756224,
+          0.7552,
+          0.758784
+        ],
+        "lastQuarterSamples": 64,
+        "lastQuarterP50Ms": 0.758784,
+        "lastQuarterP95Ms": 1.0253311999999994
+      },
+      "passes": {
+        "VBufferPM": {
+          "samples": 256,
+          "p50Ms": 0.139264,
+          "p95Ms": 0.150528,
+          "minMs": 0.131072,
+          "maxMs": 0.167936,
+          "firstHalfMedianMs": 0.139776,
+          "secondHalfMedianMs": 0.139264,
+          "secondHalfVsFirstHalfPercent": -0.3663003663003761,
+          "quarterMedianMs": [
+            0.141312,
+            0.139264,
+            0.139264,
+            0.14079999999999998
+          ],
+          "lastQuarterSamples": 64,
+          "lastQuarterP50Ms": 0.14079999999999998,
+          "lastQuarterP95Ms": 0.1503744
+        },
+        "SSPM": {
+          "samples": 256,
+          "p50Ms": 0.584704,
+          "p95Ms": 0.78848,
+          "minMs": 0.580608,
+          "maxMs": 0.961536,
+          "firstHalfMedianMs": 0.584704,
+          "secondHalfMedianMs": 0.584704,
+          "secondHalfVsFirstHalfPercent": 0.0,
+          "quarterMedianMs": [
+            0.585728,
+            0.584704,
+            0.584704,
+            0.5867519999999999
+          ],
+          "lastQuarterSamples": 64,
+          "lastQuarterP50Ms": 0.5867519999999999,
+          "lastQuarterP95Ms": 0.8533503999999995
+        },
+        "NRD and final shading": {
+          "samples": 256,
+          "p50Ms": 0.031744,
+          "p95Ms": 0.032768,
+          "minMs": 0.031744,
+          "maxMs": 0.033791999999999996,
+          "firstHalfMedianMs": 0.032768,
+          "secondHalfMedianMs": 0.031744,
+          "secondHalfVsFirstHalfPercent": -3.124999999999989,
+          "quarterMedianMs": [
+            0.032768,
+            0.031744,
+            0.031744,
+            0.032768
+          ],
+          "lastQuarterSamples": 64,
+          "lastQuarterP50Ms": 0.032768,
+          "lastQuarterP95Ms": 0.032768
+        }
+      },
+      "lastFrameCoverage": {
+        "finalFrameTerminalPixels": 27000,
+        "finalFrameTerminalFillFraction": 0.06591796875,
+        "coverageScope": "Last captured frame only, not an average over all camera-motion frames; low filling does not represent arbitrary scenes"
+      },
+      "generatedFrames": 512,
+      "kernelExecutions": null,
+      "eligiblePhotons": 153309,
+      "screenDeposits": 106559,
+      "name": "performance-moving-sspm-nrd0",
+      "folder": "$DEVELOPMENT_ROOT\\build\\sspm-optimization\\adaptive-performance-dynamic-warm-v5\\performance-moving-sspm-nrd0",
+      "result": "$DEVELOPMENT_ROOT\\build\\sspm-optimization\\adaptive-performance-dynamic-warm-v5\\performance-moving-sspm-nrd0\\result.json",
+      "summary": "$DEVELOPMENT_ROOT\\build\\sspm-optimization\\adaptive-performance-dynamic-warm-v5\\summary.json"
+    },
+    {
+      "passed": true,
+      "checks": [
+        {
+          "name": "commandRecorded",
+          "passed": true
+        },
+        {
+          "name": "completedSuccessfully",
+          "passed": true
+        },
+        {
+          "name": "gpuProfilingEnabled",
+          "passed": true
+        },
+        {
+          "name": "synchronousReadbackRecorded",
+          "passed": true
+        },
+        {
+          "name": "integerFrameBudget",
+          "passed": true
+        },
+        {
+          "name": "commandMatchesReport:--frames",
+          "passed": true,
+          "details": {
+            "command": 512,
+            "report": 512
+          }
+        },
+        {
+          "name": "commandMatchesReport:--benchmark-warmup",
+          "passed": true,
+          "details": {
+            "command": 256,
+            "report": 256
+          }
+        },
+        {
+          "name": "commandMatchesReport:--width",
+          "passed": true,
+          "details": {
+            "command": 640,
+            "report": 640
+          }
+        },
+        {
+          "name": "commandMatchesReport:--height",
+          "passed": true,
+          "details": {
+            "command": 640,
+            "report": 640
+          }
+        },
+        {
+          "name": "commandMatchesReport:--photon-count",
+          "passed": true,
+          "details": {
+            "command": 200000,
+            "report": 200000
+          }
+        },
+        {
+          "name": "commandMatchesReport:--seed",
+          "passed": true,
+          "details": {
+            "command": 1337,
+            "report": 1337
+          }
+        },
+        {
+          "name": "commandMatchesReport:--sampling-mode",
+          "passed": true,
+          "details": {
+            "command": 0,
+            "report": 0
+          }
+        },
+        {
+          "name": "rendererMatchesCommand",
+          "passed": true
+        },
+        {
+          "name": "cameraStepMatchesCommand",
+          "passed": true
+        },
+        {
+          "name": "timingRowsPresent",
+          "passed": true
+        },
+        {
+          "name": "frameSequenceComplete",
+          "passed": true,
+          "details": {
+            "rows": 512,
+            "expectedFrames": 512
+          }
+        },
+        {
+          "name": "postWarmupSampleCount",
+          "passed": true,
+          "details": {
+            "observed": 256,
+            "expected": 256
+          }
+        },
+        {
+          "name": "allPipelineTimesPositiveFinite",
+          "passed": true,
+          "details": {
+            "badFrames": []
+          }
+        },
+        {
+          "name": "allPassTimesPositiveFinite",
+          "passed": true,
+          "details": {
+            "badFrames": []
+          }
+        },
+        {
+          "name": "passNamesUniqueAndStable",
+          "passed": true,
+          "details": {
+            "badFrames": []
+          }
+        },
+        {
+          "name": "passSumMatchesPipeline",
+          "passed": true,
+          "details": {
+            "badFrames": []
+          }
+        },
+        {
+          "name": "generationCountMatchesWorkload",
+          "passed": true,
+          "details": {
+            "motion": "regenerate",
+            "observed": 512,
+            "expected": 512
+          }
+        },
+        {
+          "name": "kernelExecutionCountMatchesWorkload",
+          "passed": true
+        },
+        {
+          "name": "kernelCacheFlagMatchesWorkload",
+          "passed": true
+        },
+        {
+          "name": "adaptiveDoesNotRunNRD",
+          "passed": true
+        },
+        {
+          "name": "regenerationSettingMatchesCommand",
+          "passed": true
+        },
+        {
+          "name": "invocationCommandUnchanged",
+          "passed": true
+        },
+        {
+          "name": "summaryCommandUnchanged",
+          "passed": true
+        },
+        {
+          "name": "summaryCasePassed",
+          "passed": true
+        },
+        {
+          "name": "recordedExecutableHashesAgree",
+          "passed": true,
+          "details": {
+            "validation": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690",
+            "invocation": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690",
+            "summary": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690"
+          }
+        },
+        {
+          "name": "coverageInRange:finalFrameTerminalFillFraction",
+          "passed": true
+        },
+        {
+          "name": "coverageInRange:finalFrameAtlasFillFraction",
+          "passed": true
+        },
+        {
+          "name": "currentExecutableMatchesRecorded",
+          "passed": true,
+          "details": {
+            "path": "$DEVELOPMENT_ROOT\\build\\windows-vs2022\\bin\\Release\\HRenderNew.exe",
+            "currentSha256": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690"
+          }
+        }
+      ],
+      "configuration": {
+        "renderer": "sspm-adaptive",
+        "motion": "regenerate",
+        "regenerateEveryFrame": true,
+        "denoise": false,
+        "width": 640,
+        "height": 640,
+        "photonCount": 200000,
+        "seed": 1337,
+        "allocatedPhotons": 200000,
+        "dispatchedPhotons": 200704,
+        "launchedPhotons": 200000,
+        "samplingMode": 0,
+        "scene": "$DEVELOPMENT_ROOT/data/HRender/scenes/water-caustic/waterCaustic.pyscene",
+        "adapter": "NVIDIA GeForce RTX 4070 Laptop GPU",
+        "focalLength": 18.0,
+        "cameraStepX": 0.0,
+        "frames": 512,
+        "warmupFrames": 256,
+        "expectedSamples": 256,
+        "samplingContract": "extended: expected frames and warmup verified against recorded command flags"
+      },
+      "executableSha256": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690",
+      "pipeline": {
+        "samples": 256,
+        "p50Ms": 1.23392,
+        "p95Ms": 1.3936639999999998,
+        "minMs": 1.1397119999999998,
+        "maxMs": 1.642496,
+        "firstHalfMedianMs": 1.23392,
+        "secondHalfMedianMs": 1.2334079999999998,
+        "secondHalfVsFirstHalfPercent": -0.04149377593362091,
+        "quarterMedianMs": [
+          1.23392,
+          1.234944,
+          1.23392,
+          1.232896
+        ],
+        "lastQuarterSamples": 64,
+        "lastQuarterP50Ms": 1.232896,
+        "lastQuarterP95Ms": 1.372927999999999
+      },
+      "passes": {
+        "VBufferPM": {
+          "samples": 256,
+          "p50Ms": 0.096256,
+          "p95Ms": 0.09856000000000001,
+          "minMs": 0.095232,
+          "maxMs": 0.109568,
+          "firstHalfMedianMs": 0.096256,
+          "secondHalfMedianMs": 0.096256,
+          "secondHalfVsFirstHalfPercent": 0.0,
+          "quarterMedianMs": [
+            0.096256,
+            0.096256,
+            0.096256,
+            0.096256
+          ],
+          "lastQuarterSamples": 64,
+          "lastQuarterP50Ms": 0.096256,
+          "lastQuarterP95Ms": 0.098304
+        },
+        "AdaptiveSSPM": {
+          "samples": 256,
+          "p50Ms": 1.137664,
+          "p95Ms": 1.295872,
+          "minMs": 1.043456,
+          "maxMs": 1.547264,
+          "firstHalfMedianMs": 1.137664,
+          "secondHalfMedianMs": 1.1366399999999999,
+          "secondHalfVsFirstHalfPercent": -0.09000900090010422,
+          "quarterMedianMs": [
+            1.1366399999999999,
+            1.137664,
+            1.137664,
+            1.1366399999999999
+          ],
+          "lastQuarterSamples": 64,
+          "lastQuarterP50Ms": 1.1366399999999999,
+          "lastQuarterP95Ms": 1.2765183999999992
+        }
+      },
+      "lastFrameCoverage": {
+        "finalFrameTerminalPixels": 25229,
+        "finalFrameTerminalFillFraction": 0.06159423828125,
+        "finalFrameAtlasPixels": 25750,
+        "finalFrameAtlasFillFraction": 0.0628662109375,
+        "coverageScope": "Last captured frame only, not an average over all camera-motion frames; low filling does not represent arbitrary scenes"
+      },
+      "generatedFrames": 512,
+      "kernelExecutions": 512,
+      "eligiblePhotons": 450165,
+      "screenDeposits": 386614,
+      "name": "performance-regenerate-sspm-adaptive-nrd0",
+      "folder": "$DEVELOPMENT_ROOT\\build\\sspm-optimization\\adaptive-performance-dynamic-warm-v5\\performance-regenerate-sspm-adaptive-nrd0",
+      "result": "$DEVELOPMENT_ROOT\\build\\sspm-optimization\\adaptive-performance-dynamic-warm-v5\\performance-regenerate-sspm-adaptive-nrd0\\result.json",
+      "summary": "$DEVELOPMENT_ROOT\\build\\sspm-optimization\\adaptive-performance-dynamic-warm-v5\\summary.json"
+    },
+    {
+      "passed": true,
+      "checks": [
+        {
+          "name": "commandRecorded",
+          "passed": true
+        },
+        {
+          "name": "completedSuccessfully",
+          "passed": true
+        },
+        {
+          "name": "gpuProfilingEnabled",
+          "passed": true
+        },
+        {
+          "name": "synchronousReadbackRecorded",
+          "passed": true
+        },
+        {
+          "name": "integerFrameBudget",
+          "passed": true
+        },
+        {
+          "name": "commandMatchesReport:--frames",
+          "passed": true,
+          "details": {
+            "command": 512,
+            "report": 512
+          }
+        },
+        {
+          "name": "commandMatchesReport:--benchmark-warmup",
+          "passed": true,
+          "details": {
+            "command": 256,
+            "report": 256
+          }
+        },
+        {
+          "name": "commandMatchesReport:--width",
+          "passed": true,
+          "details": {
+            "command": 640,
+            "report": 640
+          }
+        },
+        {
+          "name": "commandMatchesReport:--height",
+          "passed": true,
+          "details": {
+            "command": 640,
+            "report": 640
+          }
+        },
+        {
+          "name": "commandMatchesReport:--photon-count",
+          "passed": true,
+          "details": {
+            "command": 200000,
+            "report": 200000
+          }
+        },
+        {
+          "name": "commandMatchesReport:--seed",
+          "passed": true,
+          "details": {
+            "command": 1337,
+            "report": 1337
+          }
+        },
+        {
+          "name": "commandMatchesReport:--sampling-mode",
+          "passed": true,
+          "details": {
+            "command": 1,
+            "report": 1
+          }
+        },
+        {
+          "name": "rendererMatchesCommand",
+          "passed": true
+        },
+        {
+          "name": "cameraStepMatchesCommand",
+          "passed": true
+        },
+        {
+          "name": "timingRowsPresent",
+          "passed": true
+        },
+        {
+          "name": "frameSequenceComplete",
+          "passed": true,
+          "details": {
+            "rows": 512,
+            "expectedFrames": 512
+          }
+        },
+        {
+          "name": "postWarmupSampleCount",
+          "passed": true,
+          "details": {
+            "observed": 256,
+            "expected": 256
+          }
+        },
+        {
+          "name": "allPipelineTimesPositiveFinite",
+          "passed": true,
+          "details": {
+            "badFrames": []
+          }
+        },
+        {
+          "name": "allPassTimesPositiveFinite",
+          "passed": true,
+          "details": {
+            "badFrames": []
+          }
+        },
+        {
+          "name": "passNamesUniqueAndStable",
+          "passed": true,
+          "details": {
+            "badFrames": []
+          }
+        },
+        {
+          "name": "passSumMatchesPipeline",
+          "passed": true,
+          "details": {
+            "badFrames": []
+          }
+        },
+        {
+          "name": "generationCountMatchesWorkload",
+          "passed": true,
+          "details": {
+            "motion": "regenerate",
+            "observed": 512,
+            "expected": 512
+          }
+        },
+        {
+          "name": "legacyNRDSettingMatchesCommand",
+          "passed": true
+        },
+        {
+          "name": "invocationCommandUnchanged",
+          "passed": true
+        },
+        {
+          "name": "summaryCommandUnchanged",
+          "passed": true
+        },
+        {
+          "name": "summaryCasePassed",
+          "passed": true
+        },
+        {
+          "name": "recordedExecutableHashesAgree",
+          "passed": true,
+          "details": {
+            "validation": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690",
+            "invocation": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690",
+            "summary": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690"
+          }
+        },
+        {
+          "name": "coverageInRange:finalFrameTerminalFillFraction",
+          "passed": true
+        },
+        {
+          "name": "currentExecutableMatchesRecorded",
+          "passed": true,
+          "details": {
+            "path": "$DEVELOPMENT_ROOT\\build\\windows-vs2022\\bin\\Release\\HRenderNew.exe",
+            "currentSha256": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690"
+          }
+        }
+      ],
+      "configuration": {
+        "renderer": "sspm",
+        "motion": "regenerate",
+        "regenerateEveryFrame": true,
+        "denoise": true,
+        "width": 640,
+        "height": 640,
+        "photonCount": 200000,
+        "seed": 1337,
+        "allocatedPhotons": 200000,
+        "dispatchedPhotons": 212992,
+        "launchedPhotons": 200000,
+        "samplingMode": 1,
+        "scene": "$DEVELOPMENT_ROOT/data/HRender/scenes/water-caustic/waterCaustic.pyscene",
+        "adapter": "NVIDIA GeForce RTX 4070 Laptop GPU",
+        "focalLength": 18.0,
+        "cameraStepX": 0.0,
+        "frames": 512,
+        "warmupFrames": 256,
+        "expectedSamples": 256,
+        "samplingContract": "extended: expected frames and warmup verified against recorded command flags"
+      },
+      "executableSha256": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690",
+      "pipeline": {
+        "samples": 256,
+        "p50Ms": 1.0127359999999999,
+        "p95Ms": 1.177856,
+        "minMs": 1.000448,
+        "maxMs": 1.3127680000000002,
+        "firstHalfMedianMs": 1.0127359999999999,
+        "secondHalfMedianMs": 1.0127359999999999,
+        "secondHalfVsFirstHalfPercent": 0.0,
+        "quarterMedianMs": [
+          1.0127359999999999,
+          1.011712,
+          1.0127359999999999,
+          1.0127359999999999
+        ],
+        "lastQuarterSamples": 64,
+        "lastQuarterP50Ms": 1.0127359999999999,
+        "lastQuarterP95Ms": 1.025024
+      },
+      "passes": {
+        "VBufferPM": {
+          "samples": 256,
+          "p50Ms": 0.17612799999999998,
+          "p95Ms": 0.182272,
+          "minMs": 0.167936,
+          "maxMs": 0.18534399999999998,
+          "firstHalfMedianMs": 0.17612799999999998,
+          "secondHalfMedianMs": 0.17612799999999998,
+          "secondHalfVsFirstHalfPercent": 0.0,
+          "quarterMedianMs": [
+            0.17664,
+            0.17612799999999998,
+            0.17612799999999998,
+            0.177152
+          ],
+          "lastQuarterSamples": 64,
+          "lastQuarterP50Ms": 0.177152,
+          "lastQuarterP95Ms": 0.182272
+        },
+        "SSPM": {
+          "samples": 256,
+          "p50Ms": 0.59904,
+          "p95Ms": 0.607488,
+          "minMs": 0.5908479999999999,
+          "maxMs": 0.8929279999999999,
+          "firstHalfMedianMs": 0.59904,
+          "secondHalfMedianMs": 0.59904,
+          "secondHalfVsFirstHalfPercent": 0.0,
+          "quarterMedianMs": [
+            0.59904,
+            0.59904,
+            0.59904,
+            0.599552
+          ],
+          "lastQuarterSamples": 64,
+          "lastQuarterP50Ms": 0.599552,
+          "lastQuarterP95Ms": 0.6077952
+        },
+        "NRD and final shading": {
+          "samples": 256,
+          "p50Ms": 0.23654399999999998,
+          "p95Ms": 0.24064,
+          "minMs": 0.23347199999999999,
+          "maxMs": 0.41676799999999997,
+          "firstHalfMedianMs": 0.23654399999999998,
+          "secondHalfMedianMs": 0.23654399999999998,
+          "secondHalfVsFirstHalfPercent": 0.0,
+          "quarterMedianMs": [
+            0.23654399999999998,
+            0.23654399999999998,
+            0.23654399999999998,
+            0.237568
+          ],
+          "lastQuarterSamples": 64,
+          "lastQuarterP50Ms": 0.237568,
+          "lastQuarterP95Ms": 0.24253439999999998
+        }
+      },
+      "lastFrameCoverage": {
+        "finalFrameTerminalPixels": 26863,
+        "finalFrameTerminalFillFraction": 0.06558349609375,
+        "coverageScope": "Last captured frame only, not an average over all camera-motion frames; low filling does not represent arbitrary scenes"
+      },
+      "generatedFrames": 512,
+      "kernelExecutions": null,
+      "eligiblePhotons": 152751,
+      "screenDeposits": 136824,
+      "name": "performance-regenerate-sspm-nrd1",
+      "folder": "$DEVELOPMENT_ROOT\\build\\sspm-optimization\\adaptive-performance-dynamic-warm-v5\\performance-regenerate-sspm-nrd1",
+      "result": "$DEVELOPMENT_ROOT\\build\\sspm-optimization\\adaptive-performance-dynamic-warm-v5\\performance-regenerate-sspm-nrd1\\result.json",
+      "summary": "$DEVELOPMENT_ROOT\\build\\sspm-optimization\\adaptive-performance-dynamic-warm-v5\\summary.json"
+    },
+    {
+      "passed": true,
+      "checks": [
+        {
+          "name": "commandRecorded",
+          "passed": true
+        },
+        {
+          "name": "completedSuccessfully",
+          "passed": true
+        },
+        {
+          "name": "gpuProfilingEnabled",
+          "passed": true
+        },
+        {
+          "name": "synchronousReadbackRecorded",
+          "passed": true
+        },
+        {
+          "name": "integerFrameBudget",
+          "passed": true
+        },
+        {
+          "name": "commandMatchesReport:--frames",
+          "passed": true,
+          "details": {
+            "command": 512,
+            "report": 512
+          }
+        },
+        {
+          "name": "commandMatchesReport:--benchmark-warmup",
+          "passed": true,
+          "details": {
+            "command": 256,
+            "report": 256
+          }
+        },
+        {
+          "name": "commandMatchesReport:--width",
+          "passed": true,
+          "details": {
+            "command": 640,
+            "report": 640
+          }
+        },
+        {
+          "name": "commandMatchesReport:--height",
+          "passed": true,
+          "details": {
+            "command": 640,
+            "report": 640
+          }
+        },
+        {
+          "name": "commandMatchesReport:--photon-count",
+          "passed": true,
+          "details": {
+            "command": 200000,
+            "report": 200000
+          }
+        },
+        {
+          "name": "commandMatchesReport:--seed",
+          "passed": true,
+          "details": {
+            "command": 1337,
+            "report": 1337
+          }
+        },
+        {
+          "name": "commandMatchesReport:--sampling-mode",
+          "passed": true,
+          "details": {
+            "command": 1,
+            "report": 1
+          }
+        },
+        {
+          "name": "rendererMatchesCommand",
+          "passed": true
+        },
+        {
+          "name": "cameraStepMatchesCommand",
+          "passed": true
+        },
+        {
+          "name": "timingRowsPresent",
+          "passed": true
+        },
+        {
+          "name": "frameSequenceComplete",
+          "passed": true,
+          "details": {
+            "rows": 512,
+            "expectedFrames": 512
+          }
+        },
+        {
+          "name": "postWarmupSampleCount",
+          "passed": true,
+          "details": {
+            "observed": 256,
+            "expected": 256
+          }
+        },
+        {
+          "name": "allPipelineTimesPositiveFinite",
+          "passed": true,
+          "details": {
+            "badFrames": []
+          }
+        },
+        {
+          "name": "allPassTimesPositiveFinite",
+          "passed": true,
+          "details": {
+            "badFrames": []
+          }
+        },
+        {
+          "name": "passNamesUniqueAndStable",
+          "passed": true,
+          "details": {
+            "badFrames": []
+          }
+        },
+        {
+          "name": "passSumMatchesPipeline",
+          "passed": true,
+          "details": {
+            "badFrames": []
+          }
+        },
+        {
+          "name": "generationCountMatchesWorkload",
+          "passed": true,
+          "details": {
+            "motion": "regenerate",
+            "observed": 512,
+            "expected": 512
+          }
+        },
+        {
+          "name": "legacyNRDSettingMatchesCommand",
+          "passed": true
+        },
+        {
+          "name": "invocationCommandUnchanged",
+          "passed": true
+        },
+        {
+          "name": "summaryCommandUnchanged",
+          "passed": true
+        },
+        {
+          "name": "summaryCasePassed",
+          "passed": true
+        },
+        {
+          "name": "recordedExecutableHashesAgree",
+          "passed": true,
+          "details": {
+            "validation": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690",
+            "invocation": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690",
+            "summary": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690"
+          }
+        },
+        {
+          "name": "coverageInRange:finalFrameTerminalFillFraction",
+          "passed": true
+        },
+        {
+          "name": "currentExecutableMatchesRecorded",
+          "passed": true,
+          "details": {
+            "path": "$DEVELOPMENT_ROOT\\build\\windows-vs2022\\bin\\Release\\HRenderNew.exe",
+            "currentSha256": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690"
+          }
+        }
+      ],
+      "configuration": {
+        "renderer": "sspm",
+        "motion": "regenerate",
+        "regenerateEveryFrame": true,
+        "denoise": false,
+        "width": 640,
+        "height": 640,
+        "photonCount": 200000,
+        "seed": 1337,
+        "allocatedPhotons": 200000,
+        "dispatchedPhotons": 212992,
+        "launchedPhotons": 200000,
+        "samplingMode": 1,
+        "scene": "$DEVELOPMENT_ROOT/data/HRender/scenes/water-caustic/waterCaustic.pyscene",
+        "adapter": "NVIDIA GeForce RTX 4070 Laptop GPU",
+        "focalLength": 18.0,
+        "cameraStepX": 0.0,
+        "frames": 512,
+        "warmupFrames": 256,
+        "expectedSamples": 256,
+        "samplingContract": "extended: expected frames and warmup verified against recorded command flags"
+      },
+      "executableSha256": "213046509516e67dd3cdab14b24e8cecaf6f192f2f9c428290d3c20bc88c7690",
+      "pipeline": {
+        "samples": 256,
+        "p50Ms": 0.785408,
+        "p95Ms": 0.993792,
+        "minMs": 0.772096,
+        "maxMs": 1.1694079999999998,
+        "firstHalfMedianMs": 0.785408,
+        "secondHalfMedianMs": 0.7854079999999999,
+        "secondHalfVsFirstHalfPercent": -1.1102230246251565e-14,
+        "quarterMedianMs": [
+          0.784384,
+          0.7864319999999999,
+          0.7854079999999999,
+          0.7854079999999999
+        ],
+        "lastQuarterSamples": 64,
+        "lastQuarterP50Ms": 0.7854079999999999,
+        "lastQuarterP95Ms": 0.9869823999999999
+      },
+      "passes": {
+        "VBufferPM": {
+          "samples": 256,
+          "p50Ms": 0.16383999999999999,
+          "p95Ms": 0.167936,
+          "minMs": 0.156672,
+          "maxMs": 0.212992,
+          "firstHalfMedianMs": 0.16383999999999999,
+          "secondHalfMedianMs": 0.16332799999999997,
+          "secondHalfVsFirstHalfPercent": -0.31250000000000444,
+          "quarterMedianMs": [
+            0.162816,
+            0.16383999999999999,
+            0.16383999999999999,
+            0.162816
+          ],
+          "lastQuarterSamples": 64,
+          "lastQuarterP50Ms": 0.162816,
+          "lastQuarterP95Ms": 0.166912
+        },
+        "SSPM": {
+          "samples": 256,
+          "p50Ms": 0.589824,
+          "p95Ms": 0.795136,
+          "minMs": 0.58368,
+          "maxMs": 0.970752,
+          "firstHalfMedianMs": 0.589824,
+          "secondHalfMedianMs": 0.589824,
+          "secondHalfVsFirstHalfPercent": 0.0,
+          "quarterMedianMs": [
+            0.5888,
+            0.589824,
+            0.589824,
+            0.589824
+          ],
+          "lastQuarterSamples": 64,
+          "lastQuarterP50Ms": 0.589824,
+          "lastQuarterP95Ms": 0.7924224
+        },
+        "NRD and final shading": {
+          "samples": 256,
+          "p50Ms": 0.031744,
+          "p95Ms": 0.032768,
+          "minMs": 0.031744,
+          "maxMs": 0.20992,
+          "firstHalfMedianMs": 0.032768,
+          "secondHalfMedianMs": 0.031744,
+          "secondHalfVsFirstHalfPercent": -3.124999999999989,
+          "quarterMedianMs": [
+            0.032768,
+            0.031744,
+            0.031744,
+            0.031744
+          ],
+          "lastQuarterSamples": 64,
+          "lastQuarterP50Ms": 0.031744,
+          "lastQuarterP95Ms": 0.032768
+        }
+      },
+      "lastFrameCoverage": {
+        "finalFrameTerminalPixels": 26863,
+        "finalFrameTerminalFillFraction": 0.06558349609375,
+        "coverageScope": "Last captured frame only, not an average over all camera-motion frames; low filling does not represent arbitrary scenes"
+      },
+      "generatedFrames": 512,
+      "kernelExecutions": null,
+      "eligiblePhotons": 152751,
+      "screenDeposits": 136824,
+      "name": "performance-regenerate-sspm-nrd0",
+      "folder": "$DEVELOPMENT_ROOT\\build\\sspm-optimization\\adaptive-performance-dynamic-warm-v5\\performance-regenerate-sspm-nrd0",
+      "result": "$DEVELOPMENT_ROOT\\build\\sspm-optimization\\adaptive-performance-dynamic-warm-v5\\performance-regenerate-sspm-nrd0\\result.json",
+      "summary": "$DEVELOPMENT_ROOT\\build\\sspm-optimization\\adaptive-performance-dynamic-warm-v5\\summary.json"
+    }
+  ]
+}

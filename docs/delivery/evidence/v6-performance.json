@@ -1,0 +1,4278 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-23T13:36:25.967889+00:00",
+  "acceptedTimingCases": 15,
+  "acceptedStaticCases": 6,
+  "acceptedBoundedMotionCases": 9,
+  "comparisonStatus": "strict-final-frame-reference-to-opaque-private-to-optimized-chain-passed",
+  "originalCampaignCompleted": false,
+  "boundedMotionCampaignCompleted": true,
+  "scope": "Recorded renderer-pass GPU timestamp distributions. No UI FPS conversion, formal repeated-run significance, or V5 equal-quality speedup claim.",
+  "qualityScope": "Two strict A/B comparisons bind the native-camera moving final frame. V5 has a different sampling/lighting contract. Preferred-camera data is an absolute timing observation only.",
+  "motionScope": "Static cached/regenerate step=0 and fresh bounded moving step=.0002 are separate panels. Failed .002 motion is excluded, retained, and remains failed.",
+  "statisticalScope": "One acquisition per configuration; P50/P95 and half/quarter drift describe these samples, not independent repeated experiments.",
+  "telemetryScope": "Whole-device telemetry and named-process snapshots require reviewer interpretation of clock/temperature/power drift; acquisition completion alone is not thermal-stability certification.",
+  "lastFrameScope": "Fill and logical/physical deposit counts describe the final captured or last generated frame; internal stage observations are not per-frame P50/P95.",
+  "campaigns": [
+    {
+      "folder": "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-controlled-trial7",
+      "completed": false,
+      "recordedCaseTimingAuditPassed": true,
+      "fullCampaignPerformanceAuditPassed": false,
+      "telemetryAudit": {
+        "passed": true,
+        "devices": {
+          "GPU-3562b814-22fa-f38d-c832-5915601d8638": {
+            "name": "NVIDIA GeForce RTX 4070 Laptop GPU",
+            "index": "0",
+            "samples": 426,
+            "maxGapSeconds": 1.0179998874664307,
+            "maximumUtilizationPercent": 99.0,
+            "jobCoverage": [
+              {
+                "name": "3m-cached-v5",
+                "passed": true
+              },
+              {
+                "name": "3m-cached-reference",
+                "passed": true
+              },
+              {
+                "name": "3m-cached-optimized",
+                "passed": true
+              },
+              {
+                "name": "3m-regenerate-reference",
+                "passed": true
+              },
+              {
+                "name": "3m-regenerate-optimized",
+                "passed": true
+              },
+              {
+                "name": "3m-regenerate-v5",
+                "passed": true
+              },
+              {
+                "name": "3m-moving-optimized",
+                "passed": true
+              }
+            ],
+            "passed": true
+          }
+        },
+        "errors": [],
+        "maximumAllowedGapSeconds": 5.0,
+        "scope": "Whole-device telemetry; named competing processes are checked in snapshots. Review clocks, temperature and timing drift separately.",
+        "stderrEmpty": true,
+        "processAliveUntilOwnedStop": true
+      },
+      "runtimeHashes": {
+        "$DEVELOPMENT_ROOT\\build\\windows-vs2022\\bin\\Release\\HRenderNew.exe": "0432917a9409ab12f3efd2c518e55e1e40a33b7d03a192b2050129da8b0f457d",
+        "E:\\BuildTmp\\HRenderNew-SSPM-v6\\v6-stage2-frozen-trial5\\runtime\\Release\\HRenderNew.exe": "d18b9fbdad30ce6bf7d10b0677e09df7ae922dba65660179c090f6cd3fb7cb3f"
+      },
+      "pinnedFilesUnchanged": true,
+      "runtimeHashesUnchanged": true,
+      "recordedStartUtc": "2026-10-22T18:32:39.964827+00:00",
+      "recordedEndUtc": "2026-10-22T18:40:04.967962+00:00"
+    },
+    {
+      "folder": "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8",
+      "completed": true,
+      "recordedCaseTimingAuditPassed": true,
+      "fullCampaignPerformanceAuditPassed": true,
+      "telemetryAudit": {
+        "passed": true,
+        "devices": {
+          "GPU-3562b814-22fa-f38d-c832-5915601d8638": {
+            "name": "NVIDIA GeForce RTX 4070 Laptop GPU",
+            "index": "0",
+            "samples": 603,
+            "maxGapSeconds": 1.0220000743865967,
+            "maximumUtilizationPercent": 99.0,
+            "jobCoverage": [
+              {
+                "name": "3m-moving-optimized",
+                "passed": true
+              },
+              {
+                "name": "3m-moving-v5",
+                "passed": true
+              },
+              {
+                "name": "3m-moving-reference",
+                "passed": true
+              },
+              {
+                "name": "3m-moving-opaque-private",
+                "passed": true
+              },
+              {
+                "name": "3m-moving-historical-reference",
+                "passed": true
+              },
+              {
+                "name": "200k-moving-optimized",
+                "passed": true
+              },
+              {
+                "name": "200k-moving-reference",
+                "passed": true
+              },
+              {
+                "name": "200k-moving-v5",
+                "passed": true
+              },
+              {
+                "name": "3m-moving-original-camera",
+                "passed": true
+              }
+            ],
+            "passed": true
+          }
+        },
+        "errors": [],
+        "maximumAllowedGapSeconds": 5.0,
+        "scope": "Whole-device telemetry; named competing processes are checked in snapshots. Review clocks, temperature and timing drift separately.",
+        "stderrEmpty": true,
+        "processAliveUntilOwnedStop": true
+      },
+      "runtimeHashes": {
+        "$DEVELOPMENT_ROOT\\build\\windows-vs2022\\bin\\Release\\HRenderNew.exe": "0432917a9409ab12f3efd2c518e55e1e40a33b7d03a192b2050129da8b0f457d",
+        "E:\\BuildTmp\\HRenderNew-SSPM-v6\\v6-stage2-frozen-trial5\\runtime\\Release\\HRenderNew.exe": "d18b9fbdad30ce6bf7d10b0677e09df7ae922dba65660179c090f6cd3fb7cb3f"
+      },
+      "pinnedFilesUnchanged": true,
+      "runtimeHashesUnchanged": true,
+      "recordedStartUtc": "2026-10-23T13:21:48.792238+00:00",
+      "recordedEndUtc": "2026-10-23T13:32:12.673532+00:00"
+    }
+  ],
+  "acceptedCases": [
+    {
+      "id": "3m-cached-v5",
+      "sourceCampaign": "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-controlled-trial7",
+      "caseFolder": "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-controlled-trial7\\3m-cached-v5\\v5-performance-cached-sspm-adaptive-nrd0",
+      "sourceResult": "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-controlled-trial7\\3m-cached-v5\\v5-performance-cached-sspm-adaptive-nrd0\\result.json",
+      "timingAccepted": true,
+      "implementationPassed": true,
+      "baselineKnownFailure": null,
+      "plannedVariant": "v5",
+      "variant": {
+        "renderer": "sspm-adaptive",
+        "cameraPolicy": "original",
+        "implementation": "original"
+      },
+      "variantLabel": "3m-cached-v5",
+      "configuration": {
+        "renderer": "sspm-adaptive",
+        "motion": "cached",
+        "regenerateEveryFrame": false,
+        "denoise": false,
+        "width": 1920,
+        "height": 1080,
+        "photonCount": 3000000,
+        "seed": 1337,
+        "allocatedPhotons": 3000000,
+        "dispatchedPhotons": 3002368,
+        "launchedPhotons": 3000000,
+        "samplingMode": 0,
+        "scene": "$DEVELOPMENT_ROOT/data/HRender/scenes/water-caustic/waterCaustic.pyscene",
+        "adapter": "NVIDIA GeForce RTX 4070 Laptop GPU",
+        "camera": {
+          "position": [
+            -1.0326298252039123e-06,
+            0.9909440279006958,
+            6.838789939880371
+          ],
+          "target": [
+            -8.81633809513005e-07,
+            0.9909440279006958,
+            0.0
+          ],
+          "focalLength": 66.0,
+          "aspectRatio": 1.7777777910232544,
+          "viewProjectionIndexedRows": [
+            [
+              3.09375,
+              0.0,
+              6.830798326973309e-08,
+              2.7275546017335728e-06
+            ],
+            [
+              0.0,
+              5.499999523162842,
+              0.0,
+              -5.450191974639893
+            ],
+            [
+              2.2081554362785027e-08,
+              0.0,
+              -1.0000998973846436,
+              6.7394633293151855
+            ],
+            [
+              2.2079346351233653e-08,
+              0.0,
+              -0.9999999403953552,
+              6.838789463043213
+            ]
+          ],
+          "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+        },
+        "cameraSampling": null,
+        "adaptiveSettings": {
+          "minRadius": 1,
+          "maxRadius": 7,
+          "targetPhotons": 24,
+          "normalThreshold": 0.8999999761581421,
+          "planeTolerance": 0.25,
+          "regenerateEveryFrame": false
+        },
+        "variant": {
+          "renderer": "sspm-adaptive",
+          "cameraPolicy": "original",
+          "implementation": "original"
+        },
+        "variantLabel": "3m-cached-v5",
+        "auxiliaryMetadata": "not-applicable",
+        "fixtureSha256": "b85a8ac28a4ffc1976fb7e06cbda157c77b4bc8a20a6e21b9771ebf29294d038",
+        "fixtureDependencies": [],
+        "focalLength": 66.0,
+        "cameraStepX": 0.0,
+        "frames": 4096,
+        "warmupFrames": 1024,
+        "expectedSamples": 3072,
+        "samplingContract": "extended: expected frames and warmup verified against recorded command flags"
+      },
+      "executableSha256": "d18b9fbdad30ce6bf7d10b0677e09df7ae922dba65660179c090f6cd3fb7cb3f",
+      "frames": 4096,
+      "warmupFrames": 1024,
+      "samples": 3072,
+      "cameraStepX": 0.0,
+      "pipeline": {
+        "samples": 3072,
+        "p50Ms": 1.69984,
+        "p95Ms": 1.983488,
+        "minMs": 1.5175679999999998,
+        "maxMs": 3.185664,
+        "firstHalfMedianMs": 1.6896,
+        "secondHalfMedianMs": 1.719296,
+        "secondHalfVsFirstHalfPercent": 1.7575757575757578,
+        "quarterMedianMs": [
+          1.692672,
+          1.68704,
+          1.709056,
+          1.72288
+        ],
+        "lastQuarterSamples": 768,
+        "lastQuarterP50Ms": 1.72288,
+        "lastQuarterP95Ms": 2.054144
+      },
+      "passes": {
+        "VBufferPM": {
+          "samples": 3072,
+          "p50Ms": 0.966656,
+          "p95Ms": 1.1913727999999997,
+          "minMs": 0.862208,
+          "maxMs": 2.131968,
+          "firstHalfMedianMs": 0.954368,
+          "secondHalfMedianMs": 0.9881599999999999,
+          "secondHalfVsFirstHalfPercent": 3.5407725321888295,
+          "quarterMedianMs": [
+            0.953344,
+            0.95744,
+            0.982016,
+            0.9963519999999999
+          ],
+          "lastQuarterSamples": 768,
+          "lastQuarterP50Ms": 0.9963519999999999,
+          "lastQuarterP95Ms": 1.2673535999999999
+        },
+        "AdaptiveSSPM": {
+          "samples": 3072,
+          "p50Ms": 0.743424,
+          "p95Ms": 0.8704,
+          "minMs": 0.601088,
+          "maxMs": 1.8237439999999998,
+          "firstHalfMedianMs": 0.742912,
+          "secondHalfMedianMs": 0.743424,
+          "secondHalfVsFirstHalfPercent": 0.0689179875947632,
+          "quarterMedianMs": [
+            0.743424,
+            0.7424,
+            0.743424,
+            0.743424
+          ],
+          "lastQuarterSamples": 768,
+          "lastQuarterP50Ms": 0.743424,
+          "lastQuarterP95Ms": 0.8983551999999999
+        }
+      },
+      "lastFrameCoverage": {
+        "finalFrameTerminalPixels": 971664,
+        "finalFrameTerminalFillFraction": 0.46858796296296296,
+        "finalFrameAtlasPixels": 1027068,
+        "finalFrameAtlasFillFraction": 0.49530671296296297,
+        "coverageScope": "Last captured frame only, not an average over all camera-motion frames; low filling does not represent arbitrary scenes"
+      },
+      "generatedFrames": 1,
+      "kernelExecutions": 1,
+      "lastGeneratedFrameAuxiliaryReceiver": null,
+      "lastGeneratedFrameLogicalDeposits": null,
+      "lastGeneratedFramePhysicalDeposits": null,
+      "lastGeneratedFramePhysicalToLogicalRatio": null,
+      "lastExecutedInternalStageGpuMs": {
+        "generation": 270.144,
+        "resolve": 0.5314559999999999,
+        "kernel": 4.6807039999999995,
+        "compose": 0.648192
+      },
+      "internalStageScope": "Last execution observations only; not per-frame samples, P50 or P95. Cached generation may describe an earlier frame.",
+      "queryMissTerminalPixels": null
+    },
+    {
+      "id": "3m-cached-reference",
+      "sourceCampaign": "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-controlled-trial7",
+      "caseFolder": "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-controlled-trial7\\3m-cached-reference\\performance-cached-sspm-v6-nrd0",
+      "sourceResult": "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-controlled-trial7\\3m-cached-reference\\performance-cached-sspm-v6-nrd0\\result.json",
+      "timingAccepted": true,
+      "implementationPassed": true,
+      "baselineKnownFailure": null,
+      "plannedVariant": "reference",
+      "variant": {
+        "renderer": "sspm-v6",
+        "cameraPolicy": "native-importance",
+        "photonTraversal": "reference-anyhit",
+        "bandwidth": "two-fold-crossfit",
+        "coverageEnabled": true,
+        "auxiliaryCellAggregation": false,
+        "activeBinCapacity": 1048576
+      },
+      "variantLabel": "3m-cached-reference",
+      "configuration": {
+        "renderer": "sspm-v6",
+        "motion": "cached",
+        "regenerateEveryFrame": false,
+        "denoise": false,
+        "width": 1920,
+        "height": 1080,
+        "photonCount": 3000000,
+        "seed": 1337,
+        "allocatedPhotons": 3000000,
+        "dispatchedPhotons": 3002368,
+        "launchedPhotons": 3000000,
+        "samplingMode": 0,
+        "scene": "$DEVELOPMENT_ROOT/data/HRender/scenes/water-caustic/waterCaustic.pyscene",
+        "adapter": "NVIDIA GeForce RTX 4070 Laptop GPU",
+        "camera": {
+          "position": [
+            -1.0326298252039123e-06,
+            0.9909440279006958,
+            6.838789939880371
+          ],
+          "target": [
+            -8.81633809513005e-07,
+            0.9909440279006958,
+            0.0
+          ],
+          "focalLength": 66.0,
+          "aspectRatio": 1.7777777910232544,
+          "viewProjectionIndexedRows": [
+            [
+              3.09375,
+              0.0,
+              6.830798326973309e-08,
+              2.7275546017335728e-06
+            ],
+            [
+              0.0,
+              5.499999523162842,
+              0.0,
+              -5.450191974639893
+            ],
+            [
+              2.2081554362785027e-08,
+              0.0,
+              -1.0000998973846436,
+              6.7394633293151855
+            ],
+            [
+              2.2079346351233653e-08,
+              0.0,
+              -0.9999999403953552,
+              6.838789463043213
+            ]
+          ],
+          "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+        },
+        "cameraSampling": {
+          "mode": 0,
+          "policy": "native-importance",
+          "biasedCompatibilityPolicy": false,
+          "legacyDielectricSelector": 0.10000000149011612,
+          "legacyMixtureSelector": 0.20000000298023224,
+          "invalidSamplesTerminate": true,
+          "photonSamplingMode": 0
+        },
+        "adaptiveSettings": {
+          "estimatorVersion": 2,
+          "bandwidthSelection": "two-fold-crossfit",
+          "foldCount": 2,
+          "foldTargetPhotons": 12.0,
+          "minRadius": 1,
+          "maxRadius": 7,
+          "targetPhotons": 24,
+          "normalThreshold": 0.8999999761581421,
+          "planeTolerance": 0.25,
+          "regenerateEveryFrame": false,
+          "opaqueFastPath": false,
+          "crossfitBandwidth": true,
+          "coverageEnabled": true,
+          "auxiliaryCellAggregation": false,
+          "numericalReductionVersion": 2,
+          "privatePowerShards": 8,
+          "auxiliaryCapacity": {
+            "maxPatches": 65536,
+            "maxNodes": 14745600,
+            "maxBins": 1048576,
+            "activeBinCapacity": 1048576
+          }
+        },
+        "variant": {
+          "renderer": "sspm-v6",
+          "cameraPolicy": "native-importance",
+          "photonTraversal": "reference-anyhit",
+          "bandwidth": "two-fold-crossfit",
+          "coverageEnabled": true,
+          "auxiliaryCellAggregation": false,
+          "activeBinCapacity": 1048576
+        },
+        "variantLabel": "3m-cached-reference",
+        "auxiliaryMetadata": "reported-v1",
+        "fixtureSha256": "b85a8ac28a4ffc1976fb7e06cbda157c77b4bc8a20a6e21b9771ebf29294d038",
+        "fixtureDependencies": [],
+        "focalLength": 66.0,
+        "cameraStepX": 0.0,
+        "frames": 4096,
+        "warmupFrames": 1024,
+        "expectedSamples": 3072,
+        "samplingContract": "extended: expected frames and warmup verified against recorded command flags"
+      },
+      "executableSha256": "0432917a9409ab12f3efd2c518e55e1e40a33b7d03a192b2050129da8b0f457d",
+      "frames": 4096,
+      "warmupFrames": 1024,
+      "samples": 3072,
+      "cameraStepX": 0.0,
+      "pipeline": {
+        "samples": 3072,
+        "p50Ms": 2.32448,
+        "p95Ms": 2.7079167999999996,
+        "minMs": 2.130944,
+        "maxMs": 3.480576,
+        "firstHalfMedianMs": 2.323456,
+        "secondHalfMedianMs": 2.3265279999999997,
+        "secondHalfVsFirstHalfPercent": 0.132216835610377,
+        "quarterMedianMs": [
+          2.322432,
+          2.32448,
+          2.325504,
+          2.32704
+        ],
+        "lastQuarterSamples": 768,
+        "lastQuarterP50Ms": 2.32704,
+        "lastQuarterP95Ms": 2.6142207999999996
+      },
+      "passes": {
+        "VBufferPM": {
+          "samples": 3072,
+          "p50Ms": 0.9246719999999999,
+          "p95Ms": 1.2318719999999999,
+          "minMs": 0.9144319999999999,
+          "maxMs": 1.896448,
+          "firstHalfMedianMs": 0.9246719999999999,
+          "secondHalfMedianMs": 0.9246719999999999,
+          "secondHalfVsFirstHalfPercent": 0.0,
+          "quarterMedianMs": [
+            0.9246719999999999,
+            0.9246719999999999,
+            0.9246719999999999,
+            0.9246719999999999
+          ],
+          "lastQuarterSamples": 768,
+          "lastQuarterP50Ms": 0.9246719999999999,
+          "lastQuarterP95Ms": 1.2253695999999998
+        },
+        "AdaptiveSSPMV6": {
+          "samples": 3072,
+          "p50Ms": 1.3675519999999999,
+          "p95Ms": 1.6332799999999998,
+          "minMs": 1.202176,
+          "maxMs": 2.0490239999999997,
+          "firstHalfMedianMs": 1.36448,
+          "secondHalfMedianMs": 1.3690879999999999,
+          "secondHalfVsFirstHalfPercent": 0.33771106941837825,
+          "quarterMedianMs": [
+            1.35168,
+            1.3823999999999999,
+            1.3875199999999999,
+            1.3455359999999998
+          ],
+          "lastQuarterSamples": 768,
+          "lastQuarterP50Ms": 1.3455359999999998,
+          "lastQuarterP95Ms": 1.6219135999999998
+        }
+      },
+      "lastFrameCoverage": {
+        "finalFrameTerminalPixels": 971664,
+        "finalFrameTerminalFillFraction": 0.46858796296296296,
+        "finalFrameAtlasPixels": 1027068,
+        "finalFrameAtlasFillFraction": 0.49530671296296297,
+        "coverageScope": "Last captured frame only, not an average over all camera-motion frames; low filling does not represent arbitrary scenes"
+      },
+      "generatedFrames": 1,
+      "kernelExecutions": 1,
+      "lastGeneratedFrameAuxiliaryReceiver": {
+        "activePatches": 10532,
+        "nodes": 2369700,
+        "patchOverflow": 0,
+        "nodeOverflow": 0,
+        "auxDeposits": 17698592,
+        "invalidPatches": 0,
+        "numericalReductionVersion": 2,
+        "privatePowerShards": 8,
+        "cellAggregation": {
+          "enabled": false,
+          "version": 1,
+          "membership": "all-members-original-plane-test; mixed and overflow cells retain private deposits",
+          "physicalDeposits": 17698592,
+          "allPassEvents": 0,
+          "mixedEvents": 0,
+          "uniqueBins": 0,
+          "fallbackCells": 0,
+          "fallbackPhotonEvents": 0,
+          "binReservations": 0,
+          "binOverflow": 0,
+          "allFailEvents": 0
+        }
+      },
+      "lastGeneratedFrameLogicalDeposits": 17698592,
+      "lastGeneratedFramePhysicalDeposits": 17698592,
+      "lastGeneratedFramePhysicalToLogicalRatio": 1.0,
+      "lastExecutedInternalStageGpuMs": {
+        "generation": 347.475456,
+        "resolve": 0.986112,
+        "kernel": 10.763264,
+        "compose": 1.323008
+      },
+      "internalStageScope": "Last execution observations only; not per-frame samples, P50 or P95. Cached generation may describe an earlier frame.",
+      "queryMissTerminalPixels": 0
+    },
+    {
+      "id": "3m-cached-optimized",
+      "sourceCampaign": "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-controlled-trial7",
+      "caseFolder": "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-controlled-trial7\\3m-cached-optimized\\performance-cached-sspm-v6-nrd0",
+      "sourceResult": "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-controlled-trial7\\3m-cached-optimized\\performance-cached-sspm-v6-nrd0\\result.json",
+      "timingAccepted": true,
+      "implementationPassed": true,
+      "baselineKnownFailure": null,
+      "plannedVariant": "optimized",
+      "variant": {
+        "renderer": "sspm-v6",
+        "cameraPolicy": "native-importance",
+        "photonTraversal": "opaque-fast",
+        "bandwidth": "two-fold-crossfit",
+        "coverageEnabled": true,
+        "auxiliaryCellAggregation": true,
+        "activeBinCapacity": 1048576
+      },
+      "variantLabel": "3m-cached-optimized",
+      "configuration": {
+        "renderer": "sspm-v6",
+        "motion": "cached",
+        "regenerateEveryFrame": false,
+        "denoise": false,
+        "width": 1920,
+        "height": 1080,
+        "photonCount": 3000000,
+        "seed": 1337,
+        "allocatedPhotons": 3000000,
+        "dispatchedPhotons": 3002368,
+        "launchedPhotons": 3000000,
+        "samplingMode": 0,
+        "scene": "$DEVELOPMENT_ROOT/data/HRender/scenes/water-caustic/waterCaustic.pyscene",
+        "adapter": "NVIDIA GeForce RTX 4070 Laptop GPU",
+        "camera": {
+          "position": [
+            -1.0326298252039123e-06,
+            0.9909440279006958,
+            6.838789939880371
+          ],
+          "target": [
+            -8.81633809513005e-07,
+            0.9909440279006958,
+            0.0
+          ],
+          "focalLength": 66.0,
+          "aspectRatio": 1.7777777910232544,
+          "viewProjectionIndexedRows": [
+            [
+              3.09375,
+              0.0,
+              6.830798326973309e-08,
+              2.7275546017335728e-06
+            ],
+            [
+              0.0,
+              5.499999523162842,
+              0.0,
+              -5.450191974639893
+            ],
+            [
+              2.2081554362785027e-08,
+              0.0,
+              -1.0000998973846436,
+              6.7394633293151855
+            ],
+            [
+              2.2079346351233653e-08,
+              0.0,
+              -0.9999999403953552,
+              6.838789463043213
+            ]
+          ],
+          "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+        },
+        "cameraSampling": {
+          "mode": 0,
+          "policy": "native-importance",
+          "biasedCompatibilityPolicy": false,
+          "legacyDielectricSelector": 0.10000000149011612,
+          "legacyMixtureSelector": 0.20000000298023224,
+          "invalidSamplesTerminate": true,
+          "photonSamplingMode": 0
+        },
+        "adaptiveSettings": {
+          "estimatorVersion": 2,
+          "bandwidthSelection": "two-fold-crossfit",
+          "foldCount": 2,
+          "foldTargetPhotons": 12.0,
+          "minRadius": 1,
+          "maxRadius": 7,
+          "targetPhotons": 24,
+          "normalThreshold": 0.8999999761581421,
+          "planeTolerance": 0.25,
+          "regenerateEveryFrame": false,
+          "opaqueFastPath": true,
+          "crossfitBandwidth": true,
+          "coverageEnabled": true,
+          "auxiliaryCellAggregation": true,
+          "numericalReductionVersion": 2,
+          "privatePowerShards": 8,
+          "auxiliaryCapacity": {
+            "maxPatches": 65536,
+            "maxNodes": 14745600,
+            "maxBins": 1048576,
+            "activeBinCapacity": 1048576
+          }
+        },
+        "variant": {
+          "renderer": "sspm-v6",
+          "cameraPolicy": "native-importance",
+          "photonTraversal": "opaque-fast",
+          "bandwidth": "two-fold-crossfit",
+          "coverageEnabled": true,
+          "auxiliaryCellAggregation": true,
+          "activeBinCapacity": 1048576
+        },
+        "variantLabel": "3m-cached-optimized",
+        "auxiliaryMetadata": "reported-v1",
+        "fixtureSha256": "b85a8ac28a4ffc1976fb7e06cbda157c77b4bc8a20a6e21b9771ebf29294d038",
+        "fixtureDependencies": [],
+        "focalLength": 66.0,
+        "cameraStepX": 0.0,
+        "frames": 4096,
+        "warmupFrames": 1024,
+        "expectedSamples": 3072,
+        "samplingContract": "extended: expected frames and warmup verified against recorded command flags"
+      },
+      "executableSha256": "0432917a9409ab12f3efd2c518e55e1e40a33b7d03a192b2050129da8b0f457d",
+      "frames": 4096,
+      "warmupFrames": 1024,
+      "samples": 3072,
+      "cameraStepX": 0.0,
+      "pipeline": {
+        "samples": 3072,
+        "p50Ms": 2.349056,
+        "p95Ms": 2.83136,
+        "minMs": 2.15552,
+        "maxMs": 3.903488,
+        "firstHalfMedianMs": 2.352128,
+        "secondHalfMedianMs": 2.3470079999999998,
+        "secondHalfVsFirstHalfPercent": -0.217675228559,
+        "quarterMedianMs": [
+          2.3531519999999997,
+          2.350592,
+          2.348032,
+          2.345472
+        ],
+        "lastQuarterSamples": 768,
+        "lastQuarterP50Ms": 2.345472,
+        "lastQuarterP95Ms": 2.7610111999999996
+      },
+      "passes": {
+        "VBufferPM": {
+          "samples": 3072,
+          "p50Ms": 0.925696,
+          "p95Ms": 1.2808191999999992,
+          "minMs": 0.9144319999999999,
+          "maxMs": 2.014208,
+          "firstHalfMedianMs": 0.925696,
+          "secondHalfMedianMs": 0.925696,
+          "secondHalfVsFirstHalfPercent": 0.0,
+          "quarterMedianMs": [
+            0.925696,
+            0.925696,
+            0.925696,
+            0.925696
+          ],
+          "lastQuarterSamples": 768,
+          "lastQuarterP50Ms": 0.925696,
+          "lastQuarterP95Ms": 1.2758527999999998
+        },
+        "AdaptiveSSPMV6": {
+          "samples": 3072,
+          "p50Ms": 1.404928,
+          "p95Ms": 1.7566207999999996,
+          "minMs": 1.224704,
+          "maxMs": 2.594816,
+          "firstHalfMedianMs": 1.394688,
+          "secondHalfMedianMs": 1.410048,
+          "secondHalfVsFirstHalfPercent": 1.1013215859030812,
+          "quarterMedianMs": [
+            1.381888,
+            1.4059519999999999,
+            1.41312,
+            1.403392
+          ],
+          "lastQuarterSamples": 768,
+          "lastQuarterP50Ms": 1.403392,
+          "lastQuarterP95Ms": 1.7321983999999995
+        }
+      },
+      "lastFrameCoverage": {
+        "finalFrameTerminalPixels": 971664,
+        "finalFrameTerminalFillFraction": 0.46858796296296296,
+        "finalFrameAtlasPixels": 1027068,
+        "finalFrameAtlasFillFraction": 0.49530671296296297,
+        "coverageScope": "Last captured frame only, not an average over all camera-motion frames; low filling does not represent arbitrary scenes"
+      },
+      "generatedFrames": 1,
+      "kernelExecutions": 1,
+      "lastGeneratedFrameAuxiliaryReceiver": {
+        "activePatches": 10532,
+        "nodes": 2369700,
+        "patchOverflow": 0,
+        "nodeOverflow": 0,
+        "auxDeposits": 17698592,
+        "invalidPatches": 0,
+        "numericalReductionVersion": 2,
+        "privatePowerShards": 8,
+        "cellAggregation": {
+          "enabled": true,
+          "version": 1,
+          "membership": "all-members-original-plane-test; mixed and overflow cells retain private deposits",
+          "physicalDeposits": 429395,
+          "allPassEvents": 429395,
+          "mixedEvents": 0,
+          "uniqueBins": 98536,
+          "fallbackCells": 0,
+          "fallbackPhotonEvents": 0,
+          "binReservations": 98536,
+          "binOverflow": 0,
+          "allFailEvents": 0
+        }
+      },
+      "lastGeneratedFrameLogicalDeposits": 17698592,
+      "lastGeneratedFramePhysicalDeposits": 429395,
+      "lastGeneratedFramePhysicalToLogicalRatio": 0.02426153447686686,
+      "lastExecutedInternalStageGpuMs": {
+        "generation": 151.337728,
+        "resolve": 2.066176,
+        "kernel": 9.166848,
+        "compose": 1.375232
+      },
+      "internalStageScope": "Last execution observations only; not per-frame samples, P50 or P95. Cached generation may describe an earlier frame.",
+      "queryMissTerminalPixels": 0
+    },
+    {
+      "id": "3m-regenerate-reference",
+      "sourceCampaign": "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-controlled-trial7",
+      "caseFolder": "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-controlled-trial7\\3m-regenerate-reference\\performance-regenerate-sspm-v6-nrd0",
+      "sourceResult": "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-controlled-trial7\\3m-regenerate-reference\\performance-regenerate-sspm-v6-nrd0\\result.json",
+      "timingAccepted": true,
+      "implementationPassed": true,
+      "baselineKnownFailure": null,
+      "plannedVariant": "reference",
+      "variant": {
+        "renderer": "sspm-v6",
+        "cameraPolicy": "native-importance",
+        "photonTraversal": "reference-anyhit",
+        "bandwidth": "two-fold-crossfit",
+        "coverageEnabled": true,
+        "auxiliaryCellAggregation": false,
+        "activeBinCapacity": 1048576
+      },
+      "variantLabel": "3m-regenerate-reference",
+      "configuration": {
+        "renderer": "sspm-v6",
+        "motion": "regenerate",
+        "regenerateEveryFrame": true,
+        "denoise": false,
+        "width": 1920,
+        "height": 1080,
+        "photonCount": 3000000,
+        "seed": 1337,
+        "allocatedPhotons": 3000000,
+        "dispatchedPhotons": 3002368,
+        "launchedPhotons": 3000000,
+        "samplingMode": 0,
+        "scene": "$DEVELOPMENT_ROOT/data/HRender/scenes/water-caustic/waterCaustic.pyscene",
+        "adapter": "NVIDIA GeForce RTX 4070 Laptop GPU",
+        "camera": {
+          "position": [
+            -1.0326298252039123e-06,
+            0.9909440279006958,
+            6.838789939880371
+          ],
+          "target": [
+            -8.81633809513005e-07,
+            0.9909440279006958,
+            0.0
+          ],
+          "focalLength": 66.0,
+          "aspectRatio": 1.7777777910232544,
+          "viewProjectionIndexedRows": [
+            [
+              3.09375,
+              0.0,
+              6.830798326973309e-08,
+              2.7275546017335728e-06
+            ],
+            [
+              0.0,
+              5.499999523162842,
+              0.0,
+              -5.450191974639893
+            ],
+            [
+              2.2081554362785027e-08,
+              0.0,
+              -1.0000998973846436,
+              6.7394633293151855
+            ],
+            [
+              2.2079346351233653e-08,
+              0.0,
+              -0.9999999403953552,
+              6.838789463043213
+            ]
+          ],
+          "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+        },
+        "cameraSampling": {
+          "mode": 0,
+          "policy": "native-importance",
+          "biasedCompatibilityPolicy": false,
+          "legacyDielectricSelector": 0.10000000149011612,
+          "legacyMixtureSelector": 0.20000000298023224,
+          "invalidSamplesTerminate": true,
+          "photonSamplingMode": 0
+        },
+        "adaptiveSettings": {
+          "estimatorVersion": 2,
+          "bandwidthSelection": "two-fold-crossfit",
+          "foldCount": 2,
+          "foldTargetPhotons": 12.0,
+          "minRadius": 1,
+          "maxRadius": 7,
+          "targetPhotons": 24,
+          "normalThreshold": 0.8999999761581421,
+          "planeTolerance": 0.25,
+          "regenerateEveryFrame": true,
+          "opaqueFastPath": false,
+          "crossfitBandwidth": true,
+          "coverageEnabled": true,
+          "auxiliaryCellAggregation": false,
+          "numericalReductionVersion": 2,
+          "privatePowerShards": 8,
+          "auxiliaryCapacity": {
+            "maxPatches": 65536,
+            "maxNodes": 14745600,
+            "maxBins": 1048576,
+            "activeBinCapacity": 1048576
+          }
+        },
+        "variant": {
+          "renderer": "sspm-v6",
+          "cameraPolicy": "native-importance",
+          "photonTraversal": "reference-anyhit",
+          "bandwidth": "two-fold-crossfit",
+          "coverageEnabled": true,
+          "auxiliaryCellAggregation": false,
+          "activeBinCapacity": 1048576
+        },
+        "variantLabel": "3m-regenerate-reference",
+        "auxiliaryMetadata": "reported-v1",
+        "fixtureSha256": "b85a8ac28a4ffc1976fb7e06cbda157c77b4bc8a20a6e21b9771ebf29294d038",
+        "fixtureDependencies": [],
+        "focalLength": 66.0,
+        "cameraStepX": 0.0,
+        "frames": 512,
+        "warmupFrames": 256,
+        "expectedSamples": 256,
+        "samplingContract": "extended: expected frames and warmup verified against recorded command flags"
+      },
+      "executableSha256": "0432917a9409ab12f3efd2c518e55e1e40a33b7d03a192b2050129da8b0f457d",
+      "frames": 512,
+      "warmupFrames": 256,
+      "samples": 256,
+      "cameraStepX": 0.0,
+      "pipeline": {
+        "samples": 256,
+        "p50Ms": 62.104063999999994,
+        "p95Ms": 63.239168,
+        "minMs": 61.606912,
+        "maxMs": 89.99321599999999,
+        "firstHalfMedianMs": 62.13017599999999,
+        "secondHalfMedianMs": 62.068224,
+        "secondHalfVsFirstHalfPercent": -0.09971322147870332,
+        "quarterMedianMs": [
+          62.134271999999996,
+          62.121984,
+          62.066176,
+          62.068224
+        ],
+        "lastQuarterSamples": 64,
+        "lastQuarterP50Ms": 62.068224,
+        "lastQuarterP95Ms": 62.53552639999999
+      },
+      "passes": {
+        "VBufferPM": {
+          "samples": 256,
+          "p50Ms": 0.9262079999999999,
+          "p95Ms": 0.971008,
+          "minMs": 0.918528,
+          "maxMs": 1.303552,
+          "firstHalfMedianMs": 0.92672,
+          "secondHalfMedianMs": 0.925696,
+          "secondHalfVsFirstHalfPercent": -0.11049723756906271,
+          "quarterMedianMs": [
+            0.92672,
+            0.92672,
+            0.925696,
+            0.925696
+          ],
+          "lastQuarterSamples": 64,
+          "lastQuarterP50Ms": 0.925696,
+          "lastQuarterP95Ms": 0.9600511999999999
+        },
+        "AdaptiveSSPMV6": {
+          "samples": 256,
+          "p50Ms": 61.166591999999994,
+          "p95Ms": 62.276607999999996,
+          "minMs": 60.675072,
+          "maxMs": 89.07161599999999,
+          "firstHalfMedianMs": 61.19321599999999,
+          "secondHalfMedianMs": 61.135872,
+          "secondHalfVsFirstHalfPercent": -0.09370973409862371,
+          "quarterMedianMs": [
+            61.191168,
+            61.19936,
+            61.134848,
+            61.139455999999996
+          ],
+          "lastQuarterSamples": 64,
+          "lastQuarterP50Ms": 61.139455999999996,
+          "lastQuarterP95Ms": 61.61279999999999
+        }
+      },
+      "lastFrameCoverage": {
+        "finalFrameTerminalPixels": 971664,
+        "finalFrameTerminalFillFraction": 0.46858796296296296,
+        "finalFrameAtlasPixels": 1027068,
+        "finalFrameAtlasFillFraction": 0.49530671296296297,
+        "coverageScope": "Last captured frame only, not an average over all camera-motion frames; low filling does not represent arbitrary scenes"
+      },
+      "generatedFrames": 512,
+      "kernelExecutions": 512,
+      "lastGeneratedFrameAuxiliaryReceiver": {
+        "activePatches": 10532,
+        "nodes": 2369700,
+        "patchOverflow": 0,
+        "nodeOverflow": 0,
+        "auxDeposits": 17641385,
+        "invalidPatches": 0,
+        "numericalReductionVersion": 2,
+        "privatePowerShards": 8,
+        "cellAggregation": {
+          "enabled": false,
+          "version": 1,
+          "membership": "all-members-original-plane-test; mixed and overflow cells retain private deposits",
+          "physicalDeposits": 17641385,
+          "allPassEvents": 0,
+          "mixedEvents": 0,
+          "uniqueBins": 0,
+          "fallbackCells": 0,
+          "fallbackPhotonEvents": 0,
+          "binReservations": 0,
+          "binOverflow": 0,
+          "allFailEvents": 0
+        }
+      },
+      "lastGeneratedFrameLogicalDeposits": 17641385,
+      "lastGeneratedFramePhysicalDeposits": 17641385,
+      "lastGeneratedFramePhysicalToLogicalRatio": 1.0,
+      "lastExecutedInternalStageGpuMs": {
+        "generation": 52.072447999999994,
+        "resolve": 1.0127359999999999,
+        "kernel": 6.6078719999999995,
+        "compose": 1.2369919999999999
+      },
+      "internalStageScope": "Last execution observations only; not per-frame samples, P50 or P95. Cached generation may describe an earlier frame.",
+      "queryMissTerminalPixels": 0
+    },
+    {
+      "id": "3m-regenerate-optimized",
+      "sourceCampaign": "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-controlled-trial7",
+      "caseFolder": "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-controlled-trial7\\3m-regenerate-optimized\\performance-regenerate-sspm-v6-nrd0",
+      "sourceResult": "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-controlled-trial7\\3m-regenerate-optimized\\performance-regenerate-sspm-v6-nrd0\\result.json",
+      "timingAccepted": true,
+      "implementationPassed": true,
+      "baselineKnownFailure": null,
+      "plannedVariant": "optimized",
+      "variant": {
+        "renderer": "sspm-v6",
+        "cameraPolicy": "native-importance",
+        "photonTraversal": "opaque-fast",
+        "bandwidth": "two-fold-crossfit",
+        "coverageEnabled": true,
+        "auxiliaryCellAggregation": true,
+        "activeBinCapacity": 1048576
+      },
+      "variantLabel": "3m-regenerate-optimized",
+      "configuration": {
+        "renderer": "sspm-v6",
+        "motion": "regenerate",
+        "regenerateEveryFrame": true,
+        "denoise": false,
+        "width": 1920,
+        "height": 1080,
+        "photonCount": 3000000,
+        "seed": 1337,
+        "allocatedPhotons": 3000000,
+        "dispatchedPhotons": 3002368,
+        "launchedPhotons": 3000000,
+        "samplingMode": 0,
+        "scene": "$DEVELOPMENT_ROOT/data/HRender/scenes/water-caustic/waterCaustic.pyscene",
+        "adapter": "NVIDIA GeForce RTX 4070 Laptop GPU",
+        "camera": {
+          "position": [
+            -1.0326298252039123e-06,
+            0.9909440279006958,
+            6.838789939880371
+          ],
+          "target": [
+            -8.81633809513005e-07,
+            0.9909440279006958,
+            0.0
+          ],
+          "focalLength": 66.0,
+          "aspectRatio": 1.7777777910232544,
+          "viewProjectionIndexedRows": [
+            [
+              3.09375,
+              0.0,
+              6.830798326973309e-08,
+              2.7275546017335728e-06
+            ],
+            [
+              0.0,
+              5.499999523162842,
+              0.0,
+              -5.450191974639893
+            ],
+            [
+              2.2081554362785027e-08,
+              0.0,
+              -1.0000998973846436,
+              6.7394633293151855
+            ],
+            [
+              2.2079346351233653e-08,
+              0.0,
+              -0.9999999403953552,
+              6.838789463043213
+            ]
+          ],
+          "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+        },
+        "cameraSampling": {
+          "mode": 0,
+          "policy": "native-importance",
+          "biasedCompatibilityPolicy": false,
+          "legacyDielectricSelector": 0.10000000149011612,
+          "legacyMixtureSelector": 0.20000000298023224,
+          "invalidSamplesTerminate": true,
+          "photonSamplingMode": 0
+        },
+        "adaptiveSettings": {
+          "estimatorVersion": 2,
+          "bandwidthSelection": "two-fold-crossfit",
+          "foldCount": 2,
+          "foldTargetPhotons": 12.0,
+          "minRadius": 1,
+          "maxRadius": 7,
+          "targetPhotons": 24,
+          "normalThreshold": 0.8999999761581421,
+          "planeTolerance": 0.25,
+          "regenerateEveryFrame": true,
+          "opaqueFastPath": true,
+          "crossfitBandwidth": true,
+          "coverageEnabled": true,
+          "auxiliaryCellAggregation": true,
+          "numericalReductionVersion": 2,
+          "privatePowerShards": 8,
+          "auxiliaryCapacity": {
+            "maxPatches": 65536,
+            "maxNodes": 14745600,
+            "maxBins": 1048576,
+            "activeBinCapacity": 1048576
+          }
+        },
+        "variant": {
+          "renderer": "sspm-v6",
+          "cameraPolicy": "native-importance",
+          "photonTraversal": "opaque-fast",
+          "bandwidth": "two-fold-crossfit",
+          "coverageEnabled": true,
+          "auxiliaryCellAggregation": true,
+          "activeBinCapacity": 1048576
+        },
+        "variantLabel": "3m-regenerate-optimized",
+        "auxiliaryMetadata": "reported-v1",
+        "fixtureSha256": "b85a8ac28a4ffc1976fb7e06cbda157c77b4bc8a20a6e21b9771ebf29294d038",
+        "fixtureDependencies": [],
+        "focalLength": 66.0,
+        "cameraStepX": 0.0,
+        "frames": 512,
+        "warmupFrames": 256,
+        "expectedSamples": 256,
+        "samplingContract": "extended: expected frames and warmup verified against recorded command flags"
+      },
+      "executableSha256": "0432917a9409ab12f3efd2c518e55e1e40a33b7d03a192b2050129da8b0f457d",
+      "frames": 512,
+      "warmupFrames": 256,
+      "samples": 256,
+      "cameraStepX": 0.0,
+      "pipeline": {
+        "samples": 256,
+        "p50Ms": 41.45152,
+        "p95Ms": 41.96096,
+        "minMs": 41.011199999999995,
+        "maxMs": 43.549696,
+        "firstHalfMedianMs": 41.417215999999996,
+        "secondHalfMedianMs": 41.49708799999999,
+        "secondHalfVsFirstHalfPercent": 0.19284734154993988,
+        "quarterMedianMs": [
+          41.410047999999996,
+          41.423871999999996,
+          41.56927999999999,
+          41.444863999999995
+        ],
+        "lastQuarterSamples": 64,
+        "lastQuarterP50Ms": 41.444863999999995,
+        "lastQuarterP95Ms": 41.7531392
+      },
+      "passes": {
+        "VBufferPM": {
+          "samples": 256,
+          "p50Ms": 0.9512959999999999,
+          "p95Ms": 0.992,
+          "minMs": 0.929792,
+          "maxMs": 1.010688,
+          "firstHalfMedianMs": 0.9512959999999999,
+          "secondHalfMedianMs": 0.951808,
+          "secondHalfVsFirstHalfPercent": 0.05382131324005446,
+          "quarterMedianMs": [
+            0.9523199999999999,
+            0.950272,
+            0.954368,
+            0.9497599999999999
+          ],
+          "lastQuarterSamples": 64,
+          "lastQuarterP50Ms": 0.9497599999999999,
+          "lastQuarterP95Ms": 0.9910783999999998
+        },
+        "AdaptiveSSPMV6": {
+          "samples": 256,
+          "p50Ms": 40.495616,
+          "p95Ms": 40.983552,
+          "minMs": 40.068096,
+          "maxMs": 42.585088,
+          "firstHalfMedianMs": 40.456704,
+          "secondHalfMedianMs": 40.54681599999999,
+          "secondHalfVsFirstHalfPercent": 0.22273687940568276,
+          "quarterMedianMs": [
+            40.452608,
+            40.46592,
+            40.614399999999996,
+            40.481792
+          ],
+          "lastQuarterSamples": 64,
+          "lastQuarterP50Ms": 40.481792,
+          "lastQuarterP95Ms": 40.8183808
+        }
+      },
+      "lastFrameCoverage": {
+        "finalFrameTerminalPixels": 971664,
+        "finalFrameTerminalFillFraction": 0.46858796296296296,
+        "finalFrameAtlasPixels": 1027068,
+        "finalFrameAtlasFillFraction": 0.49530671296296297,
+        "coverageScope": "Last captured frame only, not an average over all camera-motion frames; low filling does not represent arbitrary scenes"
+      },
+      "generatedFrames": 512,
+      "kernelExecutions": 512,
+      "lastGeneratedFrameAuxiliaryReceiver": {
+        "activePatches": 10532,
+        "nodes": 2369700,
+        "patchOverflow": 0,
+        "nodeOverflow": 0,
+        "auxDeposits": 17641385,
+        "invalidPatches": 0,
+        "numericalReductionVersion": 2,
+        "privatePowerShards": 8,
+        "cellAggregation": {
+          "enabled": true,
+          "version": 1,
+          "membership": "all-members-original-plane-test; mixed and overflow cells retain private deposits",
+          "physicalDeposits": 428969,
+          "allPassEvents": 428969,
+          "mixedEvents": 0,
+          "uniqueBins": 98536,
+          "fallbackCells": 0,
+          "fallbackPhotonEvents": 0,
+          "binReservations": 98536,
+          "binOverflow": 0,
+          "allFailEvents": 0
+        }
+      },
+      "lastGeneratedFrameLogicalDeposits": 17641385,
+      "lastGeneratedFramePhysicalDeposits": 428969,
+      "lastGeneratedFramePhysicalToLogicalRatio": 0.024316061352325797,
+      "lastExecutedInternalStageGpuMs": {
+        "generation": 30.819328,
+        "resolve": 1.298432,
+        "kernel": 6.764544,
+        "compose": 1.201152
+      },
+      "internalStageScope": "Last execution observations only; not per-frame samples, P50 or P95. Cached generation may describe an earlier frame.",
+      "queryMissTerminalPixels": 0
+    },
+    {
+      "id": "3m-regenerate-v5",
+      "sourceCampaign": "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-controlled-trial7",
+      "caseFolder": "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-controlled-trial7\\3m-regenerate-v5\\v5-performance-regenerate-sspm-adaptive-nrd0",
+      "sourceResult": "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-controlled-trial7\\3m-regenerate-v5\\v5-performance-regenerate-sspm-adaptive-nrd0\\result.json",
+      "timingAccepted": true,
+      "implementationPassed": true,
+      "baselineKnownFailure": null,
+      "plannedVariant": "v5",
+      "variant": {
+        "renderer": "sspm-adaptive",
+        "cameraPolicy": "original",
+        "implementation": "original"
+      },
+      "variantLabel": "3m-regenerate-v5",
+      "configuration": {
+        "renderer": "sspm-adaptive",
+        "motion": "regenerate",
+        "regenerateEveryFrame": true,
+        "denoise": false,
+        "width": 1920,
+        "height": 1080,
+        "photonCount": 3000000,
+        "seed": 1337,
+        "allocatedPhotons": 3000000,
+        "dispatchedPhotons": 3002368,
+        "launchedPhotons": 3000000,
+        "samplingMode": 0,
+        "scene": "$DEVELOPMENT_ROOT/data/HRender/scenes/water-caustic/waterCaustic.pyscene",
+        "adapter": "NVIDIA GeForce RTX 4070 Laptop GPU",
+        "camera": {
+          "position": [
+            -1.0326298252039123e-06,
+            0.9909440279006958,
+            6.838789939880371
+          ],
+          "target": [
+            -8.81633809513005e-07,
+            0.9909440279006958,
+            0.0
+          ],
+          "focalLength": 66.0,
+          "aspectRatio": 1.7777777910232544,
+          "viewProjectionIndexedRows": [
+            [
+              3.09375,
+              0.0,
+              6.830798326973309e-08,
+              2.7275546017335728e-06
+            ],
+            [
+              0.0,
+              5.499999523162842,
+              0.0,
+              -5.450191974639893
+            ],
+            [
+              2.2081554362785027e-08,
+              0.0,
+              -1.0000998973846436,
+              6.7394633293151855
+            ],
+            [
+              2.2079346351233653e-08,
+              0.0,
+              -0.9999999403953552,
+              6.838789463043213
+            ]
+          ],
+          "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+        },
+        "cameraSampling": null,
+        "adaptiveSettings": {
+          "minRadius": 1,
+          "maxRadius": 7,
+          "targetPhotons": 24,
+          "normalThreshold": 0.8999999761581421,
+          "planeTolerance": 0.25,
+          "regenerateEveryFrame": true
+        },
+        "variant": {
+          "renderer": "sspm-adaptive",
+          "cameraPolicy": "original",
+          "implementation": "original"
+        },
+        "variantLabel": "3m-regenerate-v5",
+        "auxiliaryMetadata": "not-applicable",
+        "fixtureSha256": "b85a8ac28a4ffc1976fb7e06cbda157c77b4bc8a20a6e21b9771ebf29294d038",
+        "fixtureDependencies": [],
+        "focalLength": 66.0,
+        "cameraStepX": 0.0,
+        "frames": 512,
+        "warmupFrames": 256,
+        "expectedSamples": 256,
+        "samplingContract": "extended: expected frames and warmup verified against recorded command flags"
+      },
+      "executableSha256": "d18b9fbdad30ce6bf7d10b0677e09df7ae922dba65660179c090f6cd3fb7cb3f",
+      "frames": 512,
+      "warmupFrames": 256,
+      "samples": 256,
+      "cameraStepX": 0.0,
+      "pipeline": {
+        "samples": 256,
+        "p50Ms": 19.892224,
+        "p95Ms": 21.166591999999998,
+        "minMs": 18.996223999999998,
+        "maxMs": 21.899264,
+        "firstHalfMedianMs": 19.92192,
+        "secondHalfMedianMs": 19.852800000000002,
+        "secondHalfVsFirstHalfPercent": -0.3469545104086258,
+        "quarterMedianMs": [
+          19.936256,
+          19.92192,
+          19.852800000000002,
+          19.85536
+        ],
+        "lastQuarterSamples": 64,
+        "lastQuarterP50Ms": 19.85536,
+        "lastQuarterP95Ms": 20.7827456
+      },
+      "passes": {
+        "VBufferPM": {
+          "samples": 256,
+          "p50Ms": 1.0629119999999999,
+          "p95Ms": 1.23392,
+          "minMs": 0.9420799999999999,
+          "maxMs": 1.522688,
+          "firstHalfMedianMs": 1.057792,
+          "secondHalfMedianMs": 1.065984,
+          "secondHalfVsFirstHalfPercent": 0.7744433688286589,
+          "quarterMedianMs": [
+            1.040896,
+            1.0664959999999999,
+            1.0623999999999998,
+            1.06752
+          ],
+          "lastQuarterSamples": 64,
+          "lastQuarterP50Ms": 1.06752,
+          "lastQuarterP95Ms": 1.314304
+        },
+        "AdaptiveSSPM": {
+          "samples": 256,
+          "p50Ms": 18.838016,
+          "p95Ms": 20.109056,
+          "minMs": 17.906688,
+          "maxMs": 20.827136,
+          "firstHalfMedianMs": 18.86464,
+          "secondHalfMedianMs": 18.779648,
+          "secondHalfVsFirstHalfPercent": -0.45053602931197645,
+          "quarterMedianMs": [
+            18.90048,
+            18.862592,
+            18.7776,
+            18.78528
+          ],
+          "lastQuarterSamples": 64,
+          "lastQuarterP50Ms": 18.78528,
+          "lastQuarterP95Ms": 19.6996608
+        }
+      },
+      "lastFrameCoverage": {
+        "finalFrameTerminalPixels": 971664,
+        "finalFrameTerminalFillFraction": 0.46858796296296296,
+        "finalFrameAtlasPixels": 1027068,
+        "finalFrameAtlasFillFraction": 0.49530671296296297,
+        "coverageScope": "Last captured frame only, not an average over all camera-motion frames; low filling does not represent arbitrary scenes"
+      },
+      "generatedFrames": 512,
+      "kernelExecutions": 512,
+      "lastGeneratedFrameAuxiliaryReceiver": null,
+      "lastGeneratedFrameLogicalDeposits": null,
+      "lastGeneratedFramePhysicalDeposits": null,
+      "lastGeneratedFramePhysicalToLogicalRatio": null,
+      "lastExecutedInternalStageGpuMs": {
+        "generation": 14.760959999999999,
+        "resolve": 0.41472,
+        "kernel": 3.141632,
+        "compose": 0.598016
+      },
+      "internalStageScope": "Last execution observations only; not per-frame samples, P50 or P95. Cached generation may describe an earlier frame.",
+      "queryMissTerminalPixels": null
+    },
+    {
+      "id": "3m-moving-optimized",
+      "sourceCampaign": "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8",
+      "caseFolder": "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8\\3m-moving-optimized\\performance-moving-sspm-v6-nrd0",
+      "sourceResult": "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8\\3m-moving-optimized\\performance-moving-sspm-v6-nrd0\\result.json",
+      "timingAccepted": true,
+      "implementationPassed": true,
+      "baselineKnownFailure": null,
+      "plannedVariant": "optimized",
+      "variant": {
+        "renderer": "sspm-v6",
+        "cameraPolicy": "native-importance",
+        "photonTraversal": "opaque-fast",
+        "bandwidth": "two-fold-crossfit",
+        "coverageEnabled": true,
+        "auxiliaryCellAggregation": true,
+        "activeBinCapacity": 1048576
+      },
+      "variantLabel": "3m-moving-optimized/linear-x-step=0.0002",
+      "configuration": {
+        "renderer": "sspm-v6",
+        "motion": "moving",
+        "regenerateEveryFrame": false,
+        "denoise": false,
+        "width": 1920,
+        "height": 1080,
+        "photonCount": 3000000,
+        "seed": 1337,
+        "allocatedPhotons": 3000000,
+        "dispatchedPhotons": 3002368,
+        "launchedPhotons": 3000000,
+        "samplingMode": 0,
+        "scene": "$DEVELOPMENT_ROOT/data/HRender/scenes/water-caustic/waterCaustic.pyscene",
+        "adapter": "NVIDIA GeForce RTX 4070 Laptop GPU",
+        "camera": {
+          "position": [
+            0.10219954699277878,
+            0.9909440279006958,
+            6.838789939880371
+          ],
+          "target": [
+            0.10219970345497131,
+            0.9909440279006958,
+            0.0
+          ],
+          "focalLength": 66.0,
+          "aspectRatio": 1.7777777910232544,
+          "viewProjectionIndexedRows": [
+            [
+              3.09375,
+              0.0,
+              7.078079278244331e-08,
+              -0.3161803185939789
+            ],
+            [
+              0.0,
+              5.499999523162842,
+              0.0,
+              -5.450191974639893
+            ],
+            [
+              2.2880923822299337e-08,
+              0.0,
+              -1.0000998973846436,
+              6.7394633293151855
+            ],
+            [
+              2.287863587469019e-08,
+              0.0,
+              -0.9999999403953552,
+              6.838789463043213
+            ]
+          ],
+          "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+        },
+        "cameraSampling": {
+          "mode": 0,
+          "policy": "native-importance",
+          "biasedCompatibilityPolicy": false,
+          "legacyDielectricSelector": 0.10000000149011612,
+          "legacyMixtureSelector": 0.20000000298023224,
+          "invalidSamplesTerminate": true,
+          "photonSamplingMode": 0
+        },
+        "adaptiveSettings": {
+          "estimatorVersion": 2,
+          "bandwidthSelection": "two-fold-crossfit",
+          "foldCount": 2,
+          "foldTargetPhotons": 12.0,
+          "minRadius": 1,
+          "maxRadius": 7,
+          "targetPhotons": 24,
+          "normalThreshold": 0.8999999761581421,
+          "planeTolerance": 0.25,
+          "regenerateEveryFrame": false,
+          "opaqueFastPath": true,
+          "crossfitBandwidth": true,
+          "coverageEnabled": true,
+          "auxiliaryCellAggregation": true,
+          "numericalReductionVersion": 2,
+          "privatePowerShards": 8,
+          "auxiliaryCapacity": {
+            "maxPatches": 65536,
+            "maxNodes": 14745600,
+            "maxBins": 1048576,
+            "activeBinCapacity": 1048576
+          }
+        },
+        "variant": {
+          "renderer": "sspm-v6",
+          "cameraPolicy": "native-importance",
+          "photonTraversal": "opaque-fast",
+          "bandwidth": "two-fold-crossfit",
+          "coverageEnabled": true,
+          "auxiliaryCellAggregation": true,
+          "activeBinCapacity": 1048576
+        },
+        "variantLabel": "3m-moving-optimized/linear-x-step=0.0002",
+        "auxiliaryMetadata": "reported-v1",
+        "fixtureSha256": "b85a8ac28a4ffc1976fb7e06cbda157c77b4bc8a20a6e21b9771ebf29294d038",
+        "fixtureDependencies": [],
+        "focalLength": 66.0,
+        "cameraStepX": 0.00019999999494757503,
+        "frames": 512,
+        "warmupFrames": 256,
+        "expectedSamples": 256,
+        "samplingContract": "extended: expected frames and warmup verified against recorded command flags"
+      },
+      "executableSha256": "0432917a9409ab12f3efd2c518e55e1e40a33b7d03a192b2050129da8b0f457d",
+      "frames": 512,
+      "warmupFrames": 256,
+      "samples": 256,
+      "cameraStepX": 0.0002,
+      "pipeline": {
+        "samples": 256,
+        "p50Ms": 43.599872,
+        "p95Ms": 45.31968,
+        "minMs": 42.5728,
+        "maxMs": 45.833216,
+        "firstHalfMedianMs": 43.611136,
+        "secondHalfMedianMs": 43.56224,
+        "secondHalfVsFirstHalfPercent": -0.11211815257460289,
+        "quarterMedianMs": [
+          43.610112,
+          43.611648,
+          43.57222399999999,
+          43.534848
+        ],
+        "lastQuarterSamples": 64,
+        "lastQuarterP50Ms": 43.534848,
+        "lastQuarterP95Ms": 45.345740799999994
+      },
+      "passes": {
+        "VBufferPM": {
+          "samples": 256,
+          "p50Ms": 2.9818879999999996,
+          "p95Ms": 3.061504,
+          "minMs": 2.847744,
+          "maxMs": 3.375104,
+          "firstHalfMedianMs": 2.9818879999999996,
+          "secondHalfMedianMs": 2.980352,
+          "secondHalfVsFirstHalfPercent": -0.05151098901098328,
+          "quarterMedianMs": [
+            2.9747199999999996,
+            2.99008,
+            2.9880319999999996,
+            2.9721599999999997
+          ],
+          "lastQuarterSamples": 64,
+          "lastQuarterP50Ms": 2.9721599999999997,
+          "lastQuarterP95Ms": 3.0564864
+        },
+        "AdaptiveSSPMV6": {
+          "samples": 256,
+          "p50Ms": 40.621055999999996,
+          "p95Ms": 42.328832,
+          "minMs": 39.688192,
+          "maxMs": 42.749952,
+          "firstHalfMedianMs": 40.649727999999996,
+          "secondHalfMedianMs": 40.567552,
+          "secondHalfVsFirstHalfPercent": -0.20215633423179558,
+          "quarterMedianMs": [
+            40.670719999999996,
+            40.624128,
+            40.567552,
+            40.563199999999995
+          ],
+          "lastQuarterSamples": 64,
+          "lastQuarterP50Ms": 40.563199999999995,
+          "lastQuarterP95Ms": 42.382079999999995
+        }
+      },
+      "lastFrameCoverage": {
+        "finalFrameTerminalPixels": 971744,
+        "finalFrameTerminalFillFraction": 0.46862654320987657,
+        "finalFrameAtlasPixels": 1027070,
+        "finalFrameAtlasFillFraction": 0.4953076774691358,
+        "coverageScope": "Last captured frame only, not an average over all camera-motion frames; low filling does not represent arbitrary scenes"
+      },
+      "generatedFrames": 512,
+      "kernelExecutions": 512,
+      "lastGeneratedFrameAuxiliaryReceiver": {
+        "activePatches": 10701,
+        "nodes": 2407725,
+        "patchOverflow": 0,
+        "nodeOverflow": 0,
+        "auxDeposits": 17273425,
+        "invalidPatches": 0,
+        "numericalReductionVersion": 2,
+        "privatePowerShards": 8,
+        "cellAggregation": {
+          "enabled": true,
+          "version": 1,
+          "membership": "all-members-original-plane-test; mixed and overflow cells retain private deposits",
+          "physicalDeposits": 430292,
+          "allPassEvents": 430292,
+          "mixedEvents": 0,
+          "uniqueBins": 98155,
+          "fallbackCells": 0,
+          "fallbackPhotonEvents": 0,
+          "binReservations": 98155,
+          "binOverflow": 0,
+          "allFailEvents": 0
+        }
+      },
+      "lastGeneratedFrameLogicalDeposits": 17273425,
+      "lastGeneratedFramePhysicalDeposits": 430292,
+      "lastGeneratedFramePhysicalToLogicalRatio": 0.02491063584668356,
+      "lastExecutedInternalStageGpuMs": {
+        "generation": 30.64832,
+        "resolve": 1.472512,
+        "kernel": 6.810624,
+        "compose": 1.150976
+      },
+      "internalStageScope": "Last execution observations only; not per-frame samples, P50 or P95. Cached generation may describe an earlier frame.",
+      "queryMissTerminalPixels": 0
+    },
+    {
+      "id": "3m-moving-v5",
+      "sourceCampaign": "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8",
+      "caseFolder": "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8\\3m-moving-v5\\v5-performance-moving-sspm-adaptive-nrd0",
+      "sourceResult": "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8\\3m-moving-v5\\v5-performance-moving-sspm-adaptive-nrd0\\result.json",
+      "timingAccepted": true,
+      "implementationPassed": true,
+      "baselineKnownFailure": null,
+      "plannedVariant": "v5",
+      "variant": {
+        "renderer": "sspm-adaptive",
+        "cameraPolicy": "original",
+        "implementation": "original"
+      },
+      "variantLabel": "3m-moving-v5/linear-x-step=0.0002",
+      "configuration": {
+        "renderer": "sspm-adaptive",
+        "motion": "moving",
+        "regenerateEveryFrame": false,
+        "denoise": false,
+        "width": 1920,
+        "height": 1080,
+        "photonCount": 3000000,
+        "seed": 1337,
+        "allocatedPhotons": 3000000,
+        "dispatchedPhotons": 3002368,
+        "launchedPhotons": 3000000,
+        "samplingMode": 0,
+        "scene": "$DEVELOPMENT_ROOT/data/HRender/scenes/water-caustic/waterCaustic.pyscene",
+        "adapter": "NVIDIA GeForce RTX 4070 Laptop GPU",
+        "camera": {
+          "position": [
+            0.10219954699277878,
+            0.9909440279006958,
+            6.838789939880371
+          ],
+          "target": [
+            0.10219970345497131,
+            0.9909440279006958,
+            0.0
+          ],
+          "focalLength": 66.0,
+          "aspectRatio": 1.7777777910232544,
+          "viewProjectionIndexedRows": [
+            [
+              3.09375,
+              0.0,
+              7.078079278244331e-08,
+              -0.3161803185939789
+            ],
+            [
+              0.0,
+              5.499999523162842,
+              0.0,
+              -5.450191974639893
+            ],
+            [
+              2.2880923822299337e-08,
+              0.0,
+              -1.0000998973846436,
+              6.7394633293151855
+            ],
+            [
+              2.287863587469019e-08,
+              0.0,
+              -0.9999999403953552,
+              6.838789463043213
+            ]
+          ],
+          "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+        },
+        "cameraSampling": null,
+        "adaptiveSettings": {
+          "minRadius": 1,
+          "maxRadius": 7,
+          "targetPhotons": 24,
+          "normalThreshold": 0.8999999761581421,
+          "planeTolerance": 0.25,
+          "regenerateEveryFrame": false
+        },
+        "variant": {
+          "renderer": "sspm-adaptive",
+          "cameraPolicy": "original",
+          "implementation": "original"
+        },
+        "variantLabel": "3m-moving-v5/linear-x-step=0.0002",
+        "auxiliaryMetadata": "not-applicable",
+        "fixtureSha256": "b85a8ac28a4ffc1976fb7e06cbda157c77b4bc8a20a6e21b9771ebf29294d038",
+        "fixtureDependencies": [],
+        "focalLength": 66.0,
+        "cameraStepX": 0.00019999999494757503,
+        "frames": 512,
+        "warmupFrames": 256,
+        "expectedSamples": 256,
+        "samplingContract": "extended: expected frames and warmup verified against recorded command flags"
+      },
+      "executableSha256": "d18b9fbdad30ce6bf7d10b0677e09df7ae922dba65660179c090f6cd3fb7cb3f",
+      "frames": 512,
+      "warmupFrames": 256,
+      "samples": 256,
+      "cameraStepX": 0.0002,
+      "pipeline": {
+        "samples": 256,
+        "p50Ms": 21.532159999999998,
+        "p95Ms": 23.073472,
+        "minMs": 20.745216,
+        "maxMs": 25.05216,
+        "firstHalfMedianMs": 21.620736,
+        "secondHalfMedianMs": 21.486591999999998,
+        "secondHalfVsFirstHalfPercent": -0.6204414132803038,
+        "quarterMedianMs": [
+          21.502464,
+          21.883392,
+          21.486591999999998,
+          21.486591999999998
+        ],
+        "lastQuarterSamples": 64,
+        "lastQuarterP50Ms": 21.486591999999998,
+        "lastQuarterP95Ms": 22.870784
+      },
+      "passes": {
+        "VBufferPM": {
+          "samples": 256,
+          "p50Ms": 3.257344,
+          "p95Ms": 3.570944,
+          "minMs": 3.034112,
+          "maxMs": 4.0980479999999995,
+          "firstHalfMedianMs": 3.2568319999999997,
+          "secondHalfMedianMs": 3.257344,
+          "secondHalfVsFirstHalfPercent": 0.015720798616580822,
+          "quarterMedianMs": [
+            3.2527359999999996,
+            3.2660479999999996,
+            3.2665599999999997,
+            3.2563199999999997
+          ],
+          "lastQuarterSamples": 64,
+          "lastQuarterP50Ms": 3.2563199999999997,
+          "lastQuarterP95Ms": 3.3666047999999997
+        },
+        "AdaptiveSSPM": {
+          "samples": 256,
+          "p50Ms": 18.25792,
+          "p95Ms": 19.760896,
+          "minMs": 17.647616,
+          "maxMs": 21.609472,
+          "firstHalfMedianMs": 18.319872,
+          "secondHalfMedianMs": 18.212352,
+          "secondHalfVsFirstHalfPercent": -0.5869036639557401,
+          "quarterMedianMs": [
+            18.225151999999998,
+            18.550272,
+            18.205696,
+            18.223104
+          ],
+          "lastQuarterSamples": 64,
+          "lastQuarterP50Ms": 18.223104,
+          "lastQuarterP95Ms": 19.561984
+        }
+      },
+      "lastFrameCoverage": {
+        "finalFrameTerminalPixels": 971744,
+        "finalFrameTerminalFillFraction": 0.46862654320987657,
+        "finalFrameAtlasPixels": 1027070,
+        "finalFrameAtlasFillFraction": 0.4953076774691358,
+        "coverageScope": "Last captured frame only, not an average over all camera-motion frames; low filling does not represent arbitrary scenes"
+      },
+      "generatedFrames": 512,
+      "kernelExecutions": 512,
+      "lastGeneratedFrameAuxiliaryReceiver": null,
+      "lastGeneratedFrameLogicalDeposits": null,
+      "lastGeneratedFramePhysicalDeposits": null,
+      "lastGeneratedFramePhysicalToLogicalRatio": null,
+      "lastExecutedInternalStageGpuMs": {
+        "generation": 13.718528,
+        "resolve": 0.37785599999999997,
+        "kernel": 3.127296,
+        "compose": 0.598016
+      },
+      "internalStageScope": "Last execution observations only; not per-frame samples, P50 or P95. Cached generation may describe an earlier frame.",
+      "queryMissTerminalPixels": null
+    },
+    {
+      "id": "3m-moving-reference",
+      "sourceCampaign": "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8",
+      "caseFolder": "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8\\3m-moving-reference\\performance-moving-sspm-v6-nrd0",
+      "sourceResult": "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8\\3m-moving-reference\\performance-moving-sspm-v6-nrd0\\result.json",
+      "timingAccepted": true,
+      "implementationPassed": true,
+      "baselineKnownFailure": null,
+      "plannedVariant": "reference",
+      "variant": {
+        "renderer": "sspm-v6",
+        "cameraPolicy": "native-importance",
+        "photonTraversal": "reference-anyhit",
+        "bandwidth": "two-fold-crossfit",
+        "coverageEnabled": true,
+        "auxiliaryCellAggregation": false,
+        "activeBinCapacity": 1048576
+      },
+      "variantLabel": "3m-moving-reference/linear-x-step=0.0002",
+      "configuration": {
+        "renderer": "sspm-v6",
+        "motion": "moving",
+        "regenerateEveryFrame": false,
+        "denoise": false,
+        "width": 1920,
+        "height": 1080,
+        "photonCount": 3000000,
+        "seed": 1337,
+        "allocatedPhotons": 3000000,
+        "dispatchedPhotons": 3002368,
+        "launchedPhotons": 3000000,
+        "samplingMode": 0,
+        "scene": "$DEVELOPMENT_ROOT/data/HRender/scenes/water-caustic/waterCaustic.pyscene",
+        "adapter": "NVIDIA GeForce RTX 4070 Laptop GPU",
+        "camera": {
+          "position": [
+            0.10219954699277878,
+            0.9909440279006958,
+            6.838789939880371
+          ],
+          "target": [
+            0.10219970345497131,
+            0.9909440279006958,
+            0.0
+          ],
+          "focalLength": 66.0,
+          "aspectRatio": 1.7777777910232544,
+          "viewProjectionIndexedRows": [
+            [
+              3.09375,
+              0.0,
+              7.078079278244331e-08,
+              -0.3161803185939789
+            ],
+            [
+              0.0,
+              5.499999523162842,
+              0.0,
+              -5.450191974639893
+            ],
+            [
+              2.2880923822299337e-08,
+              0.0,
+              -1.0000998973846436,
+              6.7394633293151855
+            ],
+            [
+              2.287863587469019e-08,
+              0.0,
+              -0.9999999403953552,
+              6.838789463043213
+            ]
+          ],
+          "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+        },
+        "cameraSampling": {
+          "mode": 0,
+          "policy": "native-importance",
+          "biasedCompatibilityPolicy": false,
+          "legacyDielectricSelector": 0.10000000149011612,
+          "legacyMixtureSelector": 0.20000000298023224,
+          "invalidSamplesTerminate": true,
+          "photonSamplingMode": 0
+        },
+        "adaptiveSettings": {
+          "estimatorVersion": 2,
+          "bandwidthSelection": "two-fold-crossfit",
+          "foldCount": 2,
+          "foldTargetPhotons": 12.0,
+          "minRadius": 1,
+          "maxRadius": 7,
+          "targetPhotons": 24,
+          "normalThreshold": 0.8999999761581421,
+          "planeTolerance": 0.25,
+          "regenerateEveryFrame": false,
+          "opaqueFastPath": false,
+          "crossfitBandwidth": true,
+          "coverageEnabled": true,
+          "auxiliaryCellAggregation": false,
+          "numericalReductionVersion": 2,
+          "privatePowerShards": 8,
+          "auxiliaryCapacity": {
+            "maxPatches": 65536,
+            "maxNodes": 14745600,
+            "maxBins": 1048576,
+            "activeBinCapacity": 1048576
+          }
+        },
+        "variant": {
+          "renderer": "sspm-v6",
+          "cameraPolicy": "native-importance",
+          "photonTraversal": "reference-anyhit",
+          "bandwidth": "two-fold-crossfit",
+          "coverageEnabled": true,
+          "auxiliaryCellAggregation": false,
+          "activeBinCapacity": 1048576
+        },
+        "variantLabel": "3m-moving-reference/linear-x-step=0.0002",
+        "auxiliaryMetadata": "reported-v1",
+        "fixtureSha256": "b85a8ac28a4ffc1976fb7e06cbda157c77b4bc8a20a6e21b9771ebf29294d038",
+        "fixtureDependencies": [],
+        "focalLength": 66.0,
+        "cameraStepX": 0.00019999999494757503,
+        "frames": 512,
+        "warmupFrames": 256,
+        "expectedSamples": 256,
+        "samplingContract": "extended: expected frames and warmup verified against recorded command flags"
+      },
+      "executableSha256": "0432917a9409ab12f3efd2c518e55e1e40a33b7d03a192b2050129da8b0f457d",
+      "frames": 512,
+      "warmupFrames": 256,
+      "samples": 256,
+      "cameraStepX": 0.0002,
+      "pipeline": {
+        "samples": 256,
+        "p50Ms": 69.312512,
+        "p95Ms": 80.08832,
+        "minMs": 65.06905599999999,
+        "maxMs": 91.606016,
+        "firstHalfMedianMs": 73.543168,
+        "secondHalfMedianMs": 67.887616,
+        "secondHalfVsFirstHalfPercent": -7.690112016931339,
+        "quarterMedianMs": [
+          72.309248,
+          74.116096,
+          68.55321599999999,
+          67.66336000000001
+        ],
+        "lastQuarterSamples": 64,
+        "lastQuarterP50Ms": 67.66336000000001,
+        "lastQuarterP95Ms": 71.01475839999999
+      },
+      "passes": {
+        "VBufferPM": {
+          "samples": 256,
+          "p50Ms": 2.88768,
+          "p95Ms": 3.3843199999999998,
+          "minMs": 2.7904,
+          "maxMs": 5.019648,
+          "firstHalfMedianMs": 2.8912639999999996,
+          "secondHalfMedianMs": 2.886656,
+          "secondHalfVsFirstHalfPercent": -0.15937666017353802,
+          "quarterMedianMs": [
+            2.883072,
+            2.894848,
+            2.8928,
+            2.884608
+          ],
+          "lastQuarterSamples": 64,
+          "lastQuarterP50Ms": 2.884608,
+          "lastQuarterP95Ms": 3.2234496
+        },
+        "AdaptiveSSPMV6": {
+          "samples": 256,
+          "p50Ms": 66.331136,
+          "p95Ms": 76.923136,
+          "minMs": 62.212095999999995,
+          "maxMs": 88.510464,
+          "firstHalfMedianMs": 70.592,
+          "secondHalfMedianMs": 64.940032,
+          "secondHalfVsFirstHalfPercent": -8.006527651858564,
+          "quarterMedianMs": [
+            69.454336,
+            71.12601599999999,
+            65.57952,
+            64.781824
+          ],
+          "lastQuarterSamples": 64,
+          "lastQuarterP50Ms": 64.781824,
+          "lastQuarterP95Ms": 68.1253376
+        }
+      },
+      "lastFrameCoverage": {
+        "finalFrameTerminalPixels": 971744,
+        "finalFrameTerminalFillFraction": 0.46862654320987657,
+        "finalFrameAtlasPixels": 1027070,
+        "finalFrameAtlasFillFraction": 0.4953076774691358,
+        "coverageScope": "Last captured frame only, not an average over all camera-motion frames; low filling does not represent arbitrary scenes"
+      },
+      "generatedFrames": 512,
+      "kernelExecutions": 512,
+      "lastGeneratedFrameAuxiliaryReceiver": {
+        "activePatches": 10701,
+        "nodes": 2407725,
+        "patchOverflow": 0,
+        "nodeOverflow": 0,
+        "auxDeposits": 17273425,
+        "invalidPatches": 0,
+        "numericalReductionVersion": 2,
+        "privatePowerShards": 8,
+        "cellAggregation": {
+          "enabled": false,
+          "version": 1,
+          "membership": "all-members-original-plane-test; mixed and overflow cells retain private deposits",
+          "physicalDeposits": 17273425,
+          "allPassEvents": 0,
+          "mixedEvents": 0,
+          "uniqueBins": 0,
+          "fallbackCells": 0,
+          "fallbackPhotonEvents": 0,
+          "binReservations": 0,
+          "binOverflow": 0,
+          "allFailEvents": 0
+        }
+      },
+      "lastGeneratedFrameLogicalDeposits": 17273425,
+      "lastGeneratedFramePhysicalDeposits": 17273425,
+      "lastGeneratedFramePhysicalToLogicalRatio": 1.0,
+      "lastExecutedInternalStageGpuMs": {
+        "generation": 53.999615999999996,
+        "resolve": 1.041408,
+        "kernel": 6.619136,
+        "compose": 1.281024
+      },
+      "internalStageScope": "Last execution observations only; not per-frame samples, P50 or P95. Cached generation may describe an earlier frame.",
+      "queryMissTerminalPixels": 0
+    },
+    {
+      "id": "3m-moving-opaque-private",
+      "sourceCampaign": "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8",
+      "caseFolder": "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8\\3m-moving-opaque-private\\performance-moving-sspm-v6-nrd0",
+      "sourceResult": "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8\\3m-moving-opaque-private\\performance-moving-sspm-v6-nrd0\\result.json",
+      "timingAccepted": true,
+      "implementationPassed": true,
+      "baselineKnownFailure": null,
+      "plannedVariant": "opaque-private",
+      "variant": {
+        "renderer": "sspm-v6",
+        "cameraPolicy": "native-importance",
+        "photonTraversal": "opaque-fast",
+        "bandwidth": "two-fold-crossfit",
+        "coverageEnabled": true,
+        "auxiliaryCellAggregation": false,
+        "activeBinCapacity": 1048576
+      },
+      "variantLabel": "3m-moving-opaque-private/linear-x-step=0.0002",
+      "configuration": {
+        "renderer": "sspm-v6",
+        "motion": "moving",
+        "regenerateEveryFrame": false,
+        "denoise": false,
+        "width": 1920,
+        "height": 1080,
+        "photonCount": 3000000,
+        "seed": 1337,
+        "allocatedPhotons": 3000000,
+        "dispatchedPhotons": 3002368,
+        "launchedPhotons": 3000000,
+        "samplingMode": 0,
+        "scene": "$DEVELOPMENT_ROOT/data/HRender/scenes/water-caustic/waterCaustic.pyscene",
+        "adapter": "NVIDIA GeForce RTX 4070 Laptop GPU",
+        "camera": {
+          "position": [
+            0.10219954699277878,
+            0.9909440279006958,
+            6.838789939880371
+          ],
+          "target": [
+            0.10219970345497131,
+            0.9909440279006958,
+            0.0
+          ],
+          "focalLength": 66.0,
+          "aspectRatio": 1.7777777910232544,
+          "viewProjectionIndexedRows": [
+            [
+              3.09375,
+              0.0,
+              7.078079278244331e-08,
+              -0.3161803185939789
+            ],
+            [
+              0.0,
+              5.499999523162842,
+              0.0,
+              -5.450191974639893
+            ],
+            [
+              2.2880923822299337e-08,
+              0.0,
+              -1.0000998973846436,
+              6.7394633293151855
+            ],
+            [
+              2.287863587469019e-08,
+              0.0,
+              -0.9999999403953552,
+              6.838789463043213
+            ]
+          ],
+          "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+        },
+        "cameraSampling": {
+          "mode": 0,
+          "policy": "native-importance",
+          "biasedCompatibilityPolicy": false,
+          "legacyDielectricSelector": 0.10000000149011612,
+          "legacyMixtureSelector": 0.20000000298023224,
+          "invalidSamplesTerminate": true,
+          "photonSamplingMode": 0
+        },
+        "adaptiveSettings": {
+          "estimatorVersion": 2,
+          "bandwidthSelection": "two-fold-crossfit",
+          "foldCount": 2,
+          "foldTargetPhotons": 12.0,
+          "minRadius": 1,
+          "maxRadius": 7,
+          "targetPhotons": 24,
+          "normalThreshold": 0.8999999761581421,
+          "planeTolerance": 0.25,
+          "regenerateEveryFrame": false,
+          "opaqueFastPath": true,
+          "crossfitBandwidth": true,
+          "coverageEnabled": true,
+          "auxiliaryCellAggregation": false,
+          "numericalReductionVersion": 2,
+          "privatePowerShards": 8,
+          "auxiliaryCapacity": {
+            "maxPatches": 65536,
+            "maxNodes": 14745600,
+            "maxBins": 1048576,
+            "activeBinCapacity": 1048576
+          }
+        },
+        "variant": {
+          "renderer": "sspm-v6",
+          "cameraPolicy": "native-importance",
+          "photonTraversal": "opaque-fast",
+          "bandwidth": "two-fold-crossfit",
+          "coverageEnabled": true,
+          "auxiliaryCellAggregation": false,
+          "activeBinCapacity": 1048576
+        },
+        "variantLabel": "3m-moving-opaque-private/linear-x-step=0.0002",
+        "auxiliaryMetadata": "reported-v1",
+        "fixtureSha256": "b85a8ac28a4ffc1976fb7e06cbda157c77b4bc8a20a6e21b9771ebf29294d038",
+        "fixtureDependencies": [],
+        "focalLength": 66.0,
+        "cameraStepX": 0.00019999999494757503,
+        "frames": 512,
+        "warmupFrames": 256,
+        "expectedSamples": 256,
+        "samplingContract": "extended: expected frames and warmup verified against recorded command flags"
+      },
+      "executableSha256": "0432917a9409ab12f3efd2c518e55e1e40a33b7d03a192b2050129da8b0f457d",
+      "frames": 512,
+      "warmupFrames": 256,
+      "samples": 256,
+      "cameraStepX": 0.0002,
+      "pipeline": {
+        "samples": 256,
+        "p50Ms": 69.373952,
+        "p95Ms": 79.86611199999999,
+        "minMs": 64.406528,
+        "maxMs": 85.300224,
+        "firstHalfMedianMs": 70.038016,
+        "secondHalfMedianMs": 68.72832,
+        "secondHalfVsFirstHalfPercent": -1.869978726981647,
+        "quarterMedianMs": [
+          70.31296,
+          69.45638399999999,
+          69.140992,
+          68.557312
+        ],
+        "lastQuarterSamples": 64,
+        "lastQuarterP50Ms": 68.557312,
+        "lastQuarterP95Ms": 71.79898879999999
+      },
+      "passes": {
+        "VBufferPM": {
+          "samples": 256,
+          "p50Ms": 2.886144,
+          "p95Ms": 3.4024959999999997,
+          "minMs": 2.7904,
+          "maxMs": 4.110336,
+          "firstHalfMedianMs": 2.883584,
+          "secondHalfMedianMs": 2.886656,
+          "secondHalfVsFirstHalfPercent": 0.10653409090908283,
+          "quarterMedianMs": [
+            2.886144,
+            2.8820479999999997,
+            2.8928,
+            2.883072
+          ],
+          "lastQuarterSamples": 64,
+          "lastQuarterP50Ms": 2.883072,
+          "lastQuarterP95Ms": 3.3096191999999998
+        },
+        "AdaptiveSSPMV6": {
+          "samples": 256,
+          "p50Ms": 66.354176,
+          "p95Ms": 76.81459199999999,
+          "minMs": 61.217791999999996,
+          "maxMs": 82.418688,
+          "firstHalfMedianMs": 66.994688,
+          "secondHalfMedianMs": 65.83705599999999,
+          "secondHalfVsFirstHalfPercent": -1.7279459529687013,
+          "quarterMedianMs": [
+            67.408896,
+            66.38745599999999,
+            66.281472,
+            65.65222399999999
+          ],
+          "lastQuarterSamples": 64,
+          "lastQuarterP50Ms": 65.65222399999999,
+          "lastQuarterP95Ms": 68.93701119999999
+        }
+      },
+      "lastFrameCoverage": {
+        "finalFrameTerminalPixels": 971744,
+        "finalFrameTerminalFillFraction": 0.46862654320987657,
+        "finalFrameAtlasPixels": 1027070,
+        "finalFrameAtlasFillFraction": 0.4953076774691358,
+        "coverageScope": "Last captured frame only, not an average over all camera-motion frames; low filling does not represent arbitrary scenes"
+      },
+      "generatedFrames": 512,
+      "kernelExecutions": 512,
+      "lastGeneratedFrameAuxiliaryReceiver": {
+        "activePatches": 10701,
+        "nodes": 2407725,
+        "patchOverflow": 0,
+        "nodeOverflow": 0,
+        "auxDeposits": 17273425,
+        "invalidPatches": 0,
+        "numericalReductionVersion": 2,
+        "privatePowerShards": 8,
+        "cellAggregation": {
+          "enabled": false,
+          "version": 1,
+          "membership": "all-members-original-plane-test; mixed and overflow cells retain private deposits",
+          "physicalDeposits": 17273425,
+          "allPassEvents": 0,
+          "mixedEvents": 0,
+          "uniqueBins": 0,
+          "fallbackCells": 0,
+          "fallbackPhotonEvents": 0,
+          "binReservations": 0,
+          "binOverflow": 0,
+          "allFailEvents": 0
+        }
+      },
+      "lastGeneratedFrameLogicalDeposits": 17273425,
+      "lastGeneratedFramePhysicalDeposits": 17273425,
+      "lastGeneratedFramePhysicalToLogicalRatio": 1.0,
+      "lastExecutedInternalStageGpuMs": {
+        "generation": 57.063424,
+        "resolve": 1.041408,
+        "kernel": 6.448128,
+        "compose": 1.257472
+      },
+      "internalStageScope": "Last execution observations only; not per-frame samples, P50 or P95. Cached generation may describe an earlier frame.",
+      "queryMissTerminalPixels": 0
+    },
+    {
+      "id": "3m-moving-historical-reference",
+      "sourceCampaign": "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8",
+      "caseFolder": "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8\\3m-moving-historical-reference\\performance-moving-sspm-v6-nrd0",
+      "sourceResult": "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8\\3m-moving-historical-reference\\performance-moving-sspm-v6-nrd0\\result.json",
+      "timingAccepted": true,
+      "implementationPassed": true,
+      "baselineKnownFailure": null,
+      "plannedVariant": "historical-reference",
+      "variant": {
+        "renderer": "sspm-v6",
+        "cameraPolicy": "native-importance",
+        "photonTraversal": "reference-anyhit",
+        "bandwidth": "two-fold-crossfit",
+        "coverageEnabled": true,
+        "auxiliaryCellAggregation": false,
+        "activeBinCapacity": 1048576
+      },
+      "variantLabel": "3m-moving-historical-reference/linear-x-step=0.0002",
+      "configuration": {
+        "renderer": "sspm-v6",
+        "motion": "moving",
+        "regenerateEveryFrame": false,
+        "denoise": false,
+        "width": 1920,
+        "height": 1080,
+        "photonCount": 3000000,
+        "seed": 1337,
+        "allocatedPhotons": 3000000,
+        "dispatchedPhotons": 3002368,
+        "launchedPhotons": 3000000,
+        "samplingMode": 0,
+        "scene": "$DEVELOPMENT_ROOT/data/HRender/scenes/water-caustic/waterCaustic.pyscene",
+        "adapter": "NVIDIA GeForce RTX 4070 Laptop GPU",
+        "camera": {
+          "position": [
+            0.10219954699277878,
+            0.9909440279006958,
+            6.838789939880371
+          ],
+          "target": [
+            0.10219970345497131,
+            0.9909440279006958,
+            0.0
+          ],
+          "focalLength": 66.0,
+          "aspectRatio": 1.7777777910232544,
+          "viewProjectionIndexedRows": [
+            [
+              3.09375,
+              0.0,
+              7.078079278244331e-08,
+              -0.3161803185939789
+            ],
+            [
+              0.0,
+              5.499999523162842,
+              0.0,
+              -5.450191974639893
+            ],
+            [
+              2.2880923822299337e-08,
+              0.0,
+              -1.0000998973846436,
+              6.7394633293151855
+            ],
+            [
+              2.287863587469019e-08,
+              0.0,
+              -0.9999999403953552,
+              6.838789463043213
+            ]
+          ],
+          "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+        },
+        "cameraSampling": {
+          "mode": 0,
+          "policy": "native-importance",
+          "biasedCompatibilityPolicy": false,
+          "legacyDielectricSelector": 0.10000000149011612,
+          "legacyMixtureSelector": 0.20000000298023224,
+          "invalidSamplesTerminate": true,
+          "photonSamplingMode": 0
+        },
+        "adaptiveSettings": {
+          "estimatorVersion": 2,
+          "bandwidthSelection": "two-fold-crossfit",
+          "foldCount": 2,
+          "foldTargetPhotons": 12.0,
+          "minRadius": 1,
+          "maxRadius": 7,
+          "targetPhotons": 24,
+          "normalThreshold": 0.8999999761581421,
+          "planeTolerance": 0.25,
+          "regenerateEveryFrame": false,
+          "opaqueFastPath": false,
+          "crossfitBandwidth": true,
+          "coverageEnabled": true,
+          "auxiliaryCapacity": {
+            "maxPatches": 65536,
+            "maxNodes": 14745600
+          }
+        },
+        "variant": {
+          "renderer": "sspm-v6",
+          "cameraPolicy": "native-importance",
+          "photonTraversal": "reference-anyhit",
+          "bandwidth": "two-fold-crossfit",
+          "coverageEnabled": true,
+          "auxiliaryCellAggregation": false,
+          "activeBinCapacity": 1048576
+        },
+        "variantLabel": "3m-moving-historical-reference/linear-x-step=0.0002",
+        "auxiliaryMetadata": "historical-private: no auxiliary metadata reported",
+        "fixtureSha256": "b85a8ac28a4ffc1976fb7e06cbda157c77b4bc8a20a6e21b9771ebf29294d038",
+        "fixtureDependencies": [],
+        "focalLength": 66.0,
+        "cameraStepX": 0.00019999999494757503,
+        "frames": 512,
+        "warmupFrames": 256,
+        "expectedSamples": 256,
+        "samplingContract": "extended: expected frames and warmup verified against recorded command flags"
+      },
+      "executableSha256": "d18b9fbdad30ce6bf7d10b0677e09df7ae922dba65660179c090f6cd3fb7cb3f",
+      "frames": 512,
+      "warmupFrames": 256,
+      "samples": 256,
+      "cameraStepX": 0.0002,
+      "pipeline": {
+        "samples": 256,
+        "p50Ms": 75.14112,
+        "p95Ms": 80.36377599999999,
+        "minMs": 71.138304,
+        "maxMs": 92.52352,
+        "firstHalfMedianMs": 75.293696,
+        "secondHalfMedianMs": 75.02848,
+        "secondHalfVsFirstHalfPercent": -0.3522419725550452,
+        "quarterMedianMs": [
+          75.66592,
+          74.830848,
+          75.120128,
+          74.76991999999998
+        ],
+        "lastQuarterSamples": 64,
+        "lastQuarterP50Ms": 74.76991999999998,
+        "lastQuarterP95Ms": 79.21029119999999
+      },
+      "passes": {
+        "VBufferPM": {
+          "samples": 256,
+          "p50Ms": 2.8815359999999997,
+          "p95Ms": 3.316992,
+          "minMs": 2.7904,
+          "maxMs": 4.146176,
+          "firstHalfMedianMs": 2.8784639999999997,
+          "secondHalfMedianMs": 2.883584,
+          "secondHalfVsFirstHalfPercent": 0.1778726431874933,
+          "quarterMedianMs": [
+            2.876416,
+            2.884608,
+            2.887168,
+            2.8815359999999997
+          ],
+          "lastQuarterSamples": 64,
+          "lastQuarterP50Ms": 2.8815359999999997,
+          "lastQuarterP95Ms": 3.1954431999999997
+        },
+        "AdaptiveSSPMV6": {
+          "samples": 256,
+          "p50Ms": 72.245248,
+          "p95Ms": 77.481984,
+          "minMs": 67.936256,
+          "maxMs": 89.634816,
+          "firstHalfMedianMs": 72.420864,
+          "secondHalfMedianMs": 72.007168,
+          "secondHalfVsFirstHalfPercent": -0.5712386971798655,
+          "quarterMedianMs": [
+            72.822272,
+            71.886336,
+            72.254976,
+            71.83359999999999
+          ],
+          "lastQuarterSamples": 64,
+          "lastQuarterP50Ms": 71.83359999999999,
+          "lastQuarterP95Ms": 76.36223999999999
+        }
+      },
+      "lastFrameCoverage": {
+        "finalFrameTerminalPixels": 971744,
+        "finalFrameTerminalFillFraction": 0.46862654320987657,
+        "finalFrameAtlasPixels": 1027070,
+        "finalFrameAtlasFillFraction": 0.4953076774691358,
+        "coverageScope": "Last captured frame only, not an average over all camera-motion frames; low filling does not represent arbitrary scenes"
+      },
+      "generatedFrames": 512,
+      "kernelExecutions": 512,
+      "lastGeneratedFrameAuxiliaryReceiver": {
+        "activePatches": 10701,
+        "nodes": 2407725,
+        "patchOverflow": 0,
+        "nodeOverflow": 0,
+        "auxDeposits": 17273425,
+        "invalidPatches": 0
+      },
+      "lastGeneratedFrameLogicalDeposits": 17273425,
+      "lastGeneratedFramePhysicalDeposits": null,
+      "lastGeneratedFramePhysicalToLogicalRatio": null,
+      "lastExecutedInternalStageGpuMs": {
+        "generation": 61.43488,
+        "resolve": 1.05984,
+        "kernel": 7.1936,
+        "compose": 1.161216
+      },
+      "internalStageScope": "Last execution observations only; not per-frame samples, P50 or P95. Cached generation may describe an earlier frame.",
+      "queryMissTerminalPixels": 0
+    },
+    {
+      "id": "200k-moving-optimized",
+      "sourceCampaign": "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8",
+      "caseFolder": "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8\\200k-moving-optimized\\performance-moving-sspm-v6-nrd0",
+      "sourceResult": "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8\\200k-moving-optimized\\performance-moving-sspm-v6-nrd0\\result.json",
+      "timingAccepted": true,
+      "implementationPassed": true,
+      "baselineKnownFailure": null,
+      "plannedVariant": "optimized",
+      "variant": {
+        "renderer": "sspm-v6",
+        "cameraPolicy": "native-importance",
+        "photonTraversal": "opaque-fast",
+        "bandwidth": "two-fold-crossfit",
+        "coverageEnabled": true,
+        "auxiliaryCellAggregation": true,
+        "activeBinCapacity": 1048576
+      },
+      "variantLabel": "200k-moving-optimized/linear-x-step=0.0002",
+      "configuration": {
+        "renderer": "sspm-v6",
+        "motion": "moving",
+        "regenerateEveryFrame": false,
+        "denoise": false,
+        "width": 1920,
+        "height": 1080,
+        "photonCount": 200000,
+        "seed": 1337,
+        "allocatedPhotons": 200000,
+        "dispatchedPhotons": 200704,
+        "launchedPhotons": 200000,
+        "samplingMode": 0,
+        "scene": "$DEVELOPMENT_ROOT/data/HRender/scenes/water-caustic/waterCaustic.pyscene",
+        "adapter": "NVIDIA GeForce RTX 4070 Laptop GPU",
+        "camera": {
+          "position": [
+            0.10219954699277878,
+            0.9909440279006958,
+            6.838789939880371
+          ],
+          "target": [
+            0.10219970345497131,
+            0.9909440279006958,
+            0.0
+          ],
+          "focalLength": 66.0,
+          "aspectRatio": 1.7777777910232544,
+          "viewProjectionIndexedRows": [
+            [
+              3.09375,
+              0.0,
+              7.078079278244331e-08,
+              -0.3161803185939789
+            ],
+            [
+              0.0,
+              5.499999523162842,
+              0.0,
+              -5.450191974639893
+            ],
+            [
+              2.2880923822299337e-08,
+              0.0,
+              -1.0000998973846436,
+              6.7394633293151855
+            ],
+            [
+              2.287863587469019e-08,
+              0.0,
+              -0.9999999403953552,
+              6.838789463043213
+            ]
+          ],
+          "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+        },
+        "cameraSampling": {
+          "mode": 0,
+          "policy": "native-importance",
+          "biasedCompatibilityPolicy": false,
+          "legacyDielectricSelector": 0.10000000149011612,
+          "legacyMixtureSelector": 0.20000000298023224,
+          "invalidSamplesTerminate": true,
+          "photonSamplingMode": 0
+        },
+        "adaptiveSettings": {
+          "estimatorVersion": 2,
+          "bandwidthSelection": "two-fold-crossfit",
+          "foldCount": 2,
+          "foldTargetPhotons": 12.0,
+          "minRadius": 1,
+          "maxRadius": 7,
+          "targetPhotons": 24,
+          "normalThreshold": 0.8999999761581421,
+          "planeTolerance": 0.25,
+          "regenerateEveryFrame": false,
+          "opaqueFastPath": true,
+          "crossfitBandwidth": true,
+          "coverageEnabled": true,
+          "auxiliaryCellAggregation": true,
+          "numericalReductionVersion": 2,
+          "privatePowerShards": 8,
+          "auxiliaryCapacity": {
+            "maxPatches": 65536,
+            "maxNodes": 14745600,
+            "maxBins": 1048576,
+            "activeBinCapacity": 1048576
+          }
+        },
+        "variant": {
+          "renderer": "sspm-v6",
+          "cameraPolicy": "native-importance",
+          "photonTraversal": "opaque-fast",
+          "bandwidth": "two-fold-crossfit",
+          "coverageEnabled": true,
+          "auxiliaryCellAggregation": true,
+          "activeBinCapacity": 1048576
+        },
+        "variantLabel": "200k-moving-optimized/linear-x-step=0.0002",
+        "auxiliaryMetadata": "reported-v1",
+        "fixtureSha256": "b85a8ac28a4ffc1976fb7e06cbda157c77b4bc8a20a6e21b9771ebf29294d038",
+        "fixtureDependencies": [],
+        "focalLength": 66.0,
+        "cameraStepX": 0.00019999999494757503,
+        "frames": 512,
+        "warmupFrames": 256,
+        "expectedSamples": 256,
+        "samplingContract": "extended: expected frames and warmup verified against recorded command flags"
+      },
+      "executableSha256": "0432917a9409ab12f3efd2c518e55e1e40a33b7d03a192b2050129da8b0f457d",
+      "frames": 512,
+      "warmupFrames": 256,
+      "samples": 256,
+      "cameraStepX": 0.0002,
+      "pipeline": {
+        "samples": 256,
+        "p50Ms": 25.743872,
+        "p95Ms": 26.478336,
+        "minMs": 24.563712,
+        "maxMs": 28.01664,
+        "firstHalfMedianMs": 25.741312,
+        "secondHalfMedianMs": 25.745407999999998,
+        "secondHalfVsFirstHalfPercent": 0.01591216485001823,
+        "quarterMedianMs": [
+          25.652735999999997,
+          25.786879999999996,
+          25.744895999999997,
+          25.752063999999997
+        ],
+        "lastQuarterSamples": 64,
+        "lastQuarterP50Ms": 25.752063999999997,
+        "lastQuarterP95Ms": 26.5791488
+      },
+      "passes": {
+        "VBufferPM": {
+          "samples": 256,
+          "p50Ms": 2.9189119999999997,
+          "p95Ms": 3.4170879999999997,
+          "minMs": 2.80064,
+          "maxMs": 4.905984,
+          "firstHalfMedianMs": 2.925568,
+          "secondHalfMedianMs": 2.9117439999999997,
+          "secondHalfVsFirstHalfPercent": -0.4725236261813315,
+          "quarterMedianMs": [
+            2.9020159999999997,
+            2.93888,
+            2.91072,
+            2.9184
+          ],
+          "lastQuarterSamples": 64,
+          "lastQuarterP50Ms": 2.9184,
+          "lastQuarterP95Ms": 3.4108927999999996
+        },
+        "AdaptiveSSPMV6": {
+          "samples": 256,
+          "p50Ms": 22.750208,
+          "p95Ms": 23.305471999999998,
+          "minMs": 21.746688,
+          "maxMs": 24.854528,
+          "firstHalfMedianMs": 22.703615999999997,
+          "secondHalfMedianMs": 22.793727999999998,
+          "secondHalfVsFirstHalfPercent": 0.3969059378030382,
+          "quarterMedianMs": [
+            22.673408000000002,
+            22.817279999999997,
+            22.792704,
+            22.793727999999998
+          ],
+          "lastQuarterSamples": 64,
+          "lastQuarterP50Ms": 22.793727999999998,
+          "lastQuarterP95Ms": 23.293593599999998
+        }
+      },
+      "lastFrameCoverage": {
+        "finalFrameTerminalPixels": 971744,
+        "finalFrameTerminalFillFraction": 0.46862654320987657,
+        "finalFrameAtlasPixels": 1027070,
+        "finalFrameAtlasFillFraction": 0.4953076774691358,
+        "coverageScope": "Last captured frame only, not an average over all camera-motion frames; low filling does not represent arbitrary scenes"
+      },
+      "generatedFrames": 512,
+      "kernelExecutions": 512,
+      "lastGeneratedFrameAuxiliaryReceiver": {
+        "activePatches": 10701,
+        "nodes": 2407725,
+        "patchOverflow": 0,
+        "nodeOverflow": 0,
+        "auxDeposits": 1162784,
+        "invalidPatches": 0,
+        "numericalReductionVersion": 2,
+        "privatePowerShards": 8,
+        "cellAggregation": {
+          "enabled": true,
+          "version": 1,
+          "membership": "all-members-original-plane-test; mixed and overflow cells retain private deposits",
+          "physicalDeposits": 28679,
+          "allPassEvents": 28679,
+          "mixedEvents": 0,
+          "uniqueBins": 98155,
+          "fallbackCells": 0,
+          "fallbackPhotonEvents": 0,
+          "binReservations": 98155,
+          "binOverflow": 0,
+          "allFailEvents": 0
+        }
+      },
+      "lastGeneratedFrameLogicalDeposits": 1162784,
+      "lastGeneratedFramePhysicalDeposits": 28679,
+      "lastGeneratedFramePhysicalToLogicalRatio": 0.024664082065112693,
+      "lastExecutedInternalStageGpuMs": {
+        "generation": 4.404224,
+        "resolve": 1.4745599999999999,
+        "kernel": 15.45216,
+        "compose": 1.317888
+      },
+      "internalStageScope": "Last execution observations only; not per-frame samples, P50 or P95. Cached generation may describe an earlier frame.",
+      "queryMissTerminalPixels": 0
+    },
+    {
+      "id": "200k-moving-reference",
+      "sourceCampaign": "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8",
+      "caseFolder": "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8\\200k-moving-reference\\performance-moving-sspm-v6-nrd0",
+      "sourceResult": "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8\\200k-moving-reference\\performance-moving-sspm-v6-nrd0\\result.json",
+      "timingAccepted": true,
+      "implementationPassed": true,
+      "baselineKnownFailure": null,
+      "plannedVariant": "reference",
+      "variant": {
+        "renderer": "sspm-v6",
+        "cameraPolicy": "native-importance",
+        "photonTraversal": "reference-anyhit",
+        "bandwidth": "two-fold-crossfit",
+        "coverageEnabled": true,
+        "auxiliaryCellAggregation": false,
+        "activeBinCapacity": 1048576
+      },
+      "variantLabel": "200k-moving-reference/linear-x-step=0.0002",
+      "configuration": {
+        "renderer": "sspm-v6",
+        "motion": "moving",
+        "regenerateEveryFrame": false,
+        "denoise": false,
+        "width": 1920,
+        "height": 1080,
+        "photonCount": 200000,
+        "seed": 1337,
+        "allocatedPhotons": 200000,
+        "dispatchedPhotons": 200704,
+        "launchedPhotons": 200000,
+        "samplingMode": 0,
+        "scene": "$DEVELOPMENT_ROOT/data/HRender/scenes/water-caustic/waterCaustic.pyscene",
+        "adapter": "NVIDIA GeForce RTX 4070 Laptop GPU",
+        "camera": {
+          "position": [
+            0.10219954699277878,
+            0.9909440279006958,
+            6.838789939880371
+          ],
+          "target": [
+            0.10219970345497131,
+            0.9909440279006958,
+            0.0
+          ],
+          "focalLength": 66.0,
+          "aspectRatio": 1.7777777910232544,
+          "viewProjectionIndexedRows": [
+            [
+              3.09375,
+              0.0,
+              7.078079278244331e-08,
+              -0.3161803185939789
+            ],
+            [
+              0.0,
+              5.499999523162842,
+              0.0,
+              -5.450191974639893
+            ],
+            [
+              2.2880923822299337e-08,
+              0.0,
+              -1.0000998973846436,
+              6.7394633293151855
+            ],
+            [
+              2.287863587469019e-08,
+              0.0,
+              -0.9999999403953552,
+              6.838789463043213
+            ]
+          ],
+          "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+        },
+        "cameraSampling": {
+          "mode": 0,
+          "policy": "native-importance",
+          "biasedCompatibilityPolicy": false,
+          "legacyDielectricSelector": 0.10000000149011612,
+          "legacyMixtureSelector": 0.20000000298023224,
+          "invalidSamplesTerminate": true,
+          "photonSamplingMode": 0
+        },
+        "adaptiveSettings": {
+          "estimatorVersion": 2,
+          "bandwidthSelection": "two-fold-crossfit",
+          "foldCount": 2,
+          "foldTargetPhotons": 12.0,
+          "minRadius": 1,
+          "maxRadius": 7,
+          "targetPhotons": 24,
+          "normalThreshold": 0.8999999761581421,
+          "planeTolerance": 0.25,
+          "regenerateEveryFrame": false,
+          "opaqueFastPath": false,
+          "crossfitBandwidth": true,
+          "coverageEnabled": true,
+          "auxiliaryCellAggregation": false,
+          "numericalReductionVersion": 2,
+          "privatePowerShards": 8,
+          "auxiliaryCapacity": {
+            "maxPatches": 65536,
+            "maxNodes": 14745600,
+            "maxBins": 1048576,
+            "activeBinCapacity": 1048576
+          }
+        },
+        "variant": {
+          "renderer": "sspm-v6",
+          "cameraPolicy": "native-importance",
+          "photonTraversal": "reference-anyhit",
+          "bandwidth": "two-fold-crossfit",
+          "coverageEnabled": true,
+          "auxiliaryCellAggregation": false,
+          "activeBinCapacity": 1048576
+        },
+        "variantLabel": "200k-moving-reference/linear-x-step=0.0002",
+        "auxiliaryMetadata": "reported-v1",
+        "fixtureSha256": "b85a8ac28a4ffc1976fb7e06cbda157c77b4bc8a20a6e21b9771ebf29294d038",
+        "fixtureDependencies": [],
+        "focalLength": 66.0,
+        "cameraStepX": 0.00019999999494757503,
+        "frames": 512,
+        "warmupFrames": 256,
+        "expectedSamples": 256,
+        "samplingContract": "extended: expected frames and warmup verified against recorded command flags"
+      },
+      "executableSha256": "0432917a9409ab12f3efd2c518e55e1e40a33b7d03a192b2050129da8b0f457d",
+      "frames": 512,
+      "warmupFrames": 256,
+      "samples": 256,
+      "cameraStepX": 0.0002,
+      "pipeline": {
+        "samples": 256,
+        "p50Ms": 25.792512,
+        "p95Ms": 26.503616,
+        "minMs": 25.310207999999996,
+        "maxMs": 28.099584,
+        "firstHalfMedianMs": 25.766399999999997,
+        "secondHalfMedianMs": 25.802751999999998,
+        "secondHalfVsFirstHalfPercent": 0.14108296075510118,
+        "quarterMedianMs": [
+          25.757184,
+          25.7792,
+          25.805824,
+          25.793024
+        ],
+        "lastQuarterSamples": 64,
+        "lastQuarterP50Ms": 25.793024,
+        "lastQuarterP95Ms": 27.3000448
+      },
+      "passes": {
+        "VBufferPM": {
+          "samples": 256,
+          "p50Ms": 2.897408,
+          "p95Ms": 2.972416,
+          "minMs": 2.799616,
+          "maxMs": 3.3976319999999998,
+          "firstHalfMedianMs": 2.895872,
+          "secondHalfMedianMs": 2.900992,
+          "secondHalfVsFirstHalfPercent": 0.17680339462518013,
+          "quarterMedianMs": [
+            2.895872,
+            2.89792,
+            2.908672,
+            2.8912639999999996
+          ],
+          "lastQuarterSamples": 64,
+          "lastQuarterP50Ms": 2.8912639999999996,
+          "lastQuarterP95Ms": 2.968576
+        },
+        "AdaptiveSSPMV6": {
+          "samples": 256,
+          "p50Ms": 22.882303999999998,
+          "p95Ms": 23.651007999999997,
+          "minMs": 22.46144,
+          "maxMs": 25.1648,
+          "firstHalfMedianMs": 22.87104,
+          "secondHalfMedianMs": 22.902271999999996,
+          "secondHalfVsFirstHalfPercent": 0.13655697336016903,
+          "quarterMedianMs": [
+            22.863872,
+            22.875647999999998,
+            22.90688,
+            22.89152
+          ],
+          "lastQuarterSamples": 64,
+          "lastQuarterP50Ms": 22.89152,
+          "lastQuarterP95Ms": 24.396646399999998
+        }
+      },
+      "lastFrameCoverage": {
+        "finalFrameTerminalPixels": 971744,
+        "finalFrameTerminalFillFraction": 0.46862654320987657,
+        "finalFrameAtlasPixels": 1027070,
+        "finalFrameAtlasFillFraction": 0.4953076774691358,
+        "coverageScope": "Last captured frame only, not an average over all camera-motion frames; low filling does not represent arbitrary scenes"
+      },
+      "generatedFrames": 512,
+      "kernelExecutions": 512,
+      "lastGeneratedFrameAuxiliaryReceiver": {
+        "activePatches": 10701,
+        "nodes": 2407725,
+        "patchOverflow": 0,
+        "nodeOverflow": 0,
+        "auxDeposits": 1162784,
+        "invalidPatches": 0,
+        "numericalReductionVersion": 2,
+        "privatePowerShards": 8,
+        "cellAggregation": {
+          "enabled": false,
+          "version": 1,
+          "membership": "all-members-original-plane-test; mixed and overflow cells retain private deposits",
+          "physicalDeposits": 1162784,
+          "allPassEvents": 0,
+          "mixedEvents": 0,
+          "uniqueBins": 0,
+          "fallbackCells": 0,
+          "fallbackPhotonEvents": 0,
+          "binReservations": 0,
+          "binOverflow": 0,
+          "allFailEvents": 0
+        }
+      },
+      "lastGeneratedFrameLogicalDeposits": 1162784,
+      "lastGeneratedFramePhysicalDeposits": 1162784,
+      "lastGeneratedFramePhysicalToLogicalRatio": 1.0,
+      "lastExecutedInternalStageGpuMs": {
+        "generation": 5.310464,
+        "resolve": 0.940032,
+        "kernel": 15.03744,
+        "compose": 1.316864
+      },
+      "internalStageScope": "Last execution observations only; not per-frame samples, P50 or P95. Cached generation may describe an earlier frame.",
+      "queryMissTerminalPixels": 0
+    },
+    {
+      "id": "200k-moving-v5",
+      "sourceCampaign": "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8",
+      "caseFolder": "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8\\200k-moving-v5\\v5-performance-moving-sspm-adaptive-nrd0",
+      "sourceResult": "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8\\200k-moving-v5\\v5-performance-moving-sspm-adaptive-nrd0\\result.json",
+      "timingAccepted": true,
+      "implementationPassed": true,
+      "baselineKnownFailure": null,
+      "plannedVariant": "v5",
+      "variant": {
+        "renderer": "sspm-adaptive",
+        "cameraPolicy": "original",
+        "implementation": "original"
+      },
+      "variantLabel": "200k-moving-v5/linear-x-step=0.0002",
+      "configuration": {
+        "renderer": "sspm-adaptive",
+        "motion": "moving",
+        "regenerateEveryFrame": false,
+        "denoise": false,
+        "width": 1920,
+        "height": 1080,
+        "photonCount": 200000,
+        "seed": 1337,
+        "allocatedPhotons": 200000,
+        "dispatchedPhotons": 200704,
+        "launchedPhotons": 200000,
+        "samplingMode": 0,
+        "scene": "$DEVELOPMENT_ROOT/data/HRender/scenes/water-caustic/waterCaustic.pyscene",
+        "adapter": "NVIDIA GeForce RTX 4070 Laptop GPU",
+        "camera": {
+          "position": [
+            0.10219954699277878,
+            0.9909440279006958,
+            6.838789939880371
+          ],
+          "target": [
+            0.10219970345497131,
+            0.9909440279006958,
+            0.0
+          ],
+          "focalLength": 66.0,
+          "aspectRatio": 1.7777777910232544,
+          "viewProjectionIndexedRows": [
+            [
+              3.09375,
+              0.0,
+              7.078079278244331e-08,
+              -0.3161803185939789
+            ],
+            [
+              0.0,
+              5.499999523162842,
+              0.0,
+              -5.450191974639893
+            ],
+            [
+              2.2880923822299337e-08,
+              0.0,
+              -1.0000998973846436,
+              6.7394633293151855
+            ],
+            [
+              2.287863587469019e-08,
+              0.0,
+              -0.9999999403953552,
+              6.838789463043213
+            ]
+          ],
+          "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+        },
+        "cameraSampling": null,
+        "adaptiveSettings": {
+          "minRadius": 1,
+          "maxRadius": 7,
+          "targetPhotons": 24,
+          "normalThreshold": 0.8999999761581421,
+          "planeTolerance": 0.25,
+          "regenerateEveryFrame": false
+        },
+        "variant": {
+          "renderer": "sspm-adaptive",
+          "cameraPolicy": "original",
+          "implementation": "original"
+        },
+        "variantLabel": "200k-moving-v5/linear-x-step=0.0002",
+        "auxiliaryMetadata": "not-applicable",
+        "fixtureSha256": "b85a8ac28a4ffc1976fb7e06cbda157c77b4bc8a20a6e21b9771ebf29294d038",
+        "fixtureDependencies": [],
+        "focalLength": 66.0,
+        "cameraStepX": 0.00019999999494757503,
+        "frames": 512,
+        "warmupFrames": 256,
+        "expectedSamples": 256,
+        "samplingContract": "extended: expected frames and warmup verified against recorded command flags"
+      },
+      "executableSha256": "d18b9fbdad30ce6bf7d10b0677e09df7ae922dba65660179c090f6cd3fb7cb3f",
+      "frames": 512,
+      "warmupFrames": 256,
+      "samples": 256,
+      "cameraStepX": 0.0002,
+      "pipeline": {
+        "samples": 256,
+        "p50Ms": 14.163456,
+        "p95Ms": 14.35264,
+        "minMs": 13.87008,
+        "maxMs": 15.102976,
+        "firstHalfMedianMs": 14.153728000000001,
+        "secondHalfMedianMs": 14.167552,
+        "secondHalfVsFirstHalfPercent": 0.09767038055275012,
+        "quarterMedianMs": [
+          14.147072,
+          14.15936,
+          14.162944,
+          14.184448
+        ],
+        "lastQuarterSamples": 64,
+        "lastQuarterP50Ms": 14.184448,
+        "lastQuarterP95Ms": 14.3844352
+      },
+      "passes": {
+        "VBufferPM": {
+          "samples": 256,
+          "p50Ms": 3.0049279999999996,
+          "p95Ms": 3.077632,
+          "minMs": 2.8856319999999998,
+          "maxMs": 3.1027199999999997,
+          "firstHalfMedianMs": 3.0095359999999998,
+          "secondHalfMedianMs": 3.0013439999999996,
+          "secondHalfVsFirstHalfPercent": -0.2722014290575059,
+          "quarterMedianMs": [
+            3.010048,
+            3.0085119999999996,
+            2.984448,
+            3.0095359999999998
+          ],
+          "lastQuarterSamples": 64,
+          "lastQuarterP50Ms": 3.0095359999999998,
+          "lastQuarterP95Ms": 3.074048
+        },
+        "AdaptiveSSPM": {
+          "samples": 256,
+          "p50Ms": 11.162624,
+          "p95Ms": 11.333888,
+          "minMs": 10.902528,
+          "maxMs": 12.141568,
+          "firstHalfMedianMs": 11.150336,
+          "secondHalfMedianMs": 11.166719999999998,
+          "secondHalfVsFirstHalfPercent": 0.14693727615022745,
+          "quarterMedianMs": [
+            11.138048,
+            11.161088,
+            11.163136,
+            11.168768
+          ],
+          "lastQuarterSamples": 64,
+          "lastQuarterP50Ms": 11.168768,
+          "lastQuarterP95Ms": 11.3483776
+        }
+      },
+      "lastFrameCoverage": {
+        "finalFrameTerminalPixels": 971744,
+        "finalFrameTerminalFillFraction": 0.46862654320987657,
+        "finalFrameAtlasPixels": 1027070,
+        "finalFrameAtlasFillFraction": 0.4953076774691358,
+        "coverageScope": "Last captured frame only, not an average over all camera-motion frames; low filling does not represent arbitrary scenes"
+      },
+      "generatedFrames": 512,
+      "kernelExecutions": 512,
+      "lastGeneratedFrameAuxiliaryReceiver": null,
+      "lastGeneratedFrameLogicalDeposits": null,
+      "lastGeneratedFramePhysicalDeposits": null,
+      "lastGeneratedFramePhysicalToLogicalRatio": null,
+      "lastExecutedInternalStageGpuMs": {
+        "generation": 1.3690879999999999,
+        "resolve": 0.339968,
+        "kernel": 8.657919999999999,
+        "compose": 0.632832
+      },
+      "internalStageScope": "Last execution observations only; not per-frame samples, P50 or P95. Cached generation may describe an earlier frame.",
+      "queryMissTerminalPixels": null
+    },
+    {
+      "id": "3m-moving-original-camera",
+      "sourceCampaign": "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8",
+      "caseFolder": "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8\\3m-moving-original-camera\\performance-moving-sspm-v6-nrd0",
+      "sourceResult": "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8\\3m-moving-original-camera\\performance-moving-sspm-v6-nrd0\\result.json",
+      "timingAccepted": true,
+      "implementationPassed": true,
+      "baselineKnownFailure": null,
+      "plannedVariant": "optimized",
+      "variant": {
+        "renderer": "sspm-v6",
+        "cameraPolicy": "legacy-fixed-lobe",
+        "photonTraversal": "opaque-fast",
+        "bandwidth": "two-fold-crossfit",
+        "coverageEnabled": true,
+        "auxiliaryCellAggregation": true,
+        "activeBinCapacity": 1048576
+      },
+      "variantLabel": "3m-moving-original-camera/linear-x-step=0.0002",
+      "configuration": {
+        "renderer": "sspm-v6",
+        "motion": "moving",
+        "regenerateEveryFrame": false,
+        "denoise": false,
+        "width": 1920,
+        "height": 1080,
+        "photonCount": 3000000,
+        "seed": 1337,
+        "allocatedPhotons": 3000000,
+        "dispatchedPhotons": 3002368,
+        "launchedPhotons": 3000000,
+        "samplingMode": 0,
+        "scene": "$DEVELOPMENT_ROOT/data/HRender/scenes/water-caustic/waterCaustic.pyscene",
+        "adapter": "NVIDIA GeForce RTX 4070 Laptop GPU",
+        "camera": {
+          "position": [
+            0.10219954699277878,
+            0.9909440279006958,
+            6.838789939880371
+          ],
+          "target": [
+            0.10219970345497131,
+            0.9909440279006958,
+            0.0
+          ],
+          "focalLength": 66.0,
+          "aspectRatio": 1.7777777910232544,
+          "viewProjectionIndexedRows": [
+            [
+              3.09375,
+              0.0,
+              7.078079278244331e-08,
+              -0.3161803185939789
+            ],
+            [
+              0.0,
+              5.499999523162842,
+              0.0,
+              -5.450191974639893
+            ],
+            [
+              2.2880923822299337e-08,
+              0.0,
+              -1.0000998973846436,
+              6.7394633293151855
+            ],
+            [
+              2.287863587469019e-08,
+              0.0,
+              -0.9999999403953552,
+              6.838789463043213
+            ]
+          ],
+          "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+        },
+        "cameraSampling": {
+          "mode": 1,
+          "policy": "legacy-fixed-lobe",
+          "biasedCompatibilityPolicy": true,
+          "legacyDielectricSelector": 0.10000000149011612,
+          "legacyMixtureSelector": 0.20000000298023224,
+          "invalidSamplesTerminate": true,
+          "photonSamplingMode": 0
+        },
+        "adaptiveSettings": {
+          "estimatorVersion": 2,
+          "bandwidthSelection": "two-fold-crossfit",
+          "foldCount": 2,
+          "foldTargetPhotons": 12.0,
+          "minRadius": 1,
+          "maxRadius": 7,
+          "targetPhotons": 24,
+          "normalThreshold": 0.8999999761581421,
+          "planeTolerance": 0.25,
+          "regenerateEveryFrame": false,
+          "opaqueFastPath": true,
+          "crossfitBandwidth": true,
+          "coverageEnabled": true,
+          "auxiliaryCellAggregation": true,
+          "numericalReductionVersion": 2,
+          "privatePowerShards": 8,
+          "auxiliaryCapacity": {
+            "maxPatches": 65536,
+            "maxNodes": 14745600,
+            "maxBins": 1048576,
+            "activeBinCapacity": 1048576
+          }
+        },
+        "variant": {
+          "renderer": "sspm-v6",
+          "cameraPolicy": "legacy-fixed-lobe",
+          "photonTraversal": "opaque-fast",
+          "bandwidth": "two-fold-crossfit",
+          "coverageEnabled": true,
+          "auxiliaryCellAggregation": true,
+          "activeBinCapacity": 1048576
+        },
+        "variantLabel": "3m-moving-original-camera/linear-x-step=0.0002",
+        "auxiliaryMetadata": "reported-v1",
+        "fixtureSha256": "b85a8ac28a4ffc1976fb7e06cbda157c77b4bc8a20a6e21b9771ebf29294d038",
+        "fixtureDependencies": [],
+        "focalLength": 66.0,
+        "cameraStepX": 0.00019999999494757503,
+        "frames": 512,
+        "warmupFrames": 256,
+        "expectedSamples": 256,
+        "samplingContract": "extended: expected frames and warmup verified against recorded command flags"
+      },
+      "executableSha256": "0432917a9409ab12f3efd2c518e55e1e40a33b7d03a192b2050129da8b0f457d",
+      "frames": 512,
+      "warmupFrames": 256,
+      "samples": 256,
+      "cameraStepX": 0.0002,
+      "pipeline": {
+        "samples": 256,
+        "p50Ms": 44.163072,
+        "p95Ms": 44.760576,
+        "minMs": 43.41248,
+        "maxMs": 47.572992,
+        "firstHalfMedianMs": 44.2112,
+        "secondHalfMedianMs": 44.144128,
+        "secondHalfVsFirstHalfPercent": -0.1517081644470064,
+        "quarterMedianMs": [
+          44.252159999999996,
+          44.17024,
+          44.16512,
+          44.096000000000004
+        ],
+        "lastQuarterSamples": 64,
+        "lastQuarterP50Ms": 44.096000000000004,
+        "lastQuarterP95Ms": 44.589670399999996
+      },
+      "passes": {
+        "VBufferPM": {
+          "samples": 256,
+          "p50Ms": 2.973696,
+          "p95Ms": 3.0423039999999997,
+          "minMs": 2.849792,
+          "maxMs": 3.170304,
+          "firstHalfMedianMs": 2.9660159999999998,
+          "secondHalfMedianMs": 2.97984,
+          "secondHalfVsFirstHalfPercent": 0.46607975142414215,
+          "quarterMedianMs": [
+            2.966528,
+            2.96448,
+            2.980352,
+            2.9793279999999998
+          ],
+          "lastQuarterSamples": 64,
+          "lastQuarterP50Ms": 2.9793279999999998,
+          "lastQuarterP95Ms": 3.0441984
+        },
+        "AdaptiveSSPMV6": {
+          "samples": 256,
+          "p50Ms": 41.216,
+          "p95Ms": 41.760512,
+          "minMs": 40.532992,
+          "maxMs": 44.529664,
+          "firstHalfMedianMs": 41.238016,
+          "secondHalfMedianMs": 41.174015999999995,
+          "secondHalfVsFirstHalfPercent": -0.15519660305677307,
+          "quarterMedianMs": [
+            41.25184,
+            41.219072,
+            41.214976,
+            41.148928
+          ],
+          "lastQuarterSamples": 64,
+          "lastQuarterP50Ms": 41.148928,
+          "lastQuarterP95Ms": 41.5592448
+        }
+      },
+      "lastFrameCoverage": {
+        "finalFrameTerminalPixels": 1033982,
+        "finalFrameTerminalFillFraction": 0.49864101080246914,
+        "finalFrameAtlasPixels": 1027070,
+        "finalFrameAtlasFillFraction": 0.4953076774691358,
+        "coverageScope": "Last captured frame only, not an average over all camera-motion frames; low filling does not represent arbitrary scenes"
+      },
+      "generatedFrames": 512,
+      "kernelExecutions": 512,
+      "lastGeneratedFrameAuxiliaryReceiver": {
+        "activePatches": 10617,
+        "nodes": 2388825,
+        "patchOverflow": 0,
+        "nodeOverflow": 0,
+        "auxDeposits": 18177739,
+        "invalidPatches": 0,
+        "numericalReductionVersion": 2,
+        "privatePowerShards": 8,
+        "cellAggregation": {
+          "enabled": true,
+          "version": 1,
+          "membership": "all-members-original-plane-test; mixed and overflow cells retain private deposits",
+          "physicalDeposits": 431025,
+          "allPassEvents": 431025,
+          "mixedEvents": 0,
+          "uniqueBins": 98206,
+          "fallbackCells": 0,
+          "fallbackPhotonEvents": 0,
+          "binReservations": 98206,
+          "binOverflow": 0,
+          "allFailEvents": 0
+        }
+      },
+      "lastGeneratedFrameLogicalDeposits": 18177739,
+      "lastGeneratedFramePhysicalDeposits": 431025,
+      "lastGeneratedFramePhysicalToLogicalRatio": 0.02371169483729522,
+      "lastExecutedInternalStageGpuMs": {
+        "generation": 31.43168,
+        "resolve": 1.32608,
+        "kernel": 6.784,
+        "compose": 1.130496
+      },
+      "internalStageScope": "Last execution observations only; not per-frame samples, P50 or P95. Cached generation may describe an earlier frame.",
+      "queryMissTerminalPixels": 0
+    }
+  ],
+  "mainCaseIds": {
+    "cached": {
+      "v5": "3m-cached-v5",
+      "reference": "3m-cached-reference",
+      "optimized": "3m-cached-optimized"
+    },
+    "regenerate": {
+      "v5": "3m-regenerate-v5",
+      "reference": "3m-regenerate-reference",
+      "optimized": "3m-regenerate-optimized"
+    },
+    "moving": {
+      "v5": "3m-moving-v5",
+      "reference": "3m-moving-reference",
+      "optimized": "3m-moving-optimized"
+    }
+  },
+  "supplementaryCaseIds": [
+    "3m-moving-opaque-private",
+    "3m-moving-historical-reference",
+    "200k-moving-optimized",
+    "200k-moving-reference",
+    "200k-moving-v5",
+    "3m-moving-original-camera"
+  ],
+  "currentReferenceVsOptimized": {
+    "cached": {
+      "referenceP50Ms": 2.32448,
+      "optimizedP50Ms": 2.349056,
+      "observedP50ReductionPercent": -1.0572687224669641
+    },
+    "regenerate": {
+      "referenceP50Ms": 62.104063999999994,
+      "optimizedP50Ms": 41.45152,
+      "observedP50ReductionPercent": 33.25473836945678
+    },
+    "moving": {
+      "referenceP50Ms": 69.312512,
+      "optimizedP50Ms": 43.599872,
+      "observedP50ReductionPercent": 37.09667887956506
+    }
+  },
+  "strictFinalFrameComparisons": [
+    {
+      "path": "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8\\bounded-moving-traversal-ab.json",
+      "passed": true,
+      "firstCase": "3m-moving-reference",
+      "secondCase": "3m-moving-opaque-private",
+      "executableSha256": "0432917a9409ab12f3efd2c518e55e1e40a33b7d03a192b2050129da8b0f457d",
+      "textures": {
+        "finalOutput": {
+          "shape": [
+            1080,
+            1920,
+            4
+          ],
+          "bitIdentical": false,
+          "maxAbsoluteError": 2.384185791015625e-07,
+          "relativeRMSE": 2.0447040175930466e-09,
+          "alphaBitIdentical": true,
+          "pointwiseFloatTolerancePassed": true,
+          "passed": true
+        },
+        "gDiffuseRadianceHitDist": {
+          "shape": [
+            1080,
+            1920,
+            4
+          ],
+          "bitIdentical": true,
+          "passed": true
+        },
+        "gEmissive": {
+          "shape": [
+            1080,
+            1920,
+            4
+          ],
+          "bitIdentical": true,
+          "passed": true
+        },
+        "gPathInfo": {
+          "shape": [
+            1080,
+            1920,
+            4
+          ],
+          "bitIdentical": true,
+          "passed": true
+        },
+        "gPosW": {
+          "shape": [
+            1080,
+            1920,
+            4
+          ],
+          "bitIdentical": true,
+          "passed": true
+        },
+        "gThp": {
+          "shape": [
+            1080,
+            1920,
+            4
+          ],
+          "bitIdentical": true,
+          "passed": true
+        },
+        "sspmCausticFlux": {
+          "shape": [
+            1080,
+            1920,
+            4
+          ],
+          "bitIdentical": false,
+          "maxAbsoluteError": 2.9103830456733704e-11,
+          "relativeRMSE": 8.550008379261414e-10,
+          "alphaBitIdentical": true,
+          "pointwiseFloatTolerancePassed": true,
+          "passed": true
+        },
+        "sspmCausticFluxFold0": {
+          "shape": [
+            1080,
+            1920,
+            4
+          ],
+          "bitIdentical": false,
+          "maxAbsoluteError": 2.9103830456733704e-11,
+          "relativeRMSE": 1.0208989648689594e-09,
+          "alphaBitIdentical": true,
+          "pointwiseFloatTolerancePassed": true,
+          "passed": true
+        },
+        "sspmCausticFluxFold1": {
+          "shape": [
+            1080,
+            1920,
+            4
+          ],
+          "bitIdentical": false,
+          "maxAbsoluteError": 2.9103830456733704e-11,
+          "relativeRMSE": 9.160824176061289e-10,
+          "alphaBitIdentical": true,
+          "pointwiseFloatTolerancePassed": true,
+          "passed": true
+        },
+        "sspmGlobalFlux": {
+          "shape": [
+            1080,
+            1920,
+            4
+          ],
+          "bitIdentical": false,
+          "maxAbsoluteError": 5.820766091346741e-11,
+          "relativeRMSE": 4.151198123231446e-09,
+          "alphaBitIdentical": true,
+          "pointwiseFloatTolerancePassed": true,
+          "passed": true
+        },
+        "sspmGlobalFluxFold0": {
+          "shape": [
+            1080,
+            1920,
+            4
+          ],
+          "bitIdentical": false,
+          "maxAbsoluteError": 5.820766091346741e-11,
+          "relativeRMSE": 4.383426453941594e-09,
+          "alphaBitIdentical": true,
+          "pointwiseFloatTolerancePassed": true,
+          "passed": true
+        },
+        "sspmGlobalFluxFold1": {
+          "shape": [
+            1080,
+            1920,
+            4
+          ],
+          "bitIdentical": false,
+          "maxAbsoluteError": 5.820766091346741e-11,
+          "relativeRMSE": 4.031740942498308e-09,
+          "alphaBitIdentical": true,
+          "pointwiseFloatTolerancePassed": true,
+          "passed": true
+        },
+        "sspmIrradiance": {
+          "shape": [
+            1080,
+            1920,
+            4
+          ],
+          "bitIdentical": false,
+          "maxAbsoluteError": 9.5367431640625e-07,
+          "relativeRMSE": 1.8430300957487735e-09,
+          "alphaBitIdentical": true,
+          "pointwiseFloatTolerancePassed": true,
+          "passed": true
+        },
+        "sspmReceiverNormalArea": {
+          "shape": [
+            1080,
+            1920,
+            4
+          ],
+          "bitIdentical": true,
+          "passed": true
+        },
+        "sspmReceiverPosition": {
+          "shape": [
+            1080,
+            1920,
+            4
+          ],
+          "bitIdentical": true,
+          "passed": true
+        },
+        "sspmReceiverSurface": {
+          "shape": [
+            1080,
+            1920,
+            2
+          ],
+          "bitIdentical": true,
+          "passed": true
+        },
+        "sspmTerminalNormal": {
+          "shape": [
+            1080,
+            1920,
+            4
+          ],
+          "bitIdentical": true,
+          "passed": true
+        },
+        "sspmTerminalSurface": {
+          "shape": [
+            1080,
+            1920,
+            2
+          ],
+          "bitIdentical": true,
+          "passed": true
+        },
+        "sspmV6AuxCausticFlux": {
+          "shape": [
+            1080,
+            1920,
+            4
+          ],
+          "bitIdentical": false,
+          "maxAbsoluteError": 3.725290298461914e-09,
+          "relativeRMSE": 5.140815317545154e-09,
+          "alphaBitIdentical": true,
+          "pointwiseFloatTolerancePassed": true,
+          "passed": true
+        },
+        "sspmV6AuxGlobalFlux": {
+          "shape": [
+            1080,
+            1920,
+            4
+          ],
+          "bitIdentical": false,
+          "maxAbsoluteError": 1.862645149230957e-09,
+          "relativeRMSE": 2.972500288237729e-08,
+          "alphaBitIdentical": true,
+          "pointwiseFloatTolerancePassed": true,
+          "passed": true
+        },
+        "sspmV6AuxInfo": {
+          "shape": [
+            1080,
+            1920,
+            3
+          ],
+          "bitIdentical": true,
+          "passed": true
+        },
+        "sspmV6QueryCoordinates": {
+          "shape": [
+            1080,
+            1920,
+            4
+          ],
+          "bitIdentical": true,
+          "passed": true
+        },
+        "sspmV6QueryInfo": {
+          "shape": [
+            1080,
+            1920,
+            4
+          ],
+          "bitIdentical": true,
+          "passed": true
+        },
+        "sspmV6TerminalPrimitive": {
+          "shape": [
+            1080,
+            1920,
+            1
+          ],
+          "bitIdentical": true,
+          "passed": true
+        },
+        "sspmV6TerminalTriangle0": {
+          "shape": [
+            1080,
+            1920,
+            4
+          ],
+          "bitIdentical": true,
+          "passed": true
+        },
+        "sspmV6TerminalTriangle1": {
+          "shape": [
+            1080,
+            1920,
+            4
+          ],
+          "bitIdentical": true,
+          "passed": true
+        },
+        "sspmV6TerminalTriangle2": {
+          "shape": [
+            1080,
+            1920,
+            4
+          ],
+          "bitIdentical": true,
+          "passed": true
+        }
+      },
+      "scope": "Same-trajectory 3M native-camera final-frame sampled equivalence, not an all-frame or arbitrary-scene proof."
+    },
+    {
+      "path": "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8\\bounded-moving-aux-ab.json",
+      "passed": true,
+      "firstCase": "3m-moving-opaque-private",
+      "secondCase": "3m-moving-optimized",
+      "executableSha256": "0432917a9409ab12f3efd2c518e55e1e40a33b7d03a192b2050129da8b0f457d",
+      "textures": {
+        "finalOutput": {
+          "bitIdentical": false,
+          "shape": [
+            1080,
+            1920,
+            4
+          ],
+          "sameShape": true,
+          "alphaBitIdentical": true,
+          "finite": true,
+          "maxAbsoluteRGBDifference": 6.854534149169922e-07,
+          "rgbRelativeRMSE": 3.476237214306484e-08,
+          "pointwiseFloatTolerancePassed": true,
+          "passed": true
+        },
+        "gDiffuseDepth": {
+          "bitIdentical": true,
+          "shape": [
+            1080,
+            1920,
+            4
+          ],
+          "passed": true
+        },
+        "gDiffuseRadianceHitDist": {
+          "bitIdentical": true,
+          "shape": [
+            1080,
+            1920,
+            4
+          ],
+          "passed": true
+        },
+        "gEmissive": {
+          "bitIdentical": true,
+          "shape": [
+            1080,
+            1920,
+            4
+          ],
+          "passed": true
+        },
+        "gPathInfo": {
+          "bitIdentical": true,
+          "shape": [
+            1080,
+            1920,
+            4
+          ],
+          "passed": true
+        },
+        "gPosW": {
+          "bitIdentical": true,
+          "shape": [
+            1080,
+            1920,
+            4
+          ],
+          "passed": true
+        },
+        "gThp": {
+          "bitIdentical": true,
+          "shape": [
+            1080,
+            1920,
+            4
+          ],
+          "passed": true
+        },
+        "sspmCausticFlux": {
+          "bitIdentical": false,
+          "shape": [
+            1080,
+            1920,
+            4
+          ],
+          "sameShape": true,
+          "alphaBitIdentical": true,
+          "finite": true,
+          "maxAbsoluteRGBDifference": 2.9103830456733704e-11,
+          "rgbRelativeRMSE": 9.57436128215715e-10,
+          "pointwiseFloatTolerancePassed": true,
+          "passed": true
+        },
+        "sspmCausticFluxFold0": {
+          "bitIdentical": false,
+          "shape": [
+            1080,
+            1920,
+            4
+          ],
+          "sameShape": true,
+          "alphaBitIdentical": true,
+          "finite": true,
+          "maxAbsoluteRGBDifference": 2.9103830456733704e-11,
+          "rgbRelativeRMSE": 8.121037170676842e-10,
+          "pointwiseFloatTolerancePassed": true,
+          "passed": true
+        },
+        "sspmCausticFluxFold1": {
+          "bitIdentical": false,
+          "shape": [
+            1080,
+            1920,
+            4
+          ],
+          "sameShape": true,
+          "alphaBitIdentical": true,
+          "finite": true,
+          "maxAbsoluteRGBDifference": 2.9103830456733704e-11,
+          "rgbRelativeRMSE": 1.035897849857983e-09,
+          "pointwiseFloatTolerancePassed": true,
+          "passed": true
+        },
+        "sspmGlobalFlux": {
+          "bitIdentical": false,
+          "shape": [
+            1080,
+            1920,
+            4
+          ],
+          "sameShape": true,
+          "alphaBitIdentical": true,
+          "finite": true,
+          "maxAbsoluteRGBDifference": 5.820766091346741e-11,
+          "rgbRelativeRMSE": 4.733185748212955e-09,
+          "pointwiseFloatTolerancePassed": true,
+          "passed": true
+        },
+        "sspmGlobalFluxFold0": {
+          "bitIdentical": false,
+          "shape": [
+            1080,
+            1920,
+            4
+          ],
+          "sameShape": true,
+          "alphaBitIdentical": true,
+          "finite": true,
+          "maxAbsoluteRGBDifference": 5.820766091346741e-11,
+          "rgbRelativeRMSE": 4.5607724039699405e-09,
+          "pointwiseFloatTolerancePassed": true,
+          "passed": true
+        },
+        "sspmGlobalFluxFold1": {
+          "bitIdentical": false,
+          "shape": [
+            1080,
+            1920,
+            4
+          ],
+          "sameShape": true,
+          "alphaBitIdentical": true,
+          "finite": true,
+          "maxAbsoluteRGBDifference": 5.820766091346741e-11,
+          "rgbRelativeRMSE": 4.796132601935634e-09,
+          "pointwiseFloatTolerancePassed": true,
+          "passed": true
+        },
+        "sspmIrradiance": {
+          "bitIdentical": false,
+          "shape": [
+            1080,
+            1920,
+            4
+          ],
+          "sameShape": true,
+          "alphaBitIdentical": true,
+          "finite": true,
+          "maxAbsoluteRGBDifference": 9.5367431640625e-07,
+          "rgbRelativeRMSE": 2.1198348855669507e-09,
+          "pointwiseFloatTolerancePassed": true,
+          "passed": true,
+          "selectedRadiusBitIdentical": true
+        },
+        "sspmReceiverNormalArea": {
+          "bitIdentical": true,
+          "shape": [
+            1080,
+            1920,
+            4
+          ],
+          "passed": true
+        },
+        "sspmReceiverPosition": {
+          "bitIdentical": true,
+          "shape": [
+            1080,
+            1920,
+            4
+          ],
+          "passed": true
+        },
+        "sspmReceiverSurface": {
+          "bitIdentical": true,
+          "shape": [
+            1080,
+            1920,
+            2
+          ],
+          "passed": true
+        },
+        "sspmTerminalNormal": {
+          "bitIdentical": true,
+          "shape": [
+            1080,
+            1920,
+            4
+          ],
+          "passed": true
+        },
+        "sspmTerminalSurface": {
+          "bitIdentical": true,
+          "shape": [
+            1080,
+            1920,
+            2
+          ],
+          "passed": true
+        },
+        "sspmV6AuxCausticFlux": {
+          "bitIdentical": false,
+          "shape": [
+            1080,
+            1920,
+            4
+          ],
+          "sameShape": true,
+          "alphaBitIdentical": true,
+          "finite": true,
+          "maxAbsoluteRGBDifference": 8.940696716308594e-08,
+          "rgbRelativeRMSE": 1.205436156582935e-06,
+          "pointwiseFloatTolerancePassed": true,
+          "passed": true
+        },
+        "sspmV6AuxGlobalFlux": {
+          "bitIdentical": false,
+          "shape": [
+            1080,
+            1920,
+            4
+          ],
+          "sameShape": true,
+          "alphaBitIdentical": true,
+          "finite": true,
+          "maxAbsoluteRGBDifference": 1.210719347000122e-08,
+          "rgbRelativeRMSE": 2.2341357560962257e-07,
+          "pointwiseFloatTolerancePassed": true,
+          "passed": true
+        },
+        "sspmV6AuxInfo": {
+          "bitIdentical": true,
+          "shape": [
+            1080,
+            1920,
+            3
+          ],
+          "passed": true
+        },
+        "sspmV6QueryCoordinates": {
+          "bitIdentical": true,
+          "shape": [
+            1080,
+            1920,
+            4
+          ],
+          "passed": true
+        },
+        "sspmV6QueryInfo": {
+          "bitIdentical": true,
+          "shape": [
+            1080,
+            1920,
+            4
+          ],
+          "passed": true
+        },
+        "sspmV6TerminalPrimitive": {
+          "bitIdentical": true,
+          "shape": [
+            1080,
+            1920,
+            1
+          ],
+          "passed": true
+        },
+        "sspmV6TerminalTriangle0": {
+          "bitIdentical": true,
+          "shape": [
+            1080,
+            1920,
+            4
+          ],
+          "passed": true
+        },
+        "sspmV6TerminalTriangle1": {
+          "bitIdentical": true,
+          "shape": [
+            1080,
+            1920,
+            4
+          ],
+          "passed": true
+        },
+        "sspmV6TerminalTriangle2": {
+          "bitIdentical": true,
+          "shape": [
+            1080,
+            1920,
+            4
+          ],
+          "passed": true
+        }
+      },
+      "scope": "Same-trajectory 3M native-camera final-frame sampled equivalence, not an all-frame or arbitrary-scene proof."
+    }
+  ],
+  "excludedWideMotion": {
+    "excludedFromAcceptedTimings": true,
+    "originalCampaignCompleted": false,
+    "originalGateStillFailed": true,
+    "cameraStepX": 0.002,
+    "queryMissTerminalPixels": 234,
+    "sourceResult": "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-controlled-trial7\\3m-moving-optimized\\performance-moving-sspm-v6-nrd0\\result.json",
+    "sourceDiagnosis": "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-controlled-trial7\\moving-coverage-diagnosis.json",
+    "classification": {
+      "nonfinite": 0,
+      "behindOrNonpositiveW": 0,
+      "left": 234,
+      "right": 0,
+      "top": 0,
+      "bottom": 0,
+      "near": 0,
+      "far": 0,
+      "strictlyInsideFrustum": 0,
+      "robustlyLeftOutsideWithIndependentFpBound": 234,
+      "invalidTerminalNormal": 0,
+      "primary": 0,
+      "optical": 234
+    },
+    "projection": {
+      "uvMinimum": [
+        -0.03563071083393188,
+        0.03193795473246652
+      ],
+      "uvMaximum": [
+        -0.0003276600541335384,
+        0.96666015273343
+      ],
+      "ndcDepthRange": [
+        0.9829732923715441,
+        0.9841020990831589
+      ],
+      "positiveClipWRange": [
+        5.839415949995766,
+        6.251444357329353
+      ],
+      "leftOutsideDistancePixelsRange": [
+        0.6291073039363937,
+        68.4109648011492
+      ],
+      "maximumProjectionErrorBoundPixelsXY": [
+        0.0032781376034872723,
+        0.0025577578491336925
+      ],
+      "minimumOutsideMarginToIndependentUvBoundRatio": 215.41932348234508,
+      "floatingPointBound": "FP32 epsilon2^-23; gamma8 matrix-dot, propagated denominator error+gamma4 division, gamma2 uv/texel stages. Projection rejection remains unchanged."
+    },
+    "conclusion": {
+      "newInsideFrustumCoverageBugFound": false,
+      "all234ConfirmedKnownOffscreenTerminalScopeLimit": true,
+      "explanation": "Every missing terminal is a finite, valid-normal optical endpoint strictly outside the left view edge. Both Compose and AuxBuild call projectTerminal first; its uv<0 rejection prevents any main/raw/triangle-patch query. No screen-interior supported endpoint was lost. This identifies the existing screen-space coverage boundary, not a repair for arbitrary offscreen transport. The original campaign remains failed under its unchanged queryMiss==0 gate."
+    },
+    "originalSourceSha256": {
+      "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-controlled-trial7\\3m-moving-optimized\\performance-moving-sspm-v6-nrd0\\result.json": "edb18a5c692c8d169550fbd2d6e9ed00ab48150aa9c98d3f36edff6e4a6f2af3",
+      "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-controlled-trial7\\3m-moving-optimized\\performance-moving-sspm-v6-nrd0\\validation.json": "cfbcf3e59f9bdf17cc708d7e22924bccf1a60bca9aa68732497c7291e7185b6f",
+      "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-controlled-trial7\\3m-moving-optimized\\performance-moving-sspm-v6-nrd0\\invocation.json": "f1023868f36d950bfac3d3541b49f4bbeaa1fd80c6be8a6e054ca9114f456bec",
+      "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-controlled-trial7\\acquisition.json": "b8e7a1f1805f5a8a82124f2dee21130626b5e632957fe9de80684f944cb7d915",
+      "$DEVELOPMENT_ROOT\\Source\\HRender\\Shaders\\SSPMAdaptiveV6\\ReceiverQuery.slangh": "98acd0f3dae7021e5f7063617bb97f42ff83ce92bce18a640f6e9f08f71e47ae",
+      "$DEVELOPMENT_ROOT\\Source\\HRender\\Shaders\\SSPMAdaptiveV6\\AuxBuild.cs.slang": "9a139e66feefc7f7cda3a9dc0b0c006c1c131cffa34683f214156ee64a591200",
+      "$DEVELOPMENT_ROOT\\Source\\HRender\\Shaders\\SSPMAdaptiveV6\\Compose.cs.slang": "fa2c82d766948e7cb816066bad85561284d572d5106e51769cf6e8f9eed4df01"
+    },
+    "preservedOriginalHarness": [
+      {
+        "source": "$DEVELOPMENT_ROOT\\tests\\hrender\\run_sspm_v6_benchmark.py",
+        "preserved": "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-controlled-trial7\\captured-run_sspm_v6_benchmark.py",
+        "sha256": "098d8d7024d0ab0c43c0fce679d6276ebe8a57cf0814469236f6eab461760565"
+      },
+      {
+        "source": "$DEVELOPMENT_ROOT\\tests\\hrender\\run_sspm_v6_acceptance.py",
+        "preserved": "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-controlled-trial7\\captured-run_sspm_v6_acceptance.py",
+        "sha256": "a09aeb8275c2b8c3927bcbffb868fc6501f66ea302659ddbe239f4e1d034f9ad"
+      }
+    ]
+  },
+  "sourceSha256": {
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-controlled-trial7\\acquisition.json": "b8e7a1f1805f5a8a82124f2dee21130626b5e632957fe9de80684f944cb7d915",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-controlled-trial7\\plan.json": "5d2aba27df34da0cf72af5257e7da38be301b97e8f61a2156ecd6ae8be45d81a",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-controlled-trial7\\performance-audit.json": "03d231f6b039913549cdfb23defbdd55ab6f96f9dc2cf42b0d212cf3bc23dd71",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-controlled-trial7\\gpu-telemetry.csv": "49dc79532aafc505e85bbd41481440a1b03d755a211f3e02fe6256d187e05cc7",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-controlled-trial7\\preflight.json": "a93859902327704d1c539907736138bd45630c17f18cf21f241b98f5c2e9bcf7",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-controlled-trial7\\postflight.json": "4fe3c21b4e77c3d5b80918932cfbe18ee1c0acffad1acc3118665305fbc9efb1",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8\\acquisition.json": "2cd7191c25bd13c60d6d98e000b3b17e894d496877f84aa51e0aa7b67d963b63",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8\\plan.json": "44649ac61834379ff346d1ac0ab1adde73c987c59d8119dd94eae2950386f18c",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8\\performance-audit.json": "1f513445a0c90aad644b7f78593ab9b2e4443487ca6c8ced40a36181fe19aabb",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8\\gpu-telemetry.csv": "92360fc4181a4b5997e0cac1d8daf9ab827ce63d47d174212914eb2573bec620",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8\\preflight.json": "462ab85c08417be9d8dc415751e6bc9e2bf17ed10a81975130b7096ac51cc0cf",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8\\postflight.json": "cdccb3b56d608fecf279f5006d1478bc5b6c01b89050f863adf7339776ff15e8",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-controlled-trial7\\3m-cached-v5\\v5-performance-cached-sspm-adaptive-nrd0\\result.json": "06d3caf5e5ce54bca3aaee92de06920e32bfff790dbb6a65b19710057a8bfb14",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-controlled-trial7\\3m-cached-v5\\v5-performance-cached-sspm-adaptive-nrd0\\validation.json": "b142f88b55b1144357b10d88edf36d57f7f7740a2efc1ef683225ff7e47c02d1",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-controlled-trial7\\3m-cached-v5\\v5-performance-cached-sspm-adaptive-nrd0\\invocation.json": "5415a90770aad23232bbf8a24210cd40585fa3dd6efe5f751d0e36944f1b7d30",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-controlled-trial7\\3m-cached-reference\\performance-cached-sspm-v6-nrd0\\result.json": "4c6756ba527ef84449fcd4ce1d74dc0c1a23258e33380da6e2a0d2da31f15054",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-controlled-trial7\\3m-cached-reference\\performance-cached-sspm-v6-nrd0\\validation.json": "1d46c20cffa7cdd9397f3d8cd05d8d3131885b20f4ed6f5df8d7f285ae3eeb0a",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-controlled-trial7\\3m-cached-reference\\performance-cached-sspm-v6-nrd0\\invocation.json": "5d27e0fd48a9a8941764d49732694e2a040694c80cc539ef99032f5d80a3d316",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-controlled-trial7\\3m-cached-optimized\\performance-cached-sspm-v6-nrd0\\result.json": "e83ba4c9c507bb22aeb39f119d3d3a1071826def13426a9d8a8f5fc7fbad55f9",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-controlled-trial7\\3m-cached-optimized\\performance-cached-sspm-v6-nrd0\\validation.json": "f516a55144eea1bfacaad4f70b16d80bf69a5b50839f8bac2c6b7e4d93d22ec2",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-controlled-trial7\\3m-cached-optimized\\performance-cached-sspm-v6-nrd0\\invocation.json": "2e289945568b57511f99d6af1b82e49166f2142ff7e67f873314f2800f094db1",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-controlled-trial7\\3m-regenerate-reference\\performance-regenerate-sspm-v6-nrd0\\result.json": "2b780d9638008ebe01c6a7a852be9a06dc9118862ba1455ce424ce40f396ce4d",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-controlled-trial7\\3m-regenerate-reference\\performance-regenerate-sspm-v6-nrd0\\validation.json": "6960d2f1b9a2c393f5ad0620fbb671886579a5973f0c5f824ac762076ae5301d",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-controlled-trial7\\3m-regenerate-reference\\performance-regenerate-sspm-v6-nrd0\\invocation.json": "975be71da1995545f6f4a4bbef9e031fd032fe8752797e2d3dd2e454047c8264",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-controlled-trial7\\3m-regenerate-optimized\\performance-regenerate-sspm-v6-nrd0\\result.json": "72d7abe9fd378e472018d5ab76657243042e59257e99c90bb7e09b8e56546094",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-controlled-trial7\\3m-regenerate-optimized\\performance-regenerate-sspm-v6-nrd0\\validation.json": "9139136acb5fc0553dcabaedb2f7f9bc8fabbe6f5bba030cbee180ea84a973c1",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-controlled-trial7\\3m-regenerate-optimized\\performance-regenerate-sspm-v6-nrd0\\invocation.json": "bf4cc28a9e9606f8d07cd6abc610c794b687a98310284fa8fe9ae7b97999271b",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-controlled-trial7\\3m-regenerate-v5\\v5-performance-regenerate-sspm-adaptive-nrd0\\result.json": "5fe7496e683495e69de2c593bb39c4f951551a6332295f71cb308010ddc17c1c",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-controlled-trial7\\3m-regenerate-v5\\v5-performance-regenerate-sspm-adaptive-nrd0\\validation.json": "f4ef80306e9d096a5e35b8781368c8927a4f14094f69aba32b9c059867aad041",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-controlled-trial7\\3m-regenerate-v5\\v5-performance-regenerate-sspm-adaptive-nrd0\\invocation.json": "e586e970d7db1f93436aa4af826a75e0041028855d5219cb77d031457130f79b",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8\\3m-moving-optimized\\performance-moving-sspm-v6-nrd0\\result.json": "f2ff2992a9b25ff79e09b0d946dfd2ae197c91061544ce6ac6f4ea0ab0d6287b",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8\\3m-moving-optimized\\performance-moving-sspm-v6-nrd0\\validation.json": "33ed82fc49fec981425517f081b343b98d5bc54ef2ccd2b64b56bd1c63f9b190",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8\\3m-moving-optimized\\performance-moving-sspm-v6-nrd0\\invocation.json": "fbab2bec007067d265c1631e36f3bbbd02b0616aece96a081ef9a2b3bf1434bb",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8\\3m-moving-v5\\v5-performance-moving-sspm-adaptive-nrd0\\result.json": "82765f8ab1fcba5caa34fda5cf2dae6e0df0cf39a2cad82aa5b0a2892b1e5bb1",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8\\3m-moving-v5\\v5-performance-moving-sspm-adaptive-nrd0\\validation.json": "83e20dbfe2d1728117a8d70380d621912625ca41419b4ccdacfc32f62db60c4f",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8\\3m-moving-v5\\v5-performance-moving-sspm-adaptive-nrd0\\invocation.json": "9eae7bb1bdbeb8d7cefbe0f1e076ab0ebc5921555d12204a6c07e39ee7558ef3",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8\\3m-moving-reference\\performance-moving-sspm-v6-nrd0\\result.json": "2389bbf37912182bbb91f6752706f475d0d658b78abd35129b880678f64067f4",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8\\3m-moving-reference\\performance-moving-sspm-v6-nrd0\\validation.json": "d4ad519ab52a8a018f9c651d1634f6ff5ebda6d546cec576a45d0314d8b1ab13",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8\\3m-moving-reference\\performance-moving-sspm-v6-nrd0\\invocation.json": "4665d4b84d2bc36e623b4be4421764ef2482043879f57b0f019977c4bd39ef09",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8\\3m-moving-opaque-private\\performance-moving-sspm-v6-nrd0\\result.json": "a1fa7de8d185291a31234c7517444767d1fad17b439d466b9824d2f6662d9b1a",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8\\3m-moving-opaque-private\\performance-moving-sspm-v6-nrd0\\validation.json": "3dfc3aadcd31d48609f11d9fea964a57942e4ab425fc9ba68b9954047e8e5b42",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8\\3m-moving-opaque-private\\performance-moving-sspm-v6-nrd0\\invocation.json": "8c60616a6faeeab874ffacd81412e206133f31f6dfcd95aa70edd2147ea3aa28",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8\\3m-moving-historical-reference\\performance-moving-sspm-v6-nrd0\\result.json": "dfea957a749fce0093179a2259998b9f71a71204ed854be4b72983398feeb8ae",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8\\3m-moving-historical-reference\\performance-moving-sspm-v6-nrd0\\validation.json": "49facc3220f0cc18aac636cb74fd835f81a07cda6f22d6e787e3bc3b4b36a5fe",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8\\3m-moving-historical-reference\\performance-moving-sspm-v6-nrd0\\invocation.json": "23e33c7b4cabef79a74a07752333495e7bf00f746a27ca7b89b2d68331a753cb",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8\\200k-moving-optimized\\performance-moving-sspm-v6-nrd0\\result.json": "dd7cf4db6df0708b2f9853ef75455a274563e6152cb41915bdde821b4318657b",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8\\200k-moving-optimized\\performance-moving-sspm-v6-nrd0\\validation.json": "fc8a124fcafeb828503e424c96fde867b720d7a643ecc1239ab83f102d19df77",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8\\200k-moving-optimized\\performance-moving-sspm-v6-nrd0\\invocation.json": "6c6c1064add8a9b1381bba1da336d9ca0b607c6dd50e1c0e3be348ebb4028005",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8\\200k-moving-reference\\performance-moving-sspm-v6-nrd0\\result.json": "3aa50aad7576c2c67b08282a1a55b0ef200664cc5fa3423d008a86f74a7f0b3e",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8\\200k-moving-reference\\performance-moving-sspm-v6-nrd0\\validation.json": "44d3c96e7b67e749b70d4e8ac65da48c1d73e319ecf98fe2e5d61d16f92498f0",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8\\200k-moving-reference\\performance-moving-sspm-v6-nrd0\\invocation.json": "40f91f9cc34695fe5bacb37a13ff056db85d98cf74dee6d43f8a01acfce8f38a",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8\\200k-moving-v5\\v5-performance-moving-sspm-adaptive-nrd0\\result.json": "a62b7ab4aef8f88926bddba99a5ab7f38f994a8215e70cc0292376f66e15b768",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8\\200k-moving-v5\\v5-performance-moving-sspm-adaptive-nrd0\\validation.json": "ca4baa80b44e039ff3d0df8f1c2db6dc993931f7c82974f3cdabb757b889fbfc",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8\\200k-moving-v5\\v5-performance-moving-sspm-adaptive-nrd0\\invocation.json": "112f0d8e1dd4886b51f302497bfd3b73e6f5b83d3d2430105ec5d47bfcbb94e4",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8\\3m-moving-original-camera\\performance-moving-sspm-v6-nrd0\\result.json": "7e8433dfe98f35a1d3e044d34fac8b390b6ff643ff19bb674ab35529c0b35691",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8\\3m-moving-original-camera\\performance-moving-sspm-v6-nrd0\\validation.json": "cacd963fc4b758356a95014cd9e460b099b4fffdb005c8cbbac9e886e229ef7e",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8\\3m-moving-original-camera\\performance-moving-sspm-v6-nrd0\\invocation.json": "40f3acf09000849ada4e31778cc678a494bfe34073ad13959d5aad47e7e95fea",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-controlled-trial7\\moving-coverage-diagnosis.json": "e62d569c3e79cf439cee45840b7730dd3e8f31a073287bc27d53b365ba364b12",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-controlled-trial7\\3m-moving-optimized\\performance-moving-sspm-v6-nrd0\\result.json": "edb18a5c692c8d169550fbd2d6e9ed00ab48150aa9c98d3f36edff6e4a6f2af3",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-controlled-trial7\\3m-moving-optimized\\performance-moving-sspm-v6-nrd0\\validation.json": "cfbcf3e59f9bdf17cc708d7e22924bccf1a60bca9aa68732497c7291e7185b6f",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-controlled-trial7\\3m-moving-optimized\\performance-moving-sspm-v6-nrd0\\invocation.json": "f1023868f36d950bfac3d3541b49f4bbeaa1fd80c6be8a6e054ca9114f456bec",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-controlled-trial7\\preserved-harness-sources.json": "dfa1509265e9f123fd5c4d2152da6b2a9efbc53aa4ffdb689a9135dad2c3068d",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-controlled-trial7\\captured-run_sspm_v6_benchmark.py": "098d8d7024d0ab0c43c0fce679d6276ebe8a57cf0814469236f6eab461760565",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-controlled-trial7\\captured-run_sspm_v6_acceptance.py": "a09aeb8275c2b8c3927bcbffb868fc6501f66ea302659ddbe239f4e1d034f9ad",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8\\bounded-moving-traversal-ab.json": "f206fd9ac684933b9ff8945e59ee81374076565d8ee4dc3cd7f790bd189c4e66",
+    "E:\\BuildTmp\\HRenderNew-SSPM-v6\\benchmark-bounded-motion-trial8\\bounded-moving-aux-ab.json": "ef7a4f76bc9172a5f36ae3d07be19d619319a4bef554e17eda81988ab2049dc0",
+    "$DEVELOPMENT_ROOT\\tests\\hrender\\finalize_sspm_v6_performance.py": "04d4115619132ec5e753cbd16b7a01a16170a8fa9f467ac68389fe2a95901384"
+  },
+  "figure": {
+    "path": "$DEVELOPMENT_ROOT\\docs\\optimization\\v6-stages\\04-performance-3m.png",
+    "sha256": "9dc8f367cb00196a7f28cbb8394dd8d9824066fea30059e9bbc3ee56f0311928",
+    "sidecar": "$DEVELOPMENT_ROOT\\docs\\optimization\\v6-stages\\04-performance-3m.json"
+  }
+}
