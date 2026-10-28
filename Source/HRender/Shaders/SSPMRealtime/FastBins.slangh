@@ -1,0 +1,25 @@
+#pragma once
+#include "Common.slangh"
+static const uint kFastMask=1048575u;
+static const uint kPilotMask=262143u;
+// A collision-free packed key. Out-of-range geometry uses the complete
+// reference query for the whole frame, never a truncated photon set.
+bool fastKey(int3 cell,uint instance,uint primitive,out uint64_t key)
+{
+    key=0;
+    if (any(cell < -1024) || any(cell > 1023) || instance>255u || primitive>1048575u) return false;
+    uint3 c=uint3(cell+1024);
+    key=uint64_t(c.x) | (uint64_t(c.y)<<11u) | (uint64_t(c.z)<<22u) |
+        (uint64_t(primitive)<<33u) | (uint64_t(instance)<<53u);
+    key+=uint64_t(1);
+    return true;
+}
+uint fastHash(uint64_t key)
+{
+    return qualitySeedHash(uint(key)^qualitySeedHash(uint(key>>32u)))&kFastMask;
+}
+int3 fastCellFromKey(uint64_t key)
+{
+    key-=uint64_t(1);
+    return int3(int(key&2047u),int((key>>11u)&2047u),int((key>>22u)&2047u))-1024;
+}

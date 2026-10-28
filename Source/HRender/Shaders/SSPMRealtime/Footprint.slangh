@@ -1,0 +1,15 @@
+#pragma once
+// A photon represents one light-domain cell. This density is normalized in
+// receiver area: integral of (1-|a|)(1-|b|)/|U x V| is exactly one.
+float footprintKernel(float3 delta,PhotonFootprint fp)
+{
+    if (fp.u.w<=0.f) return 0.f;
+    float3 u=fp.u.xyz,v=fp.v.xyz;
+    float uu=dot(u,u),uv=dot(u,v),vv=dot(v,v);
+    float determinant=uu*vv-uv*uv;
+    if (determinant<=1e-20f) return 0.f;
+    float du=dot(delta,u),dv=dot(delta,v);
+    float2 q=float2(du*vv-dv*uv,dv*uu-du*uv)/determinant;
+    if (any(abs(q)>=1.f)) return 0.f;
+    return (1.f-abs(q.x))*(1.f-abs(q.y))/fp.u.w;
+}

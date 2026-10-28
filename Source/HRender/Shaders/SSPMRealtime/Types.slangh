@@ -1,0 +1,57 @@
+#pragma once
+// All structures use 16-byte groups; CPU allocation strides are explicit.
+struct Terminal
+{
+    float4 position;
+    float4 normal;
+    float4 throughput;
+    float4 albedo;
+    float4 view;
+    float4 emission;
+    uint4 hit;
+    uint4 key; // instance, material, primitive, optical path signature
+}; // 128 bytes
+struct HistoryGuide
+{
+    float4 position;
+    float4 normal;
+    uint4 key;
+}; // 48 bytes; no previous-frame throughput/material duplication
+struct Photon
+{
+    float3 position; uint nextScreen;
+    float3 normal; uint nextWorld;
+    float3 power; uint kind; // bit0 fold, bit1 caustic, bit2 front-facing
+    float3 incoming; uint primitive;
+    uint2 surface; uint2 padding;
+}; // 80 bytes
+struct BinStat
+{
+    float4 sum;       // position relative to cell center, count
+    float4 moment0;   // xx, xy, xz, yy
+    float4 moment1;   // yz, zz, unused, unused
+}; // 48 bytes
+static const uint kInvalid = 0xffffffffu;
+static const uint kNeedDetail = 0x80000000u;
+static const uint kInterpolated = 0x40000000u;
+uint qualitySeedHash(uint value)
+{
+    value ^= value >> 16u; value *= 0x7feb352du;
+    value ^= value >> 15u; value *= 0x846ca68bu;
+    return value ^ (value >> 16u);
+}
+uint hashCell(int3 c, uint instance, uint primitive)
+{
+    uint h = asuint(c.x) * 73856093u ^ asuint(c.y) * 19349663u ^ asuint(c.z) * 83492791u;
+    h ^= instance * 2654435761u ^ primitive * 2246822519u;
+    h ^= h >> 16u;
+    return h & 262143u;
+}
+float3 tangentFor(float3 n)
+{
+    return normalize(cross(abs(n.z) < .9f ? float3(0,0,1) : float3(0,1,0), n));
+}
+
+struct PhotonFootprint { float4 u; float4 v; uint4 meta; }; // 48 bytes, meta.x is next index
+
+struct PhotonProbe { float4 position; float4 normal; uint4 key; }; // 48 bytes

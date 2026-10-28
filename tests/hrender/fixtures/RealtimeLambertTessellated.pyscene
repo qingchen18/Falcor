@@ -1,0 +1,30 @@
+from falcor import *
+
+# The same finite plane, light and material as QualityLambertPlane, with 512
+# triangles in one instance. Energy must not depend on internal mesh edges.
+material = StandardMaterial('QualityAnalyticLambert')
+material.baseColor = float4(.6, .4, .2, 1)
+material.roughness = 1.0
+material.metallic = 0.0
+material.indexOfRefraction = 1.0
+quad = TriangleMesh()
+for z in range(17):
+    for x in range(17):
+        quad.addVertex(float3(-2+x*.25, 0, -2+z*.25), float3(0,1,0), float2(x/16,z/16))
+for z in range(16):
+    for x in range(16):
+        a=z*17+x
+        quad.addTriangle(a,a+17,a+1)
+        quad.addTriangle(a+1,a+17,a+18)
+mesh=sceneBuilder.addTriangleMesh(quad,material)
+sceneBuilder.addMeshInstance(sceneBuilder.addNode('LambertPlane',Transform()),mesh)
+light=PointLight('AnalyticPoint')
+light.position=float3(0,2,0)
+light.intensity=float3(16,12,8)
+sceneBuilder.addLight(light)
+camera=Camera()
+camera.position=float3(0,5,0)
+camera.target=float3(0,0,0)
+camera.up=float3(0,0,-1)
+camera.focalLength=66.0
+sceneBuilder.addCamera(camera)

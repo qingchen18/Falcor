@@ -10,6 +10,7 @@
 #include "Passes/AdaptiveSSPM.h"
 #include "Passes/AdaptiveSSPMV6.h"
 #include "Passes/QualitySSPM.h"
+#include "Passes/RealtimeSSPM.h"
 #include "Passes/RTPM.h"
 #include <nlohmann/json.hpp>
 #include <optional>
@@ -40,6 +41,7 @@ struct Options
     uint32_t globalCapacity = 0;
     uint32_t moveAtFrame = 0;
     float cameraOffsetX = 0.f;
+    float cameraOffsetZ = 0.f, cameraStepZ = 0.f;
     bool bilateral = false;
     bool profileGpu = false;
     bool regenerateEveryFrame = false;
@@ -62,6 +64,7 @@ struct Options
     std::vector<uint32_t> captureFrames;
     std::vector<std::string> captureChannels;
     QualitySSPM::Settings quality;
+    RealtimeSSPM::Settings realtime;
     bool referenceFilmMean = false;
     uint32_t lightChangeAtFrame = 0, waterChangeAtFrame = 0;
     float lightScale = 0.25f, waterDeformation = .025f;
@@ -108,6 +111,7 @@ private:
     std::shared_ptr<AdaptiveSSPM> mpAdaptiveSSPM;
     std::shared_ptr<AdaptiveSSPMV6> mpAdaptiveSSPMV6;
     std::shared_ptr<QualitySSPM> mpQuality;
+    std::shared_ptr<RealtimeSSPM> mpRealtime;
     std::shared_ptr<RenderPass> mpReferenceMean;
     std::shared_ptr<RTPM> mpRTPM;
     Falcor::ref<Falcor::Scene> mpScene;
