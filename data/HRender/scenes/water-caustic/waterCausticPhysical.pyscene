@@ -1,0 +1,19 @@
+# Explicit Lambert/ideal-dielectric contract for independent PBRT calibration.
+# The historical waterCaustic.pyscene is retained unchanged.
+sceneBuilder.getSettings().addOptions({"PBRTImporter:usePBRTMaterials": True})
+sceneBuilder.importScene("scene-v4.pbrt")
+# Standard dielectric provides the radiance-mode eta^2 used by the camera.
+originalWater = sceneBuilder.getMaterial("Water")
+water = StandardMaterial("WaterPhysical")
+water.baseColor = float4(1.0)
+water.roughness = 0.0
+water.metallic = 0.0
+water.specularTransmission = 1.0
+water.indexOfRefraction = 1.8
+sceneBuilder.replaceMaterial(originalWater, water)
+spot = PointLight("Spotlight")
+spot.intensity = float3(8.0)
+spot.position = float3(0, 1.995, 0)
+spot.direction = float3(0, -1, 0)
+spot.openingAngle = 1.5707
+sceneBuilder.addLight(spot)

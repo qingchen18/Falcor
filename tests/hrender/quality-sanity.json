@@ -1,0 +1,8 @@
+[
+  {"name":"fast-64","frames":64,"warmup":32,"photons":200000,"capture-frames":"1","profile":true},
+  {"name":"lambert-1337","frames":128,"warmup":32,"photons":200000,"seed":1337,"capture-frames":"","profile":true,"scene":"tests/hrender/fixtures/QualityLambertPlane.pyscene","extra":["--quality-fixed-radius","--quality-isotropic","--capture-channels","finalOutput,qualityCaustic,qualityGlobal"]},
+  {"name":"lambert-2112","frames":128,"warmup":32,"photons":200000,"seed":2112,"capture-frames":"","profile":true,"scene":"tests/hrender/fixtures/QualityLambertPlane.pyscene","extra":["--quality-fixed-radius","--quality-isotropic","--capture-channels","finalOutput"]},
+  {"name":"lambert-4099","frames":128,"warmup":32,"photons":200000,"seed":4099,"capture-frames":"","profile":true,"scene":"tests/hrender/fixtures/QualityLambertPlane.pyscene","extra":["--quality-fixed-radius","--quality-isotropic","--capture-channels","finalOutput"]},
+  {"name":"water-step-smoke","frames":8,"warmup":4,"photons":16384,"capture-frames":"3,4,5","profile":true,"extra":["--water-change-at-frame","4","--capture-channels","finalOutput,qualityDiagnostic"]},
+  {"name":"light-step-smoke","frames":8,"warmup":4,"photons":16384,"capture-frames":"3,4,5","profile":true,"extra":["--light-change-at-frame","4","--quality-no-accumulate","--capture-channels","finalOutput,qualityDiagnostic"]}
+]

@@ -1,0 +1,19 @@
+#pragma once
+RWStructuredBuffer<uint> gFailure;
+// Combine equal-index lane events before the global atomic. Large diagnostic
+// totals carry into high words so dense queries cannot silently wrap at 2^32.
+void addCounter(uint index,uint amount)
+{
+    uint total=amount;
+    bool first=true;
+    if (WaveActiveAllEqual(index)) { total=WaveActiveSum(amount); first=WaveIsFirstLane(); }
+    if (first && total!=0u)
+    {
+        uint previous;
+        InterlockedAdd(gCounters[index],total,previous);
+        if (index==2u || index==16u || index==20u)
+            InterlockedOr(gFailure[0],1u<<(index==2u?0u:(index==16u?1u:2u)));
+        uint high=index==6u?39u:(index==22u?37u:(index==23u?38u:kInvalid));
+        if (high!=kInvalid && previous>0xffffffffu-total) InterlockedAdd(gCounters[high],1u);
+    }
+}

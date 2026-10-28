@@ -9,9 +9,11 @@
 #include "Passes/SSPM.h"
 #include "Passes/AdaptiveSSPM.h"
 #include "Passes/AdaptiveSSPMV6.h"
+#include "Passes/QualitySSPM.h"
 #include "Passes/RTPM.h"
 #include <nlohmann/json.hpp>
 #include <optional>
+#include <array>
 
 namespace hrender
 {
@@ -58,6 +60,12 @@ struct Options
     std::optional<float> cameraTargetY;
     std::optional<float> cameraTargetZ;
     std::vector<uint32_t> captureFrames;
+    std::vector<std::string> captureChannels;
+    QualitySSPM::Settings quality;
+    bool referenceFilmMean = false;
+    uint32_t lightChangeAtFrame = 0, waterChangeAtFrame = 0;
+    float lightScale = 0.25f, waterDeformation = .025f;
+    bool waterMotion = false;
 };
 
 class HRenderApp : public Falcor::SampleApp
@@ -79,6 +87,18 @@ private:
     void validateMaterials(Falcor::RenderContext* context);
     void validateAuxiliaryPrecision(Falcor::RenderContext* context);
     void saveEvidence(const Falcor::ref<Falcor::Fbo>& target, bool snapshot = false);
+    void deformWater(Falcor::RenderContext*, float amplitude);
+    struct WaterMesh
+    {
+        uint32_t id;
+        bool initialized = false;
+        std::array<Falcor::ref<Falcor::Buffer>,4> base, output;
+    };
+    std::vector<WaterMesh> mWaterMeshes;
+    Falcor::ref<Falcor::ComputePass> mpWaterDeform;
+    Falcor::ref<Falcor::GpuTimer> mpSceneUpdateTimer;
+    nlohmann::ordered_json mSceneTimings = nlohmann::ordered_json::array();
+    nlohmann::ordered_json mAppFrameIntervals = nlohmann::ordered_json::array();
     Options mOptions;
     std::shared_ptr<ResourceManager> mpResources;
     std::unique_ptr<RenderingPipeline> mpPipeline;
@@ -87,6 +107,8 @@ private:
     std::shared_ptr<SSPM> mpSSPM;
     std::shared_ptr<AdaptiveSSPM> mpAdaptiveSSPM;
     std::shared_ptr<AdaptiveSSPMV6> mpAdaptiveSSPMV6;
+    std::shared_ptr<QualitySSPM> mpQuality;
+    std::shared_ptr<RenderPass> mpReferenceMean;
     std::shared_ptr<RTPM> mpRTPM;
     Falcor::ref<Falcor::Scene> mpScene;
     Falcor::ref<Falcor::RasterPass> mpPreview;

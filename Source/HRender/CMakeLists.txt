@@ -20,6 +20,8 @@ target_sources(HRenderNew PRIVATE
     Passes/AdaptiveSSPM.h
     Passes/AdaptiveSSPMV6.cpp
     Passes/AdaptiveSSPMV6.h
+    Passes/QualitySSPM.cpp
+    Passes/QualitySSPM.h
     Passes/ReceiverPatches.cpp
     Passes/ReceiverPatches.h
     Passes/RTPM.cpp
@@ -41,6 +43,8 @@ file(GLOB_RECURSE hrender_photon_shaders CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/Shaders/SSPMAdaptiveV6/*.slang"
     "${CMAKE_CURRENT_SOURCE_DIR}/Shaders/SSPMAdaptiveV6/*.slangh"
     "${CMAKE_CURRENT_SOURCE_DIR}/Shaders/VBufferPMV6/*.slang"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Shaders/SSPMQuality/*.slang"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Shaders/SSPMQuality/*.slangh"
     "${CMAKE_CURRENT_SOURCE_DIR}/Shaders/RTPM/*.slang")
 target_sources(HRenderNew PRIVATE ${hrender_photon_shaders})
 target_include_directories(HRenderNew PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})

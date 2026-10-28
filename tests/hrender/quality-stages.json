@@ -1,0 +1,10 @@
+[
+  {"name":"Q0-v6-aligned","renderer":"sspm-v6","frames":128,"warmup":32,"photons":200000,"profile":true,"scene":"data/HRender/scenes/water-caustic/waterCausticPhysical.pyscene","extra":["--reference-film-mean","--capture-channels","finalOutput,referenceMean,sspmV6QueryInfo"]},
+  {"name":"Q0-v6-legacy","renderer":"sspm-v6","frames":128,"warmup":32,"photons":200000,"profile":true,"scene":"data/HRender/scenes/water-caustic/waterCausticPhysical.pyscene","capture-frames":"","extra":["--reference-film-mean","--legacy-camera-sampling","--capture-channels","finalOutput,referenceMean,sspmV6QueryInfo"]},
+  {"name":"Q1-camera","stage":1,"frames":128,"warmup":32,"photons":200000,"profile":true},
+  {"name":"Q2-independent-fixed","stage":2,"frames":128,"warmup":32,"photons":200000,"profile":true},
+  {"name":"Q3-continuous-progressive","stage":3,"frames":128,"warmup":32,"photons":200000,"profile":true},
+  {"name":"Q4-own-reconstruction","stage":4,"frames":128,"warmup":32,"photons":200000,"profile":true},
+  {"name":"Q5-world-coverage","stage":5,"frames":128,"warmup":32,"photons":200000,"profile":true},
+  {"name":"Q6-fast-quality","stage":6,"frames":128,"warmup":32,"photons":200000,"profile":true}
+]

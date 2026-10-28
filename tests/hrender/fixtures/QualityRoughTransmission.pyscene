@@ -1,0 +1,10 @@
+from falcor import *
+sceneBuilder.importScene('data/HRender/scenes/water-caustic/waterCausticPhysical.pyscene')
+original=sceneBuilder.getMaterial('TallBox')
+glass=StandardMaterial('QualityRoughTransmission')
+glass.baseColor=float4(.95,.98,1,1)
+glass.roughness=.2
+glass.metallic=0.0
+glass.specularTransmission=1.0
+glass.indexOfRefraction=1.5
+sceneBuilder.replaceMaterial(original,glass)

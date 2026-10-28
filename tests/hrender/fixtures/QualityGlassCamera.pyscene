@@ -1,0 +1,32 @@
+from falcor import *
+
+# An emissive background isolates camera Fresnel transport from photon density.
+# For each parallel-slab viewing angle the exact transmittance is (1-F)/(1+F).
+centerY=.990944
+glass=StandardMaterial('OpticalSlab')
+glass.baseColor=float4(1)
+glass.roughness=0.0
+glass.metallic=0.0
+glass.specularTransmission=1.0
+glass.indexOfRefraction=1.8
+mesh=sceneBuilder.addTriangleMesh(TriangleMesh.createCube(float3(4,4,.2)),glass)
+sceneBuilder.addMeshInstance(sceneBuilder.addNode('GlassSlab',Transform(translation=float3(0,centerY,0))),mesh)
+emitter=StandardMaterial('UnitEmitter')
+emitter.baseColor=float4(0,0,0,1)
+emitter.indexOfRefraction=1.0
+emitter.roughness=1.0
+emitter.emissiveColor=float3(.5,.5,.5)
+emitter.emissiveFactor=1.0
+quad=TriangleMesh()
+for x,y in [(-3,-3),(3,-3),(3,3),(-3,3)]:
+    quad.addVertex(float3(x,y+centerY,-1),float3(0,0,1),float2(0))
+quad.addTriangle(0,1,2)
+quad.addTriangle(0,2,3)
+mesh=sceneBuilder.addTriangleMesh(quad,emitter)
+sceneBuilder.addMeshInstance(sceneBuilder.addNode('Emitter',Transform()),mesh)
+camera=Camera()
+camera.position=float3(0,centerY,4)
+camera.target=float3(0,centerY,0)
+camera.up=float3(0,1,0)
+camera.focalLength=66.0
+sceneBuilder.addCamera(camera)

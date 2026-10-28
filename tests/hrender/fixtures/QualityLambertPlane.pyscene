@@ -1,0 +1,21 @@
+from falcor import *
+
+# Finite, isolated receiver; the central world-space ROI has an exact solution.
+# L=rho*I*2/(pi*(x*x+z*z+4)^1.5). No environment or other reflector.
+material=StandardMaterial('QualityAnalyticLambert')
+material.baseColor=float4(.6,.4,.2,1)
+material.roughness=1.0
+material.metallic=0.0
+material.indexOfRefraction=1.0
+mesh=sceneBuilder.addTriangleMesh(TriangleMesh.createQuad(float2(4,4)),material)
+sceneBuilder.addMeshInstance(sceneBuilder.addNode('LambertPlane',Transform()),mesh)
+light=PointLight('AnalyticPoint')
+light.position=float3(0,2,0)
+light.intensity=float3(16,12,8)
+sceneBuilder.addLight(light)
+camera=Camera()
+camera.position=float3(0,5,0)
+camera.target=float3(0,0,0)
+camera.up=float3(0,0,-1)
+camera.focalLength=66.0
+sceneBuilder.addCamera(camera)

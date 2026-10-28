@@ -1,0 +1,26 @@
+from falcor import *
+
+# Camera inside an ideal glass cube. Central 45-degree paths remain totally
+# reflected; zero radiance there is physical, not a photon coverage hole.
+centerY=.990944
+glass=StandardMaterial('TIRGlass')
+glass.baseColor=float4(1)
+glass.roughness=0.0
+glass.metallic=0.0
+glass.specularTransmission=1.0
+glass.indexOfRefraction=1.8
+mesh=sceneBuilder.addTriangleMesh(TriangleMesh.createCube(float3(4)),glass)
+sceneBuilder.addMeshInstance(sceneBuilder.addNode('Glass',Transform(translation=float3(0,centerY,0))),mesh)
+emitter=StandardMaterial('ExteriorEmitter')
+emitter.baseColor=float4(0,0,0,1)
+emitter.indexOfRefraction=1.0
+emitter.emissiveColor=float3(.5)
+emitter.emissiveFactor=1.0
+mesh=sceneBuilder.addTriangleMesh(TriangleMesh.createCube(float3(6)),emitter)
+sceneBuilder.addMeshInstance(sceneBuilder.addNode('Exterior',Transform(translation=float3(0,centerY,0))),mesh)
+camera=Camera()
+camera.position=float3(-1,centerY,-1)
+camera.target=float3(0,centerY,0)
+camera.up=float3(0,1,0)
+camera.focalLength=66.0
+sceneBuilder.addCamera(camera)

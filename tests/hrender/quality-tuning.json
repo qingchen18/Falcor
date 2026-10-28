@@ -1,0 +1,9 @@
+[
+  {"name":"default-128","frames":128,"warmup":32,"photons":200000,"profile":true},
+  {"name":"fine-1337","frames":128,"warmup":32,"photons":200000,"seed":1337,"profile":true,"extra":["--quality-radius-c","0.015","--quality-radius-g","0.05"]},
+  {"name":"fine-2112","frames":128,"warmup":32,"photons":200000,"seed":2112,"capture-frames":"","profile":true,"extra":["--quality-radius-c","0.015","--quality-radius-g","0.05"]},
+  {"name":"fine-4099","frames":128,"warmup":32,"photons":200000,"seed":4099,"capture-frames":"","profile":true,"extra":["--quality-radius-c","0.015","--quality-radius-g","0.05"]},
+  {"name":"fine-512","frames":512,"warmup":256,"photons":200000,"capture-frames":"1,8,32,128,256","profile":true,"extra":["--quality-radius-c","0.015","--quality-radius-g","0.05"]},
+  {"name":"v6-aligned-2112","renderer":"sspm-v6","frames":128,"warmup":32,"photons":200000,"seed":2112,"capture-frames":"","profile":true,"scene":"data/HRender/scenes/water-caustic/waterCausticPhysical.pyscene","extra":["--reference-film-mean","--capture-channels","finalOutput,referenceMean,sspmV6QueryInfo"]},
+  {"name":"v6-aligned-4099","renderer":"sspm-v6","frames":128,"warmup":32,"photons":200000,"seed":4099,"capture-frames":"","profile":true,"scene":"data/HRender/scenes/water-caustic/waterCausticPhysical.pyscene","extra":["--reference-film-mean","--capture-channels","finalOutput,referenceMean,sspmV6QueryInfo"]}
+]

@@ -1,0 +1,66 @@
+#pragma once
+// Exact polynomial moments of the triangle clipped to each tent quadrant.
+// Empty parts of the receiving triangle contribute to this denominator.
+uint clipPlane(inout float2 polygon[12], uint count, uint axis, float bound, bool upper)
+{
+    float2 result[12];
+    uint output=0u;
+    if (count==0u) return 0u;
+    float2 a=polygon[count-1u];
+    bool insideA=upper ? a[axis]<=bound : a[axis]>=bound;
+    for (uint i=0u;i<count;++i)
+    {
+        float2 b=polygon[i];
+        bool insideB=upper ? b[axis]<=bound : b[axis]>=bound;
+        if (insideA!=insideB)
+        {
+            float t=(bound-a[axis])/(b[axis]-a[axis]);
+            if (output<12u) result[output++]=lerp(a,b,t);
+        }
+        if (insideB && output<12u) result[output++]=b;
+        a=b; insideA=insideB;
+    }
+    for (uint j=0u;j<output;++j) polygon[j]=result[j];
+    return output;
+}
+float tentArea(float2 a, float2 b, float2 c, float hx, float hy)
+{
+    if (stage>=6u)
+    {
+        float winding=(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
+        float2 triangle[3]={a,b,c};
+        bool interior=true;
+        for (uint edge=0u;edge<3u;++edge)
+        {
+            float2 p=triangle[edge],e=triangle[(edge+1u)%3u]-p;
+            float margin=sign(winding)*(e.y*p.x-e.x*p.y);
+            interior=interior && margin>=abs(e.x)+abs(e.y);
+        }
+        if (interior) return hx*hy;
+    }
+    float integral=0.f;
+    for (uint quadrant=0u;quadrant<4u;++quadrant)
+    {
+        float2 signs=float2((quadrant&1u)!=0u?1.f:-1.f,(quadrant&2u)!=0u?1.f:-1.f);
+        float2 polygon[12];
+        polygon[0]=a*signs; polygon[1]=b*signs; polygon[2]=c*signs;
+        uint count=3u;
+        count=clipPlane(polygon,count,0u,0.f,false);
+        count=clipPlane(polygon,count,0u,1.f,true);
+        count=clipPlane(polygon,count,1u,0.f,false);
+        count=clipPlane(polygon,count,1u,1.f,true);
+        float area=0.f, mx=0.f, my=0.f, mxy=0.f;
+        if (count>=3u)
+            for (uint i=0u;i<count;++i)
+            {
+                float2 p=polygon[i], q=polygon[(i+1u)%count];
+                float crossPQ=p.x*q.y-q.x*p.y;
+                area+=crossPQ*.5f;
+                mx+=(p.x+q.x)*crossPQ/6.f;
+                my+=(p.y+q.y)*crossPQ/6.f;
+                mxy+=(2.f*p.x*p.y+p.x*q.y+q.x*p.y+2.f*q.x*q.y)*crossPQ/24.f;
+            }
+        integral+=abs(area-mx-my+mxy);
+    }
+    return integral*hx*hy;
+}

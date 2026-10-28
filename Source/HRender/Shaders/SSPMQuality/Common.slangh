@@ -1,0 +1,48 @@
+#pragma once
+#include "Types.slangh"
+#include "Utils/Math/MathConstants.slangh"
+cbuffer QualityCB
+{
+    uint2 screenDim;
+    float4x4 viewProj;
+    float4x4 prevViewProj;
+    uint epoch;
+    uint historySamples;
+    uint historyEpoch;
+    uint seed;
+    uint capacity;
+    uint maxBounces;
+    uint stage;
+    uint queryMode; // 0 complete, 1 anchors, 2 rejected interpolation sites
+    float radiusC;
+    float radiusG;
+    float cellSize;
+    float fastCellSize;
+    float pilotCellSize;
+    bool splitCamera;
+    bool jitterCamera;
+    bool worldFallback;
+    bool anisotropic;
+    bool nativeReceivers;
+    bool enableCaustic;
+    bool enableGlobal;
+    bool sceneChanged;
+    bool cameraMoved;
+    bool accumulate;
+    bool temporal;
+    bool spatial;
+    bool historyAvailable;
+};
+uint terminalIndex(uint2 pixel, uint branch)
+{
+    return (branch * screenDim.y + pixel.y) * screenDim.x + pixel.x;
+}
+bool projectPoint(float3 position, out float2 pixel)
+{
+    float4 p = mul(viewProj, float4(position,1));
+    pixel = {};
+    if (!all(isfinite(p)) || p.w <= 0.f) return false;
+    float3 n = p.xyz / p.w;
+    pixel = (n.xy * float2(.5f,-.5f) + .5f) * screenDim;
+    return n.z >= 0.f && n.z <= 1.f;
+}

@@ -1,0 +1,9 @@
+[
+  {"name":"full-fixed","frames":256,"warmup":128,"photons":100000,"capture-frames":"","profile":true,"extra":["--quality-no-accumulate","--quality-fixed-radius","--quality-radius-c","0.015","--quality-radius-g","0.05"]},
+  {"name":"preview-fixed","frames":256,"warmup":128,"photons":100000,"capture-frames":"","profile":true,"extra":["--quality-no-accumulate","--quality-fixed-radius","--quality-preview-reuse","--quality-radius-c","0.015","--quality-radius-g","0.05"]},
+  {"name":"full-sharp-fixed","frames":256,"warmup":128,"photons":100000,"capture-frames":"","profile":true,"extra":["--quality-no-accumulate","--quality-fixed-radius","--quality-radius-c","0.004","--quality-radius-g","0.03"]},
+  {"name":"preview-sharp-fixed","frames":256,"warmup":128,"photons":100000,"capture-frames":"","profile":true,"extra":["--quality-no-accumulate","--quality-fixed-radius","--quality-preview-reuse","--quality-radius-c","0.004","--quality-radius-g","0.03"]},
+  {"name":"quality-sharp-128","frames":128,"warmup":64,"photons":200000,"capture-frames":"1,8,32","profile":true,"extra":["--quality-fixed-radius","--quality-radius-c","0.004","--quality-radius-g","0.02"]},
+  {"name":"quality-sharp-512","frames":512,"warmup":256,"photons":200000,"capture-frames":"128,256","profile":true,"extra":["--quality-fixed-radius","--quality-radius-c","0.004","--quality-radius-g","0.02"]},
+  {"name":"full-query-regression","frames":2,"warmup":0,"photons":16384,"capture-frames":"","profile":true,"extra":["--quality-fixed-radius"]}
+]

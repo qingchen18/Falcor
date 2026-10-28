@@ -1,0 +1,8 @@
+from falcor import *
+sceneBuilder.importScene('data/HRender/scenes/water-caustic/waterCausticPhysical.pyscene')
+original=sceneBuilder.getMaterial('Floor')
+metal=StandardMaterial('QualityRoughMetal')
+metal.baseColor=float4(.9,.7,.25,1)
+metal.metallic=1.0
+metal.roughness=.35
+sceneBuilder.replaceMaterial(original,metal)

@@ -3,6 +3,7 @@
 #include "Core/Pass/ComputePass.h"
 #include "Utils/Timing/Clock.h"
 #include "Passes/PhotonAccelerationStructure.h"
+#include "Scene/Material/BasicMaterial.h"
 #include <args.hxx>
 #include <algorithm>
 #include <array>
@@ -39,6 +40,31 @@ public:
 private:
     std::function<void(RenderContext*)> mRender;
 };
+class ReferenceMean final : public hrender::RenderPass
+{
+public:
+    ReferenceMean() : hrender::RenderPass("ReferenceFilmMean") {}
+    bool initialize(RenderContext* context, const ResourceManager::SharedPtr& resources) override
+    {
+        if (!RenderPass::initialize(context, resources)) return false;
+        resources->requestTextureResource("referenceMean"); resources->initializeResources();
+        mpCompute = ComputePass::create(resources->getDevice(), "HRender/Shaders/SSPMQuality/ReferenceMean.cs.slang");
+        return true;
+    }
+    void execute(RenderContext* context) override
+    {
+        const auto& frame=mpResources->getFrameState();
+        if (!frame.historyValid || std::memcmp(&frame.viewProjection,&frame.previousViewProjection,sizeof(float4x4))!=0) mSamples=0;
+        auto var=mpCompute->getRootVar();
+        var["gInput"]=mpResources->getTexture("finalOutput");var["gMean"]=mpResources->getTexture("referenceMean");
+        var["MeanCB"]["screenDim"]=mpResources->getScreenSize();var["MeanCB"]["samples"]=mSamples++;
+        mpCompute->execute(context,uint3(mpResources->getScreenSize(),1)); acknowledgeRefresh();
+    }
+    uint32_t samples() const { return mSamples; }
+private:
+    ref<ComputePass> mpCompute;
+    uint32_t mSamples=0;
+};
 nlohmann::ordered_json toJson(const float4& v) { return {v.x, v.y, v.z, v.w}; }
 void require(bool condition, const std::string& message)
 {
@@ -54,6 +80,7 @@ HRenderApp::HRenderApp(const SampleAppConfig& config, Options options) : SampleA
 
 void HRenderApp::onLoad(RenderContext* context)
 {
+    if (mOptions.profileGpu) mpSceneUpdateTimer = GpuTimer::create(getDevice());
     auto& resolver = AssetResolver::getDefaultResolver();
     resolver.addSearchPath(getRuntimeDirectory());
     resolver.addSearchPath(getRuntimeDirectory() / "data");
@@ -66,7 +93,8 @@ void HRenderApp::onLoad(RenderContext* context)
     if (!mOptions.clearOnly)
     {
         const char* defaultScene = mOptions.renderer == "preview" || mOptions.selfTest ? kDefaultScene :
-            "data/HRender/scenes/water-caustic/waterCaustic.pyscene";
+            (mOptions.renderer == "sspm-quality" ? "data/HRender/scenes/water-caustic/waterCausticPhysical.pyscene" :
+            "data/HRender/scenes/water-caustic/waterCaustic.pyscene");
         loadScene(mOptions.scene.empty() ? std::filesystem::path(defaultScene) : mOptions.scene);
     }
     if (mOptions.selfTest) validateResources(context);
@@ -94,9 +122,22 @@ void HRenderApp::configurePipeline(RenderContext* context)
     mpSSPM.reset();
     mpAdaptiveSSPM.reset();
     mpAdaptiveSSPMV6.reset();
+    mpQuality.reset();
+    mpReferenceMean.reset();
     mpRTPM.reset();
     mpDenoise.reset();
-    if (mOptions.renderer == "preview")
+    if (mOptions.renderer == "sspm-quality")
+    {
+        auto settings = mOptions.quality;
+        settings.photonCount = mOptions.photonCount;
+        settings.seed = mOptions.seed;
+        settings.profile = mOptions.profileGpu;
+        settings.caustic = mOptions.enableCaustic;
+        settings.global = mOptions.enableGlobal;
+        mpQuality = std::make_shared<QualitySSPM>(settings);
+        mpPipeline->addPass(mpQuality, context);
+    }
+    else if (mOptions.renderer == "preview")
     {
         mpPipeline->addPass(std::make_shared<PreviewPass>([this](RenderContext* renderContext)
         {
@@ -184,14 +225,19 @@ void HRenderApp::configurePipeline(RenderContext* context)
             mpPipeline->addPass(mpDenoise, context);
         }
     }
+    if (mOptions.referenceFilmMean)
+    {
+        mpReferenceMean = std::make_shared<ReferenceMean>();
+        mpPipeline->addPass(mpReferenceMean, context);
+    }
     mpResources->clearAll(context); // Includes channels newly requested while initializing passes.
     if (mpScene) mpPipeline->setScene(mpScene);
     mpResources->invalidateHistory();
-    mReport["stage"] = (mpAdaptiveSSPM || mpAdaptiveSSPMV6) ? "SSPM optimization" : (mOptions.renderer == "preview" ? "P0-P2" : "P3-P6");
+    mReport["stage"] = mpQuality ? "SSPM quality Q0-Q6" : ((mpAdaptiveSSPM || mpAdaptiveSSPMV6) ? "SSPM optimization" : (mOptions.renderer == "preview" ? "P0-P2" : "P3-P6"));
     mReport["renderer"] = mOptions.renderer;
-    mReport["photonAlgorithmsMigrated"] = bool(mpSSPM || mpRTPM || mpAdaptiveSSPM || mpAdaptiveSSPMV6);
+    mReport["photonAlgorithmsMigrated"] = bool(mpSSPM || mpRTPM || mpAdaptiveSSPM || mpAdaptiveSSPMV6 || mpQuality);
     mReport["samplingMode"] = mOptions.samplingMode;
-    mReport["denoise"] = (mpAdaptiveSSPM || mpAdaptiveSSPMV6) ? false : mOptions.denoise;
+    mReport["denoise"] = (mpAdaptiveSSPM || mpAdaptiveSSPMV6 || mpQuality) ? false : mOptions.denoise;
     mReport["seed"] = mOptions.seed;
     mReport["photonCount"] = mOptions.photonCount;
 }
@@ -224,12 +270,66 @@ void HRenderApp::loadScene(const std::filesystem::path& path)
     desc.addTypeConformances(scene->getTypeConformances());
     auto preview = RasterPass::create(getDevice(), desc, scene->getSceneDefines());
     mpScene = scene;
+    mWaterMeshes.clear(); mpWaterDeform.reset();
     mpPreview = preview;
     mpPipeline->setScene(scene);
     mLoadedScene = path;
     mReport["scene"] = path.generic_string();
     mReport["materialCount"] = scene->getMaterialCount();
     mReport["sceneLoads"] = mReport["sceneLoads"].get<uint32_t>() + 1;
+}
+
+void HRenderApp::deformWater(RenderContext* context, float amplitude)
+{
+    if (!mpWaterDeform)
+    {
+        // This controlled fixture owns vertex motion. Imported-animation TLAS
+        // swapping would otherwise restore a stale TLAS after static BLAS
+        // compaction; the quality path rejects geometry-change histories.
+        mpScene->setIsAnimated(false);
+        ProgramDesc desc;
+        desc.addShaderModules(mpScene->getShaderModules());
+        desc.addShaderLibrary("HRender/Shaders/SSPMQuality/DeformWater.cs.slang").csEntry("main");
+        mpWaterDeform = ComputePass::create(getDevice(), desc, mpScene->getSceneDefines());
+        for (uint32_t i=0;i<mpScene->getMeshCount();++i)
+        {
+            const auto& mesh=mpScene->getMesh(MeshID{i});
+            const auto material=mpScene->getMaterial(MaterialID{mesh.materialID});
+            if (material->getName()!="WaterPhysical") continue;
+            WaterMesh data;data.id=i;
+            for (auto* fields : {&data.base,&data.output})
+                for (auto& buffer : *fields) buffer=mpResources->createStructuredBuffer(12,mesh.vertexCount);
+            mWaterMeshes.push_back(std::move(data));
+        }
+        require(!mWaterMeshes.empty(), "deformation requires WaterPhysical meshes");
+    }
+    const std::array<const char*,4> baseNames={"gBasePosition","gBaseNormal","gBaseTangent","gBaseTexcoord"};
+    const std::array<const char*,4> outputNames={"gPosition","gNormal","gTangent","gTexcoord"};
+    const std::array<const char*,4> meshNames={"positions","normals","tangents","texcrds"};
+    for (auto& data : mWaterMeshes)
+    {
+        const auto& mesh=mpScene->getMesh(MeshID{data.id});
+        auto var=mpWaterDeform->getRootVar();mpScene->bindShaderData(var["gScene"]);
+        var["DeformCB"]["vertexCount"]=mesh.vertexCount;var["DeformCB"]["vbOffset"]=mesh.vbOffset;
+        var["DeformCB"]["initialize"]=!data.initialized;var["DeformCB"]["amplitude"]=amplitude;
+        std::map<std::string,ref<Buffer>> output;
+        for (uint32_t field=0;field<4;++field)
+        {
+            var[baseNames[field]]=data.base[field];var[outputNames[field]]=data.output[field];
+            output[meshNames[field]]=data.output[field];
+        }
+        mpWaterDeform->execute(context,mesh.vertexCount,1);
+        if (data.id == mWaterMeshes.back().id)
+        {
+            // Falcor's ordinary BLAS update skips imported static meshes.
+            // Dirty a complete rebuild after all meshes in this vertex batch
+            // have been written, so ray hits and shading share one geometry.
+            mpScene->setBlasUpdateMode(Scene::UpdateMode::Refit);
+            mpScene->setBlasUpdateMode(Scene::UpdateMode::Rebuild);
+        }
+        mpScene->setMeshVertices(MeshID{data.id},output);
+        data.initialized=true;
+    }
 }
 
 void HRenderApp::onResize(uint32_t width, uint32_t height)
@@ -242,6 +342,9 @@ void HRenderApp::onResize(uint32_t width, uint32_t height)
 
 void HRenderApp::onFrameRender(RenderContext* context, const ref<Fbo>& target)
 {
+    const double previousAppSeconds = getFrameRate().getLastFrameTime();
+    if (mRenderedFrames && mAppFrameIntervals.size() < 10000 && previousAppSeconds > 0. && std::isfinite(previousAppSeconds))
+        mAppFrameIntervals.push_back({{"completedFrame",mRenderedFrames},{"appFrameMs",previousAppSeconds*1000.}});
     if (mpScene && mOptions.cameraStepX != 0.f && mRenderedFrames > 0)
     {
         auto camera = mpScene->getCamera();
@@ -273,19 +376,48 @@ void HRenderApp::onFrameRender(RenderContext* context, const ref<Fbo>& target)
     context->clearFbo(frameTarget.get(), float4(0.07f, 0.10f, 0.14f, 1), 1.0f, 0, FboAttachmentType::All);
     if (mpScene)
     {
+        if (mpSceneUpdateTimer) mpSceneUpdateTimer->begin();
+        if (mOptions.lightChangeAtFrame && mRenderedFrames + 1 == mOptions.lightChangeAtFrame)
+        {
+            require(bool(mpQuality), "controlled light change requires quality renderer");
+            for (uint32_t i=0;i<mpScene->getLightCount();++i)
+                mpScene->getLight(i)->setIntensity(mpScene->getLight(i)->getIntensity()*mOptions.lightScale);
+            mReport["controlledLightChange"]={{"frame",mRenderedFrames+1},{"scale",mOptions.lightScale}};
+        }
         const auto updates = mpScene->update(context, getGlobalClock().getTime());
-        require(!is_set(updates, IScene::UpdateFlags::GeometryChanged), "static preview geometry changed");
+        // setMeshVertices() replaces Scene::mUpdates. Retain simultaneous
+        // light/material changes for source-quota and history invalidation.
+        if (mpQuality) mpQuality->notifySceneUpdates(updates);
+        if (mOptions.waterChangeAtFrame && mRenderedFrames + 1 >= mOptions.waterChangeAtFrame &&
+            (mOptions.waterMotion || mRenderedFrames + 1 == mOptions.waterChangeAtFrame))
+        {
+            require(bool(mpQuality), "controlled water deformation requires quality renderer");
+            const float amplitude = mOptions.waterDeformation * (mOptions.waterMotion ?
+                std::cos(float(mRenderedFrames + 1 - mOptions.waterChangeAtFrame)*.12f) : 1.f);
+            deformWater(context, amplitude);
+            mpQuality->refresh(); mpResources->invalidateHistory();
+            mReport["controlledWaterChange"]={{"firstFrame",mOptions.waterChangeAtFrame},{"latestFrame",mRenderedFrames+1},
+                {"amplitude",amplitude},{"continuous",mOptions.waterMotion},{"meshCount",mWaterMeshes.size()},
+                {"accelerationUpdate","complete static BLAS rebuild after vertex batch"},
+                {"importedAnimationEnabled",mpScene->isAnimated()},
+                {"scope","vertex warp and analytic normal update; not fluid simulation"}};
+        }
+        require(bool(mpQuality) || !is_set(updates, IScene::UpdateFlags::GeometryChanged), "static preview geometry changed");
         const auto historyChanges = IScene::UpdateFlags::MaterialsChanged | IScene::UpdateFlags::EmissiveMaterialsChanged |
             IScene::UpdateFlags::LightsMoved | IScene::UpdateFlags::LightIntensityChanged | IScene::UpdateFlags::LightPropertiesChanged |
             IScene::UpdateFlags::LightCountChanged | IScene::UpdateFlags::LightCollectionChanged | IScene::UpdateFlags::RenderSettingsChanged |
             IScene::UpdateFlags::GeometryMoved | IScene::UpdateFlags::MeshesChanged |
             IScene::UpdateFlags::CameraSwitched | IScene::UpdateFlags::RecompileNeeded;
         if (is_set(updates, historyChanges)) mpResources->invalidateHistory();
+        if (mpSceneUpdateTimer) { mpSceneUpdateTimer->end();mpSceneUpdateTimer->resolve(); }
         mpPipeline->execute(context, mRenderedFrames);
+        if (mpSceneUpdateTimer && mSceneTimings.size()<10000)
+            mSceneTimings.push_back({{"frame",mRenderedFrames+1},{"sceneUpdateGpuMs",mpSceneUpdateTimer->getElapsedTime()}});
+        if (mpQuality && mOptions.profileGpu) mpQuality->recordTimings();
         if (mOptions.renderer != "preview")
         {
-            const std::string channel = mOptions.renderer == "vbuffer" && mOptions.display == "finalOutput" ?
-                "gDiffuseRadianceHitDist" : mOptions.display;
+            const std::string channel = mOptions.referenceFilmMean && mOptions.display == "finalOutput" ? "referenceMean" :
+                (mOptions.renderer == "vbuffer" && mOptions.display == "finalOutput" ? "gDiffuseRadianceHitDist" : mOptions.display);
             auto texture = mpResources->getTexture(channel);
             require(bool(texture), "selected display channel exists: " + channel);
             if (getFormatType(texture->getFormat()) != FormatType::Uint)
@@ -520,7 +652,7 @@ void HRenderApp::saveEvidence(const ref<Fbo>& target, bool snapshot)
     mReport["samplingMode"] = mpVBuffer ? mpVBuffer->getSamplingMode() : mOptions.samplingMode;
     if (!mpAdaptiveSSPMV6) mReport.erase("cameraSampling");
     mReport["photonCount"] = mOptions.photonCount;
-    mReport["denoise"] = (mpAdaptiveSSPM || mpAdaptiveSSPMV6) ? false : (mpDenoise ? mpDenoise->isEnabled() : mOptions.denoise);
+    mReport["denoise"] = (mpAdaptiveSSPM || mpAdaptiveSSPMV6 || mpQuality) ? false : (mpDenoise ? mpDenoise->isEnabled() : mOptions.denoise);
     mReport["enableGlobal"] = mOptions.enableGlobal;
     mReport["enableCaustic"] = mOptions.enableCaustic;
     if (mpVBuffer)
@@ -659,6 +791,15 @@ void HRenderApp::saveEvidence(const ref<Fbo>& target, bool snapshot)
             {"lastExecutedStageGpuMs", {{"generation", s.generationMs}, {"resolve", s.resolveMs},
                 {"kernel", s.kernelMs}, {"compose", s.composeMs}}}, {"stageTimingsValid", s.timingsValid}};
     }
+    if (mpQuality)
+    {
+        mReport["qualitySspm"] = mpQuality->readReport(context);
+        mReport["composition"] = {{"mode", "continuous-surface-photons"}, {"nrdExecuted", false},
+            {"physicalSceneContract", "Lambert receivers and native dielectric; optional full native receiver BSDF"}};
+    }
+    mReport["referenceFilmMean"] = {{"enabled", bool(mpReferenceMean)},
+        {"samples", mpReferenceMean ? std::static_pointer_cast<ReferenceMean>(mpReferenceMean)->samples() : 0u},
+        {"signal", mpReferenceMean ? "referenceMean" : "finalOutput"}};
     const double averageSeconds = getFrameRate().getFrameCount() ? getFrameRate().getAverageFrameTime() : 0.;
     auto timingFrames = nlohmann::ordered_json::array();
     for (const auto& timing : mpPipeline->getFrameTimings())
@@ -669,6 +810,9 @@ void HRenderApp::saveEvidence(const ref<Fbo>& target, bool snapshot)
     }
     mReport["performance"] = {{"gpuProfiling", mOptions.profileGpu}, {"synchronousBenchmarkReadback", mOptions.profileGpu},
         {"warmupFrames", mOptions.benchmarkWarmup}, {"timingFrames", timingFrames},
+        {"sceneUpdateTimingFrames",mSceneTimings},
+        {"appFrameIntervals",mAppFrameIntervals},
+        {"appFrameIntervalScope","wall intervals between application frame starts, attributed to preceding completed frame; windowed includes UI/presentation; includes waits, not isolated CPU compute"},
         {"displayFps", averageSeconds > 0. ? 1. / averageSeconds : 0.}, {"displayFrameMs", averageSeconds * 1000.},
         {"fpsOverlay", true}, {"cameraStepX", mOptions.cameraStepX}};
     if (!captureDirectory.empty())
@@ -682,6 +826,10 @@ void HRenderApp::saveEvidence(const ref<Fbo>& target, bool snapshot)
             std::vector<const char*> names = {"gDiffuseDepth", "gPosW", "gPathInfo", "gNormalWRoughnessMaterialID", "gLinDepth", "gMVec",
                 "gDiffuseRadianceHitDist", "gThp", "gPhotonRadiance", "gPhotonRadianceFinal", "gPhotonImage",
                 "gSpecularRadianceHitDist", "filteredDiffuseRadianceHitDist", "filteredSpecularRadianceHitDist", "finalOutput"};
+            if (mpQuality)
+                names = {"finalOutput", "qualityRaw", "qualityCaustic", "qualityGlobal", "qualityDiagnostic",
+                    "qualityBatchCaustic", "qualityBatchGlobal"};
+            if (mpReferenceMean) names.push_back("referenceMean");
             if (mpAdaptiveSSPM || mpAdaptiveSSPMV6)
             {
                 for (const char* name : {"gEmissive", "sspmReceiverPosition", "sspmReceiverNormalArea", "sspmReceiverSurface",
@@ -693,6 +841,11 @@ void HRenderApp::saveEvidence(const ref<Fbo>& target, bool snapshot)
                     "sspmV6TerminalTriangle0", "sspmV6TerminalTriangle1", "sspmV6TerminalTriangle2", "sspmV6TerminalPrimitive",
                     "sspmV6AuxInfo", "sspmV6AuxCausticFlux", "sspmV6AuxGlobalFlux", "sspmV6QueryInfo", "sspmV6QueryCoordinates"})
                     names.push_back(name);
+            if (!mOptions.captureChannels.empty())
+            {
+                names.clear();
+                for (const auto& name : mOptions.captureChannels) names.push_back(name.c_str());
+            }
             for (const char* name : names)
             {
                 auto texture = mpResources->getTexture(name);
@@ -717,7 +870,7 @@ void HRenderApp::saveEvidence(const ref<Fbo>& target, bool snapshot)
         auto aim = camera->getTarget();
         mReport["camera"] = {{"position", {p.x, p.y, p.z}}, {"target", {aim.x, aim.y, aim.z}},
             {"focalLength", camera->getFocalLength()}, {"aspectRatio", float(target->getWidth()) / target->getHeight()}};
-        if (mpAdaptiveSSPM || mpAdaptiveSSPMV6)
+        if (mpAdaptiveSSPM || mpAdaptiveSSPMV6 || mpQuality)
         {
             auto rows = nlohmann::ordered_json::array();
             const auto& matrix = mpResources->getFrameState().viewProjection;
@@ -726,12 +879,32 @@ void HRenderApp::saveEvidence(const ref<Fbo>& target, bool snapshot)
             mReport["camera"]["viewProjectionIndexedRows"] = rows;
             mReport["camera"]["matrixLayout"] = "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))";
         }
+        auto materials = nlohmann::ordered_json::array();
+        for (const auto& material : mpScene->getMaterials())
+        {
+            nlohmann::ordered_json entry = {{"name",material->getName()}, {"type",uint32_t(material->getType())},
+                {"ior",material->getIndexOfRefraction()}};
+            if (auto* basic=dynamic_cast<BasicMaterial*>(material.get())) entry["baseColor"]=toJson(basic->getBaseColor());
+            materials.push_back(entry);
+        }
+        auto lights = nlohmann::ordered_json::array();
+        for (const auto& light : mpScene->getActiveAnalyticLights())
+        {
+            const auto& data=light->getData();
+            lights.push_back({{"name",light->getName()}, {"type",uint32_t(light->getType())},
+                {"position",{data.posW.x,data.posW.y,data.posW.z}}, {"direction",{data.dirW.x,data.dirW.y,data.dirW.z}},
+                {"intensity",{data.intensity.x,data.intensity.y,data.intensity.z}}, {"openingAngle",data.openingAngle},
+                {"penumbraAngle",data.penumbraAngle}});
+        }
+        mReport["runtimeMaterials"]=materials;mReport["runtimeLights"]=lights;
+        mReport["environmentLighting"]=mpScene->useEnvLight();
+        mReport["displayTransform"]="BGRA8UnormSrgb, exposure 0, no tone mapper or auto exposure";
     }
     mReport["frames"] = mRenderedFrames;
     mReport["lifecycleCompleted"] = mOptions.exerciseLifecycle && mRenderedFrames >= 5;
     mReport["width"] = target->getWidth();
     mReport["height"] = target->getHeight();
-    mReport["success"] = mCompleted || snapshot;
+    mReport["success"] = (mCompleted || snapshot) && (!mpQuality || mReport["qualitySspm"]["valid"].get<bool>());
     mReport["snapshot"] = snapshot;
     if (!reportPath.empty())
     {
@@ -741,6 +914,7 @@ void HRenderApp::saveEvidence(const ref<Fbo>& target, bool snapshot)
         file << mReport.dump(2) << '\n';
     }
     logInfo("HRenderNew {} completed {} frame(s); scene={}, selfTest={}", mOptions.renderer, mRenderedFrames, !mOptions.clearOnly, mOptions.selfTest);
+    if (mpQuality) require(mReport["qualitySspm"]["valid"].get<bool>(), "quality failure; raw evidence and counters saved");
 }
 
 void HRenderApp::onGuiRender(Gui* gui)
@@ -749,16 +923,17 @@ void HRenderApp::onGuiRender(Gui* gui)
     const double seconds = getFrameRate().getFrameCount() ? getFrameRate().getAverageFrameTime() : 0.;
     window.text(seconds > 0. && std::isfinite(seconds) ? fmt::format("FPS: {:.1f} | Frame: {:.2f} ms", 1. / seconds, seconds * 1000.) : "FPS: warming up");
     if (mOptions.profileGpu) window.text("GPU benchmark enabled (synchronized)");
-    uint32_t renderer = mOptions.renderer == "preview" ? 0 : (mOptions.renderer == "vbuffer" ? 1 : (mOptions.renderer == "sspm" ? 2 : (mOptions.renderer == "rtpm" ? 3 : (mOptions.renderer == "sspm-v6" ? 5 : 4))));
-    const Gui::DropdownList renderers = {{0, "Material preview"}, {1, "VBuffer photon surface"}, {2, "SSPM legacy / comparison"}, {3, "RTPM"}, {4, "SSPM v5 / comparison"}, {5, "SSPM v6 / no NRD"}};
+    uint32_t renderer = mOptions.renderer == "sspm-quality" ? 6u : (mOptions.renderer == "preview" ? 0 : (mOptions.renderer == "vbuffer" ? 1 : (mOptions.renderer == "sspm" ? 2 : (mOptions.renderer == "rtpm" ? 3 : (mOptions.renderer == "sspm-v6" ? 5 : 4)))));
+    const Gui::DropdownList renderers = {{0, "Material preview"}, {1, "VBuffer photon surface"}, {2, "SSPM legacy / comparison"}, {3, "RTPM"}, {4, "SSPM v5 / comparison"}, {5, "SSPM v6 / no NRD"}, {6, "SSPM quality / Q0-Q6"}};
     if (window.dropdown("Renderer", renderers, renderer))
     {
         if (renderer == 2 && (mpAdaptiveSSPM || mpAdaptiveSSPMV6)) mOptions.samplingMode = 1;
-        mOptions.renderer = renderer == 0 ? "preview" : (renderer == 1 ? "vbuffer" : (renderer == 2 ? "sspm" : (renderer == 3 ? "rtpm" : (renderer == 5 ? "sspm-v6" : "sspm-adaptive"))));
+        mOptions.renderer = renderer == 6 ? "sspm-quality" : (renderer == 0 ? "preview" : (renderer == 1 ? "vbuffer" : (renderer == 2 ? "sspm" : (renderer == 3 ? "rtpm" : (renderer == 5 ? "sspm-v6" : "sspm-adaptive")))));
         configurePipeline(getDevice()->getRenderContext());
     }
     if (mpDenoise && window.checkbox("NRD", mOptions.denoise)) mpDenoise->setEnabled(mOptions.denoise);
     if (mpSSPM) mpSSPM->renderUI(window);
+    if (mpQuality) mpQuality->renderUI(window);
     if (mpAdaptiveSSPM) { window.text("Native sampling; surface reconstruction; NRD disabled"); mpAdaptiveSSPM->renderUI(window); }
     if (mpAdaptiveSSPMV6)
     {
@@ -814,6 +989,27 @@ int runMain(int argc, char** argv)
     args::Flag disableCoverage(parser, "", "V6 comparison: disable terminal coverage reconstruction.", {"v6-disable-coverage"});
     args::Flag legacyCameraSampling(parser, "", "V6 camera only: reproduce original fixed lobe choices (biased compatibility); photons retain native sampling.", {"legacy-camera-sampling"});
     args::Flag auxCellBins(parser, "", "V6 opt-in: share auxiliary cell deposits only when every original plane predicate accepts.", {"v6-aux-cell-bins"});
+    args::ValueFlag<uint32_t> qualityStage(parser, "stage", "Quality ablation stage Q1-Q6.", {"quality-stage"}, 6);
+    args::ValueFlag<float> radiusC(parser, "world", "Quality caustic world-space bandwidth.", {"quality-radius-c"}, .025f);
+    args::ValueFlag<float> radiusG(parser, "world", "Quality global world-space bandwidth.", {"quality-radius-g"}, .075f);
+    args::Flag noSplit(parser, "", "Quality native stochastic camera control.", {"quality-no-split"});
+    args::Flag noJitter(parser, "", "Quality pixel-center camera control.", {"quality-no-jitter"});
+    args::Flag noAccumulation(parser, "", "Quality disable static unfiltered film mean.", {"quality-no-accumulate"});
+    args::Flag fixedRadius(parser, "", "Quality fixed-bandwidth control.", {"quality-fixed-radius"});
+    args::Flag noFilter(parser, "", "Quality disable spatial reconstruction.", {"quality-no-filter"});
+    args::Flag noTemporal(parser, "", "Quality disable temporal reconstruction.", {"quality-no-temporal"});
+    args::Flag isotropic(parser, "", "Quality isotropic footprint control.", {"quality-isotropic"});
+    args::Flag noWorld(parser, "", "Quality disable world fallback control.", {"quality-no-world"});
+    args::Flag noFast(parser, "", "Quality exact-query performance control.", {"quality-no-fast"});
+    args::Flag adaptiveBudget(parser, "", "Quality reduce motion/change photon allocation with exact source normalization.", {"quality-adaptive-budget"});
+    args::Flag previewReuse(parser, "", "Quality approximate adaptive preview queries; requires accumulation off.", {"quality-preview-reuse"});
+    args::Flag nativeReceivers(parser, "", "Quality evaluate full native BSDF from photon directions.", {"quality-native-receivers"});
+    args::Flag referenceMean(parser, "", "V6 comparison: average unchanged v6 outputs in a separate signal.", {"reference-film-mean"});
+    args::ValueFlag<uint32_t> lightChange(parser, "frame", "Quality evidence: change light before this one-based frame.", {"light-change-at-frame"}, 0);
+    args::ValueFlag<float> lightScale(parser, "scale", "Quality evidence: intensity multiplier.", {"light-scale"}, .25f);
+    args::ValueFlag<uint32_t> waterChange(parser, "frame", "Quality evidence: deform water vertices before this frame.", {"water-change-at-frame"}, 0);
+    args::ValueFlag<float> waterDeformation(parser, "world", "Quality evidence: bounded sinusoidal vertex warp.", {"water-deformation"}, .025f);
+    args::Flag waterMotion(parser, "", "Continue controlled water vertex deformation each frame.", {"water-motion"});
     args::ValueFlag<uint32_t> auxBinCapacity(parser, "bins", "V6 diagnostic active bin capacity; allocated capacity remains fixed.",
         {"v6-aux-bin-capacity"}, hrender::ReceiverPatches::kMaxBins);
     args::ValueFlag<uint32_t> warmup(parser, "frames", "Warmup frames excluded by benchmark analysis.", {"benchmark-warmup"}, 8);
@@ -836,6 +1032,7 @@ int runMain(int argc, char** argv)
     args::ValueFlag<uint32_t> moveAtFrame(parser, "frame", "Translate camera +0.02 x before this one-based frame.", {"move-at-frame"}, 0);
     args::ValueFlag<float> cameraOffsetX(parser, "offset", "Initial camera and target translation along x.", {"camera-offset-x"}, 0.f);
     args::ValueFlag<std::string> captureFrames(parser, "frames", "Comma-separated frame snapshots.", {"capture-frames"});
+    args::ValueFlag<std::string> captureChannels(parser, "channels", "Optional comma-separated evidence channels.", {"capture-channels"});
     args::ValueFlag<std::string> scene(parser, "path", "Scene path.", {"scene"});
     args::ValueFlag<std::string> report(parser, "path", "Write JSON validation evidence.", {"report"});
     args::ValueFlag<std::string> capture(parser, "path", "Capture the last frame.", {"capture-dir"});
@@ -878,6 +1075,34 @@ int runMain(int argc, char** argv)
     options.disableV6Coverage = bool(disableCoverage);
     options.legacyCameraSampling = bool(legacyCameraSampling);
     options.v6AuxCellBins = bool(auxCellBins);
+    options.quality.stage = args::get(qualityStage);
+    options.quality.fastQueries = !bool(noFast);
+    options.quality.adaptiveBudget = bool(adaptiveBudget);
+    options.quality.previewReuse = bool(previewReuse);
+    options.quality.causticRadius = args::get(radiusC); options.quality.globalRadius = args::get(radiusG);
+    options.quality.splitCamera = !noSplit; options.quality.jitter = !noJitter;
+    options.quality.accumulate = !noAccumulation; options.quality.progressive = !fixedRadius;
+    options.quality.spatial = !noFilter; options.quality.temporal = !noTemporal;
+    options.quality.anisotropic = !isotropic; options.quality.worldFallback = !noWorld;
+    options.quality.nativeReceivers = bool(nativeReceivers);
+    options.referenceFilmMean = bool(referenceMean);
+    options.lightChangeAtFrame = args::get(lightChange); options.lightScale = args::get(lightScale);
+    options.waterChangeAtFrame = args::get(waterChange); options.waterDeformation = args::get(waterDeformation);
+    options.waterMotion = bool(waterMotion);
+    if (!std::isfinite(options.lightScale) || options.lightScale < 0.f || !std::isfinite(options.waterDeformation) ||
+        std::abs(options.waterDeformation) > .1f || (options.waterMotion && !options.waterChangeAtFrame))
+        FALCOR_THROW("Invalid controlled dynamic evidence options.");
+    if (captureChannels)
+    {
+        std::stringstream stream(args::get(captureChannels));
+        std::string name;
+        while (std::getline(stream, name, ','))
+        {
+            if (name.empty() || name.find_first_of("/\\:") != std::string::npos) FALCOR_THROW("Invalid evidence channel name.");
+            options.captureChannels.push_back(name);
+        }
+        if (options.captureChannels.empty()) FALCOR_THROW("Empty evidence channel list.");
+    }
     options.v6AuxBinCapacity = args::get(auxBinCapacity);
     options.benchmarkWarmup = args::get(warmup);
     options.kernelMinRadius = args::get(kernelMin);
@@ -893,7 +1118,13 @@ int runMain(int argc, char** argv)
         (options.cameraTargetY && !std::isfinite(*options.cameraTargetY)) ||
         (options.cameraTargetZ && !std::isfinite(*options.cameraTargetZ))) FALCOR_THROW("Camera lens and target must be finite; focal length must be positive.");
     if (options.renderer == "sspm-adaptive" || options.renderer == "sspm-v6") options.samplingMode = 0;
+    if (options.renderer == "sspm-quality")
+    {
+        options.samplingMode = 0;
+        if (!photonCount) options.photonCount = 200000;
+    }
     if (options.legacyCameraSampling && options.renderer != "sspm-v6") FALCOR_THROW("--legacy-camera-sampling requires --renderer sspm-v6.");
+    if (options.referenceFilmMean && options.renderer != "sspm-v6") FALCOR_THROW("--reference-film-mean requires --renderer sspm-v6.");
     if (options.v6AuxCellBins && options.renderer != "sspm-v6") FALCOR_THROW("--v6-aux-cell-bins requires --renderer sspm-v6.");
     if (auxBinCapacity && options.renderer != "sspm-v6") FALCOR_THROW("--v6-aux-bin-capacity requires --renderer sspm-v6.");
     if (options.v6AuxBinCapacity == 0u || options.v6AuxBinCapacity > hrender::ReceiverPatches::kMaxBins)
@@ -919,7 +1150,7 @@ int runMain(int argc, char** argv)
     if (!std::isfinite(options.cameraOffsetX) || !std::isfinite(options.cameraStepX)) FALCOR_THROW("Camera offset/step must be finite.");
     options.enableGlobal = !causticOnly;
     options.enableCaustic = !globalOnly;
-    if (options.renderer != "preview" && options.renderer != "vbuffer" && options.renderer != "sspm" && options.renderer != "sspm-adaptive" && options.renderer != "sspm-v6" && options.renderer != "rtpm")
+    if (options.renderer != "preview" && options.renderer != "vbuffer" && options.renderer != "sspm" && options.renderer != "sspm-adaptive" && options.renderer != "sspm-v6" && options.renderer != "rtpm" && options.renderer != "sspm-quality")
         FALCOR_THROW("Unknown renderer '{}'.", options.renderer);
     if (options.samplingMode > 2 || !options.photonCount || (causticOnly && globalOnly))
         FALCOR_THROW("Invalid sampling mode, photon count or mutually exclusive photon selection.");
