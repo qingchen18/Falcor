@@ -1,0 +1,17 @@
+{
+  "engineCommit": "759aad033ff610fb0d82c74f7e0a508d0096d5f2",
+  "assetPolicy": "Only the procedural MaterialProbe and CC0 Water Caustic are distributed. Other legacy assets remain external.",
+  "scenes": [
+    {
+      "name": "MaterialProbe",
+      "path": "MaterialProbe.pyscene",
+      "purpose": "P2 native material and normal-map GPU contract"
+    }
+  ],
+  "changes": [
+    "Explicit StandardMaterial replaces deprecated Material alias in copied pyscene files.",
+    "Intensity values and opening/penumbra angles retain original numeric values.",
+    "Relative FBX/PBRT/PLY/OBJ and texture paths are preserved entirely under this directory.",
+    "Legacy .fscene and source .blend/.dae/.stl are retained for provenance; they are not selected as runtime scenes."
+  ]
+}

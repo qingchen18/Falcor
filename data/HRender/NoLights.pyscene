@@ -1,0 +1,25 @@
+from falcor import *
+
+# Exercise zero analytic/emissive light paths without relying on imported assets.
+material = StandardMaterial('UnlitDiffuseReceiver')
+material.baseColor = float4(0.7, 0.5, 0.3, 1.0)
+material.roughness = 1.0
+material.metallic = 0.0
+material.emissiveColor = float3(0.0)
+material.emissiveFactor = 0.0
+
+floor = TriangleMesh.createQuad(float2(6.0, 6.0))
+floor_id = sceneBuilder.addTriangleMesh(floor, material)
+sceneBuilder.addMeshInstance(sceneBuilder.addNode('Floor'), floor_id)
+
+box_transform = Transform()
+box_transform.translation = float3(0.0, 0.5, 0.0)
+box_id = sceneBuilder.addTriangleMesh(TriangleMesh.createCube(float3(1.0)), material)
+sceneBuilder.addMeshInstance(sceneBuilder.addNode('Box', box_transform), box_id)
+
+camera = Camera()
+camera.position = float3(0.0, 2.0, 5.0)
+camera.target = float3(0.0, 0.4, 0.0)
+camera.up = float3(0.0, 1.0, 0.0)
+camera.focalLength = 35.0
+sceneBuilder.addCamera(camera)

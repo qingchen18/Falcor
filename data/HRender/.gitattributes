@@ -1,0 +1,2 @@
+# Preserve the imported research payload byte-for-byte, including legacy whitespace.
+scenes/** -text -whitespace

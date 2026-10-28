@@ -437,6 +437,7 @@ add_subdirectory(Source/plugins)
 add_subdirectory(Source/RenderPasses)
 add_subdirectory(Source/Samples)
 add_subdirectory(Source/Tools)
+add_subdirectory(Source/HRender)
 
 add_dependencies(Falcor copy_data_folder copy_scripts_folder)
 
@@ -467,5 +468,5 @@ if(plugin_targets)
     add_dependencies(Mogwai FalcorPython)
 endif()
 
-# Make Mogwai the default startup project in VS.
-set_property(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} PROPERTY VS_STARTUP_PROJECT Mogwai)
+# Make the migrated desktop application the default startup project in VS.
+set_property(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} PROPERTY VS_STARTUP_PROJECT HRenderNew)

@@ -1,0 +1,66 @@
+#pragma once
+#include "Falcor.h"
+#include "Core/SampleApp.h"
+#include "Core/Pass/RasterPass.h"
+#include "Pipeline/ResourceManager.h"
+#include "Pipeline/RenderingPipeline.h"
+#include <nlohmann/json.hpp>
+
+namespace hrender
+{
+struct Options
+{
+    std::filesystem::path scene;
+    std::filesystem::path report;
+    std::filesystem::path captureDirectory;
+    uint32_t frames = 0;
+    bool clearOnly = false;
+    bool selfTest = false;
+    bool exerciseLifecycle = false;
+    std::string renderer = "preview";
+    std::string display = "finalOutput";
+    bool denoise = true;
+    uint32_t samplingMode = 1;
+    uint32_t photonCount = 3000000;
+    uint32_t seed = 1337;
+    bool enableGlobal = true;
+    bool enableCaustic = true;
+    bool asProbe = false;
+    uint32_t causticCapacity = 0;
+    uint32_t globalCapacity = 0;
+    uint32_t moveAtFrame = 0;
+    float cameraOffsetX = 0.f;
+    bool bilateral = false;
+    std::vector<uint32_t> captureFrames;
+};
+
+class HRenderApp : public Falcor::SampleApp
+{
+public:
+    HRenderApp(const Falcor::SampleAppConfig& config, Options options);
+    void onLoad(Falcor::RenderContext* context) override;
+    void onFrameRender(Falcor::RenderContext* context, const Falcor::ref<Falcor::Fbo>& target) override;
+    void onResize(uint32_t width, uint32_t height) override;
+    void onGuiRender(Falcor::Gui* gui) override;
+    bool onKeyEvent(const Falcor::KeyboardEvent& event) override;
+    bool onMouseEvent(const Falcor::MouseEvent& event) override;
+    void onShutdown() override;
+
+private:
+    void loadScene(const std::filesystem::path& path);
+    void configurePipeline(Falcor::RenderContext* context);
+    void validateResources(Falcor::RenderContext* context);
+    void validateMaterials(Falcor::RenderContext* context);
+    void saveEvidence(const Falcor::ref<Falcor::Fbo>& target, bool snapshot = false);
+    Options mOptions;
+    std::shared_ptr<ResourceManager> mpResources;
+    std::unique_ptr<RenderingPipeline> mpPipeline;
+    Falcor::ref<Falcor::Scene> mpScene;
+    Falcor::ref<Falcor::RasterPass> mpPreview;
+    nlohmann::ordered_json mReport;
+    uint32_t mRenderedFrames = 0;
+    bool mCompleted = false;
+    Falcor::float4x4 mPreviousViewProjection = Falcor::float4x4::identity();
+    std::filesystem::path mLoadedScene;
+};
+} // namespace hrender
