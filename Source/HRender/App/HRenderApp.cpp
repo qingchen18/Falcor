@@ -62,6 +62,7 @@ void HRenderApp::onLoad(RenderContext* context)
     mpResources->initializeResources();
     configurePipeline(context);
     mReport["adapter"] = getDevice()->getInfo().adapterName;
+    if (mOptions.auxiliaryPrecisionProbe) validateAuxiliaryPrecision(context);
     if (!mOptions.clearOnly)
     {
         const char* defaultScene = mOptions.renderer == "preview" || mOptions.selfTest ? kDefaultScene :
@@ -92,6 +93,7 @@ void HRenderApp::configurePipeline(RenderContext* context)
     mpVBuffer.reset();
     mpSSPM.reset();
     mpAdaptiveSSPM.reset();
+    mpAdaptiveSSPMV6.reset();
     mpRTPM.reset();
     mpDenoise.reset();
     if (mOptions.renderer == "preview")
@@ -106,9 +108,11 @@ void HRenderApp::configurePipeline(RenderContext* context)
     else
     {
         mpVBuffer = std::make_shared<VBufferPM>(getDevice());
-        mpVBuffer->setAdaptiveSSPM(mOptions.renderer == "sspm-adaptive");
-        if (mOptions.renderer == "sspm-adaptive") mOptions.samplingMode = 0;
-        mpVBuffer->setSamplingMode(mOptions.samplingMode);
+        const bool adaptive = mOptions.renderer == "sspm-adaptive" || mOptions.renderer == "sspm-v6";
+        mpVBuffer->setAdaptiveSSPM(adaptive);
+        mpVBuffer->setEnhancedReceiverCoverage(mOptions.renderer == "sspm-v6");
+        if (adaptive) mOptions.samplingMode = 0;
+        mpVBuffer->setSamplingMode(mOptions.renderer == "sspm-v6" && mOptions.legacyCameraSampling ? 1u : mOptions.samplingMode);
         mpPipeline->addPass(mpVBuffer, context);
         if (mOptions.renderer == "sspm")
         {
@@ -139,6 +143,27 @@ void HRenderApp::configurePipeline(RenderContext* context)
             mpAdaptiveSSPM = std::make_shared<AdaptiveSSPM>(settings);
             mpPipeline->addPass(mpAdaptiveSSPM, context);
         }
+        if (mOptions.renderer == "sspm-v6")
+        {
+            AdaptiveSSPMV6::Settings settings;
+            settings.photonCount = mOptions.photonCount;
+            settings.randomSeed = mOptions.seed;
+            settings.enableGlobal = mOptions.enableGlobal;
+            settings.enableCaustic = mOptions.enableCaustic;
+            settings.regenerateEveryFrame = mOptions.regenerateEveryFrame;
+            settings.minRadius = mOptions.kernelMinRadius;
+            settings.maxRadius = mOptions.kernelMaxRadius;
+            settings.targetPhotons = mOptions.kernelTargetPhotons;
+            settings.normalThreshold = mOptions.kernelNormalThreshold;
+            settings.planeTolerance = mOptions.kernelPlaneTolerance;
+            settings.opaqueFastPath = !mOptions.referencePhotonTraversal;
+            settings.crossfitBandwidth = !mOptions.coupledV6Bandwidth;
+            settings.coverageEnabled = !mOptions.disableV6Coverage;
+            settings.auxiliaryCellAggregation = mOptions.v6AuxCellBins;
+            settings.activeBinCapacity = mOptions.v6AuxBinCapacity;
+            mpAdaptiveSSPMV6 = std::make_shared<AdaptiveSSPMV6>(settings);
+            mpPipeline->addPass(mpAdaptiveSSPMV6, context);
+        }
         if (mOptions.renderer == "rtpm")
         {
             RTPM::Config config;
@@ -162,11 +187,11 @@ void HRenderApp::configurePipeline(RenderContext* context)
     mpResources->clearAll(context); // Includes channels newly requested while initializing passes.
     if (mpScene) mpPipeline->setScene(mpScene);
     mpResources->invalidateHistory();
-    mReport["stage"] = mpAdaptiveSSPM ? "SSPM optimization" : (mOptions.renderer == "preview" ? "P0-P2" : "P3-P6");
+    mReport["stage"] = (mpAdaptiveSSPM || mpAdaptiveSSPMV6) ? "SSPM optimization" : (mOptions.renderer == "preview" ? "P0-P2" : "P3-P6");
     mReport["renderer"] = mOptions.renderer;
-    mReport["photonAlgorithmsMigrated"] = bool(mpSSPM || mpRTPM || mpAdaptiveSSPM);
+    mReport["photonAlgorithmsMigrated"] = bool(mpSSPM || mpRTPM || mpAdaptiveSSPM || mpAdaptiveSSPMV6);
     mReport["samplingMode"] = mOptions.samplingMode;
-    mReport["denoise"] = mpAdaptiveSSPM ? false : mOptions.denoise;
+    mReport["denoise"] = (mpAdaptiveSSPM || mpAdaptiveSSPMV6) ? false : mOptions.denoise;
     mReport["seed"] = mOptions.seed;
     mReport["photonCount"] = mOptions.photonCount;
 }
@@ -178,7 +203,14 @@ void HRenderApp::loadScene(const std::filesystem::path& path)
     auto camera = scene->getCamera();
     camera->setAspectRatio(float(getTargetFbo()->getWidth()) / getTargetFbo()->getHeight());
     camera->setIsAnimated(false);
-    if (mOptions.renderer != "preview") camera->setFocalLength(18.f);
+    if (mOptions.renderer != "preview") camera->setFocalLength(mOptions.cameraFocalLength);
+    if (mOptions.cameraTargetY || mOptions.cameraTargetZ)
+    {
+        auto aim = camera->getTarget();
+        if (mOptions.cameraTargetY) aim.y = *mOptions.cameraTargetY;
+        if (mOptions.cameraTargetZ) aim.z = *mOptions.cameraTargetZ;
+        camera->setTarget(aim);
+    }
     if (mOptions.cameraOffsetX != 0.f)
     {
         camera->setPosition(camera->getPosition() + float3(mOptions.cameraOffsetX, 0, 0));
@@ -287,6 +319,102 @@ void HRenderApp::onFrameRender(RenderContext* context, const ref<Fbo>& target)
     }
 }
 
+void HRenderApp::validateAuxiliaryPrecision(RenderContext* context)
+{
+    constexpr uint32_t eventCount = 4096;
+    constexpr uint32_t powerBits = 0x378c89f9u;
+    constexpr uint32_t shards = ReceiverPatches::kPrivatePowerShards;
+    constexpr double relativeTolerance = 1e-5;
+    static_assert(shards == 8 && eventCount % shards == 0);
+    float input;
+    std::memcpy(&input, &powerBits, sizeof(input));
+    const std::array<double, 3> inputPower = {double(input), double(input) * .5, double(input) * .25};
+    std::array<double, 3> reference;
+    for (size_t c = 0; c < reference.size(); ++c) reference[c] = double(eventCount) * inputPower[c];
+
+    auto bits = mpResources->createBuffer(size_t(shards + 1u) * 16u);
+    auto reduced = mpResources->createStructuredBuffer(16u, 1u);
+    context->clearUAV(bits->getUAV().get(), uint4(0));
+    context->clearUAV(reduced->getUAV().get(), uint4(0));
+    context->uavBarrier(bits.get());
+    context->uavBarrier(reduced.get());
+    const std::string shader = "HRender/Shaders/SSPMAdaptiveV6/AuxPrecisionProbe.cs.slang";
+    auto scatter = ComputePass::create(getDevice(), shader, "scatter");
+    auto var = scatter->getRootVar();
+    var["AuxPrecisionProbeCB"]["eventCount"] = eventCount;
+    var["AuxPrecisionProbeCB"]["powerBits"] = powerBits;
+    var["gProbeWrite"] = bits;
+    scatter->execute(context, eventCount, 1u);
+    context->uavBarrier(bits.get());
+    auto resolve = ComputePass::create(getDevice(), shader, "resolve");
+    auto resolveVar = resolve->getRootVar();
+    resolveVar["gProbeRead"] = bits;
+    resolveVar["gProbeReduced"] = reduced;
+    resolve->execute(context, 1u, 1u);
+    context->uavBarrier(reduced.get());
+    const auto buckets = context->readBuffer<uint32_t>(bits.get());
+    const auto gpuReduced = context->readBuffer<uint32_t>(reduced.get());
+    require(buckets.size() == size_t(shards + 1u) * 4u && gpuReduced.size() == 4u, "auxiliary precision probe readback layout");
+    const auto rgb = [](const std::vector<uint32_t>& values, size_t offset)
+    {
+        std::array<double, 3> result;
+        for (size_t c = 0; c < result.size(); ++c)
+        {
+            float component;
+            std::memcpy(&component, &values[offset + c], sizeof(component));
+            result[c] = double(component);
+        }
+        return result;
+    };
+    auto raw = nlohmann::ordered_json::array();
+    bool countsExact = gpuReduced[3] == eventCount;
+    for (uint32_t i = 0; i <= shards; ++i)
+    {
+        const size_t offset = size_t(i) * 4u;
+        const uint32_t expectedCount = i == 0 ? eventCount : eventCount / shards;
+        countsExact &= buckets[offset + 3u] == expectedCount;
+        raw.push_back({{"bucket", i}, {"role", i == 0 ? "legacy-single-chain" : "private-shard"},
+            {"rgbBits", {buckets[offset], buckets[offset + 1u], buckets[offset + 2u]}},
+            {"powerRGB", rgb(buckets, offset)}, {"count", buckets[offset + 3u]}});
+    }
+    const auto legacyPower = rgb(buckets, 0);
+    const auto shardedPower = rgb(gpuReduced, 0);
+    std::array<double, 3> legacyError, shardedError;
+    bool finite = true, newWithinTolerance = true, oldExposesLoss = true, improvedEveryChannel = true;
+    for (size_t c = 0; c < reference.size(); ++c)
+    {
+        legacyError[c] = (legacyPower[c] - reference[c]) / reference[c];
+        shardedError[c] = (shardedPower[c] - reference[c]) / reference[c];
+        finite &= std::isfinite(legacyPower[c]) && std::isfinite(shardedPower[c]);
+        newWithinTolerance &= std::abs(shardedError[c]) <= relativeTolerance;
+        oldExposesLoss &= std::abs(legacyError[c]) > relativeTolerance;
+        improvedEveryChannel &= std::abs(shardedError[c]) < std::abs(legacyError[c]);
+    }
+    const bool passed = countsExact && finite && newWithinTolerance && oldExposesLoss && improvedEveryChannel;
+    mReport["stage"] = "SSPM auxiliary precision probe";
+    mReport["renderer"] = "aux-precision-probe";
+    mReport["auxiliaryPrecisionProbe"] = {{"passed", passed}, {"gpuExecuted", true},
+        {"numericalReductionVersion", ReceiverPatches::kNumericalReductionVersion}, {"privatePowerShards", shards},
+        {"eventCount", eventCount}, {"inputPowerBitsR", powerBits}, {"inputPowerRGB", inputPower},
+        {"cpuDoubleReferenceRGB", reference}, {"gpuRawBuckets", raw},
+        {"gpuReduced", {{"rgbBits", {gpuReduced[0], gpuReduced[1], gpuReduced[2]}},
+            {"powerRGB", shardedPower}, {"count", gpuReduced[3]}}},
+        {"legacyRelativeErrorRGB", legacyError}, {"shardedRelativeErrorRGB", shardedError},
+        {"acceptance", {{"relativeTolerance", relativeTolerance}, {"countsExact", countsExact}, {"finite", finite},
+            {"newWithinTolerance", newWithinTolerance}, {"oldSingleChainExposesLoss", oldExposesLoss},
+            {"improvedEveryChannel", improvedEveryChannel}}},
+        {"scope", "GPU constant-power CAS and shared balanced reduction; no Scene or DXR; not a replacement for image A/B"}};
+    if (!passed && !mOptions.report.empty())
+    {
+        // Preserve raw failure evidence before raising out of onLoad.
+        if (!mOptions.report.parent_path().empty()) std::filesystem::create_directories(mOptions.report.parent_path());
+        std::ofstream file(mOptions.report);
+        require(bool(file), "open auxiliary precision failure report");
+        file << mReport.dump(2) << '\n';
+    }
+    require(passed, "auxiliary precision probe: exact counts, old-chain loss and improved eight-shard power");
+}
+
 void HRenderApp::validateResources(RenderContext* context)
 {
     auto compute = ComputePass::create(getDevice(), "HRender/Shaders/ResourceProbe.cs.slang");
@@ -390,8 +518,9 @@ void HRenderApp::saveEvidence(const ref<Fbo>& target, bool snapshot)
     const auto reportPath = snapshot ? captureDirectory / "result.json" : mOptions.report;
     auto context = getDevice()->getRenderContext();
     mReport["samplingMode"] = mpVBuffer ? mpVBuffer->getSamplingMode() : mOptions.samplingMode;
+    if (!mpAdaptiveSSPMV6) mReport.erase("cameraSampling");
     mReport["photonCount"] = mOptions.photonCount;
-    mReport["denoise"] = mpAdaptiveSSPM ? false : (mpDenoise ? mpDenoise->isEnabled() : mOptions.denoise);
+    mReport["denoise"] = (mpAdaptiveSSPM || mpAdaptiveSSPMV6) ? false : (mpDenoise ? mpDenoise->isEnabled() : mOptions.denoise);
     mReport["enableGlobal"] = mOptions.enableGlobal;
     mReport["enableCaustic"] = mOptions.enableCaustic;
     if (mpVBuffer)
@@ -464,6 +593,72 @@ void HRenderApp::saveEvidence(const ref<Fbo>& target, bool snapshot)
             {"lastExecutedStageGpuMs", {{"generation", s.generationMs}, {"resolve", s.resolveMs},
                 {"kernel", s.kernelMs}, {"compose", s.composeMs}}}, {"stageTimingsValid", s.timingsValid}};
     }
+    if (mpAdaptiveSSPMV6)
+    {
+        mpAdaptiveSSPMV6->readbackStats(context);
+        const auto& settings = mpAdaptiveSSPMV6->getSettings();
+        const auto& s = mpAdaptiveSSPMV6->getStats();
+        mReport["samplingMode"] = 0;
+        mReport["cameraSampling"] = {{"mode", mpVBuffer->getSamplingMode()},
+            {"policy", mOptions.legacyCameraSampling ? "legacy-fixed-lobe" : "native-importance"},
+            {"biasedCompatibilityPolicy", mOptions.legacyCameraSampling},
+            {"legacyDielectricSelector", .1f}, {"legacyMixtureSelector", .2f},
+            {"invalidSamplesTerminate", true}, {"photonSamplingMode", 0}};
+        mReport["photonCount"] = settings.photonCount;
+        mReport["enableGlobal"] = settings.enableGlobal;
+        mReport["enableCaustic"] = settings.enableCaustic;
+        mReport["nrdHistoryResets"] = 0;
+        const float queryWeight = std::max(1e-4f, 16.f * 1.1920928955078125e-7f * float(std::max(mpResources->getWidth(), mpResources->getHeight())));
+        mReport["composition"] = {{"mode", "surface-irradiance"}, {"fluxSource", "sspmIrradiance"}, {"nrdExecuted", false},
+            {"queryStabilityVersion", 2}, {"primaryPixelQuery", true}, {"minimumQueryWeight", queryWeight}};
+        mReport["adaptiveSettings"] = {{"estimatorVersion", 2}, {"bandwidthSelection", "two-fold-crossfit"}, {"foldCount", 2},
+            {"foldTargetPhotons", .5f * settings.targetPhotons}, {"minRadius", settings.minRadius}, {"maxRadius", settings.maxRadius},
+            {"targetPhotons", settings.targetPhotons}, {"normalThreshold", settings.normalThreshold},
+            {"planeTolerance", settings.planeTolerance}, {"regenerateEveryFrame", settings.regenerateEveryFrame},
+            {"opaqueFastPath", settings.opaqueFastPath}};
+        mReport["adaptiveSettings"]["bandwidthSelection"] = settings.crossfitBandwidth ? "two-fold-crossfit" : "same-sample";
+        mReport["adaptiveSettings"]["crossfitBandwidth"] = settings.crossfitBandwidth;
+        mReport["adaptiveSettings"]["coverageEnabled"] = settings.coverageEnabled;
+        mReport["adaptiveSettings"]["auxiliaryCellAggregation"] = settings.auxiliaryCellAggregation;
+        mReport["adaptiveSettings"]["numericalReductionVersion"] = ReceiverPatches::kNumericalReductionVersion;
+        mReport["adaptiveSettings"]["privatePowerShards"] = ReceiverPatches::kPrivatePowerShards;
+        mReport["adaptiveSettings"]["auxiliaryCapacity"] = {{"maxPatches", ReceiverPatches::kMaxPatches},
+            {"maxNodes", ReceiverPatches::kMaxNodes}, {"maxBins", ReceiverPatches::kMaxBins},
+            {"activeBinCapacity", settings.activeBinCapacity}};
+        mReport["composition"]["queryCoordinatesVersion"] = 1;
+        mReport["composition"]["queryCoordinateSource"] = "sspmV6QueryCoordinates";
+        auto sources = nlohmann::ordered_json::array();
+        for (const auto& allocation : mpAdaptiveSSPMV6->getSourceAllocations())
+            sources.push_back({{"source", allocation.source}, {"fold0", allocation.fold0}, {"fold1", allocation.fold1}});
+        mReport["adaptiveSspm"] = {{"counterReduction", "wave-uniform-with-varying-fallback"},
+            {"sourceAllocations", sources},
+            {"auxiliaryReceiver", {{"activePatches", s.auxActivePatches}, {"nodes", s.auxNodes},
+                {"patchOverflow", s.auxPatchOverflow}, {"nodeOverflow", s.auxNodeOverflow},
+                {"auxDeposits", s.auxDeposits}, {"invalidPatches", s.auxInvalidPatches},
+                {"numericalReductionVersion", ReceiverPatches::kNumericalReductionVersion},
+                {"privatePowerShards", ReceiverPatches::kPrivatePowerShards},
+                {"cellAggregation", {{"enabled", settings.auxiliaryCellAggregation}, {"version", 1},
+                    {"membership", "all-members-original-plane-test; mixed and overflow cells retain private deposits"},
+                    {"physicalDeposits", s.auxPhysicalDeposits}, {"allPassEvents", s.auxAllPassEvents},
+                    {"mixedEvents", s.auxMixedEvents}, {"uniqueBins", s.auxUniqueBins},
+                    {"fallbackCells", s.auxFallbackCells}, {"fallbackPhotonEvents", s.auxFallbackPhotonEvents},
+                    {"binReservations", s.auxBinReservations}, {"binOverflow", s.auxBinOverflow},
+                    {"allFailEvents", s.auxAllFailEvents}}}}},
+            {"stageTimingScope", {{"generation", "Auxiliary receiver preparation, optional cell grouping and photon ray dispatch"},
+                {"resolve", "Main fold flux and auxiliary flux resolve"}, {"kernel", "Main receiver cross-fitted irradiance"},
+                {"compose", "Terminal query, coverage reconstruction and final shading"}}},
+            {"generatedFrames", s.generatedFrames}, {"kernelExecutions", s.kernelExecutions},
+            {"frameSinceReset", s.frameSinceReset}, {"dispatchedPhotons", s.dispatchedPhotons},
+            {"allocatedPhotons", s.allocatedPhotons}, {"analyticPhotons", s.analyticPhotons}, {"emissivePhotons", s.emissivePhotons},
+            {"analyticPhotonsFold0", s.analyticPhotonsFold0}, {"analyticPhotonsFold1", s.analyticPhotonsFold1},
+            {"emissivePhotonsFold0", s.emissivePhotonsFold0}, {"emissivePhotonsFold1", s.emissivePhotonsFold1},
+            {"launchedPhotons", s.launchedPhotons}, {"eligiblePhotons", s.eligiblePhotons}, {"causticHits", s.causticHits},
+            {"globalHits", s.globalHits}, {"screenDeposits", s.screenDeposits}, {"invalidProjection", s.invalidProjection},
+            {"invalidSample", s.invalidSample}, {"geometryRejected", s.geometryRejected}, {"zeroPowerPhotons", s.zeroPowerPhotons},
+            {"depositsBeforeTermination", s.depositsBeforeTermination}, {"cachedKernel", s.cachedKernel},
+            {"lastExecutedStageGpuMs", {{"generation", s.generationMs}, {"resolve", s.resolveMs},
+                {"kernel", s.kernelMs}, {"compose", s.composeMs}}}, {"stageTimingsValid", s.timingsValid}};
+    }
     const double averageSeconds = getFrameRate().getFrameCount() ? getFrameRate().getAverageFrameTime() : 0.;
     auto timingFrames = nlohmann::ordered_json::array();
     for (const auto& timing : mpPipeline->getFrameTimings())
@@ -487,12 +682,17 @@ void HRenderApp::saveEvidence(const ref<Fbo>& target, bool snapshot)
             std::vector<const char*> names = {"gDiffuseDepth", "gPosW", "gPathInfo", "gNormalWRoughnessMaterialID", "gLinDepth", "gMVec",
                 "gDiffuseRadianceHitDist", "gThp", "gPhotonRadiance", "gPhotonRadianceFinal", "gPhotonImage",
                 "gSpecularRadianceHitDist", "filteredDiffuseRadianceHitDist", "filteredSpecularRadianceHitDist", "finalOutput"};
-            if (mpAdaptiveSSPM)
+            if (mpAdaptiveSSPM || mpAdaptiveSSPMV6)
             {
                 for (const char* name : {"gEmissive", "sspmReceiverPosition", "sspmReceiverNormalArea", "sspmReceiverSurface",
                     "sspmTerminalSurface", "sspmTerminalNormal", "sspmCausticFlux", "sspmGlobalFlux", "sspmIrradiance"})
                     names.push_back(name);
             }
+            if (mpAdaptiveSSPMV6)
+                for (const char* name : {"sspmCausticFluxFold0", "sspmCausticFluxFold1", "sspmGlobalFluxFold0", "sspmGlobalFluxFold1",
+                    "sspmV6TerminalTriangle0", "sspmV6TerminalTriangle1", "sspmV6TerminalTriangle2", "sspmV6TerminalPrimitive",
+                    "sspmV6AuxInfo", "sspmV6AuxCausticFlux", "sspmV6AuxGlobalFlux", "sspmV6QueryInfo", "sspmV6QueryCoordinates"})
+                    names.push_back(name);
             for (const char* name : names)
             {
                 auto texture = mpResources->getTexture(name);
@@ -514,8 +714,10 @@ void HRenderApp::saveEvidence(const ref<Fbo>& target, bool snapshot)
     {
         auto camera = mpScene->getCamera();
         auto p = camera->getPosition();
-        mReport["camera"] = {{"position", {p.x, p.y, p.z}}, {"focalLength", camera->getFocalLength()}};
-        if (mpAdaptiveSSPM)
+        auto aim = camera->getTarget();
+        mReport["camera"] = {{"position", {p.x, p.y, p.z}}, {"target", {aim.x, aim.y, aim.z}},
+            {"focalLength", camera->getFocalLength()}, {"aspectRatio", float(target->getWidth()) / target->getHeight()}};
+        if (mpAdaptiveSSPM || mpAdaptiveSSPMV6)
         {
             auto rows = nlohmann::ordered_json::array();
             const auto& matrix = mpResources->getFrameState().viewProjection;
@@ -547,21 +749,28 @@ void HRenderApp::onGuiRender(Gui* gui)
     const double seconds = getFrameRate().getFrameCount() ? getFrameRate().getAverageFrameTime() : 0.;
     window.text(seconds > 0. && std::isfinite(seconds) ? fmt::format("FPS: {:.1f} | Frame: {:.2f} ms", 1. / seconds, seconds * 1000.) : "FPS: warming up");
     if (mOptions.profileGpu) window.text("GPU benchmark enabled (synchronized)");
-    uint32_t renderer = mOptions.renderer == "preview" ? 0 : (mOptions.renderer == "vbuffer" ? 1 : (mOptions.renderer == "sspm" ? 2 : (mOptions.renderer == "rtpm" ? 3 : 4)));
-    const Gui::DropdownList renderers = {{0, "Material preview"}, {1, "VBuffer photon surface"}, {2, "SSPM legacy / comparison"}, {3, "RTPM"}, {4, "SSPM adaptive / no NRD"}};
+    uint32_t renderer = mOptions.renderer == "preview" ? 0 : (mOptions.renderer == "vbuffer" ? 1 : (mOptions.renderer == "sspm" ? 2 : (mOptions.renderer == "rtpm" ? 3 : (mOptions.renderer == "sspm-v6" ? 5 : 4))));
+    const Gui::DropdownList renderers = {{0, "Material preview"}, {1, "VBuffer photon surface"}, {2, "SSPM legacy / comparison"}, {3, "RTPM"}, {4, "SSPM v5 / comparison"}, {5, "SSPM v6 / no NRD"}};
     if (window.dropdown("Renderer", renderers, renderer))
     {
-        if (renderer == 2 && mpAdaptiveSSPM) mOptions.samplingMode = 1;
-        mOptions.renderer = renderer == 0 ? "preview" : (renderer == 1 ? "vbuffer" : (renderer == 2 ? "sspm" : (renderer == 3 ? "rtpm" : "sspm-adaptive")));
+        if (renderer == 2 && (mpAdaptiveSSPM || mpAdaptiveSSPMV6)) mOptions.samplingMode = 1;
+        mOptions.renderer = renderer == 0 ? "preview" : (renderer == 1 ? "vbuffer" : (renderer == 2 ? "sspm" : (renderer == 3 ? "rtpm" : (renderer == 5 ? "sspm-v6" : "sspm-adaptive"))));
         configurePipeline(getDevice()->getRenderContext());
     }
     if (mpDenoise && window.checkbox("NRD", mOptions.denoise)) mpDenoise->setEnabled(mOptions.denoise);
     if (mpSSPM) mpSSPM->renderUI(window);
     if (mpAdaptiveSSPM) { window.text("Native sampling; surface reconstruction; NRD disabled"); mpAdaptiveSSPM->renderUI(window); }
+    if (mpAdaptiveSSPMV6)
+    {
+        window.text("Cross-fitted surface reconstruction; NRD disabled");
+        if (window.checkbox("Original camera sampling", mOptions.legacyCameraSampling)) mpVBuffer->setSamplingMode(mOptions.legacyCameraSampling ? 1u : 0u);
+        if (mOptions.legacyCameraSampling) window.text("Fixed reflection choices (biased compatibility)");
+        mpAdaptiveSSPMV6->renderUI(window);
+    }
     if (mpVBuffer)
     {
         const Gui::DropdownList modes = {{0, "Falcor 9 native"}, {1, "HRender legacy importance"}, {2, "Straight-through reference"}};
-        if (!mpAdaptiveSSPM && window.dropdown("Sampling", modes, mOptions.samplingMode)) configurePipeline(getDevice()->getRenderContext());
+        if (!mpAdaptiveSSPM && !mpAdaptiveSSPMV6 && window.dropdown("Sampling", modes, mOptions.samplingMode)) configurePipeline(getDevice()->getRenderContext());
         Gui::DropdownList channels;
         for (uint32_t i = 0; i < mpResources->getTextureCount(); ++i)
         {
@@ -594,11 +803,19 @@ int runMain(int argc, char** argv)
     args::Flag debugLayer(parser, "", "Enable graphics validation.", {"enable-debug-layer"});
     args::Flag noNrd(parser, "", "Bypass NRD.", {"no-nrd"});
     args::Flag asProbe(parser, "", "Run the independent photon acceleration-structure GPU probe.", {"as-probe"});
+    args::Flag auxPrecisionProbe(parser, "", "Run the independent auxiliary power GPU probe; requires --headless --clear-only.", {"aux-precision-probe"});
     args::Flag bilateral(parser, "", "Enable the optional SSPM diagnostic bilateral filter.", {"bilateral"});
     args::Flag causticOnly(parser, "", "Collect only caustic photons.", {"caustic-only"});
     args::Flag globalOnly(parser, "", "Collect only global photons.", {"global-only"});
     args::Flag profileGpu(parser, "", "Record synchronized per-pass GPU timestamps for benchmarks.", {"profile-gpu"});
     args::Flag regenerate(parser, "", "Generate a new photon batch every frame.", {"regenerate-every-frame"});
+    args::Flag referenceTraversal(parser, "", "V6 reference: force any-hit traversal for opaque triangles too.", {"reference-photon-traversal"});
+    args::Flag coupledBandwidth(parser, "", "V6 comparison: use the same photons to select bandwidth and estimate power.", {"v6-coupled-bandwidth"});
+    args::Flag disableCoverage(parser, "", "V6 comparison: disable terminal coverage reconstruction.", {"v6-disable-coverage"});
+    args::Flag legacyCameraSampling(parser, "", "V6 camera only: reproduce original fixed lobe choices (biased compatibility); photons retain native sampling.", {"legacy-camera-sampling"});
+    args::Flag auxCellBins(parser, "", "V6 opt-in: share auxiliary cell deposits only when every original plane predicate accepts.", {"v6-aux-cell-bins"});
+    args::ValueFlag<uint32_t> auxBinCapacity(parser, "bins", "V6 diagnostic active bin capacity; allocated capacity remains fixed.",
+        {"v6-aux-bin-capacity"}, hrender::ReceiverPatches::kMaxBins);
     args::ValueFlag<uint32_t> warmup(parser, "frames", "Warmup frames excluded by benchmark analysis.", {"benchmark-warmup"}, 8);
     args::ValueFlag<uint32_t> kernelMin(parser, "radius", "Adaptive minimum screen radius.", {"kernel-min-radius"}, 1);
     args::ValueFlag<uint32_t> kernelMax(parser, "radius", "Adaptive maximum screen radius, at most 7.", {"kernel-max-radius"}, 7);
@@ -606,7 +823,10 @@ int runMain(int argc, char** argv)
     args::ValueFlag<float> normalThreshold(parser, "cosine", "Adaptive neighbor normal cosine threshold.", {"kernel-normal-threshold"}, .9f);
     args::ValueFlag<float> planeTolerance(parser, "factor", "Adaptive plane tolerance relative to pixel footprint.", {"kernel-plane-tolerance"}, .25f);
     args::ValueFlag<float> cameraStep(parser, "distance", "Translate camera and target along x each frame.", {"camera-step-x"}, 0.f);
-    args::ValueFlag<std::string> renderer(parser, "name", "preview, vbuffer, sspm, sspm-adaptive or rtpm.", {"renderer"}, "preview");
+    args::ValueFlag<float> cameraFocalLength(parser, "mm", "Camera focal length for photon renderers.", {"camera-focal-length"}, 66.f);
+    args::ValueFlag<float> cameraTargetY(parser, "height", "Override the camera target world y.", {"camera-target-y"});
+    args::ValueFlag<float> cameraTargetZ(parser, "depth", "Override the camera target world z.", {"camera-target-z"});
+    args::ValueFlag<std::string> renderer(parser, "name", "preview, vbuffer, sspm, sspm-adaptive (v5), sspm-v6 or rtpm.", {"renderer"}, "preview");
     args::ValueFlag<std::string> display(parser, "channel", "Displayed resource name.", {"display"}, "finalOutput");
     args::ValueFlag<uint32_t> samplingMode(parser, "mode", "0 native, 1 legacy importance, 2 reference.", {"sampling-mode"}, 1);
     args::ValueFlag<uint32_t> photonCount(parser, "count", "Emitted photon budget.", {"photon-count"}, 3000000);
@@ -620,8 +840,8 @@ int runMain(int argc, char** argv)
     args::ValueFlag<std::string> report(parser, "path", "Write JSON validation evidence.", {"report"});
     args::ValueFlag<std::string> capture(parser, "path", "Capture the last frame.", {"capture-dir"});
     args::ValueFlag<uint32_t> frames(parser, "count", "Stop after this number of frames.", {"frames"});
-    args::ValueFlag<uint32_t> width(parser, "pixels", "Frame width.", {"width"}, 960);
-    args::ValueFlag<uint32_t> height(parser, "pixels", "Frame height.", {"height"}, 540);
+    args::ValueFlag<uint32_t> width(parser, "pixels", "Frame width.", {"width"}, 1920);
+    args::ValueFlag<uint32_t> height(parser, "pixels", "Frame height.", {"height"}, 1080);
     try { parser.ParseCLI(argc, argv); }
     catch (const args::Help&) { std::cout << parser; return 0; }
     catch (const args::ParseError& error) { std::cerr << error.what() << '\n' << parser; return 2; }
@@ -653,6 +873,12 @@ int runMain(int argc, char** argv)
     options.bilateral = bool(bilateral);
     options.profileGpu = bool(profileGpu);
     options.regenerateEveryFrame = bool(regenerate);
+    options.referencePhotonTraversal = bool(referenceTraversal);
+    options.coupledV6Bandwidth = bool(coupledBandwidth);
+    options.disableV6Coverage = bool(disableCoverage);
+    options.legacyCameraSampling = bool(legacyCameraSampling);
+    options.v6AuxCellBins = bool(auxCellBins);
+    options.v6AuxBinCapacity = args::get(auxBinCapacity);
     options.benchmarkWarmup = args::get(warmup);
     options.kernelMinRadius = args::get(kernelMin);
     options.kernelMaxRadius = args::get(kernelMax);
@@ -660,7 +886,18 @@ int runMain(int argc, char** argv)
     options.kernelNormalThreshold = args::get(normalThreshold);
     options.kernelPlaneTolerance = args::get(planeTolerance);
     options.cameraStepX = args::get(cameraStep);
-    if (options.renderer == "sspm-adaptive") options.samplingMode = 0;
+    options.cameraFocalLength = args::get(cameraFocalLength);
+    if (cameraTargetY) options.cameraTargetY = args::get(cameraTargetY);
+    if (cameraTargetZ) options.cameraTargetZ = args::get(cameraTargetZ);
+    if (!std::isfinite(options.cameraFocalLength) || options.cameraFocalLength <= 0.f ||
+        (options.cameraTargetY && !std::isfinite(*options.cameraTargetY)) ||
+        (options.cameraTargetZ && !std::isfinite(*options.cameraTargetZ))) FALCOR_THROW("Camera lens and target must be finite; focal length must be positive.");
+    if (options.renderer == "sspm-adaptive" || options.renderer == "sspm-v6") options.samplingMode = 0;
+    if (options.legacyCameraSampling && options.renderer != "sspm-v6") FALCOR_THROW("--legacy-camera-sampling requires --renderer sspm-v6.");
+    if (options.v6AuxCellBins && options.renderer != "sspm-v6") FALCOR_THROW("--v6-aux-cell-bins requires --renderer sspm-v6.");
+    if (auxBinCapacity && options.renderer != "sspm-v6") FALCOR_THROW("--v6-aux-bin-capacity requires --renderer sspm-v6.");
+    if (options.v6AuxBinCapacity == 0u || options.v6AuxBinCapacity > hrender::ReceiverPatches::kMaxBins)
+        FALCOR_THROW("--v6-aux-bin-capacity must be in [1,1048576].");
     if (captureFrames)
     {
         std::stringstream stream(args::get(captureFrames));
@@ -675,10 +912,14 @@ int runMain(int argc, char** argv)
     }
     options.denoise = !noNrd;
     options.asProbe = bool(asProbe);
+    options.auxiliaryPrecisionProbe = bool(auxPrecisionProbe);
+    if (options.auxiliaryPrecisionProbe && (!config.headless || !options.clearOnly || options.renderer != "preview" ||
+        options.selfTest || options.asProbe || options.exerciseLifecycle))
+        FALCOR_THROW("--aux-precision-probe requires --headless --clear-only with the preview renderer and no other probes/lifecycle.");
     if (!std::isfinite(options.cameraOffsetX) || !std::isfinite(options.cameraStepX)) FALCOR_THROW("Camera offset/step must be finite.");
     options.enableGlobal = !causticOnly;
     options.enableCaustic = !globalOnly;
-    if (options.renderer != "preview" && options.renderer != "vbuffer" && options.renderer != "sspm" && options.renderer != "sspm-adaptive" && options.renderer != "rtpm")
+    if (options.renderer != "preview" && options.renderer != "vbuffer" && options.renderer != "sspm" && options.renderer != "sspm-adaptive" && options.renderer != "sspm-v6" && options.renderer != "rtpm")
         FALCOR_THROW("Unknown renderer '{}'.", options.renderer);
     if (options.samplingMode > 2 || !options.photonCount || (causticOnly && globalOnly))
         FALCOR_THROW("Invalid sampling mode, photon count or mutually exclusive photon selection.");

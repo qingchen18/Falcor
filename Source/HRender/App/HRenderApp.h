@@ -8,8 +8,10 @@
 #include "Passes/VBufferPM.h"
 #include "Passes/SSPM.h"
 #include "Passes/AdaptiveSSPM.h"
+#include "Passes/AdaptiveSSPMV6.h"
 #include "Passes/RTPM.h"
 #include <nlohmann/json.hpp>
+#include <optional>
 
 namespace hrender
 {
@@ -31,6 +33,7 @@ struct Options
     bool enableGlobal = true;
     bool enableCaustic = true;
     bool asProbe = false;
+    bool auxiliaryPrecisionProbe = false;
     uint32_t causticCapacity = 0;
     uint32_t globalCapacity = 0;
     uint32_t moveAtFrame = 0;
@@ -38,6 +41,12 @@ struct Options
     bool bilateral = false;
     bool profileGpu = false;
     bool regenerateEveryFrame = false;
+    bool referencePhotonTraversal = true;
+    bool coupledV6Bandwidth = false;
+    bool disableV6Coverage = false;
+    bool legacyCameraSampling = false;
+    bool v6AuxCellBins = false;
+    uint32_t v6AuxBinCapacity = ReceiverPatches::kMaxBins;
     uint32_t benchmarkWarmup = 8;
     uint32_t kernelMinRadius = 1;
     uint32_t kernelMaxRadius = 7;
@@ -45,6 +54,9 @@ struct Options
     float kernelNormalThreshold = 0.9f;
     float kernelPlaneTolerance = 0.25f;
     float cameraStepX = 0.f;
+    float cameraFocalLength = 66.f;
+    std::optional<float> cameraTargetY;
+    std::optional<float> cameraTargetZ;
     std::vector<uint32_t> captureFrames;
 };
 
@@ -65,6 +77,7 @@ private:
     void configurePipeline(Falcor::RenderContext* context);
     void validateResources(Falcor::RenderContext* context);
     void validateMaterials(Falcor::RenderContext* context);
+    void validateAuxiliaryPrecision(Falcor::RenderContext* context);
     void saveEvidence(const Falcor::ref<Falcor::Fbo>& target, bool snapshot = false);
     Options mOptions;
     std::shared_ptr<ResourceManager> mpResources;
@@ -73,6 +86,7 @@ private:
     std::shared_ptr<VBufferPM> mpVBuffer;
     std::shared_ptr<SSPM> mpSSPM;
     std::shared_ptr<AdaptiveSSPM> mpAdaptiveSSPM;
+    std::shared_ptr<AdaptiveSSPMV6> mpAdaptiveSSPMV6;
     std::shared_ptr<RTPM> mpRTPM;
     Falcor::ref<Falcor::Scene> mpScene;
     Falcor::ref<Falcor::RasterPass> mpPreview;

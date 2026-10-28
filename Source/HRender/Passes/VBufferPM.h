@@ -29,6 +29,7 @@ public:
     void setScene(const Falcor::ref<Falcor::Scene>& scene) override;
     void setSamplingMode(uint32_t mode);
     void setAdaptiveSSPM(bool enabled);
+    void setEnhancedReceiverCoverage(bool enabled);
     uint32_t getSamplingMode() const { return mSamplingMode; }
     void setMaxPathLength(uint32_t value);
     Statistics readStats(Falcor::RenderContext* context) const;
@@ -43,6 +44,7 @@ private:
     uint32_t mSamplingMode = 1;
     uint32_t mMaxPathLength = 10;
     bool mAdaptiveSSPM = false;
+    bool mEnhancedReceiverCoverage = false;
     bool mReceiverAtlasDirty = true;
     Falcor::uint2 mReceiverAtlasSize = {};
     Falcor::float4x4 mReceiverAtlasViewProjection = Falcor::float4x4::identity();

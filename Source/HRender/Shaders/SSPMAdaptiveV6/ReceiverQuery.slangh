@@ -1,0 +1,68 @@
+#pragma once
+
+// Shared geometry rules for the query fallback and sparse receiver patches.
+// These predicates do not read photon powers/counts or reconstructed colors.
+Texture2D<float4> gPosW;
+Texture2D<float4> gPathInfo;
+Texture2D<float4> sspmTerminalNormal;
+Texture2D<uint2> sspmTerminalSurface;
+Texture2D<float4> gReceiverPosition;
+Texture2D<float4> gReceiverNormalArea;
+Texture2D<uint2> gReceiverSurface;
+
+bool projectTerminal(uint2 pixel, out float2 texel, out int2 center)
+{
+    texel = {};
+    center = {};
+    float4 position = gPosW[pixel];
+    float4 normal = sspmTerminalNormal[pixel];
+    float4 projected = mul(viewProjMat, float4(position.xyz, 1.f));
+    if (position.w <= .5f || normal.w <= .5f || !all(isfinite(projected)) || projected.w <= 0.f) return false;
+    float3 ndc = projected.xyz / projected.w;
+    float2 uv = ndc.xy * float2(.5f, -.5f) + .5f;
+    if (any(uv < 0.f) || any(uv >= 1.f) || ndc.z < 0.f || ndc.z > 1.f) return false;
+    texel = uv * float2(screenDim) - .5f;
+    if (gPathInfo[pixel].x == 1.f) texel = float2(pixel);
+    center = int2(floor(texel + .5f));
+    return true;
+}
+
+bool receiverMatches(int2 q, float3 position, float3 normal, uint2 surface)
+{
+    if (any(q < 0) || any(q >= int2(screenDim))) return false;
+    float4 receiver = gReceiverPosition[q];
+    float4 normalArea = gReceiverNormalArea[q];
+    if (receiver.w <= .5f || normalArea.w <= 0.f || !all(isfinite(receiver)) || !all(isfinite(normalArea)) ||
+        any(gReceiverSurface[q] != surface) || dot(normal, normalArea.xyz) < normalThreshold) return false;
+    return abs(dot(normalArea.xyz, position - receiver.xyz)) <= max(1e-6f, planeTolerance * sqrt(normalArea.w));
+}
+
+float queryMinimumWeight()
+{
+    return max(1e-4f, 16.f * 1.1920928955078125e-7f * float(max(screenDim.x, screenDim.y)));
+}
+
+float bilinearSupportWeight(uint2 pixel, float2 texel)
+{
+    int2 base = int2(floor(texel));
+    float2 fraction = texel - floor(texel);
+    float weight = 0.f;
+    for (uint y = 0u; y < 2u; ++y)
+        for (uint x = 0u; x < 2u; ++x)
+        {
+            int2 q = base + int2(x, y);
+            if (receiverMatches(q, gPosW[pixel].xyz, sspmTerminalNormal[pixel].xyz, sspmTerminalSurface[pixel]))
+                weight += (x ? fraction.x : 1.f - fraction.x) * (y ? fraction.y : 1.f - fraction.y);
+        }
+    return weight;
+}
+
+bool hasQueryGeometry(uint2 pixel, int2 center, uint radius)
+{
+    int r = int(radius);
+    for (int y = -r; y <= r; ++y)
+        for (int x = -r; x <= r; ++x)
+            if (receiverMatches(center + int2(x, y), gPosW[pixel].xyz,
+                                sspmTerminalNormal[pixel].xyz, sspmTerminalSurface[pixel])) return true;
+    return false;
+}

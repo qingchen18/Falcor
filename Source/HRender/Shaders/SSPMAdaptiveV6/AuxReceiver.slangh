@@ -1,0 +1,123 @@
+#pragma once
+#include "AuxiliaryTypes.slangh"
+#include "AuxiliaryPower.slangh"
+Texture2D<uint> gAuxHeads;
+StructuredBuffer<uint2> gAuxNodes;
+StructuredBuffer<AuxiliaryReceiverPatch> gAuxPatches;
+Texture2D<uint> gAuxGroupHeads;
+StructuredBuffer<AuxiliaryReceiverBin> gAuxBins;
+StructuredBuffer<uint> gAuxMemberNext;
+RWByteAddressBuffer gAuxCausticBits;
+RWByteAddressBuffer gAuxGlobalBits;
+RWByteAddressBuffer gAuxBinCausticBits;
+RWByteAddressBuffer gAuxBinGlobalBits;
+RWStructuredBuffer<uint> gAuxCounters;
+
+bool auxiliaryPlaneMatches(AuxiliaryReceiverPatch patch, float3 position)
+{
+    // This is the original per-terminal expression and area-dependent limit.
+    // A common primitive is never used as a substitute for this predicate.
+    return abs(dot(patch.normalArea.xyz, position - patch.position.xyz)) <=
+           max(1e-6f, gPlaneTolerance * sqrt(patch.normalArea.w));
+}
+
+bool auxiliaryPatchMatches(AuxiliaryReceiverPatch patch, float3 position, float3 normal, uint2 surface, uint primitive)
+{
+    return all(patch.identity.xy == surface) && patch.identity.z == primitive &&
+           dot(normal, patch.normalArea.xyz) >= gNormalThreshold && auxiliaryPlaneMatches(patch, position);
+}
+
+void depositAuxiliaryPrivate(uint patchIndex, uint shard, float3 power, bool caustic)
+{
+    uint index = patchIndex * kAuxPrivatePowerShards + shard;
+    if (caustic) auxiliaryAccumulate(gAuxCausticBits, index, power);
+    else auxiliaryAccumulate(gAuxGlobalBits, index, power);
+    InterlockedAdd(gAuxCounters[4], 1u); // Original logical per-terminal event.
+    if (gAuxCellAggregation) InterlockedAdd(gAuxCounters[6], 1u);
+}
+
+void depositAuxiliaryOriginal(uint node, float3 position, float3 normal, uint2 surface, uint primitive,
+                             float3 power, bool caustic, uint shard)
+{
+    [loop]
+    while (node != kAuxEnd)
+    {
+        uint2 link = gAuxNodes[node];
+        AuxiliaryReceiverPatch patch = gAuxPatches[link.x];
+        if (auxiliaryPatchMatches(patch, position, normal, surface, primitive))
+            depositAuxiliaryPrivate(link.x, shard, power, caustic);
+        node = link.y;
+    }
+}
+
+void depositAuxiliary(float3 position, float3 normal, uint2 surface, uint primitive,
+                      float3 power, bool caustic, uint shard)
+{
+    if ((caustic && !gEnableCaustic) || (!caustic && !gEnableGlobal)) return;
+    float4 projected = mul(viewProjMat, float4(position, 1.f));
+    if (!all(isfinite(projected)) || projected.w <= 0.f) return;
+    float3 ndc = projected.xyz / projected.w;
+    float2 uv = ndc.xy * float2(.5f, -.5f) + .5f;
+    if (any(uv < 0.f) || any(uv >= 1.f) || ndc.z < 0.f || ndc.z > 1.f) return;
+    uint2 pixel = uint2(uv * float2(screenDim));
+    if (!gAuxCellAggregation)
+    {
+        depositAuxiliaryOriginal(gAuxHeads[pixel], position, normal, surface, primitive, power, caustic, shard);
+        return;
+    }
+    uint group = gAuxGroupHeads[pixel];
+    if (group == kAuxFallbackCell)
+    {
+        InterlockedAdd(gAuxCounters[11], 1u);
+        depositAuxiliaryOriginal(gAuxHeads[pixel], position, normal, surface, primitive, power, caustic, shard);
+        return;
+    }
+    [loop]
+    while (group != kAuxEnd)
+    {
+        AuxiliaryReceiverBin bin = gAuxBins[group];
+        if (all(bin.identityAndHead.xy == surface) && bin.identityAndHead.z == primitive &&
+            dot(normal, asfloat(bin.normalAndNext.xyz)) >= gNormalThreshold)
+        {
+            bool allPass = true;
+            uint member = bin.identityAndHead.w;
+            [loop]
+            while (member != kAuxEnd)
+            {
+                AuxiliaryReceiverPatch patch = gAuxPatches[gAuxNodes[member].x];
+                if (!auxiliaryPlaneMatches(patch, position)) { allPass = false; break; }
+                member = gAuxMemberNext[member];
+            }
+            if (allPass)
+            {
+                if (caustic) auxiliaryAccumulate(gAuxBinCausticBits, group, power);
+                else auxiliaryAccumulate(gAuxBinGlobalBits, group, power);
+                InterlockedAdd(gAuxCounters[4], bin.counts.x);
+                InterlockedAdd(gAuxCounters[6], 1u);
+                InterlockedAdd(gAuxCounters[7], 1u);
+            }
+            else
+            {
+                // Keep every original membership when floating-point plane
+                // tests or different clipped areas disagree within a group.
+                uint accepted = 0u;
+                member = bin.identityAndHead.w;
+                [loop]
+                while (member != kAuxEnd)
+                {
+                    uint patchIndex = gAuxNodes[member].x;
+                    AuxiliaryReceiverPatch patch = gAuxPatches[patchIndex];
+                    if (auxiliaryPatchMatches(patch, position, normal, surface, primitive))
+                    {
+                        depositAuxiliaryPrivate(patchIndex, shard, power, caustic);
+                        ++accepted;
+                    }
+                    member = gAuxMemberNext[member];
+                }
+                if (accepted > 0u) InterlockedAdd(gAuxCounters[8], 1u);
+                else InterlockedAdd(gAuxCounters[14], 1u);
+            }
+        }
+        group = bin.normalAndNext.w;
+    }
+}

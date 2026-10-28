@@ -27,6 +27,12 @@ bool VBufferPM::initialize(RenderContext* context, const ResourceManager::Shared
     resources->requestTextureResource("sspmReceiverSurface", ResourceFormat::RG32Uint);
     resources->requestTextureResource("sspmTerminalNormal", ResourceFormat::RGBA32Float);
     resources->requestTextureResource("sspmTerminalSurface", ResourceFormat::RG32Uint);
+    if (mEnhancedReceiverCoverage)
+    {
+        for (const char* name : {"sspmV6TerminalTriangle0", "sspmV6TerminalTriangle1", "sspmV6TerminalTriangle2"})
+            resources->requestTextureResource(name, ResourceFormat::RGBA32Float);
+        resources->requestTextureResource("sspmV6TerminalPrimitive", ResourceFormat::R32Uint);
+    }
     resources->initializeResources();
     mpStatistics = mpDevice->createStructuredBuffer(sizeof(uint32_t), 8);
     context->clearUAV(mpStatistics->getUAV().get(), uint4(0));
@@ -52,6 +58,16 @@ void VBufferPM::setAdaptiveSSPM(bool enabled)
     if (mAdaptiveSSPM != enabled) { mAdaptiveSSPM = enabled; mReceiverAtlasDirty = true; refresh(); }
 }
 
+void VBufferPM::setEnhancedReceiverCoverage(bool enabled)
+{
+    if (mEnhancedReceiverCoverage == enabled) return;
+    mEnhancedReceiverCoverage = enabled;
+    mpProgram = nullptr;
+    mpVars = nullptr;
+    mReceiverAtlasDirty = true;
+    refresh();
+}
+
 void VBufferPM::setMaxPathLength(uint32_t value)
 {
     if (!value || value > 64) FALCOR_THROW("VBufferPM path length must be in [1,64]");
@@ -66,7 +82,8 @@ void VBufferPM::createProgram()
         FALCOR_THROW("VBufferPM currently supports triangle research scenes only");
     ProgramDesc desc;
     desc.addShaderModules(mpScene->getShaderModules());
-    desc.addShaderLibrary("HRender/Shaders/VBufferPM/VBufferPM.rt.slang");
+    desc.addShaderLibrary(mEnhancedReceiverCoverage ? "HRender/Shaders/VBufferPMV6/VBufferPM.rt.slang"
+                                                   : "HRender/Shaders/VBufferPM/VBufferPM.rt.slang");
     desc.addTypeConformances(mpScene->getTypeConformances());
     desc.setMaxPayloadSize(80);
     desc.setMaxAttributeSize(mpScene->getRaytracingMaxAttributeSize());
@@ -122,10 +139,20 @@ void VBufferPM::execute(RenderContext* context)
         if (mAdaptiveSSPM) mpResources->clearTexture(context, texture, float4(0.f));
         var[name] = texture;
     }
+    if (mEnhancedReceiverCoverage)
+        for (const char* name : {"sspmV6TerminalTriangle0", "sspmV6TerminalTriangle1", "sspmV6TerminalTriangle2",
+                                 "sspmV6TerminalPrimitive"})
+        {
+            auto texture = mpResources->getTexture(name);
+            mpResources->clearTexture(context, texture, float4(0.f));
+            var[name] = texture;
+        }
     context->clearUAV(mpStatistics->getUAV().get(), uint4(0));
     var["gStatistics"] = mpStatistics;
     auto cb = var["PerFrame"];
-    cb["gSamplingMode"] = mAdaptiveSSPM ? 0u : mSamplingMode;
+    // The preserved v5 path keeps its native policy. V6 can explicitly
+    // reproduce the original camera choices without changing photon transport.
+    cb["gSamplingMode"] = mAdaptiveSSPM && !mEnhancedReceiverCoverage ? 0u : mSamplingMode;
     cb["gMaxPathLength"] = mMaxPathLength;
     cb["gRoughnessCutoff"] = 0.5f;
     cb["gHistoryValid"] = mpResources->getFrameState().historyValid ? 1u : 0u;

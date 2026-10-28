@@ -1,0 +1,25 @@
+#pragma once
+
+static const uint kAuxEnd = 0xffffffffu;
+static const uint kAuxFallbackCell = 0xfffffffeu;
+
+struct AuxiliaryReceiverPatch
+{
+    uint4 identity; // instance, material, primitive, terminal pixel index
+    float4 normalArea;
+    float4 position;
+    uint4 pixelBounds; // original half-open support: lo.xy, hi.xy
+};
+
+struct AuxiliaryReceiverBin
+{
+    uint4 identityAndHead; // instance, material, primitive, member node head
+    uint4 normalAndNext; // exact oriented-normal bits, next bin in cell
+    uint4 counts; // member count, reserved
+};
+
+bool sameAuxiliaryGroup(AuxiliaryReceiverPatch patch, AuxiliaryReceiverBin bin)
+{
+    return all(patch.identity.xyz == bin.identityAndHead.xyz) &&
+           all(asuint(patch.normalArea.xyz) == bin.normalAndNext.xyz);
+}
