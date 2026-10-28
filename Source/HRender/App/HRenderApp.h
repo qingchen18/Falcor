@@ -41,7 +41,7 @@ struct Options
     bool bilateral = false;
     bool profileGpu = false;
     bool regenerateEveryFrame = false;
-    bool referencePhotonTraversal = true;
+    bool referencePhotonTraversal = false;
     bool coupledV6Bandwidth = false;
     bool disableV6Coverage = false;
     bool legacyCameraSampling = false;
