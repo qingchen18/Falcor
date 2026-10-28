@@ -58,6 +58,16 @@ void VBufferPM::setAdaptiveSSPM(bool enabled)
     if (mAdaptiveSSPM != enabled) { mAdaptiveSSPM = enabled; mReceiverAtlasDirty = true; refresh(); }
 }
 
+void VBufferPM::setTransmissionPolicy(uint32_t policy)
+{
+    if (policy > 2u) FALCOR_THROW("Camera transmission policy must be 0, 1 or 2.");
+    if (mTransmissionPolicy == policy) return;
+    mTransmissionPolicy = policy;
+    mpProgram = nullptr;
+    mpVars = nullptr;
+    refresh();
+}
+
 void VBufferPM::setEnhancedReceiverCoverage(bool enabled)
 {
     if (mEnhancedReceiverCoverage == enabled) return;
@@ -98,6 +108,7 @@ void VBufferPM::createProgram()
     table->setHitGroup(1, mpScene->getGeometryIDs(Scene::GeometryType::TriangleMesh), depth);
     auto defines = mpScene->getSceneDefines();
     defines.add("PAD_RANDOM_NUMBERS", "0");
+    defines.add("HRENDER_WEIGHTED_TRANSMISSION", std::to_string(mTransmissionPolicy));
     mpProgram = Program::create(mpDevice, desc, defines);
     mpVars = RtProgramVars::create(mpDevice, mpProgram, table);
 }

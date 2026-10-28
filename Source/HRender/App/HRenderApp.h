@@ -30,6 +30,8 @@ struct Options
     std::string renderer = "preview";
     std::string display = "finalOutput";
     bool denoise = true;
+    uint32_t gameCameraPolicy = 2; // 0 thesis control, 1 radiance weight, 2 deterministic thesis weight.
+    bool captureRaw = true;
     uint32_t samplingMode = 1;
     uint32_t photonCount = 3000000;
     uint32_t seed = 1337;

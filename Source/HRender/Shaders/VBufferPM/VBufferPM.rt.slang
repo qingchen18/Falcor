@@ -4,6 +4,11 @@ import Scene.Material.MaterialFactory;
 import Utils.Sampling.UniformSampleGenerator;
 import Utils.Math.MathHelpers;
 import HRender.Shaders.LegacySampling;
+import Rendering.Materials.Fresnel;
+
+#ifndef HRENDER_WEIGHTED_TRANSMISSION
+#define HRENDER_WEIGHTED_TRANSMISSION 0
+#endif
 
 cbuffer PerFrame
 {
@@ -86,7 +91,7 @@ void writeTerminal(uint2 pixel, TriangleHit hit, VertexData vertex, ShadingData 
     gVBuffer[pixel] = HitInfo(hit).pack();
     gViewWorld[pixel] = float4(-WorldRayDirection(), 1.f);
     gThp[pixel] = float4(path.throughput, 1.f);
-    if (gAdaptiveSSPM == 0u) gEmissive[pixel] = float4(properties.emission, 1.f);
+    if (gAdaptiveSSPM == 0u && !HRENDER_WEIGHTED_TRANSMISSION) gEmissive[pixel] = float4(properties.emission, 1.f);
     gPosW[pixel] = float4(vertex.posW, 1.f);
     gNormalWRoughnessMaterialID[pixel] = float4(ndir_to_oct_unorm(normal), properties.roughness, 0.f);
     gDiffuseRadianceHitDist[pixel] = float4(properties.diffuseReflectionAlbedo, viewZ);
@@ -123,7 +128,7 @@ void writeTerminal(uint2 pixel, TriangleHit hit, VertexData vertex, ShadingData 
 [shader("miss")]
 void primaryMiss(inout RayData path)
 {
-    path.terminated = 1;
+    path.terminated = 2; // Miss; success is 1, rejected BSDF is 3, nonfinite is 4.
     count(1);
 }
 
@@ -146,7 +151,7 @@ void primaryClosestHit(inout RayData path, BuiltInTriangleIntersectionAttributes
     let properties = material.getProperties(sd);
     path.pathLength++;
     path.pathDistance += RayTCurrent();
-    if (gAdaptiveSSPM != 0u)
+    if (gAdaptiveSSPM != 0u || HRENDER_WEIGHTED_TRANSMISSION)
     {
         float3 emitted = path.throughput * properties.emission;
         if (all(isfinite(emitted)))
@@ -161,22 +166,65 @@ void primaryClosestHit(inout RayData path, BuiltInTriangleIntersectionAttributes
         path.terminated = 1;
         return;
     }
-    BSDFSample sample;
-    bool valid = sampleHRenderMaterial(gScene.materials, sd, material, path.sg, sample, gSamplingMode, hints);
+    BSDFSample sample = {};
+    bool valid = false;
+#if HRENDER_WEIGHTED_TRANSMISSION
+    // Restricted real-time approximation: integrate the first-order transmitted
+    // path and retain TIR. Non-TIR camera reflection is deliberately omitted.
+    bool idealTransmission = false;
+    if (properties.roughness == 0.f && sd.mtl.getMaterialType() == MaterialType::Standard && !sd.mtl.isThinSurface())
+    {
+        let instance = setupLegacyStandardInstance(gScene.materials, sd, hints);
+        if (instance.data.specularTransmission >= 1.f - 1e-6f)
+        {
+            idealTransmission = true;
+            float3 wi = instance.sf.toLocal(sd.V);
+            float cosT;
+            float eta = instance.data.eta;
+            float F = evalFresnelDielectric(eta, wi.z, cosT);
+            bool reflection = F >= 1.f;
+            float3 wo = reflection ? float3(-wi.x, -wi.y, wi.z) : float3(-eta * wi.x, -eta * wi.y, -cosT);
+            sample.wo = instance.sf.fromLocal(wo);
+            // Policy 2 retains the thesis delta-transmission weight (no Fresnel
+            // probability factor or radiance eta^2). It is a biased compatibility
+            // policy, kept separate from policy 1's physical first-order weight.
+            float transmissionWeight = HRENDER_WEIGHTED_TRANSMISSION == 2 ? 1.f : (1.f - F) * eta * eta;
+            sample.weight = reflection ? float3(1.f) : sqrt(instance.data.transmission) * transmissionWeight;
+            sample.pdf = 1.f; // Deterministic material policy, not the original BSDF PDF.
+            sample.lobeType = reflection ? (uint)LobeType::DeltaReflection : (uint)LobeType::DeltaTransmission;
+            valid = wi.z > 0.f && all(isfinite(sample.wo)) && all(isfinite(sample.weight));
+        }
+    }
+    if (!idealTransmission)
+    {
+        if (HRENDER_WEIGHTED_TRANSMISSION == 2)
+            valid = sampleHRenderMaterial(gScene.materials, sd, material, path.sg, sample, gSamplingMode, hints);
+        else valid = material.sample(sd, path.sg, sample, true);
+        // PBRT dielectric samples importance throughput; camera transport is radiance.
+        if (HRENDER_WEIGHTED_TRANSMISSION == 1 && valid && sd.mtl.getMaterialType() == MaterialType::PBRTDielectric && sample.isLobe(LobeType::Transmission))
+        {
+            float ior = float(sd.mtl.getIoR());
+            float eta = sd.frontFacing ? sd.IoR / ior : ior / sd.IoR;
+            sample.weight *= eta * eta;
+        }
+    }
+#else
+    valid = sampleHRenderMaterial(gScene.materials, sd, material, path.sg, sample, gSamplingMode, hints);
+#endif
     if (!valid)
     {
-        path.terminated = 1;
+        path.terminated = 3;
         count(4);
         return;
     }
     if (!all(isfinite(sample.wo)) || !all(isfinite(sample.weight)) || !isfinite(sample.pdf))
     {
-        path.terminated = 1;
+        path.terminated = 4;
         count(7);
         return;
     }
     path.throughput *= sample.weight;
-    if (!all(isfinite(path.throughput))) { path.terminated = 1; count(7); return; }
+    if (!all(isfinite(path.throughput))) { path.terminated = 4; count(7); return; }
     if (sample.isLobe(LobeType::Transmission)) { count(2); path.transmissions++; }
     else count(3);
     path.origin = sd.computeRayOrigin(sample.isLobe(LobeType::Reflection));
@@ -305,6 +353,11 @@ void rayGen()
         ray.TMin = 0.f;
     }
     if (path.terminated == 0u) count(5);
+#if HRENDER_WEIGHTED_TRANSMISSION
+    if (gPosW[pixel].w == 0.f)
+        gPathInfo[pixel] = float4(float(path.pathLength), path.pathDistance, float(path.transmissions),
+                                -float(path.terminated == 0u ? 5u : path.terminated));
+#endif
     if (gAdaptiveSSPM == 0u || gUpdateReceiverAtlas != 0u)
     {
         DepthData depth = {};

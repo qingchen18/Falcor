@@ -24,6 +24,8 @@ public:
         bool enableCaustic = true;
         bool regenerateEveryFrame = false;
         bool useBilateralFilter = false;
+        bool gameMode = false;
+        bool weightedCamera = false;
         float bilateralSigma = 10.f;
         float bilateralRangeSigma = 0.1f;
     };
@@ -61,6 +63,8 @@ public:
     /** Explicit synchronization for diagnostics; not performed in the normal frame loop. */
     void readbackStats(Falcor::RenderContext* context);
     void renderUI(Falcor::Gui::Widgets& widget);
+    // Retain source changes if a controlled vertex update replaces Scene::mUpdates.
+    void notifySceneUpdates(Falcor::IScene::UpdateFlags updates);
 
 private:
     void createPrograms();
@@ -79,6 +83,7 @@ private:
     Falcor::ref<Falcor::ComputePass> mpSplat;
     Falcor::ref<Falcor::ComputePass> mpPost;
     Falcor::ref<Falcor::ComputePass> mpBilateral;
+    Falcor::ref<Falcor::ComputePass> mpGameCompose;
     Falcor::ref<Falcor::Sampler> mpSampler;
     Falcor::ref<Falcor::Buffer> mpFluxBits;
     Falcor::ref<Falcor::Buffer> mpCounters;

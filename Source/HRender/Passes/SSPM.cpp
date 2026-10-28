@@ -34,6 +34,11 @@ void SSPM::setSettings(const Settings& settings)
                        settings.globalRadius, settings.causticRadius, settings.bilateralSigma, settings.bilateralRangeSigma})
         if (!std::isfinite(value)) throw std::invalid_argument("SSPM settings must be finite.");
     mSettings = settings;
+    if (mSettings.gameMode)
+    {
+        mSettings.regenerateEveryFrame = true;
+        mSettings.useBilateralFilter = false;
+    }
     mLightsDirty = true;
     refresh();
 }
@@ -52,6 +57,8 @@ bool SSPM::initialize(RenderContext* context, const ResourceManager::SharedPtr& 
     mpSplat = ComputePass::create(resources->getDevice(), std::string(kShaderRoot) + "Splat.cs.slang");
     mpPost = ComputePass::create(resources->getDevice(), std::string(kShaderRoot) + "PostProcess.cs.slang");
     mpBilateral = ComputePass::create(resources->getDevice(), std::string(kShaderRoot) + "Bilateral.cs.slang");
+    if (mSettings.gameMode)
+        mpGameCompose = ComputePass::create(resources->getDevice(), std::string(kShaderRoot) + "GameCompose.cs.slang");
     createScreenBuffer();
     return true;
 }
@@ -278,6 +285,14 @@ void SSPM::postProcess(RenderContext* context)
     }
 }
 
+void SSPM::notifySceneUpdates(IScene::UpdateFlags updates)
+{
+    if (!mSettings.gameMode) return;
+    const auto lightUpdates = IScene::UpdateFlags::LightsMoved | IScene::UpdateFlags::LightIntensityChanged | IScene::UpdateFlags::LightPropertiesChanged |
+        IScene::UpdateFlags::LightCollectionChanged | IScene::UpdateFlags::LightCountChanged | IScene::UpdateFlags::EmissiveMaterialsChanged | IScene::UpdateFlags::RenderSettingsChanged;
+    if (is_set(updates, lightUpdates)) { mLightsDirty = true; refresh(); }
+}
+
 void SSPM::execute(RenderContext* context)
 {
     if (!mpScene || !mpResources->getWidth() || !mpResources->getHeight()) return;
@@ -294,6 +309,15 @@ void SSPM::execute(RenderContext* context)
     if (mGeneratePending || mSettings.regenerateEveryFrame) generatePhotons(context);
     splatPhotons(context);
     postProcess(context);
+    if (mpGameCompose)
+    {
+        auto var = mpGameCompose->getRootVar();
+        var["PerFrame"]["weightedCamera"] = uint32_t(mSettings.weightedCamera);
+        for (const char* name : {"gSpecularRadianceHitDist", "gDiffuseRadianceHitDist", "gPosW", "gLinDepth", "gThp", "gEmissive", "finalOutput"})
+            var[name] = mpResources->getTexture(name);
+        mpGameCompose->execute(context, uint3(mpResources->getScreenSize(), 1));
+        context->uavBarrier(mpResources->getTexture("finalOutput").get());
+    }
     ++mStatistics.frameSinceReset;
     acknowledgeRefresh();
 }
@@ -321,8 +345,12 @@ void SSPM::renderUI(Gui::Widgets& widget)
     changed |= widget.checkbox("Caustic photons", settings.enableCaustic);
     changed |= widget.var("Photon count", settings.photonCount, 1u, 16000000u, 10000u);
     changed |= widget.var("Max bounces", settings.maxBounces, 1u, 64u);
-    changed |= widget.checkbox("Regenerate every frame", settings.regenerateEveryFrame);
-    changed |= widget.checkbox("Bilateral filter", settings.useBilateralFilter);
+    if (!settings.gameMode)
+    {
+        changed |= widget.checkbox("Regenerate every frame", settings.regenerateEveryFrame);
+        changed |= widget.checkbox("Bilateral filter", settings.useBilateralFilter);
+    }
+    else widget.text("Fresh photons every frame; no image denoising");
     if (changed) setSettings(settings);
     if (widget.button("Regenerate photons")) refresh();
 }

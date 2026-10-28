@@ -15,7 +15,7 @@ The executable defaults to the material preview. Select a renderer explicitly fo
 Optional NRD is retained for the thesis comparison path. Adaptive/game renderers have their own
 documented contracts; the game candidate uses current-frame photons without NRD or radiance history.
 
-Available modes in this commit: `preview`, `vbuffer`, `sspm`, `rtpm`, `sspm-adaptive`, `sspm-v6`, `sspm-quality`, `sspm-realtime`.
+Available modes in this commit: `preview`, `vbuffer`, `sspm`, `rtpm`, `sspm-adaptive`, `sspm-v6`, `sspm-quality`, `sspm-realtime`, `sspm-game`.
 
 ## Verification
 
