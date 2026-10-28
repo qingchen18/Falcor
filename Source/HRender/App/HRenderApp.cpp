@@ -88,6 +88,7 @@ void HRenderApp::onLoad(RenderContext* context)
 void HRenderApp::configurePipeline(RenderContext* context)
 {
     mpPipeline = std::make_unique<RenderingPipeline>(mpResources);
+    mpPipeline->setProfilingEnabled(mOptions.profileGpu);
     mpVBuffer.reset();
     mpSSPM.reset();
     mpRTPM.reset();
@@ -115,6 +116,7 @@ void HRenderApp::configurePipeline(RenderContext* context)
             settings.enableGlobal = mOptions.enableGlobal;
             settings.enableCaustic = mOptions.enableCaustic;
             settings.useBilateralFilter = mOptions.bilateral;
+            settings.regenerateEveryFrame = mOptions.regenerateEveryFrame;
             mpSSPM = std::make_shared<SSPM>(settings);
             mpPipeline->addPass(mpSSPM, context);
         }
@@ -189,6 +191,15 @@ void HRenderApp::onResize(uint32_t width, uint32_t height)
 
 void HRenderApp::onFrameRender(RenderContext* context, const ref<Fbo>& target)
 {
+    const double seconds = getFrameRate().getLastFrameTime();
+    if (mRenderedFrames && seconds > 0. && std::isfinite(seconds))
+        mAppFrameIntervals.push_back({{"completedFrame",mRenderedFrames},{"appFrameMs",seconds*1000.}});
+    if (mpScene && mRenderedFrames && mOptions.cameraStepX != 0.f)
+    {
+        auto camera = mpScene->getCamera();
+        camera->setPosition(camera->getPosition()+float3(mOptions.cameraStepX,0,0));
+        camera->setTarget(camera->getTarget()+float3(mOptions.cameraStepX,0,0));
+    }
     if (mOptions.exerciseLifecycle && mRenderedFrames == 1)
     {
         resizeFrameBuffer(317, 191);
@@ -448,6 +459,16 @@ void HRenderApp::saveEvidence(const ref<Fbo>& target, bool snapshot)
     mReport["height"] = target->getHeight();
     mReport["success"] = mCompleted || snapshot;
     mReport["snapshot"] = snapshot;
+    auto timings = nlohmann::ordered_json::array();
+    for (const auto& timing : mpPipeline->getFrameTimings())
+    {
+        auto passes = nlohmann::ordered_json::array();
+        for (const auto& pass : timing.passes) passes.push_back({{"name",pass.first},{"gpuMs",pass.second}});
+        timings.push_back({{"frame",timing.frame},{"pipelineGpuMs",timing.totalMs},{"passes",passes}});
+    }
+    mReport["performance"] = {{"gpuProfiling",mOptions.profileGpu},{"warmupFrames",mOptions.benchmarkWarmup},
+        {"timingFrames",timings},{"appFrameIntervals",mAppFrameIntervals},
+        {"appFrameIntervalScope","application frame starts; includes waits, not isolated CPU compute"}};
     if (!reportPath.empty())
     {
         if (!reportPath.parent_path().empty()) std::filesystem::create_directories(reportPath.parent_path());
@@ -461,6 +482,8 @@ void HRenderApp::saveEvidence(const ref<Fbo>& target, bool snapshot)
 void HRenderApp::onGuiRender(Gui* gui)
 {
     Gui::Window window(gui, "HRenderNew", {360, 340}, {10, 10});
+    const double seconds = getFrameRate().getAverageFrameTime();
+    window.text(seconds > 0. ? fmt::format("FPS: {:.1f} | Frame: {:.2f} ms",1./seconds,seconds*1000.) : "FPS: warming up");
     uint32_t renderer = mOptions.renderer == "preview" ? 0 : (mOptions.renderer == "vbuffer" ? 1 : (mOptions.renderer == "sspm" ? 2 : 3));
     const Gui::DropdownList renderers = {{0, "Material preview"}, {1, "VBuffer photon surface"}, {2, "SSPM"}, {3, "RTPM"}};
     if (window.dropdown("Renderer", renderers, renderer))
@@ -507,6 +530,10 @@ int runMain(int argc, char** argv)
     args::Flag noNrd(parser, "", "Bypass NRD.", {"no-nrd"});
     args::Flag asProbe(parser, "", "Run the independent photon acceleration-structure GPU probe.", {"as-probe"});
     args::Flag bilateral(parser, "", "Enable the optional SSPM diagnostic bilateral filter.", {"bilateral"});
+    args::Flag profile(parser, "", "Record synchronized GPU pass timings.", {"profile-gpu"});
+    args::Flag regenerate(parser, "", "Trace photons every frame.", {"regenerate-every-frame"});
+    args::ValueFlag<uint32_t> warmup(parser, "frames", "Warmup frames excluded by analysis.", {"benchmark-warmup"}, 8);
+    args::ValueFlag<float> step(parser, "distance", "Move camera and target in x each frame.", {"camera-step-x"}, 0.f);
     args::Flag causticOnly(parser, "", "Collect only caustic photons.", {"caustic-only"});
     args::Flag globalOnly(parser, "", "Collect only global photons.", {"global-only"});
     args::ValueFlag<std::string> renderer(parser, "name", "preview, vbuffer, sspm or rtpm.", {"renderer"}, "preview");
@@ -554,6 +581,11 @@ int runMain(int argc, char** argv)
     options.moveAtFrame = args::get(moveAtFrame);
     options.cameraOffsetX = args::get(cameraOffsetX);
     options.bilateral = bool(bilateral);
+    options.profileGpu = bool(profile);
+    options.regenerateEveryFrame = bool(regenerate);
+    options.benchmarkWarmup = args::get(warmup);
+    options.cameraStepX = args::get(step);
+    if (!std::isfinite(options.cameraStepX)) FALCOR_THROW("Camera step must be finite.");
     if (captureFrames)
     {
         std::stringstream stream(args::get(captureFrames));

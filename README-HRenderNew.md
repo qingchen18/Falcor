@@ -1,18 +1,32 @@
-# HRenderNew
+# HRenderNew SSPM
 
-Falcor 9.0 desktop migration of HRender. The application has no VR entry point.
+Falcor 9.0 desktop migration and screen-space photon-mapping research. No VR path is included.
+The Water Caustic scene is bundled under its CC0 license; other legacy scenes remain external.
 
-This first feature commit contains the desktop preview, explicit GPU resource registry,
-single-camera pass scheduler and material/resource probes. Photon renderers are added
-by subsequent feature commits.
-
-Build on Windows with Visual Studio 2022 and the repository-pinned dependencies:
+## Build and run
 
 ```powershell
 git submodule update --init --recursive
 .\tools\build-hrender.ps1
-python tests/hrender/smoke_delivery.py --phase foundation
+.\build\windows-vs2022\bin\Release\HRenderNew.exe --renderer sspm --no-nrd --width 1920 --height 1080
 ```
 
-The application target is `HRenderNew`. Run it from `build/windows-vs2022/bin/Release`.
-The delivery checks render at 1920x1080; the lifecycle probe also exercises resize.
+The executable defaults to the material preview. Select a renderer explicitly for photon rendering.
+Optional NRD is retained for the thesis comparison path. Adaptive/game renderers have their own
+documented contracts; the game candidate uses current-frame photons without NRD or radiance history.
+
+Available modes in this commit: `preview`, `vbuffer`, `sspm`, `rtpm`.
+
+## Verification
+
+```powershell
+python tests/hrender/smoke_delivery.py --phase all
+```
+
+For intermediate feature commits, select the implemented phase, such as `--phase foundation`,
+`--phase camera`, or `--phase rtpm`. The complete `all` suite is intended for the final delivery.
+Checks use 1920x1080; the lifecycle probe intentionally exercises a smaller framebuffer resize.
+These are bounded build/runtime checks, not certification of game image quality or 60 FPS.
+
+GPU profiling is synchronized. Its pass sum and an unprofiled application frame interval have
+different scopes; neither should be inferred from capture/encoding speed.

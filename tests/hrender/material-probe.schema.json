@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hrender.material-probe.v1",
+  "title": "HRender P2 material probe binary/readback contract",
+  "type": "object",
+  "properties": {
+    "engineCommit": {"const": "759aad033ff610fb0d82c74f7e0a508d0096d5f2"},
+    "strideBytes": {"const": 96},
+    "compatibilityMode": {"enum": [0, 1]},
+    "records": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 8,
+      "items": {"$ref": "#/$defs/record"}
+    }
+  },
+  "required": ["engineCommit", "strideBytes", "compatibilityMode", "records"],
+  "$defs": {
+    "float4": {
+      "type": "array",
+      "items": {"type": "number"},
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "record": {
+      "type": "object",
+      "properties": {
+        "guideNormalRoughness": {"$ref": "#/$defs/float4"},
+        "sampleDirectionPdf": {"$ref": "#/$defs/float4"},
+        "sampleWeightValid": {"$ref": "#/$defs/float4"},
+        "evalSamplePdf": {"$ref": "#/$defs/float4"},
+        "evalDirectionCos": {"$ref": "#/$defs/float4"},
+        "materialInfo": {"$ref": "#/$defs/float4"}
+      },
+      "required": ["guideNormalRoughness", "sampleDirectionPdf", "sampleWeightValid", "evalSamplePdf", "evalDirectionCos", "materialInfo"],
+      "additionalProperties": false
+    }
+  }
+}
