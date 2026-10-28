@@ -3,6 +3,8 @@ add_falcor_executable(HRenderNew)
 target_sources(HRenderNew PRIVATE
     App/HRenderApp.cpp
     App/HRenderApp.h
+    Passes/VBufferPM.cpp
+    Passes/VBufferPM.h
     Pipeline/RenderPass.cpp
     Pipeline/RenderPass.h
     Pipeline/RenderingPipeline.cpp
@@ -13,6 +15,7 @@ target_sources(HRenderNew PRIVATE
     Shaders/LegacySampling.slang
     Shaders/MaterialProbe.cs.slang
     Shaders/ResourceProbe.cs.slang
+    Shaders/VBufferPM/VBufferPM.rt.slang
 )
 target_include_directories(HRenderNew PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(HRenderNew PRIVATE args)

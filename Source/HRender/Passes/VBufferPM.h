@@ -1,0 +1,45 @@
+#pragma once
+
+#include "../Pipeline/RenderPass.h"
+#include <array>
+
+namespace hrender
+{
+/** Records the first rough photon-collection surface after specular transport.
+ * This is application-owned and intentionally distinct from Falcor VBufferRT.
+ */
+class VBufferPM final : public RenderPass
+{
+public:
+    struct Statistics
+    {
+        uint32_t terminalHits = 0;
+        uint32_t misses = 0;
+        uint32_t transmissionEvents = 0;
+        uint32_t reflectionEvents = 0;
+        uint32_t rejectedSamples = 0;
+        uint32_t maxDepth = 0;
+        uint32_t depthHits = 0;
+        uint32_t nonfinite = 0;
+    };
+
+    explicit VBufferPM(Falcor::ref<Falcor::Device> device);
+    bool initialize(Falcor::RenderContext* context, const ResourceManager::SharedPtr& resources) override;
+    void execute(Falcor::RenderContext* context) override;
+    void setScene(const Falcor::ref<Falcor::Scene>& scene) override;
+    void setSamplingMode(uint32_t mode);
+    uint32_t getSamplingMode() const { return mSamplingMode; }
+    void setMaxPathLength(uint32_t value);
+    Statistics readStats(Falcor::RenderContext* context) const;
+    const Falcor::ref<Falcor::Buffer>& getStatisticsBuffer() const { return mpStatistics; }
+
+private:
+    void createProgram();
+    Falcor::ref<Falcor::Device> mpDevice;
+    Falcor::ref<Falcor::Program> mpProgram;
+    Falcor::ref<Falcor::RtProgramVars> mpVars;
+    Falcor::ref<Falcor::Buffer> mpStatistics;
+    uint32_t mSamplingMode = 1;
+    uint32_t mMaxPathLength = 10;
+};
+} // namespace hrender

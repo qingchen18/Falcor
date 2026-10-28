@@ -4,6 +4,7 @@
 #include "Core/Pass/RasterPass.h"
 #include "Pipeline/ResourceManager.h"
 #include "Pipeline/RenderingPipeline.h"
+#include "Passes/VBufferPM.h"
 #include <nlohmann/json.hpp>
 
 namespace hrender
@@ -55,6 +56,7 @@ private:
     Options mOptions;
     std::shared_ptr<ResourceManager> mpResources;
     std::unique_ptr<RenderingPipeline> mpPipeline;
+    std::shared_ptr<VBufferPM> mpVBuffer;
     Falcor::ref<Falcor::Scene> mpScene;
     Falcor::ref<Falcor::RasterPass> mpPreview;
     nlohmann::ordered_json mReport;

@@ -6,6 +6,11 @@
       "name": "MaterialProbe",
       "path": "MaterialProbe.pyscene",
       "purpose": "P2 native material and normal-map GPU contract"
+    },
+    {
+      "name": "water-caustic",
+      "path": "scenes/water-caustic/waterCaustic.pyscene",
+      "purpose": "Original research PBRT water scene"
     }
   ],
   "changes": [

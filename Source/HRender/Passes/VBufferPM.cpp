@@ -1,0 +1,113 @@
+#include "VBufferPM.h"
+#include <algorithm>
+#include <cstring>
+
+using namespace Falcor;
+
+namespace hrender
+{
+VBufferPM::VBufferPM(ref<Device> device) : RenderPass("VBufferPM"), mpDevice(std::move(device))
+{
+    if (!mpDevice) FALCOR_THROW("VBufferPM requires a device");
+}
+
+bool VBufferPM::initialize(RenderContext* context, const ResourceManager::SharedPtr& resources)
+{
+    if (!RenderPass::initialize(context, resources)) return false;
+    // All legacy channels are explicit; no dependency on a preceding raster pass.
+    for (const char* name : {"gViewWorld", "gThp", "gEmissive", "gPosW", "gNormalWRoughnessMaterialID",
+                             "gDiffuseRadianceHitDist", "SVGF_NormalW", "gDiffuseDepth", "gPathInfo"})
+        resources->requestTextureResource(name, ResourceFormat::RGBA32Float);
+    resources->requestTextureResource("gVBuffer", ResourceFormat::RGBA32Uint);
+    resources->requestTextureResource("gLinDepth", ResourceFormat::R32Float);
+    resources->requestTextureResource("gMVec", ResourceFormat::RG32Float);
+    resources->requestTextureResource("SVGF_NormalFwidth", ResourceFormat::RG32Float);
+    resources->initializeResources();
+    mpStatistics = mpDevice->createStructuredBuffer(sizeof(uint32_t), 8);
+    context->clearUAV(mpStatistics->getUAV().get(), uint4(0));
+    return true;
+}
+
+void VBufferPM::setScene(const ref<Scene>& scene)
+{
+    RenderPass::setScene(scene);
+    mpProgram = nullptr;
+    mpVars = nullptr;
+}
+
+void VBufferPM::setSamplingMode(uint32_t mode)
+{
+    if (mode > 2) FALCOR_THROW("VBufferPM sampling mode must be 0, 1 or 2");
+    if (mSamplingMode != mode) { mSamplingMode = mode; refresh(); }
+}
+
+void VBufferPM::setMaxPathLength(uint32_t value)
+{
+    if (!value || value > 64) FALCOR_THROW("VBufferPM path length must be in [1,64]");
+    mMaxPathLength = value;
+    refresh();
+}
+
+void VBufferPM::createProgram()
+{
+    if (!mpScene) return;
+    if (mpScene->hasGeometryType(Scene::GeometryType::Custom))
+        FALCOR_THROW("VBufferPM currently supports triangle research scenes only");
+    ProgramDesc desc;
+    desc.addShaderModules(mpScene->getShaderModules());
+    desc.addShaderLibrary("HRender/Shaders/VBufferPM/VBufferPM.rt.slang");
+    desc.addTypeConformances(mpScene->getTypeConformances());
+    desc.setMaxPayloadSize(80);
+    desc.setMaxAttributeSize(mpScene->getRaytracingMaxAttributeSize());
+    desc.setMaxTraceRecursionDepth(1); // The path loop is in ray generation.
+    auto table = RtBindingTable::create(2, 2, mpScene->getGeometryCount());
+    table->setRayGen(desc.addRayGen("rayGen"));
+    table->setMiss(0, desc.addMiss("primaryMiss"));
+    table->setMiss(1, desc.addMiss("depthMiss"));
+    auto primary = desc.addHitGroup("primaryClosestHit", "primaryAnyHit");
+    auto depth = desc.addHitGroup("depthClosestHit", "depthAnyHit");
+    table->setHitGroup(0, mpScene->getGeometryIDs(Scene::GeometryType::TriangleMesh), primary);
+    table->setHitGroup(1, mpScene->getGeometryIDs(Scene::GeometryType::TriangleMesh), depth);
+    auto defines = mpScene->getSceneDefines();
+    defines.add("PAD_RANDOM_NUMBERS", "0");
+    mpProgram = Program::create(mpDevice, desc, defines);
+    mpVars = RtProgramVars::create(mpDevice, mpProgram, table);
+}
+
+void VBufferPM::execute(RenderContext* context)
+{
+    if (!mpScene) return;
+    if (!mpProgram || is_set(mpScene->getUpdates(), IScene::UpdateFlags::RecompileNeeded)) createProgram();
+    auto var = mpVars->getRootVar();
+    mpScene->bindShaderData(var["gScene"]);
+    for (const char* name : {"gVBuffer", "gViewWorld", "gThp", "gEmissive", "gPosW", "gNormalWRoughnessMaterialID",
+                             "gDiffuseRadianceHitDist", "SVGF_NormalW", "SVGF_NormalFwidth", "gLinDepth", "gMVec", "gPathInfo"})
+    {
+        auto texture = mpResources->getTexture(name);
+        mpResources->clearTexture(context, texture, float4(0.f));
+        var[name] = texture;
+    }
+    auto depth = mpResources->getClearedTexture(context, "gDiffuseDepth", float4(0.f, 0.f, 0.f, 1.f));
+    var["gDiffuseDepth"] = depth;
+    context->clearUAV(mpStatistics->getUAV().get(), uint4(0));
+    var["gStatistics"] = mpStatistics;
+    auto cb = var["PerFrame"];
+    cb["gSamplingMode"] = mSamplingMode;
+    cb["gMaxPathLength"] = mMaxPathLength;
+    cb["gRoughnessCutoff"] = 0.5f;
+    cb["gHistoryValid"] = mpResources->getFrameState().historyValid ? 1u : 0u;
+    mpScene->raytrace(context, mpProgram.get(), mpVars, uint3(mpResources->getScreenSize(), 1));
+    acknowledgeRefresh();
+}
+
+VBufferPM::Statistics VBufferPM::readStats(RenderContext* context) const
+{
+    Statistics result;
+    if (!mpStatistics) return result;
+    const auto bytes = context->readBuffer<uint32_t>(mpStatistics.get());
+    static_assert(sizeof(Statistics) == 8 * sizeof(uint32_t));
+    if (bytes.size() != 8) FALCOR_THROW("VBufferPM statistics layout mismatch");
+    std::memcpy(&result, bytes.data(), sizeof(result));
+    return result;
+}
+} // namespace hrender

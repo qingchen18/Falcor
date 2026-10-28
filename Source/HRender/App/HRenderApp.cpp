@@ -73,19 +73,33 @@ void HRenderApp::onLoad(RenderContext* context)
 void HRenderApp::configurePipeline(RenderContext* context)
 {
     mpPipeline = std::make_unique<RenderingPipeline>(mpResources);
-    mpPipeline->addPass(std::make_shared<PreviewPass>([this](RenderContext* renderContext)
+    mpVBuffer.reset();
+    if (mOptions.renderer == "preview")
     {
-        if (!mpScene) return;
-        mpPreview->getState()->setFbo(getTargetFbo());
-        mpScene->rasterize(renderContext, mpPreview->getState().get(), mpPreview->getVars().get());
-    }), context);
-    mpResources->clearAll(context);
+        mpPipeline->addPass(std::make_shared<PreviewPass>([this](RenderContext* renderContext)
+        {
+            if (!mpScene) return;
+            mpPreview->getState()->setFbo(getTargetFbo());
+            mpScene->rasterize(renderContext, mpPreview->getState().get(), mpPreview->getVars().get());
+        }), context);
+    }
+    else
+    {
+        mpVBuffer = std::make_shared<VBufferPM>(getDevice());
+        mpVBuffer->setSamplingMode(mOptions.samplingMode);
+        mpPipeline->addPass(mpVBuffer, context);
+    }
+    mpResources->clearAll(context); // Includes channels newly requested while initializing passes.
     if (mpScene) mpPipeline->setScene(mpScene);
     mpResources->invalidateHistory();
-    mReport["renderer"] = "preview";
+    mReport["stage"] = mOptions.renderer == "preview" ? "P0-P2" : "P3-P6";
+    mReport["renderer"] = mOptions.renderer;
     mReport["photonAlgorithmsMigrated"] = false;
+    mReport["samplingMode"] = mOptions.samplingMode;
+    mReport["denoise"] = mOptions.denoise;
+    mReport["seed"] = mOptions.seed;
+    mReport["photonCount"] = mOptions.photonCount;
 }
-
 
 void HRenderApp::loadScene(const std::filesystem::path& path)
 {
@@ -155,6 +169,15 @@ void HRenderApp::onFrameRender(RenderContext* context, const ref<Fbo>& target)
             IScene::UpdateFlags::CameraSwitched | IScene::UpdateFlags::RecompileNeeded;
         if (is_set(updates, historyChanges)) mpResources->invalidateHistory();
         mpPipeline->execute(context, mRenderedFrames);
+        if (mOptions.renderer != "preview")
+        {
+            const std::string channel = mOptions.renderer == "vbuffer" && mOptions.display == "finalOutput" ?
+                "gDiffuseRadianceHitDist" : mOptions.display;
+            auto texture = mpResources->getTexture(channel);
+            require(bool(texture), "selected display channel exists: " + channel);
+            if (getFormatType(texture->getFormat()) != FormatType::Uint)
+                context->blit(texture->getSRV(), frameTarget->getColorTexture(0)->getRTV());
+        }
         const auto& state = mpResources->getFrameState();
         if (mOptions.selfTest)
         {
@@ -285,16 +308,43 @@ void HRenderApp::saveEvidence(const ref<Fbo>& target, bool snapshot)
     const auto captureDirectory = snapshot ? mOptions.captureDirectory / ("frame-" + std::to_string(mRenderedFrames)) : mOptions.captureDirectory;
     const auto reportPath = snapshot ? captureDirectory / "result.json" : mOptions.report;
     auto context = getDevice()->getRenderContext();
-    mReport["samplingMode"] = mOptions.samplingMode;
+    mReport["samplingMode"] = mpVBuffer ? mpVBuffer->getSamplingMode() : mOptions.samplingMode;
     mReport["photonCount"] = mOptions.photonCount;
     mReport["denoise"] = false;
     mReport["enableGlobal"] = mOptions.enableGlobal;
     mReport["enableCaustic"] = mOptions.enableCaustic;
+    if (mpVBuffer)
+    {
+        const auto s = mpVBuffer->readStats(context);
+        mReport["vbuffer"] = {{"terminalHits", s.terminalHits}, {"misses", s.misses}, {"transmissionEvents", s.transmissionEvents},
+            {"reflectionEvents", s.reflectionEvents}, {"rejectedSamples", s.rejectedSamples}, {"maxDepth", s.maxDepth},
+            {"depthHits", s.depthHits}, {"nonfinite", s.nonfinite}};
+    }
     if (!captureDirectory.empty())
     {
         std::filesystem::create_directories(captureDirectory);
         target->getColorTexture(0)->captureToFile(0, 0, captureDirectory / "desktop-preview.png", Bitmap::FileFormat::PngFile,
                                                 Bitmap::ExportFlags::None, false);
+        if (mOptions.renderer != "preview")
+        {
+            nlohmann::ordered_json captures = nlohmann::ordered_json::array();
+            for (const char* name : {"gDiffuseDepth", "gPosW", "gPathInfo", "gNormalWRoughnessMaterialID", "gLinDepth", "gMVec",
+                "gDiffuseRadianceHitDist", "gThp", "gPhotonRadiance", "gPhotonRadianceFinal", "gPhotonImage",
+                "gSpecularRadianceHitDist", "filteredDiffuseRadianceHitDist", "filteredSpecularRadianceHitDist", "finalOutput"})
+            {
+                auto texture = mpResources->getTexture(name);
+                if (!texture) continue;
+                texture->captureToFile(0, 0, captureDirectory / (std::string(name) + ".exr"), Bitmap::FileFormat::ExrFile,
+                    Bitmap::ExportFlags::None, false);
+                const auto bytes = mpResources->readTexture(context, texture);
+                std::ofstream file(captureDirectory / (std::string(name) + ".bin"), std::ios::binary);
+                file.write(reinterpret_cast<const char*>(bytes.data()), bytes.size());
+                require(bool(file), "write raw capture");
+                captures.push_back({{"name", name}, {"width", texture->getWidth()}, {"height", texture->getHeight()},
+                    {"format", to_string(texture->getFormat())}, {"bytes", bytes.size()}});
+            }
+            mReport["captures"] = captures;
+        }
     }
     if (mpScene)
     {
@@ -321,6 +371,19 @@ void HRenderApp::saveEvidence(const ref<Fbo>& target, bool snapshot)
 void HRenderApp::onGuiRender(Gui* gui)
 {
     Gui::Window window(gui, "HRenderNew", {360, 340}, {10, 10});
+    const Gui::DropdownList renderers = {{0, "preview"},{1, "vbuffer"}};
+    uint32_t renderer = mOptions.renderer == "preview" ? 0u : 1u;
+    if (window.dropdown("Renderer", renderers, renderer))
+    {
+        const char* names[] = {"preview","vbuffer"};
+        mOptions.renderer = names[renderer];
+        configurePipeline(getDevice()->getRenderContext());
+    }
+    if (mpVBuffer)
+    {
+        const Gui::DropdownList modes = {{0,"Falcor 9 native"},{1,"Legacy importance"},{2,"Reference"}};
+        if (window.dropdown("Sampling", modes, mOptions.samplingMode)) configurePipeline(getDevice()->getRenderContext());
+    }
     if (window.button("Load scene"))
     {
         std::filesystem::path path;
@@ -410,7 +473,7 @@ int runMain(int argc, char** argv)
     if (!std::isfinite(options.cameraOffsetX)) FALCOR_THROW("Camera offset must be finite.");
     options.enableGlobal = !causticOnly;
     options.enableCaustic = !globalOnly;
-    if (options.renderer != "preview")
+    if (options.renderer != "preview" && options.renderer != "vbuffer")
         FALCOR_THROW("Unknown renderer '{}'.", options.renderer);
     if (options.samplingMode > 2 || !options.photonCount || (causticOnly && globalOnly))
         FALCOR_THROW("Invalid sampling mode, photon count or mutually exclusive photon selection.");
