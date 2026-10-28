@@ -25,7 +25,8 @@ def main():
         'camera': [('vbuffer',['--renderer','vbuffer','--scene',str(water),'--frames','2'])],
         'sspm': [('sspm',['--renderer','sspm','--scene',str(water),'--frames','2'])],
         'rtpm': [('rtpm',['--renderer','rtpm','--scene',str(water),'--frames','2']),
-                 ('photon-as',['--clear-only','--as-probe','--frames','2'])],
+                 ('photon-as',['--clear-only','--as-probe','--frames','2']),
+                 ('legacy-nrd',['--renderer','sspm','--scene',str(water),'--frames','2'])],
         'tooling': [('profiled-sspm',['--renderer','sspm','--scene',str(water),'--frames','12',
                                     '--profile-gpu','--benchmark-warmup','2','--regenerate-every-frame','--camera-step-x','.001'])],
         'v5': [('v5',['--renderer','sspm-adaptive','--scene',str(water),'--frames','2','--regenerate-every-frame'])],
@@ -50,7 +51,8 @@ def main():
     for name, flags in jobs:
         report = out/(name+'.json')
         report.unlink(missing_ok=True)
-        command = [str(exe),'--headless','--no-nrd','--width','1920','--height','1080','--photon-count','100000','--seed','1337','--report',str(report),*flags]
+        command = [str(exe),'--headless',*([] if name == 'legacy-nrd' else ['--no-nrd']),
+                   '--width','1920','--height','1080','--photon-count','100000','--seed','1337','--report',str(report),*flags]
         print('START '+name, flush=True)
         with (out/(name+'.log')).open('w', encoding='utf-8') as log:
             result = subprocess.run(command, cwd=exe.parent, env=env, stdout=log, stderr=subprocess.STDOUT, timeout=240)
@@ -60,6 +62,7 @@ def main():
         if name != 'material-lifecycle': assert (data['width'],data['height']) == (1920,1080)
         else: assert data['resourceProbe']['passed'] and data['materialProbe']['passed'] and data['lifecycleCompleted']
         if name == 'photon-as': assert data['photonAsProbe']['passed']
+        if name == 'legacy-nrd': assert data['denoise'] and data['nrdHistoryResets'] > 0
         if name == 'vbuffer': assert data['vbuffer']['terminalHits'] > 0 and data['vbuffer']['nonfinite'] == 0
         if name == 'profiled-sspm':
             assert len(data['performance']['timingFrames']) == 12 and data['sspm']['generatedFrames'] == 12

@@ -5,6 +5,10 @@ target_sources(HRenderNew PRIVATE
     App/HRenderApp.h
     Passes/DenoiseAndShade.cpp
     Passes/DenoiseAndShade.h
+    Passes/PhotonAccelerationStructure.cpp
+    Passes/PhotonAccelerationStructure.h
+    Passes/RTPM.cpp
+    Passes/RTPM.h
     Passes/SSPM.cpp
     Passes/SSPM.h
     Passes/VBufferPM.cpp
@@ -19,7 +23,11 @@ target_sources(HRenderNew PRIVATE
     Shaders/FinalShading.cs.slang
     Shaders/LegacySampling.slang
     Shaders/MaterialProbe.cs.slang
+    Shaders/PhotonAsProbe.rt.slang
     Shaders/PrepareNRD.cs.slang
+    Shaders/RTPM/Collect.rt.slang
+    Shaders/RTPM/Generate.rt.slang
+    Shaders/RTPM/PostProcess.cs.slang
     Shaders/ResourceProbe.cs.slang
     Shaders/SSPM/Bilateral.cs.slang
     Shaders/SSPM/Generate.rt.slang

@@ -7,6 +7,7 @@
 #include "Passes/DenoiseAndShade.h"
 #include "Passes/VBufferPM.h"
 #include "Passes/SSPM.h"
+#include "Passes/RTPM.h"
 #include <nlohmann/json.hpp>
 
 namespace hrender
@@ -61,6 +62,7 @@ private:
     std::shared_ptr<DenoiseAndShade> mpDenoise;
     std::shared_ptr<VBufferPM> mpVBuffer;
     std::shared_ptr<SSPM> mpSSPM;
+    std::shared_ptr<RTPM> mpRTPM;
     Falcor::ref<Falcor::Scene> mpScene;
     Falcor::ref<Falcor::RasterPass> mpPreview;
     nlohmann::ordered_json mReport;

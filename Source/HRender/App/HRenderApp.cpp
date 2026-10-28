@@ -2,6 +2,7 @@
 #include "Core/AssetResolver.h"
 #include "Core/Pass/ComputePass.h"
 #include "Utils/Timing/Clock.h"
+#include "Passes/PhotonAccelerationStructure.h"
 #include <args.hxx>
 #include <algorithm>
 #include <array>
@@ -68,6 +69,20 @@ void HRenderApp::onLoad(RenderContext* context)
         loadScene(mOptions.scene.empty() ? std::filesystem::path(defaultScene) : mOptions.scene);
     }
     if (mOptions.selfTest) validateResources(context);
+    if (mOptions.asProbe)
+    {
+        PhotonAccelerationStructure probe(getDevice());
+        const auto result = probe.runProbe(context);
+        auto cases = nlohmann::ordered_json::array();
+        for (const auto& item : result.cases)
+        {
+            auto hits = nlohmann::ordered_json::array();
+            for (const auto& hit : item.hits) hits.push_back({hit.x, hit.y, hit.z, hit.w});
+            cases.push_back({{"name", item.name}, {"passed", item.passed}, {"hits", hits}});
+        }
+        mReport["photonAsProbe"] = {{"passed", result.passed}, {"overflowRejected", result.overflowRejected}, {"cases", cases}};
+        require(result.passed, "photon AS mask, index, lifetime and overflow probe");
+    }
 }
 
 void HRenderApp::configurePipeline(RenderContext* context)
@@ -75,6 +90,7 @@ void HRenderApp::configurePipeline(RenderContext* context)
     mpPipeline = std::make_unique<RenderingPipeline>(mpResources);
     mpVBuffer.reset();
     mpSSPM.reset();
+    mpRTPM.reset();
     mpDenoise.reset();
     if (mOptions.renderer == "preview")
     {
@@ -102,9 +118,22 @@ void HRenderApp::configurePipeline(RenderContext* context)
             mpSSPM = std::make_shared<SSPM>(settings);
             mpPipeline->addPass(mpSSPM, context);
         }
-        if (mpSSPM)
+        if (mOptions.renderer == "rtpm")
         {
-            mpDenoise = std::make_shared<DenoiseAndShade>(false);
+            RTPM::Config config;
+            config.photonCount = mOptions.photonCount;
+            config.seed = mOptions.seed;
+            config.samplingMode = mOptions.samplingMode;
+            config.collectGlobal = mOptions.enableGlobal;
+            config.collectCaustic = mOptions.enableCaustic;
+            config.causticCapacity = mOptions.causticCapacity;
+            config.globalCapacity = mOptions.globalCapacity;
+            mpRTPM = std::make_shared<RTPM>(config);
+            mpPipeline->addPass(mpRTPM, context);
+        }
+        if (mpSSPM || mpRTPM)
+        {
+            mpDenoise = std::make_shared<DenoiseAndShade>(bool(mpRTPM));
             mpDenoise->setEnabled(mOptions.denoise);
             mpPipeline->addPass(mpDenoise, context);
         }
@@ -114,7 +143,7 @@ void HRenderApp::configurePipeline(RenderContext* context)
     mpResources->invalidateHistory();
     mReport["stage"] = mOptions.renderer == "preview" ? "P0-P2" : "P3-P6";
     mReport["renderer"] = mOptions.renderer;
-    mReport["photonAlgorithmsMigrated"] = bool(mpSSPM);
+    mReport["photonAlgorithmsMigrated"] = bool(mpSSPM || mpRTPM);
     mReport["samplingMode"] = mOptions.samplingMode;
     mReport["denoise"] = mOptions.denoise;
     mReport["seed"] = mOptions.seed;
@@ -368,6 +397,19 @@ void HRenderApp::saveEvidence(const ref<Fbo>& target, bool snapshot)
         mReport["composition"] = {{"mode", mpDenoise->isRadianceInput() ? "radiance" : "albedo-flux"},
             {"fluxSource", mpDenoise->getFinalFluxName()}};
     }
+    if (mpRTPM)
+    {
+        const auto& config = mpRTPM->getConfig();
+        mReport["samplingMode"] = config.samplingMode;
+        mReport["photonCount"] = config.photonCount;
+        mReport["enableGlobal"] = config.collectGlobal;
+        mReport["enableCaustic"] = config.collectCaustic;
+        const auto& s = mpRTPM->getStatistics();
+        mReport["rtpm"] = {{"counts", s.counts}, {"capacities", s.capacities}, {"dropped", s.dropped},
+            {"emittedPhotons", s.emittedPhotons}, {"generationCount", s.generationCount}, {"asBuildCount", s.asBuildCount},
+            {"frameIndex", s.frameIndex}, {"generationAttempts", s.generationAttempts}, {"valid", s.valid},
+            {"overflow", s.overflow}, {"noLights", s.noLights}};
+    }
     if (!captureDirectory.empty())
     {
         std::filesystem::create_directories(captureDirectory);
@@ -419,20 +461,27 @@ void HRenderApp::saveEvidence(const ref<Fbo>& target, bool snapshot)
 void HRenderApp::onGuiRender(Gui* gui)
 {
     Gui::Window window(gui, "HRenderNew", {360, 340}, {10, 10});
-    const Gui::DropdownList renderers = {{0, "preview"},{1, "vbuffer"},{2, "sspm"}};
-    uint32_t renderer = mOptions.renderer == "preview" ? 0u : mOptions.renderer == "vbuffer" ? 1u : 2u;
+    uint32_t renderer = mOptions.renderer == "preview" ? 0 : (mOptions.renderer == "vbuffer" ? 1 : (mOptions.renderer == "sspm" ? 2 : 3));
+    const Gui::DropdownList renderers = {{0, "Material preview"}, {1, "VBuffer photon surface"}, {2, "SSPM"}, {3, "RTPM"}};
     if (window.dropdown("Renderer", renderers, renderer))
     {
-        const char* names[] = {"preview","vbuffer","sspm"};
-        mOptions.renderer = names[renderer];
+        mOptions.renderer = renderer == 0 ? "preview" : (renderer == 1 ? "vbuffer" : (renderer == 2 ? "sspm" : "rtpm"));
         configurePipeline(getDevice()->getRenderContext());
     }
     if (mpDenoise && window.checkbox("NRD", mOptions.denoise)) mpDenoise->setEnabled(mOptions.denoise);
     if (mpSSPM) mpSSPM->renderUI(window);
     if (mpVBuffer)
     {
-        const Gui::DropdownList modes = {{0,"Falcor 9 native"},{1,"Legacy importance"},{2,"Reference"}};
+        const Gui::DropdownList modes = {{0, "Falcor 9 native"}, {1, "HRender legacy importance"}, {2, "Straight-through reference"}};
         if (window.dropdown("Sampling", modes, mOptions.samplingMode)) configurePipeline(getDevice()->getRenderContext());
+        Gui::DropdownList channels;
+        for (uint32_t i = 0; i < mpResources->getTextureCount(); ++i)
+        {
+            auto texture = mpResources->getTexture(i);
+            if (texture && getFormatType(texture->getFormat()) != FormatType::Uint) channels.push_back({i, mpResources->getTextureName(i)});
+        }
+        uint32_t selected = uint32_t(mpResources->getTextureIndex(mOptions.display));
+        if (window.dropdown("Display", channels, selected)) mOptions.display = mpResources->getTextureName(selected);
     }
     if (window.button("Load scene"))
     {
@@ -441,7 +490,6 @@ void HRenderApp::onGuiRender(Gui* gui)
     }
     if (mpScene) mpScene->renderUI(window);
 }
-
 bool HRenderApp::onKeyEvent(const KeyboardEvent& event) { return mpScene && mpScene->onKeyEvent(event); }
 bool HRenderApp::onMouseEvent(const MouseEvent& event) { return mpScene && mpScene->onMouseEvent(event); }
 void HRenderApp::onShutdown() { if (!mCompleted && !mOptions.report.empty()) saveEvidence(getTargetFbo()); }
@@ -523,7 +571,7 @@ int runMain(int argc, char** argv)
     if (!std::isfinite(options.cameraOffsetX)) FALCOR_THROW("Camera offset must be finite.");
     options.enableGlobal = !causticOnly;
     options.enableCaustic = !globalOnly;
-    if (options.renderer != "preview" && options.renderer != "vbuffer" && options.renderer != "sspm")
+    if (options.renderer != "preview" && options.renderer != "vbuffer" && options.renderer != "sspm" && options.renderer != "rtpm")
         FALCOR_THROW("Unknown renderer '{}'.", options.renderer);
     if (options.samplingMode > 2 || !options.photonCount || (causticOnly && globalOnly))
         FALCOR_THROW("Invalid sampling mode, photon count or mutually exclusive photon selection.");
