@@ -41,6 +41,7 @@ target_sources(HRenderNew PRIVATE
 file(GLOB_RECURSE hrender_photon_shaders CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/Shaders/VBufferPM/*.slang"
     "${CMAKE_CURRENT_SOURCE_DIR}/Shaders/SSPM/*.slang"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Shaders/SSPM/*.slangh"
     "${CMAKE_CURRENT_SOURCE_DIR}/Shaders/SSPMAdaptive/*.slang"
     "${CMAKE_CURRENT_SOURCE_DIR}/Shaders/SSPMAdaptiveV6/*.slang"
     "${CMAKE_CURRENT_SOURCE_DIR}/Shaders/SSPMAdaptiveV6/*.slangh"

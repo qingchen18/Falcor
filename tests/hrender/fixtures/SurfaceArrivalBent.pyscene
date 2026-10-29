@@ -1,0 +1,25 @@
+from falcor import *
+
+# Same positions, light and albedo as SurfaceArrivalFlat; tilt only shading normals.
+# Invalid next directions must terminate continuation without deleting incident flux.
+material = PBRTDiffuseMaterial('SurfaceArrivalDiffuse')
+material.baseColor = float4(.6, .4, .2, 1)
+mesh = TriangleMesh()
+normal = float3(.98, .1989974874, 0)
+for p, uv in [(float3(-2,0,-2),float2(0,0)), (float3(2,0,-2),float2(1,0)),
+              (float3(2,0,2),float2(1,1)), (float3(-2,0,2),float2(0,1))]:
+    mesh.addVertex(p, normal, uv)
+mesh.addTriangle(0, 3, 1)
+mesh.addTriangle(1, 3, 2)
+mesh_id = sceneBuilder.addTriangleMesh(mesh, material)
+sceneBuilder.addMeshInstance(sceneBuilder.addNode('Receiver', Transform()), mesh_id)
+light = PointLight('ArrivalPoint')
+light.position = float3(0,2,0)
+light.intensity = float3(16,12,8)
+sceneBuilder.addLight(light)
+camera = Camera()
+camera.position = float3(0,5,0)
+camera.target = float3(0,0,0)
+camera.up = float3(0,0,-1)
+camera.focalLength = 66
+sceneBuilder.addCamera(camera)

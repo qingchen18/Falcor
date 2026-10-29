@@ -1,6 +1,6 @@
 @echo off
 setlocal
-rem Launch the built S2 candidate with the project's existing preset.
+rem Launch the built single-frame SSPM with the selected photon-sampling preset.
 set "PROJECT_ROOT=%~dp0"
 set "LAUNCHER=%PROJECT_ROOT%tools\run-sspm-game.ps1"
 

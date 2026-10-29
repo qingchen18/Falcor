@@ -1,6 +1,7 @@
 #include "VBufferPM.h"
 #include <algorithm>
 #include <cstring>
+#include <cmath>
 
 using namespace Falcor;
 
@@ -85,6 +86,15 @@ void VBufferPM::setMaxPathLength(uint32_t value)
     refresh();
 }
 
+void VBufferPM::setGameReceiverMetadata(bool enabled)
+{
+    if (mGameReceiverMetadata == enabled) return;
+    mGameReceiverMetadata = enabled;
+    mpProgram = nullptr;
+    mpVars = nullptr;
+    refresh();
+}
+
 void VBufferPM::createProgram()
 {
     if (!mpScene) return;
@@ -109,6 +119,7 @@ void VBufferPM::createProgram()
     auto defines = mpScene->getSceneDefines();
     defines.add("PAD_RANDOM_NUMBERS", "0");
     defines.add("HRENDER_WEIGHTED_TRANSMISSION", std::to_string(mTransmissionPolicy));
+    defines.add("HRENDER_GAME_RECEIVERS", mGameReceiverMetadata ? "1" : "0");
     mpProgram = Program::create(mpDevice, desc, defines);
     mpVars = RtProgramVars::create(mpDevice, mpProgram, table);
 }
@@ -141,13 +152,13 @@ void VBufferPM::execute(RenderContext* context)
     for (const char* name : {"sspmReceiverPosition", "sspmReceiverNormalArea", "sspmReceiverSurface"})
     {
         auto texture = mpResources->getTexture(name);
-        if (updateAtlas) mpResources->clearTexture(context, texture, float4(0.f));
+        if (updateAtlas || mGameReceiverMetadata) mpResources->clearTexture(context, texture, float4(0.f));
         var[name] = texture;
     }
     for (const char* name : {"sspmTerminalNormal", "sspmTerminalSurface"})
     {
         auto texture = mpResources->getTexture(name);
-        if (mAdaptiveSSPM) mpResources->clearTexture(context, texture, float4(0.f));
+        if (mAdaptiveSSPM || mGameReceiverMetadata) mpResources->clearTexture(context, texture, float4(0.f));
         var[name] = texture;
     }
     if (mEnhancedReceiverCoverage)
@@ -169,6 +180,11 @@ void VBufferPM::execute(RenderContext* context)
     cb["gHistoryValid"] = mpResources->getFrameState().historyValid ? 1u : 0u;
     cb["gAdaptiveSSPM"] = mAdaptiveSSPM ? 1u : 0u;
     cb["gUpdateReceiverAtlas"] = updateAtlas ? 1u : 0u;
+    if (mGameReceiverMetadata)
+    {
+        const auto p = mpScene->getCamera()->getProjMatrix();
+        cb["gGamePixelScale"] = float2(2.f/(std::abs(p[0][0])*screenSize.x), 2.f/(std::abs(p[1][1])*screenSize.y));
+    }
     mpScene->raytrace(context, mpProgram.get(), mpVars, uint3(mpResources->getScreenSize(), 1));
     if (updateAtlas)
     {

@@ -1,5 +1,6 @@
 #include "SSPM.h"
 #include "Scene/Lights/LightCollection.h"
+#include "Scene/Material/Material.h"
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -14,7 +15,8 @@ namespace
 {
 constexpr uint32_t kDispatchHeight = 512;
 constexpr uint32_t kLightBlockSize = 16;
-constexpr uint32_t kCounterCount = 8;
+constexpr uint32_t kCounterCount = 16;
+constexpr uint32_t kRareReceiverCapacity = 16384;
 constexpr char kShaderRoot[] = "HRender/Shaders/SSPM/";
 }
 
@@ -23,7 +25,9 @@ SSPM::SSPM(const Settings& settings) : RenderPass("SSPM") { setSettings(settings
 
 void SSPM::setSettings(const Settings& settings)
 {
-    if (settings.photonCount == 0 || settings.photonCount > 16000000u || settings.maxBounces == 0 || settings.maxBounces > 64u || settings.samplingMode > 2u)
+    if (settings.statisticsMode > 2u) throw std::invalid_argument("SSPM statistics mode must be 0..2.");
+    if (settings.surfaceMode > 4u) throw std::invalid_argument("SSPM surface mode must be 0..4.");
+    if (settings.photonCount == 0 || settings.photonCount > 16000000u || settings.maxBounces == 0 || settings.maxBounces > 64u || settings.samplingMode > 2u || settings.rouletteMode > 3u)
         throw std::invalid_argument("SSPM requires 1..16M photons, 1..64 bounces and sampling mode 0..2.");
     if (!(settings.rejectionProbability > 0.f && settings.rejectionProbability <= 1.f) ||
         !(settings.globalRadius > 0.f) || !(settings.causticRadius > 0.f) || !(settings.depthTolerance > 0.f) ||
@@ -33,6 +37,8 @@ void SSPM::setSettings(const Settings& settings)
     for (float value : {settings.rejectionProbability, settings.roughnessCutoff, settings.depthTolerance, settings.emissiveScale,
                        settings.globalRadius, settings.causticRadius, settings.bilateralSigma, settings.bilateralRangeSigma})
         if (!std::isfinite(value)) throw std::invalid_argument("SSPM settings must be finite.");
+    mProgramsDirty = mProgramsDirty || mSettings.statisticsMode != settings.statisticsMode ||
+        mSettings.surfaceMode != settings.surfaceMode || mSettings.independentDeposit != settings.independentDeposit;
     mSettings = settings;
     if (mSettings.gameMode)
     {
@@ -48,6 +54,15 @@ bool SSPM::initialize(RenderContext* context, const ResourceManager::SharedPtr& 
     if (!RenderPass::initialize(context, resources)) return false;
     mpSampleGenerator = SampleGenerator::create(resources->getDevice(), SAMPLE_GENERATOR_UNIFORM);
     mpCounters = resources->createStructuredBuffer(sizeof(uint32_t), kCounterCount);
+    resources->requestTextureResource("sspmGameSurfaceStatus", ResourceFormat::R32Uint);
+    resources->requestTextureResource("sspmGameReceiverOwners", ResourceFormat::R32Uint);
+    resources->requestTextureResource("sspmGameRareOwners", ResourceFormat::R32Uint);
+    resources->requestTextureResource("sspmGameSecondaryFlux", ResourceFormat::RGBA32Float);
+    resources->requestTextureResource("sspmGameSecondaryFinal", ResourceFormat::RGBA32Float);
+    resources->initializeResources();
+    mpRareReceivers=resources->createStructuredBuffer(48u,kRareReceiverCapacity);
+    mpRareAllocator=resources->createStructuredBuffer(sizeof(uint32_t),2u);
+    for (auto& timer : mTimers) timer = GpuTimer::create(resources->getDevice());
     context->clearUAV(mpCounters->getUAV().get(), uint4(0));
     Sampler::Desc sampler;
     sampler.setFilterMode(TextureFilteringMode::Linear, TextureFilteringMode::Linear, TextureFilteringMode::Point);
@@ -56,6 +71,10 @@ bool SSPM::initialize(RenderContext* context, const ResourceManager::SharedPtr& 
     mpResolve = ComputePass::create(resources->getDevice(), std::string(kShaderRoot) + "ResolveFlux.cs.slang");
     mpSplat = ComputePass::create(resources->getDevice(), std::string(kShaderRoot) + "Splat.cs.slang");
     mpPost = ComputePass::create(resources->getDevice(), std::string(kShaderRoot) + "PostProcess.cs.slang");
+    mpReceiverLayer = ComputePass::create(resources->getDevice(), std::string(kShaderRoot) + "ReceiverLayer.cs.slang");
+    mpResolveReceiverLayer = ComputePass::create(resources->getDevice(), std::string(kShaderRoot) + "ResolveReceiverLayer.cs.slang");
+    mpSparseReceiverTag=ComputePass::create(resources->getDevice(),std::string(kShaderRoot)+"SparseReceiverTag.cs.slang");
+    mpResolveSparseReceivers=ComputePass::create(resources->getDevice(),std::string(kShaderRoot)+"ResolveSparseReceivers.cs.slang");
     mpBilateral = ComputePass::create(resources->getDevice(), std::string(kShaderRoot) + "Bilateral.cs.slang");
     if (mSettings.gameMode)
         mpGameCompose = ComputePass::create(resources->getDevice(), std::string(kShaderRoot) + "GameCompose.cs.slang");
@@ -95,6 +114,8 @@ void SSPM::createScreenBuffer()
     const size_t bytes = size_t(size.x) * size.y * 3u * sizeof(uint32_t);
     if (bytes > std::numeric_limits<uint32_t>::max()) throw std::invalid_argument("SSPM screen accumulation exceeds byte-addressable range.");
     mpFluxBits = mpResources->createBuffer(bytes);
+    mpSecondaryFluxBits = mpResources->createBuffer(bytes);
+    mpRareTiles = mpResources->createStructuredBuffer(sizeof(uint32_t), ((size.x+7u)/8u)*((size.y+7u)/8u));
     mpFluxBits->setName("SSPM.ScreenFloatCAS");
 }
 
@@ -113,10 +134,23 @@ void SSPM::createPrograms()
     if (mpScene->hasGeometryType(Scene::GeometryType::TriangleMesh))
         sbt->setHitGroup(0, mpScene->getGeometryIDs(Scene::GeometryType::TriangleMesh), desc.addHitGroup("closestHit", "anyHit"));
     auto defines = mpScene->getSceneDefines();
+    defines.add("HRENDER_STATISTICS_MODE", std::to_string(mSettings.gameMode ? mSettings.statisticsMode : 1u));
+    defines.add("HRENDER_GAME_SURFACE", std::to_string(mSettings.gameMode ? mSettings.surfaceMode : 0u));
+    mIndependentDepositCompiled = false;
+    if (mSettings.gameMode && mSettings.independentDeposit)
+        for (uint32_t i=0; i<mpScene->getMaterialCount(); ++i)
+        {
+            const auto& material=mpScene->getMaterial(MaterialID{i});
+            if (material->getType()!=MaterialType::Standard || material->getIndexOfRefraction()<=1.0001f)
+            { mIndependentDepositCompiled=true; break; }
+        }
+    defines.add("HRENDER_INDEPENDENT_DEPOSIT", mIndependentDepositCompiled ? "1" : "0");
     defines.add(mpSampleGenerator->getDefines());
     mpGenerateProgram = Program::create(mpResources->getDevice(), desc, defines);
     mpGenerateVars = RtProgramVars::create(mpResources->getDevice(), mpGenerateProgram, sbt);
     mpSampleGenerator->bindShaderData(mpGenerateVars->getRootVar());
+    mpSplat = ComputePass::create(mpResources->getDevice(), std::string(kShaderRoot) +
+        (mSettings.gameMode && mSettings.surfaceMode>=2u ? "SurfaceSplat.cs.slang" : "Splat.cs.slang"));
     mProgramsDirty = false;
 }
 
@@ -201,10 +235,78 @@ void SSPM::createLightSamples(RenderContext* context)
     mLightsDirty = false;
 }
 
+void SSPM::buildReceiverLayer(RenderContext* context)
+{
+    auto owners = mpResources->getTexture("sspmGameReceiverOwners");
+    context->clearUAV(owners->getUAV().get(), uint4(0xffffffffu));
+    auto var = mpReceiverLayer->getRootVar();
+    const auto size = mpResources->getScreenSize();
+    var["PerFrame"]["screenDim"] = size;
+    var["PerFrame"]["viewProjMat"] = mpResources->getFrameState().viewProjection;
+    const auto& camera = mpScene->getCamera()->getData();
+    var["PerFrame"]["cameraPosition"] = camera.posW;
+    var["PerFrame"]["cameraU"] = camera.cameraU;
+    var["PerFrame"]["cameraV"] = camera.cameraV;
+    var["PerFrame"]["cameraW"] = camera.cameraW;
+    var["gTerminalPosition"] = mpResources->getTexture("gPosW");
+    var["gTerminalNormal"] = mpResources->getTexture("sspmTerminalNormal");
+    var["gTerminalSurface"] = mpResources->getTexture("sspmTerminalSurface");
+    var["gReceiverPosition"] = mpResources->getTexture("gDiffuseDepth");
+    var["gReceiverNormal"] = mpResources->getTexture("sspmReceiverNormalArea");
+    var["gReceiverSurface"] = mpResources->getTexture("sspmReceiverSurface");
+    var["gOwners"] = owners;
+    mpReceiverLayer->execute(context, uint3(size, 1));
+    context->uavBarrier(owners.get());
+    auto resolve=mpResolveReceiverLayer->getRootVar();
+    resolve["PerFrame"]["screenDim"]=size;
+    resolve["PerFrame"]["cameraPosition"]=camera.posW;
+    resolve["PerFrame"]["cameraU"]=camera.cameraU;
+    resolve["PerFrame"]["cameraV"]=camera.cameraV;
+    resolve["PerFrame"]["cameraW"]=camera.cameraW;
+    resolve["gOwners"]=owners;
+    resolve["gTerminalPosition"]=mpResources->getTexture("gPosW");
+    resolve["gTerminalNormal"]=mpResources->getTexture("sspmTerminalNormal");
+    resolve["gSecondaryPosition"]=mpResources->getTexture("sspmReceiverPosition");
+    mpResolveReceiverLayer->execute(context,uint3(size,1));
+    context->uavBarrier(mpResources->getTexture("sspmReceiverPosition").get());
+    if(mSettings.surfaceMode>=4u)
+    {
+        auto rareOwners=mpResources->getTexture("sspmGameRareOwners");
+        context->clearUAV(rareOwners->getUAV().get(),uint4(0xffffffffu));
+        context->clearUAV(mpRareAllocator->getUAV().get(),uint4(0));
+        context->clearUAV(mpRareTiles->getUAV().get(),uint4(0));
+        auto tag=mpSparseReceiverTag->getRootVar();
+        tag["PerFrame"]["screenDim"]=size;
+        tag["PerFrame"]["viewProjMat"]=mpResources->getFrameState().viewProjection;
+        tag["PerFrame"]["cameraPosition"]=camera.posW;
+        tag["PerFrame"]["cameraU"]=camera.cameraU;tag["PerFrame"]["cameraV"]=camera.cameraV;tag["PerFrame"]["cameraW"]=camera.cameraW;
+        tag["gTerminalPosition"]=mpResources->getTexture("gPosW");tag["gTerminalNormal"]=mpResources->getTexture("sspmTerminalNormal");
+        tag["gTerminalSurface"]=mpResources->getTexture("sspmTerminalSurface");
+        tag["gReceiverPosition"]=mpResources->getTexture("gDiffuseDepth");tag["gReceiverNormal"]=mpResources->getTexture("sspmReceiverNormalArea");
+        tag["gReceiverSurface"]=mpResources->getTexture("sspmReceiverSurface");
+        tag["gSecondaryPosition"]=mpResources->getTexture("sspmReceiverPosition");tag["gOwners"]=owners;tag["gRareOwners"]=rareOwners;
+        mpSparseReceiverTag->execute(context,uint3(size,1));context->uavBarrier(rareOwners.get());
+        auto sparse=mpResolveSparseReceivers->getRootVar();
+        sparse["PerFrame"]["screenDim"]=size;sparse["PerFrame"]["capacity"]=kRareReceiverCapacity;
+        sparse["PerFrame"]["cameraPosition"]=camera.posW;
+        sparse["PerFrame"]["cameraU"]=camera.cameraU;sparse["PerFrame"]["cameraV"]=camera.cameraV;sparse["PerFrame"]["cameraW"]=camera.cameraW;
+        sparse["gTerminalPosition"]=mpResources->getTexture("gPosW");sparse["gTerminalNormal"]=mpResources->getTexture("sspmTerminalNormal");
+        sparse["gTerminalSurface"]=mpResources->getTexture("sspmTerminalSurface");sparse["gRareOwners"]=rareOwners;
+        sparse["gRareReceivers"]=mpRareReceivers;sparse["gAllocator"]=mpRareAllocator;
+        sparse["gRareTiles"]=mpRareTiles;
+        mpResolveSparseReceivers->execute(context,uint3(size,1));
+        context->uavBarrier(rareOwners.get());context->uavBarrier(mpRareReceivers.get());context->uavBarrier(mpRareAllocator.get());
+        context->uavBarrier(mpRareTiles.get());
+    }
+}
+
 void SSPM::generatePhotons(RenderContext* context)
 {
+    if (mSettings.profile) mTimers[0]->begin();
     context->clearUAV(mpFluxBits->getUAV().get(), uint4(0));
+    if (mSettings.gameMode && mSettings.surfaceMode >= 3u) context->clearUAV(mpSecondaryFluxBits->getUAV().get(), uint4(0));
     context->clearUAV(mpCounters->getUAV().get(), uint4(0));
+    if (mSettings.profile) { mTimers[0]->end(); mTimers[1]->begin(); }
     auto var = mpGenerateVars->getRootVar();
     auto cb = var["PerFrame"];
     cb["screenDim"] = mpResources->getScreenSize();
@@ -220,6 +322,24 @@ void SSPM::generatePhotons(RenderContext* context)
     cb["gDepthTolerance"] = mSettings.depthTolerance;
     cb["gEnableGlobal"] = mSettings.enableGlobal;
     cb["gEnableCaustic"] = mSettings.enableCaustic;
+    cb["gRouletteMode"] = mSettings.gameMode ? mSettings.rouletteMode : 0u;
+    cb["gStratifiedEmission"] = uint32_t(mSettings.gameMode && mSettings.stratifiedEmission);
+    cb["gPhotonsPerAnalytic"] = mStatistics.activeAnalyticLights ? mStatistics.analyticPhotons / mStatistics.activeAnalyticLights : 0u;
+    if (mSettings.gameMode && mSettings.surfaceMode)
+    {
+        var["gReceiverNormal"] = mpResources->getTexture("sspmReceiverNormalArea");
+        var["gReceiverSurface"] = mpResources->getTexture("sspmReceiverSurface");
+        if (mSettings.surfaceMode >= 3u)
+        {
+            var["gReceiverOwners"] = mpResources->getTexture("sspmGameReceiverOwners");
+            var["gSecondaryPosition"] = mpResources->getTexture("sspmReceiverPosition");
+            var["gTerminalNormal"] = mpResources->getTexture("sspmTerminalNormal");
+            var["gTerminalSurface"] = mpResources->getTexture("sspmTerminalSurface");
+            var["gSecondaryFluxBits"] = mpSecondaryFluxBits;
+            if(mSettings.surfaceMode>=4u)
+            {var["gRareOwners"]=mpResources->getTexture("sspmGameRareOwners");var["gRareReceivers"]=mpRareReceivers;}
+        }
+    }
     var["gLightSample"] = mpLightSamples;
     var["gNumPhotonsPerEmissive"] = mpPhotonsPerTriangle;
     var["gFluxBits"] = mpFluxBits;
@@ -227,7 +347,10 @@ void SSPM::generatePhotons(RenderContext* context)
     var["gDiffuseDepth"] = mpResources->getTexture("gDiffuseDepth");
     if (mStatistics.allocatedPhotons) mpScene->raytrace(context, mpGenerateProgram.get(), mpGenerateVars, uint3(mDispatch, 1));
     context->uavBarrier(mpFluxBits.get());
+    if (mSettings.gameMode && mSettings.surfaceMode >= 3u) context->uavBarrier(mpSecondaryFluxBits.get());
+    if(mSettings.gameMode && mSettings.surfaceMode>=4u) context->uavBarrier(mpRareReceivers.get());
     context->uavBarrier(mpCounters.get());
+    if (mSettings.profile) mTimers[1]->end();
     resolveFlux(context);
     ++mStatistics.generatedFrames;
     mStatistics.gpuCountersRead = false;
@@ -236,27 +359,50 @@ void SSPM::generatePhotons(RenderContext* context)
 
 void SSPM::resolveFlux(RenderContext* context)
 {
+    if (mSettings.profile) mTimers[2]->begin();
     auto var = mpResolve->getRootVar();
     var["PerFrame"]["screenDim"] = mpResources->getScreenSize();
     var["gFluxBits"] = mpFluxBits;
     var["gPhotonRadiance"] = mpResources->getTexture("gPhotonRadiance");
+    var["PerFrame"]["gSecondLayer"] = uint32_t(mSettings.gameMode && mSettings.surfaceMode >= 3u);
+    var["gSecondaryFluxBits"] = mpSecondaryFluxBits;
+    var["gSecondaryFlux"] = mpResources->getTexture("sspmGameSecondaryFlux");
     mpResolve->execute(context, uint3(mpResources->getScreenSize(), 1));
     context->uavBarrier(mpResources->getTexture("gPhotonRadiance").get());
+    if (mSettings.gameMode && mSettings.surfaceMode >= 3u) context->uavBarrier(mpResources->getTexture("sspmGameSecondaryFlux").get());
+    if (mSettings.profile) mTimers[2]->end();
 }
 
 void SSPM::splatPhotons(RenderContext* context)
 {
+    if (mSettings.profile) mTimers[3]->begin();
     auto var = mpSplat->getRootVar();
     var["PerFrame"]["screenDim"] = mpResources->getScreenSize();
-    var["gPosW"] = mpResources->getTexture("gPosW");
+    if (!(mSettings.gameMode && mSettings.surfaceMode>=2u)) var["gPosW"] = mpResources->getTexture("gPosW");
     var["gPhotonRadiance"] = mpResources->getTexture("gPhotonRadiance");
     var["gPhotonRadianceFinal"] = mpResources->getTexture("gPhotonRadianceFinal");
+    if (mSettings.gameMode && mSettings.surfaceMode>=2u)
+    {
+        var["PerFrame"]["gSurfaceMode"] = mSettings.surfaceMode;
+        var["gReceiverPosition"] = mpResources->getTexture("gDiffuseDepth");
+        var["gReceiverNormal"] = mpResources->getTexture("sspmReceiverNormalArea");
+        var["gReceiverSurface"] = mpResources->getTexture("sspmReceiverSurface");
+        var["gReceiverOwners"] = mpResources->getTexture("sspmGameReceiverOwners");
+        var["gSecondaryPosition"] = mpResources->getTexture("sspmReceiverPosition");
+        var["gTerminalNormal"] = mpResources->getTexture("sspmTerminalNormal");
+        var["gTerminalSurface"] = mpResources->getTexture("sspmTerminalSurface");
+        var["gSecondaryFlux"] = mpResources->getTexture("sspmGameSecondaryFlux");
+        var["gSecondaryFinal"] = mpResources->getTexture("sspmGameSecondaryFinal");
+    }
     mpSplat->execute(context, uint3(mpResources->getScreenSize(), 1));
     context->uavBarrier(mpResources->getTexture("gPhotonRadianceFinal").get());
+    if (mSettings.gameMode && mSettings.surfaceMode >= 3u) context->uavBarrier(mpResources->getTexture("sspmGameSecondaryFinal").get());
+    if (mSettings.profile) mTimers[3]->end();
 }
 
 void SSPM::postProcess(RenderContext* context)
 {
+    if (mSettings.profile) mTimers[4]->begin();
     auto var = mpPost->getRootVar();
     var["PerFrame"]["screenDim"] = mpResources->getScreenSize();
     var["PerFrame"]["viewProjMat"] = mpResources->getFrameState().viewProjection;
@@ -269,7 +415,25 @@ void SSPM::postProcess(RenderContext* context)
     var["gSpecularRadianceHitDist"] = mpResources->getTexture("gSpecularRadianceHitDist");
     var["gPhotonImage"] = mpResources->getTexture("gPhotonImage");
     var["gSampler"] = mpSampler;
+    var["PerFrame"]["gSurfaceMode"] = mSettings.gameMode ? mSettings.surfaceMode : 0u;
+    var["gReceiverPosition"] = mpResources->getTexture("gDiffuseDepth");
+    var["gReceiverNormal"] = mpResources->getTexture("sspmReceiverNormalArea");
+    var["gReceiverSurface"] = mpResources->getTexture("sspmReceiverSurface");
+    var["gTerminalNormal"] = mpResources->getTexture("sspmTerminalNormal");
+    var["gTerminalSurface"] = mpResources->getTexture("sspmTerminalSurface");
+    var["gSurfaceStatus"] = mpResources->getTexture("sspmGameSurfaceStatus");
+    var["gReceiverOwners"] = mpResources->getTexture("sspmGameReceiverOwners");
+    var["gSecondaryFinal"] = mpResources->getTexture("sspmGameSecondaryFinal");
+    var["gSecondaryPosition"] = mpResources->getTexture("sspmReceiverPosition");
+    var["gPhotonRadiance"] = mpResources->getTexture("gPhotonRadiance");
+    var["gSecondaryFlux"] = mpResources->getTexture("sspmGameSecondaryFlux");
+    var["PerFrame"]["gFuseGame"] = uint32_t(mSettings.gameMode && mSettings.surfaceMode>=3u);
+    var["gRareOwners"]=mpResources->getTexture("sspmGameRareOwners");var["gRareReceivers"]=mpRareReceivers;
+    var["gRareTiles"]=mpRareTiles;
+    var["PerFrame"]["gWeightedCamera"] = uint32_t(mSettings.weightedCamera);
+    var["finalOutput"] = mpResources->getTexture("finalOutput");
     mpPost->execute(context, uint3(mpResources->getScreenSize(), 1));
+    if (mSettings.gameMode && mSettings.surfaceMode>=3u) context->uavBarrier(mpResources->getTexture("finalOutput").get());
     context->uavBarrier(mpResources->getTexture("gSpecularRadianceHitDist").get());
     context->uavBarrier(mpResources->getTexture("gPhotonImage").get());
     if (mSettings.useBilateralFilter)
@@ -283,11 +447,13 @@ void SSPM::postProcess(RenderContext* context)
         mpBilateral->execute(context, uint3(mpResources->getScreenSize(), 1));
         context->uavBarrier(mpResources->getTexture("gFilteredImage").get());
     }
+    if (mSettings.profile) mTimers[4]->end();
 }
 
 void SSPM::notifySceneUpdates(IScene::UpdateFlags updates)
 {
     if (!mSettings.gameMode) return;
+    if (mSettings.independentDeposit && is_set(updates, IScene::UpdateFlags::MaterialsChanged)) mProgramsDirty=true;
     const auto lightUpdates = IScene::UpdateFlags::LightsMoved | IScene::UpdateFlags::LightIntensityChanged | IScene::UpdateFlags::LightPropertiesChanged |
         IScene::UpdateFlags::LightCollectionChanged | IScene::UpdateFlags::LightCountChanged | IScene::UpdateFlags::EmissiveMaterialsChanged | IScene::UpdateFlags::RenderSettingsChanged;
     if (is_set(updates, lightUpdates)) { mLightsDirty = true; refresh(); }
@@ -298,6 +464,7 @@ void SSPM::execute(RenderContext* context)
     if (!mpScene || !mpResources->getWidth() || !mpResources->getHeight()) return;
     const auto updates = mpScene->getUpdates();
     if (is_set(updates, IScene::UpdateFlags::RecompileNeeded)) mProgramsDirty = true;
+    if (mSettings.gameMode && mSettings.independentDeposit && is_set(updates, IScene::UpdateFlags::MaterialsChanged)) mProgramsDirty = true;
     const auto lightUpdates = IScene::UpdateFlags::LightsMoved | IScene::UpdateFlags::LightIntensityChanged | IScene::UpdateFlags::LightPropertiesChanged |
         IScene::UpdateFlags::LightCollectionChanged | IScene::UpdateFlags::LightCountChanged | IScene::UpdateFlags::EmissiveMaterialsChanged | IScene::UpdateFlags::RenderSettingsChanged;
     if (is_set(updates, lightUpdates)) { mLightsDirty = true; refresh(); }
@@ -306,10 +473,15 @@ void SSPM::execute(RenderContext* context)
     if (is_set(updates, imageUpdates) || !mpResources->getFrameState().historyValid) refresh();
     if (mProgramsDirty) { createPrograms(); refresh(); }
     if (mLightsDirty) createLightSamples(context);
-    if (mGeneratePending || mSettings.regenerateEveryFrame) generatePhotons(context);
+    if (mSettings.profile) mTimers[6]->begin();
+    if (mSettings.gameMode && mSettings.surfaceMode >= 3u) buildReceiverLayer(context);
+    if (mSettings.profile) mTimers[6]->end();
+    mGeneratedThisFrame = mGeneratePending || mSettings.regenerateEveryFrame;
+    if (mGeneratedThisFrame) generatePhotons(context);
     splatPhotons(context);
     postProcess(context);
-    if (mpGameCompose)
+    if (mSettings.profile) mTimers[5]->begin();
+    if (mpGameCompose && mSettings.surfaceMode<3u)
     {
         auto var = mpGameCompose->getRootVar();
         var["PerFrame"]["weightedCamera"] = uint32_t(mSettings.weightedCamera);
@@ -318,12 +490,25 @@ void SSPM::execute(RenderContext* context)
         mpGameCompose->execute(context, uint3(mpResources->getScreenSize(), 1));
         context->uavBarrier(mpResources->getTexture("finalOutput").get());
     }
+    if (mSettings.profile)
+    {
+        mTimers[5]->end();
+        for (auto& timer : mTimers) timer->resolve();
+    }
+    ++mExecutedFrames;
     ++mStatistics.frameSinceReset;
     acknowledgeRefresh();
 }
 
 void SSPM::readbackStats(RenderContext* context)
 {
+    mStatistics.rareReceiverCount = mStatistics.rareReceiverOverflow = 0;
+    if(mSettings.gameMode && mSettings.surfaceMode>=4u)
+    {
+        const auto allocator=context->readBuffer<uint32_t>(mpRareAllocator.get());
+        mStatistics.rareReceiverCount=allocator.at(0);mStatistics.rareReceiverOverflow=allocator.at(1);
+    }
+    if (mSettings.gameMode && mSettings.statisticsMode == 0u) { mStatistics.gpuCountersRead = false; return; }
     if (!mpCounters) return;
     const auto values = context->readBuffer<uint32_t>(mpCounters.get());
     if (values.size() != kCounterCount) throw std::runtime_error("Invalid SSPM statistics buffer.");
@@ -335,7 +520,22 @@ void SSPM::readbackStats(RenderContext* context)
     mStatistics.invalidProjection = values[5];
     mStatistics.invalidSample = values[6];
     mStatistics.depthRejected = values[7];
+    mStatistics.independentArrivals = values[8];
+    mStatistics.recoveredArrivals = values[9];
+    mStatistics.surfaceRejected = values[10];
+    mStatistics.secondaryDeposits = values[11];
+    mStatistics.sparseDeposits = values[12];
     mStatistics.gpuCountersRead = true;
+}
+
+void SSPM::recordTimings()
+{
+    if (!mSettings.profile || mTimings.size() >= 10000) return;
+    nlohmann::ordered_json row = {{"frame", mExecutedFrames}};
+    const char* names[] = {"clearMs", "traceDepositMs", "resolveMs", "densityMs", "projectionMs", "composeMs", "receiverCoverageMs"};
+    for (size_t i = 0; i < mTimers.size(); ++i)
+        row[names[i]] = i < 3 && !mGeneratedThisFrame ? 0. : mTimers[i]->getElapsedTime();
+    mTimings.push_back(std::move(row));
 }
 
 void SSPM::renderUI(Gui::Widgets& widget)
@@ -350,7 +550,49 @@ void SSPM::renderUI(Gui::Widgets& widget)
         changed |= widget.checkbox("Regenerate every frame", settings.regenerateEveryFrame);
         changed |= widget.checkbox("Bilateral filter", settings.useBilateralFilter);
     }
-    else widget.text("Fresh photons every frame; no image denoising");
+    else
+    {
+        widget.text("Fresh photons every frame; no image denoising");
+        changed |= widget.var("Global deposit retention", settings.rejectionProbability, .05f, 1.f, .05f);
+        const Gui::DropdownList roulette = {{0, "Original luminance"}, {1, "Max RGB after first diffuse"},
+            {2, "Max RGB after second diffuse"}, {3, "Max RGB after third diffuse"}};
+        changed |= widget.dropdown("Photon continuation", roulette, settings.rouletteMode);
+        changed |= widget.checkbox("Stratified light emission", settings.stratifiedEmission);
+        const Gui::DropdownList counters = {{0, "Off"}, {1, "Original atomic counters"}, {2, "Wave-aggregated counters"}};
+        changed |= widget.dropdown("SSPM statistics", counters, settings.statisticsMode);
+        const Gui::DropdownList surface = {{0, "Legacy reference"}, {1, "Photon deposits only"}, {2, "Checked first layer"},
+            {3, "Checked two layers"}, {4,"Checked + sparse fallback"}};
+        changed |= widget.dropdown("Receiver surface checks", surface, settings.surfaceMode);
+        changed |= widget.checkbox("Independent diffuse deposits", settings.independentDeposit);
+        if (widget.button("Original S2 photon sampling"))
+        {
+            settings.rejectionProbability = .3f; settings.rouletteMode = 0; settings.stratifiedEmission = false; changed = true;
+        }
+        if (widget.button("Reduce photon noise"))
+        {
+            settings.rejectionProbability = 1.f; settings.rouletteMode = 1; settings.stratifiedEmission = true; changed = true;
+        }
+        if (widget.button("A/B: Balanced control"))
+        {
+            settings.rejectionProbability = 1.f;
+            settings.rouletteMode = 1;
+            settings.stratifiedEmission = true;
+            settings.surfaceMode = 0;
+            settings.independentDeposit = false;
+            settings.statisticsMode = 1;
+            changed = true;
+        }
+        if (widget.button("A/B: Surface B candidate"))
+        {
+            settings.rejectionProbability = 1.f;
+            settings.rouletteMode = 1;
+            settings.stratifiedEmission = true;
+            settings.surfaceMode = 4;
+            settings.independentDeposit = true;
+            settings.statisticsMode = 1;
+            changed = true;
+        }
+    }
     if (changed) setSettings(settings);
     if (widget.button("Regenerate photons")) refresh();
 }

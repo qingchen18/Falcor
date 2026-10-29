@@ -1,9 +1,11 @@
 // Desktop port of HRender 5.2 SSPM photon generation.
 // Local compatibility sampling and safe float-CAS screen accumulation live outside Falcor core.
 #include "Utils/Math/MathConstants.slangh"
+#include "Surface.slangh"
 import HRender.Shaders.LegacySampling;
 import Scene.Raytracing;
 import Utils.Math.MathHelpers;
+import Utils.Geometry.GeometryHelpers;
 import Utils.Sampling.SampleGenerator;
 import Scene.Material.MaterialFactory;
 import Rendering.Lights.LightHelpers;
@@ -24,11 +26,29 @@ cbuffer PerFrame
     float gDepthTolerance;
     bool gEnableGlobal;
     bool gEnableCaustic;
+    uint gRouletteMode;
+    uint gStratifiedEmission;
+    uint gPhotonsPerAnalytic;
 };
 
 Texture2D<int> gLightSample;
 StructuredBuffer<uint> gNumPhotonsPerEmissive;
 Texture2D<float4> gDiffuseDepth;
+#if HRENDER_GAME_SURFACE
+Texture2D<float4> gReceiverNormal;
+Texture2D<uint2> gReceiverSurface;
+#endif
+#if HRENDER_GAME_SURFACE >= 3
+Texture2D<uint> gReceiverOwners;
+Texture2D<float4> gSecondaryPosition;
+Texture2D<float4> gTerminalNormal;
+Texture2D<uint2> gTerminalSurface;
+RWByteAddressBuffer gSecondaryFluxBits;
+#endif
+#if HRENDER_GAME_SURFACE >= 4
+Texture2D<uint> gRareOwners;
+RWStructuredBuffer<GameSparseReceiver> gRareReceivers;
+#endif
 RWByteAddressBuffer gFluxBits;
 RWStructuredBuffer<uint> gCounters;
 
@@ -41,12 +61,28 @@ struct RayData
     bool diffuseHit;
     SampleGenerator sg;
     float3 normal;
+#if HRENDER_GAME_SURFACE
+    uint instanceID;
+#endif
+#if HRENDER_INDEPENDENT_DEPOSIT
+    bool independentArrival;
+#endif
 };
 
 void countEvent(uint index)
 {
+#if HRENDER_STATISTICS_MODE == 1
     uint ignored;
     InterlockedAdd(gCounters[index], 1u, ignored);
+#elif HRENDER_STATISTICS_MODE == 2
+    // Match the counter ID as well as active lanes: the caustic/global call can
+    // contain different indices in the same wave.
+    uint4 mask = WaveMatch(index);
+    uint leader = mask.x != 0u ? firstbitlow(mask.x) : mask.y != 0u ? 32u + firstbitlow(mask.y)
+                : mask.z != 0u ? 64u + firstbitlow(mask.z) : 96u + firstbitlow(mask.w);
+    uint total = countbits(mask.x) + countbits(mask.y) + countbits(mask.z) + countbits(mask.w);
+    if (WaveGetLaneIndex() == leader) InterlockedAdd(gCounters[index], total);
+#endif
 }
 
 uint makeSeed(uint x)
@@ -72,9 +108,47 @@ void atomicAddFloat(uint address, float contribution)
     }
 }
 
-void accumulatePhoton(uint2 pixel, float3 value)
+void accumulatePhoton(uint2 pixel, float3 value, uint layer = 0u)
 {
     uint address = (pixel.y * screenDim.x + pixel.x) * 12u;
+#if HRENDER_GAME_SURFACE >= 4
+    if (layer == 2u)
+    {
+        uint slot = gRareOwners[pixel];
+        [unroll] for (uint channel = 0u; channel < 3u; ++channel)
+        {
+            uint expected = gRareReceivers[slot].fluxBits[channel];
+            [loop] while (true)
+            {
+                uint original;
+                InterlockedCompareExchange(gRareReceivers[slot].fluxBits[channel], expected,
+                    asuint(asfloat(expected) + value[channel]), original);
+                if (original == expected) break;
+                expected = original;
+            }
+        }
+        return;
+    }
+#endif
+#if HRENDER_GAME_SURFACE >= 3
+    if (layer != 0u)
+    {
+        [unroll] for (uint channel = 0u; channel < 3u; ++channel)
+        {
+            uint a = address + 4u*channel;
+            uint expected = gSecondaryFluxBits.Load(a);
+            [loop] while (true)
+            {
+                uint desired = asuint(asfloat(expected) + value[channel]);
+                uint original;
+                gSecondaryFluxBits.InterlockedCompareExchange(a, expected, desired, original);
+                if (original == expected) break;
+                expected = original;
+            }
+        }
+        return;
+    }
+#endif
     atomicAddFloat(address, value.x);
     atomicAddFloat(address + 4u, value.y);
     atomicAddFloat(address + 8u, value.z);
@@ -87,8 +161,27 @@ float3 toWorld(float3 axis, float3 direction)
     return direction.x * tangent + direction.y * bitangent + direction.z * axis;
 }
 
+// Exactly N equal-area cells, including the final incomplete row. Each row's
+// height is proportional to its cell count, so the original uniform PDF holds.
+float2 stratifyEmission(uint index, uint count, float2 jitter)
+{
+    uint columns = max(1u, uint(sqrt(float(count))));
+    uint rowStart = (index / columns) * columns;
+    uint rowColumns = min(columns, count - rowStart);
+    float2 u = float2((float(index - rowStart) + jitter.x) / float(rowColumns),
+                     (float(rowStart) + jitter.y * float(rowColumns)) / float(count));
+    return min(u, float2(asfloat(0x3f7fffffu)));
+}
+
 [shader("miss")]
-void miss(inout RayData data : SV_RayPayload) { data.terminated = true; }
+void miss(inout RayData data : SV_RayPayload)
+{
+    data.terminated = true;
+#if HRENDER_INDEPENDENT_DEPOSIT
+    data.diffuseHit = false;
+    data.independentArrival = false;
+#endif
+}
 
 [shader("closesthit")]
 void closestHit(inout RayData data : SV_RayPayload, BuiltInTriangleIntersectionAttributes attribs : SV_IntersectionAttributes)
@@ -100,19 +193,41 @@ void closestHit(inout RayData data : SV_RayPayload, BuiltInTriangleIntersectionA
     uint hints = (uint)MaterialInstanceHints::AdjustShadingNormal;
     let material = gScene.materials.getMaterialInstance(sd, ExplicitLodTextureSampler(0.f), hints);
     let properties = material.getProperties(sd);
+    bool independentReceiver = false;
+#if HRENDER_GAME_SURFACE
+    data.instanceID = instanceID.index;
+    data.normal = sd.getOrientedFaceNormal();
+#else
+    data.normal = sd.faceN;
+#endif
+#if HRENDER_INDEPENDENT_DEPOSIT
+    // Keep mixed/glossy, transmissive and metallic material policies unchanged.
+    if (sd.mtl.getMaterialType() != MaterialType::Standard || float(sd.mtl.getIoR()) <= 1.0001f)
+        independentReceiver = properties.roughness > gSpecRoughCutoff && !properties.isTransmissive &&
+            any(properties.diffuseReflectionAlbedo > 1e-6f) && all(properties.specularReflectionAlbedo <= 1e-6f);
+    data.diffuseHit = independentReceiver;
+    data.independentArrival = independentReceiver;
+    data.origin = vertex.posW; // Only used if continuation fails; valid continuations overwrite it below.
+    if (independentReceiver) countEvent(8);
+#endif
     BSDFSample sample = {};
     bool valid = sampleHRenderMaterial(gScene.materials, sd, material, data.sg, sample, gSamplingMode, hints);
     if (!valid || !all(isfinite(sample.weight)) || !all(isfinite(sample.wo)) || any(sample.weight < 0.f))
     {
         data.terminated = true;
         countEvent(6);
+        if (independentReceiver) countEvent(9);
         return;
     }
+#if HRENDER_GAME_SURFACE
+    data.origin = vertex.posW; // Ray offset is applied only when continuing, after depositing the arrival.
+#else
     data.origin = sd.computeRayOrigin(!sample.isLobe(LobeType::Transmission));
+#endif
     data.direction = sample.wo;
     data.thp *= sample.weight;
-    data.diffuseHit = sample.isLobe(LobeType::Diffuse) || (sample.isLobe(LobeType::Reflection) && properties.roughness > gSpecRoughCutoff);
-    data.normal = sd.faceN;
+    data.diffuseHit = independentReceiver || sample.isLobe(LobeType::Diffuse) ||
+        (sample.isLobe(LobeType::Reflection) && properties.roughness > gSpecRoughCutoff);
     if (!all(isfinite(data.thp)) || any(data.thp < 0.f))
     {
         data.terminated = true;
@@ -183,6 +298,14 @@ void rayGen()
         kind = 1;
     }
     float3 random = sampleNext3D(data.sg);
+    if (gStratifiedEmission != 0u && analytic && gPhotonsPerAnalytic > 1u && (kind == 0u || penumbraAngle == 0.f))
+    {
+        // Inverse of createLightSamples()'s 16x16 tile mapping. Analytic sources
+        // occupy equal contiguous logical quotas even when scene light IDs skip.
+        uint logical = ((launchIndex.y / 16u) * (launchDim.x / 16u) + launchIndex.x / 16u) * 256u
+                     + (launchIndex.y % 16u) * 16u + launchIndex.x % 16u;
+        random.xy = stratifyEmission(logical % gPhotonsPerAnalytic, gPhotonsPerAnalytic, random.xy);
+    }
     float directionPdf = 0.f;
     float3 direction;
     if (kind == 0)
@@ -208,13 +331,19 @@ void rayGen()
     ray.TMin = 0.01f;
     ray.TMax = 1000.f;
     bool wasSpecular = false;
+    uint diffuseEvents = 0u;
     [loop]
     for (uint bounce = 0; bounce < gMaxRecursion && !data.terminated; ++bounce)
     {
         float3 photonFlux = lightFlux * data.thp;
         TraceRay(gScene.rtAccel, 0, 0xff, 0, rayTypeCount, 0, ray, data);
+#if HRENDER_INDEPENDENT_DEPOSIT
+        if (data.terminated && !data.independentArrival) break;
+#else
         if (data.terminated) break;
+#endif
         bool diffuse = data.diffuseHit;
+        if (diffuse) ++diffuseEvents;
         float roulette = sampleNext1D(data.sg);
         if (diffuse && (roulette <= gGlobalRejection || wasSpecular))
         {
@@ -223,7 +352,11 @@ void rayGen()
             if ((wasSpecular && gEnableCaustic) || (!wasSpecular && gEnableGlobal))
             {
                 if (!wasSpecular) photonFlux /= gGlobalRejection;
-                float4 projected = mul(viewProjMat, float4(data.origin, 1.f));
+                float3 depositPosition = data.origin;
+#if HRENDER_GAME_SURFACE
+                depositPosition = data.origin;
+#endif
+                float4 projected = mul(viewProjMat, float4(depositPosition, 1.f));
                 if (!all(isfinite(projected)) || projected.w <= 0.f)
                 { countEvent(5); }
                 else
@@ -235,11 +368,48 @@ void rayGen()
                     else
                     {
                         uint2 pixel = uint2(coord * float2(screenDim));
-                        if (abs(ndc.z - gDiffuseDepth[pixel].w) <= gDepthTolerance)
+                        uint layer = 0u;
+                        bool accepted = abs(ndc.z - gDiffuseDepth[pixel].w) <= gDepthTolerance;
+#if HRENDER_GAME_SURFACE
+                        float4 n = gReceiverNormal[pixel];
+                        accepted = n.w > 0.f && abs(ndc.z - gDiffuseDepth[pixel].w) <= 4.f * gDepthTolerance &&
+                            gameSameSurface(gDiffuseDepth[pixel].xyz, n.xyz, gReceiverSurface[pixel].x,
+                                            data.origin, data.normal, data.instanceID, n.w, 1.5f);
+#if HRENDER_GAME_SURFACE >= 3
+                        if (!accepted)
+                        {
+                            GameReceiver r = gameSecondaryReceiver(pixel, screenDim, gReceiverOwners,
+                                gSecondaryPosition, gTerminalNormal, gTerminalSurface);
+                            accepted = r.valid && gameSameSurface(r.position, r.normal, r.instanceID,
+                                data.origin, data.normal, data.instanceID, r.footprint, 1.5f);
+                            if (accepted) layer = 1u;
+                        }
+#endif
+#if HRENDER_GAME_SURFACE >= 4
+                        if (!accepted)
+                        {
+                            uint slot = gRareOwners[pixel];
+                            if (slot != 0xffffffffu)
+                            {
+                                GameSparseReceiver r = gRareReceivers[slot];
+                                accepted = gameSameSurface(r.position, r.normal, r.instanceID,
+                                    data.origin, data.normal, data.instanceID, r.footprint, 1.5f);
+                                if (accepted) layer = 2u;
+                            }
+                        }
+#endif
+                        if (!accepted) countEvent(10);
+#endif
+                        if (accepted)
                         {
                             float3 contribution = photonFlux * 100.f * abs(dot(ray.Direction, data.normal));
                             if (all(isfinite(contribution)) && all(contribution >= 0.f))
-                            { accumulatePhoton(pixel, contribution); countEvent(4); }
+                            {
+                                accumulatePhoton(pixel, contribution, layer);
+                                countEvent(4);
+                                if (layer == 1u) countEvent(11);
+                                if (layer == 2u) countEvent(12);
+                            }
                             else countEvent(6);
                         }
                         else countEvent(7);
@@ -247,12 +417,21 @@ void rayGen()
                 }
             }
         }
+        if (data.terminated) break; // A valid arrival can outlive an invalid next-direction sample.
         float survival = min(1.f, max(0.f, luminance(data.thp)));
+        // Keep the light-to-first-diffuse caustic prefix unchanged. Only the
+        // continuation after a diffuse event uses the alternative RR policy.
+        if (gRouletteMode != 0u && diffuseEvents != 0u)
+            survival = diffuseEvents < gRouletteMode ? 1.f : saturate(max(data.thp.x, max(data.thp.y, data.thp.z)));
         if (sampleNext1D(data.sg) < 1.f - survival || survival <= 0.f) break;
         data.thp /= survival;
         if (bounce == 0) wasSpecular = !diffuse;
         wasSpecular = wasSpecular && !diffuse;
+#if HRENDER_GAME_SURFACE
+        ray.Origin = computeRayOrigin(data.origin, dot(data.direction,data.normal)>=0.f ? data.normal : -data.normal);
+#else
         ray.Origin = data.origin;
+#endif
         ray.Direction = data.direction;
     }
 }

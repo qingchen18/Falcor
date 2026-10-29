@@ -18,6 +18,7 @@ cbuffer PerFrame
     uint gHistoryValid;
     uint gAdaptiveSSPM;
     uint gUpdateReceiverAtlas;
+    float2 gGamePixelScale;
 };
 
 RWTexture2D<PackedHitInfo> gVBuffer;
@@ -117,9 +118,16 @@ void writeTerminal(uint2 pixel, TriangleHit hit, VertexData vertex, ShadingData 
         }
     }
     gPathInfo[pixel] = float4(float(path.pathLength), path.pathDistance, float(path.transmissions), float(sd.materialID));
-    if (gAdaptiveSSPM != 0u)
+    if (gAdaptiveSSPM != 0u || HRENDER_GAME_RECEIVERS)
     {
-        sspmTerminalNormal[pixel] = float4(sd.getOrientedFaceNormal(), 1.f);
+        float3 geometricNormal = sd.getOrientedFaceNormal();
+        float footprint = 1.f;
+#if HRENDER_GAME_RECEIVERS
+        float4 projected = mul(gScene.camera.data.viewProjMatNoJitter, float4(vertex.posW,1.f));
+        float incidence = abs(dot(geometricNormal,normalize(gScene.camera.data.posW-vertex.posW)));
+        footprint = max(1e-6f,length(gGamePixelScale*projected.w)/max(incidence,.1f));
+#endif
+        sspmTerminalNormal[pixel] = float4(geometricNormal, footprint);
         sspmTerminalSurface[pixel] = uint2(hit.instanceID.index, uint(sd.materialID));
     }
     count(0);
@@ -271,6 +279,13 @@ void depthClosestHit(inout DepthData depth, BuiltInTriangleIntersectionAttribute
     if (all(isfinite(vertex.posW)) && isfinite(z))
     {
         gDiffuseDepth[DispatchRaysIndex().xy] = float4(vertex.posW, z);
+#if HRENDER_GAME_RECEIVERS
+        uint2 pixel = DispatchRaysIndex().xy;
+        float3 oriented = dot(-WorldRayDirection(), vertex.faceNormalW) >= 0.f ? vertex.faceNormalW : -vertex.faceNormalW;
+        float footprint = max(1e-6f,length(gGamePixelScale*projected.w)/max(abs(dot(oriented,-WorldRayDirection())),.1f));
+        sspmReceiverNormalArea[pixel] = float4(oriented, footprint); // Pixel diagonal, not area; no corner rays.
+        sspmReceiverSurface[pixel] = uint2(getGeometryInstanceID().index, gScene.getMaterialID(getGeometryInstanceID()));
+#endif
         depth.hit = 1;
         count(6);
     }

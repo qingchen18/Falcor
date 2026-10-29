@@ -1,5 +1,7 @@
 # 2026-10-29 源码交付记录
 
+后续的 [Balanced 采样优化与 A+B 候选](sspm-noise-ab/README.md)已单独记录；Surface B 未通过性能门槛，默认继续使用 Balanced 的 Legacy 接收路径。下文描述此前按特性导入的历史交付。
+
 本次将现有开发内容按特性整理到 `qingchen18/SSPM`。保留 Falcor 9.0 基线与目标仓库初始化历史，使用 `codex/sspm-feature-import` 集成分支，不改写既有历史。
 
 原开发目录保持原分支、原暂存状态和全部文件。源码整理在独立工作区完成，共用固定依赖和 Falcor 库；各中间提交均配置、编译 Release 应用目标并运行针对性 D3D12 检查。

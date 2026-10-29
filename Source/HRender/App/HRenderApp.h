@@ -31,6 +31,12 @@ struct Options
     std::string display = "finalOutput";
     bool denoise = true;
     uint32_t gameCameraPolicy = 2; // 0 thesis control, 1 radiance weight, 2 deterministic thesis weight.
+    float gameGlobalRetention = .3f;
+    uint32_t gameRouletteMode = 0;
+    uint32_t gameEmissionStrata = 0;
+    uint32_t gameStatisticsMode = 1;
+    uint32_t gameSurfaceMode = 0;
+    bool gameIndependentDeposit = false;
     bool captureRaw = true;
     uint32_t samplingMode = 1;
     uint32_t photonCount = 3000000;

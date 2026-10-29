@@ -31,6 +31,7 @@ public:
     void setTransmissionPolicy(uint32_t policy);
     void setAdaptiveSSPM(bool enabled);
     void setEnhancedReceiverCoverage(bool enabled);
+    void setGameReceiverMetadata(bool enabled);
     uint32_t getSamplingMode() const { return mSamplingMode; }
     void setMaxPathLength(uint32_t value);
     Statistics readStats(Falcor::RenderContext* context) const;
@@ -47,6 +48,7 @@ private:
     bool mAdaptiveSSPM = false;
     uint32_t mTransmissionPolicy = 0;
     bool mEnhancedReceiverCoverage = false;
+    bool mGameReceiverMetadata = false;
     bool mReceiverAtlasDirty = true;
     Falcor::uint2 mReceiverAtlasSize = {};
     Falcor::float4x4 mReceiverAtlasViewProjection = Falcor::float4x4::identity();

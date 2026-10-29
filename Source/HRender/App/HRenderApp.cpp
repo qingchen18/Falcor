@@ -170,6 +170,7 @@ void HRenderApp::configurePipeline(RenderContext* context)
         const bool game = mOptions.renderer == "sspm-game";
         if (game) { mOptions.denoise = false; mOptions.bilateral = false; mOptions.regenerateEveryFrame = true; }
         mpVBuffer->setTransmissionPolicy(game ? mOptions.gameCameraPolicy : 0u);
+        mpVBuffer->setGameReceiverMetadata(game && mOptions.gameSurfaceMode != 0u);
         const bool adaptive = mOptions.renderer == "sspm-adaptive" || mOptions.renderer == "sspm-v6";
         mpVBuffer->setAdaptiveSSPM(adaptive);
         mpVBuffer->setEnhancedReceiverCoverage(mOptions.renderer == "sspm-v6");
@@ -188,6 +189,16 @@ void HRenderApp::configurePipeline(RenderContext* context)
             settings.regenerateEveryFrame = mOptions.regenerateEveryFrame;
             settings.gameMode = game;
             settings.weightedCamera = game && mOptions.gameCameraPolicy != 0u;
+            settings.profile = mOptions.profileGpu;
+            if (game)
+            {
+                settings.rejectionProbability = mOptions.gameGlobalRetention;
+                settings.rouletteMode = mOptions.gameRouletteMode;
+                settings.stratifiedEmission = mOptions.gameEmissionStrata != 0u;
+                settings.statisticsMode = mOptions.gameStatisticsMode;
+                settings.surfaceMode = mOptions.gameSurfaceMode;
+                settings.independentDeposit = mOptions.gameIndependentDeposit;
+            }
             mpSSPM = std::make_shared<SSPM>(settings);
             mpPipeline->addPass(mpSSPM, context);
         }
@@ -443,6 +454,7 @@ void HRenderApp::onFrameRender(RenderContext* context, const ref<Fbo>& target)
             mSceneTimings.push_back({{"frame",mRenderedFrames+1},{"sceneUpdateGpuMs",mpSceneUpdateTimer->getElapsedTime()}});
         if (mpQuality && mOptions.profileGpu) mpQuality->recordTimings();
         if (mpRealtime && mOptions.profileGpu) mpRealtime->recordTimings();
+        if (mpSSPM && mOptions.profileGpu) mpSSPM->recordTimings();
         if (mOptions.renderer != "preview")
         {
             const std::string channel = mOptions.referenceFilmMean && mOptions.display == "finalOutput" ? "referenceMean" :
@@ -681,6 +693,7 @@ void HRenderApp::saveEvidence(const ref<Fbo>& target, bool snapshot)
     mReport["samplingMode"] = mpVBuffer ? mpVBuffer->getSamplingMode() : mOptions.samplingMode;
     if (!mpAdaptiveSSPMV6) mReport.erase("cameraSampling");
     if (!mpSSPM || !mpSSPM->getSettings().gameMode) mReport.erase("gameS2");
+    if (!mpSSPM || !mpSSPM->getSettings().gameMode) mReport.erase("photonNoiseReduction");
     if (!mpDenoise)
     {
         mReport.erase("nrdHistoryResets");
@@ -712,6 +725,12 @@ void HRenderApp::saveEvidence(const ref<Fbo>& target, bool snapshot)
                 {"cameraApproximation", mOptions.gameCameraPolicy == 2u ? "deterministic ideal Standard transmission plus TIR; thesis transmission weight; legacy fallback; biased" :
                     (settings.weightedCamera ? "ideal Standard transmission plus TIR; radiance weight; non-TIR reflection omitted; native fallback" : "thesis camera and unweighted composition control")}};
         else mReport.erase("gameS2");
+        if (settings.gameMode)
+            mReport["photonNoiseReduction"] = {{"globalRetention", settings.rejectionProbability},
+                {"rouletteMode", settings.rouletteMode}, {"stratifiedEmission", settings.stratifiedEmission},
+                {"emissionScope", "point and zero-penumbra spot directions; original PDF and flux scale"},
+                {"kernel", "unchanged 7x7 photon density estimate"}, {"imageDenoising", false}, {"radianceHistory", false}};
+        else mReport.erase("photonNoiseReduction");
         mpSSPM->readbackStats(context);
         const auto& s = mpSSPM->getStats();
         mReport["sspm"] = {{"generatedFrames", s.generatedFrames}, {"frameSinceReset", s.frameSinceReset},
@@ -719,7 +738,51 @@ void HRenderApp::saveEvidence(const ref<Fbo>& target, bool snapshot)
             {"analyticPhotons", s.analyticPhotons}, {"emissivePhotons", s.emissivePhotons},
             {"launchedPhotons", s.launchedPhotons}, {"eligiblePhotons", s.eligiblePhotons},
             {"causticHits", s.causticHits}, {"globalHits", s.globalHits}, {"screenDeposits", s.screenDeposits},
-            {"invalidProjection", s.invalidProjection}, {"invalidSample", s.invalidSample}, {"depthRejected", s.depthRejected}};
+            {"invalidProjection", s.invalidProjection}, {"invalidSample", s.invalidSample}, {"depthRejected", s.depthRejected},
+            {"independentArrivals", s.independentArrivals}, {"recoveredArrivals", s.recoveredArrivals}, {"surfaceRejected", s.surfaceRejected},
+            {"secondaryDeposits", s.secondaryDeposits}};
+        mReport["sspm"]["statisticsMode"] = settings.gameMode ? settings.statisticsMode : 1u;
+        mReport["sspm"]["statisticsAvailable"] = s.gpuCountersRead;
+        if (!s.gpuCountersRead)
+            for (const char* key : {"launchedPhotons", "eligiblePhotons", "causticHits", "globalHits", "screenDeposits",
+                                   "invalidProjection", "invalidSample", "depthRejected", "independentArrivals", "recoveredArrivals", "surfaceRejected", "secondaryDeposits", "sparseDeposits"}) mReport["sspm"][key] = nullptr;
+        if (settings.gameMode)
+        {
+            mReport["gameSurface"] = {{"mode", settings.surfaceMode}, {"independentDeposit", settings.independentDeposit},
+                {"independentDepositCompiled", mpSSPM->isIndependentDepositCompiled()}, {"fusedGameComposition", settings.surfaceMode>=3u},
+                {"normalThreshold", .95f}, {"kernelSupport", "7x7 unchanged; checked mode rejects incompatible surfaces"},
+                {"receiverMetadata", "current frame existing depth hit and terminal geometry, no corner rays"},
+                {"fallbackLayers", settings.surfaceMode>=3u ? 1 : 0}};
+            mReport["sspm"]["sparseDeposits"] = s.gpuCountersRead ? nlohmann::ordered_json(s.sparseDeposits) : nlohmann::ordered_json(nullptr);
+            mReport["gameSurface"]["sparseCapacity"] = settings.surfaceMode>=4u ? 16384u : 0u;
+            mReport["gameSurface"]["sparseAllocated"] = s.rareReceiverCount;
+            mReport["gameSurface"]["sparseOverflow"] = s.rareReceiverOverflow;
+            if (settings.surfaceMode >= 2u)
+            {
+                const auto bytes = mpResources->readTexture(context, mpResources->getTexture("sspmGameSurfaceStatus"));
+                std::array<uint64_t, 64> counts = {};
+                for (size_t i = 0; i + sizeof(uint32_t) <= bytes.size(); i += sizeof(uint32_t))
+                {
+                    uint32_t value;
+                    std::memcpy(&value, bytes.data() + i, sizeof(value));
+                    require(value < counts.size(), "surface projection status range");
+                    ++counts[value];
+                }
+                uint64_t represented = 0, zeroFlux = 0, secondary = 0, rawQuery = 0;
+                for (size_t value = 0; value < counts.size(); ++value)
+                {
+                    if (value & 1u) represented += counts[value];
+                    if (value & 8u) zeroFlux += counts[value];
+                    if (value & 16u) secondary += counts[value];
+                    if (value & 32u) rawQuery += counts[value];
+                }
+                mReport["gameSurface"]["projectionStatus"] = {{"represented", represented},
+                    {"missingSurface", counts[2]}, {"outsideProjection", counts[4]}, {"representedZeroFlux", zeroFlux},
+                    {"secondaryRepresented", secondary}, {"rawPhotonQueries", rawQuery},
+                    {"background", counts[0]}, {"scope", "last-frame pixel status read after timing, zero flux includes real shadows"}};
+            }
+        }
+        else mReport.erase("gameSurface");
     }
     if (mpDenoise)
     {
@@ -864,6 +927,11 @@ void HRenderApp::saveEvidence(const ref<Fbo>& target, bool snapshot)
         {"appFrameIntervalScope","wall intervals between application frame starts, attributed to preceding completed frame; windowed includes UI/presentation; includes waits, not isolated CPU compute"},
         {"displayFps", averageSeconds > 0. ? 1. / averageSeconds : 0.}, {"displayFrameMs", averageSeconds * 1000.},
         {"fpsOverlay", true}, {"cameraStepX", mOptions.cameraStepX}};
+    if (mpSSPM)
+    {
+        mReport["performance"]["sspmStages"] = mpSSPM->getTimings();
+        mReport["performance"]["sspmStagesScope"] = "Nested breakdown of SSPM pass; never add to pipelineGpuMs. One pipeline synchronization, no per-stage waits.";
+    }
     if (!captureDirectory.empty())
     {
         std::filesystem::create_directories(captureDirectory);
@@ -991,7 +1059,21 @@ void HRenderApp::onGuiRender(Gui* gui)
         configurePipeline(getDevice()->getRenderContext());
     }
     if (mpDenoise && window.checkbox("NRD", mOptions.denoise)) mpDenoise->setEnabled(mOptions.denoise);
-    if (mpSSPM) mpSSPM->renderUI(window);
+    if (mpSSPM)
+    {
+        mpSSPM->renderUI(window);
+        if (mOptions.renderer == "sspm-game")
+        {
+            const auto& settings = mpSSPM->getSettings();
+            mOptions.gameGlobalRetention = settings.rejectionProbability;
+            mOptions.gameRouletteMode = settings.rouletteMode;
+            mOptions.gameEmissionStrata = uint32_t(settings.stratifiedEmission);
+            mOptions.gameStatisticsMode = settings.statisticsMode;
+            mOptions.gameSurfaceMode = settings.surfaceMode;
+            mOptions.gameIndependentDeposit = settings.independentDeposit;
+            mpVBuffer->setGameReceiverMetadata(settings.surfaceMode != 0u);
+        }
+    }
     if (mOptions.renderer == "sspm-game")
     {
         const Gui::DropdownList policies = {{0, "Thesis camera control"}, {1, "Radiance-weighted transmission"}, {2, "Deterministic thesis transmission"}};
@@ -1044,6 +1126,12 @@ int runMain(int argc, char** argv)
     args::Flag noNrd(parser, "", "Bypass NRD.", {"no-nrd"});
     args::Flag captureNoRaw(parser, "", "Keep HDR captures without duplicate raw BIN files (float channels).", {"capture-no-raw"});
     args::ValueFlag<uint32_t> gameCamera(parser, "policy", "Game S2: 0 thesis control, 1 radiance weight, 2 deterministic thesis weight (biased).", {"game-camera-policy"}, 2);
+    args::ValueFlag<float> gameRetention(parser, "probability", "Game Global deposit retention (0,1].", {"game-global-retention"}, .3f);
+    args::ValueFlag<uint32_t> gameRoulette(parser, "mode", "Game RR: 0 original, 1/2/3 max RGB after that many diffuse events.", {"game-roulette-mode"}, 0);
+    args::ValueFlag<uint32_t> gameStrata(parser, "mode", "Game analytic emission: 0 original random, 1 equal-area stratified.", {"game-emission-strata"}, 0);
+    args::ValueFlag<uint32_t> gameStatistics(parser, "mode", "Game statistics: 0 off, 1 original atomics, 2 wave aggregation.", {"game-statistics-mode"}, 1);
+    args::ValueFlag<uint32_t> gameSurface(parser, "mode", "Game receiver checks: 0 legacy, 1 deposits, 2 first layer, 3 two layers, 4 bounded sparse fallback.", {"game-surface-mode"}, 0);
+    args::Flag gameIndependent(parser, "", "Separate purely diffuse arrival deposits from continuation sampling.", {"game-independent-deposit"});
     args::Flag asProbe(parser, "", "Run the independent photon acceleration-structure GPU probe.", {"as-probe"});
     args::Flag auxPrecisionProbe(parser, "", "Run the independent auxiliary power GPU probe; requires --headless --clear-only.", {"aux-precision-probe"});
     args::Flag bilateral(parser, "", "Enable the optional SSPM diagnostic bilateral filter.", {"bilateral"});
@@ -1134,6 +1222,12 @@ int runMain(int argc, char** argv)
     options.exerciseLifecycle = bool(lifecycle);
     options.renderer = args::get(renderer);
     options.gameCameraPolicy = args::get(gameCamera);
+    options.gameGlobalRetention = args::get(gameRetention);
+    options.gameRouletteMode = args::get(gameRoulette);
+    options.gameEmissionStrata = args::get(gameStrata);
+    options.gameStatisticsMode = args::get(gameStatistics);
+    options.gameSurfaceMode = args::get(gameSurface);
+    options.gameIndependentDeposit = bool(gameIndependent);
     options.captureRaw = !captureNoRaw;
     options.display = args::get(display);
     options.samplingMode = args::get(samplingMode);
@@ -1231,6 +1325,10 @@ int runMain(int argc, char** argv)
     options.denoise = !noNrd && options.renderer != "sspm-game";
     if (options.gameCameraPolicy > 2u || (gameCamera && options.renderer != "sspm-game"))
         FALCOR_THROW("--game-camera-policy requires sspm-game and a value of 0, 1 or 2.");
+    if (!std::isfinite(options.gameGlobalRetention) || options.gameGlobalRetention <= 0.f || options.gameGlobalRetention > 1.f ||
+        options.gameRouletteMode > 3u || options.gameEmissionStrata > 1u || options.gameStatisticsMode > 2u || options.gameSurfaceMode > 4u ||
+        ((bool(gameRetention) || bool(gameRoulette) || bool(gameStrata) || bool(gameStatistics) || bool(gameSurface) || bool(gameIndependent)) && options.renderer != "sspm-game"))
+        FALCOR_THROW("Game photon options require sspm-game, retention in (0,1], RR 0..3 and emission 0..1.");
     options.asProbe = bool(asProbe);
     options.auxiliaryPrecisionProbe = bool(auxPrecisionProbe);
     if (options.auxiliaryPrecisionProbe && (!config.headless || !options.clearOnly || options.renderer != "preview" ||

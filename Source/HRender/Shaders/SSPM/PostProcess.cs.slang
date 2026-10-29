@@ -1,27 +1,149 @@
 // Same projection and raw flux contract as old SSPM, without an otherwise empty DXR pipeline.
-cbuffer PerFrame { uint2 screenDim; float4x4 viewProjMat; float wGlobal; };
+#include "Surface.slangh"
+cbuffer PerFrame
+{
+    uint2 screenDim;
+    float4x4 viewProjMat;
+    float wGlobal;
+    uint gSurfaceMode;
+    uint gFuseGame;
+    uint gWeightedCamera;
+};
 Texture2D<float4> gPosW;
 Texture2D<float4> gThp;
 Texture2D<float4> gDiffuseRadianceHitDist;
 Texture2D<float4> gEmissive;
 Texture2D<float4> gPhotonRadianceFinal;
+Texture2D<float4> gReceiverPosition;
+Texture2D<float4> gReceiverNormal;
+Texture2D<uint2> gReceiverSurface;
+Texture2D<float4> gTerminalNormal;
+Texture2D<uint2> gTerminalSurface;
+RWTexture2D<uint> gSurfaceStatus;
+Texture2D<uint> gReceiverOwners;
+Texture2D<float4> gSecondaryFinal;
+Texture2D<float4> gSecondaryPosition;
+Texture2D<float4> gPhotonRadiance;
+Texture2D<float4> gSecondaryFlux;
+Texture2D<uint> gRareOwners;
+StructuredBuffer<GameSparseReceiver> gRareReceivers;
+StructuredBuffer<uint> gRareTiles;
 SamplerState gSampler;
 RWTexture2D<float4> gSpecularRadianceHitDist;
 RWTexture2D<float4> gPhotonImage;
+RWTexture2D<float4> finalOutput;
+
+float4 sparseKernel(int2 center, float3 position, float3 normal, uint instanceID, float footprint)
+{
+    float4 sum = {};
+    [loop] for (int y=-3; y<=3; ++y)
+    [loop] for (int x=-3; x<=3; ++x)
+    {
+        int2 q=center+int2(x,y);
+        if (any(q<0)||any(q>=int2(screenDim))) continue;
+        uint slot=gRareOwners[q];
+        if (slot==0xffffffffu) continue;
+        GameSparseReceiver r=gRareReceivers[slot];
+        if (gameSameSurface(position,normal,instanceID,r.position,r.normal,r.instanceID,footprint,5.f))
+            sum.rgb+=asfloat(r.fluxBits);
+    }
+    return sum;
+}
+
 [numthreads(8,8,1)]
 void main(uint3 id : SV_DispatchThreadID)
 {
     if (any(id.xy >= screenDim)) return;
     float4 flux = float4(0.f);
     float4 position = gPosW[id.xy];
+    uint status = position.w > .5f ? 4u : 0u;
     float4 projected = mul(viewProjMat, float4(position.xyz,1.f));
     if (position.w > 0.5f && all(isfinite(projected)) && projected.w > 0.f)
     {
         float3 ndc = projected.xyz / projected.w;
         float2 coord = ndc.xy * float2(0.5f,-0.5f) + 0.5f;
         if (all(coord >= 0.f) && all(coord <= 1.f) && ndc.z >= 0.f && ndc.z <= 1.f)
-            flux = gPhotonRadianceFinal.SampleLevel(gSampler, coord, 0);
+        {
+            if (gSurfaceMode < 2u) flux = gPhotonRadianceFinal.SampleLevel(gSampler, coord, 0);
+            else
+            {
+                float2 texel = coord * float2(screenDim) - .5f;
+                int2 base = int2(floor(texel));
+                float2 f = frac(texel);
+                float4 normal = gTerminalNormal[id.xy];
+                uint instanceID = gTerminalSurface[id.xy].x;
+                float footprint = normal.w;
+                float acceptedWeight = 0.f;
+                bool usedSecondary = false;
+                bool rawQuery = false;
+                int2 center=min(int2(coord*float2(screenDim)),int2(screenDim)-1);
+                bool sparseInfluence=false;
+                if (gSurfaceMode>=4u)
+                    sparseInfluence=gRareTiles[(uint(center.y)/8u)*((screenDim.x+7u)/8u)+uint(center.x)/8u]!=0u;
+                [unroll] for (int y = 0; y < 2; ++y)
+                [unroll] for (int x = 0; x < 2; ++x)
+                {
+                    int2 q = clamp(base + int2(x,y), int2(0), int2(screenDim)-1);
+                    float4 n = gReceiverNormal[q];
+                    float w = (x == 0 ? 1.f-f.x : f.x) * (y == 0 ? 1.f-f.y : f.y);
+                    if (n.w > 0.f && normal.w > 0.f && gameSameSurface(position.xyz, normal.xyz, instanceID,
+                        gReceiverPosition[q].xyz, n.xyz, gReceiverSurface[q].x, footprint, 1.5f))
+                    {
+                        flux += w * gPhotonRadianceFinal[q];
+                        if (sparseInfluence)
+                            flux += w*sparseKernel(q,gReceiverPosition[q].xyz,n.xyz,gReceiverSurface[q].x,n.w);
+                        acceptedWeight += w;
+                    }
+                    else if (gSurfaceMode>=3u)
+                    {
+                        GameReceiver r=gameSecondaryReceiver(uint2(q),screenDim,gReceiverOwners,gSecondaryPosition,gTerminalNormal,gTerminalSurface);
+                        if (r.valid && gameSameSurface(position.xyz,normal.xyz,instanceID,r.position,r.normal,r.instanceID,footprint,1.5f))
+                        {
+                            flux+=w*gSecondaryFinal[q];
+                            if (sparseInfluence) flux+=w*sparseKernel(q,r.position,r.normal,r.instanceID,r.footprint);
+                            acceptedWeight+=w;
+                            usedSecondary=true;
+                        }
+                    }
+                }
+                if ((acceptedWeight<=1e-6f || (sparseInfluence && all(flux.rgb==0.f))) && gSurfaceMode>=3u && normal.w>0.f)
+                {
+                    // Rare boundary query of CURRENT photon packets in the same
+                    // 7x7 support. No neighboring final colors or synthetic light.
+                    flux={};
+                    [loop] for (int y=-3;y<=3;++y)
+                    [loop] for (int x=-3;x<=3;++x)
+                    {
+                        int2 q=center+int2(x,y);
+                        if (any(q<0)||any(q>=int2(screenDim))) continue;
+                        float4 n=gReceiverNormal[q];
+                        if (n.w>0.f && gameSameSurface(position.xyz,normal.xyz,instanceID,
+                            gReceiverPosition[q].xyz,n.xyz,gReceiverSurface[q].x,footprint,5.f))
+                        { flux+=gPhotonRadiance[q];acceptedWeight=1.f;rawQuery=true; }
+                        GameReceiver r=gameSecondaryReceiver(uint2(q),screenDim,gReceiverOwners,gSecondaryPosition,gTerminalNormal,gTerminalSurface);
+                        if (r.valid && gameSameSurface(position.xyz,normal.xyz,instanceID,r.position,r.normal,r.instanceID,footprint,5.f))
+                        { flux+=gSecondaryFlux[q];acceptedWeight=1.f;rawQuery=true;usedSecondary=true; }
+                        if (gSurfaceMode>=4u)
+                        {
+                            uint slot=gRareOwners[q];
+                            if (slot!=0xffffffffu)
+                            {
+                                GameSparseReceiver s=gRareReceivers[slot];
+                                if (gameSameSurface(position.xyz,normal.xyz,instanceID,s.position,s.normal,s.instanceID,footprint,5.f))
+                                {flux.rgb+=asfloat(s.fluxBits);acceptedWeight=1.f;rawQuery=true;}
+                            }
+                        }
+                    }
+                }
+                // Do not renormalize partially represented bilinear taps.
+                status = acceptedWeight > 1e-6f ? 1u : 2u;
+                if (status == 1u && all(flux.rgb == 0.f)) status |= 8u;
+                if (usedSecondary) status |= 16u;
+                if (rawQuery) status |= 32u;
+            }
+        }
     }
+    if (gSurfaceMode >= 2u) gSurfaceStatus[id.xy] = status;
     gSpecularRadianceHitDist[id.xy] = flux;
     // Explicit P4 diagnostic output. Old gPhotonImage writes were commented out.
     // This does not replace or modify the raw-flux input to NRD.
@@ -29,4 +151,14 @@ void main(uint3 id : SV_DispatchThreadID)
     float3 color = flux.rgb * albedoDepth.rgb * (wGlobal * 0.05f / 3.14159265358979323846f) * gThp[id.xy].rgb;
     color += gEmissive[id.xy].rgb;
     gPhotonImage[id.xy] = float4(all(isfinite(color)) ? color : float3(0.f), 1.f);
+    if (gFuseGame!=0u)
+    {
+        const float pi=3.14159265358979323846f;
+        const float weight=(1.f/pi)*(1.f/(pi*.08f*.08f))*.05f;
+        float z=albedoDepth.w; // The same viewZ written to gLinDepth by VBufferPM.
+        bool valid=position.w>.5f && isfinite(z) && z>0.f && z<10000.f;
+        float3 radiance=valid ? albedoDepth.rgb*flux.rgb*weight : float3(0.f);
+        if (gWeightedCamera!=0u) radiance=radiance*gThp[id.xy].rgb+gEmissive[id.xy].rgb;
+        finalOutput[id.xy]=float4(radiance,1.f);
+    }
 }

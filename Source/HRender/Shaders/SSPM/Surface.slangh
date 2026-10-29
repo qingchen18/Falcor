@@ -1,0 +1,68 @@
+#ifndef HRENDER_GAME_SURFACE_HELPERS
+#define HRENDER_GAME_SURFACE_HELPERS
+
+struct GameReceiver
+{
+    float3 position;
+    float3 normal;
+    uint instanceID;
+    float footprint;
+    bool valid;
+};
+
+struct GameSparseReceiver
+{
+    float3 position; float footprint;
+    float3 normal; uint instanceID;
+    uint3 fluxBits; uint padding;
+};
+
+GameReceiver gameSecondaryReceiver(uint2 pixel, uint2 screenDim, Texture2D<uint> owners,
+    Texture2D<float4> positions, Texture2D<float4> normals, Texture2D<uint2> surfaces)
+{
+    GameReceiver result = {};
+    uint owner = owners[pixel];
+    if (owner == 0xffffffffu) return result;
+    owner &= 0x7fffffffu;
+    uint2 source = uint2(owner % screenDim.x, owner / screenDim.x);
+    float4 p = positions[pixel];
+    float4 n = normals[source];
+    result.position = p.xyz;
+    result.normal = n.xyz;
+    result.instanceID = surfaces[source].x;
+    result.footprint = n.w;
+    result.valid = p.w > .5f && n.w > 0.f;
+    return result;
+}
+
+bool gamePlaneSample(uint2 pixel, uint2 screenDim, float3 camera, float3 cameraU, float3 cameraV, float3 cameraW,
+                     float3 pointOnPlane, float3 normal, out float3 position)
+{
+    float2 ndc=(float2(pixel)+.5f)/float2(screenDim)*float2(2.f,-2.f)+float2(-1.f,1.f);
+    float3 direction=ndc.x*cameraU+ndc.y*cameraV+cameraW;
+    float denominator=dot(normal,direction);
+    position={};
+    if (abs(denominator)<1e-8f) return false;
+    float t=dot(normal,pointOnPlane-camera)/denominator;
+    position=camera+t*direction;
+    return t>0.f && all(isfinite(position));
+}
+
+// Conservative world-space pixel diagonal on the receiver's tangent plane.
+float gameReceiverFootprint(float3 p, float3 n, float4x4 viewProj, float2 pixelScale, float3 camera)
+{
+    float w = mul(viewProj, float4(p, 1.f)).w;
+    float incidence = abs(dot(n, normalize(camera - p)));
+    return max(1e-6f, length(pixelScale * max(w, 0.f)) / max(incidence, .1f));
+}
+
+bool gameSameSurface(float3 a, float3 na, uint instanceA, float3 b, float3 nb, uint instanceB,
+                     float footprint, float supportPixels)
+{
+    if (instanceA != instanceB || dot(na, nb) < .95f) return false;
+    float3 d = b - a;
+    float epsilon = max(2e-5f, footprint * .15f);
+    if (abs(dot(d, na)) > epsilon || abs(dot(d, nb)) > epsilon) return false;
+    return dot(d, d) <= footprint * footprint * supportPixels * supportPixels;
+}
+#endif

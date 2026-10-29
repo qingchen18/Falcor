@@ -30,3 +30,24 @@ These are bounded build/runtime checks, not certification of game image quality 
 
 GPU profiling is synchronized. Its pass sum and an unprofiled application frame interval have
 different scopes; neither should be inferred from capture/encoding speed.
+
+## Current photon sampling presets
+
+Double-click `Start-HRender.bat` to run the built 1920x1080 game renderer with Balanced photon
+sampling (fresh photons, no NRD or radiance history). `-PhotonSampling Fast` selects the lower-cost
+stratified preset; `-PhotonSampling Reference` restores original S2 sampling. The original executable
+defaults and the other renderers remain available. See
+[single-frame noise results](docs/optimization/SSPM-Photon-Noise-Optimization.md) for component
+variance, moving-camera timings, the approximately equal-time comparison, and remaining surface leaks.
+
+## Surface B comparison
+
+The [curated sampling and A/B delivery](docs/delivery/sspm-noise-ab/README.md) includes measured
+results, source hashes, final screenshots, and the failed Surface B performance gates.
+
+`Start-HRender.bat -Receivers SurfaceB` enables current-frame receiver geometry checks,
+independent deposits on purely diffuse materials, and a bounded sparse receiver fallback.
+The default remains the prior Balanced control (`-Receivers Legacy`). The UI buttons
+`A/B: Balanced control` and `A/B: Surface B candidate` reset the complete comparison configuration.
+`-StatisticsMode 0` disables SSPM event counters; unavailable counts are reported as null.
+See [A/B implementation and limits](docs/optimization/SSPM-AB-Implementation-Review.md).

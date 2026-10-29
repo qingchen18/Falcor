@@ -1,5 +1,7 @@
 #pragma once
 #include "Pipeline/RenderPass.h"
+#include "Core/API/GpuTimer.h"
+#include <nlohmann/json.hpp>
 #include <array>
 
 namespace hrender
@@ -26,6 +28,12 @@ public:
         bool useBilateralFilter = false;
         bool gameMode = false;
         bool weightedCamera = false;
+        uint32_t rouletteMode = 0; // 0 legacy; 1/2/3 max RGB after that many diffuse events.
+        bool stratifiedEmission = false; // Equal-area strata for point / hard-spot directions.
+        uint32_t statisticsMode = 1; // 0 off, 1 original atomics, 2 wave-aggregated counters.
+        bool profile = false;
+        uint32_t surfaceMode = 0; // 0 legacy, 1 deposits, 2 first layer, 3 two layers, 4 bounded sparse fallback.
+        bool independentDeposit = false; // Restricted to non-transmissive, purely diffuse receivers.
         float bilateralSigma = 10.f;
         float bilateralRangeSigma = 0.1f;
     };
@@ -48,6 +56,9 @@ public:
         uint32_t invalidSample = 0;
         uint32_t depthRejected = 0;
         bool gpuCountersRead = false;
+        uint32_t independentArrivals = 0, recoveredArrivals = 0, surfaceRejected = 0;
+        uint32_t secondaryDeposits = 0;
+        uint32_t sparseDeposits = 0, rareReceiverCount = 0, rareReceiverOverflow = 0;
     };
 
     SSPM();
@@ -60,6 +71,9 @@ public:
     void setSettings(const Settings& settings);
     const Settings& getSettings() const { return mSettings; }
     const Statistics& getStats() const { return mStatistics; }
+    bool isIndependentDepositCompiled() const { return mIndependentDepositCompiled; }
+    void recordTimings(); // Called after the pipeline's single benchmark synchronization.
+    const nlohmann::ordered_json& getTimings() const { return mTimings; }
     /** Explicit synchronization for diagnostics; not performed in the normal frame loop. */
     void readbackStats(Falcor::RenderContext* context);
     void renderUI(Falcor::Gui::Widgets& widget);
@@ -74,6 +88,7 @@ private:
     void resolveFlux(Falcor::RenderContext* context);
     void splatPhotons(Falcor::RenderContext* context);
     void postProcess(Falcor::RenderContext* context);
+    void buildReceiverLayer(Falcor::RenderContext* context);
     Settings mSettings;
     Statistics mStatistics;
     Falcor::ref<Falcor::Program> mpGenerateProgram;
@@ -86,6 +101,11 @@ private:
     Falcor::ref<Falcor::ComputePass> mpGameCompose;
     Falcor::ref<Falcor::Sampler> mpSampler;
     Falcor::ref<Falcor::Buffer> mpFluxBits;
+    Falcor::ref<Falcor::Buffer> mpSecondaryFluxBits;
+    Falcor::ref<Falcor::ComputePass> mpReceiverLayer;
+    Falcor::ref<Falcor::ComputePass> mpResolveReceiverLayer;
+    Falcor::ref<Falcor::ComputePass> mpSparseReceiverTag, mpResolveSparseReceivers;
+    Falcor::ref<Falcor::Buffer> mpRareReceivers, mpRareAllocator, mpRareTiles;
     Falcor::ref<Falcor::Buffer> mpCounters;
     Falcor::ref<Falcor::Texture> mpLightSamples;
     Falcor::ref<Falcor::Buffer> mpPhotonsPerTriangle;
@@ -94,5 +114,10 @@ private:
     bool mProgramsDirty = true;
     bool mLightsDirty = true;
     bool mGeneratePending = true;
+    std::array<Falcor::ref<Falcor::GpuTimer>, 7> mTimers;
+    nlohmann::ordered_json mTimings = nlohmann::ordered_json::array();
+    uint64_t mExecutedFrames = 0;
+    bool mGeneratedThisFrame = false;
+    bool mIndependentDepositCompiled = false;
 };
 } // namespace hrender
