@@ -1,0 +1,20 @@
+{
+  "globalVarianceRatioMax": 0.7,
+  "budgetGpuP50RatioMax": 1.05,
+  "budgetGpuP95RatioMax": 1.08,
+  "roomEnergyRelativeMax": 0.02,
+  "regionEnergyRelativeMax": 0.03,
+  "causticParityRelativeL2Max": 2e-06,
+  "dynamicColdRelativeL2Max": 2e-06,
+  "newZeroPixelsMax": 0,
+  "storageMiBMax": 512,
+  "radianceHistory": false,
+  "imageDenoising": false,
+  "nrd": false,
+  "vr": false,
+  "resolution": [
+    1920,
+    1080
+  ],
+  "policy": "Failed candidates stay optional. Quality preset is evaluated at equal 3M photons; Budget preset is evaluated against total GPU cost of the 3M control."
+}

@@ -1,0 +1,46 @@
+#ifndef HRENDER_SCATTER_SAMPLER
+#define HRENDER_SCATTER_SAMPLER
+// Randomly digitally shifted (0,2) sequences. Each sample remains uniform;
+// sharing a sequence within a receiver cell reduces direction clustering.
+// Sampling reference: PBRT 4e, Sampling and Reconstruction, Sobol' Samplers.
+uint scatterHash(uint x)
+{
+    x ^= x >> 16; x *= 0x7feb352du;
+    x ^= x >> 15; x *= 0x846ca68bu;
+    return x ^ (x >> 16);
+}
+
+uint scatterSobolSecond(uint index)
+{
+    uint result=0u, direction=0x80000000u;
+    [loop] while(index!=0u)
+    {
+        if(index&1u) result^=direction;
+        index>>=1u;
+        direction^=direction>>1u;
+    }
+    return result;
+}
+
+struct HRenderScatterGenerator : ISampleGenerator
+{
+    SampleGenerator base;
+    uint2 pair;
+    uint dimension;
+    __init(SampleGenerator source,uint rank,uint scramble)
+    {
+        base=source;
+        pair=uint2(reversebits(rank)^scatterHash(scramble),
+                   scatterSobolSecond(rank)^scatterHash(scramble^0xa511e9b3u));
+        dimension=0u;
+    }
+    [mutating] uint next()
+    {
+        // Keep all original dimensions consumed, including the legacy fixed
+        // lobe selector. Only the following directional pair is replaced.
+        uint original=base.next();
+        uint d=dimension++;
+        return d==1u ? pair.x : (d==2u ? pair.y : original);
+    }
+};
+#endif

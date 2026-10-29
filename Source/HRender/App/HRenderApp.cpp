@@ -170,7 +170,7 @@ void HRenderApp::configurePipeline(RenderContext* context)
         const bool game = mOptions.renderer == "sspm-game";
         if (game) { mOptions.denoise = false; mOptions.bilateral = false; mOptions.regenerateEveryFrame = true; }
         mpVBuffer->setTransmissionPolicy(game ? mOptions.gameCameraPolicy : 0u);
-        mpVBuffer->setGameReceiverMetadata(game && mOptions.gameSurfaceMode != 0u);
+        mpVBuffer->setGameReceiverMetadata(game && (mOptions.gameSurfaceMode != 0u || mOptions.gameSplitEstimate));
         const bool adaptive = mOptions.renderer == "sspm-adaptive" || mOptions.renderer == "sspm-v6";
         mpVBuffer->setAdaptiveSSPM(adaptive);
         mpVBuffer->setEnhancedReceiverCoverage(mOptions.renderer == "sspm-v6");
@@ -199,6 +199,10 @@ void HRenderApp::configurePipeline(RenderContext* context)
                 settings.surfaceMode = mOptions.gameSurfaceMode;
                 settings.globalComponent = mOptions.gameGlobalComponent;
                 settings.photonDiagnostics = mOptions.gamePhotonDiagnostics;
+                settings.scatterSampling=mOptions.gameScatterSampling;
+                settings.scatterCellSize=mOptions.gameScatterCellSize;
+                settings.splitEstimate=mOptions.gameSplitEstimate;
+                settings.indirectRadius=mOptions.gameIndirectRadius;
                 settings.independentDeposit = mOptions.gameIndependentDeposit;
             }
             mpSSPM = std::make_shared<SSPM>(settings);
@@ -384,12 +388,31 @@ void HRenderApp::onFrameRender(RenderContext* context, const ref<Fbo>& target)
         auto settings = mpSSPM->getSettings();
         settings.surfaceMode = mOptions.gameSurfaceChangeTo;
         mpSSPM->setSettings(settings);
-        mpVBuffer->setGameReceiverMetadata(settings.surfaceMode != 0u);
+        mpVBuffer->setGameReceiverMetadata(settings.surfaceMode != 0u || settings.splitEstimate);
         mOptions.gameSurfaceMode = settings.surfaceMode;
         mpResources->invalidateHistory();
         mReport["controlledSurfaceChange"] = {{"frame",mRenderedFrames+1}, {"mode",settings.surfaceMode}};
     }
     const double previousAppSeconds = getFrameRate().getLastFrameTime();
+    if (!mOptions.videoPipe.empty() && mRenderedFrames>=48u && mpScene)
+    {
+        auto camera=mpScene->getCamera();
+        if (!mVideoActive)
+        {
+            mVideoStream.open(mOptions.videoPipe,std::ios::binary);
+            require(mVideoStream.good(),"open framebuffer recording pipe");
+            mVideoBasePosition=camera->getPosition();mVideoBaseTarget=camera->getTarget();
+            mVideoStart=std::chrono::steady_clock::now();mVideoActive=true;
+            mReport["dollyVideo"]={{"width",1920},{"height",1080},{"durationSeconds",8.},
+                {"warmupFrames",48},{"amplitudeWorld",.3f},{"rawFramesOnDisk",false},
+                {"scope","Real framebuffer timestamps; capture cost excluded from separate performance runs"},
+                {"frames",nlohmann::ordered_json::array()}};
+        }
+        mVideoPoseSeconds=std::chrono::duration<double>(std::chrono::steady_clock::now()-mVideoStart).count();
+        mVideoOffset=-.15f*(1.f-std::cos(float(std::min(mVideoPoseSeconds,8.)*6.283185307179586/8.)));
+        camera->setPosition(mVideoBasePosition+float3(0,0,mVideoOffset));
+        camera->setTarget(mVideoBaseTarget+float3(0,0,mVideoOffset));
+    }
     if (mRenderedFrames && mAppFrameIntervals.size() < 10000 && previousAppSeconds > 0. && std::isfinite(previousAppSeconds))
         mAppFrameIntervals.push_back({{"completedFrame",mRenderedFrames},{"appFrameMs",previousAppSeconds*1000.}});
     if (mpScene && (mOptions.cameraStepX != 0.f || mOptions.cameraStepZ != 0.f) && mRenderedFrames > 0)
@@ -494,6 +517,24 @@ void HRenderApp::onFrameRender(RenderContext* context, const ref<Fbo>& target)
         if (mOptions.selfTest && mRenderedFrames == 0) validateMaterials(context);
     }
     ++mRenderedFrames;
+    if (mVideoActive)
+    {
+        const auto pixels=context->readTextureSubresource(frameTarget->getColorTexture(0).get(),0);
+        require(pixels.size()==size_t(1920)*1080*4,"recording framebuffer layout");
+        const double pts=std::chrono::duration<double>(std::chrono::steady_clock::now()-mVideoStart).count();
+        mVideoStream.write(reinterpret_cast<const char*>(&pts),sizeof(pts));
+        mVideoStream.write(reinterpret_cast<const char*>(&mVideoOffset),sizeof(mVideoOffset));
+        mVideoStream.write(reinterpret_cast<const char*>(&mRenderedFrames),sizeof(mRenderedFrames));
+        mVideoStream.write(reinterpret_cast<const char*>(pixels.data()),pixels.size());
+        require(mVideoStream.good(),"stream recording framebuffer");
+        mReport["dollyVideo"]["frames"].push_back({{"frame",mRenderedFrames},{"ptsSeconds",pts},
+            {"poseSeconds",mVideoPoseSeconds},{"offset",mVideoOffset}});
+        if (pts>=8.1)
+        {
+            mVideoStream.close();mVideoActive=false;mCompleted=true;
+            saveEvidence(frameTarget);shutdown();return;
+        }
+    }
     if (!mOptions.captureDirectory.empty() && std::find(mOptions.captureFrames.begin(), mOptions.captureFrames.end(), mRenderedFrames) != mOptions.captureFrames.end())
         saveEvidence(frameTarget, true);
     if (mOptions.frames && mRenderedFrames >= mOptions.frames)
@@ -741,13 +782,17 @@ void HRenderApp::saveEvidence(const ref<Fbo>& target, bool snapshot)
             mReport["photonNoiseReduction"] = {{"globalRetention", settings.rejectionProbability},
                 {"rouletteMode", settings.rouletteMode}, {"stratifiedEmission", settings.stratifiedEmission},
                 {"emissionScope", "point and zero-penumbra spot directions; original PDF and flux scale"},
-                {"kernel", "unchanged 7x7 photon density estimate"}, {"imageDenoising", false}, {"radianceHistory", false}};
+                {"kernel", settings.splitEstimate ? "7x7 direct/caustic; geometry-restricted indirect Global support" : "unchanged 7x7 photon density estimate"},
+                {"splitEstimate",settings.splitEstimate},{"indirectRadiusPixels",settings.indirectRadius},
+                {"imageDenoising", false}, {"radianceHistory", false}};
         else mReport.erase("photonNoiseReduction");
         mpSSPM->readbackStats(context);
         const auto& s = mpSSPM->getStats();
         mReport["sspmSurfaceResources"] = mpSSPM->getSurfaceResourceUsage();
         mReport["sspmPhotonDiagnostics"] = mpSSPM->getPhotonDiagnostics();
         mReport["globalComponent"] = settings.globalComponent;
+        mReport["gameScatter"]={{"mode",settings.scatterSampling},{"cellSize",settings.scatterCellSize},
+            {"scope","Current-frame directional strata; original PDFs and BSDF weights; no radiance history"}};
         mReport["sspm"] = {{"generatedFrames", s.generatedFrames}, {"frameSinceReset", s.frameSinceReset},
             {"dispatchedPhotons", s.dispatchedPhotons}, {"allocatedPhotons", s.allocatedPhotons},
             {"analyticPhotons", s.analyticPhotons}, {"emissivePhotons", s.emissivePhotons},
@@ -763,9 +808,13 @@ void HRenderApp::saveEvidence(const ref<Fbo>& target, bool snapshot)
                                    "invalidProjection", "invalidSample", "depthRejected", "independentArrivals", "recoveredArrivals", "surfaceRejected", "secondaryDeposits", "sparseDeposits"}) mReport["sspm"][key] = nullptr;
         if (settings.gameMode)
         {
+            // 分项密度路径也融合最终合成，报告须与实际执行分支保持一致。
             mReport["gameSurface"] = {{"mode", settings.surfaceMode}, {"independentDeposit", settings.independentDeposit},
-                {"independentDepositCompiled", mpSSPM->isIndependentDepositCompiled()}, {"fusedGameComposition", settings.surfaceMode>=3u},
-                {"normalThreshold", .95f}, {"kernelSupport", "7x7 unchanged; checked mode rejects incompatible surfaces"},
+                {"independentDepositCompiled", mpSSPM->isIndependentDepositCompiled()},
+                {"fusedGameComposition", settings.surfaceMode>=3u || settings.splitEstimate},
+                {"normalThreshold", .95f}, {"kernelSupport", settings.splitEstimate ?
+                    "Direct/caustic 7x7; separate surface-restricted indirect support" :
+                    "7x7 unchanged; checked mode rejects incompatible surfaces"},
                 {"receiverMetadata", "current frame existing depth hit and terminal geometry, no corner rays"},
                 {"fallbackLayers", settings.surfaceMode>=3u ? 1 : 0}};
             mReport["sspm"]["sparseDeposits"] = s.gpuCountersRead ? nlohmann::ordered_json(s.sparseDeposits) : nlohmann::ordered_json(nullptr);
@@ -1065,7 +1114,7 @@ void HRenderApp::onGuiRender(Gui* gui)
     window.text(seconds > 0. && std::isfinite(seconds) ? fmt::format("FPS: {:.1f} | Frame: {:.2f} ms", 1. / seconds, seconds * 1000.) : "FPS: warming up");
     if (mOptions.profileGpu) window.text("GPU benchmark enabled (synchronized)");
     uint32_t renderer = mOptions.renderer == "sspm-game" ? 8u : mOptions.renderer == "sspm-realtime" ? 7u : mOptions.renderer == "sspm-quality" ? 6u : (mOptions.renderer == "preview" ? 0 : (mOptions.renderer == "vbuffer" ? 1 : (mOptions.renderer == "sspm" ? 2 : (mOptions.renderer == "rtpm" ? 3 : (mOptions.renderer == "sspm-v6" ? 5 : 4)))));
-    const Gui::DropdownList renderers = {{0, "Material preview"}, {1, "VBuffer photon surface"}, {2, "SSPM legacy / comparison"}, {3, "RTPM"}, {4, "SSPM v5 / comparison"}, {5, "SSPM v6 / no NRD"}, {6, "SSPM quality / Q0-Q6"}, {7, "SSPM realtime / single frame"}, {8, "SSPM game / S2 candidate"}};
+    const Gui::DropdownList renderers = {{0, "Material preview"}, {1, "VBuffer photon surface"}, {2, "SSPM legacy / comparison"}, {3, "RTPM"}, {4, "SSPM v5 / comparison"}, {5, "SSPM v6 / no NRD"}, {6, "SSPM quality / Q0-Q6"}, {7, "SSPM realtime / single frame"}, {8, "SSPM game / single frame"}};
     if (window.dropdown("Renderer", renderers, renderer))
     {
         if (renderer == 2 && (mpAdaptiveSSPM || mpAdaptiveSSPMV6)) mOptions.samplingMode = 1;
@@ -1080,6 +1129,7 @@ void HRenderApp::onGuiRender(Gui* gui)
         if (mOptions.renderer == "sspm-game")
         {
             const auto& settings = mpSSPM->getSettings();
+            mOptions.photonCount=settings.photonCount;
             mOptions.gameGlobalRetention = settings.rejectionProbability;
             mOptions.gameRouletteMode = settings.rouletteMode;
             mOptions.gameEmissionStrata = uint32_t(settings.stratifiedEmission);
@@ -1087,8 +1137,12 @@ void HRenderApp::onGuiRender(Gui* gui)
             mOptions.gameSurfaceMode = settings.surfaceMode;
             mOptions.gameGlobalComponent = settings.globalComponent;
             mOptions.gamePhotonDiagnostics = settings.photonDiagnostics;
+            mOptions.gameScatterSampling=settings.scatterSampling;
+            mOptions.gameScatterCellSize=settings.scatterCellSize;
+            mOptions.gameSplitEstimate=settings.splitEstimate;
+            mOptions.gameIndirectRadius=settings.indirectRadius;
             mOptions.gameIndependentDeposit = settings.independentDeposit;
-            mpVBuffer->setGameReceiverMetadata(settings.surfaceMode != 0u);
+            mpVBuffer->setGameReceiverMetadata(settings.surfaceMode != 0u || settings.splitEstimate);
         }
     }
     if (mOptions.renderer == "sspm-game")
@@ -1153,6 +1207,11 @@ int runMain(int argc, char** argv)
     args::Flag gameIndependent(parser, "", "Separate purely diffuse arrival deposits from continuation sampling.", {"game-independent-deposit"});
     args::ValueFlag<uint32_t> gameGlobalComponent(parser, "component", "Global display contribution: 0 all, 1 direct first bounce, 2 indirect later bounces. Caustic selection is independent.", {"game-global-component"}, 0);
     args::Flag gamePhotonDiagnostics(parser, "", "Collect slow, sharded photon packet moments; exclude from performance measurements.", {"game-photon-diagnostics"});
+    args::ValueFlag<uint32_t> gameScatter(parser,"mode","Photon scattering: 0 original, 1 receiver-cell sequence, 2 photon-index sequence.",{"game-scatter-sampling"},0);
+    args::ValueFlag<float> gameScatterCell(parser,"world","Receiver-cell sampling extent.",{"game-scatter-cell"},.05f);
+    args::Flag gameSplit(parser,"split","Separate indirect Global photon density.",{"game-split-estimate"});
+    args::ValueFlag<std::string> videoPipe(parser,"pipe","Stream an eight-second dolly to a Windows named pipe.",{"dolly-video-pipe"});
+    args::ValueFlag<uint32_t> gameIndirectRadius(parser,"pixels","Indirect Global support radius 3..7.",{"game-indirect-radius"},7u);
     args::Flag asProbe(parser, "", "Run the independent photon acceleration-structure GPU probe.", {"as-probe"});
     args::Flag auxPrecisionProbe(parser, "", "Run the independent auxiliary power GPU probe; requires --headless --clear-only.", {"aux-precision-probe"});
     args::Flag bilateral(parser, "", "Enable the optional SSPM diagnostic bilateral filter.", {"bilateral"});
@@ -1255,6 +1314,24 @@ int runMain(int argc, char** argv)
     options.gameIndependentDeposit = bool(gameIndependent);
     options.gameGlobalComponent = args::get(gameGlobalComponent);
     options.gamePhotonDiagnostics = bool(gamePhotonDiagnostics);
+    options.gameScatterSampling=args::get(gameScatter);
+    options.gameScatterCellSize=args::get(gameScatterCell);
+    options.gameSplitEstimate=bool(gameSplit);
+    if (videoPipe)
+    {
+        const auto pipe=args::get(videoPipe);
+        if(pipe.rfind("\\\\.\\pipe\\",0)!=0u || options.renderer!="sspm-game" || config.windowDesc.width!=1920u || config.windowDesc.height!=1080u)
+            throw std::invalid_argument("Dolly recording requires sspm-game, 1920x1080 and a Windows named pipe.");
+        options.videoPipe=pipe;
+    }
+    options.gameIndirectRadius=args::get(gameIndirectRadius);
+    if(options.gameIndirectRadius<3u || options.gameIndirectRadius>7u ||
+        ((bool(gameSplit)||bool(gameIndirectRadius)) && options.renderer!="sspm-game") ||
+        (options.gameSplitEstimate && options.gameSurfaceMode!=0u))
+        throw std::invalid_argument("Split density requires sspm-game, legacy receiver mode and radius 3..7.");
+    if (options.gameScatterSampling>2u || !std::isfinite(options.gameScatterCellSize) || options.gameScatterCellSize<=0.f ||
+        ((bool(gameScatter)||bool(gameScatterCell)) && options.renderer!="sspm-game"))
+        throw std::invalid_argument("Scatter sampling requires sspm-game, mode 0..2 and positive cell size.");
     if (options.gameGlobalComponent > 2u || ((bool(gameGlobalComponent) || bool(gamePhotonDiagnostics)) && options.renderer != "sspm-game"))
         throw std::invalid_argument("Global diagnostics require sspm-game and component 0..2.");
     options.captureRaw = !captureNoRaw;

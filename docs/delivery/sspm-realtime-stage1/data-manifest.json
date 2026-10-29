@@ -1,0 +1,131 @@
+{
+  "files": [
+    {
+      "path": ".gitattributes",
+      "method": "utf8-lf",
+      "bytes": 18,
+      "sha256": "0099bbcfbc411b645871dc24128bf3ca99ec72a8728de2c94a21e79dec9ad5c9"
+    },
+    {
+      "path": "README.md",
+      "method": "utf8-lf",
+      "bytes": 5146,
+      "sha256": "3590984f04e38420159a3cdfe7108c607ad1b7b9350e63801e0006824f9194a1"
+    },
+    {
+      "path": "delivery-bridge.json",
+      "method": "utf8-lf",
+      "bytes": 16318,
+      "sha256": "e779dc6ee28ceaaf43af7b2e4a5ecc1423e6bba7e5502983f1362b56de96352a"
+    },
+    {
+      "path": "experiments.json",
+      "method": "utf8-lf",
+      "bytes": 16589,
+      "sha256": "f4ebf34793e1af3d81782d91b958ba157335eb9ec625eb152c60296d2e5bf7d5"
+    },
+    {
+      "path": "gates.json",
+      "method": "utf8-lf",
+      "bytes": 586,
+      "sha256": "6f0e6bf849d9f310fc6cbe6984f453cc6099704e57feeb33688afec067e8ac05"
+    },
+    {
+      "path": "images/Composite-Comparison.png",
+      "method": "binary",
+      "bytes": 2197606,
+      "sha256": "14e18d599479e92d3150543dc79e66e4f5f9927c95b4931829d6c3b05790a73c"
+    },
+    {
+      "path": "images/Detail-Comparison.png",
+      "method": "binary",
+      "bytes": 292038,
+      "sha256": "3d4bb1f034b94fb99c66f102967d6391319667da294077741e736c2328278d50"
+    },
+    {
+      "path": "images/Global-Comparison.png",
+      "method": "binary",
+      "bytes": 2032773,
+      "sha256": "2054327e56b5edffd5fdbd899eac0f30a33719fa7cbc77ac12c53da4b52732cc"
+    },
+    {
+      "path": "measurement-provenance.json",
+      "method": "utf8-lf",
+      "bytes": 79983,
+      "sha256": "023994166b988c141f216bedfcc9c1616790b5aab3570f47416f7344959cfd2d"
+    },
+    {
+      "path": "occlusion-analytic-proof.json",
+      "method": "utf8-lf",
+      "bytes": 6766,
+      "sha256": "9aef8068f75f7c4ac142f703880db389c48fcc0a72481fefe0786efe66d68aae"
+    },
+    {
+      "path": "pdf-validation.json",
+      "method": "utf8-lf",
+      "bytes": 197,
+      "sha256": "43b35580444c291dc48eb2e4c0963931cdcdacc2d52f6835817d1a19f49d7e98"
+    },
+    {
+      "path": "performance/app-intervals.jsonl",
+      "method": "utf8-lf",
+      "bytes": 455755,
+      "sha256": "8d5827c5c7ad0788300a28289062ed4171906d191bb178a0c3468e45e0b1a343"
+    },
+    {
+      "path": "performance/dynamic-gpu-frames.jsonl",
+      "method": "utf8-lf",
+      "bytes": 294412,
+      "sha256": "0f7e7d6f96f118c1d7f564088e9662ead24552ae8f822e8341c5370b5c4dc861"
+    },
+    {
+      "path": "performance/final-gpu-frames.jsonl",
+      "method": "utf8-lf",
+      "bytes": 644668,
+      "sha256": "b28e5d7aae6d84db58c7deba2772f632905ba2670a100ff3ca9f27bbbefc0502"
+    },
+    {
+      "path": "performance/prototype-2d-gpu-frames.jsonl",
+      "method": "utf8-lf",
+      "bytes": 650383,
+      "sha256": "33fa32bc1ce37283efd44fca9418cddc28475f701fff287e02f892b46a49bf88"
+    },
+    {
+      "path": "performance/prototype-separable-gpu-frames.jsonl",
+      "method": "utf8-lf",
+      "bytes": 439714,
+      "sha256": "894ada2c26c4d685795cb47d19449103782c840b3d594efde11e1a536e0361de"
+    },
+    {
+      "path": "performance/runs.json",
+      "method": "utf8-lf",
+      "bytes": 54113,
+      "sha256": "19da9cb146341fb46bd38b5f150d76333254273ccf878bfd99aad26cbb09612c"
+    },
+    {
+      "path": "provenance.json",
+      "method": "utf8-lf",
+      "bytes": 13519,
+      "sha256": "ad94fce9c2bee1787f55dd9cd15f5b2b0350055cbc1c8ddba8ffd195948dc614"
+    },
+    {
+      "path": "publication-verification.json",
+      "method": "utf8-lf",
+      "bytes": 14967,
+      "sha256": "1524271859d3ca2de426413f4041cdbe778f3c48f8b7f766091f186ea34c20ca"
+    },
+    {
+      "path": "review.pdf",
+      "method": "binary",
+      "bytes": 1677775,
+      "sha256": "506cc37330fc8f6986bf4eb85146656561bac44a6044cb38426fe650f8a803c9"
+    },
+    {
+      "path": "summary.json",
+      "method": "utf8-lf",
+      "bytes": 49707,
+      "sha256": "db0930ac946b5431acaa06b10278d434f8ca1587aba00cae5c4cac92ff927003"
+    }
+  ],
+  "scope": "文本以 UTF-8/LF 计算哈希，以支持 Git 换行归一化；图片和 PDF 使用原始字节。"
+}

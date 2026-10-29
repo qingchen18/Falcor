@@ -36,6 +36,10 @@ public:
         bool independentDeposit = false; // Restricted to non-transmissive, purely diffuse receivers.
         uint32_t globalComponent = 0; // 0 all Global, 1 first-bounce direct, 2 subsequent-bounce indirect.
         bool photonDiagnostics = false; // Sharded packet moments; excluded from performance runs.
+        uint32_t scatterSampling = 0; // 0 original, 1 receiver-cell sequence, 2 photon-index sequence.
+        float scatterCellSize = .05f;
+        bool splitEstimate = false; // Separate later-bounce Global density from direct/caustic density.
+        uint32_t indirectRadius = 7; // Geometry-only screen support, never selected from noisy flux.
         float bilateralSigma = 10.f;
         float bilateralRangeSigma = 0.1f;
     };
@@ -101,6 +105,7 @@ private:
     Falcor::ref<Falcor::SampleGenerator> mpSampleGenerator;
     Falcor::ref<Falcor::ComputePass> mpResolve;
     Falcor::ref<Falcor::ComputePass> mpSplat;
+    Falcor::ref<Falcor::ComputePass> mpIndirectHorizontal;
     Falcor::ref<Falcor::ComputePass> mpPost;
     Falcor::ref<Falcor::ComputePass> mpBilateral;
     Falcor::ref<Falcor::ComputePass> mpGameCompose;
@@ -113,6 +118,8 @@ private:
     Falcor::ref<Falcor::Buffer> mpRareReceivers, mpRareAllocator, mpRareTiles;
     Falcor::ref<Falcor::Buffer> mpCounters;
     Falcor::ref<Falcor::Buffer> mpDiagnosticMoments;
+    Falcor::ref<Falcor::Buffer> mpScatterRanks;
+    Falcor::ref<Falcor::Buffer> mpIndirectFluxBits;
     nlohmann::ordered_json mPhotonDiagnostics;
     Falcor::ref<Falcor::Texture> mpLightSamples;
     Falcor::ref<Falcor::Buffer> mpPhotonsPerTriangle;

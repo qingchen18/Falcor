@@ -10,6 +10,9 @@ import Utils.Sampling.SampleGenerator;
 import Scene.Material.MaterialFactory;
 import Rendering.Lights.LightHelpers;
 import Utils.Color.ColorHelpers;
+#if HRENDER_SCATTER_SAMPLING
+#include "Scatter.slangh"
+#endif
 
 cbuffer PerFrame
 {
@@ -29,6 +32,9 @@ cbuffer PerFrame
     uint gRouletteMode;
     uint gStratifiedEmission;
     uint gPhotonsPerAnalytic;
+#if HRENDER_SCATTER_SAMPLING
+    float gScatterCellSize;
+#endif
 };
 
 Texture2D<int> gLightSample;
@@ -50,7 +56,13 @@ Texture2D<uint> gRareOwners;
 RWStructuredBuffer<GameSparseReceiver> gRareReceivers;
 #endif
 RWByteAddressBuffer gFluxBits;
+#if HRENDER_SPLIT_ESTIMATE
+RWByteAddressBuffer gIndirectFluxBits;
+#endif
 RWStructuredBuffer<uint> gCounters;
+#if HRENDER_SCATTER_SAMPLING == 1
+RWStructuredBuffer<uint> gScatterRanks;
+#endif
 #if HRENDER_PHOTON_DIAGNOSTICS
 RWByteAddressBuffer gDiagnosticMoments;
 #endif
@@ -64,6 +76,9 @@ struct RayData
     bool diffuseHit;
     SampleGenerator sg;
     float3 normal;
+#if HRENDER_SCATTER_SAMPLING
+    uint scatterBounce;
+#endif
 #if HRENDER_GAME_SURFACE
     uint instanceID;
 #endif
@@ -139,9 +154,27 @@ void recordDiagnostic(uint category, float3 value, uint photonIndex, uint bounce
 }
 #endif
 
-void accumulatePhoton(uint2 pixel, float3 value, uint layer = 0u)
+void accumulatePhoton(uint2 pixel, float3 value, uint layer = 0u, bool indirectGlobal = false)
 {
     uint address = (pixel.y * screenDim.x + pixel.x) * 12u;
+#if HRENDER_SPLIT_ESTIMATE
+    if (indirectGlobal)
+    {
+        [unroll] for(uint channel=0u;channel<3u;++channel)
+        {
+            uint a=address+4u*channel;
+            uint expected=gIndirectFluxBits.Load(a);
+            [loop] while(true)
+            {
+                uint original;
+                gIndirectFluxBits.InterlockedCompareExchange(a,expected,asuint(asfloat(expected)+value[channel]),original);
+                if(original==expected) break;
+                expected=original;
+            }
+        }
+        return;
+    }
+#endif
 #if HRENDER_GAME_SURFACE >= 4
     if (layer == 2u)
     {
@@ -248,7 +281,28 @@ void closestHit(inout RayData data : SV_RayPayload, BuiltInTriangleIntersectionA
     if (independentReceiver) countEvent(8);
 #endif
     BSDFSample sample = {};
-    bool valid = sampleHRenderMaterial(gScene.materials, sd, material, data.sg, sample, gSamplingMode, hints);
+    bool valid;
+#if HRENDER_SCATTER_SAMPLING
+    if (gSamplingMode==1u && sd.mtl.getMaterialType()==MaterialType::Standard &&
+        !properties.isTransmissive && properties.roughness>gSpecRoughCutoff &&
+        any(properties.diffuseReflectionAlbedo>1e-6f))
+    {
+        int3 cell=int3(floor(vertex.posW/gScatterCellSize));
+        uint key=scatterHash(uint(cell.x))^scatterHash(uint(cell.y)^0x68bc21ebu)^scatterHash(uint(cell.z)^0x967a889bu);
+        key=scatterHash(key^instanceID.index*0x9e3779b9u^data.scatterBounce*0x85ebca6bu);
+        uint2 dispatch=DispatchRaysIndex().xy;
+        uint rank=dispatch.y*DispatchRaysDimensions().x+dispatch.x;
+#if HRENDER_SCATTER_SAMPLING == 1
+        InterlockedAdd(gScatterRanks[key&262143u],1u,rank);
+#endif
+        uint scramble=scatterHash(key^gRandomSeed^scatterHash(gFrameCount+0x243f6a88u));
+        HRenderScatterGenerator stratified=HRenderScatterGenerator(data.sg,rank,scramble);
+        valid=sampleHRenderMaterial(gScene.materials,sd,material,stratified,sample,gSamplingMode,hints);
+        data.sg=stratified.base;
+    }
+    else
+#endif
+        valid=sampleHRenderMaterial(gScene.materials,sd,material,data.sg,sample,gSamplingMode,hints);
     if (!valid || !all(isfinite(sample.weight)) || !all(isfinite(sample.wo)) || any(sample.weight < 0.f))
     {
         data.terminated = true;
@@ -379,6 +433,9 @@ void rayGen()
     for (uint bounce = 0; bounce < gMaxRecursion && !data.terminated; ++bounce)
     {
         float3 photonFlux = lightFlux * data.thp;
+#if HRENDER_SCATTER_SAMPLING
+        data.scatterBounce=bounce;
+#endif
         TraceRay(gScene.rtAccel, 0, 0xff, 0, rayTypeCount, 0, ray, data);
 #if HRENDER_PHOTON_DIAGNOSTICS
         bool lostArrival = data.terminated && data.rejectedDiffuseReceiver;
@@ -466,7 +523,7 @@ void rayGen()
                             float3 contribution = photonFlux * 100.f * abs(dot(ray.Direction, data.normal));
                             if (all(isfinite(contribution)) && all(contribution >= 0.f))
                             {
-                                accumulatePhoton(pixel, contribution, layer);
+                                accumulatePhoton(pixel, contribution, layer, !wasSpecular && bounce!=0u);
 #if HRENDER_PHOTON_DIAGNOSTICS
                                 recordDiagnostic(wasSpecular ? 5u : (bounce==0u ? 3u : 4u),contribution,
                                     launchIndex.y*launchDim.x+launchIndex.x,bounce);

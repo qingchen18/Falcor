@@ -15,6 +15,8 @@
 #include <nlohmann/json.hpp>
 #include <optional>
 #include <array>
+#include <chrono>
+#include <fstream>
 
 namespace hrender
 {
@@ -23,6 +25,7 @@ struct Options
     std::filesystem::path scene;
     std::filesystem::path report;
     std::filesystem::path captureDirectory;
+    std::filesystem::path videoPipe; // Optional bounded stream; no raw-frame files.
     uint32_t frames = 0;
     bool clearOnly = false;
     bool selfTest = false;
@@ -40,6 +43,10 @@ struct Options
     bool gameIndependentDeposit = false;
     uint32_t gameGlobalComponent = 0;
     bool gamePhotonDiagnostics = false;
+    uint32_t gameScatterSampling = 0;
+    float gameScatterCellSize = .05f;
+    bool gameSplitEstimate = false;
+    uint32_t gameIndirectRadius = 7;
     bool captureRaw = true;
     uint32_t samplingMode = 1;
     uint32_t photonCount = 3000000;
@@ -132,5 +139,11 @@ private:
     bool mCompleted = false;
     Falcor::float4x4 mPreviousViewProjection = Falcor::float4x4::identity();
     std::filesystem::path mLoadedScene;
+    std::ofstream mVideoStream;
+    bool mVideoActive=false;
+    std::chrono::steady_clock::time_point mVideoStart;
+    Falcor::float3 mVideoBasePosition={},mVideoBaseTarget={};
+    double mVideoPoseSeconds=0.;
+    float mVideoOffset=0.f;
 };
 } // namespace hrender

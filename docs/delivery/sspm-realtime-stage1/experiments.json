@@ -1,0 +1,559 @@
+{
+  "directionSequences": {
+    "seeds": [
+      1337,
+      2112,
+      4099,
+      7301
+    ],
+    "regions": {
+      "0": {
+        "full": {
+          "meanRGB": [
+            0.027966314581099227,
+            0.020316260959729878,
+            0.011584767048721864
+          ],
+          "variance": 7.689904443170802e-06,
+          "relativeRms": 0.05130747401532248
+        },
+        "room": {
+          "meanRGB": [
+            0.05573909065298669,
+            0.040491924957800726,
+            0.02308936269918268
+          ],
+          "variance": 1.5326591554554956e-05,
+          "relativeRms": 0.05130747401532247
+        },
+        "causticWall": {
+          "meanRGB": [
+            0.014409003074522987,
+            0.012414193980024742,
+            0.007518321626553947
+          ],
+          "variance": 6.376851309377852e-06,
+          "relativeRms": 0.21195802035160247
+        },
+        "waterEdge": {
+          "meanRGB": [
+            0.07960696882290083,
+            0.06368617982084623,
+            0.03780535284483877
+          ],
+          "variance": 1.4926181845690667e-05,
+          "relativeRms": 0.03705902097612886
+        },
+        "contact": {
+          "meanRGB": [
+            0.05532749373629104,
+            0.0325764257345357,
+            0.021049406162782856
+          ],
+          "variance": 2.356560404776564e-05,
+          "relativeRms": 0.09666295817664976
+        },
+        "floorDetail": {
+          "meanRGB": [
+            0.11457469712572624,
+            0.080326711886117,
+            0.04692604267084682
+          ],
+          "variance": 5.236294225859628e-05,
+          "relativeRms": 0.0838571917357323
+        }
+      },
+      "1": {
+        "full": {
+          "meanRGB": [
+            0.027942809186255933,
+            0.02030281371720407,
+            0.011576368268783022
+          ],
+          "variance": 7.566656808842233e-06,
+          "relativeRms": 0.050940455394768464,
+          "varianceRatioToControl": 0.9839728002812801,
+          "meanL2ToControl": 0.03538967559182486
+        },
+        "room": {
+          "meanRGB": [
+            0.055692242530392455,
+            0.04046512353325102,
+            0.023072623262349552
+          ],
+          "variance": 1.5080949210702865e-05,
+          "relativeRms": 0.050940455394768484,
+          "varianceRatioToControl": 0.9839728002812805,
+          "meanL2ToControl": 0.035389675591824904
+        },
+        "causticWall": {
+          "meanRGB": [
+            0.014447679277196054,
+            0.012421286556344583,
+            0.007530669783423507
+          ],
+          "variance": 6.4908854485094045e-06,
+          "relativeRms": 0.21346241643342798,
+          "varianceRatioToControl": 1.017882514990408,
+          "meanL2ToControl": 0.15036579757846733
+        },
+        "waterEdge": {
+          "meanRGB": [
+            0.0795024998159665,
+            0.06360265137432813,
+            0.037752584353677274
+          ],
+          "variance": 1.5206120639730972e-05,
+          "relativeRms": 0.03745763668853572,
+          "varianceRatioToControl": 1.018754882992473,
+          "meanL2ToControl": 0.024669127431962017
+        },
+        "contact": {
+          "meanRGB": [
+            0.055493732953406386,
+            0.032742594338052614,
+            0.021201433717943256
+          ],
+          "variance": 2.268029681296801e-05,
+          "relativeRms": 0.09447283868212293,
+          "varianceRatioToControl": 0.9624322282168885,
+          "meanL2ToControl": 0.06836262277047424
+        },
+        "floorDetail": {
+          "meanRGB": [
+            0.11346269029753733,
+            0.07987752489097741,
+            0.0465283383913801
+          ],
+          "variance": 5.092264611120343e-05,
+          "relativeRms": 0.08339048827706746,
+          "varianceRatioToControl": 0.9724939798019773,
+          "meanL2ToControl": 0.05940604326098668
+        }
+      },
+      "2": {
+        "full": {
+          "meanRGB": [
+            0.02794834548810898,
+            0.020293730617738134,
+            0.011571992004886105
+          ],
+          "variance": 7.72152736507573e-06,
+          "relativeRms": 0.05143181648238182,
+          "varianceRatioToControl": 1.0041122646111695,
+          "meanL2ToControl": 0.035510924077386215
+        },
+        "room": {
+          "meanRGB": [
+            0.055703276820590904,
+            0.04044702019313898,
+            0.02306390102011902
+          ],
+          "variance": 1.538961855461461e-05,
+          "relativeRms": 0.051431816482381834,
+          "varianceRatioToControl": 1.00411226461117,
+          "meanL2ToControl": 0.03551092407738628
+        },
+        "causticWall": {
+          "meanRGB": [
+            0.014434920613416323,
+            0.012435277101440755,
+            0.0075395095235607145
+          ],
+          "variance": 6.363818308064173e-06,
+          "relativeRms": 0.21137375161732258,
+          "varianceRatioToControl": 0.9979562011592598,
+          "meanL2ToControl": 0.15028837724580812
+        },
+        "waterEdge": {
+          "meanRGB": [
+            0.07949667911019057,
+            0.06359346300712987,
+            0.03775104385241217
+          ],
+          "variance": 1.4992778984739073e-05,
+          "relativeRms": 0.03719190834961158,
+          "varianceRatioToControl": 1.004461766561395,
+          "meanL2ToControl": 0.024526679877034628
+        },
+        "contact": {
+          "meanRGB": [
+            0.05559849765017008,
+            0.03262513900682331,
+            0.02104884167420349
+          ],
+          "variance": 2.3495080427941635e-05,
+          "relativeRms": 0.09612041139388507,
+          "varianceRatioToControl": 0.9970073493689762,
+          "meanL2ToControl": 0.06889683428518002
+        },
+        "floorDetail": {
+          "meanRGB": [
+            0.11368113410977287,
+            0.08001849456765452,
+            0.0467072701374335
+          ],
+          "variance": 4.956505607786891e-05,
+          "relativeRms": 0.08213588480109928,
+          "varianceRatioToControl": 0.9465674375799986,
+          "meanL2ToControl": 0.05743192043250236
+        }
+      }
+    },
+    "samples": [
+      {
+        "mode": 0,
+        "seed": 1337,
+        "sha256": "d0fa47b169f35170d1f1828060e3345cd668c5cfd87dc899b6b941a4bb96ea82"
+      },
+      {
+        "mode": 0,
+        "seed": 2112,
+        "sha256": "921f4b7e7ede8dcb9e33635d307ff17a0d89a18d610eb3f48d401919531ec16e"
+      },
+      {
+        "mode": 0,
+        "seed": 4099,
+        "sha256": "a35382431f0a5719dcf8b90e4ef7d6af63693ed1f383f77de86e7c93049e9ce3"
+      },
+      {
+        "mode": 0,
+        "seed": 7301,
+        "sha256": "3cb2605f1840cc32e704c9affba7ca7e781029da7825ebeba50603fca5177904"
+      },
+      {
+        "mode": 1,
+        "seed": 1337,
+        "sha256": "3019d64594d0b78590af1583a632d3d57f6f3f4b8483c055f532e3c4b7d55703"
+      },
+      {
+        "mode": 1,
+        "seed": 2112,
+        "sha256": "b58b41e5d9942cb5951551494c34f0fb28aa0b21c820d6d9c71af6325a53a4e2"
+      },
+      {
+        "mode": 1,
+        "seed": 4099,
+        "sha256": "ea1df5f55a9641498ac1884eeebd9d932551e849479e5ba77b0e490572c2d873"
+      },
+      {
+        "mode": 1,
+        "seed": 7301,
+        "sha256": "15e2d0f76fd21a290897822688544fb5da492d72874874bae374a0e359aa5e2c"
+      },
+      {
+        "mode": 2,
+        "seed": 1337,
+        "sha256": "001d82c5f51302478bb4eab2b9d18d2813501885fb0dd3cd885bd4bda78cc9c3"
+      },
+      {
+        "mode": 2,
+        "seed": 2112,
+        "sha256": "817a6ed685b15b57eb66a4ae5ecfecdd22fee76a7164bd1dcc06660132d2c15a"
+      },
+      {
+        "mode": 2,
+        "seed": 4099,
+        "sha256": "20b8767dcd1ec16b3d688cba5b2fb9b62e7d4af77be1825cbdfef77b6156b00d"
+      },
+      {
+        "mode": 2,
+        "seed": 7301,
+        "sha256": "549a0d42872403591698680406712c5364dba6c78fd2958caf93c65299b3355b"
+      }
+    ]
+  },
+  "full2dSupport": {
+    "seeds": [
+      1337,
+      2112,
+      4099,
+      7301
+    ],
+    "variants": {
+      "balanced": {
+        "args": []
+      },
+      "split7": {
+        "args": [
+          "--game-split-estimate"
+        ]
+      },
+      "split5": {
+        "args": [
+          "--game-split-estimate",
+          "--game-indirect-radius",
+          "5"
+        ]
+      }
+    },
+    "regions": {
+      "balanced": {
+        "full": {
+          "meanRGB": [
+            0.02796631458233687,
+            0.020316260958676773,
+            0.011584767047945818
+          ],
+          "variance": 7.689904450634245e-06,
+          "relativeRms": 0.05130747403999828,
+          "varianceRatioToControl": 1.0,
+          "meanL2ToControl": 0.0
+        },
+        "room": {
+          "meanRGB": [
+            0.05573909065545341,
+            0.04049192495570181,
+            0.023089362697635958
+          ],
+          "variance": 1.5326591569430186e-05,
+          "relativeRms": 0.051307474039998274,
+          "varianceRatioToControl": 1.0,
+          "meanL2ToControl": 0.0
+        },
+        "causticWall": {
+          "meanRGB": [
+            0.014409003074522987,
+            0.012414193980024742,
+            0.007518321626553947
+          ],
+          "variance": 6.376851309377852e-06,
+          "relativeRms": 0.21195802035160247,
+          "varianceRatioToControl": 1.0,
+          "meanL2ToControl": 0.0
+        },
+        "waterEdge": {
+          "meanRGB": [
+            0.07960696881797617,
+            0.06368617980198149,
+            0.0378053528406501
+          ],
+          "variance": 1.4926181918331396e-05,
+          "relativeRms": 0.037059021080095754,
+          "varianceRatioToControl": 1.0,
+          "meanL2ToControl": 0.0
+        },
+        "contact": {
+          "meanRGB": [
+            0.05532749373652689,
+            0.03257642573542015,
+            0.0210494061631956
+          ],
+          "variance": 2.3565604055589737e-05,
+          "relativeRms": 0.09666295819095992,
+          "varianceRatioToControl": 1.0,
+          "meanL2ToControl": 0.0
+        },
+        "floorDetail": {
+          "meanRGB": [
+            0.11457469712827147,
+            0.08032671188681115,
+            0.04692604267096251
+          ],
+          "variance": 5.236294229574489e-05,
+          "relativeRms": 0.08385719176401578,
+          "varianceRatioToControl": 1.0,
+          "meanL2ToControl": 0.0
+        }
+      },
+      "split7": {
+        "full": {
+          "meanRGB": [
+            0.02811208996441211,
+            0.020369597347329304,
+            0.011597755792893391
+          ],
+          "variance": 2.2157068303736803e-06,
+          "relativeRms": 0.027182589614850854,
+          "varianceRatioToControl": 0.2881319065272565,
+          "meanL2ToControl": 0.1074936516715972
+        },
+        "room": {
+          "meanRGB": [
+            0.05602963259343036,
+            0.04059822862305079,
+            0.023115250300022816
+          ],
+          "variance": 4.416080049464501e-06,
+          "relativeRms": 0.027182589614850868,
+          "varianceRatioToControl": 0.28813190652725684,
+          "meanL2ToControl": 0.10749365167159719
+        },
+        "causticWall": {
+          "meanRGB": [
+            0.014408200583731134,
+            0.012415286319556513,
+            0.007518741868282594
+          ],
+          "variance": 1.4790719666403731e-06,
+          "relativeRms": 0.10252538265843221,
+          "varianceRatioToControl": 0.23194393202570635,
+          "meanL2ToControl": 0.09157981769571848
+        },
+        "waterEdge": {
+          "meanRGB": [
+            0.08102490199851757,
+            0.06437269096104123,
+            0.038193473154750524
+          ],
+          "variance": 6.016375559152217e-06,
+          "relativeRms": 0.022914542573231864,
+          "varianceRatioToControl": 0.4030753204048307,
+          "meanL2ToControl": 0.12078383948467707
+        },
+        "contact": {
+          "meanRGB": [
+            0.054669456417301164,
+            0.032070033789739716,
+            0.020731049249061165
+          ],
+          "variance": 5.79485886876407e-06,
+          "relativeRms": 0.04799673162057121,
+          "varianceRatioToControl": 0.2459032603235789,
+          "meanL2ToControl": 0.1293189336160794
+        },
+        "floorDetail": {
+          "meanRGB": [
+            0.11465827720343881,
+            0.080500225443393,
+            0.047056278767966614
+          ],
+          "variance": 1.2017086183198843e-05,
+          "relativeRms": 0.04014460213667624,
+          "varianceRatioToControl": 0.2294960072206518,
+          "meanL2ToControl": 0.03641477248518223
+        }
+      },
+      "split5": {
+        "full": {
+          "meanRGB": [
+            0.028129338458273555,
+            0.020383823293473467,
+            0.011609150479305299
+          ],
+          "variance": 3.6968976768940265e-06,
+          "relativeRms": 0.035058166174596506,
+          "varianceRatioToControl": 0.48074689362221074,
+          "meanL2ToControl": 0.10775445315185746
+        },
+        "room": {
+          "meanRGB": [
+            0.05606401021441373,
+            0.04062658206588483,
+            0.0231379608168853
+          ],
+          "variance": 7.368211286819931e-06,
+          "relativeRms": 0.03505816617459652,
+          "varianceRatioToControl": 0.48074689362221107,
+          "meanL2ToControl": 0.10775445315185746
+        },
+        "causticWall": {
+          "meanRGB": [
+            0.014409053124821493,
+            0.012415198021159611,
+            0.007518760898307941
+          ],
+          "variance": 2.6966287864246767e-06,
+          "relativeRms": 0.138280762912874,
+          "varianceRatioToControl": 0.42287778961679584,
+          "meanL2ToControl": 0.07676809532019728
+        },
+        "waterEdge": {
+          "meanRGB": [
+            0.08108018802673594,
+            0.06441068747902548,
+            0.038220602764029325
+          ],
+          "variance": 8.990932362756122e-06,
+          "relativeRms": 0.02797811087152581,
+          "varianceRatioToControl": 0.6023598273121692,
+          "meanL2ToControl": 0.12237795353245207
+        },
+        "contact": {
+          "meanRGB": [
+            0.05473766895536576,
+            0.032160207876410385,
+            0.020791898780649343
+          ],
+          "variance": 1.0403510598059068e-05,
+          "relativeRms": 0.06414095321176315,
+          "varianceRatioToControl": 0.44147014324427497,
+          "meanL2ToControl": 0.1182479540971534
+        },
+        "floorDetail": {
+          "meanRGB": [
+            0.11462887071049917,
+            0.08041887937356597,
+            0.04698717177440615
+          ],
+          "variance": 2.220969281868918e-05,
+          "relativeRms": 0.05459860727207848,
+          "varianceRatioToControl": 0.4241490612435272,
+          "meanL2ToControl": 0.03052490756120216
+        }
+      }
+    },
+    "samples": [
+      {
+        "variant": "balanced",
+        "seed": 1337,
+        "sha256": "d4388c3ea4f701dc04ba46104acff6bba98b0187e434722f803ef66390293a76"
+      },
+      {
+        "variant": "balanced",
+        "seed": 2112,
+        "sha256": "bf86b93eb3d6c49d95997fa6f0fde4676e42b2583e03fcd67edc92864ed28fa2"
+      },
+      {
+        "variant": "balanced",
+        "seed": 4099,
+        "sha256": "ee6e0649dd26d71cb8410173983acd28a66fef76d2ec8ed657fb053f748cc2de"
+      },
+      {
+        "variant": "balanced",
+        "seed": 7301,
+        "sha256": "340eb1c410c60ee016c80c9f1d1c13d0f14d7a42c0951a3ac2158ddf26ae3632"
+      },
+      {
+        "variant": "split7",
+        "seed": 1337,
+        "sha256": "882bfb1f02d0bb61a9d75716002f8fd4de5c44fea1afd531311e59b9ea54b095"
+      },
+      {
+        "variant": "split7",
+        "seed": 2112,
+        "sha256": "441d3db47df5eb71f3e5e7905b8fbdba25c38cbbb1fd6050b101c6e708da6c48"
+      },
+      {
+        "variant": "split7",
+        "seed": 4099,
+        "sha256": "c960f4ea8c0692c84986175767f26c81014d3bb9ea49d77c0c52238eefdfb227"
+      },
+      {
+        "variant": "split7",
+        "seed": 7301,
+        "sha256": "8fa2c360a7e3d0cc4e3a57fba94982e038b9cb75aa41377518e698aea26c511f"
+      },
+      {
+        "variant": "split5",
+        "seed": 1337,
+        "sha256": "e6f573b1d53f7ff689502375aadc8117c7abb838c798737ec66627323626f9e7"
+      },
+      {
+        "variant": "split5",
+        "seed": 2112,
+        "sha256": "b53967d73d099d6327b8716f471fccdffb934fc415daf918964a5df0c15b5c9c"
+      },
+      {
+        "variant": "split5",
+        "seed": 4099,
+        "sha256": "fe56c8e876c41c579cd1dca76e76d2e009a0d29dfbc00f4e2d447064def55e47"
+      },
+      {
+        "variant": "split5",
+        "seed": 7301,
+        "sha256": "948074547f99c1bdb57329e201ce28874c52d3b105df473eb64a38dcf4ae110a"
+      }
+    ]
+  }
+}
