@@ -1,0 +1,41 @@
+{
+  "files": [
+    {
+      "path": "images/G1-memory.png",
+      "method": "binary",
+      "bytes": 49324,
+      "sha256": "7a6765c034f2c0098f7bfbc176f5093a17a683517dfdd664d7cec6b60006ad9f"
+    },
+    {
+      "path": "images/G2-components.png",
+      "method": "binary",
+      "bytes": 1574427,
+      "sha256": "ebf130a1fab4fbdf1aa318bb6c71ec68c08b06b783da0e620a0963e5d0429f23"
+    },
+    {
+      "path": "images/G2-noise-sources.png",
+      "method": "binary",
+      "bytes": 70867,
+      "sha256": "77fe9e0477022bdec0a3edfd81f05d3706a6c5295186df4c7af50033aebdd729"
+    },
+    {
+      "path": "provenance.json",
+      "method": "utf8-lf",
+      "bytes": 13273,
+      "sha256": "7461e9ac11437907f9c9a3561505ab10b324c2b38e4530c136a7cb52d9f3e0e4"
+    },
+    {
+      "path": "README.md",
+      "method": "utf8-lf",
+      "bytes": 1984,
+      "sha256": "7f2b8205c78450a61569a983c0322005f8230c9ac4ba191400295b05aad5be9c"
+    },
+    {
+      "path": "summary.json",
+      "method": "utf8-lf",
+      "bytes": 13106,
+      "sha256": "750faab8ab1ba22ff06cbfca6fd477c2167b1302bc8add5f0793841f03342b34"
+    }
+  ],
+  "scope": "文本以 UTF-8/LF 计算哈希，以支持 Git 换行归一化；图片和 PDF 使用原始字节。"
+}

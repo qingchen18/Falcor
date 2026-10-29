@@ -34,6 +34,8 @@ public:
         bool profile = false;
         uint32_t surfaceMode = 0; // 0 legacy, 1 deposits, 2 first layer, 3 two layers, 4 bounded sparse fallback.
         bool independentDeposit = false; // Restricted to non-transmissive, purely diffuse receivers.
+        uint32_t globalComponent = 0; // 0 all Global, 1 first-bounce direct, 2 subsequent-bounce indirect.
+        bool photonDiagnostics = false; // Sharded packet moments; excluded from performance runs.
         float bilateralSigma = 10.f;
         float bilateralRangeSigma = 0.1f;
     };
@@ -71,6 +73,8 @@ public:
     void setSettings(const Settings& settings);
     const Settings& getSettings() const { return mSettings; }
     const Statistics& getStats() const { return mStatistics; }
+    nlohmann::ordered_json getSurfaceResourceUsage() const;
+    const nlohmann::ordered_json& getPhotonDiagnostics() const { return mPhotonDiagnostics; }
     bool isIndependentDepositCompiled() const { return mIndependentDepositCompiled; }
     void recordTimings(); // Called after the pipeline's single benchmark synchronization.
     const nlohmann::ordered_json& getTimings() const { return mTimings; }
@@ -83,6 +87,7 @@ public:
 private:
     void createPrograms();
     void createScreenBuffer();
+    void updateSurfaceResources();
     void createLightSamples(Falcor::RenderContext* context);
     void generatePhotons(Falcor::RenderContext* context);
     void resolveFlux(Falcor::RenderContext* context);
@@ -107,6 +112,8 @@ private:
     Falcor::ref<Falcor::ComputePass> mpSparseReceiverTag, mpResolveSparseReceivers;
     Falcor::ref<Falcor::Buffer> mpRareReceivers, mpRareAllocator, mpRareTiles;
     Falcor::ref<Falcor::Buffer> mpCounters;
+    Falcor::ref<Falcor::Buffer> mpDiagnosticMoments;
+    nlohmann::ordered_json mPhotonDiagnostics;
     Falcor::ref<Falcor::Texture> mpLightSamples;
     Falcor::ref<Falcor::Buffer> mpPhotonsPerTriangle;
     Falcor::uint2 mDispatch = {0, 0};
@@ -119,5 +126,7 @@ private:
     uint64_t mExecutedFrames = 0;
     bool mGeneratedThisFrame = false;
     bool mIndependentDepositCompiled = false;
+    uint32_t mSurfaceResourceMode = ~0u;
+    Falcor::uint2 mSurfaceResourceSize = {0, 0};
 };
 } // namespace hrender

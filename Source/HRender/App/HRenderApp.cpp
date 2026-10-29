@@ -197,6 +197,8 @@ void HRenderApp::configurePipeline(RenderContext* context)
                 settings.stratifiedEmission = mOptions.gameEmissionStrata != 0u;
                 settings.statisticsMode = mOptions.gameStatisticsMode;
                 settings.surfaceMode = mOptions.gameSurfaceMode;
+                settings.globalComponent = mOptions.gameGlobalComponent;
+                settings.photonDiagnostics = mOptions.gamePhotonDiagnostics;
                 settings.independentDeposit = mOptions.gameIndependentDeposit;
             }
             mpSSPM = std::make_shared<SSPM>(settings);
@@ -377,6 +379,16 @@ void HRenderApp::onResize(uint32_t width, uint32_t height)
 
 void HRenderApp::onFrameRender(RenderContext* context, const ref<Fbo>& target)
 {
+    if (mpSSPM && mOptions.gameSurfaceChangeAtFrame && mRenderedFrames+1 == mOptions.gameSurfaceChangeAtFrame)
+    {
+        auto settings = mpSSPM->getSettings();
+        settings.surfaceMode = mOptions.gameSurfaceChangeTo;
+        mpSSPM->setSettings(settings);
+        mpVBuffer->setGameReceiverMetadata(settings.surfaceMode != 0u);
+        mOptions.gameSurfaceMode = settings.surfaceMode;
+        mpResources->invalidateHistory();
+        mReport["controlledSurfaceChange"] = {{"frame",mRenderedFrames+1}, {"mode",settings.surfaceMode}};
+    }
     const double previousAppSeconds = getFrameRate().getLastFrameTime();
     if (mRenderedFrames && mAppFrameIntervals.size() < 10000 && previousAppSeconds > 0. && std::isfinite(previousAppSeconds))
         mAppFrameIntervals.push_back({{"completedFrame",mRenderedFrames},{"appFrameMs",previousAppSeconds*1000.}});
@@ -733,6 +745,9 @@ void HRenderApp::saveEvidence(const ref<Fbo>& target, bool snapshot)
         else mReport.erase("photonNoiseReduction");
         mpSSPM->readbackStats(context);
         const auto& s = mpSSPM->getStats();
+        mReport["sspmSurfaceResources"] = mpSSPM->getSurfaceResourceUsage();
+        mReport["sspmPhotonDiagnostics"] = mpSSPM->getPhotonDiagnostics();
+        mReport["globalComponent"] = settings.globalComponent;
         mReport["sspm"] = {{"generatedFrames", s.generatedFrames}, {"frameSinceReset", s.frameSinceReset},
             {"dispatchedPhotons", s.dispatchedPhotons}, {"allocatedPhotons", s.allocatedPhotons},
             {"analyticPhotons", s.analyticPhotons}, {"emissivePhotons", s.emissivePhotons},
@@ -1070,6 +1085,8 @@ void HRenderApp::onGuiRender(Gui* gui)
             mOptions.gameEmissionStrata = uint32_t(settings.stratifiedEmission);
             mOptions.gameStatisticsMode = settings.statisticsMode;
             mOptions.gameSurfaceMode = settings.surfaceMode;
+            mOptions.gameGlobalComponent = settings.globalComponent;
+            mOptions.gamePhotonDiagnostics = settings.photonDiagnostics;
             mOptions.gameIndependentDeposit = settings.independentDeposit;
             mpVBuffer->setGameReceiverMetadata(settings.surfaceMode != 0u);
         }
@@ -1131,7 +1148,11 @@ int runMain(int argc, char** argv)
     args::ValueFlag<uint32_t> gameStrata(parser, "mode", "Game analytic emission: 0 original random, 1 equal-area stratified.", {"game-emission-strata"}, 0);
     args::ValueFlag<uint32_t> gameStatistics(parser, "mode", "Game statistics: 0 off, 1 original atomics, 2 wave aggregation.", {"game-statistics-mode"}, 1);
     args::ValueFlag<uint32_t> gameSurface(parser, "mode", "Game receiver checks: 0 legacy, 1 deposits, 2 first layer, 3 two layers, 4 bounded sparse fallback.", {"game-surface-mode"}, 0);
+    args::ValueFlag<uint32_t> gameSurfaceChange(parser, "frame", "Diagnostic: switch receiver mode before this one-based frame.", {"game-surface-change-at-frame"}, 0);
+    args::ValueFlag<uint32_t> gameSurfaceTo(parser, "mode", "Diagnostic receiver mode after the controlled switch.", {"game-surface-change-to"}, 0);
     args::Flag gameIndependent(parser, "", "Separate purely diffuse arrival deposits from continuation sampling.", {"game-independent-deposit"});
+    args::ValueFlag<uint32_t> gameGlobalComponent(parser, "component", "Global display contribution: 0 all, 1 direct first bounce, 2 indirect later bounces. Caustic selection is independent.", {"game-global-component"}, 0);
+    args::Flag gamePhotonDiagnostics(parser, "", "Collect slow, sharded photon packet moments; exclude from performance measurements.", {"game-photon-diagnostics"});
     args::Flag asProbe(parser, "", "Run the independent photon acceleration-structure GPU probe.", {"as-probe"});
     args::Flag auxPrecisionProbe(parser, "", "Run the independent auxiliary power GPU probe; requires --headless --clear-only.", {"aux-precision-probe"});
     args::Flag bilateral(parser, "", "Enable the optional SSPM diagnostic bilateral filter.", {"bilateral"});
@@ -1227,7 +1248,15 @@ int runMain(int argc, char** argv)
     options.gameEmissionStrata = args::get(gameStrata);
     options.gameStatisticsMode = args::get(gameStatistics);
     options.gameSurfaceMode = args::get(gameSurface);
+    options.gameSurfaceChangeAtFrame = args::get(gameSurfaceChange);
+    options.gameSurfaceChangeTo = args::get(gameSurfaceTo);
+    if (options.gameSurfaceChangeTo > 4u || ((bool(gameSurfaceChange) || bool(gameSurfaceTo)) && options.renderer != "sspm-game"))
+        throw std::invalid_argument("Receiver mode changes require sspm-game and mode 0..4.");
     options.gameIndependentDeposit = bool(gameIndependent);
+    options.gameGlobalComponent = args::get(gameGlobalComponent);
+    options.gamePhotonDiagnostics = bool(gamePhotonDiagnostics);
+    if (options.gameGlobalComponent > 2u || ((bool(gameGlobalComponent) || bool(gamePhotonDiagnostics)) && options.renderer != "sspm-game"))
+        throw std::invalid_argument("Global diagnostics require sspm-game and component 0..2.");
     options.captureRaw = !captureNoRaw;
     options.display = args::get(display);
     options.samplingMode = args::get(samplingMode);

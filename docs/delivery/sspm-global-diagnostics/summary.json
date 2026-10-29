@@ -1,0 +1,494 @@
+{
+  "contracts": {
+    "defaultParity": {
+      "relativeL2": 2.1265318895927717e-08,
+      "maxAbs": 2.384185791015625e-07
+    },
+    "surfaceBParity": {
+      "relativeL2": 2.426964666812193e-08,
+      "maxAbs": 2.384185791015625e-07
+    },
+    "diagnosticInstrumentationParity": {
+      "relativeL2": 2.1327575294293297e-08,
+      "maxAbs": 2.384185791015625e-07
+    },
+    "globalCausticRecomposition": {
+      "relativeL2": 1.2439564632196658e-07,
+      "maxAbs": 5.960464477539062e-07
+    },
+    "emissionMaxAbs": 0.0,
+    "diagnosticLastFrameClear": true,
+    "pureArrivalDiagnosticConservation": true
+  },
+  "packetMoments": {
+    "seed": 1337,
+    "categories": {
+      "directIncoming": {
+        "events": 941841,
+        "sumRGB": [
+          15.702656188048422,
+          15.702656188048422,
+          15.702656188048422
+        ],
+        "linearSrgbLuminance": 15.702656188048422
+      },
+      "indirectIncoming": {
+        "events": 2162169,
+        "sumRGB": [
+          31.35390093550086,
+          23.09860417805612,
+          15.47879502363503
+        ],
+        "linearSrgbLuminance": 24.30353004773967
+      },
+      "causticIncoming": {
+        "events": 1579470,
+        "sumRGB": [
+          26.333548430353403,
+          26.333548430353403,
+          26.333548430353403
+        ],
+        "linearSrgbLuminance": 26.333548430353403
+      },
+      "directDeposited": {
+        "events": 941841,
+        "sumRGB": [
+          1373.3532882928848,
+          1373.3532882928848,
+          1373.3532882928848
+        ],
+        "linearSrgbLuminance": 1373.3532882928846
+      },
+      "indirectDeposited": {
+        "events": 1984800,
+        "sumRGB": [
+          1877.9949349164963,
+          1369.9288425445557,
+          912.7636294364929
+        ],
+        "linearSrgbLuminance": 1444.936365396428
+      },
+      "causticDeposited": {
+        "events": 1468993,
+        "sumRGB": [
+          1795.1996861696243,
+          1795.1996870040894,
+          1795.1996871232986
+        ],
+        "linearSrgbLuminance": 1795.199686835289
+      },
+      "invalidDiffuseGlobal": {
+        "events": 61,
+        "sumRGB": [
+          0.0009979811634366342,
+          0.0006087096277980208,
+          0.0005430551555463126
+        ],
+        "linearSrgbLuminance": 0.0006867285033782167
+      },
+      "invalidDiffuseCaustic": {
+        "events": 4,
+        "sumRGB": [
+          6.668840069323778e-05,
+          6.668840069323778e-05,
+          6.668840069323778e-05
+        ],
+        "linearSrgbLuminance": 6.668840069323778e-05
+      }
+    },
+    "invalidDiffuseGlobalIncidentFraction": 1.7165263178433442e-05,
+    "scope": "Incoming packets at diffuse-capable receivers; excludes invalid transmission and future transport loss."
+  },
+  "performance": {
+    "0": {
+      "runs": [
+        {
+          "p50": 10.891264,
+          "p95": 11.347814399999999,
+          "samples": 144
+        },
+        {
+          "p50": 11.412992,
+          "p95": 11.69408,
+          "samples": 144
+        },
+        {
+          "p50": 10.900991999999999,
+          "p95": 11.4891264,
+          "samples": 144
+        }
+      ],
+      "p50GpuMs": 10.900991999999999,
+      "p95GpuMs": 11.4891264
+    },
+    "4": {
+      "runs": [
+        {
+          "p50": 13.21216,
+          "p95": 14.1228032,
+          "samples": 144
+        },
+        {
+          "p50": 14.046207999999998,
+          "p95": 14.935807999999998,
+          "samples": 144
+        },
+        {
+          "p50": 13.064703999999999,
+          "p95": 13.4155264,
+          "samples": 144
+        }
+      ],
+      "p50GpuMs": 13.21216,
+      "p95GpuMs": 14.1228032
+    }
+  },
+  "variance": {
+    "seeds": [
+      1337,
+      2112,
+      4099,
+      7301,
+      104729,
+      65537,
+      8191,
+      12289
+    ],
+    "regions": {
+      "full": {
+        "directVariance": 3.3111680842598783e-07,
+        "indirectVariance": 7.402240525754391e-06,
+        "covariance": -8.542375640893703e-10,
+        "globalVariance": 7.7316488590522e-06,
+        "directVarianceFraction": 0.04282615706717163,
+        "indirectVarianceFraction": 0.9573948145728142,
+        "covarianceFraction": -0.000220971639985753,
+        "globalRelativeRms": 0.05148486680622026,
+        "directMeanRGB": [
+          0.009007465740717674,
+          0.007593075580286266,
+          0.004570911226009428
+        ],
+        "indirectMeanRGB": [
+          0.01894672189140568,
+          0.01271341443663941,
+          0.007007502954327453
+        ]
+      },
+      "room": {
+        "directVariance": 6.599421510497197e-07,
+        "indirectVariance": 1.475325447347588e-05,
+        "covariance": -1.7025634495345225e-09,
+        "globalVariance": 1.5409791497626532e-05,
+        "directVarianceFraction": 0.042826157067171626,
+        "indirectVarianceFraction": 0.9573948145728141,
+        "covarianceFraction": -0.00022097163998575285,
+        "globalRelativeRms": 0.05148486680622027,
+        "directMeanRGB": [
+          0.0179525960783854,
+          0.0151336039247228,
+          0.009110189848378651
+        ],
+        "indirectMeanRGB": [
+          0.03776232460017188,
+          0.025338846766450866,
+          0.01396651107852115
+        ]
+      },
+      "causticWall": {
+        "directVariance": 0.0,
+        "indirectVariance": 6.354166627486625e-06,
+        "covariance": 0.0,
+        "globalVariance": 6.354166627486625e-06,
+        "directVarianceFraction": 0.0,
+        "indirectVarianceFraction": 1.0,
+        "covarianceFraction": 0.0,
+        "globalRelativeRms": 0.21204311157971623,
+        "directMeanRGB": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "indirectMeanRGB": [
+          0.01442447472316941,
+          0.012414596900838936,
+          0.007528285106242032
+        ]
+      },
+      "waterEdge": {
+        "directVariance": 1.9436635984354867e-06,
+        "indirectVariance": 1.3117251100405456e-05,
+        "covariance": 5.6179860672430075e-09,
+        "globalVariance": 1.5072150670975429e-05,
+        "directVarianceFraction": 0.12895728292966288,
+        "indirectVarianceFraction": 0.8702972380488114,
+        "covarianceFraction": 0.0007454790215256555,
+        "globalRelativeRms": 0.037279008783797335,
+        "directMeanRGB": [
+          0.04439143318212625,
+          0.040826768087188624,
+          0.026452785280622237
+        ],
+        "indirectMeanRGB": [
+          0.03515657949111971,
+          0.022804078869687057,
+          0.011321492172377018
+        ]
+      },
+      "contact": {
+        "directVariance": 0.0,
+        "indirectVariance": 2.389672364321355e-05,
+        "covariance": 0.0,
+        "globalVariance": 2.389672364321355e-05,
+        "directVarianceFraction": 0.0,
+        "indirectVarianceFraction": 1.0,
+        "covarianceFraction": 0.0,
+        "globalRelativeRms": 0.09731331333321408,
+        "directMeanRGB": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "indirectMeanRGB": [
+          0.0553943041481205,
+          0.03260259676835173,
+          0.021066644207870387
+        ]
+      },
+      "floorDetail": {
+        "directVariance": 0.0,
+        "indirectVariance": 5.357198657547315e-05,
+        "covariance": 0.0,
+        "globalVariance": 5.357198657547315e-05,
+        "directVarianceFraction": 0.0,
+        "indirectVarianceFraction": 1.0,
+        "covarianceFraction": 0.0,
+        "globalRelativeRms": 0.08513271241388849,
+        "directMeanRGB": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "indirectMeanRGB": [
+          0.11420536783876718,
+          0.08008918037985145,
+          0.04673913668358108
+        ]
+      }
+    },
+    "scope": "8 independent single frames; CPU-only analysis, no render-time accumulation. Direct/indirect share path seeds, so covariance is included."
+  },
+  "checkpointComparison": {
+    "published": {
+      "runs": [
+        {
+          "p50": 10.061312000000001,
+          "p95": 10.3020032
+        },
+        {
+          "p50": 10.205184,
+          "p95": 10.5347072
+        },
+        {
+          "p50": 10.259456,
+          "p95": 10.6842624
+        }
+      ],
+      "p50": 10.205184,
+      "p95": 10.5347072
+    },
+    "current": {
+      "runs": [
+        {
+          "p50": 10.235903999999998,
+          "p95": 10.699417599999999
+        },
+        {
+          "p50": 10.097663999999998,
+          "p95": 10.4692224
+        },
+        {
+          "p50": 10.076671999999999,
+          "p95": 10.2777344
+        }
+      ],
+      "p50": 10.097663999999998,
+      "p95": 10.4692224
+    },
+    "p50ChangePercent": -1.0535821794100064,
+    "p95ChangePercent": -0.62161006240401
+  },
+  "memory": {
+    "0": {
+      "referenceParity": {
+        "relativeL2": 2.1294064399965016e-08,
+        "maxAbs": 2.384185791015625e-07
+      },
+      "modeSwitchParity": {
+        "relativeL2": 2.1438126881784684e-08,
+        "maxAbs": 1.7881393432617188e-07
+      },
+      "resources": {
+        "payloadBytes": 116,
+        "textures": [
+          {
+            "name": "sspmGameSurfaceStatus",
+            "width": 1,
+            "height": 1,
+            "bytes": 4
+          },
+          {
+            "name": "sspmGameReceiverOwners",
+            "width": 1,
+            "height": 1,
+            "bytes": 4
+          },
+          {
+            "name": "sspmGameRareOwners",
+            "width": 1,
+            "height": 1,
+            "bytes": 4
+          },
+          {
+            "name": "sspmGameSecondaryFlux",
+            "width": 1,
+            "height": 1,
+            "bytes": 16
+          },
+          {
+            "name": "sspmGameSecondaryFinal",
+            "width": 1,
+            "height": 1,
+            "bytes": 16
+          }
+        ],
+        "scope": "Optional surface resources only; excludes driver alignment, deferred release and shader caches."
+      },
+      "finalResourceUsage": {
+        "payloadBytes": 116,
+        "textures": [
+          {
+            "name": "sspmGameSurfaceStatus",
+            "width": 1,
+            "height": 1,
+            "bytes": 4
+          },
+          {
+            "name": "sspmGameReceiverOwners",
+            "width": 1,
+            "height": 1,
+            "bytes": 4
+          },
+          {
+            "name": "sspmGameRareOwners",
+            "width": 1,
+            "height": 1,
+            "bytes": 4
+          },
+          {
+            "name": "sspmGameSecondaryFlux",
+            "width": 1,
+            "height": 1,
+            "bytes": 16
+          },
+          {
+            "name": "sspmGameSecondaryFinal",
+            "width": 1,
+            "height": 1,
+            "bytes": 16
+          }
+        ],
+        "scope": "Optional surface resources only; excludes driver alignment, deferred release and shader caches."
+      }
+    },
+    "4": {
+      "referenceParity": {
+        "relativeL2": 2.354872331266464e-08,
+        "maxAbs": 2.384185791015625e-07
+      },
+      "modeSwitchParity": {
+        "relativeL2": 2.3609886800215756e-08,
+        "maxAbs": 3.5762786865234375e-07
+      },
+      "resources": {
+        "payloadBytes": 117037640,
+        "textures": [
+          {
+            "name": "sspmGameSurfaceStatus",
+            "width": 1920,
+            "height": 1080,
+            "bytes": 8294400
+          },
+          {
+            "name": "sspmGameReceiverOwners",
+            "width": 1920,
+            "height": 1080,
+            "bytes": 8294400
+          },
+          {
+            "name": "sspmGameRareOwners",
+            "width": 1920,
+            "height": 1080,
+            "bytes": 8294400
+          },
+          {
+            "name": "sspmGameSecondaryFlux",
+            "width": 1920,
+            "height": 1080,
+            "bytes": 33177600
+          },
+          {
+            "name": "sspmGameSecondaryFinal",
+            "width": 1920,
+            "height": 1080,
+            "bytes": 33177600
+          }
+        ],
+        "scope": "Optional surface resources only; excludes driver alignment, deferred release and shader caches."
+      },
+      "finalResourceUsage": {
+        "payloadBytes": 117037640,
+        "textures": [
+          {
+            "name": "sspmGameSurfaceStatus",
+            "width": 1920,
+            "height": 1080,
+            "bytes": 8294400
+          },
+          {
+            "name": "sspmGameReceiverOwners",
+            "width": 1920,
+            "height": 1080,
+            "bytes": 8294400
+          },
+          {
+            "name": "sspmGameRareOwners",
+            "width": 1920,
+            "height": 1080,
+            "bytes": 8294400
+          },
+          {
+            "name": "sspmGameSecondaryFlux",
+            "width": 1920,
+            "height": 1080,
+            "bytes": 33177600
+          },
+          {
+            "name": "sspmGameSecondaryFinal",
+            "width": 1920,
+            "height": 1080,
+            "bytes": 33177600
+          }
+        ],
+        "scope": "Optional surface resources only; excludes driver alignment, deferred release and shader caches."
+      }
+    },
+    "resizedModeReleasePassed": true,
+    "resourceModes": {
+      "0": 116,
+      "2": 8294512,
+      "3": 107827264,
+      "4": 117037640
+    }
+  }
+}

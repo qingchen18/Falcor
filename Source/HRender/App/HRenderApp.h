@@ -36,7 +36,10 @@ struct Options
     uint32_t gameEmissionStrata = 0;
     uint32_t gameStatisticsMode = 1;
     uint32_t gameSurfaceMode = 0;
+    uint32_t gameSurfaceChangeAtFrame = 0, gameSurfaceChangeTo = 0;
     bool gameIndependentDeposit = false;
+    uint32_t gameGlobalComponent = 0;
+    bool gamePhotonDiagnostics = false;
     bool captureRaw = true;
     uint32_t samplingMode = 1;
     uint32_t photonCount = 3000000;

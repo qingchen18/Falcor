@@ -51,6 +51,9 @@ RWStructuredBuffer<GameSparseReceiver> gRareReceivers;
 #endif
 RWByteAddressBuffer gFluxBits;
 RWStructuredBuffer<uint> gCounters;
+#if HRENDER_PHOTON_DIAGNOSTICS
+RWByteAddressBuffer gDiagnosticMoments;
+#endif
 
 struct RayData
 {
@@ -66,6 +69,9 @@ struct RayData
 #endif
 #if HRENDER_INDEPENDENT_DEPOSIT
     bool independentArrival;
+#endif
+#if HRENDER_PHOTON_DIAGNOSTICS
+    bool rejectedDiffuseReceiver;
 #endif
 };
 
@@ -107,6 +113,31 @@ void atomicAddFloat(uint address, float contribution)
         expected = original;
     }
 }
+
+#if HRENDER_PHOTON_DIAGNOSTICS
+void recordDiagnostic(uint category, float3 value, uint photonIndex, uint bounce)
+{
+    if (!all(isfinite(value)) || any(value<0.f)) return;
+    // Hash without consuming path random dimensions; shards avoid one hot
+    // global floating-point CAS address. This is diagnostic-only work.
+    uint bucket=makeSeed(photonIndex ^ (bounce*0x9e3779b9u)) & 1023u;
+    uint address=(category*1024u+bucket)*16u;
+    [unroll] for(uint channel=0u;channel<3u;++channel)
+    {
+        uint a=address+channel*4u;
+        uint expected=gDiagnosticMoments.Load(a);
+        [loop] while(true)
+        {
+            uint original;
+            gDiagnosticMoments.InterlockedCompareExchange(a,expected,asuint(asfloat(expected)+value[channel]),original);
+            if(original==expected) break;
+            expected=original;
+        }
+    }
+    uint ignored;
+    gDiagnosticMoments.InterlockedAdd(address+12u,1u,ignored);
+}
+#endif
 
 void accumulatePhoton(uint2 pixel, float3 value, uint layer = 0u)
 {
@@ -177,6 +208,9 @@ float2 stratifyEmission(uint index, uint count, float2 jitter)
 void miss(inout RayData data : SV_RayPayload)
 {
     data.terminated = true;
+#if HRENDER_PHOTON_DIAGNOSTICS
+    data.rejectedDiffuseReceiver = false;
+#endif
 #if HRENDER_INDEPENDENT_DEPOSIT
     data.diffuseHit = false;
     data.independentArrival = false;
@@ -194,6 +228,9 @@ void closestHit(inout RayData data : SV_RayPayload, BuiltInTriangleIntersectionA
     let material = gScene.materials.getMaterialInstance(sd, ExplicitLodTextureSampler(0.f), hints);
     let properties = material.getProperties(sd);
     bool independentReceiver = false;
+#if HRENDER_PHOTON_DIAGNOSTICS
+    data.rejectedDiffuseReceiver = false;
+#endif
 #if HRENDER_GAME_SURFACE
     data.instanceID = instanceID.index;
     data.normal = sd.getOrientedFaceNormal();
@@ -215,6 +252,9 @@ void closestHit(inout RayData data : SV_RayPayload, BuiltInTriangleIntersectionA
     if (!valid || !all(isfinite(sample.weight)) || !all(isfinite(sample.wo)) || any(sample.weight < 0.f))
     {
         data.terminated = true;
+#if HRENDER_PHOTON_DIAGNOSTICS
+        data.rejectedDiffuseReceiver = !properties.isTransmissive && any(properties.diffuseReflectionAlbedo>1e-6f);
+#endif
         countEvent(6);
         if (independentReceiver) countEvent(9);
         return;
@@ -231,6 +271,9 @@ void closestHit(inout RayData data : SV_RayPayload, BuiltInTriangleIntersectionA
     if (!all(isfinite(data.thp)) || any(data.thp < 0.f))
     {
         data.terminated = true;
+#if HRENDER_PHOTON_DIAGNOSTICS
+        data.rejectedDiffuseReceiver = !properties.isTransmissive && any(properties.diffuseReflectionAlbedo>1e-6f);
+#endif
         countEvent(6);
     }
 }
@@ -337,6 +380,14 @@ void rayGen()
     {
         float3 photonFlux = lightFlux * data.thp;
         TraceRay(gScene.rtAccel, 0, 0xff, 0, rayTypeCount, 0, ray, data);
+#if HRENDER_PHOTON_DIAGNOSTICS
+        bool lostArrival = data.terminated && data.rejectedDiffuseReceiver;
+#if HRENDER_INDEPENDENT_DEPOSIT
+        lostArrival = lostArrival && !data.independentArrival;
+#endif
+        if (lostArrival) recordDiagnostic(wasSpecular ? 7u : 6u,photonFlux,
+            launchIndex.y*launchDim.x+launchIndex.x,bounce);
+#endif
 #if HRENDER_INDEPENDENT_DEPOSIT
         if (data.terminated && !data.independentArrival) break;
 #else
@@ -344,12 +395,22 @@ void rayGen()
 #endif
         bool diffuse = data.diffuseHit;
         if (diffuse) ++diffuseEvents;
+#if HRENDER_PHOTON_DIAGNOSTICS
+        if (diffuse) recordDiagnostic(wasSpecular ? 2u : (bounce==0u ? 0u : 1u),photonFlux,
+            launchIndex.y*launchDim.x+launchIndex.x,bounce);
+#endif
         float roulette = sampleNext1D(data.sg);
         if (diffuse && (roulette <= gGlobalRejection || wasSpecular))
         {
             countEvent(1);
             countEvent(wasSpecular ? 2u : 3u);
-            if ((wasSpecular && gEnableCaustic) || (!wasSpecular && gEnableGlobal))
+            bool globalSelected = true;
+#if HRENDER_GLOBAL_COMPONENT == 1
+            globalSelected = bounce == 0u;
+#elif HRENDER_GLOBAL_COMPONENT == 2
+            globalSelected = bounce != 0u;
+#endif
+            if ((wasSpecular && gEnableCaustic) || (!wasSpecular && gEnableGlobal && globalSelected))
             {
                 if (!wasSpecular) photonFlux /= gGlobalRejection;
                 float3 depositPosition = data.origin;
@@ -406,6 +467,10 @@ void rayGen()
                             if (all(isfinite(contribution)) && all(contribution >= 0.f))
                             {
                                 accumulatePhoton(pixel, contribution, layer);
+#if HRENDER_PHOTON_DIAGNOSTICS
+                                recordDiagnostic(wasSpecular ? 5u : (bounce==0u ? 3u : 4u),contribution,
+                                    launchIndex.y*launchDim.x+launchIndex.x,bounce);
+#endif
                                 countEvent(4);
                                 if (layer == 1u) countEvent(11);
                                 if (layer == 2u) countEvent(12);
