@@ -1,0 +1,91 @@
+{
+  "scope": "Superseded encodings and failed native capture intermediates only. Final two valid eight-second clips and their three keyframes retained; all logs/configuration/validation and failed black-frame example retained.",
+  "files": [
+    {
+      "path": "fixed\\video-stage1\\dolly-8s.mp4",
+      "bytes": 2058131,
+      "sha256": "a0fc0800c2066fcc78c625dda6591c0f294db0328fe21461070879b2bc05b219"
+    },
+    {
+      "path": "fixed\\video-stage1\\frame-0.5s.png",
+      "bytes": 1026962,
+      "sha256": "50f3d765503a4f5dd24053751aed82853bcd1067680a29c04c12c76cb0052566"
+    },
+    {
+      "path": "fixed\\video-stage1\\frame-4s.png",
+      "bytes": 1121657,
+      "sha256": "29b9a0ed5e7580dc0704a7eefb92057dc3e7fad6548e333827a951ac4b0cc0de"
+    },
+    {
+      "path": "fixed\\video-stage1\\frame-7.5s.png",
+      "bytes": 1027438,
+      "sha256": "99d2de2a12c2145991abff6b1d5b4ae63a575d65c4dad49a9e3a854faffbd10a"
+    },
+    {
+      "path": "fixed\\light-cache\\video-stage2\\dolly-8s.mp4",
+      "bytes": 2248791,
+      "sha256": "5c652462cb9601ad7d34c7cb84de63589d56b6e7375436c052ad658becbec542"
+    },
+    {
+      "path": "fixed\\light-cache\\video-stage2\\frame-0.5s.png",
+      "bytes": 1018231,
+      "sha256": "bdcdfc5a377056a4628ea5b933d6c6beac8c421c183832584005dfa794496f5e"
+    },
+    {
+      "path": "fixed\\light-cache\\video-stage2\\frame-4s.png",
+      "bytes": 1110489,
+      "sha256": "4bbfeaf5266fcf0fd2ab0c7c419a00c7b629751ad0f81ac295c6e06910265d57"
+    },
+    {
+      "path": "fixed\\light-cache\\video-stage2\\frame-7.5s.png",
+      "bytes": 1019687,
+      "sha256": "a04d2da1452a7fe34c56ddb41e9430e3f9a66718a3dc60d3acc25a84656cf926"
+    },
+    {
+      "path": "fixed\\light-cache\\video-stage2-hw\\dolly-8s.mp4",
+      "bytes": 3708362,
+      "sha256": "2c4bb8005ef666b4f558afb21c85cc5890244b2294aa9f14af37f712a0296b91"
+    },
+    {
+      "path": "fixed\\light-cache\\video-stage2-hw\\frame-0.5s.png",
+      "bytes": 1018170,
+      "sha256": "d21f249b28e54cc9abea2d434d2133457dc002ed1b75487db6a99c4fdabba234"
+    },
+    {
+      "path": "fixed\\light-cache\\video-stage2-hw\\frame-4s.png",
+      "bytes": 1109897,
+      "sha256": "36f3c5e3cea5848b22bc9ecc416d36d8f52035b553411dfa40a55c5c10f79d24"
+    },
+    {
+      "path": "fixed\\light-cache\\video-stage2-hw\\frame-7.5s.png",
+      "bytes": 1017992,
+      "sha256": "dd8ea45198c8c10524a854dc4163472e31ea7f06cb21ad10d200fd463a28d6b2"
+    },
+    {
+      "path": "fixed\\light-cache\\window-video-stage2\\window-8s.mp4",
+      "bytes": 21370,
+      "sha256": "61533905601b8c1b96c693e9e1ec353660d9c7351c4aed245df05c63fd68b013"
+    },
+    {
+      "path": "fixed\\light-cache\\window-video-stage2\\warmup\\desktop-preview.png",
+      "bytes": 1082612,
+      "sha256": "8838111a2a3c3c5193e8a0539b9f4da168b2428036d947496c4b34e5e2b89f41"
+    },
+    {
+      "path": "fixed\\light-cache\\window-video-stage2\\warmup\\finalOutput.exr",
+      "bytes": 14605185,
+      "sha256": "8c2f38b762185d572d9e6759287c4c52565003567abfc4dc6f27a6156d6b3826"
+    },
+    {
+      "path": "fixed\\light-cache\\window-video-stage2\\warmup\\frame-48\\desktop-preview.png",
+      "bytes": 977825,
+      "sha256": "c3488f1374706cb79dcc315cd0e60a2eaa9eae17b61a689cbdeb2db93c6855e0"
+    },
+    {
+      "path": "fixed\\light-cache\\window-video-stage2\\warmup\\frame-48\\finalOutput.exr",
+      "bytes": 13283957,
+      "sha256": "df7cc7455e978e8e1f60aa1c11d7154e35c462f22c77f5af57f047340fbccde1"
+    }
+  ],
+  "removedMiB": 45.2582893371582
+}

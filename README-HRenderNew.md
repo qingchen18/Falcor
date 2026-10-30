@@ -51,3 +51,12 @@ The default remains the prior Balanced control (`-Receivers Legacy`). The UI but
 `A/B: Balanced control` and `A/B: Surface B candidate` reset the complete comparison configuration.
 `-StatisticsMode 0` disables SSPM event counters; unavailable counts are reported as null.
 See [A/B implementation and limits](docs/optimization/SSPM-AB-Implementation-Review.md).
+
+## Stage 2 quality experiment
+
+`Start-HRender-Stage2.bat` opens the current-frame quality candidate at 1920x1080.
+It uses geometry-selected indirect photon kernels and subsequent-path sampling, without NRD,
+image denoising or radiance history. The original Balanced and Stage 1 launchers remain available.
+This candidate improves measured Global error but misses the original quality and GPU-cost targets;
+it does not replace the default. See the [Stage 2 review](docs/optimization/SSPM-Realtime-Stage2-Review.md)
+and [saved comparison data](docs/delivery/sspm-realtime-stage2/README.md).

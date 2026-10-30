@@ -1,0 +1,9 @@
+{
+  "directories": {
+    "stage1": "light-cache/video-stage1-hw-fast",
+    "stage2": "light-cache/video-stage2-hw-fast"
+  },
+  "scope": "Real eight-second forward/back dolly; native captured frames held on a 30-Hz encoding grid. Sync GPU readback and pipe capture limit the recording rate; use separate app measurements for performance.",
+  "encoder": "NVENC H.264",
+  "rawFrameDiskBytes": 0
+}

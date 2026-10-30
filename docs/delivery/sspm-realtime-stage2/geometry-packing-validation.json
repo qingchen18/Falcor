@@ -1,0 +1,15 @@
+{
+  "exactFloat32Cases": 1024,
+  "geometryMassRange": [
+    0,
+    15
+  ],
+  "distanceRange": [
+    0,
+    7
+  ],
+  "nearMassRange": [
+    0,
+    7
+  ]
+}

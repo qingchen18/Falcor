@@ -3,7 +3,7 @@ param(
     [ValidateSet('ThesisControl', 'WeightedTransmission', 'DeterministicThesis')][string]$Camera = 'DeterministicThesis',
     [ValidateSet('Balanced', 'Fast', 'Reference')][string]$PhotonSampling = 'Balanced',
     [ValidateSet('Legacy', 'SurfaceB')][string]$Receivers = 'Legacy',
-    [ValidateSet('Control', 'Stage1Budget', 'Stage1Quality')][string]$Estimate = 'Control',
+    [ValidateSet('Control', 'Stage1Budget', 'Stage1Quality', 'Stage2Quality')][string]$Estimate = 'Control',
     [ValidateRange(0, 2)][int]$StatisticsMode = 1,
     [ValidateRange(1, 16000000)][int]$PhotonCount = 3000000,
     [ValidateRange(0, 100000000)][int]$FrameLimit = 0
@@ -16,8 +16,13 @@ if (!(Test-Path -LiteralPath $exe -PathType Leaf)) { throw 'Build HRenderNew fir
 $cameraPolicy = @{ThesisControl='0'; WeightedTransmission='1'; DeterministicThesis='2'}[$Camera]
 $photonSettings = @{Balanced=@('1', '1', '1'); Fast=@('1', '0', '1'); Reference=@('0.3', '0', '0')}[$PhotonSampling]
 if ($Estimate -ne 'Control') {
-    if ($Receivers -ne 'Legacy' -or $PhotonSampling -ne 'Balanced') { throw 'Stage 1 requires Balanced sampling and Legacy receivers.' }
+    if ($Receivers -ne 'Legacy' -or $PhotonSampling -ne 'Balanced') { throw 'Separate estimates require Balanced sampling and Legacy receivers.' }
     if (!$PSBoundParameters.ContainsKey('PhotonCount')) { $PhotonCount = if ($Estimate -eq 'Stage1Budget') { 2600000 } else { 3000000 } }
+}
+if ($Estimate -eq 'Stage2Quality') {
+    $photonSettings = @('1', '2', '1')
+    if (!$PSBoundParameters.ContainsKey('PhotonCount')) { $PhotonCount = 2650000 }
+    if (!$PSBoundParameters.ContainsKey('StatisticsMode')) { $StatisticsMode = 0 }
 }
 $applicationOptions = @('--renderer', 'sspm-game', '--game-camera-policy', $cameraPolicy,
     '--game-global-retention', $photonSettings[0], '--game-roulette-mode', $photonSettings[1], '--game-emission-strata', $photonSettings[2],
@@ -28,6 +33,7 @@ $applicationOptions = @('--renderer', 'sspm-game', '--game-camera-policy', $came
     '--camera-focal-length', '66', '--camera-target-y', '0.990944', '--camera-target-z', '0')
 if ($Receivers -eq 'SurfaceB') { $applicationOptions += @('--game-surface-mode', '4', '--game-independent-deposit') }
 if ($Estimate -ne 'Control') { $applicationOptions += '--game-split-estimate' }
+if ($Estimate -eq 'Stage2Quality') { $applicationOptions += @('--game-trace-mode', '2', '--game-density-mode', '2', '--game-cache-light-layout') }
 if ($FrameLimit -gt 0) { $applicationOptions += @('--frames', [string]$FrameLimit) }
 Push-Location $runtime
 try { & $exe @applicationOptions; $result = $LASTEXITCODE } finally { Pop-Location }

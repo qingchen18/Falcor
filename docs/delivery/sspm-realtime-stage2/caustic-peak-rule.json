@@ -1,0 +1,31 @@
+{
+  "profiles": [
+    {
+      "name": "wall600",
+      "y": 600,
+      "x0": 870,
+      "x1": 1320
+    },
+    {
+      "name": "wall700",
+      "y": 700,
+      "x0": 870,
+      "x1": 1320
+    },
+    {
+      "name": "floor1005",
+      "y": 1005,
+      "x0": 840,
+      "x1": 1070
+    }
+  ],
+  "verticalAverageRows": 5,
+  "prominenceFractionOfProfileMaxMin": 0.05,
+  "widthMinPixels": 4,
+  "widthMaxPixels": 24,
+  "valleySearchRadius": 16,
+  "minimumPeakSeparationPixels": 8,
+  "maximumPeaks": 6,
+  "candidatePeakSearchRadius": 2,
+  "selectionScope": "Deterministic rule uses Stage 1 Caustic mean only; defined before formal Caustic capture. Both exact full-image parity and peak errors will be reported."
+}

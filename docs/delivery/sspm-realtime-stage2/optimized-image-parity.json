@@ -1,0 +1,6 @@
+{
+  "relativeL2": 3.6674479457667755e-08,
+  "beforeSha256": "a6a7512a97f4231a66e6ccc391f33b864afac6bdc96f584951eddbf11b95b6f3",
+  "afterSha256": "9a5131b9cc8eca01e1298e0d89ec5aa42c32d4696f0fa711a8aceae178bf73fa",
+  "scope": "Identical photons and estimator; exact lookup repacking, skipped certain-event RNG dimensions, and full-FP32 boundary storage."
+}

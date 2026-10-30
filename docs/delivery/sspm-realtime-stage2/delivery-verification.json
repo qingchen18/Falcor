@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "branch": "main",
+  "head": "7bb3857d4508122424431271f1a2a7fcaa1e4af5",
+  "sourceFiles": 107,
+  "executableSha256": "64be818977d6f808deed68b812f702efd707266013bd41db65351d1acbe37bd2",
+  "mathematicalShaderBytesUnchanged": true,
+  "hdrAndLayoutBridgePassed": true,
+  "launcherPassed": true,
+  "notCommittedOrPushed": true
+}

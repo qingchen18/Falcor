@@ -47,6 +47,11 @@ struct Options
     float gameScatterCellSize = .05f;
     bool gameSplitEstimate = false;
     uint32_t gameIndirectRadius = 7;
+    uint32_t gameDepositMode = 0, gameDensityMode = 0;
+    uint32_t gameTraceMode = 0;
+    bool gameFastDensity = false;
+    bool gameCacheLightLayout = false;
+    std::vector<uint32_t> gameEvidenceSeeds;
     bool captureRaw = true;
     uint32_t samplingMode = 1;
     uint32_t photonCount = 3000000;

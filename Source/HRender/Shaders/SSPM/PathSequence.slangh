@@ -1,0 +1,57 @@
+#ifndef HRENDER_PATH_SEQUENCE_HELPERS
+#define HRENDER_PATH_SEQUENCE_HELPERS
+// 整条本帧光子路径共享同一个高维序列；不使用接收单元计数或历史信息。
+#if HRENDER_PATH_SEQUENCE
+StructuredBuffer<uint> gPathDirections;
+uint pathSequenceHash(uint x)
+{
+    x^=x>>16;x*=0x7feb352du;x^=x>>15;x*=0x846ca68bu;x^=x>>16;
+    return x;
+}
+struct HRenderPhotonGenerator : ISampleGenerator
+{
+#if HRENDER_PATH_SEQUENCE == 2
+    SampleGenerator prefix;
+#endif
+    uint ordinal;
+    uint dimension;
+    uint shift;
+    __init(uint2 pixel,uint unusedSampleNumber)
+    {
+        ordinal=pixel.y*DispatchRaysDimensions().x+pixel.x;
+        dimension=0u;
+        shift=gPathShift;
+#if HRENDER_PATH_SEQUENCE == 2
+        // 保留原有光源到首个漫反射点的完整随机流。
+        prefix=SampleGenerator(pixel,unusedSampleNumber);
+        dimension=0xffffffffu;
+#endif
+    }
+    [mutating] void startIndirect()
+    {
+        if(dimension==0xffffffffu) dimension=0u;
+    }
+    [mutating] void skip()
+    {
+#if HRENDER_PATH_SEQUENCE == 2
+        if(dimension==0xffffffffu) { prefix.next();return; }
+#endif
+        ++dimension;
+    }
+    [mutating] uint next()
+    {
+#if HRENDER_PATH_SEQUENCE == 2
+        if(dimension==0xffffffffu) return prefix.next();
+#endif
+        uint d=dimension++;
+        if(d>=32u) return pathSequenceHash(ordinal^pathSequenceHash(shift^pathSequenceHash(d+0x243f6a88u)));
+        uint bits=ordinal^(ordinal>>1u),base=d*8192u;
+        uint value=gPathDirections[base+(bits&4095u)]^gPathDirections[base+4096u+(bits>>12u)];
+        // 每帧、每维独立数字移位；每个样本保持原来的均匀边缘分布。
+        return value^gPathScrambles[d/4u][d%4u];
+    }
+};
+#else
+typedef SampleGenerator HRenderPhotonGenerator;
+#endif
+#endif

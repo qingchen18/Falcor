@@ -1,0 +1,16 @@
+{
+  "reason": "Fixed luminance profiles, raw seed statistics and first-frame HDRs retained; full mean arrays no longer required.",
+  "files": [
+    {
+      "path": "rolling\\stage1-mean.npy",
+      "bytes": 24883328,
+      "sha256": "2b789c4568edc1898875cf06bd3e00be78c4074f1685adb08f626e5a23ff2716"
+    },
+    {
+      "path": "rolling\\stage2-mean.npy",
+      "bytes": 24883328,
+      "sha256": "a6665caed015ae162098b59ab8fd1938324fe4925d313503dfa9fb050c22acb2"
+    }
+  ],
+  "removedMiB": 47.461181640625
+}

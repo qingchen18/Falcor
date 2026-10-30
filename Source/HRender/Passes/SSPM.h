@@ -3,6 +3,7 @@
 #include "Core/API/GpuTimer.h"
 #include <nlohmann/json.hpp>
 #include <array>
+#include <vector>
 
 namespace hrender
 {
@@ -40,6 +41,11 @@ public:
         float scatterCellSize = .05f;
         bool splitEstimate = false; // Separate later-bounce Global density from direct/caustic density.
         uint32_t indirectRadius = 7; // Geometry-only screen support, never selected from noisy flux.
+        uint32_t depositMode = 0; // 0 对照，1 同地址波内合并。
+        uint32_t densityMode = 0; // 0 Stage 1，1 面积实验，2 几何边界宽窄核。
+        uint32_t traceMode = 0; // 0 对照，1 材质实验，2 路径序列，3/4 编译期采样实验。
+        bool fastDensity = false; // 直接项和焦散的同一个 7x7 核分解为两次 7-tap。
+        bool cacheLightLayout = false; // 仅复用完全相同的发射布局，不缓存光子或光照。
         float bilateralSigma = 10.f;
         float bilateralRangeSigma = 0.1f;
     };
@@ -76,8 +82,10 @@ public:
     void refresh() override;
     void setSettings(const Settings& settings);
     const Settings& getSettings() const { return mSettings; }
+    void setEvidenceSeed(uint32_t seed); // 仅供独立种子批量验收，普通渲染不调用。
     const Statistics& getStats() const { return mStatistics; }
     nlohmann::ordered_json getSurfaceResourceUsage() const;
+    nlohmann::ordered_json getLightLayoutStats() const;
     const nlohmann::ordered_json& getPhotonDiagnostics() const { return mPhotonDiagnostics; }
     bool isIndependentDepositCompiled() const { return mIndependentDepositCompiled; }
     void recordTimings(); // Called after the pipeline's single benchmark synchronization.
@@ -120,6 +128,8 @@ private:
     Falcor::ref<Falcor::Buffer> mpDiagnosticMoments;
     Falcor::ref<Falcor::Buffer> mpScatterRanks;
     Falcor::ref<Falcor::Buffer> mpIndirectFluxBits;
+    Falcor::ref<Falcor::Buffer> mpPathDirections;
+    Falcor::ref<Falcor::Buffer> mpBoundaryHorizontal;
     nlohmann::ordered_json mPhotonDiagnostics;
     Falcor::ref<Falcor::Texture> mpLightSamples;
     Falcor::ref<Falcor::Buffer> mpPhotonsPerTriangle;
@@ -127,6 +137,10 @@ private:
     float mAnalyticInversePdf = 0.f;
     bool mProgramsDirty = true;
     bool mLightsDirty = true;
+    bool mLightLayoutValid = false;
+    uint32_t mCachedAnalyticCount = 0, mCachedPhotonBudget = 0;
+    std::vector<uint32_t> mCachedAnalyticIds, mCachedTriangleIds, mCachedPhotonCounts;
+    uint64_t mLightLayoutBuilds = 0, mLightLayoutReuses = 0;
     bool mGeneratePending = true;
     std::array<Falcor::ref<Falcor::GpuTimer>, 7> mTimers;
     nlohmann::ordered_json mTimings = nlohmann::ordered_json::array();

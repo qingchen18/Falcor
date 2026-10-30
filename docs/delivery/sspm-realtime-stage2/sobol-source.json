@@ -1,0 +1,8 @@
+{
+  "url": "https://raw.githubusercontent.com/mmp/pbrt-v4/master/src/pbrt/util/sobolmatrices.cpp",
+  "sha256": "98be104d68f0a90b4043e457b4288d7fb5b3650aae4ec60d72edc07a8435fef6",
+  "sourceDimensions": 1024,
+  "sourceStride": 52,
+  "retainedDimensions": 32,
+  "retainedBits": 32
+}

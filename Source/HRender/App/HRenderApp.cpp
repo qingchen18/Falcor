@@ -203,6 +203,11 @@ void HRenderApp::configurePipeline(RenderContext* context)
                 settings.scatterCellSize=mOptions.gameScatterCellSize;
                 settings.splitEstimate=mOptions.gameSplitEstimate;
                 settings.indirectRadius=mOptions.gameIndirectRadius;
+                settings.depositMode=mOptions.gameDepositMode;
+                settings.densityMode=mOptions.gameDensityMode;
+                settings.traceMode=mOptions.gameTraceMode;
+                settings.fastDensity=mOptions.gameFastDensity;
+                settings.cacheLightLayout=mOptions.gameCacheLightLayout;
                 settings.independentDeposit = mOptions.gameIndependentDeposit;
             }
             mpSSPM = std::make_shared<SSPM>(settings);
@@ -484,6 +489,8 @@ void HRenderApp::onFrameRender(RenderContext* context, const ref<Fbo>& target)
             IScene::UpdateFlags::CameraSwitched | IScene::UpdateFlags::RecompileNeeded;
         if (is_set(updates, historyChanges)) mpResources->invalidateHistory();
         if (mpSceneUpdateTimer) { mpSceneUpdateTimer->end();mpSceneUpdateTimer->resolve(); }
+        if(mpSSPM && !mOptions.gameEvidenceSeeds.empty())
+            mpSSPM->setEvidenceSeed(mOptions.gameEvidenceSeeds.at(mRenderedFrames));
         mpPipeline->execute(context, mRenderedFrames);
         if (mpSceneUpdateTimer && mSceneTimings.size()<10000)
             mSceneTimings.push_back({{"frame",mRenderedFrames+1},{"sceneUpdateGpuMs",mpSceneUpdateTimer->getElapsedTime()}});
@@ -782,13 +789,22 @@ void HRenderApp::saveEvidence(const ref<Fbo>& target, bool snapshot)
             mReport["photonNoiseReduction"] = {{"globalRetention", settings.rejectionProbability},
                 {"rouletteMode", settings.rouletteMode}, {"stratifiedEmission", settings.stratifiedEmission},
                 {"emissionScope", "point and zero-penumbra spot directions; original PDF and flux scale"},
-                {"kernel", settings.splitEstimate ? "7x7 direct/caustic; geometry-restricted indirect Global support" : "unchanged 7x7 photon density estimate"},
+                {"kernel", settings.splitEstimate ? (settings.densityMode==2u ?
+                    "7x7 direct/caustic; geometry-selected wide/narrow indirect support" :
+                    "7x7 direct/caustic; geometry-restricted indirect Global support") : "unchanged 7x7 photon density estimate"},
                 {"splitEstimate",settings.splitEstimate},{"indirectRadiusPixels",settings.indirectRadius},
+                {"depositMode",settings.depositMode},{"densityMode",settings.densityMode},
+                {"traceMode",settings.traceMode},
+                {"fastDensity",settings.fastDensity},
+                {"photonSeed",settings.randomSeed},
+                {"pathSequence",settings.traceMode==5u ? "Original emission/specular prefix; 32D indirect Sobol and hashed tail" :
+                    (settings.traceMode==2u || settings.traceMode==4u ? "digitally shifted 32D Sobol; hashed tail" : "original uniform RNG")},
                 {"imageDenoising", false}, {"radianceHistory", false}};
         else mReport.erase("photonNoiseReduction");
         mpSSPM->readbackStats(context);
         const auto& s = mpSSPM->getStats();
         mReport["sspmSurfaceResources"] = mpSSPM->getSurfaceResourceUsage();
+        mReport["lightLayout"] = mpSSPM->getLightLayoutStats();
         mReport["sspmPhotonDiagnostics"] = mpSSPM->getPhotonDiagnostics();
         mReport["globalComponent"] = settings.globalComponent;
         mReport["gameScatter"]={{"mode",settings.scatterSampling},{"cellSize",settings.scatterCellSize},
@@ -812,8 +828,9 @@ void HRenderApp::saveEvidence(const ref<Fbo>& target, bool snapshot)
             mReport["gameSurface"] = {{"mode", settings.surfaceMode}, {"independentDeposit", settings.independentDeposit},
                 {"independentDepositCompiled", mpSSPM->isIndependentDepositCompiled()},
                 {"fusedGameComposition", settings.surfaceMode>=3u || settings.splitEstimate},
-                {"normalThreshold", .95f}, {"kernelSupport", settings.splitEstimate ?
-                    "Direct/caustic 7x7; separate surface-restricted indirect support" :
+                {"normalThreshold", .95f}, {"kernelSupport", settings.splitEstimate ? (settings.densityMode==2u ?
+                    "Direct/caustic 7x7; geometry-selected wide/narrow indirect support" :
+                    "Direct/caustic 7x7; separate surface-restricted indirect support") :
                     "7x7 unchanged; checked mode rejects incompatible surfaces"},
                 {"receiverMetadata", "current frame existing depth hit and terminal geometry, no corner rays"},
                 {"fallbackLayers", settings.surfaceMode>=3u ? 1 : 0}};
@@ -1141,6 +1158,11 @@ void HRenderApp::onGuiRender(Gui* gui)
             mOptions.gameScatterCellSize=settings.scatterCellSize;
             mOptions.gameSplitEstimate=settings.splitEstimate;
             mOptions.gameIndirectRadius=settings.indirectRadius;
+            mOptions.gameDepositMode=settings.depositMode;
+            mOptions.gameDensityMode=settings.densityMode;
+            mOptions.gameTraceMode=settings.traceMode;
+            mOptions.gameFastDensity=settings.fastDensity;
+            mOptions.gameCacheLightLayout=settings.cacheLightLayout;
             mOptions.gameIndependentDeposit = settings.independentDeposit;
             mpVBuffer->setGameReceiverMetadata(settings.surfaceMode != 0u || settings.splitEstimate);
         }
@@ -1198,7 +1220,7 @@ int runMain(int argc, char** argv)
     args::Flag captureNoRaw(parser, "", "Keep HDR captures without duplicate raw BIN files (float channels).", {"capture-no-raw"});
     args::ValueFlag<uint32_t> gameCamera(parser, "policy", "Game S2: 0 thesis control, 1 radiance weight, 2 deterministic thesis weight (biased).", {"game-camera-policy"}, 2);
     args::ValueFlag<float> gameRetention(parser, "probability", "Game Global deposit retention (0,1].", {"game-global-retention"}, .3f);
-    args::ValueFlag<uint32_t> gameRoulette(parser, "mode", "Game RR: 0 original, 1/2/3 max RGB after that many diffuse events.", {"game-roulette-mode"}, 0);
+    args::ValueFlag<uint32_t> gameRoulette(parser, "mode", "Game RR: 0 original, 1/2/3 delayed max RGB, 4 RGB L2.", {"game-roulette-mode"}, 0);
     args::ValueFlag<uint32_t> gameStrata(parser, "mode", "Game analytic emission: 0 original random, 1 equal-area stratified.", {"game-emission-strata"}, 0);
     args::ValueFlag<uint32_t> gameStatistics(parser, "mode", "Game statistics: 0 off, 1 original atomics, 2 wave aggregation.", {"game-statistics-mode"}, 1);
     args::ValueFlag<uint32_t> gameSurface(parser, "mode", "Game receiver checks: 0 legacy, 1 deposits, 2 first layer, 3 two layers, 4 bounded sparse fallback.", {"game-surface-mode"}, 0);
@@ -1210,6 +1232,12 @@ int runMain(int argc, char** argv)
     args::ValueFlag<uint32_t> gameScatter(parser,"mode","Photon scattering: 0 original, 1 receiver-cell sequence, 2 photon-index sequence.",{"game-scatter-sampling"},0);
     args::ValueFlag<float> gameScatterCell(parser,"world","Receiver-cell sampling extent.",{"game-scatter-cell"},.05f);
     args::Flag gameSplit(parser,"split","Separate indirect Global photon density.",{"game-split-estimate"});
+    args::ValueFlag<uint32_t> gameDeposit(parser,"mode","Photon deposit: 0 original, 1 wave address aggregation.",{"game-deposit-mode"},0u);
+    args::ValueFlag<uint32_t> gameDensity(parser,"mode","Indirect density: 0 Stage 1, 1 receiver-area normalization, 2 geometry boundary support.",{"game-density-mode"},0u);
+    args::ValueFlag<uint32_t> gameTrace(parser,"mode","Photon trace: 0 original, 1 prepared, 2 Sobol, 3/4 specialized, 5 original prefix + indirect Sobol.",{"game-trace-mode"},0u);
+    args::Flag gameFastDensity(parser,"fast","Separable identical 7x7 direct/caustic density.",{"game-fast-density"});
+    args::Flag gameCacheLayout(parser,"cache","Reuse exactly identical emitter indices and quotas, never photon radiance.",{"game-cache-light-layout"});
+    args::ValueFlag<std::string> gameEvidenceSeeds(parser,"seeds","Headless quality diagnostics: independent photon seeds, reset sample index each frame.",{"game-evidence-seeds"});
     args::ValueFlag<std::string> videoPipe(parser,"pipe","Stream an eight-second dolly to a Windows named pipe.",{"dolly-video-pipe"});
     args::ValueFlag<uint32_t> gameIndirectRadius(parser,"pixels","Indirect Global support radius 3..7.",{"game-indirect-radius"},7u);
     args::Flag asProbe(parser, "", "Run the independent photon acceleration-structure GPU probe.", {"as-probe"});
@@ -1317,6 +1345,29 @@ int runMain(int argc, char** argv)
     options.gameScatterSampling=args::get(gameScatter);
     options.gameScatterCellSize=args::get(gameScatterCell);
     options.gameSplitEstimate=bool(gameSplit);
+    options.gameDepositMode=args::get(gameDeposit);
+    options.gameDensityMode=args::get(gameDensity);
+    options.gameTraceMode=args::get(gameTrace);
+    options.gameFastDensity=bool(gameFastDensity);
+    options.gameCacheLightLayout=bool(gameCacheLayout);
+    if ((options.gameFastDensity && !options.gameSplitEstimate) || (options.gameTraceMode!=0u && options.gameScatterSampling!=0u))
+        throw std::invalid_argument("Fast density requires split estimate; prepared materials require original scatter mode.");
+    if (options.gameDepositMode>1u || options.gameDensityMode>2u || options.gameTraceMode>5u ||
+        ((bool(gameDeposit)||bool(gameDensity)||bool(gameTrace)||bool(gameFastDensity)||bool(gameCacheLayout)) && options.renderer!="sspm-game") ||
+        (options.gameDensityMode!=0u && !options.gameSplitEstimate))
+        throw std::invalid_argument("Stage 2 modes require sspm-game; nonzero density needs split estimate.");
+    if(gameEvidenceSeeds)
+    {
+        std::stringstream stream(args::get(gameEvidenceSeeds));std::string token;
+        while(std::getline(stream,token,','))
+        {
+            size_t consumed=0;const auto parsedSeed=std::stoull(token,&consumed);
+            if(consumed!=token.size() || parsedSeed>4294967295ull || options.gameEvidenceSeeds.size()>=64u)
+                throw std::invalid_argument("Evidence seed list requires at most 64 uint32 values.");
+            options.gameEvidenceSeeds.push_back(uint32_t(parsedSeed));
+        }
+        if(options.gameEvidenceSeeds.empty()) throw std::invalid_argument("Empty evidence seed list.");
+    }
     if (videoPipe)
     {
         const auto pipe=args::get(videoPipe);
@@ -1411,7 +1462,9 @@ int runMain(int argc, char** argv)
     if (options.renderer == "sspm-realtime" && (noFast || noWorld || previewReuse || adaptiveBudget || referenceMean))
         FALCOR_THROW("Realtime RT2 requires current-frame world/fast queries, fixed budget, and no image reuse or film mean.");
     if (options.legacyCameraSampling && options.renderer != "sspm-v6") FALCOR_THROW("--legacy-camera-sampling requires --renderer sspm-v6.");
-    if (options.referenceFilmMean && options.renderer != "sspm-v6") FALCOR_THROW("--reference-film-mean requires --renderer sspm-v6.");
+    // SSPM 单帧输出不变；仅允许无窗口诊断生成独立参考，禁止混入实时验收。
+    if (options.referenceFilmMean && options.renderer != "sspm-v6" && !(options.renderer=="sspm-game" && config.headless))
+        FALCOR_THROW("--reference-film-mean requires sspm-v6 or headless sspm-game reference diagnostics.");
     if (options.v6AuxCellBins && options.renderer != "sspm-v6") FALCOR_THROW("--v6-aux-cell-bins requires --renderer sspm-v6.");
     if (auxBinCapacity && options.renderer != "sspm-v6") FALCOR_THROW("--v6-aux-bin-capacity requires --renderer sspm-v6.");
     if (options.v6AuxBinCapacity == 0u || options.v6AuxBinCapacity > hrender::ReceiverPatches::kMaxBins)
@@ -1432,7 +1485,7 @@ int runMain(int argc, char** argv)
     if (options.gameCameraPolicy > 2u || (gameCamera && options.renderer != "sspm-game"))
         FALCOR_THROW("--game-camera-policy requires sspm-game and a value of 0, 1 or 2.");
     if (!std::isfinite(options.gameGlobalRetention) || options.gameGlobalRetention <= 0.f || options.gameGlobalRetention > 1.f ||
-        options.gameRouletteMode > 3u || options.gameEmissionStrata > 1u || options.gameStatisticsMode > 2u || options.gameSurfaceMode > 4u ||
+        options.gameRouletteMode > 4u || options.gameEmissionStrata > 1u || options.gameStatisticsMode > 2u || options.gameSurfaceMode > 4u ||
         ((bool(gameRetention) || bool(gameRoulette) || bool(gameStrata) || bool(gameStatistics) || bool(gameSurface) || bool(gameIndependent)) && options.renderer != "sspm-game"))
         FALCOR_THROW("Game photon options require sspm-game, retention in (0,1], RR 0..3 and emission 0..1.");
     options.asProbe = bool(asProbe);
@@ -1448,6 +1501,9 @@ int runMain(int argc, char** argv)
     if (options.samplingMode > 2 || !options.photonCount || (causticOnly && globalOnly))
         FALCOR_THROW("Invalid sampling mode, photon count or mutually exclusive photon selection.");
     options.frames = frames ? args::get(frames) : (config.headless ? 8 : 0);
+    if(!options.gameEvidenceSeeds.empty() && (!config.headless || options.renderer!="sspm-game" ||
+        options.frames!=options.gameEvidenceSeeds.size() || options.referenceFilmMean))
+        throw std::invalid_argument("Evidence seeds require headless sspm-game, one frame per seed, no reference mean.");
     if (scene) options.scene = args::get(scene);
     if (report) options.report = std::filesystem::absolute(args::get(report));
     if (capture) options.captureDirectory = std::filesystem::absolute(args::get(capture));

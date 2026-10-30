@@ -1,0 +1,12 @@
+{
+  "reason": "Sobol coordinates used as jitter inside dispatch-dependent emission strata produce rings and coverage zeros on Lambert plane.",
+  "newZeroPixels": 25042,
+  "completed": [
+    "eight-seed quality",
+    "three-round performance"
+  ],
+  "interrupted": "contracts after plane fixture; no full acceptance claimed",
+  "sourceArchiveSha256": "939f6a50b5b9b02137808ba5039e4896659cf302e56ff2f9a44be385e8abc85f",
+  "sourceProvenance": "final-source.json",
+  "replacementCohort": "fixed"
+}

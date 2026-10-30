@@ -1,0 +1,1318 @@
+{
+  "seeds": [
+    1337,
+    2112,
+    4099,
+    7301,
+    104729,
+    65537,
+    8191,
+    12289
+  ],
+  "component": "global",
+  "reference": {
+    "path": "E:\\HRenderResults\\SSPM-Realtime-Stage2-20261030\\reference-independent-512\\captures\\referenceMean.exr",
+    "sha256": "d6266a75b250689a8cd2ec929c035356e27fc0a40b8bf5d5e5cb10fc1251454c"
+  },
+  "secondaryReference": {
+    "path": "E:\\HRenderResults\\SSPM-Realtime-Stage2-20261030\\reference-512\\captures\\referenceMean.exr",
+    "sha256": "e2841e0e07199b852ebb5a33d22bff098512386d0d4d072455b3bd41db2b5e36"
+  },
+  "scope": "independent seeds",
+  "regions": {
+    "stage1": {
+      "full": {
+        "meanRGB": [
+          0.028091296091877015,
+          0.02034889304572845,
+          0.011586748498169059
+        ],
+        "variance": 2.60463735235904e-06,
+        "meanImageSquare": 0.002991881434508248,
+        "referenceMeanSquare": 0.00300575961068197,
+        "meanMseToReference": 1.8036779685570194e-06,
+        "singleFrameNrmse": 0.03685517760538507,
+        "secondaryReferenceMeanSquare": 0.002913051050565059,
+        "singleFrameNrmseSecondary": 0.10951309089909851
+      },
+      "room": {
+        "meanRGB": [
+          0.05598818875059225,
+          0.040556963302213096,
+          0.023093311885624145
+        ],
+        "variance": 5.1912495327294445e-06,
+        "meanImageSquare": 0.005963057807185989,
+        "referenceMeanSquare": 0.005990718116791746,
+        "meanMseToReference": 3.594873736639596e-06,
+        "singleFrameNrmse": 0.03685517760538509,
+        "secondaryReferenceMeanSquare": 0.005805942578288838,
+        "singleFrameNrmseSecondary": 0.1095130908990985
+      },
+      "causticWall": {
+        "meanRGB": [
+          0.014434379172308503,
+          0.012420724753290785,
+          0.007517317433224156
+        ],
+        "variance": 1.6833259991742408e-06,
+        "meanImageSquare": 0.0001408349517325869,
+        "referenceMeanSquare": 0.00014038173266245026,
+        "meanMseToReference": 2.2178835297506564e-07,
+        "singleFrameNrmse": 0.10987298827911962,
+        "secondaryReferenceMeanSquare": 0.00014046622123277717,
+        "singleFrameNrmseSecondary": 0.10980503658209893
+      },
+      "waterEdge": {
+        "meanRGB": [
+          0.08095875263391598,
+          0.06427930632309971,
+          0.03815941517774402
+        ],
+        "variance": 7.329084089477098e-06,
+        "meanImageSquare": 0.01142089050155373,
+        "referenceMeanSquare": 0.011456109219692463,
+        "meanMseToReference": 5.683429013887746e-06,
+        "singleFrameNrmse": 0.032494442837537205,
+        "secondaryReferenceMeanSquare": 0.010830008423905621,
+        "singleFrameNrmseSecondary": 0.12275700612965301
+      },
+      "contact": {
+        "meanRGB": [
+          0.05488161105487095,
+          0.03210469018547431,
+          0.02077222882783674
+        ],
+        "variance": 6.923085460656268e-06,
+        "meanImageSquare": 0.0025302410906559557,
+        "referenceMeanSquare": 0.0025587910908738158,
+        "meanMseToReference": 6.774998307078596e-06,
+        "singleFrameNrmse": 0.07081766015748915,
+        "secondaryReferenceMeanSquare": 0.0025358955947746738,
+        "singleFrameNrmseSecondary": 0.13514234907625763
+      },
+      "floorDetail": {
+        "meanRGB": [
+          0.11393605545811031,
+          0.08006221027396944,
+          0.04679945337418351
+        ],
+        "variance": 1.384518242014774e-05,
+        "meanImageSquare": 0.007367373342921734,
+        "referenceMeanSquare": 0.007355753503143296,
+        "meanMseToReference": 1.7854735852970078e-06,
+        "singleFrameNrmse": 0.04347043084868655,
+        "secondaryReferenceMeanSquare": 0.00735603374765089,
+        "singleFrameNrmseSecondary": 0.04347615019275883
+      }
+    },
+    "stage2": {
+      "full": {
+        "meanRGB": [
+          0.02811319848051534,
+          0.02036448447346563,
+          0.01159762375323115
+        ],
+        "variance": 2.1378715515378313e-06,
+        "meanImageSquare": 0.0029992036247940674,
+        "referenceMeanSquare": 0.00300575961068197,
+        "meanMseToReference": 1.2001080786731191e-06,
+        "singleFrameNrmse": 0.031962798948299974,
+        "secondaryReferenceMeanSquare": 0.002913051050565059,
+        "singleFrameNrmseSecondary": 0.10996405884120025
+      },
+      "room": {
+        "meanRGB": [
+          0.0560318419542451,
+          0.040588038258533576,
+          0.02311498713446762
+        ],
+        "variance": 4.2609481442414945e-06,
+        "meanImageSquare": 0.005977651515160493,
+        "referenceMeanSquare": 0.005990718116791746,
+        "meanMseToReference": 2.3919109111270475e-06,
+        "singleFrameNrmse": 0.03196279894829999,
+        "secondaryReferenceMeanSquare": 0.005805942578288838,
+        "singleFrameNrmseSecondary": 0.10996405884120022
+      },
+      "causticWall": {
+        "meanRGB": [
+          0.014429436731631941,
+          0.012404605663485736,
+          0.0075214161132610155
+        ],
+        "variance": 1.1615901046300345e-06,
+        "meanImageSquare": 0.00014062820549262304,
+        "referenceMeanSquare": 0.00014038173266245026,
+        "meanMseToReference": 1.619389542926031e-07,
+        "singleFrameNrmse": 0.09161745483425754,
+        "secondaryReferenceMeanSquare": 0.00014046622123277717,
+        "singleFrameNrmseSecondary": 0.09158412269345247
+      },
+      "waterEdge": {
+        "meanRGB": [
+          0.08103898200197952,
+          0.06434912509387568,
+          0.0381870319038831
+        ],
+        "variance": 6.7418599548969935e-06,
+        "meanImageSquare": 0.011456260539740906,
+        "referenceMeanSquare": 0.011456109219692463,
+        "meanMseToReference": 3.1385186020903145e-06,
+        "singleFrameNrmse": 0.028087241724524724,
+        "secondaryReferenceMeanSquare": 0.010830008423905621,
+        "singleFrameNrmseSecondary": 0.12440669336967695
+      },
+      "contact": {
+        "meanRGB": [
+          0.05495065608054185,
+          0.03229217851198691,
+          0.0209501307242553
+        ],
+        "variance": 6.656553007469889e-06,
+        "meanImageSquare": 0.0025450011124537584,
+        "referenceMeanSquare": 0.0025587910908738158,
+        "meanMseToReference": 3.969311267461756e-06,
+        "singleFrameNrmse": 0.06186686265680547,
+        "secondaryReferenceMeanSquare": 0.0025358955947746738,
+        "singleFrameNrmseSecondary": 0.12805581232122193
+      },
+      "floorDetail": {
+        "meanRGB": [
+          0.11401599432012031,
+          0.08021174228489862,
+          0.046846521034206244
+        ],
+        "variance": 1.0078791445446888e-05,
+        "meanImageSquare": 0.00737997998491207,
+        "referenceMeanSquare": 0.007355753503143296,
+        "meanMseToReference": 1.429605702657959e-06,
+        "singleFrameNrmse": 0.03732652762802555,
+        "secondaryReferenceMeanSquare": 0.00735603374765089,
+        "singleFrameNrmseSecondary": 0.037257585123425474
+      }
+    }
+  },
+  "samples": [
+    {
+      "variant": "stage1",
+      "seed": 1337,
+      "frame": 1,
+      "renderedFrame": 1,
+      "photonFrameIndex": 0,
+      "sha256": "49eceb45d6c169c2a6c1007e374d403ec8a222e458c1b7fcbb49f620bd1f4953",
+      "roi": {
+        "full": {
+          "meanRGB": [
+            0.028121244755632317,
+            0.020363708936552646,
+            0.011599900204429543
+          ],
+          "meanSquare": 0.0030002027423140457,
+          "mseToReference": 4.2126945223425864e-06,
+          "mseToSecondaryReference": 3.625027443471429e-05
+        },
+        "room": {
+          "meanRGB": [
+            0.056047878820914235,
+            0.04058649255174507,
+            0.023119524282876874
+          ],
+          "meanSquare": 0.005979642835892355,
+          "mseToReference": 8.396235449374845e-06,
+          "mseToSecondaryReference": 7.22496819183233e-05
+        },
+        "causticWall": {
+          "meanRGB": [
+            0.01449890901943639,
+            0.012469938936678781,
+            0.00757620811257807
+          ],
+          "meanSquare": 0.00014384359884515359,
+          "mseToReference": 1.8770880917371252e-06,
+          "mseToSecondaryReference": 1.8672624084467257e-06
+        },
+        "waterEdge": {
+          "meanRGB": [
+            0.08113335565384454,
+            0.0643582304042609,
+            0.03822414882297288
+          ],
+          "meanSquare": 0.011475162347050292,
+          "mseToReference": 1.256652890724478e-05,
+          "mseToSecondaryReference": 0.00017459137050914464
+        },
+        "contact": {
+          "meanRGB": [
+            0.05478024954762252,
+            0.032202878506690846,
+            0.020916597472445408
+          ],
+          "meanSquare": 0.0025505642825859034,
+          "mseToReference": 1.2441304089317788e-05,
+          "mseToSecondaryReference": 4.7934312820074815e-05
+        },
+        "floorDetail": {
+          "meanRGB": [
+            0.11361080279076322,
+            0.0797979486733675,
+            0.046669549026196785
+          ],
+          "meanSquare": 0.007328617041221228,
+          "mseToReference": 1.1392473304729255e-05,
+          "mseToSecondaryReference": 1.1347492163229775e-05
+        }
+      }
+    },
+    {
+      "variant": "stage1",
+      "seed": 2112,
+      "frame": 1,
+      "renderedFrame": 2,
+      "photonFrameIndex": 0,
+      "sha256": "a87da76ebff0412a747db5b1a1bc856871681f21279a90640548cb858cb0229a",
+      "roi": {
+        "full": {
+          "meanRGB": [
+            0.028115148130995138,
+            0.020356245388988503,
+            0.011602319623168092
+          ],
+          "meanSquare": 0.0029983072321166575,
+          "mseToReference": 3.96802079305367e-06,
+          "mseToSecondaryReference": 3.546593087267383e-05
+        },
+        "room": {
+          "meanRGB": [
+            0.05603572776281384,
+            0.04057161710746498,
+            0.023124346376971697
+          ],
+          "meanSquare": 0.0059758649332152065,
+          "mseToReference": 7.908581234598316e-06,
+          "mseToSecondaryReference": 7.068642277737068e-05
+        },
+        "causticWall": {
+          "meanRGB": [
+            0.014395907115729318,
+            0.0124033852945688,
+            0.007508793411097888
+          ],
+          "meanSquare": 0.00014190854586560686,
+          "mseToReference": 1.7209781433212545e-06,
+          "mseToSecondaryReference": 1.711054951371022e-06
+        },
+        "waterEdge": {
+          "meanRGB": [
+            0.08104421129528987,
+            0.06436419497731069,
+            0.03822223169750824
+          ],
+          "meanSquare": 0.011446760149135513,
+          "mseToReference": 1.1352857170089827e-05,
+          "mseToSecondaryReference": 0.00016594107884044108
+        },
+        "contact": {
+          "meanRGB": [
+            0.05529182620096543,
+            0.032073565245903476,
+            0.020859805219248056
+          ],
+          "meanSquare": 0.0025737832340154776,
+          "mseToReference": 1.3377310428452916e-05,
+          "mseToSecondaryReference": 4.7180669542145995e-05
+        },
+        "floorDetail": {
+          "meanRGB": [
+            0.11422207084409199,
+            0.0801315244874969,
+            0.04696822347524374
+          ],
+          "meanSquare": 0.007407617972626498,
+          "mseToReference": 1.4298460830951641e-05,
+          "mseToSecondaryReference": 1.4320564860255707e-05
+        }
+      }
+    },
+    {
+      "variant": "stage1",
+      "seed": 4099,
+      "frame": 1,
+      "renderedFrame": 3,
+      "photonFrameIndex": 0,
+      "sha256": "37dcb4d0e43f4cab5c066e15a7cfef83754c000ece54f8bf5f8b2c3a81002bfe",
+      "roi": {
+        "full": {
+          "meanRGB": [
+            0.02808800865727172,
+            0.0203454322973063,
+            0.011575209580933792
+          ],
+          "meanSquare": 0.0029958326277887627,
+          "mseToReference": 4.057665213583844e-06,
+          "mseToSecondaryReference": 3.538374021960174e-05
+        },
+        "room": {
+          "meanRGB": [
+            0.05598163663179415,
+            0.040550065755184876,
+            0.023070313905252125
+          ],
+          "meanSquare": 0.005970932849848883,
+          "mseToReference": 8.087249699046e-06,
+          "mseToSecondaryReference": 7.052261026467336e-05
+        },
+        "causticWall": {
+          "meanRGB": [
+            0.014440377699503942,
+            0.012446726254917799,
+            0.007515947729647751
+          ],
+          "meanSquare": 0.0001426342619674214,
+          "mseToReference": 1.6826662588071396e-06,
+          "mseToSecondaryReference": 1.67588355190218e-06
+        },
+        "waterEdge": {
+          "meanRGB": [
+            0.08101598853922032,
+            0.06429911695499153,
+            0.03815562729290315
+          ],
+          "meanSquare": 0.011458146761720803,
+          "mseToReference": 1.154961054175508e-05,
+          "mseToSecondaryReference": 0.00016885653124969758
+        },
+        "contact": {
+          "meanRGB": [
+            0.055102236748175666,
+            0.03220245070488968,
+            0.0208515737477269
+          ],
+          "meanSquare": 0.0025493344592288467,
+          "mseToReference": 1.2515270483736718e-05,
+          "mseToSecondaryReference": 4.386577328895192e-05
+        },
+        "floorDetail": {
+          "meanRGB": [
+            0.11369783162422802,
+            0.07955669728032551,
+            0.04647052607342878
+          ],
+          "meanSquare": 0.00730390034091643,
+          "mseToReference": 1.3763127266477417e-05,
+          "mseToSecondaryReference": 1.3676031898089829e-05
+        }
+      }
+    },
+    {
+      "variant": "stage1",
+      "seed": 7301,
+      "frame": 1,
+      "renderedFrame": 4,
+      "photonFrameIndex": 0,
+      "sha256": "bcd33b4563d081d86b900100e7ad4eff2d4af86c9fa26b7d4e837b0eb3ae69e7",
+      "roi": {
+        "full": {
+          "meanRGB": [
+            0.028049847773289473,
+            0.020361219620714154,
+            0.011584670732630923
+          ],
+          "meanSquare": 0.0029903508997612517,
+          "mseToReference": 4.086664657641109e-06,
+          "mseToSecondaryReference": 3.4600633438085826e-05
+        },
+        "room": {
+          "meanRGB": [
+            0.05590557895299217,
+            0.04058153114716731,
+            0.023089170733548138
+          ],
+          "meanSquare": 0.005960007329627962,
+          "mseToReference": 8.145047898966363e-06,
+          "mseToSecondaryReference": 6.896181612573506e-05
+        },
+        "causticWall": {
+          "meanRGB": [
+            0.014461313471245386,
+            0.012498769044524266,
+            0.0075604260641357135
+          ],
+          "meanSquare": 0.00014340548941624217,
+          "mseToReference": 1.6750993222511276e-06,
+          "mseToSecondaryReference": 1.6832024105506261e-06
+        },
+        "waterEdge": {
+          "meanRGB": [
+            0.0808981866620797,
+            0.06431106520123994,
+            0.038153368630496155
+          ],
+          "meanSquare": 0.01142704306394974,
+          "mseToReference": 1.185156556061009e-05,
+          "mseToSecondaryReference": 0.0001606351740183538
+        },
+        "contact": {
+          "meanRGB": [
+            0.0553213673968065,
+            0.032454725216051736,
+            0.021016837139907266
+          ],
+          "meanSquare": 0.002571099787193525,
+          "mseToReference": 1.3301437381591906e-05,
+          "mseToSecondaryReference": 4.71502358759761e-05
+        },
+        "floorDetail": {
+          "meanRGB": [
+            0.11416619572117462,
+            0.08052411721544976,
+            0.046628764715531595
+          ],
+          "meanSquare": 0.00744623958150438,
+          "mseToReference": 1.6455802998867274e-05,
+          "mseToSecondaryReference": 1.6182475861991723e-05
+        }
+      }
+    },
+    {
+      "variant": "stage1",
+      "seed": 104729,
+      "frame": 1,
+      "renderedFrame": 5,
+      "photonFrameIndex": 0,
+      "sha256": "adacfcd65c0927d151fe3d9abf73a091e3fd7b5360a2e62c2cca983263a93fb9",
+      "roi": {
+        "full": {
+          "meanRGB": [
+            0.02811106769946379,
+            0.02034829511458577,
+            0.011589121900702555
+          ],
+          "meanSquare": 0.0029919246463039773,
+          "mseToReference": 4.283031536744819e-06,
+          "mseToSecondaryReference": 3.404348312373939e-05
+        },
+        "room": {
+          "meanRGB": [
+            0.056027595138031634,
+            0.04055577157785953,
+            0.023098042265760108
+          ],
+          "meanSquare": 0.005963143931733879,
+          "mseToReference": 8.536422716833965e-06,
+          "mseToSecondaryReference": 6.785137120856017e-05
+        },
+        "causticWall": {
+          "meanRGB": [
+            0.01439382621626414,
+            0.012367198376325033,
+            0.007472187170949543
+          ],
+          "meanSquare": 0.0001411546394287799,
+          "mseToReference": 1.6243504400311162e-06,
+          "mseToSecondaryReference": 1.628208331133713e-06
+        },
+        "waterEdge": {
+          "meanRGB": [
+            0.0808328711362171,
+            0.06420418409161502,
+            0.03811976941425516
+          ],
+          "meanSquare": 0.011377701646130093,
+          "mseToReference": 1.3551895183092224e-05,
+          "mseToSecondaryReference": 0.0001555060519047002
+        },
+        "contact": {
+          "meanRGB": [
+            0.055017207149120215,
+            0.03182889089296681,
+            0.020588017693075406
+          ],
+          "meanSquare": 0.0025393350946625857,
+          "mseToReference": 1.2326660094573088e-05,
+          "mseToSecondaryReference": 4.6483988133170166e-05
+        },
+        "floorDetail": {
+          "meanRGB": [
+            0.11423292081641115,
+            0.08004725879069811,
+            0.0469503655659486
+          ],
+          "meanSquare": 0.007404882697219047,
+          "mseToReference": 1.424735758982461e-05,
+          "mseToSecondaryReference": 1.445257284698397e-05
+        }
+      }
+    },
+    {
+      "variant": "stage1",
+      "seed": 65537,
+      "frame": 1,
+      "renderedFrame": 6,
+      "photonFrameIndex": 0,
+      "sha256": "bb784d995633f5831b35a5c8eb114ff9195eb53cf1a4cd392677d380b052c9cf",
+      "roi": {
+        "full": {
+          "meanRGB": [
+            0.02808335506609014,
+            0.02034737880860244,
+            0.0115863322641026
+          ],
+          "meanSquare": 0.002995332847675962,
+          "mseToReference": 3.990857523848571e-06,
+          "mseToSecondaryReference": 3.473448281803588e-05
+        },
+        "room": {
+          "meanRGB": [
+            0.055972361654214264,
+            0.04055394530711075,
+            0.023092482298003796
+          ],
+          "meanSquare": 0.005969936748309185,
+          "mseToReference": 7.954096656528639e-06,
+          "mseToSecondaryReference": 6.922858859234833e-05
+        },
+        "causticWall": {
+          "meanRGB": [
+            0.014441875641317003,
+            0.012356666470017461,
+            0.007504705622721286
+          ],
+          "meanSquare": 0.00014176391402025715,
+          "mseToReference": 1.6903795475380844e-06,
+          "mseToSecondaryReference": 1.696810328017895e-06
+        },
+        "waterEdge": {
+          "meanRGB": [
+            0.08090680668050235,
+            0.06425108996060376,
+            0.03812485023366011
+          ],
+          "meanSquare": 0.011425341319589059,
+          "mseToReference": 1.196590978514683e-05,
+          "mseToSecondaryReference": 0.00016030207663069652
+        },
+        "contact": {
+          "meanRGB": [
+            0.054463007623384595,
+            0.03186234174801574,
+            0.020498301009725675
+          ],
+          "meanSquare": 0.0024796153854151756,
+          "mseToReference": 1.373544317806374e-05,
+          "mseToSecondaryReference": 4.538221554966391e-05
+        },
+        "floorDetail": {
+          "meanRGB": [
+            0.11436992171665897,
+            0.0804577771153139,
+            0.04721573259750879
+          ],
+          "meanSquare": 0.007443263976642255,
+          "mseToReference": 1.2817570780365944e-05,
+          "mseToSecondaryReference": 1.2916065330109779e-05
+        }
+      }
+    },
+    {
+      "variant": "stage1",
+      "seed": 8191,
+      "frame": 1,
+      "renderedFrame": 7,
+      "photonFrameIndex": 0,
+      "sha256": "93e36652e0f5836de213c1bab1338d7d502ab51f5b59dc619fade082ac6c58c5",
+      "roi": {
+        "full": {
+          "meanRGB": [
+            0.028078965327355643,
+            0.02033045832861296,
+            0.01157939343690599
+          ],
+          "meanSquare": 0.0029864572714868405,
+          "mseToReference": 4.176801801945618e-06,
+          "mseToSecondaryReference": 3.332730927932929e-05
+        },
+        "room": {
+          "meanRGB": [
+            0.05596361255556003,
+            0.040520221443879116,
+            0.02307865266317595
+          ],
+          "meanSquare": 0.00595224701860353,
+          "mseToReference": 8.324698401109604e-06,
+          "mseToSecondaryReference": 6.64239797401165e-05
+        },
+        "causticWall": {
+          "meanRGB": [
+            0.014430202334610715,
+            0.012448850472191615,
+            0.007504352632701574
+          ],
+          "meanSquare": 0.00014230054774940222,
+          "mseToReference": 1.6582393187327578e-06,
+          "mseToSecondaryReference": 1.6545908799529329e-06
+        },
+        "waterEdge": {
+          "meanRGB": [
+            0.08083990772982781,
+            0.06417034868814327,
+            0.03811783152614768
+          ],
+          "meanSquare": 0.011369799973204784,
+          "mseToReference": 1.2648686263999119e-05,
+          "mseToSecondaryReference": 0.00015078139881370277
+        },
+        "contact": {
+          "meanRGB": [
+            0.0545319330438396,
+            0.0320964438296812,
+            0.02070218928201916
+          ],
+          "meanSquare": 0.002506989235963962,
+          "mseToReference": 1.2662324075487564e-05,
+          "mseToSecondaryReference": 4.76824496597877e-05
+        },
+        "floorDetail": {
+          "meanRGB": [
+            0.11369943744740131,
+            0.07971113393950907,
+            0.04668670796575198
+          ],
+          "meanSquare": 0.007348627705527987,
+          "mseToReference": 1.4155299973201275e-05,
+          "mseToSecondaryReference": 1.4189313927036712e-05
+        }
+      }
+    },
+    {
+      "variant": "stage1",
+      "seed": 12289,
+      "frame": 1,
+      "renderedFrame": 8,
+      "photonFrameIndex": 0,
+      "sha256": "84aba9d571c11a21c0894d04c77f94c9a30168f125438f63344194a386367664",
+      "roi": {
+        "full": {
+          "meanRGB": [
+            0.028082731324917898,
+            0.020338405870464798,
+            0.011577040242478985
+          ],
+          "meanSquare": 0.002994875670084996,
+          "mseToReference": 3.886149165809217e-06,
+          "mseToSecondaryReference": 3.5686644249151325e-05
+        },
+        "room": {
+          "meanRGB": [
+            0.05597111848841768,
+            0.04053606152729316,
+            0.023073962559404484
+          ],
+          "meanSquare": 0.005969025556986011,
+          "mseToReference": 7.745404565765082e-06,
+          "mseToSecondaryReference": 7.112632210211477e-05
+        },
+        "causticWall": {
+          "meanRGB": [
+            0.01441262188036113,
+            0.01237426317710252,
+            0.007495918721961419
+          ],
+          "meanSquare": 0.0001414518985620516,
+          "mseToReference": 1.628787695601612e-06,
+          "mseToSecondaryReference": 1.631961104470968e-06
+        },
+        "waterEdge": {
+          "meanRGB": [
+            0.0809986933743462,
+            0.0642762203066325,
+            0.03815749380400879
+          ],
+          "meanSquare": 0.011438472340275892,
+          "mseToReference": 1.128396732550371e-05,
+          "mseToSecondaryReference": 0.00016898997404222896
+        },
+        "contact": {
+          "meanRGB": [
+            0.054545060729053095,
+            0.032116225339594934,
+            0.020744509058546048
+          ],
+          "meanSquare": 0.0025196688444067633,
+          "mseToReference": 1.2301834949998907e-05,
+          "mseToSecondaryReference": 4.4834065906529384e-05
+        },
+        "floorDetail": {
+          "meanRGB": [
+            0.11348926270415324,
+            0.0802712246895947,
+            0.04680575757385781
+          ],
+          "meanSquare": 0.007352753704657089,
+          "mseToReference": 1.406997287899283e-05,
+          "mseToSecondaryReference": 1.4149049227009694e-05
+        }
+      }
+    },
+    {
+      "variant": "stage2",
+      "seed": 1337,
+      "frame": 1,
+      "renderedFrame": 1,
+      "photonFrameIndex": 0,
+      "sha256": "132f364beeb783442b6c33fa9eb3635fc91c00cba1d9669cfd20c0d159400c7c",
+      "roi": {
+        "full": {
+          "meanRGB": [
+            0.0280922897957606,
+            0.020357467036368645,
+            0.011591627194318532
+          ],
+          "meanSquare": 0.002999241227810662,
+          "mseToReference": 3.0126384233547915e-06,
+          "mseToSecondaryReference": 3.43688209402167e-05
+        },
+        "room": {
+          "meanRGB": [
+            0.055990169281515935,
+            0.040574051947918126,
+            0.02310303551531998
+          ],
+          "meanSquare": 0.005977726460965195,
+          "mseToReference": 6.004428137897439e-06,
+          "mseToSecondaryReference": 6.84997953687364e-05
+        },
+        "causticWall": {
+          "meanRGB": [
+            0.014335007493085567,
+            0.012360008598373287,
+            0.007462142879371014
+          ],
+          "meanSquare": 0.00013996793863762567,
+          "mseToReference": 1.1868151139233664e-06,
+          "mseToSecondaryReference": 1.192239164346297e-06
+        },
+        "waterEdge": {
+          "meanRGB": [
+            0.08100964812463635,
+            0.06430050554544942,
+            0.03815158619363151
+          ],
+          "meanSquare": 0.01144635091117513,
+          "mseToReference": 8.6162755606412e-06,
+          "mseToSecondaryReference": 0.00016061054926875675
+        },
+        "contact": {
+          "meanRGB": [
+            0.05502915087109712,
+            0.03247558004810967,
+            0.020975085864393096
+          ],
+          "meanSquare": 0.0025622007943233802,
+          "mseToReference": 1.0174519536635099e-05,
+          "mseToSecondaryReference": 4.325917401395375e-05
+        },
+        "floorDetail": {
+          "meanRGB": [
+            0.11506464426099143,
+            0.08031990234433493,
+            0.04699710043922344
+          ],
+          "meanSquare": 0.007475621446612411,
+          "mseToReference": 1.1017673446601207e-05,
+          "mseToSecondaryReference": 1.1010176157806688e-05
+        }
+      }
+    },
+    {
+      "variant": "stage2",
+      "seed": 2112,
+      "frame": 1,
+      "renderedFrame": 2,
+      "photonFrameIndex": 0,
+      "sha256": "d999e78debafebf7902869f011fa3a0c13f02be9fe3a4a1371d735bee02bb646",
+      "roi": {
+        "full": {
+          "meanRGB": [
+            0.028129733634612443,
+            0.020371392123490553,
+            0.011597409163365779
+          ],
+          "meanSquare": 0.003000427584923025,
+          "mseToReference": 3.0880842552990444e-06,
+          "mseToSecondaryReference": 3.499826438017459e-05
+        },
+        "room": {
+          "meanRGB": [
+            0.05606479783230715,
+            0.04060180575477702,
+            0.02311455943978785
+          ],
+          "meanSquare": 0.005980090965106097,
+          "mseToReference": 6.154797685301902e-06,
+          "mseToSecondaryReference": 6.975432623868708e-05
+        },
+        "causticWall": {
+          "meanRGB": [
+            0.014486389720676437,
+            0.012453893396731407,
+            0.007575147739889485
+          ],
+          "meanSquare": 0.00014293573459596193,
+          "mseToReference": 1.204992801348963e-06,
+          "mseToSecondaryReference": 1.2079394861737072e-06
+        },
+        "waterEdge": {
+          "meanRGB": [
+            0.08105053696908486,
+            0.06441338899959952,
+            0.038211294784478156
+          ],
+          "meanSquare": 0.011456113567827454,
+          "mseToReference": 9.1197858014159e-06,
+          "mseToSecondaryReference": 0.00016495640522837439
+        },
+        "contact": {
+          "meanRGB": [
+            0.05485807687115489,
+            0.03231360245755178,
+            0.020973130751346054
+          ],
+          "meanSquare": 0.0025586339794434485,
+          "mseToReference": 9.258308142697043e-06,
+          "mseToSecondaryReference": 4.268223323860157e-05
+        },
+        "floorDetail": {
+          "meanRGB": [
+            0.11368666421367515,
+            0.07958197528901308,
+            0.04630069649136215
+          ],
+          "meanSquare": 0.007321455938863881,
+          "mseToReference": 1.0366682381223732e-05,
+          "mseToSecondaryReference": 1.0232577653952932e-05
+        }
+      }
+    },
+    {
+      "variant": "stage2",
+      "seed": 4099,
+      "frame": 1,
+      "renderedFrame": 3,
+      "photonFrameIndex": 0,
+      "sha256": "3c6ce916609999627618f08de32025c12406a4609b20a45a3745149f217c19bb",
+      "roi": {
+        "full": {
+          "meanRGB": [
+            0.02813402819128829,
+            0.02036462894139316,
+            0.011598976437672538
+          ],
+          "meanSquare": 0.0030029636337596953,
+          "mseToReference": 3.083390215505365e-06,
+          "mseToSecondaryReference": 3.5299136885243e-05
+        },
+        "room": {
+          "meanRGB": [
+            0.05607335722554344,
+            0.040588326194610586,
+            0.023117683142212395
+          ],
+          "meanSquare": 0.005985145512268456,
+          "mseToReference": 6.145442090418999e-06,
+          "mseToSecondaryReference": 7.035398908615905e-05
+        },
+        "causticWall": {
+          "meanRGB": [
+            0.014448268497220817,
+            0.012432396333194559,
+            0.007537398365349879
+          ],
+          "meanSquare": 0.00014203434280773798,
+          "mseToReference": 1.1961107733280053e-06,
+          "mseToSecondaryReference": 1.1910097335270567e-06
+        },
+        "waterEdge": {
+          "meanRGB": [
+            0.08110446779875412,
+            0.0643250050633088,
+            0.03818184468624591
+          ],
+          "meanSquare": 0.011456615949078427,
+          "mseToReference": 9.326582790723688e-06,
+          "mseToSecondaryReference": 0.0001679549485799141
+        },
+        "contact": {
+          "meanRGB": [
+            0.054937925052084086,
+            0.0323482384668777,
+            0.021040145682666867
+          ],
+          "meanSquare": 0.002549978798308162,
+          "mseToReference": 1.0043486416906672e-05,
+          "mseToSecondaryReference": 3.8717984267644346e-05
+        },
+        "floorDetail": {
+          "meanRGB": [
+            0.11293072088627341,
+            0.08036588177779076,
+            0.046767639450914
+          ],
+          "meanSquare": 0.007315424340356523,
+          "mseToReference": 8.71241496034343e-06,
+          "mseToSecondaryReference": 8.669996099349927e-06
+        }
+      }
+    },
+    {
+      "variant": "stage2",
+      "seed": 7301,
+      "frame": 1,
+      "renderedFrame": 4,
+      "photonFrameIndex": 0,
+      "sha256": "8573f4dc1ee4c1d6df3fb97ec8e9ae79b9a607db806db8873feb94ff5919c70e",
+      "roi": {
+        "full": {
+          "meanRGB": [
+            0.028118212464204487,
+            0.020351073701755058,
+            0.011596750886660236
+          ],
+          "meanSquare": 0.003001674738453209,
+          "mseToReference": 3.0380691179482914e-06,
+          "mseToSecondaryReference": 3.553137201116645e-05
+        },
+        "room": {
+          "meanRGB": [
+            0.056041835222774346,
+            0.04056130952322115,
+            0.0231132474419249
+          ],
+          "meanSquare": 0.005982576641346189,
+          "mseToReference": 6.055113536118394e-06,
+          "mseToSecondaryReference": 7.081685217450476e-05
+        },
+        "causticWall": {
+          "meanRGB": [
+            0.014497173299817812,
+            0.012382590581056854,
+            0.0075588806646314285
+          ],
+          "meanSquare": 0.00014242294787871482,
+          "mseToReference": 1.165960235882088e-06,
+          "mseToSecondaryReference": 1.1669504608280627e-06
+        },
+        "waterEdge": {
+          "meanRGB": [
+            0.08105895652959978,
+            0.06431872022607141,
+            0.038180292052168045
+          ],
+          "meanSquare": 0.011476855989785064,
+          "mseToReference": 8.991939487062536e-06,
+          "mseToSecondaryReference": 0.00017079371544185894
+        },
+        "contact": {
+          "meanRGB": [
+            0.05470903698725248,
+            0.03207290335129398,
+            0.020726121896820396
+          ],
+          "meanSquare": 0.00253530727405164,
+          "mseToReference": 9.788855269735014e-06,
+          "mseToSecondaryReference": 4.182212906648872e-05
+        },
+        "floorDetail": {
+          "meanRGB": [
+            0.1143626251557599,
+            0.08082368918133448,
+            0.04722009356463363
+          ],
+          "meanSquare": 0.007467450507960891,
+          "mseToReference": 9.205256362745063e-06,
+          "mseToSecondaryReference": 9.167569636317962e-06
+        }
+      }
+    },
+    {
+      "variant": "stage2",
+      "seed": 104729,
+      "frame": 1,
+      "renderedFrame": 5,
+      "photonFrameIndex": 0,
+      "sha256": "af532fd98346b7811c71352b0c42b4302db41c0f7145fbbd7067fafd5c3348b5",
+      "roi": {
+        "full": {
+          "meanRGB": [
+            0.02811054443304166,
+            0.02036400070559062,
+            0.011601511571687572
+          ],
+          "meanSquare": 0.0030017983431196234,
+          "mseToReference": 3.037872887229153e-06,
+          "mseToSecondaryReference": 3.557790893155557e-05
+        },
+        "room": {
+          "meanRGB": [
+            0.05602655222640829,
+            0.04058707407065812,
+            0.02312273586606243
+          ],
+          "meanSquare": 0.005982822995283402,
+          "mseToReference": 6.054722432678173e-06,
+          "mseToSecondaryReference": 7.09096039604706e-05
+        },
+        "causticWall": {
+          "meanRGB": [
+            0.01446384737832797,
+            0.012361805427680532,
+            0.0075183290133577965
+          ],
+          "meanSquare": 0.00014166891771470535,
+          "mseToReference": 1.1894359323599188e-06,
+          "mseToSecondaryReference": 1.189448577611156e-06
+        },
+        "waterEdge": {
+          "meanRGB": [
+            0.0810489426146646,
+            0.06438470063090478,
+            0.03822756291347893
+          ],
+          "meanSquare": 0.011481900805628458,
+          "mseToReference": 8.492189648329451e-06,
+          "mseToSecondaryReference": 0.00017151093374374843
+        },
+        "contact": {
+          "meanRGB": [
+            0.05475250273543767,
+            0.03235427316811246,
+            0.021008619822057015
+          ],
+          "meanSquare": 0.0025322301137108362,
+          "mseToReference": 1.0060646972427062e-05,
+          "mseToSecondaryReference": 4.173881063716985e-05
+        },
+        "floorDetail": {
+          "meanRGB": [
+            0.11397320550883779,
+            0.08016457330227268,
+            0.0471008904447189
+          ],
+          "meanSquare": 0.007393932213721755,
+          "mseToReference": 1.0822311849445322e-05,
+          "mseToSecondaryReference": 1.0788297221355211e-05
+        }
+      }
+    },
+    {
+      "variant": "stage2",
+      "seed": 65537,
+      "frame": 1,
+      "renderedFrame": 6,
+      "photonFrameIndex": 0,
+      "sha256": "ace10d4977098130717f417cd629e713277e2d4c86319d36dbb26870b2630b58",
+      "roi": {
+        "full": {
+          "meanRGB": [
+            0.02811454702621654,
+            0.020386485958688635,
+            0.011610815091897637
+          ],
+          "meanSquare": 0.0030025551561109988,
+          "mseToReference": 3.0725146767812385e-06,
+          "mseToSecondaryReference": 3.5121226078109844e-05
+        },
+        "room": {
+          "meanRGB": [
+            0.0560345297131513,
+            0.04063188896956627,
+            0.02314127852225965
+          ],
+          "meanSquare": 0.005984331383806003,
+          "mseToReference": 6.12376627621451e-06,
+          "mseToSecondaryReference": 6.99993986885511e-05
+        },
+        "causticWall": {
+          "meanRGB": [
+            0.014336655046708054,
+            0.012393828498782029,
+            0.007486092657662396
+          ],
+          "meanSquare": 0.00014044111623126533,
+          "mseToReference": 1.1022761139314142e-06,
+          "mseToSecondaryReference": 1.0951335568163412e-06
+        },
+        "waterEdge": {
+          "meanRGB": [
+            0.08105539766982287,
+            0.06441332704249166,
+            0.038241565294467164
+          ],
+          "meanSquare": 0.011475949473766846,
+          "mseToReference": 9.018351626126562e-06,
+          "mseToSecondaryReference": 0.0001671471950680402
+        },
+        "contact": {
+          "meanRGB": [
+            0.05509862761791818,
+            0.032150057887265784,
+            0.02082946631451877
+          ],
+          "meanSquare": 0.0025549652298084233,
+          "mseToReference": 9.822529355014604e-06,
+          "mseToSecondaryReference": 3.974410175347075e-05
+        },
+        "floorDetail": {
+          "meanRGB": [
+            0.11406289322961191,
+            0.08027611677367125,
+            0.046896579707770246
+          ],
+          "meanSquare": 0.007398871121812459,
+          "mseToReference": 1.1508457680620906e-05,
+          "mseToSecondaryReference": 1.1390671977132595e-05
+        }
+      }
+    },
+    {
+      "variant": "stage2",
+      "seed": 8191,
+      "frame": 1,
+      "renderedFrame": 7,
+      "photonFrameIndex": 0,
+      "sha256": "25f951da19ad7a346ea9769969a7a7f4257f8b4501542f41de20a34af78e51c3",
+      "roi": {
+        "full": {
+          "meanRGB": [
+            0.02808895885688327,
+            0.02035626997049242,
+            0.01159116728996732
+          ],
+          "meanSquare": 0.0029940262126315355,
+          "mseToReference": 3.18744382513597e-06,
+          "mseToSecondaryReference": 3.390507643095536e-05
+        },
+        "room": {
+          "meanRGB": [
+            0.0559835304552414,
+            0.040571666100358596,
+            0.023102118889346632
+          ],
+          "meanSquare": 0.005967332520677387,
+          "mseToReference": 6.352829215495912e-06,
+          "mseToSecondaryReference": 6.757551565477608e-05
+        },
+        "causticWall": {
+          "meanRGB": [
+            0.014434030095269047,
+            0.0124108290724545,
+            0.007509434248684417
+          ],
+          "meanSquare": 0.00014170650289905496,
+          "mseToReference": 1.17694766831329e-06,
+          "mseToSecondaryReference": 1.1816330204031165e-06
+        },
+        "waterEdge": {
+          "meanRGB": [
+            0.08086327632918616,
+            0.06425796769893512,
+            0.03812067258775788
+          ],
+          "meanSquare": 0.011397060049113183,
+          "mseToReference": 9.9200099825514e-06,
+          "mseToSecondaryReference": 0.00015684492691225537
+        },
+        "contact": {
+          "meanRGB": [
+            0.054908532863904416,
+            0.03215764855919391,
+            0.020948461190926814
+          ],
+          "meanSquare": 0.0025411529883908484,
+          "mseToReference": 9.277500731641456e-06,
+          "mseToSecondaryReference": 4.1610563162226504e-05
+        },
+        "floorDetail": {
+          "meanRGB": [
+            0.11423905381227131,
+            0.08057826032966191,
+            0.047011771133828976
+          ],
+          "meanSquare": 0.007420519211125225,
+          "mseToReference": 1.0353912891025006e-05,
+          "mseToSecondaryReference": 1.043143082251147e-05
+        }
+      }
+    },
+    {
+      "variant": "stage2",
+      "seed": 12289,
+      "frame": 1,
+      "renderedFrame": 8,
+      "photonFrameIndex": 0,
+      "sha256": "e2664ec4c6d3be5a988c31ac3629eaa55a4cd14f195dad4be490aaf3df17143f",
+      "roi": {
+        "full": {
+          "meanRGB": [
+            0.028117273442115412,
+            0.020364557349945963,
+            0.01159273239027959
+          ],
+          "meanSquare": 0.0030059072024045557,
+          "mseToReference": 3.045952088895917e-06,
+          "mseToSecondaryReference": 3.6997296903635214e-05
+        },
+        "room": {
+          "meanRGB": [
+            0.05603996367701895,
+            0.04058818350715873,
+            0.02310523825882714
+          ],
+          "meanSquare": 0.005991012278840914,
+          "mseToReference": 6.07082492458148e-06,
+          "mseToSecondaryReference": 7.373855715049785e-05
+        },
+        "causticWall": {
+          "meanRGB": [
+            0.014434122321949829,
+            0.012441493399612725,
+            0.007523903337141706
+          ],
+          "meanSquare": 0.00014197927390832859,
+          "mseToReference": 1.2041037276640178e-06,
+          "mseToSecondaryReference": 1.2010997232567594e-06
+        },
+        "waterEdge": {
+          "meanRGB": [
+            0.08112062998008746,
+            0.0643793855442447,
+            0.038181436718837204
+          ],
+          "meanSquare": 0.011506430591236957,
+          "mseToReference": 8.816033604150746e-06,
+          "mseToSecondaryReference": 0.00018111184554557894
+        },
+        "contact": {
+          "meanRGB": [
+            0.05531139564548595,
+            0.032465124157489984,
+            0.021100014271313368
+          ],
+          "meanSquare": 0.002572135592645616,
+          "mseToReference": 9.924514766926322e-06,
+          "mseToSecondaryReference": 4.309983653515586e-05
+        },
+        "floorDetail": {
+          "meanRGB": [
+            0.11380814749354161,
+            0.07958353928110984,
+            0.04647739704119863
+          ],
+          "meanSquare": 0.007317116638961548,
+          "mseToReference": 1.000167616738723e-05,
+          "mseToSecondaryReference": 9.998191101797159e-06
+        }
+      }
+    }
+  ]
+}

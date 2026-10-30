@@ -2,7 +2,9 @@
 // Current-frame photon density estimation before camera composition. Indirect
 // support is separable and restricted to the receiver surface on both axes.
 // Bandwidth and normalization never depend on measured photon brightness.
-cbuffer PerFrame { uint2 screenDim; uint gIndirectRadius; };
+cbuffer PerFrame { uint2 screenDim; uint gIndirectRadius; float3 gCameraPosition; };
+#define gFastDensity HRENDER_FAST_DENSITY
+#define gDensityMode HRENDER_DENSITY_MODE
 Texture2D<float4> gPosW;
 Texture2D<float4> gPhotonRadiance;
 ByteAddressBuffer gIndirectFluxBits;
@@ -10,7 +12,11 @@ Texture2D<float4> gReceiverPosition;
 Texture2D<float4> gReceiverNormal;
 Texture2D<uint2> gReceiverSurface;
 Texture2D<float4> gIndirectHorizontal;
+Texture2D<float4> gDirectHorizontal;
+ByteAddressBuffer gBoundaryHorizontal;
 RWTexture2D<float4> gHorizontalOutput;
+RWTexture2D<float4> gDirectOutput;
+RWByteAddressBuffer gBoundaryOutput;
 RWTexture2D<float4> gPhotonRadianceFinal;
 
 // One-axis halo: under 11 KiB of shared storage, with O(radius) work per pixel.
@@ -34,6 +40,14 @@ bool same(uint c,uint q)
         positions[q],normals[q],instances[q],footprints[c],float(gIndirectRadius+1u));
 }
 
+float receiverArea(uint i)
+{
+    // 原足迹是保守对角线，投影面积还需补回一个视角余弦。
+    // 常数比例在分子分母中约掉；仅使用当前帧几何。
+    float cosine=max(.1f,abs(dot(normals[i],normalize(gCameraPosition-positions[i]))));
+    return max(1e-12f,footprints[i]*footprints[i]*cosine);
+}
+
 [numthreads(8,8,1)]
 void horizontal(uint3 id:SV_DispatchThreadID,uint3 tid:SV_GroupThreadID,uint3 gid:SV_GroupID)
 {
@@ -43,18 +57,44 @@ void horizontal(uint3 id:SV_DispatchThreadID,uint3 tid:SV_GroupThreadID,uint3 gi
         loadReceiver(i,p);
         bool inside=all(p>=0)&&all(p<int2(screenDim));
         indirectFlux[i]=inside?float4(asfloat(gIndirectFluxBits.Load3((uint(p.y)*screenDim.x+uint(p.x))*12u)),1.f):float4(0.f);
+        if(gDensityMode==1u) indirectFlux[i].w=inside&&footprints[i]>0.f?receiverArea(i):0.f;
+        if(gFastDensity!=0u) narrowFlux[i]=inside?gPhotonRadiance[p].rgb:float3(0.f);
     }
     GroupMemoryBarrierWithGroupSync();
     if(any(id.xy>=screenDim)) return;
     uint c=tid.y*22u+tid.x+7u;
-    float4 sum={};int radius=int(gIndirectRadius);
+    float4 sum={},nearSum={};int radius=int(gIndirectRadius);uint boundary=0u;
     if(footprints[c]>0.f)
         [loop] for(int x=-radius;x<=radius;++x)
         {
             uint q=uint(int(c)+x);
-            if(same(c,q)) sum+=indirectFlux[q];
+            bool accepted=same(c,q);
+            if(accepted)
+            {
+                sum+=indirectFlux[q];
+                if(gDensityMode==2u && abs(x)<=3) nearSum+=indirectFlux[q];
+            }
+            else if(gDensityMode==2u)
+            {
+                uint distance=uint(abs(x));
+                if(distance>0u) boundary=boundary==0u?distance:min(boundary,distance);
+            }
         }
+    if(gDensityMode==2u)
+    {
+        // w 的整数部分仍为几何支持数；小数部分精确编码到横向边界的距离。
+        // 标记完全不读取光子值，不按噪声选择带宽。
+        sum.w+=float(boundary)/16.f+nearSum.w/256.f;
+        // RGB 保持完整 FP32；窄核的整数几何质量编码在原来的 w 中。
+        gBoundaryOutput.Store3((id.y*screenDim.x+id.x)*12u,asuint(nearSum.rgb));
+    }
     gHorizontalOutput[id.xy]=sum;
+    if(gFastDensity!=0u)
+    {
+        float3 direct={};
+        [unroll] for(int x=-3;x<=3;++x) direct+=narrowFlux[uint(int(c)+x)];
+        gDirectOutput[id.xy]=float4(direct,1.f);
+    }
 }
 
 [numthreads(8,8,1)]
@@ -67,30 +107,69 @@ void main(uint3 id:SV_DispatchThreadID,uint3 tid:SV_GroupThreadID,uint3 gid:SV_G
         bool inside=all(p>=0)&&all(p<int2(screenDim));
         indirectFlux[i]=inside?gIndirectHorizontal[p]:float4(0.f);
     }
-    for(uint i=tid.y*8u+tid.x;i<196u;i+=64u)
+    uint directStride=gFastDensity!=0u?8u:14u;
+    uint directCount=gFastDensity!=0u?112u:196u;
+    for(uint i=tid.y*8u+tid.x;i<directCount;i+=64u)
     {
-        int2 p=int2(gid.xy*8u)+int2(i%14u,i/14u)-3;
+        int2 p=int2(gid.xy*8u)+int2(i%directStride,i/directStride)-(gFastDensity!=0u?int2(0,3):int2(3,3));
         bool inside=all(p>=0)&&all(p<int2(screenDim));
-        narrowFlux[i]=inside?gPhotonRadiance[p].rgb:float3(0.f);
+        narrowFlux[i]=inside?(gFastDensity!=0u?gDirectHorizontal[p].rgb:gPhotonRadiance[p].rgb):float3(0.f);
     }
     GroupMemoryBarrierWithGroupSync();
     if(any(id.xy>=screenDim)) return;
     uint c=(tid.y+7u)*8u+tid.x;
-    uint small=(tid.y+3u)*14u+tid.x+3u;
+    uint small=(tid.y+3u)*directStride+tid.x+(gFastDensity!=0u?0u:3u);
     float3 narrow={};float4 wide={};
-    [unroll] for(int y=-3;y<=3;++y)
-    [unroll] for(int x=-3;x<=3;++x) narrow+=narrowFlux[uint(int(small)+y*14+x)];
-    int radius=int(gIndirectRadius);
+    if(gFastDensity!=0u)
+        [unroll] for(int y=-3;y<=3;++y) narrow+=narrowFlux[uint(int(small)+y*8)];
+    else
+        [unroll] for(int y=-3;y<=3;++y)
+        [unroll] for(int x=-3;x<=3;++x) narrow+=narrowFlux[uint(int(small)+y*14+x)];
+    int radius=int(gIndirectRadius);uint verticalMask=0u,verticalBoundary=0u;
     if(footprints[c]>0.f)
     {
         [loop] for(int y=-radius;y<=radius;++y)
         {
             uint q=uint(int(c)+y*8);
-            if(same(c,q)) wide+=indirectFlux[q];
+            bool accepted=same(c,q);
+            if(accepted)
+            {
+                float4 value=indirectFlux[q];
+                if(gDensityMode==2u) value.w=floor(value.w);
+                wide+=value;
+                if(gDensityMode==2u) verticalMask|=1u<<uint(y+7);
+            }
+            else if(gDensityMode==2u)
+            {
+                uint distance=uint(abs(y));
+                if(distance>0u) verticalBoundary=verticalBoundary==0u?distance:min(verticalBoundary,distance);
+            }
         }
     }
     // Constant-field edge correction uses geometry alone. The factor 49 keeps
     // the published estimator's radiometric scale without fitting exposure.
     float3 indirect=wide.w>0.f?wide.rgb*(49.f/wide.w):float3(0.f);
+    if(gDensityMode==1u) indirect*=receiverArea(c);
+    if(gDensityMode==2u && footprints[c]>0.f)
+    {
+        uint boundary=uint(indirectFlux[c].w*16.f)&15u;
+        boundary=boundary==0u?verticalBoundary:(verticalBoundary==0u?boundary:min(boundary,verticalBoundary));
+        float blend=boundary==0u?0.f:.75f*saturate((5.f-float(boundary))*.25f);
+        if(blend>0.f)
+        {
+            float4 nearSum={};
+            [unroll] for(int y=-3;y<=3;++y)
+                if((verticalMask&(1u<<uint(y+7)))!=0u)
+                {
+                    uint q=uint(int(c)+y*8);
+                    uint pixel=(uint(int(id.y)+y)*screenDim.x+id.x)*12u;
+                    nearSum.rgb+=asfloat(gBoundaryHorizontal.Load3(pixel));
+                    nearSum.w+=float(uint(indirectFlux[q].w*256.f)&15u);
+                }
+            float3 nearEstimate=nearSum.w>0.f?nearSum.rgb*(49.f/nearSum.w):float3(0.f);
+            // 始终保留几何预定的宽核权重；没有按黑点触发的补色或回退。
+            indirect=lerp(indirect,nearEstimate,blend);
+        }
+    }
     gPhotonRadianceFinal[id.xy]=float4(gPosW[id.xy].w>.5f?narrow+indirect:float3(0.f),1.f);
 }

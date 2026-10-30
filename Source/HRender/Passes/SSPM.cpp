@@ -1,4 +1,5 @@
 #include "SSPM.h"
+#include "PathSobolDirections.h"
 #include "Scene/Lights/LightCollection.h"
 #include "Scene/Material/Material.h"
 #include <algorithm>
@@ -21,6 +22,11 @@ constexpr uint32_t kRareReceiverCapacity = 16384;
 constexpr uint32_t kDiagnosticBuckets = 1024;
 constexpr uint32_t kDiagnosticCategories = 8;
 constexpr char kShaderRoot[] = "HRender/Shaders/SSPM/";
+uint32_t pathSequenceHash(uint32_t x)
+{
+    x^=x>>16;x*=0x7feb352du;x^=x>>15;x*=0x846ca68bu;x^=x>>16;
+    return x;
+}
 }
 
 SSPM::SSPM() : SSPM(Settings{}) {}
@@ -28,6 +34,12 @@ SSPM::SSPM(const Settings& settings) : RenderPass("SSPM") { setSettings(settings
 
 void SSPM::setSettings(const Settings& settings)
 {
+    if (settings.depositMode > 1u || settings.densityMode > 2u || settings.traceMode > 5u)
+        throw std::invalid_argument("Stage 2 modes are outside their valid ranges.");
+    if ((settings.densityMode!=0u && !settings.splitEstimate) || (settings.fastDensity && settings.densityMode==2u))
+        throw std::invalid_argument("Boundary density requires split estimate and its own bounded scratch texture.");
+    if ((settings.fastDensity && !settings.splitEstimate) || (settings.traceMode!=0u && settings.scatterSampling!=0u))
+        throw std::invalid_argument("Fast density requires split estimate; prepared materials require original scatter mode.");
     if (settings.statisticsMode > 2u) throw std::invalid_argument("SSPM statistics mode must be 0..2.");
     if (settings.surfaceMode > 4u) throw std::invalid_argument("SSPM surface mode must be 0..4.");
     if (settings.globalComponent > 2u) throw std::invalid_argument("Global component must be 0..2.");
@@ -35,7 +47,7 @@ void SSPM::setSettings(const Settings& settings)
         throw std::invalid_argument("Split density requires game legacy receivers and radius 3..7.");
     if (settings.scatterSampling>2u || !std::isfinite(settings.scatterCellSize) || settings.scatterCellSize<=0.f)
         throw std::invalid_argument("Scatter sampling requires mode 0..2 and a positive cell size.");
-    if (settings.photonCount == 0 || settings.photonCount > 16000000u || settings.maxBounces == 0 || settings.maxBounces > 64u || settings.samplingMode > 2u || settings.rouletteMode > 3u)
+    if (settings.photonCount == 0 || settings.photonCount > 16000000u || settings.maxBounces == 0 || settings.maxBounces > 64u || settings.samplingMode > 2u || settings.rouletteMode > 4u)
         throw std::invalid_argument("SSPM requires 1..16M photons, 1..64 bounces and sampling mode 0..2.");
     if (!(settings.rejectionProbability > 0.f && settings.rejectionProbability <= 1.f) ||
         !(settings.globalRadius > 0.f) || !(settings.causticRadius > 0.f) || !(settings.depthTolerance > 0.f) ||
@@ -48,7 +60,10 @@ void SSPM::setSettings(const Settings& settings)
     mProgramsDirty = mProgramsDirty || mSettings.statisticsMode != settings.statisticsMode ||
         mSettings.surfaceMode != settings.surfaceMode || mSettings.independentDeposit != settings.independentDeposit ||
         mSettings.globalComponent != settings.globalComponent || mSettings.photonDiagnostics != settings.photonDiagnostics ||
-        mSettings.scatterSampling != settings.scatterSampling || mSettings.splitEstimate != settings.splitEstimate;
+        mSettings.scatterSampling != settings.scatterSampling || mSettings.splitEstimate != settings.splitEstimate ||
+        mSettings.depositMode != settings.depositMode || mSettings.traceMode != settings.traceMode ||
+        mSettings.fastDensity != settings.fastDensity || mSettings.densityMode != settings.densityMode ||
+        mSettings.samplingMode != settings.samplingMode || mSettings.rejectionProbability != settings.rejectionProbability;
     mSettings = settings;
     if (mSettings.gameMode)
     {
@@ -57,6 +72,13 @@ void SSPM::setSettings(const Settings& settings)
     }
     mLightsDirty = true;
     refresh();
+}
+
+void SSPM::setEvidenceSeed(uint32_t seed)
+{
+    mSettings.randomSeed=seed;
+    mStatistics.frameSinceReset=0u;
+    mGeneratePending=true;
 }
 
 bool SSPM::initialize(RenderContext* context, const ResourceManager::SharedPtr& resources)
@@ -72,6 +94,7 @@ bool SSPM::initialize(RenderContext* context, const ResourceManager::SharedPtr& 
     resources->requestTextureResource("sspmGameSecondaryFlux", ResourceFormat::RGBA32Float, ResourceManager::kDefaultFlags, 1, 1);
     resources->requestTextureResource("sspmGameSecondaryFinal", ResourceFormat::RGBA32Float, ResourceManager::kDefaultFlags, 1, 1);
     resources->requestTextureResource("sspmGameIndirectHorizontal", ResourceFormat::RGBA32Float, ResourceManager::kDefaultFlags, 1, 1);
+    resources->requestTextureResource("sspmGameDirectHorizontal", ResourceFormat::RGBA32Float, ResourceManager::kDefaultFlags, 1, 1);
     resources->initializeResources();
     for (auto& timer : mTimers) timer = GpuTimer::create(resources->getDevice());
     context->clearUAV(mpCounters->getUAV().get(), uint4(0));
@@ -98,6 +121,8 @@ void SSPM::setScene(const ref<Scene>& scene)
     RenderPass::setScene(scene);
     mProgramsDirty = true;
     mLightsDirty = true;
+    mLightLayoutValid = false;
+    mLightLayoutBuilds = mLightLayoutReuses = 0;
     mpGenerateProgram.reset();
     mpGenerateVars.reset();
     const auto generatedFrames = mStatistics.generatedFrames;
@@ -138,6 +163,10 @@ void SSPM::updateSurfaceResources()
     if (!mpIndirectFluxBits || mpIndirectFluxBits->getSize()!=indirectBytes)
         mpIndirectFluxBits=mpResources->createBuffer(indirectBytes);
     mpResources->updateTextureSize("sspmGameIndirectHorizontal",mSettings.splitEstimate?-1:1,mSettings.splitEstimate?-1:1);
+    mpResources->updateTextureSize("sspmGameDirectHorizontal",mSettings.fastDensity?-1:1,mSettings.fastDensity?-1:1);
+    const size_t boundaryBytes=mSettings.gameMode && mSettings.splitEstimate && mSettings.densityMode==2u ? size_t(size.x)*size.y*12u : 12u;
+    if(!mpBoundaryHorizontal || mpBoundaryHorizontal->getSize()!=boundaryBytes)
+        mpBoundaryHorizontal=mpResources->createBuffer(boundaryBytes);
     if (mode == mSurfaceResourceMode && all(size == mSurfaceResourceSize)) return;
     const auto resizeTexture = [&](const char* name, bool active)
     {
@@ -166,16 +195,16 @@ nlohmann::ordered_json SSPM::getSurfaceResourceUsage() const
 {
     nlohmann::ordered_json textures = nlohmann::ordered_json::array();
     uint64_t bytes = 0;
-    for (const auto& [name, stride] : std::array<std::pair<const char*, uint32_t>, 6>{{
+    for (const auto& [name, stride] : std::array<std::pair<const char*, uint32_t>, 7>{{
         {"sspmGameSurfaceStatus",4}, {"sspmGameReceiverOwners",4}, {"sspmGameRareOwners",4},
-        {"sspmGameSecondaryFlux",16}, {"sspmGameSecondaryFinal",16}, {"sspmGameIndirectHorizontal",16}}})
+        {"sspmGameSecondaryFlux",16}, {"sspmGameSecondaryFinal",16}, {"sspmGameIndirectHorizontal",16}, {"sspmGameDirectHorizontal",16}}})
     {
         const auto texture = mpResources->getTexture(name);
         const uint64_t payload = uint64_t(texture->getWidth())*texture->getHeight()*stride;
         bytes += payload;
         textures.push_back({{"name",name}, {"width",texture->getWidth()}, {"height",texture->getHeight()}, {"bytes",payload}});
     }
-    for (const auto& buffer : {mpSecondaryFluxBits, mpRareReceivers, mpRareAllocator, mpRareTiles, mpIndirectFluxBits})
+    for (const auto& buffer : {mpSecondaryFluxBits, mpRareReceivers, mpRareAllocator, mpRareTiles, mpIndirectFluxBits, mpPathDirections, mpBoundaryHorizontal})
         if (buffer) bytes += buffer->getSize();
     return {{"payloadBytes",bytes}, {"textures",textures},
         {"scope","Optional surface resources only; excludes driver alignment, deferred release and shader caches."}};
@@ -187,7 +216,7 @@ void SSPM::createPrograms()
     desc.addShaderModules(mpScene->getShaderModules());
     desc.addShaderLibrary(std::string(kShaderRoot) + "Generate.rt.slang");
     desc.addTypeConformances(mpScene->getTypeConformances());
-    desc.setMaxPayloadSize(mSettings.scatterSampling!=0u ? 112u : 96u);
+    desc.setMaxPayloadSize(mSettings.scatterSampling!=0u || mSettings.traceMode==5u ? 112u : 96u);
     desc.setMaxAttributeSize(mpScene->getRaytracingMaxAttributeSize());
     desc.setMaxTraceRecursionDepth(1);
     auto sbt = RtBindingTable::create(1, 1, mpScene->getGeometryCount());
@@ -202,6 +231,28 @@ void SSPM::createPrograms()
     defines.add("HRENDER_PHOTON_DIAGNOSTICS", mSettings.gameMode && mSettings.photonDiagnostics ? "1" : "0");
     defines.add("HRENDER_SCATTER_SAMPLING", std::to_string(mSettings.gameMode ? mSettings.scatterSampling : 0u));
     defines.add("HRENDER_SPLIT_ESTIMATE", mSettings.gameMode && mSettings.splitEstimate ? "1" : "0");
+    defines.add("HRENDER_DEPOSIT_MODE", std::to_string(mSettings.gameMode ? mSettings.depositMode : 0u));
+    defines.add("HRENDER_PREPARED_MATERIAL", mSettings.gameMode && mSettings.traceMode==1u ? "1" : "0");
+    const bool sequence=mSettings.gameMode && (mSettings.traceMode==2u || mSettings.traceMode==4u || mSettings.traceMode==5u);
+    defines.add("HRENDER_PATH_SEQUENCE", mSettings.gameMode && mSettings.traceMode==5u ? "2" : (sequence ? "1" : "0"));
+    defines.add("HRENDER_RETENTION_ONE",sequence && mSettings.rejectionProbability==1.f ? "1":"0");
+    defines.add("HRENDER_STATIC_SAMPLING", mSettings.gameMode && (mSettings.traceMode==3u || mSettings.traceMode==4u) ? std::to_string(mSettings.samplingMode) : "-1");
+    if(sequence)
+    {
+        if(!mpPathDirections)
+        {
+            // 将相同点集按 12 位分块展开，每次取样只需两次查表。
+            std::vector<uint32_t> lookup(32u*8192u,0u);
+            for(uint32_t d=0;d<32u;++d)
+                for(uint32_t half=0;half<2u;++half)
+                    for(uint32_t value=0;value<4096u;++value)
+                        for(uint32_t bit=0;bit<12u;++bit)
+                            if(value&(1u<<bit)) lookup[d*8192u+half*4096u+value]^=kPathSobolDirections[d*32u+half*12u+bit];
+            mpPathDirections=mpResources->createStructuredBuffer(sizeof(uint32_t),uint32_t(lookup.size()),
+                ResourceBindFlags::ShaderResource,MemoryType::DeviceLocal,lookup.data());
+        }
+    }
+    else mpPathDirections.reset();
     if (mSettings.gameMode && mSettings.scatterSampling==1u)
     {
         if (!mpScatterRanks) mpScatterRanks=mpResources->createStructuredBuffer(sizeof(uint32_t),262144u);
@@ -226,11 +277,14 @@ void SSPM::createPrograms()
     mpGenerateProgram = Program::create(mpResources->getDevice(), desc, defines);
     mpGenerateVars = RtProgramVars::create(mpResources->getDevice(), mpGenerateProgram, sbt);
     mpSampleGenerator->bindShaderData(mpGenerateVars->getRootVar());
+    DefineList densityDefines;
+    densityDefines.add("HRENDER_FAST_DENSITY",mSettings.fastDensity?"1":"0");
+    densityDefines.add("HRENDER_DENSITY_MODE",std::to_string(mSettings.densityMode));
     mpSplat = ComputePass::create(mpResources->getDevice(), std::string(kShaderRoot) +
         (mSettings.gameMode && mSettings.splitEstimate ? "SplitSplat.cs.slang" :
-        (mSettings.gameMode && mSettings.surfaceMode>=2u ? "SurfaceSplat.cs.slang" : "Splat.cs.slang")));
+        (mSettings.gameMode && mSettings.surfaceMode>=2u ? "SurfaceSplat.cs.slang" : "Splat.cs.slang")),"main",densityDefines);
     if (mSettings.splitEstimate)
-        mpIndirectHorizontal=ComputePass::create(mpResources->getDevice(),std::string(kShaderRoot)+"SplitSplat.cs.slang","horizontal");
+        mpIndirectHorizontal=ComputePass::create(mpResources->getDevice(),std::string(kShaderRoot)+"SplitSplat.cs.slang","horizontal",densityDefines);
     else mpIndirectHorizontal.reset();
     mProgramsDirty = false;
 }
@@ -285,6 +339,17 @@ void SSPM::createLightSamples(RenderContext* context)
     while (dispatchWidth(height) > 16384u && height < 16384u) height *= 2u;
     const uint32_t width = dispatchWidth(height);
     if (width > 16384u) throw std::invalid_argument("SSPM light dispatch exceeds 2D texture limits.");
+    if(mSettings.cacheLightLayout && mLightLayoutValid && mpLightSamples && mpPhotonsPerTriangle &&
+        mpLightSamples->getWidth()==width && mpLightSamples->getHeight()==height &&
+        mCachedPhotonBudget==mSettings.photonCount && mCachedAnalyticCount==analyticCount &&
+        mCachedAnalyticIds==analyticIds && mCachedTriangleIds==triangleIds && mCachedPhotonCounts==photonsPerTriangle)
+    {
+        // 强度、位置仍从本帧 gScene 读取；只有整数配额和实际索引逐项相同才复用布局。
+        // 不重新填充和上传数百万个相同的光源编号，光子仍在本帧全部重追踪。
+        mLightsDirty=false;
+        ++mLightLayoutReuses;
+        return;
+    }
     mDispatch = {width, height};
     std::vector<int32_t> samples(size_t(width) * height, 0);
     const auto writeSample = [&](uint32_t logicalIndex, int32_t value)
@@ -313,7 +378,20 @@ void SSPM::createLightSamples(RenderContext* context)
     mStatistics.emissivePhotons = emissiveCount;
     mStatistics.activeAnalyticLights = static_cast<uint32_t>(analyticIds.size());
     mStatistics.activeEmissiveTriangles = static_cast<uint32_t>(triangleIds.size());
+    ++mLightLayoutBuilds;
+    mLightLayoutValid=mSettings.cacheLightLayout;
+    if(mLightLayoutValid)
+    {
+        mCachedPhotonBudget=mSettings.photonCount;mCachedAnalyticCount=analyticCount;
+        mCachedAnalyticIds=analyticIds;mCachedTriangleIds=triangleIds;mCachedPhotonCounts=photonsPerTriangle;
+    }
     mLightsDirty = false;
+}
+
+nlohmann::ordered_json SSPM::getLightLayoutStats() const
+{
+    return {{"enabled",mSettings.cacheLightLayout},{"builds",mLightLayoutBuilds},{"reuses",mLightLayoutReuses},
+        {"scope","Exact emitter indices and integer quotas only; current-frame scene values and photons are never reused."}};
 }
 
 void SSPM::buildReceiverLayer(RenderContext* context)
@@ -403,6 +481,19 @@ void SSPM::generatePhotons(RenderContext* context)
         if (mpScatterRanks) var["gScatterRanks"]=mpScatterRanks;
     }
     cb["gRandomSeed"] = mSettings.randomSeed;
+    if(mpPathDirections)
+    {
+        if(uint64_t(mDispatch.x)*mDispatch.y>=16777216ull) throw std::invalid_argument("Sobol ordinal exceeds the 24-bit lookup.");
+        var["gPathDirections"]=mpPathDirections;
+        const auto shift=pathSequenceHash(mSettings.randomSeed^pathSequenceHash(uint32_t(mStatistics.frameSinceReset)+0x9e3779b9u));
+        cb["gPathShift"]=shift;
+        for(uint32_t i=0;i<8u;++i)
+        {
+            uint4 values;
+            for(uint32_t c=0;c<4u;++c) values[c]=pathSequenceHash(shift^pathSequenceHash(i*4u+c+0x243f6a88u));
+            cb["gPathScrambles"][i]=values;
+        }
+    }
     cb["gMaxRecursion"] = mSettings.maxBounces;
     cb["gSamplingMode"] = mSettings.samplingMode;
     cb["gGlobalRejection"] = mSettings.rejectionProbability;
@@ -475,23 +566,36 @@ void SSPM::splatPhotons(RenderContext* context)
         auto horizontal=mpIndirectHorizontal->getRootVar();
         horizontal["PerFrame"]["screenDim"]=mpResources->getScreenSize();
         horizontal["PerFrame"]["gIndirectRadius"]=mSettings.indirectRadius;
+        if(mSettings.densityMode==1u) horizontal["PerFrame"]["gCameraPosition"]=mpScene->getCamera()->getPosition();
         horizontal["gIndirectFluxBits"]=mpIndirectFluxBits;
         horizontal["gReceiverPosition"]=mpResources->getTexture("gDiffuseDepth");
         horizontal["gReceiverNormal"]=mpResources->getTexture("sspmReceiverNormalArea");
         horizontal["gReceiverSurface"]=mpResources->getTexture("sspmReceiverSurface");
         horizontal["gHorizontalOutput"]=mpResources->getTexture("sspmGameIndirectHorizontal");
+        if(mSettings.densityMode==2u) horizontal["gBoundaryOutput"]=mpBoundaryHorizontal;
+        if(mSettings.fastDensity)
+        {
+            horizontal["gPhotonRadiance"]=mpResources->getTexture("gPhotonRadiance");
+            horizontal["gDirectOutput"]=mpResources->getTexture("sspmGameDirectHorizontal");
+        }
         mpIndirectHorizontal->execute(context,uint3(mpResources->getScreenSize(),1));
         context->uavBarrier(mpResources->getTexture("sspmGameIndirectHorizontal").get());
+        if(mSettings.densityMode==2u) context->uavBarrier(mpBoundaryHorizontal.get());
+        if(mSettings.fastDensity) context->uavBarrier(mpResources->getTexture("sspmGameDirectHorizontal").get());
     }
     auto var = mpSplat->getRootVar();
     var["PerFrame"]["screenDim"] = mpResources->getScreenSize();
     if (!(mSettings.gameMode && mSettings.surfaceMode>=2u)) var["gPosW"] = mpResources->getTexture("gPosW");
-    var["gPhotonRadiance"] = mpResources->getTexture("gPhotonRadiance");
+    if(!(mSettings.gameMode && mSettings.splitEstimate && mSettings.fastDensity))
+        var["gPhotonRadiance"] = mpResources->getTexture("gPhotonRadiance");
     var["gPhotonRadianceFinal"] = mpResources->getTexture("gPhotonRadianceFinal");
     if (mSettings.gameMode && mSettings.splitEstimate)
     {
         var["PerFrame"]["gIndirectRadius"]=mSettings.indirectRadius;
+        if(mSettings.densityMode==1u) var["PerFrame"]["gCameraPosition"]=mpScene->getCamera()->getPosition();
         var["gIndirectHorizontal"]=mpResources->getTexture("sspmGameIndirectHorizontal");
+        if(mSettings.densityMode==2u) var["gBoundaryHorizontal"]=mpBoundaryHorizontal;
+        if(mSettings.fastDensity) var["gDirectHorizontal"]=mpResources->getTexture("sspmGameDirectHorizontal");
         var["gReceiverPosition"]=mpResources->getTexture("gDiffuseDepth");
         var["gReceiverNormal"]=mpResources->getTexture("sspmReceiverNormalArea");
         var["gReceiverSurface"]=mpResources->getTexture("sspmReceiverSurface");
@@ -689,7 +793,8 @@ void SSPM::recordTimings()
 void SSPM::renderUI(Gui::Widgets& widget)
 {
     if (mSettings.gameMode)
-        widget.text(mSettings.splitEstimate ? "Stage 1 / separate indirect Global density" : "Legacy density / retained control");
+        widget.text(mSettings.densityMode==2u ? "Stage 2 / single-frame quality candidate" :
+            (mSettings.splitEstimate ? "Stage 1 / separate indirect Global density" : "Legacy density / retained control"));
     auto settings = mSettings;
     bool changed = widget.checkbox("Global photons", settings.enableGlobal);
     changed |= widget.checkbox("Caustic photons", settings.enableCaustic);
@@ -705,7 +810,7 @@ void SSPM::renderUI(Gui::Widgets& widget)
         widget.text("Fresh photons every frame; no image denoising");
         changed |= widget.var("Global deposit retention", settings.rejectionProbability, .05f, 1.f, .05f);
         const Gui::DropdownList roulette = {{0, "Original luminance"}, {1, "Max RGB after first diffuse"},
-            {2, "Max RGB after second diffuse"}, {3, "Max RGB after third diffuse"}};
+            {2, "Max RGB after second diffuse"}, {3, "Max RGB after third diffuse"}, {4,"RGB L2 continuation"}};
         changed |= widget.dropdown("Photon continuation", roulette, settings.rouletteMode);
         changed |= widget.checkbox("Stratified light emission", settings.stratifiedEmission);
         const Gui::DropdownList counters = {{0, "Off"}, {1, "Original atomic counters"}, {2, "Wave-aggregated counters"}};
@@ -735,6 +840,7 @@ void SSPM::renderUI(Gui::Widgets& widget)
         }
         if (widget.button("A/B: Balanced control"))
         {
+            settings.depositMode=0;settings.densityMode=0;settings.traceMode=0;settings.fastDensity=false;settings.cacheLightLayout=false;
             settings.photonCount = 3000000;
             settings.rejectionProbability = 1.f;
             settings.rouletteMode = 1;
@@ -750,6 +856,7 @@ void SSPM::renderUI(Gui::Widgets& widget)
         }
         if (widget.button("A/B: Surface B candidate"))
         {
+            settings.depositMode=0;settings.densityMode=0;settings.traceMode=0;settings.fastDensity=false;settings.cacheLightLayout=false;
             settings.photonCount = 3000000;
             settings.rejectionProbability = 1.f;
             settings.rouletteMode = 1;
@@ -766,6 +873,7 @@ void SSPM::renderUI(Gui::Widgets& widget)
     }
     if (mSettings.gameMode && widget.button("Stage 1: Same frame budget"))
     {
+        settings.depositMode=0;settings.densityMode=0;settings.traceMode=0;settings.fastDensity=false;settings.cacheLightLayout=false;
         settings.photonCount=2600000;settings.rejectionProbability=1.f;
         settings.rouletteMode=1;settings.stratifiedEmission=true;
         settings.surfaceMode=0;settings.independentDeposit=false;settings.statisticsMode=1;
@@ -774,12 +882,27 @@ void SSPM::renderUI(Gui::Widgets& widget)
     }
     if (mSettings.gameMode && widget.button("Stage 1: Quality / 3M photons"))
     {
+        settings.depositMode=0;settings.densityMode=0;settings.traceMode=0;settings.fastDensity=false;settings.cacheLightLayout=false;
         settings.photonCount=3000000;settings.rejectionProbability=1.f;
         settings.rouletteMode=1;settings.stratifiedEmission=true;
         settings.surfaceMode=0;settings.independentDeposit=false;settings.statisticsMode=1;
         settings.globalComponent=0;settings.photonDiagnostics=false;settings.scatterSampling=0;
         settings.splitEstimate=true;settings.indirectRadius=7;changed=true;
     }
+    if (mSettings.gameMode && widget.button("Stage 2: Quality candidate"))
+    {
+        // 候选保留独立入口，原有预设仍恢复其完整的对照设置。
+        settings.photonCount=2650000;settings.samplingMode=1;settings.rejectionProbability=1.f;
+        settings.rouletteMode=2;settings.stratifiedEmission=true;
+        settings.surfaceMode=0;settings.independentDeposit=false;settings.statisticsMode=0;
+        settings.globalComponent=0;settings.photonDiagnostics=false;settings.scatterSampling=0;
+        settings.splitEstimate=true;settings.indirectRadius=7;
+        settings.depositMode=0;settings.densityMode=2;settings.traceMode=2;settings.fastDensity=false;
+        settings.cacheLightLayout=true;
+        changed=true;
+    }
+    if(!settings.splitEstimate) { settings.fastDensity=false;settings.densityMode=0; }
+    if(settings.scatterSampling!=0u) settings.traceMode=0;
     if (changed) setSettings(settings);
     if (widget.button("Regenerate photons")) refresh();
 }

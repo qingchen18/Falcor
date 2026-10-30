@@ -1,0 +1,71 @@
+{
+  "passed": true,
+  "imageChecks": {
+    "composite": {
+      "relativeL2": 2.116814278880829e-08,
+      "maxAbs": 3.5762786865234375e-07,
+      "newZeroPixels": 0,
+      "newZeroBoundsXYXY": null,
+      "newZeroFirstCoordinatesXY": []
+    },
+    "global": {
+      "relativeL2": 2.8001502796794624e-08,
+      "maxAbs": 2.384185791015625e-07,
+      "newZeroPixels": 0,
+      "newZeroBoundsXYXY": null,
+      "newZeroFirstCoordinatesXY": []
+    },
+    "caustic": {
+      "relativeL2": 1.5012999979090178e-08,
+      "maxAbs": 1.1920928955078125e-07,
+      "newZeroPixels": 0,
+      "newZeroBoundsXYXY": null,
+      "newZeroFirstCoordinatesXY": []
+    },
+    "lightStep": {
+      "relativeL2": 2.1733274096586523e-08,
+      "maxAbs": 1.7881393432617188e-07,
+      "newZeroPixels": 0,
+      "newZeroBoundsXYXY": null,
+      "newZeroFirstCoordinatesXY": []
+    }
+  },
+  "timing": {
+    "uncached": {
+      "appFrameMs": {
+        "samples": 335,
+        "p50": 12.5495000029332,
+        "p95": 13.88318000244908,
+        "max": 29.416700002911966
+      },
+      "changeFrameMs": 29.416700002911966,
+      "lightLayout": {
+        "enabled": false,
+        "builds": 2,
+        "reuses": 0,
+        "scope": "Exact emitter indices and integer quotas only; current-frame scene values and photons are never reused."
+      }
+    },
+    "cached": {
+      "appFrameMs": {
+        "samples": 335,
+        "p50": 12.264899996807799,
+        "p95": 13.162449999799719,
+        "max": 13.565599998401012
+      },
+      "changeFrameMs": 12.422500003594905,
+      "lightLayout": {
+        "enabled": true,
+        "builds": 1,
+        "reuses": 1,
+        "scope": "Exact emitter indices and integer quotas only; current-frame scene values and photons are never reused."
+      }
+    }
+  },
+  "scope": "Static quality/GPU use measured-source.zip. All shader bytes unchanged; HDR bridge validates exact CPU layout reuse. Delivery application timing and candidate video use the delivery source.",
+  "deliveryAppRuns": {
+    "camera": "app-camera-stage2",
+    "water": "app-water-stage2",
+    "light": "window-cached"
+  }
+}

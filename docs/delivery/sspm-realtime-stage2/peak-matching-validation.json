@@ -1,0 +1,42 @@
+{
+  "passed": true,
+  "scope": "Identity invariant; unchanged input must match its own local peak. Original +/-2 search and +/-10% gates unchanged.",
+  "cases": [
+    {
+      "profile": "floor1005",
+      "x": 924,
+      "oldIdenticalInputMatchedX": 926,
+      "correctedIdenticalInputMatchedX": 924
+    },
+    {
+      "profile": "floor1005",
+      "x": 1048,
+      "oldIdenticalInputMatchedX": 1048,
+      "correctedIdenticalInputMatchedX": 1048
+    },
+    {
+      "profile": "wall600",
+      "x": 1064,
+      "oldIdenticalInputMatchedX": 1064,
+      "correctedIdenticalInputMatchedX": 1064
+    },
+    {
+      "profile": "wall700",
+      "x": 1024,
+      "oldIdenticalInputMatchedX": 1024,
+      "correctedIdenticalInputMatchedX": 1024
+    },
+    {
+      "profile": "wall600",
+      "x": 1000,
+      "oldIdenticalInputMatchedX": 1000,
+      "correctedIdenticalInputMatchedX": 1000
+    },
+    {
+      "profile": "wall700",
+      "x": 1094,
+      "oldIdenticalInputMatchedX": 1094,
+      "correctedIdenticalInputMatchedX": 1094
+    }
+  ]
+}

@@ -209,12 +209,11 @@ StandardMaterialInstance setupLegacyStandardInstance(const MaterialSystem ms, co
     return StandardMaterialInstance(frame, d, emission);
 }
 
-bool sampleLegacyImportance<S : ISampleGenerator>(
-    const MaterialSystem ms, const ShadingData sd, inout S sg,
-    out BSDFSample result, uint hints)
+bool sampleLegacyImportancePrepared<S : ISampleGenerator>(
+    const ShadingData sd, const StandardMaterialInstance mi, inout S sg,
+    out BSDFSample result)
 {
     result = {};
-    let mi = setupLegacyStandardInstance(ms, sd, hints);
     float3 wi = mi.sf.toLocal(sd.V);
     StandardBSDF b = StandardBSDF(wi, sd.mtl, mi.data);
     sampleNext1D(sg);
@@ -260,6 +259,15 @@ bool sampleLegacyImportance<S : ISampleGenerator>(
     // Deliberate safety repair: old 5.2 forced true even for invalid directions.
     // Do not return initialized-looking garbage as a valid photon/path segment.
     return valid && isValidHemisphereReflectionOrTransmission(sd, mi.sf, wi, wo, result.wo);
+}
+
+// 共享原有采样实现；普通路径仍自行准备材质，光子路径可复用已准备的数据。
+bool sampleLegacyImportance<S : ISampleGenerator>(
+    const MaterialSystem ms, const ShadingData sd, inout S sg,
+    out BSDFSample result, uint hints)
+{
+    let mi = setupLegacyStandardInstance(ms, sd, hints);
+    return sampleLegacyImportancePrepared(sd, mi, sg, result);
 }
 
 // Diagnostic approximation of old StandardBSDF::sampleReference only:

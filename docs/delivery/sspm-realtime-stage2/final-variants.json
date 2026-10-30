@@ -1,0 +1,22 @@
+{
+  "stage1": {
+    "photons": 2600000,
+    "args": [
+      "--game-split-estimate"
+    ]
+  },
+  "stage2": {
+    "photons": 2650000,
+    "args": [
+      "--game-split-estimate",
+      "--game-trace-mode",
+      "2",
+      "--game-roulette-mode",
+      "2",
+      "--game-density-mode",
+      "2",
+      "--game-statistics-mode",
+      "0"
+    ]
+  }
+}

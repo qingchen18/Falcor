@@ -1,0 +1,14 @@
+{
+  "width": 1920,
+  "height": 1080,
+  "globalVarianceRatioMax": 0.75,
+  "globalNrmseRatioMax": 0.85,
+  "causticVarianceRatioMax": 1.05,
+  "energyChangeMax": 0.02,
+  "pipelineP50RatioMax": 1.0,
+  "pipelineP95RatioMax": 1.05,
+  "appP95MsMax": 16.666666666666668,
+  "newUnexplainedHolesMax": 0,
+  "storageMiBMax": 500,
+  "extraMemoryMiBMax": 32
+}

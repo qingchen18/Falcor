@@ -1,0 +1,7 @@
+{
+  "causticPeakRelativeMax": 0.1,
+  "causticFwhmRelativeMax": 0.1,
+  "coldRelativeL2Max": 2e-06,
+  "seedBatchRelativeL2Max": 2e-06,
+  "scope": "Completes the already accepted detail/dynamic goals; original gates.json thresholds are unchanged."
+}

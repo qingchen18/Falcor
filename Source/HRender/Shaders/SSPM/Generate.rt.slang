@@ -8,6 +8,7 @@ import Utils.Math.MathHelpers;
 import Utils.Geometry.GeometryHelpers;
 import Utils.Sampling.SampleGenerator;
 import Scene.Material.MaterialFactory;
+import Rendering.Materials.StandardMaterialInstance;
 import Rendering.Lights.LightHelpers;
 import Utils.Color.ColorHelpers;
 #if HRENDER_SCATTER_SAMPLING
@@ -32,12 +33,22 @@ cbuffer PerFrame
     uint gRouletteMode;
     uint gStratifiedEmission;
     uint gPhotonsPerAnalytic;
+    uint gPathShift;
+    uint4 gPathScrambles[8];
 #if HRENDER_SCATTER_SAMPLING
     float gScatterCellSize;
 #endif
 };
 
 Texture2D<int> gLightSample;
+#if HRENDER_STATIC_SAMPLING >= 0
+// 仅专用实验路径固定采样策略，消除每个光子命中的动态 BSDF 分支。
+#define gSamplingMode HRENDER_STATIC_SAMPLING
+#endif
+#if HRENDER_RETENTION_ONE
+#define gGlobalRejection 1.f
+#endif
+#include "PathSequence.slangh"
 StructuredBuffer<uint> gNumPhotonsPerEmissive;
 Texture2D<float4> gDiffuseDepth;
 #if HRENDER_GAME_SURFACE
@@ -74,7 +85,7 @@ struct RayData
     bool terminated;
     float3 direction;
     bool diffuseHit;
-    SampleGenerator sg;
+    HRenderPhotonGenerator sg;
     float3 normal;
 #if HRENDER_SCATTER_SAMPLING
     uint scatterBounce;
@@ -157,6 +168,16 @@ void recordDiagnostic(uint category, float3 value, uint photonIndex, uint bounce
 void accumulatePhoton(uint2 pixel, float3 value, uint layer = 0u, bool indirectGlobal = false)
 {
     uint address = (pixel.y * screenDim.x + pixel.x) * 12u;
+#if HRENDER_DEPOSIT_MODE == 1
+    // 缓冲类别、层和像素必须共同匹配，不能合并不同的光子分量。
+    uint key=(layer*2u+uint(indirectGlobal))*(screenDim.x*screenDim.y)+pixel.y*screenDim.x+pixel.x;
+    uint4 mask=WaveMatch(key);
+    float3 total=WaveMultiPrefixSum(value,mask)+value;
+    uint last=mask.w!=0u?96u+firstbithigh(mask.w):mask.z!=0u?64u+firstbithigh(mask.z):
+              mask.y!=0u?32u+firstbithigh(mask.y):firstbithigh(mask.x);
+    if (WaveGetLaneIndex()!=last) return;
+    value=total;
+#endif
 #if HRENDER_SPLIT_ESTIMATE
     if (indirectGlobal)
     {
@@ -259,7 +280,22 @@ void closestHit(inout RayData data : SV_RayPayload, BuiltInTriangleIntersectionA
     ShadingData sd = gScene.materials.prepareShadingData(vertex, materialID, -WorldRayDirection());
     uint hints = (uint)MaterialInstanceHints::AdjustShadingNormal;
     let material = gScene.materials.getMaterialInstance(sd, ExplicitLodTextureSampler(0.f), hints);
+#if HRENDER_PREPARED_MATERIAL
+    // Standard 兼容采样原先会再次读取纹理并准备着色坐标系。
+    // 此处一次准备，同时供属性查询与原有 BSDF 采样使用。
+    bool usePrepared=gSamplingMode==1u && sd.mtl.getMaterialType()==MaterialType::Standard;
+    StandardBSDFData preparedData={};
+    StandardMaterialInstance prepared=StandardMaterialInstance(sd.frame,preparedData,float3(0.f));
+    BSDFProperties properties={};
+    if(usePrepared)
+    {
+        prepared=setupLegacyStandardInstance(gScene.materials,sd,hints);
+        properties=prepared.getProperties(sd);
+    }
+    else properties=material.getProperties(sd);
+#else
     let properties = material.getProperties(sd);
+#endif
     bool independentReceiver = false;
 #if HRENDER_PHOTON_DIAGNOSTICS
     data.rejectedDiffuseReceiver = false;
@@ -282,6 +318,17 @@ void closestHit(inout RayData data : SV_RayPayload, BuiltInTriangleIntersectionA
 #endif
     BSDFSample sample = {};
     bool valid;
+#if HRENDER_PATH_SEQUENCE == 2
+    if(gSamplingMode==1u && sd.mtl.getMaterialType()==MaterialType::Standard &&
+        !properties.isTransmissive && properties.roughness>gSpecRoughCutoff &&
+        any(properties.diffuseReflectionAlbedo>1e-6f))
+        data.sg.startIndirect();
+#endif
+#if HRENDER_PREPARED_MATERIAL
+    if(usePrepared)
+        valid=sampleLegacyImportancePrepared(sd,prepared,data.sg,sample);
+    else
+#endif
 #if HRENDER_SCATTER_SAMPLING
     if (gSamplingMode==1u && sd.mtl.getMaterialType()==MaterialType::Standard &&
         !properties.isTransmissive && properties.roughness>gSpecRoughCutoff &&
@@ -356,7 +403,7 @@ void rayGen()
     data.diffuseHit = false;
     data.normal = float3(0.f);
     uint seed = makeSeed(launchIndex.y * launchDim.x + launchIndex.x + gRandomSeed);
-    data.sg = SampleGenerator(launchIndex, seed + gFrameCount);
+    data.sg = HRenderPhotonGenerator(launchIndex, seed + gFrameCount);
 
     bool analytic = lightIndex < 0;
     uint lightID = uint(analytic ? -lightIndex - 1 : lightIndex - 1);
@@ -394,8 +441,22 @@ void rayGen()
         lightIntensity = gScene.materials.evalEmissive(triangle.materialID, triangle.getTexCoord(barycentrics)) * gEmissiveScale;
         kind = 1;
     }
-    float3 random = sampleNext3D(data.sg);
-    if (gStratifiedEmission != 0u && analytic && gPhotonsPerAnalytic > 1u && (kind == 0u || penumbraAngle == 0.f))
+    const bool useEmissionStrata=gStratifiedEmission != 0u && analytic &&
+        gPhotonsPerAnalytic > 1u && (kind == 0u || penumbraAngle == 0.f);
+    float3 random;
+#if HRENDER_PATH_SEQUENCE == 1
+    if(useEmissionStrata)
+    {
+        // 分层编号已由调度布局决定，不能再用相关的 Sobol 坐标作层内抖动。
+        // 保留原发射点集，只对后续路径使用低差异序列；维度仍推进三次。
+        SampleGenerator emission=SampleGenerator(launchIndex,seed+gFrameCount);
+        random=sampleNext3D(emission);
+        data.sg.skip();data.sg.skip();data.sg.skip();
+    }
+    else
+#endif
+        random=sampleNext3D(data.sg);
+    if (useEmissionStrata)
     {
         // Inverse of createLightSamples()'s 16x16 tile mapping. Analytic sources
         // occupy equal contiguous logical quotas even when scene light IDs skip.
@@ -456,7 +517,13 @@ void rayGen()
         if (diffuse) recordDiagnostic(wasSpecular ? 2u : (bounce==0u ? 0u : 1u),photonFlux,
             launchIndex.y*launchDim.x+launchIndex.x,bounce);
 #endif
+#if HRENDER_RETENTION_ONE
+        // 必定沉积时只推进维度，省去没有用途的随机点计算。
+        data.sg.skip();
+        float roulette=0.f;
+#else
         float roulette = sampleNext1D(data.sg);
+#endif
         if (diffuse && (roulette <= gGlobalRejection || wasSpecular))
         {
             countEvent(1);
@@ -543,9 +610,19 @@ void rayGen()
         float survival = min(1.f, max(0.f, luminance(data.thp)));
         // Keep the light-to-first-diffuse caustic prefix unchanged. Only the
         // continuation after a diffuse event uses the alternative RR policy.
-        if (gRouletteMode != 0u && diffuseEvents != 0u)
+        if (gRouletteMode == 4u && diffuseEvents != 0u)
+            survival=saturate(length(data.thp));
+        else if (gRouletteMode != 0u && diffuseEvents != 0u)
             survival = diffuseEvents < gRouletteMode ? 1.f : saturate(max(data.thp.x, max(data.thp.y, data.thp.z)));
+#if HRENDER_PATH_SEQUENCE
+        // p=0/1 的终止事件同样不需要随机值，后续维度保持完全一致。
+        float termination=0.f;
+        if(survival>0.f && survival<1.f) termination=sampleNext1D(data.sg);
+        else data.sg.skip();
+        if(termination<1.f-survival || survival<=0.f) break;
+#else
         if (sampleNext1D(data.sg) < 1.f - survival || survival <= 0.f) break;
+#endif
         data.thp /= survival;
         if (bounce == 0) wasSpecular = !diffuse;
         wasSpecular = wasSpecular && !diffuse;

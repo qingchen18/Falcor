@@ -1,0 +1,155 @@
+{
+  "rule": {
+    "profiles": [
+      {
+        "name": "wall600",
+        "y": 600,
+        "x0": 870,
+        "x1": 1320
+      },
+      {
+        "name": "wall700",
+        "y": 700,
+        "x0": 870,
+        "x1": 1320
+      },
+      {
+        "name": "floor1005",
+        "y": 1005,
+        "x0": 840,
+        "x1": 1070
+      }
+    ],
+    "verticalAverageRows": 5,
+    "prominenceFractionOfProfileMaxMin": 0.05,
+    "widthMinPixels": 4,
+    "widthMaxPixels": 24,
+    "valleySearchRadius": 16,
+    "minimumPeakSeparationPixels": 8,
+    "maximumPeaks": 6,
+    "candidatePeakSearchRadius": 2,
+    "selectionScope": "Deterministic rule uses Stage 1 Caustic mean only; defined before formal Caustic capture. Both exact full-image parity and peak errors will be reported."
+  },
+  "peaks": [
+    {
+      "profile": "floor1005",
+      "x": 924,
+      "y": 1005,
+      "reference": {
+        "height": 0.4708055336022377,
+        "baseline": 0.38237150391936303,
+        "prominence": 0.08843402968287467,
+        "width": 18.34006405754164
+      },
+      "candidate": {
+        "height": 0.47277966830015183,
+        "baseline": 0.38932665829777713,
+        "prominence": 0.0834530100023747,
+        "width": 17.51125002899802
+      },
+      "positionChangePixels": 2,
+      "peakRelativeChange": 0.00419310003178941,
+      "widthRelativeChange": -0.04519144676611975
+    },
+    {
+      "profile": "floor1005",
+      "x": 1048,
+      "y": 1005,
+      "reference": {
+        "height": 0.23923966291487214,
+        "baseline": 0.19992089830875398,
+        "prominence": 0.03931876460611816,
+        "width": 10.551085697355546
+      },
+      "candidate": {
+        "height": 0.23923966291487214,
+        "baseline": 0.19992089894235135,
+        "prominence": 0.03931876397252079,
+        "width": 10.551085545731098
+      },
+      "positionChangePixels": 0,
+      "peakRelativeChange": 0.0,
+      "widthRelativeChange": -1.4370506784544546e-08
+    },
+    {
+      "profile": "wall600",
+      "x": 1064,
+      "y": 600,
+      "reference": {
+        "height": 0.020104727146327495,
+        "baseline": 0.00951635938093066,
+        "prominence": 0.010588367765396834,
+        "width": 10.517370804131104
+      },
+      "candidate": {
+        "height": 0.020104727146327495,
+        "baseline": 0.00951635938093066,
+        "prominence": 0.010588367765396834,
+        "width": 10.517370804131104
+      },
+      "positionChangePixels": 0,
+      "peakRelativeChange": 0.0,
+      "widthRelativeChange": 0.0
+    },
+    {
+      "profile": "wall700",
+      "x": 1024,
+      "y": 700,
+      "reference": {
+        "height": 0.014498033516630529,
+        "baseline": 0.004965469536148011,
+        "prominence": 0.009532563980482519,
+        "width": 13.733101488292164
+      },
+      "candidate": {
+        "height": 0.014498033516630529,
+        "baseline": 0.004965469536148011,
+        "prominence": 0.009532563980482519,
+        "width": 13.733101488292164
+      },
+      "positionChangePixels": 0,
+      "peakRelativeChange": 0.0,
+      "widthRelativeChange": 0.0
+    },
+    {
+      "profile": "wall600",
+      "x": 1000,
+      "y": 600,
+      "reference": {
+        "height": 0.016064009885191917,
+        "baseline": 0.007314044476859273,
+        "prominence": 0.008749965408332644,
+        "width": 7.221218039869839
+      },
+      "candidate": {
+        "height": 0.016064009885191917,
+        "baseline": 0.007314044476859273,
+        "prominence": 0.008749965408332644,
+        "width": 7.221218039869839
+      },
+      "positionChangePixels": 0,
+      "peakRelativeChange": 0.0,
+      "widthRelativeChange": 0.0
+    },
+    {
+      "profile": "wall700",
+      "x": 1094,
+      "y": 700,
+      "reference": {
+        "height": 0.02900581468097866,
+        "baseline": 0.020499844268783925,
+        "prominence": 0.008505970412194735,
+        "width": 17.320864474106628
+      },
+      "candidate": {
+        "height": 0.02900581468097866,
+        "baseline": 0.020499844268783925,
+        "prominence": 0.008505970412194735,
+        "width": 17.320864474106628
+      },
+      "positionChangePixels": 0,
+      "peakRelativeChange": 0.0,
+      "widthRelativeChange": 0.0
+    }
+  ]
+}

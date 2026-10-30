@@ -1,0 +1,7 @@
+{
+  "dimensions": 32,
+  "indicesChecked": 1256,
+  "bitMatrixEqualsTwoLookup": true,
+  "lookupPayloadBytes": 1048576,
+  "maxOrdinal": 16777215
+}

@@ -1,0 +1,27 @@
+{
+  "passed": true,
+  "pages": 4,
+  "pdfSha256": "4e8ca0ed237994fad0d15452a20f8d1214e738b5742a961c5df2d0d3b1ca3035",
+  "renderedPages": [
+    {
+      "page": 1,
+      "sha256": "eb1b3d7bf61ebdb9bb878a833b3cc8c42e2cf15183a5abec6c0d093309c7f336",
+      "visualInspection": "Passed: CJK glyphs, tables, labels, margins and page flow inspected; no clipping or overlap."
+    },
+    {
+      "page": 2,
+      "sha256": "264180c434ab76271d8e1efc2f9e03f200d9d7970e7d9846351fdd2a04d95a40",
+      "visualInspection": "Passed: CJK glyphs, tables, labels, margins and page flow inspected; no clipping or overlap."
+    },
+    {
+      "page": 3,
+      "sha256": "78d70ee084a33622c74652388664077f10c9c40423575328739a5a2c4226b34d",
+      "visualInspection": "Passed: CJK glyphs, tables, labels, margins and page flow inspected; no clipping or overlap."
+    },
+    {
+      "page": 4,
+      "sha256": "30765113bc62812e26879e10d3ba5ef535988e2adf3cf209219c9fd30757cbfe",
+      "visualInspection": "Passed: CJK glyphs, tables, labels, margins and page flow inspected; no clipping or overlap."
+    }
+  ]
+}

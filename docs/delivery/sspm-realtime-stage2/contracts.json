@@ -1,0 +1,226 @@
+{
+  "plane": {
+    "difference": {
+      "relativeL2": 0.0,
+      "maxAbs": 0.0,
+      "newZeroPixels": 0,
+      "newZeroBoundsXYXY": null,
+      "newZeroFirstCoordinatesXY": []
+    },
+    "reusedRuns": [
+      "emission-plane-stage1",
+      "emission-plane-stage2"
+    ],
+    "scope": "Identical frozen source, seed, photons and resolution; reuse the already passed plane verification."
+  },
+  "main": {
+    "stage1": {
+      "meanRGB": [
+        0.04301987242551812,
+        0.03427134433803301,
+        0.02316412029109387
+      ],
+      "resourcePayload": 58060944
+    },
+    "stage2": {
+      "meanRGB": [
+        0.04299666925140403,
+        0.03427224316150499,
+        0.023160223697184644
+      ],
+      "resourcePayload": 83992708
+    },
+    "difference": {
+      "relativeL2": 0.03832396360282371,
+      "maxAbs": 0.10182049870491028,
+      "newZeroPixels": 0,
+      "newZeroBoundsXYXY": null,
+      "newZeroFirstCoordinatesXY": []
+    }
+  },
+  "near": {
+    "stage1": {
+      "meanRGB": [
+        0.0428855059867911,
+        0.034225068907068966,
+        0.023112361981062673
+      ],
+      "resourcePayload": 58060944
+    },
+    "stage2": {
+      "meanRGB": [
+        0.04286243863377321,
+        0.034227780041499074,
+        0.023109923446589076
+      ],
+      "resourcePayload": 83992708
+    },
+    "difference": {
+      "relativeL2": 0.0405089342557983,
+      "maxAbs": 0.08701854944229126,
+      "newZeroPixels": 0,
+      "newZeroBoundsXYXY": null,
+      "newZeroFirstCoordinatesXY": []
+    }
+  },
+  "far": {
+    "stage1": {
+      "meanRGB": [
+        0.04311157972271645,
+        0.03429720730695565,
+        0.023199386889861368
+      ],
+      "resourcePayload": 58060944
+    },
+    "stage2": {
+      "meanRGB": [
+        0.04308671169953358,
+        0.03429427788295751,
+        0.023193640206088648
+      ],
+      "resourcePayload": 83992708
+    },
+    "difference": {
+      "relativeL2": 0.03594286704961847,
+      "maxAbs": 0.09664344787597656,
+      "newZeroPixels": 0,
+      "newZeroBoundsXYXY": null,
+      "newZeroFirstCoordinatesXY": []
+    }
+  },
+  "tessellated": {
+    "stage1": {
+      "meanRGB": [
+        0.01698351911810233,
+        0.008488305080894928,
+        0.002829434938497051
+      ],
+      "resourcePayload": 58060944
+    },
+    "stage2": {
+      "meanRGB": [
+        0.01698351911810233,
+        0.008488305080894928,
+        0.002829434938497051
+      ],
+      "resourcePayload": 83992708
+    },
+    "difference": {
+      "relativeL2": 0.0,
+      "maxAbs": 0.0,
+      "newZeroPixels": 0,
+      "newZeroBoundsXYXY": null,
+      "newZeroFirstCoordinatesXY": []
+    }
+  },
+  "thin": {
+    "stage1": {
+      "meanRGB": [
+        0.031842881864658584,
+        0.021219951380918572,
+        0.010609975690459286
+      ],
+      "resourcePayload": 58060944
+    },
+    "stage2": {
+      "meanRGB": [
+        0.031842881864658584,
+        0.021219951380918572,
+        0.010609975690459286
+      ],
+      "resourcePayload": 83992708
+    },
+    "difference": {
+      "relativeL2": 0.0,
+      "maxAbs": 0.0,
+      "newZeroPixels": 0,
+      "newZeroBoundsXYXY": null,
+      "newZeroFirstCoordinatesXY": []
+    }
+  },
+  "occlusion": {
+    "stage1": {
+      "meanRGB": [
+        0.014023665574111447,
+        0.0070089803483132426,
+        0.002336326709783177
+      ],
+      "resourcePayload": 58060944
+    },
+    "stage2": {
+      "meanRGB": [
+        0.014023665574111447,
+        0.0070089803483132426,
+        0.002336326709783177
+      ],
+      "resourcePayload": 83992708
+    },
+    "difference": {
+      "relativeL2": 0.0,
+      "maxAbs": 0.0,
+      "newZeroPixels": 0,
+      "newZeroBoundsXYXY": null,
+      "newZeroFirstCoordinatesXY": []
+    }
+  },
+  "split": {
+    "stage1": {
+      "meanRGB": [
+        0.012205101096715154,
+        0.004232472147214925,
+        0.006953884829240731
+      ],
+      "resourcePayload": 58060944
+    },
+    "stage2": {
+      "meanRGB": [
+        0.012205101096715154,
+        0.004232472147214925,
+        0.006953884829240731
+      ],
+      "resourcePayload": 83992708
+    },
+    "difference": {
+      "relativeL2": 0.0,
+      "maxAbs": 0.0,
+      "newZeroPixels": 0,
+      "newZeroBoundsXYXY": null,
+      "newZeroFirstCoordinatesXY": []
+    }
+  },
+  "cameraCold": {
+    "relativeL2": 2.0392293642661436e-08,
+    "maxAbs": 2.384185791015625e-07,
+    "newZeroPixels": 0,
+    "newZeroBoundsXYXY": null,
+    "newZeroFirstCoordinatesXY": []
+  },
+  "lightCold": {
+    "relativeL2": 2.1582783601037893e-08,
+    "maxAbs": 5.960464477539063e-08,
+    "newZeroPixels": 0,
+    "newZeroBoundsXYXY": null,
+    "newZeroFirstCoordinatesXY": []
+  },
+  "waterCold": {
+    "relativeL2": 2.093742222420866e-08,
+    "maxAbs": 2.384185791015625e-07,
+    "newZeroPixels": 0,
+    "newZeroBoundsXYXY": null,
+    "newZeroFirstCoordinatesXY": []
+  },
+  "stage1SeedBatchParity": {
+    "relativeL2": 2.5772673042823303e-08,
+    "maxAbs": 2.384185791015625e-07,
+    "newZeroPixels": 0,
+    "newZeroBoundsXYXY": null,
+    "newZeroFirstCoordinatesXY": []
+  },
+  "stage2SeedBatchParity": {
+    "relativeL2": 2.5790694217562835e-08,
+    "maxAbs": 1.7881393432617188e-07,
+    "newZeroPixels": 0,
+    "newZeroBoundsXYXY": null,
+    "newZeroFirstCoordinatesXY": []
+  }
+}

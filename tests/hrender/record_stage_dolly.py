@@ -30,27 +30,34 @@ kernel.CloseHandle.argtypes=[wt.HANDLE]
 
 def exact(handle,count):
     result=bytearray()
+    capacity=min(count,2**20);buf=ct.create_string_buffer(capacity);got=wt.DWORD()
     while len(result)<count:
-        size=min(count-len(result),2**20);buf=ct.create_string_buffer(size);got=wt.DWORD()
+        size=min(count-len(result),capacity)
         ok=kernel.ReadFile(handle,buf,size,ct.byref(got),None)
         if not ok:
             if ct.get_last_error() in [109,232] and not result:return None
             raise ct.WinError(ct.get_last_error())
         if not got.value:raise EOFError('incomplete recording frame')
-        result.extend(buf.raw[:got.value])
+        result.extend(ct.string_at(buf,got.value))
     return bytes(result)
 
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('--output',type=Path,required=True)
     p.add_argument('--preset',choices=['balanced','budget','quality'],required=True)
+    p.add_argument('--variant',type=Path,help='Optional explicit single-frame variant; preserve the old presets.')
+    p.add_argument('--encoder',choices=['software','nvenc'],default='software')
     a=p.parse_args();out=a.output.resolve();assert not out.exists();out.mkdir()
     frozen=sources();exe=sha(RUNTIME/'HRenderNew.exe')
     pipe=r'\\.\pipe\HRenderSSPM-'+uuid.uuid4().hex
-    handle=kernel.CreateNamedPipeW(pipe,1,0,1,65536,65536,0,None)
+    handle=kernel.CreateNamedPipeW(pipe,1,0,1,2**20,2**20,0,None)
     assert handle not in [None,wt.HANDLE(-1).value]
     args=[] if a.preset=='balanced' else ['--game-split-estimate']
-    cmd=command(out,frames=100000,capture=False,photons=2600000 if a.preset=='budget' else 3000000,
+    photons=2600000 if a.preset=='budget' else 3000000
+    if a.variant:
+        variant=json.loads(a.variant.read_text(encoding='utf-8'))
+        args=variant['args'];photons=variant['photons']
+    cmd=command(out,frames=100000,capture=False,photons=photons,
         extra=args+['--dolly-video-pipe',pipe])
     save(out/'command.json',{'command':cmd,'sourceHashes':frozen,'executableSha256':exe})
     ffmpeg=imageio_ffmpeg.get_ffmpeg_exe();video=out/'dolly-8s.mp4'
@@ -58,6 +65,9 @@ def main():
         '-video_size','1920x1080','-framerate','30','-i','pipe:0','-an','-vf','scale=out_color_matrix=bt709:out_range=tv',
         '-c:v','libx264','-preset','veryfast','-crf','17','-pix_fmt','yuv420p','-color_range','tv','-colorspace','bt709',
         '-color_primaries','bt709','-color_trc','bt709','-movflags','+faststart',str(video)]
+    if a.encoder=='nvenc':
+        first=encode.index('-c:v');last=encode.index('-pix_fmt')
+        encode[first:last]=['-c:v','h264_nvenc','-preset','p1','-rc','constqp','-qp','18','-bf','0']
     connected=threading.Event();connect_error=[]
     def connect():
         if not kernel.ConnectNamedPipe(handle,None) and ct.get_last_error()!=535:
@@ -96,11 +106,14 @@ def main():
             kernel.CloseHandle(handle)
     result=json.loads((out/'result.json').read_text(encoding='utf-8'))
     assert result['success'] and not result['denoise'] and not result['photonNoiseReduction']['radianceHistory']
+    assert (result['width'],result['height'])==(1920,1080) and not result['vrEnabled']
+    assert not result['referenceFilmMean']['enabled']
     frames,seconds=imageio_ffmpeg.count_frames_and_secs(str(video))
     check=subprocess.run([ffmpeg,'-v','error','-i',str(video),'-f','null','-'],capture_output=True,text=True,timeout=60)
     assert check.returncode==0 and not check.stderr.strip() and frames==240 and abs(seconds-8)<.05
     assert min(r['offset'] for r in rows)<-.29 and abs(rows[-1]['offset'])<.002
     save(out/'validation.json',{'passed':True,'preset':a.preset,'width':1920,'height':1080,'seconds':seconds,
+        'encoder':a.encoder,
         'encodedFrames':frames,'realRenderedFrames':len(rows),'distinctDisplayedFrames':len(set(chosen)),
         'rawFrameDiskBytes':0,'radianceHistory':False,'imageDenoising':False,'nrd':False,'vr':False,
         'videoSha256':sha(video),'sourceHashes':frozen,'executableSha256':exe,

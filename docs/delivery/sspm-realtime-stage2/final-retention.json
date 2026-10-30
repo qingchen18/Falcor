@@ -1,0 +1,51 @@
+{
+  "scope": "Only rolling intermediates and superseded pre-delivery candidate video. Final delivery video, baseline video, stage screenshots, statistics, raw HDR proofs, configurations, source and failure archives retained.",
+  "files": [
+    {
+      "path": "rolling\\desktop-preview.png",
+      "bytes": 1335167,
+      "sha256": "6b187630d0c17dd85c48ec5d3c9270ad6386ab194e622f52c850d9d1bab6b542"
+    },
+    {
+      "path": "fixed\\rolling\\desktop-preview.png",
+      "bytes": 760399,
+      "sha256": "63b9230563c5a5c5877f396f4f2d68dc2583e6aea132e218f772e5b60ecb134a"
+    },
+    {
+      "path": "fixed\\rolling\\finalOutput.exr",
+      "bytes": 12795110,
+      "sha256": "98f944a85f3cf27e0ea38066cd1dbacdfbb2e1b7c42ed596f0c55d4ff04a7415"
+    },
+    {
+      "path": "fixed\\light-cache\\rolling\\desktop-preview.png",
+      "bytes": 922545,
+      "sha256": "2d3d7d6c9c1e8167941f064406f713cbe8b12767f56b12f1307f41c52c503d69"
+    },
+    {
+      "path": "fixed\\light-cache\\rolling\\finalOutput.exr",
+      "bytes": 13189976,
+      "sha256": "acf5ad0b083c222f0d2525eda28d0cdc7d5545af7c4fa12ad0e15ab537aad315"
+    },
+    {
+      "path": "fixed\\video-stage2\\dolly-8s.mp4",
+      "bytes": 2129333,
+      "sha256": "72fa8980586c6bc90d27cfb00f576b8d855171a64e36911e9ed22bb37ba00add"
+    },
+    {
+      "path": "fixed\\video-stage2\\frame-0.5s.png",
+      "bytes": 1018134,
+      "sha256": "c4b1149332004c195022e2a70620bdd182746c7ce0958e15f881886d4f07a200"
+    },
+    {
+      "path": "fixed\\video-stage2\\frame-4s.png",
+      "bytes": 1110198,
+      "sha256": "1203c1afa70df20f3d3f8cde511477ad5b85251c2ae630cd9412bfa819b11876"
+    },
+    {
+      "path": "fixed\\video-stage2\\frame-7.5s.png",
+      "bytes": 1019445,
+      "sha256": "42dfecb142b05a5168be39ebc3211ede213654902caddb9470236cbbc7496073"
+    }
+  ],
+  "removedMiB": 32.69224834442139
+}

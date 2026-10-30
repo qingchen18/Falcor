@@ -1,0 +1,5 @@
+{
+  "scope": "Lookup and storage proofs precede the emission-correlation correction. Original source/hash/data remain in the parent archive.",
+  "priorSource": "../final-source.json",
+  "rejection": "../first-candidate-rejection.json"
+}
