@@ -1,0 +1,431 @@
+{
+  "scope": "C1 radiometry and Lambert calibration; cube artifacts and general BRDF support remain separate stages",
+  "resolution": [
+    1920,
+    1080
+  ],
+  "calibrationCases": 12,
+  "seedsPerCase": 8,
+  "worstAnalyticMeanRelativeError": 0.0005076102383738679,
+  "distanceMeanRelativeDriftRGB": {
+    "near": [
+      5.2815970420061475e-05,
+      5.26904211821666e-05,
+      5.277547698945284e-05
+    ],
+    "far": [
+      0.00015982173173356706,
+      0.000159617291036529,
+      0.00015981703533918257
+    ]
+  },
+  "worstDistanceMeanDrift": 0.00015982173173356706,
+  "gpu": {
+    "control": {
+      "runs": [
+        {
+          "run": "perf-r0-control",
+          "pipelineGpuMs": {
+            "samples": 144,
+            "p50": 9.75872,
+            "p95": 9.8834944,
+            "max": 10.032127999999998
+          },
+          "sceneAndPipelineGpuMs": {
+            "samples": 144,
+            "p50": 10.896896,
+            "p95": 11.717990399999998,
+            "max": 13.143039999999997
+          },
+          "stages": {
+            "clearMs": {
+              "samples": 144,
+              "p50": 0.161792,
+              "p95": 0.162816,
+              "max": 0.16383999999999999
+            },
+            "traceDepositMs": {
+              "samples": 144,
+              "p50": 6.783488,
+              "p95": 6.8780544,
+              "max": 7.038976
+            },
+            "resolveMs": {
+              "samples": 144,
+              "p50": 0.146432,
+              "p95": 0.228352,
+              "max": 0.231424
+            },
+            "densityMs": {
+              "samples": 144,
+              "p50": 0.945152,
+              "p95": 0.9564159999999999,
+              "max": 0.966656
+            },
+            "projectionMs": {
+              "samples": 144,
+              "p50": 0.351232,
+              "p95": 0.35737599999999997,
+              "max": 0.3584
+            },
+            "composeMs": {
+              "samples": 144,
+              "p50": 0.0,
+              "p95": 0.001024,
+              "max": 0.001024
+            },
+            "receiverCoverageMs": {
+              "samples": 144,
+              "p50": 0.0,
+              "p95": 0.001024,
+              "max": 0.001024
+            }
+          }
+        },
+        {
+          "run": "perf-r1-control",
+          "pipelineGpuMs": {
+            "samples": 144,
+            "p50": 9.79968,
+            "p95": 9.979084799999999,
+            "max": 10.116095999999999
+          },
+          "sceneAndPipelineGpuMs": {
+            "samples": 144,
+            "p50": 10.812415999999999,
+            "p95": 11.670528,
+            "max": 14.015488
+          },
+          "stages": {
+            "clearMs": {
+              "samples": 144,
+              "p50": 0.161792,
+              "p95": 0.162816,
+              "max": 0.16383999999999999
+            },
+            "traceDepositMs": {
+              "samples": 144,
+              "p50": 6.812672,
+              "p95": 6.8990976,
+              "max": 7.099392
+            },
+            "resolveMs": {
+              "samples": 144,
+              "p50": 0.147456,
+              "p95": 0.229376,
+              "max": 0.2304
+            },
+            "densityMs": {
+              "samples": 144,
+              "p50": 0.949248,
+              "p95": 0.9613824,
+              "max": 0.966656
+            },
+            "projectionMs": {
+              "samples": 144,
+              "p50": 0.351232,
+              "p95": 0.35737599999999997,
+              "max": 0.36147199999999996
+            },
+            "composeMs": {
+              "samples": 144,
+              "p50": 0.0,
+              "p95": 0.001024,
+              "max": 0.001024
+            },
+            "receiverCoverageMs": {
+              "samples": 144,
+              "p50": 0.0,
+              "p95": 0.001024,
+              "max": 0.001024
+            }
+          }
+        },
+        {
+          "run": "perf-r2-control",
+          "pipelineGpuMs": {
+            "samples": 144,
+            "p50": 9.771519999999999,
+            "p95": 9.8438144,
+            "max": 10.071039999999998
+          },
+          "sceneAndPipelineGpuMs": {
+            "samples": 144,
+            "p50": 11.052544,
+            "p95": 11.542784,
+            "max": 12.077055999999999
+          },
+          "stages": {
+            "clearMs": {
+              "samples": 144,
+              "p50": 0.161792,
+              "p95": 0.162816,
+              "max": 0.16383999999999999
+            },
+            "traceDepositMs": {
+              "samples": 144,
+              "p50": 6.806528,
+              "p95": 6.853631999999999,
+              "max": 7.074815999999999
+            },
+            "resolveMs": {
+              "samples": 144,
+              "p50": 0.146432,
+              "p95": 0.228352,
+              "max": 0.229376
+            },
+            "densityMs": {
+              "samples": 144,
+              "p50": 0.948224,
+              "p95": 0.9571327999999999,
+              "max": 0.959488
+            },
+            "projectionMs": {
+              "samples": 144,
+              "p50": 0.35020799999999996,
+              "p95": 0.35737599999999997,
+              "max": 0.35942399999999997
+            },
+            "composeMs": {
+              "samples": 144,
+              "p50": 0.0,
+              "p95": 0.001024,
+              "max": 0.001024
+            },
+            "receiverCoverageMs": {
+              "samples": 144,
+              "p50": 0.0,
+              "p95": 0.001024,
+              "max": 0.001024
+            }
+          }
+        }
+      ],
+      "p50GpuMs": 9.771519999999999,
+      "p95GpuMs": 9.8834944
+    },
+    "surface": {
+      "runs": [
+        {
+          "run": "perf-r0-surface",
+          "pipelineGpuMs": {
+            "samples": 144,
+            "p50": 9.757696,
+            "p95": 10.641305599999999,
+            "max": 10.897408
+          },
+          "sceneAndPipelineGpuMs": {
+            "samples": 144,
+            "p50": 11.140096,
+            "p95": 12.4999168,
+            "max": 13.254655999999999
+          },
+          "stages": {
+            "clearMs": {
+              "samples": 144,
+              "p50": 0.162816,
+              "p95": 0.16471039999999998,
+              "max": 0.16588799999999998
+            },
+            "traceDepositMs": {
+              "samples": 144,
+              "p50": 6.328832,
+              "p95": 6.956390399999999,
+              "max": 7.153664
+            },
+            "resolveMs": {
+              "samples": 144,
+              "p50": 0.28159999999999996,
+              "p95": 0.36352,
+              "max": 0.453632
+            },
+            "densityMs": {
+              "samples": 144,
+              "p50": 1.088,
+              "p95": 1.180672,
+              "max": 1.209344
+            },
+            "projectionMs": {
+              "samples": 144,
+              "p50": 0.424448,
+              "p95": 0.44134399999999996,
+              "max": 0.44646399999999997
+            },
+            "composeMs": {
+              "samples": 144,
+              "p50": 0.0,
+              "p95": 0.001024,
+              "max": 0.001024
+            },
+            "receiverCoverageMs": {
+              "samples": 144,
+              "p50": 0.0,
+              "p95": 0.001024,
+              "max": 0.001024
+            }
+          }
+        },
+        {
+          "run": "perf-r1-surface",
+          "pipelineGpuMs": {
+            "samples": 144,
+            "p50": 9.198591999999998,
+            "p95": 9.451468799999999,
+            "max": 9.715712
+          },
+          "sceneAndPipelineGpuMs": {
+            "samples": 144,
+            "p50": 10.438655999999998,
+            "p95": 11.2838656,
+            "max": 12.889087999999997
+          },
+          "stages": {
+            "clearMs": {
+              "samples": 144,
+              "p50": 0.161792,
+              "p95": 0.16383999999999999,
+              "max": 0.16383999999999999
+            },
+            "traceDepositMs": {
+              "samples": 144,
+              "p50": 5.964288,
+              "p95": 6.1828608,
+              "max": 6.338559999999999
+            },
+            "resolveMs": {
+              "samples": 144,
+              "p50": 0.27955199999999997,
+              "p95": 0.36234239999999995,
+              "max": 0.369664
+            },
+            "densityMs": {
+              "samples": 144,
+              "p50": 1.030656,
+              "p95": 1.055744,
+              "max": 1.067008
+            },
+            "projectionMs": {
+              "samples": 144,
+              "p50": 0.35072,
+              "p95": 0.35824639999999996,
+              "max": 0.442368
+            },
+            "composeMs": {
+              "samples": 144,
+              "p50": 0.0,
+              "p95": 0.001024,
+              "max": 0.001024
+            },
+            "receiverCoverageMs": {
+              "samples": 144,
+              "p50": 0.0,
+              "p95": 0.001024,
+              "max": 0.001024
+            }
+          }
+        },
+        {
+          "run": "perf-r2-surface",
+          "pipelineGpuMs": {
+            "samples": 144,
+            "p50": 9.240192,
+            "p95": 9.5570944,
+            "max": 9.869312
+          },
+          "sceneAndPipelineGpuMs": {
+            "samples": 144,
+            "p50": 10.484736,
+            "p95": 11.266304,
+            "max": 13.34272
+          },
+          "stages": {
+            "clearMs": {
+              "samples": 144,
+              "p50": 0.161792,
+              "p95": 0.16383999999999999,
+              "max": 0.1792
+            },
+            "traceDepositMs": {
+              "samples": 144,
+              "p50": 5.993472,
+              "p95": 6.2553088,
+              "max": 6.445056
+            },
+            "resolveMs": {
+              "samples": 144,
+              "p50": 0.27955199999999997,
+              "p95": 0.362496,
+              "max": 0.36352
+            },
+            "densityMs": {
+              "samples": 144,
+              "p50": 1.0357759999999998,
+              "p95": 1.0646528,
+              "max": 1.087488
+            },
+            "projectionMs": {
+              "samples": 144,
+              "p50": 0.351232,
+              "p95": 0.3613184,
+              "max": 0.45260799999999995
+            },
+            "composeMs": {
+              "samples": 144,
+              "p50": 0.0,
+              "p95": 0.0,
+              "max": 0.001024
+            },
+            "receiverCoverageMs": {
+              "samples": 144,
+              "p50": 0.0,
+              "p95": 0.001024,
+              "max": 0.001024
+            }
+          }
+        }
+      ],
+      "p50GpuMs": 9.240192,
+      "p95GpuMs": 9.5570944
+    }
+  },
+  "extraPipelineP50Ms": -0.5313279999999985,
+  "window": {
+    "control": {
+      "samples": 911,
+      "p50": 10.39419999870006,
+      "p95": 11.17905000137398,
+      "max": 13.073800000711344,
+      "meanFps": 95.7346775304275
+    },
+    "surface": {
+      "samples": 911,
+      "p50": 9.935399997630157,
+      "p95": 10.574550004093908,
+      "max": 11.598600001889281,
+      "meanFps": 100.3930315563128
+    }
+  },
+  "resourcePayload": {
+    "control": 58060944,
+    "surface": 58060944
+  },
+  "extraResourcePayloadBytes": 0,
+  "controlParity": {
+    "water": {
+      "relativeL2": 2.0852023779600245e-08,
+      "maxAbs": 2.384185791015625e-07
+    },
+    "plane": {
+      "relativeL2": 0.0,
+      "maxAbs": 0.0
+    }
+  },
+  "checks": {
+    "analyticMeanError": true,
+    "distanceDrift": true,
+    "controlPreserved": true,
+    "pipelineP50ExtraAtMost0p3Ms": true,
+    "extraResourcePayloadAtMost16MiB": true
+  },
+  "allC1TargetsMet": true
+}

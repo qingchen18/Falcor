@@ -40,6 +40,8 @@ void SSPM::setSettings(const Settings& settings)
         throw std::invalid_argument("Boundary density requires split estimate and its own bounded scratch texture.");
     if ((settings.fastDensity && !settings.splitEstimate) || (settings.traceMode!=0u && settings.scatterSampling!=0u))
         throw std::invalid_argument("Fast density requires split estimate; prepared materials require original scatter mode.");
+    if (settings.surfaceFlux && (!settings.gameMode || !settings.splitEstimate || settings.densityMode!=0u || settings.fastDensity))
+        throw std::invalid_argument("C1 surface flux requires game split density mode 0 without fast density.");
     if (settings.statisticsMode > 2u) throw std::invalid_argument("SSPM statistics mode must be 0..2.");
     if (settings.surfaceMode > 4u) throw std::invalid_argument("SSPM surface mode must be 0..4.");
     if (settings.globalComponent > 2u) throw std::invalid_argument("Global component must be 0..2.");
@@ -63,6 +65,7 @@ void SSPM::setSettings(const Settings& settings)
         mSettings.scatterSampling != settings.scatterSampling || mSettings.splitEstimate != settings.splitEstimate ||
         mSettings.depositMode != settings.depositMode || mSettings.traceMode != settings.traceMode ||
         mSettings.fastDensity != settings.fastDensity || mSettings.densityMode != settings.densityMode ||
+        mSettings.surfaceFlux != settings.surfaceFlux ||
         mSettings.samplingMode != settings.samplingMode || mSettings.rejectionProbability != settings.rejectionProbability;
     mSettings = settings;
     if (mSettings.gameMode)
@@ -231,6 +234,7 @@ void SSPM::createPrograms()
     defines.add("HRENDER_PHOTON_DIAGNOSTICS", mSettings.gameMode && mSettings.photonDiagnostics ? "1" : "0");
     defines.add("HRENDER_SCATTER_SAMPLING", std::to_string(mSettings.gameMode ? mSettings.scatterSampling : 0u));
     defines.add("HRENDER_SPLIT_ESTIMATE", mSettings.gameMode && mSettings.splitEstimate ? "1" : "0");
+    defines.add("HRENDER_SURFACE_FLUX", mSettings.surfaceFlux ? "1" : "0");
     defines.add("HRENDER_DEPOSIT_MODE", std::to_string(mSettings.gameMode ? mSettings.depositMode : 0u));
     defines.add("HRENDER_PREPARED_MATERIAL", mSettings.gameMode && mSettings.traceMode==1u ? "1" : "0");
     const bool sequence=mSettings.gameMode && (mSettings.traceMode==2u || mSettings.traceMode==4u || mSettings.traceMode==5u);
@@ -280,6 +284,9 @@ void SSPM::createPrograms()
     DefineList densityDefines;
     densityDefines.add("HRENDER_FAST_DENSITY",mSettings.fastDensity?"1":"0");
     densityDefines.add("HRENDER_DENSITY_MODE",std::to_string(mSettings.densityMode));
+    densityDefines.add("HRENDER_SURFACE_FLUX",mSettings.surfaceFlux?"1":"0");
+    mpResolve=ComputePass::create(mpResources->getDevice(),std::string(kShaderRoot)+"ResolveFlux.cs.slang","main",densityDefines);
+    mpPost=ComputePass::create(mpResources->getDevice(),std::string(kShaderRoot)+"PostProcess.cs.slang","main",densityDefines);
     mpSplat = ComputePass::create(mpResources->getDevice(), std::string(kShaderRoot) +
         (mSettings.gameMode && mSettings.splitEstimate ? "SplitSplat.cs.slang" :
         (mSettings.gameMode && mSettings.surfaceMode>=2u ? "SurfaceSplat.cs.slang" : "Splat.cs.slang")),"main",densityDefines);
@@ -552,6 +559,16 @@ void SSPM::resolveFlux(RenderContext* context)
     var["PerFrame"]["gSecondLayer"] = uint32_t(mSettings.gameMode && mSettings.surfaceMode >= 3u);
     var["gSecondaryFluxBits"] = mpSecondaryFluxBits;
     var["gSecondaryFlux"] = mpResources->getTexture("sspmGameSecondaryFlux");
+    if (mSettings.surfaceFlux)
+    {
+        const auto size=mpResources->getScreenSize();
+        const auto projection=mpScene->getCamera()->getProjMatrix();
+        var["PerFrame"]["gPixelAreaScale"]=4.f/(std::abs(projection[0][0]*projection[1][1])*float(size.x)*float(size.y));
+        var["PerFrame"]["gCameraPosition"]=mpScene->getCamera()->getPosition();
+        var["PerFrame"]["gViewProjection"]=mpResources->getFrameState().viewProjection;
+        var["gReceiverPosition"]=mpResources->getTexture("gDiffuseDepth");
+        var["gReceiverNormal"]=mpResources->getTexture("sspmReceiverNormalArea");
+    }
     mpResolve->execute(context, uint3(mpResources->getScreenSize(), 1));
     context->uavBarrier(mpResources->getTexture("gPhotonRadiance").get());
     if (mSettings.gameMode && mSettings.surfaceMode >= 3u) context->uavBarrier(mpResources->getTexture("sspmGameSecondaryFlux").get());
@@ -572,6 +589,7 @@ void SSPM::splatPhotons(RenderContext* context)
         horizontal["gReceiverNormal"]=mpResources->getTexture("sspmReceiverNormalArea");
         horizontal["gReceiverSurface"]=mpResources->getTexture("sspmReceiverSurface");
         horizontal["gHorizontalOutput"]=mpResources->getTexture("sspmGameIndirectHorizontal");
+        if(mSettings.surfaceFlux) horizontal["gPhotonRadiance"]=mpResources->getTexture("gPhotonRadiance");
         if(mSettings.densityMode==2u) horizontal["gBoundaryOutput"]=mpBoundaryHorizontal;
         if(mSettings.fastDensity)
         {
@@ -752,7 +770,9 @@ void SSPM::readbackStats(RenderContext* context)
         mPhotonDiagnostics["available"] = true;
         mPhotonDiagnostics["categories"] = std::move(categories);
         mPhotonDiagnostics["bufferPayloadBytes"] = mpDiagnosticMoments->getSize();
-        mPhotonDiagnostics["scope"] = "Last frame, all traced channels before display-component filtering. Incoming moments precede thinning and legacy 100*cos; deposited moments include both. Not pixel counts or a radiance error estimate.";
+        mPhotonDiagnostics["scope"] = mSettings.surfaceFlux ?
+            "Current-frame photon flux: incoming moments precede retention; deposited moments include retention compensation, without legacy 100*cos. Not pixel counts or a radiance error estimate." :
+            "Last frame, all traced channels before display-component filtering. Incoming moments precede thinning and legacy 100*cos; deposited moments include both. Not pixel counts or a radiance error estimate.";
     }
     mStatistics.rareReceiverCount = mStatistics.rareReceiverOverflow = 0;
     if(mSettings.gameMode && mSettings.surfaceMode>=4u)
@@ -828,6 +848,8 @@ void SSPM::renderUI(Gui::Widgets& widget)
         {
             changed |= widget.checkbox("Separate indirect Global density",settings.splitEstimate);
             if (settings.splitEstimate) changed |= widget.var("Indirect support pixels",settings.indirectRadius,3u,7u);
+            if (settings.splitEstimate && settings.densityMode==0u && !settings.fastDensity)
+                changed |= widget.checkbox("World-area energy / C1",settings.surfaceFlux);
         }
         else settings.splitEstimate=false;
         if (widget.button("Original S2 photon sampling"))
@@ -840,6 +862,7 @@ void SSPM::renderUI(Gui::Widgets& widget)
         }
         if (widget.button("A/B: Balanced control"))
         {
+            settings.surfaceFlux=false;
             settings.depositMode=0;settings.densityMode=0;settings.traceMode=0;settings.fastDensity=false;settings.cacheLightLayout=false;
             settings.photonCount = 3000000;
             settings.rejectionProbability = 1.f;
@@ -856,6 +879,7 @@ void SSPM::renderUI(Gui::Widgets& widget)
         }
         if (widget.button("A/B: Surface B candidate"))
         {
+            settings.surfaceFlux=false;
             settings.depositMode=0;settings.densityMode=0;settings.traceMode=0;settings.fastDensity=false;settings.cacheLightLayout=false;
             settings.photonCount = 3000000;
             settings.rejectionProbability = 1.f;
@@ -873,6 +897,7 @@ void SSPM::renderUI(Gui::Widgets& widget)
     }
     if (mSettings.gameMode && widget.button("Stage 1: Same frame budget"))
     {
+        settings.surfaceFlux=false;
         settings.depositMode=0;settings.densityMode=0;settings.traceMode=0;settings.fastDensity=false;settings.cacheLightLayout=false;
         settings.photonCount=2600000;settings.rejectionProbability=1.f;
         settings.rouletteMode=1;settings.stratifiedEmission=true;
@@ -882,6 +907,7 @@ void SSPM::renderUI(Gui::Widgets& widget)
     }
     if (mSettings.gameMode && widget.button("Stage 1: Quality / 3M photons"))
     {
+        settings.surfaceFlux=false;
         settings.depositMode=0;settings.densityMode=0;settings.traceMode=0;settings.fastDensity=false;settings.cacheLightLayout=false;
         settings.photonCount=3000000;settings.rejectionProbability=1.f;
         settings.rouletteMode=1;settings.stratifiedEmission=true;
@@ -891,6 +917,7 @@ void SSPM::renderUI(Gui::Widgets& widget)
     }
     if (mSettings.gameMode && widget.button("Stage 2: Quality candidate"))
     {
+        settings.surfaceFlux=false;
         // 候选保留独立入口，原有预设仍恢复其完整的对照设置。
         settings.photonCount=2650000;settings.samplingMode=1;settings.rejectionProbability=1.f;
         settings.rouletteMode=2;settings.stratifiedEmission=true;
@@ -901,7 +928,18 @@ void SSPM::renderUI(Gui::Widgets& widget)
         settings.cacheLightLayout=true;
         changed=true;
     }
+    if (mSettings.gameMode && widget.button("C1: Surface flux / calibrated"))
+    {
+        settings.surfaceFlux=true;settings.photonCount=2600000;settings.samplingMode=1;
+        settings.rejectionProbability=1.f;settings.rouletteMode=1;settings.stratifiedEmission=true;
+        settings.surfaceMode=0;settings.independentDeposit=false;settings.statisticsMode=0;
+        settings.globalComponent=0;settings.photonDiagnostics=false;settings.scatterSampling=0;
+        settings.splitEstimate=true;settings.indirectRadius=7;settings.depositMode=0;settings.densityMode=0;
+        settings.traceMode=0;settings.fastDensity=false;settings.cacheLightLayout=false;
+        changed=true;
+    }
     if(!settings.splitEstimate) { settings.fastDensity=false;settings.densityMode=0; }
+    if(!settings.splitEstimate || settings.densityMode!=0u || settings.fastDensity) settings.surfaceFlux=false;
     if(settings.scatterSampling!=0u) settings.traceMode=0;
     if (changed) setSettings(settings);
     if (widget.button("Regenerate photons")) refresh();

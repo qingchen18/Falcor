@@ -51,6 +51,7 @@ struct Options
     uint32_t gameTraceMode = 0;
     bool gameFastDensity = false;
     bool gameCacheLightLayout = false;
+    bool gameSurfaceFlux = false;
     std::vector<uint32_t> gameEvidenceSeeds;
     bool captureRaw = true;
     uint32_t samplingMode = 1;

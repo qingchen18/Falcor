@@ -1,0 +1,100 @@
+{
+  "files": [
+    {
+      "path": "calibration.json",
+      "method": "utf8-lf",
+      "sha256": "29ad721ef05ea28223169de28e9db5a7ca1b1e49f725fb14d8c1d2e3d931f06d",
+      "bytes": 34644
+    },
+    {
+      "path": "control-parity.json",
+      "method": "utf8-lf",
+      "sha256": "1e1ceb67bae7d1aa044c4c6f030af371f707622549bdd90a45004e8b7dfd410b",
+      "bytes": 168
+    },
+    {
+      "path": "images/Distance-Brightness.png",
+      "method": "binary",
+      "sha256": "b3599f674eaa4e5cf5718818589ff3e26ea57a55070b6b4c53854f04c65a64e0",
+      "bytes": 64374
+    },
+    {
+      "path": "images/Plane-Comparison.png",
+      "method": "binary",
+      "sha256": "09aab84f6c94375be1ede32d77c497d7522917e3d4586d64aa8f7baaf2273c13",
+      "bytes": 770222
+    },
+    {
+      "path": "images/Water-Comparison.png",
+      "method": "binary",
+      "sha256": "10cf1be6a940019f70a14c135df32cda1eea5efa70b08cbd8aab425c211040c2",
+      "bytes": 683889
+    },
+    {
+      "path": "launcher-test.json",
+      "method": "utf8-lf",
+      "sha256": "024fb7cc64708b0f7c1569473385efe9262e712027f40271780db6713164eb83",
+      "bytes": 120
+    },
+    {
+      "path": "lifecycle.json",
+      "method": "utf8-lf",
+      "sha256": "52975561174124b0ace27bc69a5c7656f075d4f75b032033c540dbba9b6a3b43",
+      "bytes": 206
+    },
+    {
+      "path": "performance/gpu-frames.jsonl",
+      "method": "utf8-lf",
+      "sha256": "82480cc4a38aa45a121de9795ba0bac398be53d34d2745c28bf507522b0355af",
+      "bytes": 398425
+    },
+    {
+      "path": "performance/runs.json",
+      "method": "utf8-lf",
+      "sha256": "7d74dc7e9701b6eb62ed79e1979fceb7bf1cbf7dd630d3bea13067431133c9fa",
+      "bytes": 10243
+    },
+    {
+      "path": "performance/window-frames.jsonl",
+      "method": "utf8-lf",
+      "sha256": "44ead93e5a5784b79de14f10762167b0fb557db6b036b666169d7af7407367ab",
+      "bytes": 144532
+    },
+    {
+      "path": "README.md",
+      "method": "utf8-lf",
+      "sha256": "49dea597f572a36166834e673bad38fe9a6ec88d88e6112b9bb7a93de06a588b",
+      "bytes": 722
+    },
+    {
+      "path": "retention.json",
+      "method": "utf8-lf",
+      "sha256": "1b4c811fd7150916bc79d4f53a765a07a0291af764c816f832b3150cad9ce2a4",
+      "bytes": 11180
+    },
+    {
+      "path": "source-after.json",
+      "method": "utf8-lf",
+      "sha256": "663d703bb830084be32f5c170936ce4ddd5d4e4df8c3e8d9e31d39a67fd7f7f7",
+      "bytes": 18921
+    },
+    {
+      "path": "summary.json",
+      "method": "utf8-lf",
+      "sha256": "1960049b8ba3bd0612abc76fb5502aaf3f5f7f32d22baab6022277bfc5a28c5e",
+      "bytes": 12017
+    },
+    {
+      "path": "water-display.json",
+      "method": "utf8-lf",
+      "sha256": "6960c3b2a30588f1003d9918485a2ffbf223891842e8d93193d58ebb3ac18df8",
+      "bytes": 583
+    },
+    {
+      "path": "water.json",
+      "method": "utf8-lf",
+      "sha256": "275a6a400e5cd08f27a8a16a71e543401d1909a9a2835803bffcc630221e08da",
+      "bytes": 430
+    }
+  ]
+}

@@ -208,6 +208,7 @@ void HRenderApp::configurePipeline(RenderContext* context)
                 settings.traceMode=mOptions.gameTraceMode;
                 settings.fastDensity=mOptions.gameFastDensity;
                 settings.cacheLightLayout=mOptions.gameCacheLightLayout;
+                settings.surfaceFlux=mOptions.gameSurfaceFlux;
                 settings.independentDeposit = mOptions.gameIndependentDeposit;
             }
             mpSSPM = std::make_shared<SSPM>(settings);
@@ -781,14 +782,14 @@ void HRenderApp::saveEvidence(const ref<Fbo>& target, bool snapshot)
         if (settings.gameMode)
             mReport["gameS2"] = {{"cameraPolicy", mOptions.gameCameraPolicy}, {"weightedCamera", settings.weightedCamera},
                 {"freshPhotonsEveryFrame", true}, {"imageDenoising", false}, {"radianceHistory", false},
-                {"normalization", "unchanged thesis 0.08 radius research scale; not physically calibrated"},
+                {"normalization", settings.surfaceFlux ? "C1 world receiver area and actual light quotas; Lambert calibration candidate" : "unchanged thesis 0.08 radius research scale; not physically calibrated"},
                 {"cameraApproximation", mOptions.gameCameraPolicy == 2u ? "deterministic ideal Standard transmission plus TIR; thesis transmission weight; legacy fallback; biased" :
                     (settings.weightedCamera ? "ideal Standard transmission plus TIR; radiance weight; non-TIR reflection omitted; native fallback" : "thesis camera and unweighted composition control")}};
         else mReport.erase("gameS2");
         if (settings.gameMode)
             mReport["photonNoiseReduction"] = {{"globalRetention", settings.rejectionProbability},
                 {"rouletteMode", settings.rouletteMode}, {"stratifiedEmission", settings.stratifiedEmission},
-                {"emissionScope", "point and zero-penumbra spot directions; original PDF and flux scale"},
+                {"emissionScope", settings.surfaceFlux ? "original emission PDF; actual per-light photon quotas" : "point and zero-penumbra spot directions; original PDF and flux scale"},
                 {"kernel", settings.splitEstimate ? (settings.densityMode==2u ?
                     "7x7 direct/caustic; geometry-selected wide/narrow indirect support" :
                     "7x7 direct/caustic; geometry-restricted indirect Global support") : "unchanged 7x7 photon density estimate"},
@@ -796,6 +797,8 @@ void HRenderApp::saveEvidence(const ref<Fbo>& target, bool snapshot)
                 {"depositMode",settings.depositMode},{"densityMode",settings.densityMode},
                 {"traceMode",settings.traceMode},
                 {"fastDensity",settings.fastDensity},
+                {"surfaceFlux",settings.surfaceFlux},
+                {"radiometricContract",settings.surfaceFlux ? "incoming photon flux / world receiver area; albedo/pi and camera throughput once" : "legacy fixed research scale"},
                 {"photonSeed",settings.randomSeed},
                 {"pathSequence",settings.traceMode==5u ? "Original emission/specular prefix; 32D indirect Sobol and hashed tail" :
                     (settings.traceMode==2u || settings.traceMode==4u ? "digitally shifted 32D Sobol; hashed tail" : "original uniform RNG")},
@@ -1075,7 +1078,7 @@ void HRenderApp::saveEvidence(const ref<Fbo>& target, bool snapshot)
         auto aim = camera->getTarget();
         mReport["camera"] = {{"position", {p.x, p.y, p.z}}, {"target", {aim.x, aim.y, aim.z}},
             {"focalLength", camera->getFocalLength()}, {"aspectRatio", float(target->getWidth()) / target->getHeight()}};
-        if (mpAdaptiveSSPM || mpAdaptiveSSPMV6 || mpQuality || mpRealtime)
+        if (mpAdaptiveSSPM || mpAdaptiveSSPMV6 || mpQuality || mpRealtime || (mpSSPM && mpSSPM->getSettings().surfaceFlux))
         {
             auto rows = nlohmann::ordered_json::array();
             const auto& matrix = mpResources->getFrameState().viewProjection;
@@ -1163,6 +1166,7 @@ void HRenderApp::onGuiRender(Gui* gui)
             mOptions.gameTraceMode=settings.traceMode;
             mOptions.gameFastDensity=settings.fastDensity;
             mOptions.gameCacheLightLayout=settings.cacheLightLayout;
+            mOptions.gameSurfaceFlux=settings.surfaceFlux;
             mOptions.gameIndependentDeposit = settings.independentDeposit;
             mpVBuffer->setGameReceiverMetadata(settings.surfaceMode != 0u || settings.splitEstimate);
         }
@@ -1237,6 +1241,7 @@ int runMain(int argc, char** argv)
     args::ValueFlag<uint32_t> gameTrace(parser,"mode","Photon trace: 0 original, 1 prepared, 2 Sobol, 3/4 specialized, 5 original prefix + indirect Sobol.",{"game-trace-mode"},0u);
     args::Flag gameFastDensity(parser,"fast","Separable identical 7x7 direct/caustic density.",{"game-fast-density"});
     args::Flag gameCacheLayout(parser,"cache","Reuse exactly identical emitter indices and quotas, never photon radiance.",{"game-cache-light-layout"});
+    args::Flag gameSurfaceFlux(parser,"surface-flux","C1: actual emitter quotas and world receiver area; requires split density mode 0.",{"game-surface-flux"});
     args::ValueFlag<std::string> gameEvidenceSeeds(parser,"seeds","Headless quality diagnostics: independent photon seeds, reset sample index each frame.",{"game-evidence-seeds"});
     args::ValueFlag<std::string> videoPipe(parser,"pipe","Stream an eight-second dolly to a Windows named pipe.",{"dolly-video-pipe"});
     args::ValueFlag<uint32_t> gameIndirectRadius(parser,"pixels","Indirect Global support radius 3..7.",{"game-indirect-radius"},7u);
@@ -1350,6 +1355,7 @@ int runMain(int argc, char** argv)
     options.gameTraceMode=args::get(gameTrace);
     options.gameFastDensity=bool(gameFastDensity);
     options.gameCacheLightLayout=bool(gameCacheLayout);
+    options.gameSurfaceFlux=bool(gameSurfaceFlux);
     if ((options.gameFastDensity && !options.gameSplitEstimate) || (options.gameTraceMode!=0u && options.gameScatterSampling!=0u))
         throw std::invalid_argument("Fast density requires split estimate; prepared materials require original scatter mode.");
     if (options.gameDepositMode>1u || options.gameDensityMode>2u || options.gameTraceMode>5u ||

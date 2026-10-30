@@ -63,3 +63,10 @@ and [saved comparison data](docs/delivery/sspm-realtime-stage2/README.md).
 
 The [Stage 3 plan](docs/optimization/SSPM-Realtime-Stage3-Plan.md) focuses on Global single-frame
 quality at equal cost, tracing overhead, and dynamic water frame times.
+
+## SurfaceFlux C1 energy calibration
+
+`Start-HRender-SurfaceFlux.bat` enables world receiver area normalization at 1920x1080.
+The original launchers remain available. Calibration covers Lambert receivers; the next stage
+addresses cube boundary artifacts. See the [C1 review](docs/optimization/SSPM-SurfaceFlux-C1-Review.md)
+and [saved calibration and performance data](docs/delivery/sspm-surface-flux-c1/README.md).

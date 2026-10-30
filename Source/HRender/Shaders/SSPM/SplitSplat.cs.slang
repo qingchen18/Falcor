@@ -24,6 +24,9 @@ groupshared float3 positions[176], normals[176], narrowFlux[196];
 groupshared float4 indirectFlux[176];
 groupshared float footprints[176];
 groupshared uint instances[176];
+#if HRENDER_SURFACE_FLUX
+groupshared float narrowArea[196];
+#endif
 
 void loadReceiver(uint i,int2 p)
 {
@@ -57,6 +60,10 @@ void horizontal(uint3 id:SV_DispatchThreadID,uint3 tid:SV_GroupThreadID,uint3 gi
         loadReceiver(i,p);
         bool inside=all(p>=0)&&all(p<int2(screenDim));
         indirectFlux[i]=inside?float4(asfloat(gIndirectFluxBits.Load3((uint(p.y)*screenDim.x+uint(p.x))*12u)),1.f):float4(0.f);
+#if HRENDER_SURFACE_FLUX
+        // 零光子单元也保留几何面积，不用命中数选择归一化分母。
+        indirectFlux[i].w=inside?gPhotonRadiance[p].w:0.f;
+#endif
         if(gDensityMode==1u) indirectFlux[i].w=inside&&footprints[i]>0.f?receiverArea(i):0.f;
         if(gFastDensity!=0u) narrowFlux[i]=inside?gPhotonRadiance[p].rgb:float3(0.f);
     }
@@ -114,6 +121,9 @@ void main(uint3 id:SV_DispatchThreadID,uint3 tid:SV_GroupThreadID,uint3 gid:SV_G
         int2 p=int2(gid.xy*8u)+int2(i%directStride,i/directStride)-(gFastDensity!=0u?int2(0,3):int2(3,3));
         bool inside=all(p>=0)&&all(p<int2(screenDim));
         narrowFlux[i]=inside?(gFastDensity!=0u?gDirectHorizontal[p].rgb:gPhotonRadiance[p].rgb):float3(0.f);
+#if HRENDER_SURFACE_FLUX
+        narrowArea[i]=inside?gPhotonRadiance[p].w:0.f;
+#endif
     }
     GroupMemoryBarrierWithGroupSync();
     if(any(id.xy>=screenDim)) return;
@@ -123,8 +133,23 @@ void main(uint3 id:SV_DispatchThreadID,uint3 tid:SV_GroupThreadID,uint3 gid:SV_G
     if(gFastDensity!=0u)
         [unroll] for(int y=-3;y<=3;++y) narrow+=narrowFlux[uint(int(small)+y*8)];
     else
+    {
+#if HRENDER_SURFACE_FLUX
+        float area=0.f;
+#endif
         [unroll] for(int y=-3;y<=3;++y)
-        [unroll] for(int x=-3;x<=3;++x) narrow+=narrowFlux[uint(int(small)+y*14+x)];
+        [unroll] for(int x=-3;x<=3;++x)
+        {
+            uint q=uint(int(small)+y*14+x);
+            narrow+=narrowFlux[q];
+#if HRENDER_SURFACE_FLUX
+            area+=narrowArea[q];
+#endif
+        }
+#if HRENDER_SURFACE_FLUX
+        narrow=area>0.f?narrow/area:float3(0.f);
+#endif
+    }
     int radius=int(gIndirectRadius);uint verticalMask=0u,verticalBoundary=0u;
     if(footprints[c]>0.f)
     {
@@ -148,7 +173,11 @@ void main(uint3 id:SV_DispatchThreadID,uint3 tid:SV_GroupThreadID,uint3 gid:SV_G
     }
     // Constant-field edge correction uses geometry alone. The factor 49 keeps
     // the published estimator's radiometric scale without fitting exposure.
+#if HRENDER_SURFACE_FLUX
+    float3 indirect=wide.w>0.f?wide.rgb/wide.w:float3(0.f);
+#else
     float3 indirect=wide.w>0.f?wide.rgb*(49.f/wide.w):float3(0.f);
+#endif
     if(gDensityMode==1u) indirect*=receiverArea(c);
     if(gDensityMode==2u && footprints[c]>0.f)
     {

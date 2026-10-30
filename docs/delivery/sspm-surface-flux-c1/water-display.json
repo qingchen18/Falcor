@@ -1,0 +1,27 @@
+{
+  "roiXYXY": [
+    450,
+    26,
+    1470,
+    1046
+  ],
+  "transform": "Unchanged sRGB display, exposure 0, no tone mapping; HDR metrics precede clipping",
+  "variants": {
+    "control": {
+      "anyChannelAboveOneFraction": 0.0009140715109573241,
+      "maxRGB": [
+        1.3317301273345947,
+        1.264229655265808,
+        1.169471263885498
+      ]
+    },
+    "surface": {
+      "anyChannelAboveOneFraction": 0.15289311803152633,
+      "maxRGB": [
+        4.795870304107666,
+        4.557016849517822,
+        4.295770168304443
+      ]
+    }
+  }
+}

@@ -148,13 +148,21 @@ void main(uint3 id : SV_DispatchThreadID)
     // Explicit P4 diagnostic output. Old gPhotonImage writes were commented out.
     // This does not replace or modify the raw-flux input to NRD.
     float4 albedoDepth = gDiffuseRadianceHitDist[id.xy];
+#if HRENDER_SURFACE_FLUX
+    float3 color = flux.rgb * albedoDepth.rgb * (1.f / 3.14159265358979323846f) * gThp[id.xy].rgb;
+#else
     float3 color = flux.rgb * albedoDepth.rgb * (wGlobal * 0.05f / 3.14159265358979323846f) * gThp[id.xy].rgb;
+#endif
     color += gEmissive[id.xy].rgb;
     gPhotonImage[id.xy] = float4(all(isfinite(color)) ? color : float3(0.f), 1.f);
     if (gFuseGame!=0u)
     {
         const float pi=3.14159265358979323846f;
+#if HRENDER_SURFACE_FLUX
+        const float weight=1.f/pi; // 输入已是表面照度，漫反射 BSDF 和相机吞吐量各应用一次。
+#else
         const float weight=(1.f/pi)*(1.f/(pi*.08f*.08f))*.05f;
+#endif
         float z=albedoDepth.w; // The same viewZ written to gLinDepth by VBufferPM.
         bool valid=position.w>.5f && isfinite(z) && z>0.f && z<10000.f;
         float3 radiance=valid ? albedoDepth.rgb*flux.rgb*weight : float3(0.f);

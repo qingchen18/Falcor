@@ -1,0 +1,15 @@
+{
+  "globalCausticAdditivityRelativeL2": 1.0977871676124031e-07,
+  "newExactZeroPixels": 0,
+  "meanRGB": [
+    0.3036666872185769,
+    0.2514950925494908,
+    0.18767816924071173
+  ],
+  "oldMeanRGB": [
+    0.04301987241930616,
+    0.0342713443324779,
+    0.023164120288263545
+  ],
+  "scope": "Same exposure and seed. Lambert receiver approximation and thesis camera policy 2 remain; no reference brightness fit."
+}

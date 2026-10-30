@@ -1,0 +1,306 @@
+{
+  "removedOrCompressed": [
+    {
+      "path": "before-plane/console.log",
+      "bytes": 19582,
+      "sha256": "c1550ea297e3063e9de24593237dad65a1b626f3673bf8bc17cb44cca698b8af",
+      "action": "lossless console-logs.zip"
+    },
+    {
+      "path": "before-water/console.log",
+      "bytes": 20265,
+      "sha256": "ff13c4f6506135f165db4ea48997c60f3869e1e226b8e0311b1e70dc879b442f",
+      "action": "lossless console-logs.zip"
+    },
+    {
+      "path": "calibration-double-photons/console.log",
+      "bytes": 21607,
+      "sha256": "0690a6ebf5ec164cd7cb6e51180003a63aa19ac9306539f576196e3101f70046",
+      "action": "lossless console-logs.zip"
+    },
+    {
+      "path": "calibration-far/console.log",
+      "bytes": 21594,
+      "sha256": "39dcbc40a89e45330392ab6b8cae08c617c5f513737c1f700e3c9a6f41347b50",
+      "action": "lossless console-logs.zip"
+    },
+    {
+      "path": "calibration-half-albedo/console.log",
+      "bytes": 21604,
+      "sha256": "4dd9cc4cd5ea9215a1c4fca4cbcf919e699c0421d254ae7614915967356488ff",
+      "action": "lossless console-logs.zip"
+    },
+    {
+      "path": "calibration-half-light/console.log",
+      "bytes": 21603,
+      "sha256": "ebf6bc0c7e8cff97cd3fbe67a374c850c074fb58759ba59237272bc5efe9653c",
+      "action": "lossless console-logs.zip"
+    },
+    {
+      "path": "calibration-half-photons/console.log",
+      "bytes": 21605,
+      "sha256": "70f1a199c483ea713af3ea8bbe9797f0da1f5340bce6e0ba96c5950d6ac3cc9a",
+      "action": "lossless console-logs.zip"
+    },
+    {
+      "path": "calibration-narrow-focal/console.log",
+      "bytes": 21605,
+      "sha256": "bdaca818b7437af7a3ee78b69106d875d45f426f8c4d9a53c8170c0551f50b9a",
+      "action": "lossless console-logs.zip"
+    },
+    {
+      "path": "calibration-near/console.log",
+      "bytes": 21596,
+      "sha256": "a5098509041313cd8a861b704c1120d7438c3ca127e263e01b42ea365d9b8b9a",
+      "action": "lossless console-logs.zip"
+    },
+    {
+      "path": "calibration-spot/console.log",
+      "bytes": 21597,
+      "sha256": "3e0acde7bdbf787f04b4a2f6ad9f940e3891728d77e0eb4967fab64460b83295",
+      "action": "lossless console-logs.zip"
+    },
+    {
+      "path": "calibration-standard/console.log",
+      "bytes": 21599,
+      "sha256": "e92e179c5af2ae963c9cb5e0bab702ba0a4eb284fe52315e7677502cacd65cd3",
+      "action": "lossless console-logs.zip"
+    },
+    {
+      "path": "calibration-tilt30/console.log",
+      "bytes": 21599,
+      "sha256": "5ca178a401e4096111434c2f818a5616baf5ae0db3eecf7aca8b5bc5f775ab7e",
+      "action": "lossless console-logs.zip"
+    },
+    {
+      "path": "calibration-tilt60/console.log",
+      "bytes": 21598,
+      "sha256": "b751e3437e08d97a3a180405c22c812ddf1b488d6b4f70ca6d552845cfdb74bb",
+      "action": "lossless console-logs.zip"
+    },
+    {
+      "path": "calibration-wide-focal/console.log",
+      "bytes": 21602,
+      "sha256": "9069597ce0221fca19d0268e9ee2eb3f243bba8165f3ddf2578803f92357e3f7",
+      "action": "lossless console-logs.zip"
+    },
+    {
+      "path": "control-parity-plane/console.log",
+      "bytes": 21061,
+      "sha256": "811f08de72cea804cf73bf40cf855d3748793dbcbd6c9ac9795dc36bb7885fe1",
+      "action": "lossless console-logs.zip"
+    },
+    {
+      "path": "control-parity-water/console.log",
+      "bytes": 21744,
+      "sha256": "27995f8a25d476a6fe25c61ac1a05c24cacc2afa102e61453b84f418faee6663",
+      "action": "lossless console-logs.zip"
+    },
+    {
+      "path": "geometry-double-photons/console.log",
+      "bytes": 21068,
+      "sha256": "1ac96e27b41de55a3596d04091dab899c13bd11b75a1d1133385ea73bb861eea",
+      "action": "lossless console-logs.zip"
+    },
+    {
+      "path": "geometry-far/console.log",
+      "bytes": 21057,
+      "sha256": "89b0a79e8a4f24dbd61922532dbb2aea1571fe903b073db38bb986a5d2acd5db",
+      "action": "lossless console-logs.zip"
+    },
+    {
+      "path": "geometry-half-albedo/console.log",
+      "bytes": 21065,
+      "sha256": "07d15cbda462c698211b2712480775e39c27dcf78fe8fd0eed34a840ca309f01",
+      "action": "lossless console-logs.zip"
+    },
+    {
+      "path": "geometry-half-light/console.log",
+      "bytes": 21064,
+      "sha256": "247e592986fc6da8eb70d5aa7d0a92bd50ed3cdad01cfd9e7fd7bcc60f1db9b6",
+      "action": "lossless console-logs.zip"
+    },
+    {
+      "path": "geometry-half-photons/console.log",
+      "bytes": 21066,
+      "sha256": "a84f02494074a34e12f6dc2ecd68a94778b3f2160600a462b55efd36a7a42a9e",
+      "action": "lossless console-logs.zip"
+    },
+    {
+      "path": "geometry-narrow-focal/console.log",
+      "bytes": 21066,
+      "sha256": "c4fdaf0ed6ebc3054860f0cabf9c592ca604c7e489e09dba360d2fec19e02691",
+      "action": "lossless console-logs.zip"
+    },
+    {
+      "path": "geometry-near/console.log",
+      "bytes": 21058,
+      "sha256": "662d1a8370f75731d9e4e8e6eefd3e447bf19c3b762c1f9c2cb31572aac6940d",
+      "action": "lossless console-logs.zip"
+    },
+    {
+      "path": "geometry-spot/console.log",
+      "bytes": 21058,
+      "sha256": "96be66c45d3b19daa4eafbb76067f624b71a4f3a38a7d6995f20fcabe00f816d",
+      "action": "lossless console-logs.zip"
+    },
+    {
+      "path": "geometry-standard/console.log",
+      "bytes": 21062,
+      "sha256": "ea59db6600cf845565503e26079ca2c83edbe85e6f9b3116442f1f69fc7c1611",
+      "action": "lossless console-logs.zip"
+    },
+    {
+      "path": "geometry-tilt30/console.log",
+      "bytes": 21060,
+      "sha256": "0d3fbb43b97cff95eea358b8c34821bc023e2c9148c88ab9abd67fe4f09f6fa2",
+      "action": "lossless console-logs.zip"
+    },
+    {
+      "path": "geometry-tilt60/console.log",
+      "bytes": 21060,
+      "sha256": "a85c8f81ff4cbcdb37d243254fb4469e066a1e54ade1092db01a58ae24bb99e5",
+      "action": "lossless console-logs.zip"
+    },
+    {
+      "path": "geometry-wide-focal/console.log",
+      "bytes": 21063,
+      "sha256": "20f1a370a67be16869be7151a15dccf69111ff4eafec35b4331b78b88420214a",
+      "action": "lossless console-logs.zip"
+    },
+    {
+      "path": "legacy-calibration-far/console.log",
+      "bytes": 21596,
+      "sha256": "ce356bf410eaabce9a56f5401553f4130308a9fb89fb640884ec3bc2db3d785a",
+      "action": "lossless console-logs.zip"
+    },
+    {
+      "path": "legacy-calibration-near/console.log",
+      "bytes": 21597,
+      "sha256": "b8b9c00fae75bcdac718fbee4d1407026f41dbdc886c48b6e9d0d2a4a359f9c5",
+      "action": "lossless console-logs.zip"
+    },
+    {
+      "path": "legacy-calibration-standard/console.log",
+      "bytes": 21601,
+      "sha256": "5b576a64879449a9ffa933f4203cb473dc4cc87e49128a492243a2b6f6a38d95",
+      "action": "lossless console-logs.zip"
+    },
+    {
+      "path": "perf-r0-control/console.log",
+      "bytes": 21746,
+      "sha256": "cacad346a5c444aa3c36d24e2673721948c1e111de9a3951478baa03b6b2cad6",
+      "action": "lossless console-logs.zip"
+    },
+    {
+      "path": "perf-r0-surface/console.log",
+      "bytes": 21746,
+      "sha256": "fc439d29cb22796374339c46bf78c4db762da474afde25f740f49c3fbd504ca2",
+      "action": "lossless console-logs.zip"
+    },
+    {
+      "path": "perf-r1-control/console.log",
+      "bytes": 21746,
+      "sha256": "92cde24ec7e9f16f3e44b844d777d6ba2d1e578422521d1bf78f557a45effe8d",
+      "action": "lossless console-logs.zip"
+    },
+    {
+      "path": "perf-r1-surface/console.log",
+      "bytes": 21746,
+      "sha256": "3e6e7de8685cc5bcd35416692301788dc055f2edd6e23f21387470220dbcf79e",
+      "action": "lossless console-logs.zip"
+    },
+    {
+      "path": "perf-r2-control/console.log",
+      "bytes": 21746,
+      "sha256": "da9ebae0cbca0d8d96e293e7ef75b0e013934aef145ffbd44b07fa1e82782a58",
+      "action": "lossless console-logs.zip"
+    },
+    {
+      "path": "perf-r2-surface/console.log",
+      "bytes": 21745,
+      "sha256": "2da90e7bdb80209f76e1d1455c30ed49179b39cab516962c93fb5cda2d307288",
+      "action": "lossless console-logs.zip"
+    },
+    {
+      "path": "surface-lifecycle/console.log",
+      "bytes": 41611,
+      "sha256": "676a337e83686b7391a660924bc39b3037e4e48f5f21425249f0cd850e1f0e27",
+      "action": "lossless console-logs.zip"
+    },
+    {
+      "path": "surface-smoke-plane/console.log",
+      "bytes": 21061,
+      "sha256": "af29e67a8fc91de0ad1cdb1a700bb667bf6380fa41fe486d22f8a2439589dc3c",
+      "action": "lossless console-logs.zip"
+    },
+    {
+      "path": "surface-water/console.log",
+      "bytes": 21744,
+      "sha256": "144b602aaf10afcc5491f81414674e0bf2a20c327c4cbd1e5b1fe450f0146b4a",
+      "action": "lossless console-logs.zip"
+    },
+    {
+      "path": "surface-water-caustic/console.log",
+      "bytes": 21744,
+      "sha256": "5f4fc5a1ddc8da484a819c3c4c213e4d3d4129a4f73ef16fae4b845574d4908e",
+      "action": "lossless console-logs.zip"
+    },
+    {
+      "path": "surface-water-global/console.log",
+      "bytes": 21743,
+      "sha256": "1c09ef920a44c416e79711f9ea9d5d9d468e0396fbfcbad6cf293896a87905cb",
+      "action": "lossless console-logs.zip"
+    },
+    {
+      "path": "window-control/console.log",
+      "bytes": 21745,
+      "sha256": "b28deb805a437f23add2c38e8b00b297c92d5f8e4798a4a95f0f10a9d0c6839d",
+      "action": "lossless console-logs.zip"
+    },
+    {
+      "path": "window-surface/console.log",
+      "bytes": 21746,
+      "sha256": "cfdbeebd09024be9c9954a70fdbdf2507ac052b18aa5a438eccd53dd6fcd6715",
+      "action": "lossless console-logs.zip"
+    },
+    {
+      "path": "launcher-console.log",
+      "bytes": 21981,
+      "sha256": "13f3b8888338c98d55056a05d2f7ab22a9be75004521c82cae42be896e5b2635",
+      "action": "lossless console-logs.zip"
+    },
+    {
+      "path": "rolling/desktop-preview.png",
+      "bytes": 1314515,
+      "sha256": "d16cd329d4440c7314b7f06b9000a58f657f372054e4c9b51afcdd7cd0e346d7",
+      "action": "remove temporary capture after final retention"
+    },
+    {
+      "path": "rolling/finalOutput.exr",
+      "bytes": 12286896,
+      "sha256": "4b450a0a3d294ea35e3a452d62616e59038827cb7bb98395855a72be2cfa8f68",
+      "action": "remove temporary capture after final retention"
+    },
+    {
+      "path": "rolling/gEmissive.exr",
+      "bytes": 82895,
+      "sha256": "4b8f1f824f71a0fb4e5399bf9fc11c72ba4eeed5e8f9579c9a2dd731f5777f51",
+      "action": "remove temporary capture after final retention"
+    },
+    {
+      "path": "rolling/gPhotonRadiance.exr",
+      "bytes": 5196256,
+      "sha256": "08e3826b401d8ccf2f9c396a097a8c371b042492543706fb6dde831c86065082",
+      "action": "remove temporary capture after final retention"
+    },
+    {
+      "path": "rolling/gPosW.exr",
+      "bytes": 4554059,
+      "sha256": "d93295bb64c208a183cbcb9bb7837e52d8c2f1170f718d42c36fc98ca37feaab",
+      "action": "remove temporary capture after final retention"
+    }
+  ],
+  "finalRawHDR": "before-plane, surface-smoke-plane, before-water and three selected water outputs",
+  "scope": "Only final single-frame HDR, pictures, command/data records and source/executable snapshots retained."
+}

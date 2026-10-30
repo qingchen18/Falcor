@@ -360,7 +360,7 @@ void closestHit(inout RayData data : SV_RayPayload, BuiltInTriangleIntersectionA
         if (independentReceiver) countEvent(9);
         return;
     }
-#if HRENDER_GAME_SURFACE
+#if HRENDER_GAME_SURFACE || HRENDER_SURFACE_FLUX
     data.origin = vertex.posW; // Ray offset is applied only when continuing, after depositing the arrival.
 #else
     data.origin = sd.computeRayOrigin(!sample.isLobe(LobeType::Transmission));
@@ -481,7 +481,13 @@ void rayGen()
     direction = toWorld(lightDir, direction);
     float3 lightFlux = lightIntensity * inversePdf;
     if (!analytic) lightFlux *= abs(dot(lightDir, direction)) * lightArea;
+#if HRENDER_SURFACE_FLUX
+    // 解析光源每个包只除本光源的实际配额，不把调度中的空线程算成发射光子。
+    if (analytic) lightFlux = lightIntensity / (float(gPhotonsPerAnalytic) * directionPdf);
+    else lightFlux /= directionPdf;
+#else
     lightFlux /= analytic ? float(launchDim.x * launchDim.y) * directionPdf : directionPdf;
+#endif
     if (!all(isfinite(lightFlux))) { countEvent(6); return; }
     RayDesc ray;
     ray.Origin = lightPos + 0.01f * direction;
@@ -587,7 +593,12 @@ void rayGen()
 #endif
                         if (accepted)
                         {
+#if HRENDER_SURFACE_FLUX
+                            // 包已经代表入射通量；到达位置的密度已包含接收几何的 cosine。
+                            float3 contribution = photonFlux;
+#else
                             float3 contribution = photonFlux * 100.f * abs(dot(ray.Direction, data.normal));
+#endif
                             if (all(isfinite(contribution)) && all(contribution >= 0.f))
                             {
                                 accumulatePhoton(pixel, contribution, layer, !wasSpecular && bounce!=0u);
@@ -626,7 +637,7 @@ void rayGen()
         data.thp /= survival;
         if (bounce == 0) wasSpecular = !diffuse;
         wasSpecular = wasSpecular && !diffuse;
-#if HRENDER_GAME_SURFACE
+#if HRENDER_GAME_SURFACE || HRENDER_SURFACE_FLUX
         ray.Origin = computeRayOrigin(data.origin, dot(data.direction,data.normal)>=0.f ? data.normal : -data.normal);
 #else
         ray.Origin = data.origin;

@@ -1,0 +1,10 @@
+{
+  "success": true,
+  "frames": 6,
+  "resolution": [
+    317,
+    191
+  ],
+  "surfaceFlux": true,
+  "scope": "Six-frame resize/refresh/scene lifecycle; not a quality or performance benchmark."
+}

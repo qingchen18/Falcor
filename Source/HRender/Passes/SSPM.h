@@ -46,6 +46,7 @@ public:
         uint32_t traceMode = 0; // 0 对照，1 材质实验，2 路径序列，3/4 编译期采样实验。
         bool fastDensity = false; // 直接项和焦散的同一个 7x7 核分解为两次 7-tap。
         bool cacheLightLayout = false; // 仅复用完全相同的发射布局，不缓存光子或光照。
+        bool surfaceFlux = false; // C1：光子包按实际发射配额加权，密度按接收面的世界面积归一化。
         float bilateralSigma = 10.f;
         float bilateralRangeSigma = 0.1f;
     };
