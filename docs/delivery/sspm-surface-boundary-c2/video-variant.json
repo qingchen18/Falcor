@@ -1,0 +1,12 @@
+{
+  "name": "C2 SurfaceBoundary / current-frame photons",
+  "photons": 2600000,
+  "args": [
+    "--game-split-estimate",
+    "--game-surface-flux",
+    "--game-surface-boundary",
+    "2",
+    "--game-statistics-mode",
+    "0"
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "scene": "tests/hrender/fixtures/SurfaceBoundaryRefracted.pyscene",
+  "sceneSha256": "ab503786f6e5f8fb1ffc5f7f767014a54953d8e1d6f9b3fd384cc490d094c4c4",
+  "method": "Exact direct Lambert at terminal world position, camera throughput, segment/AABB visibility.",
+  "lightPosition": [
+    -0.8,
+    2,
+    0.4
+  ],
+  "occluderBounds": [
+    [
+      0.025,
+      0.55,
+      -0.3
+    ],
+    [
+      0.475,
+      0.85,
+      0.3
+    ]
+  ],
+  "bands": {
+    "band": 24663,
+    "lit": 1545418,
+    "shadow": 374625
+  },
+  "seeds": [
+    1337,
+    2112,
+    4099,
+    7301,
+    104729,
+    65537,
+    8191,
+    12289
+  ],
+  "collectedGlobalBounces": [
+    0
+  ],
+  "causticEnabled": false,
+  "exposureFit": false,
+  "referenceSha256": "7bcd2804638ed15a352d7b57bb801b6208f5c6e5e08dde231f0c5974800e515e"
+}

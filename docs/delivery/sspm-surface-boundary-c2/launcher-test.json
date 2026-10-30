@@ -1,0 +1,9 @@
+{
+  "width": 1920,
+  "frameLimit": 3,
+  "success": true,
+  "exitCode": 0,
+  "workingDirectory": "E:/BuildTmp",
+  "height": 1080,
+  "script": "Start-HRender-SurfaceBoundary.bat"
+}

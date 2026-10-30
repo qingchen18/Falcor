@@ -1,0 +1,73 @@
+#ifndef HRENDER_BOUNDARY_HELPERS
+#define HRENDER_BOUNDARY_HELPERS
+#include "Surface.slangh"
+
+// 只保存本帧缺失表面的有界 8x8 接收块；不缓存光照或重建邻域颜色。
+static const uint kBoundaryLanes = 4u;
+struct BoundaryPatch
+{
+    uint2 tile; uint owner; uint tableAddress;
+    float3 position; uint instanceID;
+    float3 normal; float footprint;
+};
+struct BoundaryPrimaryTile
+{
+    float3 normal; uint instanceID;
+    float planeDistance; float footprint; uint valid; uint padding;
+};
+struct BoundaryCell
+{
+    uint3 narrowBits; float area;
+    uint3 indirectBits; uint padding;
+};
+
+GameReceiver boundaryTerminal(uint owner, uint2 dimensions, Texture2D<float4> positions,
+    Texture2D<float4> normals, Texture2D<uint2> surfaces)
+{
+    uint2 source=uint2(owner%dimensions.x,owner/dimensions.x);
+    float4 p=positions[source],n=normals[source];
+    GameReceiver r={};
+    r.position=p.xyz;r.normal=n.xyz;r.footprint=n.w;r.instanceID=surfaces[source].x;
+    r.valid=p.w>.5f && n.w>0.f;
+    return r;
+}
+
+bool boundarySamePlane(GameReceiver a,GameReceiver b)
+{
+    // 共享块只合并近似共面的几何，绝不按颜色或本批光子数合并。
+    float3 d=b.position-a.position;
+    float epsilon=max(2e-5f,min(a.footprint,b.footprint)*.05f);
+    return a.valid && b.valid && a.instanceID==b.instanceID && dot(a.normal,b.normal)>.9999f &&
+        abs(dot(d,a.normal))<=epsilon && abs(dot(d,b.normal))<=epsilon;
+}
+
+GameReceiver boundaryPatchReceiver(BoundaryPatch patch)
+{
+    GameReceiver r={};r.position=patch.position;r.normal=patch.normal;
+    r.instanceID=patch.instanceID;r.footprint=patch.footprint;r.valid=true;
+    return r;
+}
+
+uint boundaryAddress(uint2 pixel,uint2 dimensions)
+{
+    return ((pixel.y/8u)*((dimensions.x+7u)/8u)+pixel.x/8u)*kBoundaryLanes;
+}
+
+bool boundaryPrimary(float3 position,float3 normal,uint instanceID,float footprint,int2 pixel,
+    Texture2D<float4> positions,Texture2D<float4> normals,Texture2D<uint2> surfaces,float support=2.f)
+{
+    float4 n=normals[pixel];
+    return n.w>0.f && gameSameSurface(position,normal,instanceID,positions[pixel].xyz,n.xyz,
+                                    surfaces[pixel].x,footprint,support);
+}
+
+bool boundaryPrimaryFast(float3 position,float3 normal,uint instanceID,float footprint,int2 pixel,uint2 dimensions,
+    StructuredBuffer<BoundaryPrimaryTile> tiles,Texture2D<float4> positions,Texture2D<float4> normals,Texture2D<uint2> surfaces)
+{
+    BoundaryPrimaryTile tile=tiles[boundaryAddress(uint2(pixel),dimensions)/kBoundaryLanes];
+    if(tile.valid!=0u)
+        return instanceID==tile.instanceID && dot(normal,tile.normal)>=.95f &&
+            abs(dot(position,tile.normal)-tile.planeDistance)<=max(2e-5f,(footprint>0.f?footprint:tile.footprint)*.15f);
+    return boundaryPrimary(position,normal,instanceID,footprint>0.f?footprint:normals[pixel].w,pixel,positions,normals,surfaces,32.f);
+}
+#endif

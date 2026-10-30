@@ -1,0 +1,61 @@
+{
+  "near": {
+    "cameraOffsetZ": -0.4,
+    "coverage": {
+      "statusCounts": {
+        "0": 894240,
+        "1": 1152434,
+        "4": 11,
+        "9": 5672,
+        "17": 20932,
+        "25": 311
+      },
+      "missingSurfacePixels": 0,
+      "representedPixels": 1179349,
+      "sparseRepresentedPixels": 21243,
+      "representedZeroRGB": 0,
+      "allocation": {
+        "mode": 2,
+        "capacityPatches": 4096,
+        "scope": "Current-frame geometry-selected 8x8 receiver patches; real photon packets, no radiance history or image denoising.",
+        "requestedPatches": 2737,
+        "planeSlotCollisions": 0,
+        "affectedTerminalPixels": 20012,
+        "capacityOverflow": 0,
+        "validReceiverCells": 120549,
+        "cellsWithPhotonFlux": 60687
+      }
+    },
+    "newAllZeroPixels": 0,
+    "scope": "Same-pose comparison. Whole-image means across camera distances are not an energy invariant."
+  },
+  "far": {
+    "cameraOffsetZ": 0.4,
+    "coverage": {
+      "statusCounts": {
+        "0": 1167297,
+        "1": 884417,
+        "9": 5305,
+        "17": 16428,
+        "25": 153
+      },
+      "missingSurfacePixels": 0,
+      "representedPixels": 906303,
+      "sparseRepresentedPixels": 16581,
+      "representedZeroRGB": 0,
+      "allocation": {
+        "mode": 2,
+        "capacityPatches": 4096,
+        "scope": "Current-frame geometry-selected 8x8 receiver patches; real photon packets, no radiance history or image denoising.",
+        "requestedPatches": 2303,
+        "planeSlotCollisions": 0,
+        "affectedTerminalPixels": 15439,
+        "capacityOverflow": 0,
+        "validReceiverCells": 96122,
+        "cellsWithPhotonFlux": 52595
+      }
+    },
+    "newAllZeroPixels": 0,
+    "scope": "Same-pose comparison. Whole-image means across camera distances are not an energy invariant."
+  }
+}

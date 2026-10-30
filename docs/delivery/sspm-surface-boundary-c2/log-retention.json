@@ -1,0 +1,614 @@
+[
+  {
+    "path": "build-c2-r2.log",
+    "bytes": 5149,
+    "sha256": "34b91e9dc001413bd1b39a878d323a813fd4b6c6a64cd05ff4a16ef43a2afab1",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "build-c2-r4.log",
+    "bytes": 6893,
+    "sha256": "e42c528adb37c23111a73e8de480ce7352f94f98ce92199aae15987fbd997f7f",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "build-c2-r6-retry.log",
+    "bytes": 4880,
+    "sha256": "e3287f9d1dfbe17f558a5f10add7fa921356c6ad267130156826a4abe4b35dde",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "build-c2-r6.log",
+    "bytes": 4928,
+    "sha256": "3d26664c5e36c0e01a8afcb657e139972b39f510114053f596ed9e84dffa6571",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "build-c2.log",
+    "bytes": 6797,
+    "sha256": "133ee987418d1f3519097d7f6ab44ac9a041126aa12e6264e285553a0c2fc0fe",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "launcher-test.log",
+    "bytes": 27690,
+    "sha256": "aca1f12b12ef04246a803e4b0d89f46572ef30e7697f089188b94c334612ffb0",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "analytic-c1-batch-0/console.log",
+    "bytes": 26531,
+    "sha256": "b4cd8695a2c41f2106fca433d4c5204b5e982a1ba378036e00e670f7af7d6a29",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "analytic-c1-batch-1/console.log",
+    "bytes": 26531,
+    "sha256": "b6d054f0777064975394f692a6199bacccb8409a7c6898a22e7a69b74a5f4dfb",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "analytic-c2-batch-0/console.log",
+    "bytes": 32413,
+    "sha256": "830dd529c7797dacb897dedd198081a42c23547f6ef64fc74c1429e0ebb7d32c",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "analytic-c2-batch-1/console.log",
+    "bytes": 32336,
+    "sha256": "1f24a3c8ae5f93c0645f9333983812b0a6257774abada48cdb199f915208bbc8",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "analytic-c2-batch-2/console.log",
+    "bytes": 32181,
+    "sha256": "e0ccb57794786c702bd6e0d02369229dc1eae3b01fd140ff8f636df7e22d70b0",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "analytic-geometry/console.log",
+    "bytes": 13053,
+    "sha256": "f1a6e297cfd8e1c284589f6b878c7ad5c65e80d49e509c15fb7d69729289be89",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "analytic-geometry-direct/console.log",
+    "bytes": 26300,
+    "sha256": "eceb15efcf516ad8748ab993c8414e4e3d8a546565628715b9de7acac8138fda",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "analytic-strict-batch-0/console.log",
+    "bytes": 26531,
+    "sha256": "d8ee33d4c2aaeef613edcd696fcac7e9f3b35e8c21f6af5234482dfc7b06b8d2",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "analytic-strict-batch-1/console.log",
+    "bytes": 26530,
+    "sha256": "f66e344da3d38a85c1357a92a1ea1de004f089ff5290699d81d26dd321efd5c4",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "c1-occlusion/console.log",
+    "bytes": 25177,
+    "sha256": "7bfaf6e3c38037aa322468045582f42a597896f13f634cc1d5b49154c620526d",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "c1-plane/console.log",
+    "bytes": 21061,
+    "sha256": "e2437d02c6f4e6970a4355953811a97ffaa1bf9f47be3bf886e2469d7e07a808",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "c1-water/console.log",
+    "bytes": 21743,
+    "sha256": "6547f3c04111d835f3c6e200b80c36382b2728f9470e1aac4f208d601d19cc07",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "c2-backlit/console.log",
+    "bytes": 26721,
+    "sha256": "a7bf7d98290ad001dcb42c2298141b3752c3bf892a12362fda2cc375c4454aba",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "c2-lifecycle/console.log",
+    "bytes": 51794,
+    "sha256": "263408449e117d3470a01012be8fa91a1b5f9f4e1274cf27e03c98c2443e05ab",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "c2-tessellated/console.log",
+    "bytes": 26723,
+    "sha256": "39e34390be897f95439e366aa3262b4649e5737f3137b40539fd77bf30f31b0f",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "candidate-r4-occlusion/console.log",
+    "bytes": 32182,
+    "sha256": "78ce248a38308f68c89ca77df70cc1f5936afb917373a0121e023f3c5f98362b",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "candidate-r4-plane/console.log",
+    "bytes": 26714,
+    "sha256": "f9142fc9e80fb2f811a747fc990b51bfcb39949820b0f51c922ba6f2fd49a0ef",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "candidate-r4-water/console.log",
+    "bytes": 27397,
+    "sha256": "7fe0ffe82af732fcc02cba9124bca65f62ec54a61c0460223922294068c7f7d6",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "candidate-r5-occlusion/console.log",
+    "bytes": 32182,
+    "sha256": "59d5c4365fa7cd5ab1da6857585b2009e24c645126ee309dd6a2b58c047e2736",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "candidate-r5-plane/console.log",
+    "bytes": 26714,
+    "sha256": "761a7242e76e003f57381ff3991283475e437f234a52e872b774a70272ff6443",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "candidate-r5-water/console.log",
+    "bytes": 27397,
+    "sha256": "03b905dd6b01f44f3cad77d080aa8355be34f2fbdeb39ef05f92c8110847881c",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "candidate-r6-occlusion/console.log",
+    "bytes": 32182,
+    "sha256": "b823337df54a6b2588b328e9c5359227e48114dbb5273879b3c5d23122826529",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "candidate-r6-plane/console.log",
+    "bytes": 26714,
+    "sha256": "90934b2b7a475aac9ceab546726cc8a5382ade9d174f677b60056c138e7aa3f4",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "candidate-r6-water/console.log",
+    "bytes": 27397,
+    "sha256": "e84c58038acca1ba7c5b0c6b79cc52155636ad47c2a21c5c403e23aab2f9ff37",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "distance-3-batch-0/console.log",
+    "bytes": 26801,
+    "sha256": "59c4797d4efa323fe1d4ddebc6d7190620be653e6ebe842035b374a0ae2db126",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "distance-3-batch-1/console.log",
+    "bytes": 26801,
+    "sha256": "953943c1245b679ef1db1d7a3192c0179705590f1bc7d6f3c8e0620b6b8b28ef",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "distance-3-batch-2/console.log",
+    "bytes": 26801,
+    "sha256": "3b3b4636136290de55aa323cc94230c4ec1a173e7896ee5389746aa59ab633cb",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "distance-3-batch-3/console.log",
+    "bytes": 26800,
+    "sha256": "471697ca1be793f1ac9b72ce37ca452e744d985734f99f75f1426271c50198bc",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "distance-5-batch-0/console.log",
+    "bytes": 26801,
+    "sha256": "0094896477f42b3604ef2dd34ef809b26286d3b6ff4d9cb0e3d994115a2afcc9",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "distance-5-batch-1/console.log",
+    "bytes": 26801,
+    "sha256": "05ba8ab82b7f214575603359b00f5c75de7ff9677a990ae081f49530cf9bc0c1",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "distance-5-batch-2/console.log",
+    "bytes": 26801,
+    "sha256": "eacada44e75069ea10088edfeb55db32b18a46b26dab6a582f7fff7946dee241",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "distance-5-batch-3/console.log",
+    "bytes": 26801,
+    "sha256": "e134783a1c1add111e8c6fdf5cf6f983747f39386d3500171245f0186fcc3243",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "distance-8-batch-0/console.log",
+    "bytes": 26801,
+    "sha256": "3d914abfe39fcd6f1d4e19a5a21de2ea5e71e2432069f4f1ee17488646271466",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "distance-8-batch-1/console.log",
+    "bytes": 26801,
+    "sha256": "880cb05a52b153dd22f5b36cbed281105628bcc9753beda3a20a7a5d5a38661c",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "distance-8-batch-2/console.log",
+    "bytes": 26801,
+    "sha256": "53ac853225ff234aef813340c0564f2ee3d3937ed1a7e0f1a72783bfba068291",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "distance-8-batch-3/console.log",
+    "bytes": 26801,
+    "sha256": "3f7479cf100f2793ccbd4fb455abfb081017f8cb8099e7cd7e12c863ae070f6f",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "distance-verify-3-batch-0/console.log",
+    "bytes": 26731,
+    "sha256": "11b5a1be81cf8cb5844ddacf367809dc5066210b652829adcebe00956e18096d",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "distance-verify-3-batch-1/console.log",
+    "bytes": 26731,
+    "sha256": "b6eb80ff3375dd02be27790e5dba9f9e34e2c2acbc20c960caf50824bfb823ed",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "distance-verify-3-batch-2/console.log",
+    "bytes": 26731,
+    "sha256": "325667054df5627f4a4c6c4f47c572e0995cf4f9d9d1eb4ec4cea250800b95b3",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "distance-verify-3-batch-3/console.log",
+    "bytes": 26731,
+    "sha256": "254d9abb338237702bb8819d0b8b503aed7de3900a958a1ebb602151db2b6977",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "distance-verify-3-batch-4/console.log",
+    "bytes": 26731,
+    "sha256": "92b4d88107e8c61edf5b7b61bc6b2d888d637c0ae34a3d72ee9cd7c0b1ca274a",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "distance-verify-3-batch-5/console.log",
+    "bytes": 26731,
+    "sha256": "fb03efaa04f1ce9e1e05b6e8820c0a35393bc7eb76f2edd232b5db1ac4167575",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "distance-verify-3-batch-6/console.log",
+    "bytes": 26731,
+    "sha256": "1621c6d7fc2d9179e5fc0f2dbf5e2f79af85378e7af5295952102a9ca418b1e3",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "distance-verify-3-batch-7/console.log",
+    "bytes": 26731,
+    "sha256": "0a703ecc9aff45be56f6bf8259077c88ec1c1d2dbf33caefc7f4f656bae3976c",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "distance-verify-5-batch-0/console.log",
+    "bytes": 26731,
+    "sha256": "c095e76f2316e9564e238e0309891a913b47bb2747e2a8c77f858d4d06158252",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "distance-verify-5-batch-1/console.log",
+    "bytes": 26731,
+    "sha256": "efc7adfd969493608593cbe198b0ea161ea6b9b27d2393d2937baa9517e90955",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "distance-verify-5-batch-2/console.log",
+    "bytes": 26731,
+    "sha256": "d63f543a10cde1ebf49038470bfd16029da10dcb6b626a5a44c2c14023fa3eff",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "distance-verify-5-batch-3/console.log",
+    "bytes": 26731,
+    "sha256": "336f39b4c765eb873621d7be6926734ffee148bcbea4e96d9f21906ebf0388e0",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "distance-verify-5-batch-4/console.log",
+    "bytes": 26731,
+    "sha256": "1b97d0d23524e48fd357313a01a7b7a2b0dea89b1fa5a9708465d4e2d099390d",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "distance-verify-5-batch-5/console.log",
+    "bytes": 26730,
+    "sha256": "0692166db3c8746021ae3d7a73f3f5f40b8b1d8dc87ea0bb5835ce7f4c6e0b7a",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "distance-verify-5-batch-6/console.log",
+    "bytes": 26730,
+    "sha256": "72aa01d7f4d1991e0a2e328d1c8f39429a4467d6de144552b72bd99ea836cc77",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "distance-verify-5-batch-7/console.log",
+    "bytes": 26731,
+    "sha256": "8fc23cac13050790d5c48b4622d49a825fd9d32f790354d0e2a884494047ac7d",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "distance-verify-8-batch-0/console.log",
+    "bytes": 26731,
+    "sha256": "10940a1283233c3147c7955552c6b800b97b96b42ff7def1ebdb4c9976371fe7",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "distance-verify-8-batch-1/console.log",
+    "bytes": 26731,
+    "sha256": "5e30818e4854e580208244c2c232c10f995af1aa5c9837f94f4ba4544dd26324",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "distance-verify-8-batch-2/console.log",
+    "bytes": 26731,
+    "sha256": "c24ae30320f244bfd1354e6d8609adec763a5719293de5402230e92dabca2943",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "distance-verify-8-batch-3/console.log",
+    "bytes": 26731,
+    "sha256": "770a12264c9a276ba6691c457a932cbea1f7f7565ba237edd0ad6d1b27b0d9ee",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "distance-verify-8-batch-4/console.log",
+    "bytes": 26731,
+    "sha256": "d01d9920e55ef6abfc95cf281d837e84f622c4cb1514513bc117e67be41690af",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "distance-verify-8-batch-5/console.log",
+    "bytes": 26731,
+    "sha256": "472f46e902e0e234b61e33267c48992a2980d54c01674f3f562c072ced9a5b6c",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "distance-verify-8-batch-6/console.log",
+    "bytes": 26731,
+    "sha256": "18cec4b77c46c4e68ab271ec657fa074e1da1c7bb0da84b75e6aab3eb7afb005",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "distance-verify-8-batch-7/console.log",
+    "bytes": 26731,
+    "sha256": "f24b192646d6fc4df7200b824029c25c2d41b431d0428c6f6f2e558ee681856d",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "dolly-c2/console.log",
+    "bytes": 27399,
+    "sha256": "b223c1c9ec0e9b8d7dc00f336add5693b1a5e3ca5741bbf583938eb758a437c3",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "dolly-c2/encode.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "dolly-c2-nvenc/console.log",
+    "bytes": 27399,
+    "sha256": "9014854150aaf6fee0c599f45dfe32ed89d05e9389b995bfc0d71fd4e4874ea8",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "dolly-c2-nvenc/encode.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "final-c1-plane/console.log",
+    "bytes": 22184,
+    "sha256": "d0f4ccc9625fe75f763dca3fe02fad014ddb4227668a8686356766f885e48fe5",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "final-c1-water/console.log",
+    "bytes": 22865,
+    "sha256": "6959e607632ab6a0c8522591f70f2c58bf95a21fcb47cbe0d23db2f3919cb221",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "perf-r0-c1/console.log",
+    "bytes": 22869,
+    "sha256": "c78f936e90e0f3a47c5a0e9fd94f200824e4e6aec4295554b2ea775f791c6b96",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "perf-r0-c2/console.log",
+    "bytes": 27399,
+    "sha256": "e6e59e0f0c6dfcacc62bdf4e7d838ffa11e0170662c181d759c6b3790541fd69",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "perf-r1-c1/console.log",
+    "bytes": 22869,
+    "sha256": "0cf2123f46cb4958f4ed700c9eb79bb1ca8fe9e34801aa753e6deefacebdce0e",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "perf-r1-c2/console.log",
+    "bytes": 27399,
+    "sha256": "0e6c0558c7d4a757d5ae57707dbad2f87ff9f24295d3f158b335db5ff04f15f9",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "perf-r2-c1/console.log",
+    "bytes": 22869,
+    "sha256": "d5bf0c2798024dc7158c50f950fdb06922700c79a7b986c2dc00bedf83803795",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "perf-r2-c2/console.log",
+    "bytes": 27398,
+    "sha256": "09b354464b9cbca3ff23bb341623fd15658d88f680be326869b0fe7a4cfd8ea1",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "probe-r0-c1/console.log",
+    "bytes": 22867,
+    "sha256": "f4b3b06fd1b9ef0f571ab140e9e8ba3e91e7f4fc2533e8e700c1823482355cb7",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "probe-r0-c2/console.log",
+    "bytes": 27397,
+    "sha256": "6fee8d3f56b7981c165658926fdff009bf36c1f54595cc007522a0f493656419",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "probe-r4-r0-c1/console.log",
+    "bytes": 22868,
+    "sha256": "ddbdab6e7e69bb7d3be5eb041c690d460959962262615091fbb26031a1a3f5c9",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "probe-r4-r0-c2/console.log",
+    "bytes": 27398,
+    "sha256": "ab756fde037887ada497db5ed2882ac5d35fdf17f78941929d54445382afdbf2",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "probe-r5-r0-c1/console.log",
+    "bytes": 22868,
+    "sha256": "3730b7dd2744379299c902a94b00dbc0c7087a5c745402451e4ca310a5e6835d",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "probe-r5-r0-c2/console.log",
+    "bytes": 27398,
+    "sha256": "e7b1a56cf48befaf5dd53c8673a7b40f21b389d3e73f5408ae21d7458cd47132",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "sparse-occlusion/console.log",
+    "bytes": 32181,
+    "sha256": "732b955cafd18d26a96315d9a4640309a17612b44aac4257cc05438ba3762171",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "sparse-plane/console.log",
+    "bytes": 26713,
+    "sha256": "228662c5381fa079fe9f281a30f676479d8e7e553f5a79f8a9d9a8dc1474ea33",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "sparse-r2-occlusion/console.log",
+    "bytes": 32181,
+    "sha256": "877a0cae6075ca9aa9c6761f4d3e0273836e8b924deb28a7c43f7f3f8d56f416",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "sparse-r2-plane/console.log",
+    "bytes": 26713,
+    "sha256": "9e16a1ce5f9d3ee52425c367a80ba032db1fd903d9381435d6202c374024db9e",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "sparse-r2-water/console.log",
+    "bytes": 27396,
+    "sha256": "34f825dfe099a7a2c7a52f4551390e6e2855f283375674b83ccc7ef80a722d47",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "sparse-r3-occlusion/console.log",
+    "bytes": 32181,
+    "sha256": "c3dd61b5cf653507cc6ecd5a8914b35cb495418c20b14e2c111d95fa3c17394e",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "sparse-r3-plane/console.log",
+    "bytes": 26713,
+    "sha256": "59246c2e2e0233a5007d10ca9d83947b5b6dad8860b4152e74e92847559b7ee8",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "sparse-r3-water/console.log",
+    "bytes": 27396,
+    "sha256": "9474cd743123f2b8a07eb66eca5f2220e9676e47cc3f1dafd03a1f339df4cf3b",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "sparse-water/console.log",
+    "bytes": 27395,
+    "sha256": "9ef2c51b44670b85672ae7e95d06a08726337eda0522b54e9401b88014aa3b48",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "strict-occlusion/console.log",
+    "bytes": 26299,
+    "sha256": "bdb5344ab9968b89406210cd328f169a3b0114378b2fe2e3d6fe52a0612b03c8",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "strict-plane/console.log",
+    "bytes": 22183,
+    "sha256": "7238ac9f2b22c2909676b7c2871a4af565973e17bebe1559573eb45090540ef9",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "strict-water/console.log",
+    "bytes": 22866,
+    "sha256": "cb8984abba0c72dbc90370b98e1f1761f616a0403b99f60fcd53c48c2fd454db",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "view-far-c1/console.log",
+    "bytes": 22867,
+    "sha256": "b031e43b8049416a580802c80d8ab21b4b97204b6d3253d421c974f53f1151c5",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "view-far-c2/console.log",
+    "bytes": 27397,
+    "sha256": "dca61247fc71a3ea21031b596429c6b98049edc678e42ae39ed076d45c9ad567",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "view-near-c1/console.log",
+    "bytes": 22866,
+    "sha256": "62167adff202139000e95e06e059dea0a30458a6fa3074061afa4378cf2544a2",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "view-near-c2/console.log",
+    "bytes": 27397,
+    "sha256": "fc76f7be0e85acdb3b0906780294cd7606f03fc693b82aaab12ddd3794724a4c",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "window-r0-c1/console.log",
+    "bytes": 22867,
+    "sha256": "1dcb76cf8ea2a760ceb050a17da25ef0ea6bec94b80dbccbcf82f0a031875cf7",
+    "archive": "console-logs.zip"
+  },
+  {
+    "path": "window-r0-c2/console.log",
+    "bytes": 27399,
+    "sha256": "a9c4b71f1e163791d38043ccd8092935efb5504df45fe62663965ab00b7acd5a",
+    "archive": "console-logs.zip"
+  }
+]

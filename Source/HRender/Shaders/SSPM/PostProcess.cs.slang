@@ -1,5 +1,6 @@
 // Same projection and raw flux contract as old SSPM, without an otherwise empty DXR pipeline.
 #include "Surface.slangh"
+#include "Boundary.slangh"
 cbuffer PerFrame
 {
     uint2 screenDim;
@@ -32,6 +33,40 @@ SamplerState gSampler;
 RWTexture2D<float4> gSpecularRadianceHitDist;
 RWTexture2D<float4> gPhotonImage;
 RWTexture2D<float4> finalOutput;
+#if HRENDER_SURFACE_BOUNDARY >= 2
+StructuredBuffer<uint> gBoundaryPageIDs;
+StructuredBuffer<BoundaryPatch> gBoundaryPatches;
+StructuredBuffer<float4> gBoundaryFinal;
+StructuredBuffer<BoundaryPrimaryTile> gBoundaryPrimaryTiles;
+#endif
+
+#if HRENDER_SURFACE_BOUNDARY
+bool boundarySample(int2 pixel,GameReceiver target,out float4 value,out bool sparse)
+{
+    value={};sparse=false;
+#if HRENDER_SURFACE_BOUNDARY >= 2
+    bool primary=boundaryPrimaryFast(target.position,target.normal,target.instanceID,target.footprint,pixel,screenDim,
+        gBoundaryPrimaryTiles,gReceiverPosition,gReceiverNormal,gReceiverSurface);
+#else
+    bool primary=boundaryPrimary(target.position,target.normal,target.instanceID,target.footprint,pixel,
+        gReceiverPosition,gReceiverNormal,gReceiverSurface);
+#endif
+    if(primary)
+    {value=gPhotonRadianceFinal[pixel];return true;}
+#if HRENDER_SURFACE_BOUNDARY >= 2
+    uint address=boundaryAddress(uint2(pixel),screenDim);
+    [unroll] for(uint lane=0;lane<kBoundaryLanes;++lane)
+    {
+        uint page=gBoundaryPageIDs[address+lane];
+        if(page==0xffffffffu) continue;
+        GameReceiver r=boundaryPatchReceiver(gBoundaryPatches[page]);
+        float4 candidate=gBoundaryFinal[page*64u+(uint(pixel.y)%8u)*8u+uint(pixel.x)%8u];
+        if(candidate.w>0.f && boundarySamePlane(target,r)) {value=candidate;sparse=true;return true;}
+    }
+#endif
+    return false;
+}
+#endif
 
 float4 sparseKernel(int2 center, float3 position, float3 normal, uint instanceID, float footprint)
 {
@@ -64,6 +99,28 @@ void main(uint3 id : SV_DispatchThreadID)
         float2 coord = ndc.xy * float2(0.5f,-0.5f) + 0.5f;
         if (all(coord >= 0.f) && all(coord <= 1.f) && ndc.z >= 0.f && ndc.z <= 1.f)
         {
+#if HRENDER_SURFACE_BOUNDARY
+            GameReceiver terminal=boundaryTerminal(id.y*screenDim.x+id.x,screenDim,gPosW,gTerminalNormal,gTerminalSurface);
+            float2 texel=coord*float2(screenDim)-.5f,f=frac(texel);
+            int2 base=int2(floor(texel));float acceptedWeight=0.f;bool usedSparse=false,centerRepresented=false;
+            int2 center=min(int2(coord*float2(screenDim)),int2(screenDim)-1);
+            [unroll] for(int y=0;y<2;++y)
+            [unroll] for(int x=0;x<2;++x)
+            {
+                int2 q=clamp(base+int2(x,y),int2(0),int2(screenDim)-1);
+                float4 value;bool sparse;
+                if(boundarySample(q,terminal,value,sparse))
+                {
+                    float w=(x?f.x:1.f-f.x)*(y?f.y:1.f-f.y);
+                    flux.rgb+=w*value.rgb;acceptedWeight+=w;usedSparse=usedSparse||(sparse && w>1e-6f);
+                    centerRepresented=centerRepresented||all(q==center);
+                }
+            }
+            // 只补偿同一已存在表面的插值支持；未表示的目标面不能靠放大邻色补出。
+            if(centerRepresented && acceptedWeight>1e-6f)
+            {flux.rgb/=acceptedWeight;status=1u|(acceptedWeight<.99999f?8u:0u)|(usedSparse?16u:0u);}
+            else {flux={};status=2u;}
+#else
             if (gSurfaceMode < 2u) flux = gPhotonRadianceFinal.SampleLevel(gSampler, coord, 0);
             else
             {
@@ -141,6 +198,7 @@ void main(uint3 id : SV_DispatchThreadID)
                 if (usedSecondary) status |= 16u;
                 if (rawQuery) status |= 32u;
             }
+#endif
         }
     }
     if (gSurfaceMode >= 2u) gSurfaceStatus[id.xy] = status;
@@ -154,7 +212,12 @@ void main(uint3 id : SV_DispatchThreadID)
     float3 color = flux.rgb * albedoDepth.rgb * (wGlobal * 0.05f / 3.14159265358979323846f) * gThp[id.xy].rgb;
 #endif
     color += gEmissive[id.xy].rgb;
+#if HRENDER_SURFACE_BOUNDARY
+    // 仅诊断 alpha 保存几何状态；RGB 是本帧辐亮度，不读取历史或邻域最终颜色。
+    gPhotonImage[id.xy] = float4(all(isfinite(color)) ? color : float3(0.f), float(status));
+#else
     gPhotonImage[id.xy] = float4(all(isfinite(color)) ? color : float3(0.f), 1.f);
+#endif
     if (gFuseGame!=0u)
     {
         const float pi=3.14159265358979323846f;

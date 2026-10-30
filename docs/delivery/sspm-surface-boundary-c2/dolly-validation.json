@@ -1,0 +1,1768 @@
+{
+  "passed": true,
+  "preset": "budget",
+  "width": 1920,
+  "height": 1080,
+  "seconds": 8.0,
+  "encoder": "nvenc",
+  "encodedFrames": 240,
+  "realRenderedFrames": 278,
+  "distinctDisplayedFrames": 232,
+  "rawFrameDiskBytes": 0,
+  "radianceHistory": false,
+  "imageDenoising": false,
+  "nrd": false,
+  "vr": false,
+  "videoSha256": "59b61c1100f22f2d72012ca6d4dfece104608d194f8d36c9d0a654e92a076944",
+  "sourceHashes": {
+    "Source/HRender/CMakeLists.txt": "3741480d7560c3fadcc1d13a710d8e941d07fc4e94bde332b5f6a1c46e28f5f5",
+    "Source/HRender/App/HRenderApp.cpp": "d48ccca895f45e227877caa6ee5a9f6b320197612d055d9dd8e8651bf3b11f7c",
+    "Source/HRender/App/HRenderApp.h": "c208288740323b6437b89fa3f1971d2ee42ef47e664bf08f34f14d457c0a5e1c",
+    "Source/HRender/Passes/AdaptiveSSPM.cpp": "2dc88457faba801436bb1b2d815b046734a93e6d0f7c5960d3e089eabf76667b",
+    "Source/HRender/Passes/AdaptiveSSPM.h": "cccb90cb08dd39c11ce8db0226753fa8d70a2e024640c1f9ba0abebc4a83b616",
+    "Source/HRender/Passes/AdaptiveSSPMV6.cpp": "b9614f8d1e015671d6af8f8df79ecb6ef8e542bd22b44004bc124438cfdcacb3",
+    "Source/HRender/Passes/AdaptiveSSPMV6.h": "abd0731fbe4aa8f3204b4e6e2b707980d97fdc5f069bde1b932f9e3c462e5893",
+    "Source/HRender/Passes/DenoiseAndShade.cpp": "774f341ae8e6bc78da9057deb2e21ce602133f73e8767b15bf8bf0b41fa4e5fb",
+    "Source/HRender/Passes/DenoiseAndShade.h": "14df36e0f9d3008eb0ac17e445ce0f18e40ae1d582969f53ff312779150b0d7f",
+    "Source/HRender/Passes/PathSobolDirections.h": "31afb06368ae8bc457c1f4b32ce01acf5efa459034969338297206ee3c271c70",
+    "Source/HRender/Passes/PhotonAccelerationStructure.cpp": "0ae06810324d3a15476f0e99d0b0f081878ad417ac56b5070bee8bf73095a424",
+    "Source/HRender/Passes/PhotonAccelerationStructure.h": "9090b580f1e5546f20fbe3c4a8c2bc8954521a6f48a59148744cddaf7e535996",
+    "Source/HRender/Passes/QualitySSPM.cpp": "50d253fb7d5032cb3fd1eb98297886b543ef45c223f7975376cb279ce0f750d3",
+    "Source/HRender/Passes/QualitySSPM.h": "7a4adff4e3dda416a139e40841a5226af341390ae023d4e76dbec392727fe8e2",
+    "Source/HRender/Passes/RealtimeSSPM.cpp": "ff121b9b819f4240df618bfece0eb8f630b71ec62dc5da580e7461846785b78c",
+    "Source/HRender/Passes/RealtimeSSPM.h": "227758c4967053332738ca2bfb32717e773c7c8a250024d590a45dd4ad033c4c",
+    "Source/HRender/Passes/ReceiverPatches.cpp": "9840d330be4e6d25599c7f45d93ef8f4bf6738cc2ebe11fc542e13fbf18cbf3a",
+    "Source/HRender/Passes/ReceiverPatches.h": "8a8c7b021692df7f18a901120c9f2d59b22e16e206be31293e7ba93dd5e937de",
+    "Source/HRender/Passes/RTPM.cpp": "064abd1ed161e77301f1d1e97a5f184a5db1c82e05e6a5e28d047a293b636893",
+    "Source/HRender/Passes/RTPM.h": "52acceca1242c42103db9280e8df9eddef727ed102ee14ae466c7862ec6c427c",
+    "Source/HRender/Passes/SSPM.cpp": "db279b9703a6aab1a01fe039d43662ff8bd87369fd2f645d9eea91d6b3e9788f",
+    "Source/HRender/Passes/SSPM.h": "77865339dc808b13035b939e81d603326964102435527b069d65a44eca2928e7",
+    "Source/HRender/Passes/VBufferPM.cpp": "8bff592551d24958f124ebbad602647b80e90c560b1e1f282e8a726f7845148f",
+    "Source/HRender/Passes/VBufferPM.h": "0c8121a7f53b8e50b464dc2a50910f982f0e979caea4ca262774f92409d40575",
+    "Source/HRender/Pipeline/RenderingPipeline.cpp": "8f24017f246d6ca5eb0c2dac69242baef6ed49f06e9b75f5121fbe2fce9f4a32",
+    "Source/HRender/Pipeline/RenderingPipeline.h": "359a296295d9ddc268c114feef3d1566388f19abdae19197ab0f2352a363d330",
+    "Source/HRender/Pipeline/RenderPass.cpp": "af98f2073a74345839bc36c11dec5e6df349e89ebf9bd0f6063f4cb8719d8b1a",
+    "Source/HRender/Pipeline/RenderPass.h": "2eaeaf3b317b6233eb093480f3256a76dcf0391755a109f531f91e92ac130413",
+    "Source/HRender/Pipeline/ResourceManager.cpp": "363603b79ff56a4e6c65072ea4f08be3a000272f876d01264453c2edc9f96316",
+    "Source/HRender/Pipeline/ResourceManager.h": "12b4aec55b987307bdf30aa2988307c7601015332d3ec89b89a49a1c35a17845",
+    "Source/HRender/Shaders/DesktopPreview.3d.slang": "8b5c5149fc56b85d1cd9807ea83ec46f9d3ca63c1b56981f74e5e88dcb241e78",
+    "Source/HRender/Shaders/FinalShading.cs.slang": "0ad7c336a3a11dabe5b2bc2dbae4f6db1f6ae02dcbddff79cd9c4d757039dfbc",
+    "Source/HRender/Shaders/LegacySampling.slang": "dacaaa984208def364d548c4e365910d81f39b180c59936eed31d909bf706d1d",
+    "Source/HRender/Shaders/MaterialProbe.cs.slang": "f9b92234810540be84266d3121f80d2f1aece9c0d5b8062aca7db6ae5bee52f0",
+    "Source/HRender/Shaders/PhotonAsProbe.rt.slang": "0b518eb9ac827237ed3613bcfc06d90f40a51b1948c1059dd3cd3e73afcb9ebd",
+    "Source/HRender/Shaders/PrepareNRD.cs.slang": "7ce8a324264f4a3cfdf15156bd7ca5462d5839c0786728f0f4716f02c2162a86",
+    "Source/HRender/Shaders/ResourceProbe.cs.slang": "dbc959fe70ade1f30791e17aa9f48e7174570f05ef5cb07961efdf2340c9651f",
+    "Source/HRender/Shaders/RTPM/Collect.rt.slang": "fe09c5a6e1544233d951ec7bbdd068f12205db61b735f593c05d8a3581b9bf11",
+    "Source/HRender/Shaders/RTPM/Generate.rt.slang": "8875796c6e9edba00ae76102fd7b90695de61c02a2f21b6bfbd5090557aa4fc7",
+    "Source/HRender/Shaders/RTPM/PostProcess.cs.slang": "13995915da29f84d30a65ca17f7288e652af78ab5c52424febf79dfc31d00cde",
+    "Source/HRender/Shaders/SSPM/Bilateral.cs.slang": "982fb56dcba5783acc512ce9c73f93ef991d6bb7473957f5d8f10b049eeeceb5",
+    "Source/HRender/Shaders/SSPM/Boundary.slangh": "5d21b50019bb1d68f5e16b54cc5fc2d4e98ccd8605b4f027b56756de666a5cad",
+    "Source/HRender/Shaders/SSPM/BoundaryBuild.rt.slang": "91342f987b4389c0ff77000cdc32409e0ce98da7ad67ed5747174268a6534fc0",
+    "Source/HRender/Shaders/SSPM/BoundaryClassify.cs.slang": "1a838315c442e2c73654cfd9ff7a1493e375a57c78f58354f7a2b64020506e4d",
+    "Source/HRender/Shaders/SSPM/BoundaryDensity.cs.slang": "fa951554e6d4e024f7056d646768790bfe81841158c496a33d0844df9632ff16",
+    "Source/HRender/Shaders/SSPM/BoundaryTag.cs.slang": "644beddf501ba3833f619727db2c017b30da76589c0ff319e6307e7824ee2d34",
+    "Source/HRender/Shaders/SSPM/GameCompose.cs.slang": "efebd0d6a3d8eab59cf98824e6d9cae269326723f89e63312707e151aa1589a2",
+    "Source/HRender/Shaders/SSPM/Generate.rt.slang": "7a1ddd2723d0c577052e0dc6a8d2ad6f6f6300c8b4b806b97a42b25d3d8c090c",
+    "Source/HRender/Shaders/SSPM/PathSequence.slangh": "040af1e90ae5e3da0327846120e7210521f33cd787d38f3b7162a70a25799255",
+    "Source/HRender/Shaders/SSPM/PostProcess.cs.slang": "d97b16b7c2d55b06753ad9d6cd1e4358d3960432636d9e9e4886fd6232d3ee22",
+    "Source/HRender/Shaders/SSPM/ReceiverLayer.cs.slang": "6d895184bad09f3641c3c5c4b0e7f0486e81eca9988bdeacd0c29c0b03ee9289",
+    "Source/HRender/Shaders/SSPM/ResolveFlux.cs.slang": "e6db2cc9b24df2f68db68cb0e1884bad2edb9b5e8e1620eca1d2225e02a6e1c8",
+    "Source/HRender/Shaders/SSPM/ResolveReceiverLayer.cs.slang": "3204060cda8a0965c33f0e7e66ff795ae14bf9be11a0aa9c798c52f16d3a4dbe",
+    "Source/HRender/Shaders/SSPM/ResolveSparseReceivers.cs.slang": "c613a1df6cb9d4dcb370b8f1b97f55f5861ae94496e05e57815588462bdb861e",
+    "Source/HRender/Shaders/SSPM/Scatter.slangh": "e909f647d1d0861d93f22ff7afed44554a47c89225dd5ea4f5804131f7b778ba",
+    "Source/HRender/Shaders/SSPM/SparseReceiverTag.cs.slang": "2ac3d4c0044fd8e6e67a60e26e43767d3ca9e9f7032255c4e2632eafc17dfdc5",
+    "Source/HRender/Shaders/SSPM/Splat.cs.slang": "2dc396a95f1620ca32195844d0c5764f1f41e5c5433b2962ef348f390832c40f",
+    "Source/HRender/Shaders/SSPM/SplitSplat.cs.slang": "76f9e21b9765a8083c5e708a5aec349d2b12cc8fe8d4686050354ea95ed2d1dd",
+    "Source/HRender/Shaders/SSPM/Surface.slangh": "d03b011b8a4f9ca7bee70556059fbd5043207b3e26188e8883142a2abc6ec832",
+    "Source/HRender/Shaders/SSPM/SurfaceSplat.cs.slang": "d7d82d5716f890f81df08764df495e26c25d7d192678eb7f3e53b50e8e972cc8",
+    "Source/HRender/Shaders/SSPMAdaptive/Compose.cs.slang": "64c0c849192a72cb93e330d77841b1c588b5d36757a84a3af0749cfca0b0c85e",
+    "Source/HRender/Shaders/SSPMAdaptive/Generate.rt.slang": "9554c8f52a6337685d09e9aef6b158ffcf25c137c486f6cc4ab5f32d0a8e35e2",
+    "Source/HRender/Shaders/SSPMAdaptive/Resolve.cs.slang": "8b0fc0c6f9505d0f8cd9358c1635bec3710b7bb6404b6d10f5370fe17357c02d",
+    "Source/HRender/Shaders/SSPMAdaptive/SurfaceEstimate.cs.slang": "3dffc2482589bf817972b71ef8b9248059e8cd18ef1e7898fa8f0f47a30bda98",
+    "Source/HRender/Shaders/SSPMAdaptiveV6/AuxBuild.cs.slang": "2a8e7deb41d33d950815d90b46583151bcfaf44c74d557f6afa7c934b0afbec6",
+    "Source/HRender/Shaders/SSPMAdaptiveV6/AuxGroupCells.cs.slang": "6170f027dc62043c8e0a4820be031306fca3e461430a7a478f6c0989f2033805",
+    "Source/HRender/Shaders/SSPMAdaptiveV6/AuxiliaryPower.slangh": "3bacf956f74848303d5d6d51cf8ea09015ccd39c5003c66c745cac8d994478c4",
+    "Source/HRender/Shaders/SSPMAdaptiveV6/AuxiliaryTypes.slangh": "4243630939f38cc9a03bd05a51729e5aaa30c0eb3a620a773c53531d37373041",
+    "Source/HRender/Shaders/SSPMAdaptiveV6/AuxPrecisionProbe.cs.slang": "f264a75d7723a12224b43bc14fc2bd2e6f499907ea472dae18e44dc87cc850d0",
+    "Source/HRender/Shaders/SSPMAdaptiveV6/AuxReceiver.slangh": "4ab946a3f68259d2f03cf9e2c7b34c5e7cbcab30d3240992e109b2ad9ffe854b",
+    "Source/HRender/Shaders/SSPMAdaptiveV6/AuxResolve.cs.slang": "11f2351c6a69ee613cb6ce7c25b24e13e44e3bccb47dc87bf4d30e73f275b2d2",
+    "Source/HRender/Shaders/SSPMAdaptiveV6/Compose.cs.slang": "974625667ad9067c5e74609c73a70b26af0b2b588c8953469dfaeac687c2de6a",
+    "Source/HRender/Shaders/SSPMAdaptiveV6/Generate.rt.slang": "947f1c43c916cda874dfc6b5250ac5f511e639c6278077302813afe55a20f787",
+    "Source/HRender/Shaders/SSPMAdaptiveV6/ReceiverQuery.slangh": "0d057f1c819f78f6278afa9e1511d51af7f45d13b3c574f5d0d1205ef76d4aa5",
+    "Source/HRender/Shaders/SSPMAdaptiveV6/Resolve.cs.slang": "4fc8b561636be908f2f9351ab00714d72e8ae2eed9fd64f17eafaa04b81382ba",
+    "Source/HRender/Shaders/SSPMAdaptiveV6/SurfaceEstimate.cs.slang": "34afc0d322bc24e74f43feb966aec551f26b2350c24bb86aaa3f94ecd2f6e6ee",
+    "Source/HRender/Shaders/SSPMQuality/BuildFast.cs.slang": "8874aeeca4f0220063b69cf61ec68aad42df3f5b665d707fc4cc6baf3084d843",
+    "Source/HRender/Shaders/SSPMQuality/Camera.rt.slang": "53219d1f3d3c43656cf6233e5f94882fe2cc247b3a5037f429dd84cdf1316905",
+    "Source/HRender/Shaders/SSPMQuality/Common.slangh": "7688d2c58d963eadc7d033c4825445e2f76008bc8a08fbe60f6af031f32ab244",
+    "Source/HRender/Shaders/SSPMQuality/Compose.cs.slang": "1f821bd8a81eb2d72c81f834416de3f314bd3e96693f8b116c586ac97d2728db",
+    "Source/HRender/Shaders/SSPMQuality/Counters.slangh": "ab3b982181befd87bb2ab87a5590c9d77c449b9bfb87589ac0dd74c1b3bb86c4",
+    "Source/HRender/Shaders/SSPMQuality/DeformWater.cs.slang": "3311d8b1da07936b0b2ced9aec422457f228f8e942efd9084b2530fa96b463f3",
+    "Source/HRender/Shaders/SSPMQuality/FastBins.slangh": "02129880e85bab5356a9a7f920a6cc53d3704f40c017bf2725f70250e0f0c49d",
+    "Source/HRender/Shaders/SSPMQuality/Filter.cs.slang": "7168fa973dc1a20801ad2c28d5f268e1c70717ca5ea46e9d8f345c6edfe0f15f",
+    "Source/HRender/Shaders/SSPMQuality/Gather.cs.slang": "214a6d3bd57403f36916140f465b09d09f694d912fab24f60747a9fc11b1698e",
+    "Source/HRender/Shaders/SSPMQuality/GatherFast.cs.slang": "d02192ee12641741ff6577852db5cc0443d6c4019bd132bdb98ed0a48681bd84",
+    "Source/HRender/Shaders/SSPMQuality/Generate.rt.slang": "969ed21aa9e705960b656e8a638b84778ef2a33b24d8368fd88afa4bfd30825c",
+    "Source/HRender/Shaders/SSPMQuality/KernelProbe.cs.slang": "d417b3f09dae80960ddad94f44087f70b17ec700edb7fe18d85968f2d8205c7b",
+    "Source/HRender/Shaders/SSPMQuality/ReferenceMean.cs.slang": "937d4d0452246928492024a66d7ed857fe6efc5dcf9a7f2c79b9978533a7910c",
+    "Source/HRender/Shaders/SSPMQuality/SurfaceKernel.slangh": "be5659c17b35baeee1d316e0da8320071f79340b2143ca9f9a16a16154924979",
+    "Source/HRender/Shaders/SSPMQuality/Types.slangh": "4d8df2cafeb61a9e73a8e2efc737f949a0a7c88e4798cf8d286b2bae38f975d3",
+    "Source/HRender/Shaders/SSPMRealtime/BuildFast.cs.slang": "8874aeeca4f0220063b69cf61ec68aad42df3f5b665d707fc4cc6baf3084d843",
+    "Source/HRender/Shaders/SSPMRealtime/BuildFootprints.cs.slang": "7d41e3244d56e51b7bed0e20643681ad236564249b498eb753e22bc84c0ae7dc",
+    "Source/HRender/Shaders/SSPMRealtime/Camera.rt.slang": "86f347b591487e6705a86a4e6b88ff3144e05c57d98b4bc7f707fae2ff115c6e",
+    "Source/HRender/Shaders/SSPMRealtime/Common.slangh": "560bf257d7c4271f47349ffdae814178fda271699aa7893ff37aab5253f6cf63",
+    "Source/HRender/Shaders/SSPMRealtime/Compose.cs.slang": "a6936123e22b73873001dd15f84b54f21fdcae8ba969a006302a6f0cfa3cc3d1",
+    "Source/HRender/Shaders/SSPMRealtime/Counters.slangh": "ab3b982181befd87bb2ab87a5590c9d77c449b9bfb87589ac0dd74c1b3bb86c4",
+    "Source/HRender/Shaders/SSPMRealtime/DeformWater.cs.slang": "3311d8b1da07936b0b2ced9aec422457f228f8e942efd9084b2530fa96b463f3",
+    "Source/HRender/Shaders/SSPMRealtime/FastBins.slangh": "02129880e85bab5356a9a7f920a6cc53d3704f40c017bf2725f70250e0f0c49d",
+    "Source/HRender/Shaders/SSPMRealtime/Filter.cs.slang": "7168fa973dc1a20801ad2c28d5f268e1c70717ca5ea46e9d8f345c6edfe0f15f",
+    "Source/HRender/Shaders/SSPMRealtime/Footprint.slangh": "97861886f2e37e9a6b83378cc8432ca280b54fd5dbb6403f0f7ca131f81db661",
+    "Source/HRender/Shaders/SSPMRealtime/FootprintProbe.cs.slang": "5d4f136a88950a7b60d7344263fbeb757d6b476f36b7d5c2cee0b59914059eb6",
+    "Source/HRender/Shaders/SSPMRealtime/Gather.cs.slang": "214a6d3bd57403f36916140f465b09d09f694d912fab24f60747a9fc11b1698e",
+    "Source/HRender/Shaders/SSPMRealtime/GatherFast.cs.slang": "116ca6d705dce614190c047dfcded19d5fd12751e55f7162a0f20aa0a33e9685",
+    "Source/HRender/Shaders/SSPMRealtime/Generate.rt.slang": "850aeae0e61f1e7944c44d63a5979651a2be943bfca220d201d7e1ced65a3521",
+    "Source/HRender/Shaders/SSPMRealtime/KernelProbe.cs.slang": "d417b3f09dae80960ddad94f44087f70b17ec700edb7fe18d85968f2d8205c7b",
+    "Source/HRender/Shaders/SSPMRealtime/Probe.rt.slang": "f0ad40cdcfac82ee28fe2a7f2498e0c69f9a80b75692055532699ac51723e2e9",
+    "Source/HRender/Shaders/SSPMRealtime/ReferenceMean.cs.slang": "937d4d0452246928492024a66d7ed857fe6efc5dcf9a7f2c79b9978533a7910c",
+    "Source/HRender/Shaders/SSPMRealtime/SurfaceKernel.slangh": "be5659c17b35baeee1d316e0da8320071f79340b2143ca9f9a16a16154924979",
+    "Source/HRender/Shaders/SSPMRealtime/Types.slangh": "df58b024d3fa322227c2a65d9a48fa7b954e8c920b546fe6cedb2064e8622887",
+    "Source/HRender/Shaders/VBufferPM/VBufferPM.rt.slang": "bb736af311c356367bd25a81020ac12834ea7ddf92577fdbc511cefc5e35fe32",
+    "Source/HRender/Shaders/VBufferPMV6/VBufferPM.rt.slang": "a06263cb89ab1bba1aedefed98b68941f7c2637ae92b1efd2b4ecbbbd29c35ec"
+  },
+  "executableSha256": "5ea27d377131c1bc8e597b0122f4110a30830a554cf54966c8a2d79ff5f5eb82",
+  "timestampOrigin": "First completed framebuffer. Hold latest completed frame on the 30-Hz grid; no speedup or interpolation.",
+  "performanceScope": "Includes readback, pipe and video encoding. Use separate uncaptured GPU runs for timing.",
+  "frames": [
+    {
+      "pts": 0.0247419,
+      "frame": 49,
+      "offset": -0.0
+    },
+    {
+      "pts": 0.0503872,
+      "frame": 50,
+      "offset": -5.691647675121203e-05
+    },
+    {
+      "pts": 0.0769406,
+      "frame": 51,
+      "offset": -0.00018337370420340449
+    },
+    {
+      "pts": 0.1083701,
+      "frame": 52,
+      "offset": -0.00041474105091765523
+    },
+    {
+      "pts": 0.1369661,
+      "frame": 53,
+      "offset": -0.0007035702583380044
+    },
+    {
+      "pts": 0.1651938,
+      "frame": 54,
+      "offset": -0.0010633529163897038
+    },
+    {
+      "pts": 0.1946807,
+      "frame": 55,
+      "offset": -0.0015048623317852616
+    },
+    {
+      "pts": 0.2318734,
+      "frame": 56,
+      "offset": -0.0020230025984346867
+    },
+    {
+      "pts": 0.2717211,
+      "frame": 57,
+      "offset": -0.002806985517963767
+    },
+    {
+      "pts": 0.299655,
+      "frame": 58,
+      "offset": -0.0037715346552431583
+    },
+    {
+      "pts": 0.3278033,
+      "frame": 59,
+      "offset": -0.004525843542069197
+    },
+    {
+      "pts": 0.3561905,
+      "frame": 60,
+      "offset": -0.005381682887673378
+    },
+    {
+      "pts": 0.3842599,
+      "frame": 61,
+      "offset": -0.006305998656898737
+    },
+    {
+      "pts": 0.4113454,
+      "frame": 62,
+      "offset": -0.007258138153702021
+    },
+    {
+      "pts": 0.4404644,
+      "frame": 63,
+      "offset": -0.008357387967407703
+    },
+    {
+      "pts": 0.4715533,
+      "frame": 64,
+      "offset": -0.009519419632852077
+    },
+    {
+      "pts": 0.5033523,
+      "frame": 65,
+      "offset": -0.010818198323249817
+    },
+    {
+      "pts": 0.5320944,
+      "frame": 66,
+      "offset": -0.012249764986336231
+    },
+    {
+      "pts": 0.5597317,
+      "frame": 67,
+      "offset": -0.013578799553215504
+    },
+    {
+      "pts": 0.6857329,
+      "frame": 68,
+      "offset": -0.020423073321580887
+    },
+    {
+      "pts": 0.7127383,
+      "frame": 69,
+      "offset": -0.022090405225753784
+    },
+    {
+      "pts": 0.7471478,
+      "frame": 70,
+      "offset": -0.024231694638729095
+    },
+    {
+      "pts": 0.7746721,
+      "frame": 71,
+      "offset": -0.02604842558503151
+    },
+    {
+      "pts": 0.8018738,
+      "frame": 72,
+      "offset": -0.02785574272274971
+    },
+    {
+      "pts": 0.8290195,
+      "frame": 73,
+      "offset": -0.029763463884592056
+    },
+    {
+      "pts": 0.8562692,
+      "frame": 74,
+      "offset": -0.03167254477739334
+    },
+    {
+      "pts": 0.8836652,
+      "frame": 75,
+      "offset": -0.03370639309287071
+    },
+    {
+      "pts": 0.9107371,
+      "frame": 76,
+      "offset": -0.03567725419998169
+    },
+    {
+      "pts": 0.9389213,
+      "frame": 77,
+      "offset": -0.037947215139865875
+    },
+    {
+      "pts": 0.9668258,
+      "frame": 78,
+      "offset": -0.04012332856655121
+    },
+    {
+      "pts": 0.9944775,
+      "frame": 79,
+      "offset": -0.04236847907304764
+    },
+    {
+      "pts": 1.0220779,
+      "frame": 80,
+      "offset": -0.044636741280555725
+    },
+    {
+      "pts": 1.0568885,
+      "frame": 81,
+      "offset": -0.047025758773088455
+    },
+    {
+      "pts": 1.0834622,
+      "frame": 82,
+      "offset": -0.049916643649339676
+    },
+    {
+      "pts": 1.1121468,
+      "frame": 83,
+      "offset": -0.0524132177233696
+    },
+    {
+      "pts": 1.1401485,
+      "frame": 84,
+      "offset": -0.054971419274806976
+    },
+    {
+      "pts": 1.166731,
+      "frame": 85,
+      "offset": -0.05750950425863266
+    },
+    {
+      "pts": 1.1946016,
+      "frame": 86,
+      "offset": -0.06002134084701538
+    },
+    {
+      "pts": 1.2217817,
+      "frame": 87,
+      "offset": -0.06263312697410583
+    },
+    {
+      "pts": 1.2505422,
+      "frame": 88,
+      "offset": -0.06529594957828522
+    },
+    {
+      "pts": 1.277768,
+      "frame": 89,
+      "offset": -0.06798291206359863
+    },
+    {
+      "pts": 1.3069067,
+      "frame": 90,
+      "offset": -0.07093027234077454
+    },
+    {
+      "pts": 1.3348604,
+      "frame": 91,
+      "offset": -0.07376449555158615
+    },
+    {
+      "pts": 1.3629626,
+      "frame": 92,
+      "offset": -0.07664363086223602
+    },
+    {
+      "pts": 1.3918296,
+      "frame": 93,
+      "offset": -0.07955574989318848
+    },
+    {
+      "pts": 1.4199681,
+      "frame": 94,
+      "offset": -0.08254553377628326
+    },
+    {
+      "pts": 1.4493979,
+      "frame": 95,
+      "offset": -0.0855521708726883
+    },
+    {
+      "pts": 1.4760742,
+      "frame": 96,
+      "offset": -0.08853224664926529
+    },
+    {
+      "pts": 1.5051026,
+      "frame": 97,
+      "offset": -0.09164811670780182
+    },
+    {
+      "pts": 1.5331412,
+      "frame": 98,
+      "offset": -0.09471692144870758
+    },
+    {
+      "pts": 1.5613668,
+      "frame": 99,
+      "offset": -0.09777486324310303
+    },
+    {
+      "pts": 1.5902577,
+      "frame": 100,
+      "offset": -0.10094034671783447
+    },
+    {
+      "pts": 1.6190032,
+      "frame": 101,
+      "offset": -0.10419458150863647
+    },
+    {
+      "pts": 1.6461656,
+      "frame": 102,
+      "offset": -0.10726911574602127
+    },
+    {
+      "pts": 1.6752196,
+      "frame": 103,
+      "offset": -0.11058315634727478
+    },
+    {
+      "pts": 1.7185137,
+      "frame": 104,
+      "offset": -0.11383453756570816
+    },
+    {
+      "pts": 1.7484708,
+      "frame": 105,
+      "offset": -0.11889172345399857
+    },
+    {
+      "pts": 1.7764343,
+      "frame": 106,
+      "offset": -0.122197225689888
+    },
+    {
+      "pts": 1.8053707,
+      "frame": 107,
+      "offset": -0.12552206218242645
+    },
+    {
+      "pts": 1.8328138,
+      "frame": 108,
+      "offset": -0.12875008583068848
+    },
+    {
+      "pts": 1.8610111,
+      "frame": 109,
+      "offset": -0.13204346597194672
+    },
+    {
+      "pts": 1.8894117,
+      "frame": 110,
+      "offset": -0.13532055914402008
+    },
+    {
+      "pts": 1.919044,
+      "frame": 111,
+      "offset": -0.13877251744270325
+    },
+    {
+      "pts": 1.9453061,
+      "frame": 112,
+      "offset": -0.1419409215450287
+    },
+    {
+      "pts": 1.9735221,
+      "frame": 113,
+      "offset": -0.14525559544563293
+    },
+    {
+      "pts": 2.0017047,
+      "frame": 114,
+      "offset": -0.1485590785741806
+    },
+    {
+      "pts": 2.0301039,
+      "frame": 115,
+      "offset": -0.15189380943775177
+    },
+    {
+      "pts": 2.0584974,
+      "frame": 116,
+      "offset": -0.15521275997161865
+    },
+    {
+      "pts": 2.0867866,
+      "frame": 117,
+      "offset": -0.15854573249816895
+    },
+    {
+      "pts": 2.1146338,
+      "frame": 118,
+      "offset": -0.16187655925750732
+    },
+    {
+      "pts": 2.1415803,
+      "frame": 119,
+      "offset": -0.16501948237419128
+    },
+    {
+      "pts": 2.1705172,
+      "frame": 120,
+      "offset": -0.16832885146141052
+    },
+    {
+      "pts": 2.1985505,
+      "frame": 121,
+      "offset": -0.17170068621635437
+    },
+    {
+      "pts": 2.2260934,
+      "frame": 122,
+      "offset": -0.1749088168144226
+    },
+    {
+      "pts": 2.2550016,
+      "frame": 123,
+      "offset": -0.17814791202545166
+    },
+    {
+      "pts": 2.2827702,
+      "frame": 124,
+      "offset": -0.18150284886360168
+    },
+    {
+      "pts": 2.3099102,
+      "frame": 125,
+      "offset": -0.18465471267700195
+    },
+    {
+      "pts": 2.3376448,
+      "frame": 126,
+      "offset": -0.18779243528842926
+    },
+    {
+      "pts": 2.3649956,
+      "frame": 127,
+      "offset": -0.19095087051391602
+    },
+    {
+      "pts": 2.3926624,
+      "frame": 128,
+      "offset": -0.19396936893463135
+    },
+    {
+      "pts": 2.4234511,
+      "frame": 129,
+      "offset": -0.19739557802677155
+    },
+    {
+      "pts": 2.4537208,
+      "frame": 130,
+      "offset": -0.20074252784252167
+    },
+    {
+      "pts": 2.4828489,
+      "frame": 131,
+      "offset": -0.20393778383731842
+    },
+    {
+      "pts": 2.5103589,
+      "frame": 132,
+      "offset": -0.20707567036151886
+    },
+    {
+      "pts": 2.5371136,
+      "frame": 133,
+      "offset": -0.2100338339805603
+    },
+    {
+      "pts": 2.5646209,
+      "frame": 134,
+      "offset": -0.21292158961296082
+    },
+    {
+      "pts": 2.5929053,
+      "frame": 135,
+      "offset": -0.2159094661474228
+    },
+    {
+      "pts": 2.6212053,
+      "frame": 136,
+      "offset": -0.21886998414993286
+    },
+    {
+      "pts": 2.65018,
+      "frame": 137,
+      "offset": -0.2218737155199051
+    },
+    {
+      "pts": 2.6766227,
+      "frame": 138,
+      "offset": -0.22465373575687408
+    },
+    {
+      "pts": 2.7042671,
+      "frame": 139,
+      "offset": -0.22749461233615875
+    },
+    {
+      "pts": 2.7314766,
+      "frame": 140,
+      "offset": -0.2302158623933792
+    },
+    {
+      "pts": 2.7591112,
+      "frame": 141,
+      "offset": -0.23289360105991364
+    },
+    {
+      "pts": 2.7864611,
+      "frame": 142,
+      "offset": -0.23554874956607819
+    },
+    {
+      "pts": 2.8142861,
+      "frame": 143,
+      "offset": -0.23820717632770538
+    },
+    {
+      "pts": 2.8396352,
+      "frame": 144,
+      "offset": -0.24068529903888702
+    },
+    {
+      "pts": 2.8674079,
+      "frame": 145,
+      "offset": -0.24323756992816925
+    },
+    {
+      "pts": 2.8947001,
+      "frame": 146,
+      "offset": -0.24577167630195618
+    },
+    {
+      "pts": 2.9225812,
+      "frame": 147,
+      "offset": -0.24823065102100372
+    },
+    {
+      "pts": 2.9498235,
+      "frame": 148,
+      "offset": -0.250641793012619
+    },
+    {
+      "pts": 2.9755393,
+      "frame": 149,
+      "offset": -0.25289788842201233
+    },
+    {
+      "pts": 3.0023538,
+      "frame": 150,
+      "offset": -0.255184531211853
+    },
+    {
+      "pts": 3.0302902,
+      "frame": 151,
+      "offset": -0.2574951648712158
+    },
+    {
+      "pts": 3.0580722,
+      "frame": 152,
+      "offset": -0.2596849501132965
+    },
+    {
+      "pts": 3.0852615,
+      "frame": 153,
+      "offset": -0.26189178228378296
+    },
+    {
+      "pts": 3.1111023,
+      "frame": 154,
+      "offset": -0.2639303207397461
+    },
+    {
+      "pts": 3.1384205,
+      "frame": 155,
+      "offset": -0.2659570276737213
+    },
+    {
+      "pts": 3.1659741,
+      "frame": 156,
+      "offset": -0.26800575852394104
+    },
+    {
+      "pts": 3.1942883,
+      "frame": 157,
+      "offset": -0.2700129747390747
+    },
+    {
+      "pts": 3.2228061,
+      "frame": 158,
+      "offset": -0.2719605267047882
+    },
+    {
+      "pts": 3.2503379,
+      "frame": 159,
+      "offset": -0.2738402485847473
+    },
+    {
+      "pts": 3.2753779,
+      "frame": 160,
+      "offset": -0.2755311131477356
+    },
+    {
+      "pts": 3.304429,
+      "frame": 161,
+      "offset": -0.2772277295589447
+    },
+    {
+      "pts": 3.3317046,
+      "frame": 162,
+      "offset": -0.2790321111679077
+    },
+    {
+      "pts": 3.3592594,
+      "frame": 163,
+      "offset": -0.2806248068809509
+    },
+    {
+      "pts": 3.388024,
+      "frame": 164,
+      "offset": -0.282255083322525
+    },
+    {
+      "pts": 3.4160133,
+      "frame": 165,
+      "offset": -0.28379079699516296
+    },
+    {
+      "pts": 3.441314,
+      "frame": 166,
+      "offset": -0.2851136028766632
+    },
+    {
+      "pts": 3.4688795,
+      "frame": 167,
+      "offset": -0.28649649024009705
+    },
+    {
+      "pts": 3.4963189,
+      "frame": 168,
+      "offset": -0.2878073453903198
+    },
+    {
+      "pts": 3.5243836,
+      "frame": 169,
+      "offset": -0.2890367805957794
+    },
+    {
+      "pts": 3.5519337,
+      "frame": 170,
+      "offset": -0.2902381718158722
+    },
+    {
+      "pts": 3.5779023,
+      "frame": 171,
+      "offset": -0.29132381081581116
+    },
+    {
+      "pts": 3.6057769,
+      "frame": 172,
+      "offset": -0.2923906147480011
+    },
+    {
+      "pts": 3.6330456,
+      "frame": 173,
+      "offset": -0.29336920380592346
+    },
+    {
+      "pts": 3.6601407,
+      "frame": 174,
+      "offset": -0.2942761480808258
+    },
+    {
+      "pts": 3.6876989,
+      "frame": 175,
+      "offset": -0.2951103746891022
+    },
+    {
+      "pts": 3.7152024,
+      "frame": 176,
+      "offset": -0.2959016263484955
+    },
+    {
+      "pts": 3.742037,
+      "frame": 177,
+      "offset": -0.2966077923774719
+    },
+    {
+      "pts": 3.7698374,
+      "frame": 178,
+      "offset": -0.2972647249698639
+    },
+    {
+      "pts": 3.7970215,
+      "frame": 179,
+      "offset": -0.29784631729125977
+    },
+    {
+      "pts": 3.8284281,
+      "frame": 180,
+      "offset": -0.2983468472957611
+    },
+    {
+      "pts": 3.8564583,
+      "frame": 181,
+      "offset": -0.29885584115982056
+    },
+    {
+      "pts": 3.8858644,
+      "frame": 182,
+      "offset": -0.2992309331893921
+    },
+    {
+      "pts": 3.9124114,
+      "frame": 183,
+      "offset": -0.2995237112045288
+    },
+    {
+      "pts": 3.9410171,
+      "frame": 184,
+      "offset": -0.29975783824920654
+    },
+    {
+      "pts": 3.9688517,
+      "frame": 185,
+      "offset": -0.29990822076797485
+    },
+    {
+      "pts": 3.9966648,
+      "frame": 186,
+      "offset": -0.29998692870140076
+    },
+    {
+      "pts": 4.0253388,
+      "frame": 187,
+      "offset": -0.2999943494796753
+    },
+    {
+      "pts": 4.0535861,
+      "frame": 188,
+      "offset": -0.2999277114868164
+    },
+    {
+      "pts": 4.1773383,
+      "frame": 189,
+      "offset": -0.29875972867012024
+    },
+    {
+      "pts": 4.2041624,
+      "frame": 190,
+      "offset": -0.2983223497867584
+    },
+    {
+      "pts": 4.2450865,
+      "frame": 191,
+      "offset": -0.29754552245140076
+    },
+    {
+      "pts": 4.2745154,
+      "frame": 192,
+      "offset": -0.29687774181365967
+    },
+    {
+      "pts": 4.3036821,
+      "frame": 193,
+      "offset": -0.296126127243042
+    },
+    {
+      "pts": 4.3319009,
+      "frame": 194,
+      "offset": -0.2953391969203949
+    },
+    {
+      "pts": 4.3607756,
+      "frame": 195,
+      "offset": -0.2944747805595398
+    },
+    {
+      "pts": 4.3893619,
+      "frame": 196,
+      "offset": -0.293542742729187
+    },
+    {
+      "pts": 4.4196317,
+      "frame": 197,
+      "offset": -0.29248300194740295
+    },
+    {
+      "pts": 4.4479734,
+      "frame": 198,
+      "offset": -0.2913829982280731
+    },
+    {
+      "pts": 4.4767359,
+      "frame": 199,
+      "offset": -0.29019907116889954
+    },
+    {
+      "pts": 4.5053583,
+      "frame": 200,
+      "offset": -0.28897255659103394
+    },
+    {
+      "pts": 4.5348022,
+      "frame": 201,
+      "offset": -0.2876254916191101
+    },
+    {
+      "pts": 4.5629365,
+      "frame": 202,
+      "offset": -0.28625625371932983
+    },
+    {
+      "pts": 4.5915768,
+      "frame": 203,
+      "offset": -0.28484779596328735
+    },
+    {
+      "pts": 4.6199297,
+      "frame": 204,
+      "offset": -0.2833293378353119
+    },
+    {
+      "pts": 4.6495349,
+      "frame": 205,
+      "offset": -0.2817533612251282
+    },
+    {
+      "pts": 4.6775595,
+      "frame": 206,
+      "offset": -0.2800849378108978
+    },
+    {
+      "pts": 4.7063265,
+      "frame": 207,
+      "offset": -0.2783283591270447
+    },
+    {
+      "pts": 4.7339426,
+      "frame": 208,
+      "offset": -0.27662765979766846
+    },
+    {
+      "pts": 4.7626642,
+      "frame": 209,
+      "offset": -0.2748081684112549
+    },
+    {
+      "pts": 4.7903,
+      "frame": 210,
+      "offset": -0.2729393541812897
+    },
+    {
+      "pts": 4.817745,
+      "frame": 211,
+      "offset": -0.27106860280036926
+    },
+    {
+      "pts": 4.8445657,
+      "frame": 212,
+      "offset": -0.26921072602272034
+    },
+    {
+      "pts": 4.8725698,
+      "frame": 213,
+      "offset": -0.26711225509643555
+    },
+    {
+      "pts": 4.8998071,
+      "frame": 214,
+      "offset": -0.2650885283946991
+    },
+    {
+      "pts": 4.9287593,
+      "frame": 215,
+      "offset": -0.2629375457763672
+    },
+    {
+      "pts": 4.956389,
+      "frame": 216,
+      "offset": -0.2607080936431885
+    },
+    {
+      "pts": 4.9850652,
+      "frame": 217,
+      "offset": -0.2584363520145416
+    },
+    {
+      "pts": 5.0122314,
+      "frame": 218,
+      "offset": -0.2562142014503479
+    },
+    {
+      "pts": 5.0399599,
+      "frame": 219,
+      "offset": -0.2538306713104248
+    },
+    {
+      "pts": 5.067575,
+      "frame": 220,
+      "offset": -0.25143760442733765
+    },
+    {
+      "pts": 5.0954262,
+      "frame": 221,
+      "offset": -0.2490537315607071
+    },
+    {
+      "pts": 5.1231283,
+      "frame": 222,
+      "offset": -0.24653293192386627
+    },
+    {
+      "pts": 5.1517228,
+      "frame": 223,
+      "offset": -0.24399574100971222
+    },
+    {
+      "pts": 5.1781853,
+      "frame": 224,
+      "offset": -0.24153374135494232
+    },
+    {
+      "pts": 5.2065469,
+      "frame": 225,
+      "offset": -0.2388051599264145
+    },
+    {
+      "pts": 5.2345245,
+      "frame": 226,
+      "offset": -0.2361333966255188
+    },
+    {
+      "pts": 5.2629686,
+      "frame": 227,
+      "offset": -0.23340268433094025
+    },
+    {
+      "pts": 5.2900454,
+      "frame": 228,
+      "offset": -0.23066258430480957
+    },
+    {
+      "pts": 5.3270224,
+      "frame": 229,
+      "offset": -0.2278444916009903
+    },
+    {
+      "pts": 5.3536694,
+      "frame": 230,
+      "offset": -0.2243189662694931
+    },
+    {
+      "pts": 5.3869379,
+      "frame": 231,
+      "offset": -0.22096334397792816
+    },
+    {
+      "pts": 5.4128343,
+      "frame": 232,
+      "offset": -0.21810318529605865
+    },
+    {
+      "pts": 5.4409841,
+      "frame": 233,
+      "offset": -0.21516428887844086
+    },
+    {
+      "pts": 5.4689088,
+      "frame": 234,
+      "offset": -0.21220508217811584
+    },
+    {
+      "pts": 5.4977427,
+      "frame": 235,
+      "offset": -0.2090921252965927
+    },
+    {
+      "pts": 5.5259071,
+      "frame": 236,
+      "offset": -0.20608562231063843
+    },
+    {
+      "pts": 5.5542384,
+      "frame": 237,
+      "offset": -0.20302607119083405
+    },
+    {
+      "pts": 5.5814956,
+      "frame": 238,
+      "offset": -0.1998591274023056
+    },
+    {
+      "pts": 5.6092687,
+      "frame": 239,
+      "offset": -0.19683420658111572
+    },
+    {
+      "pts": 5.6389987,
+      "frame": 240,
+      "offset": -0.19373449683189392
+    },
+    {
+      "pts": 5.6670384,
+      "frame": 241,
+      "offset": -0.19027023017406464
+    },
+    {
+      "pts": 5.6947341,
+      "frame": 242,
+      "offset": -0.1871347725391388
+    },
+    {
+      "pts": 5.7228079,
+      "frame": 243,
+      "offset": -0.18400287628173828
+    },
+    {
+      "pts": 5.7501466,
+      "frame": 244,
+      "offset": -0.18078692257404327
+    },
+    {
+      "pts": 5.7767538,
+      "frame": 245,
+      "offset": -0.1776934266090393
+    },
+    {
+      "pts": 5.8045947,
+      "frame": 246,
+      "offset": -0.1744687855243683
+    },
+    {
+      "pts": 5.831769,
+      "frame": 247,
+      "offset": -0.17129209637641907
+    },
+    {
+      "pts": 5.859077,
+      "frame": 248,
+      "offset": -0.16814874112606049
+    },
+    {
+      "pts": 5.8881678,
+      "frame": 249,
+      "offset": -0.16475458443164825
+    },
+    {
+      "pts": 5.9158747,
+      "frame": 250,
+      "offset": -0.16141238808631897
+    },
+    {
+      "pts": 5.9426154,
+      "frame": 251,
+      "offset": -0.1583433747291565
+    },
+    {
+      "pts": 5.9705326,
+      "frame": 252,
+      "offset": -0.1549871265888214
+    },
+    {
+      "pts": 5.9983534,
+      "frame": 253,
+      "offset": -0.1517391800880432
+    },
+    {
+      "pts": 6.0260682,
+      "frame": 254,
+      "offset": -0.1484706699848175
+    },
+    {
+      "pts": 6.0542573,
+      "frame": 255,
+      "offset": -0.1452452838420868
+    },
+    {
+      "pts": 6.0826923,
+      "frame": 256,
+      "offset": -0.14181803166866302
+    },
+    {
+      "pts": 6.1096693,
+      "frame": 257,
+      "offset": -0.13862177729606628
+    },
+    {
+      "pts": 6.1375521,
+      "frame": 258,
+      "offset": -0.13535469770431519
+    },
+    {
+      "pts": 6.1655333,
+      "frame": 259,
+      "offset": -0.13206343352794647
+    },
+    {
+      "pts": 6.1925179,
+      "frame": 260,
+      "offset": -0.12892337143421173
+    },
+    {
+      "pts": 6.2207852,
+      "frame": 261,
+      "offset": -0.1257317215204239
+    },
+    {
+      "pts": 6.248459,
+      "frame": 262,
+      "offset": -0.12244220077991486
+    },
+    {
+      "pts": 6.2743067,
+      "frame": 263,
+      "offset": -0.11940822005271912
+    },
+    {
+      "pts": 6.3018354,
+      "frame": 264,
+      "offset": -0.11630339175462723
+    },
+    {
+      "pts": 6.3297684,
+      "frame": 265,
+      "offset": -0.11306200176477432
+    },
+    {
+      "pts": 6.3587478,
+      "frame": 266,
+      "offset": -0.10985919088125229
+    },
+    {
+      "pts": 6.3862597,
+      "frame": 267,
+      "offset": -0.10665003210306168
+    },
+    {
+      "pts": 6.4146329,
+      "frame": 268,
+      "offset": -0.10346821695566177
+    },
+    {
+      "pts": 6.4406144,
+      "frame": 269,
+      "offset": -0.1006157249212265
+    },
+    {
+      "pts": 6.468042,
+      "frame": 270,
+      "offset": -0.09751500189304352
+    },
+    {
+      "pts": 6.4956573,
+      "frame": 271,
+      "offset": -0.09448010474443436
+    },
+    {
+      "pts": 6.5236853,
+      "frame": 272,
+      "offset": -0.0914967954158783
+    },
+    {
+      "pts": 6.5522985,
+      "frame": 273,
+      "offset": -0.08838463574647903
+    },
+    {
+      "pts": 6.5785822,
+      "frame": 274,
+      "offset": -0.08552699536085129
+    },
+    {
+      "pts": 6.6057763,
+      "frame": 275,
+      "offset": -0.08267122507095337
+    },
+    {
+      "pts": 6.6336249,
+      "frame": 276,
+      "offset": -0.07975577563047409
+    },
+    {
+      "pts": 6.6606723,
+      "frame": 277,
+      "offset": -0.07693668454885483
+    },
+    {
+      "pts": 6.6895838,
+      "frame": 278,
+      "offset": -0.074051633477211
+    },
+    {
+      "pts": 6.717019,
+      "frame": 279,
+      "offset": -0.071267269551754
+    },
+    {
+      "pts": 6.7427269,
+      "frame": 280,
+      "offset": -0.06864191591739655
+    },
+    {
+      "pts": 6.771078,
+      "frame": 281,
+      "offset": -0.06589493155479431
+    },
+    {
+      "pts": 6.797938,
+      "frame": 282,
+      "offset": -0.06326194107532501
+    },
+    {
+      "pts": 6.8253234,
+      "frame": 283,
+      "offset": -0.060754306614398956
+    },
+    {
+      "pts": 6.8520076,
+      "frame": 284,
+      "offset": -0.0582122802734375
+    },
+    {
+      "pts": 6.8800335,
+      "frame": 285,
+      "offset": -0.05560149624943733
+    },
+    {
+      "pts": 6.9062686,
+      "frame": 286,
+      "offset": -0.05322641134262085
+    },
+    {
+      "pts": 6.9350208,
+      "frame": 287,
+      "offset": -0.05068633332848549
+    },
+    {
+      "pts": 6.9624469,
+      "frame": 288,
+      "offset": -0.048200443387031555
+    },
+    {
+      "pts": 6.9904798,
+      "frame": 289,
+      "offset": -0.045912232249975204
+    },
+    {
+      "pts": 7.0182856,
+      "frame": 290,
+      "offset": -0.04354734718799591
+    },
+    {
+      "pts": 7.0433416,
+      "frame": 291,
+      "offset": -0.041426148265600204
+    },
+    {
+      "pts": 7.0705697,
+      "frame": 292,
+      "offset": -0.03924790769815445
+    },
+    {
+      "pts": 7.0983098,
+      "frame": 293,
+      "offset": -0.037070874124765396
+    },
+    {
+      "pts": 7.125448,
+      "frame": 294,
+      "offset": -0.03498019278049469
+    },
+    {
+      "pts": 7.1532001,
+      "frame": 295,
+      "offset": -0.03299897909164429
+    },
+    {
+      "pts": 7.1813173,
+      "frame": 296,
+      "offset": -0.03092244639992714
+    },
+    {
+      "pts": 7.2074981,
+      "frame": 297,
+      "offset": -0.0290178544819355
+    },
+    {
+      "pts": 7.2369789,
+      "frame": 298,
+      "offset": -0.02705267257988453
+    },
+    {
+      "pts": 7.2649855,
+      "frame": 299,
+      "offset": -0.025171898305416107
+    },
+    {
+      "pts": 7.2936714,
+      "frame": 300,
+      "offset": -0.02334246039390564
+    },
+    {
+      "pts": 7.3221921,
+      "frame": 301,
+      "offset": -0.021611176431179047
+    },
+    {
+      "pts": 7.3510153,
+      "frame": 302,
+      "offset": -0.019899675622582436
+    },
+    {
+      "pts": 7.3776717,
+      "frame": 303,
+      "offset": -0.018324146047234535
+    },
+    {
+      "pts": 7.4066552,
+      "frame": 304,
+      "offset": -0.016729742288589478
+    },
+    {
+      "pts": 7.436029,
+      "frame": 305,
+      "offset": -0.015207660384476185
+    },
+    {
+      "pts": 7.4590008,
+      "frame": 306,
+      "offset": -0.014027435332536697
+    },
+    {
+      "pts": 7.4877381,
+      "frame": 307,
+      "offset": -0.012653724290430546
+    },
+    {
+      "pts": 7.5161043,
+      "frame": 308,
+      "offset": -0.011321533471345901
+    },
+    {
+      "pts": 7.5423572,
+      "frame": 309,
+      "offset": -0.01015450432896614
+    },
+    {
+      "pts": 7.5708839,
+      "frame": 310,
+      "offset": -0.008978140540421009
+    },
+    {
+      "pts": 7.6850617,
+      "frame": 311,
+      "offset": -0.004989382810890675
+    },
+    {
+      "pts": 7.7132158,
+      "frame": 312,
+      "offset": -0.004151308909058571
+    },
+    {
+      "pts": 7.7489313,
+      "frame": 313,
+      "offset": -0.0032494785264134407
+    },
+    {
+      "pts": 7.7761879,
+      "frame": 314,
+      "offset": -0.0025893242564052343
+    },
+    {
+      "pts": 7.809733,
+      "frame": 315,
+      "offset": -0.002016520593315363
+    },
+    {
+      "pts": 7.8388837,
+      "frame": 316,
+      "offset": -0.0014186919433996081
+    },
+    {
+      "pts": 7.8673,
+      "frame": 317,
+      "offset": -0.0009836823446676135
+    },
+    {
+      "pts": 7.8954875,
+      "frame": 318,
+      "offset": -0.0006488978979177773
+    },
+    {
+      "pts": 7.9237085,
+      "frame": 319,
+      "offset": -0.0003721386310644448
+    },
+    {
+      "pts": 7.9512492,
+      "frame": 320,
+      "offset": -0.0001806020736694336
+    },
+    {
+      "pts": 7.9775204,
+      "frame": 321,
+      "offset": -6.040334847057238e-05
+    },
+    {
+      "pts": 8.0054689,
+      "frame": 322,
+      "offset": -3.2365323932026513e-06
+    },
+    {
+      "pts": 8.0325817,
+      "frame": 323,
+      "offset": -0.0
+    },
+    {
+      "pts": 8.061117,
+      "frame": 324,
+      "offset": -0.0
+    },
+    {
+      "pts": 8.088697,
+      "frame": 325,
+      "offset": -0.0
+    },
+    {
+      "pts": 8.1158329,
+      "frame": 326,
+      "offset": -0.0
+    }
+  ],
+  "selectedSourceFrames": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    18,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    25,
+    26,
+    27,
+    28,
+    29,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    45,
+    46,
+    47,
+    48,
+    49,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    68,
+    69,
+    70,
+    71,
+    72,
+    74,
+    75,
+    76,
+    77,
+    78,
+    80,
+    81,
+    82,
+    83,
+    84,
+    85,
+    87,
+    88,
+    89,
+    90,
+    91,
+    93,
+    94,
+    95,
+    96,
+    98,
+    99,
+    100,
+    101,
+    103,
+    104,
+    105,
+    106,
+    107,
+    109,
+    110,
+    111,
+    112,
+    113,
+    115,
+    116,
+    117,
+    118,
+    120,
+    121,
+    122,
+    123,
+    124,
+    126,
+    127,
+    128,
+    129,
+    130,
+    132,
+    133,
+    134,
+    135,
+    136,
+    137,
+    139,
+    139,
+    139,
+    139,
+    140,
+    141,
+    142,
+    143,
+    144,
+    145,
+    147,
+    148,
+    149,
+    150,
+    151,
+    152,
+    153,
+    155,
+    156,
+    157,
+    158,
+    159,
+    161,
+    162,
+    163,
+    164,
+    165,
+    167,
+    168,
+    169,
+    170,
+    171,
+    173,
+    174,
+    175,
+    176,
+    177,
+    179,
+    179,
+    181,
+    182,
+    183,
+    184,
+    185,
+    186,
+    188,
+    189,
+    190,
+    191,
+    192,
+    194,
+    195,
+    196,
+    197,
+    198,
+    200,
+    201,
+    202,
+    203,
+    204,
+    206,
+    207,
+    208,
+    209,
+    210,
+    212,
+    213,
+    214,
+    215,
+    216,
+    218,
+    219,
+    220,
+    221,
+    223,
+    224,
+    225,
+    226,
+    227,
+    229,
+    230,
+    231,
+    232,
+    233,
+    235,
+    236,
+    237,
+    238,
+    240,
+    241,
+    242,
+    243,
+    244,
+    246,
+    247,
+    248,
+    249,
+    250,
+    252,
+    253,
+    254,
+    255,
+    256,
+    258,
+    259,
+    260,
+    261,
+    261,
+    261,
+    262,
+    263,
+    264,
+    265,
+    266,
+    267,
+    268,
+    270,
+    271,
+    272
+  ]
+}

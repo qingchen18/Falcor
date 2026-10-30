@@ -1,0 +1,142 @@
+{
+  "files": [
+    {
+      "path": "analytic-quality.json",
+      "method": "utf8-lf",
+      "sha256": "9efe08bfb0e99e9d779f619415240e6ad8c3802499516bb39d3088bcc5758bbd",
+      "bytes": 8828
+    },
+    {
+      "path": "analytic-reference.json",
+      "method": "utf8-lf",
+      "sha256": "7f04a18f792d2b62e449d9e886adb6fc30f24d0c39905466eaaa4cad8158b3f2",
+      "bytes": 843
+    },
+    {
+      "path": "contracts.json",
+      "method": "utf8-lf",
+      "sha256": "0e938de5a1f2a0ea2cf1e64e66aaf4e73e98424996af6697182cfd66b462e86f",
+      "bytes": 7398
+    },
+    {
+      "path": "density-fast-parity.json",
+      "method": "utf8-lf",
+      "sha256": "0c9e8a3a158db9d5c02f0dc366c00022a0dbda237c4115fac0ba0d8e4e9228ae",
+      "bytes": 235
+    },
+    {
+      "path": "dolly-validation.json",
+      "method": "utf8-lf",
+      "sha256": "dc5e3e104f790cb1cb97a37840a55c67e052bebaa5c9048b22ffc03f931aa3b7",
+      "bytes": 44455
+    },
+    {
+      "path": "images/Analytic-Comparison.png",
+      "method": "binary",
+      "sha256": "416b5be5b5639bf7efe876589525b5660d439b9069422b69668af253ef993f37",
+      "bytes": 176221
+    },
+    {
+      "path": "images/Analytic-Reference.png",
+      "method": "binary",
+      "sha256": "ba4e7f64f40346c968f7675fb7dfadd8156eef32948ee3096812b9489d223a08",
+      "bytes": 114520
+    },
+    {
+      "path": "images/Cube-Closeups.png",
+      "method": "binary",
+      "sha256": "c3f3ceb292cebaf39898f2cdda9e0a3ae15c11754f6cb6cbd47bb049bdb2f105",
+      "bytes": 436775
+    },
+    {
+      "path": "images/image-contract.json",
+      "method": "utf8-lf",
+      "sha256": "66d2964d54e423c677f97d2927640d7adbd4d44684d1e347ea744d460a6bdd07",
+      "bytes": 561
+    },
+    {
+      "path": "images/Room-Comparison.png",
+      "method": "binary",
+      "sha256": "0d6a864a20cb378467fe3e4fec3dfa30f981518845cfc3ba76e588b93eb552d7",
+      "bytes": 1631463
+    },
+    {
+      "path": "launcher-test.json",
+      "method": "utf8-lf",
+      "sha256": "2ee70af4fbecd3dfb6e6d1be052e18924aa76e6b7100511a208bcac80b3842bc",
+      "bytes": 188
+    },
+    {
+      "path": "log-retention.json",
+      "method": "utf8-lf",
+      "sha256": "f93f23387aee68d05b985f9b6ffeb1f7d7741ea739b61345b07f7051edb03a0c",
+      "bytes": 19965
+    },
+    {
+      "path": "performance/gpu-frames.jsonl",
+      "method": "utf8-lf",
+      "sha256": "bd7a899b00e9426edda61eba3efaaa5317ae4a755b07e48cf946de0ddde9df2a",
+      "bytes": 401358
+    },
+    {
+      "path": "performance/runs.json",
+      "method": "utf8-lf",
+      "sha256": "b1751a63dd03bea0a9d1f0a2f2d9056662431fcfd67767ce2c2f926eb8d44db3",
+      "bytes": 10511
+    },
+    {
+      "path": "performance/window-frames.jsonl",
+      "method": "utf8-lf",
+      "sha256": "0f43d09f7d19920383cd20154e1fe426d0c6c74df0e0a3d08d38a738a63f3296",
+      "bytes": 135423
+    },
+    {
+      "path": "performance.json",
+      "method": "utf8-lf",
+      "sha256": "50b790459552e2387c0681be5058d5d1bbe6bed88e3b823d8736ff53a9e55d63",
+      "bytes": 3700
+    },
+    {
+      "path": "README.md",
+      "method": "utf8-lf",
+      "sha256": "df082842a4d5b365afea831113fcf605c91aeaed885a0e6c292ad0b030e41908",
+      "bytes": 1014
+    },
+    {
+      "path": "retention-events.jsonl",
+      "method": "utf8-lf",
+      "sha256": "26e1e19453e05e1d07df286e248e798cbb714cfb0c52e9cd97a80be6c1b74706",
+      "bytes": 48055
+    },
+    {
+      "path": "source-after.json",
+      "method": "utf8-lf",
+      "sha256": "41ee88facf4a268b2577eb254a5905191a8eb74ef80640a398a9943f7d5de40f",
+      "bytes": 20275
+    },
+    {
+      "path": "summary.json",
+      "method": "utf8-lf",
+      "sha256": "595e7032b39019328eb44e24bda8b00d8dd77e54482d35ae232264531555e3e0",
+      "bytes": 11836
+    },
+    {
+      "path": "video-variant.json",
+      "method": "utf8-lf",
+      "sha256": "dd22fe4583bd11bdd9a6cdc099d90d02ee59e1375d8683f7253b1a93d8329eac",
+      "bytes": 232
+    },
+    {
+      "path": "views.json",
+      "method": "utf8-lf",
+      "sha256": "57b66c094002df173d73b48f940854b1adbd9dc21a51967181a8f065ff1409bb",
+      "bytes": 1897
+    },
+    {
+      "path": "window.json",
+      "method": "utf8-lf",
+      "sha256": "e836f0557d85f83d3617c784ae24cd21a00824fe7bb7c997238dee6ae9b0a023",
+      "bytes": 1470
+    }
+  ]
+}

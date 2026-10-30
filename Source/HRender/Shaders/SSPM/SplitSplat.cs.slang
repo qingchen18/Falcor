@@ -1,9 +1,14 @@
 #include "Surface.slangh"
+#include "Boundary.slangh"
 // Current-frame photon density estimation before camera composition. Indirect
 // support is separable and restricted to the receiver surface on both axes.
 // Bandwidth and normalization never depend on measured photon brightness.
 cbuffer PerFrame { uint2 screenDim; uint gIndirectRadius; float3 gCameraPosition; };
+#if HRENDER_SURFACE_BOUNDARY
+#define gFastDensity 1
+#else
 #define gFastDensity HRENDER_FAST_DENSITY
+#endif
 #define gDensityMode HRENDER_DENSITY_MODE
 Texture2D<float4> gPosW;
 Texture2D<float4> gPhotonRadiance;
@@ -18,6 +23,31 @@ RWTexture2D<float4> gHorizontalOutput;
 RWTexture2D<float4> gDirectOutput;
 RWByteAddressBuffer gBoundaryOutput;
 RWTexture2D<float4> gPhotonRadianceFinal;
+#if HRENDER_SURFACE_BOUNDARY >= 2
+StructuredBuffer<BoundaryPrimaryTile> gBoundaryPrimaryTiles;
+groupshared uint continuousPlane;
+
+void classifyDensityGroup(uint2 tile,uint thread,bool horizontal)
+{
+    if(thread==0u)
+    {
+        uint2 dimensions=(screenDim+7u)/8u;
+        BoundaryPrimaryTile center=gBoundaryPrimaryTiles[tile.y*dimensions.x+tile.x];
+        bool same=center.valid!=0u;
+        [unroll] for(int direction=-1;direction<=1;direction+=2)
+        {
+            int2 q=int2(tile)+(horizontal?int2(direction,0):int2(0,direction));
+            if(any(q<0)||any(q>=int2(dimensions))) {same=false;continue;}
+            BoundaryPrimaryTile other=gBoundaryPrimaryTiles[uint(q.y)*dimensions.x+uint(q.x)];
+            same=same && other.valid!=0u && center.instanceID==other.instanceID &&
+                dot(center.normal,other.normal)>.99999f &&
+                abs(center.planeDistance-other.planeDistance)<=max(2e-5f,min(center.footprint,other.footprint)*.025f);
+        }
+        continuousPlane=same?1u:0u;
+    }
+    GroupMemoryBarrierWithGroupSync();
+}
+#endif
 
 // One-axis halo: under 11 KiB of shared storage, with O(radius) work per pixel.
 groupshared float3 positions[176], normals[176], narrowFlux[196];
@@ -30,6 +60,9 @@ groupshared float narrowArea[196];
 
 void loadReceiver(uint i,int2 p)
 {
+#if HRENDER_SURFACE_BOUNDARY >= 2
+    if(continuousPlane!=0u) {footprints[i]=1.f;return;}
+#endif
     bool inside=all(p>=0)&&all(p<int2(screenDim));
     float4 n=inside?gReceiverNormal[p]:float4(0.f);
     footprints[i]=n.w;normals[i]=n.xyz;
@@ -39,6 +72,9 @@ void loadReceiver(uint i,int2 p)
 
 bool same(uint c,uint q)
 {
+#if HRENDER_SURFACE_BOUNDARY >= 2
+    if(continuousPlane!=0u) return true;
+#endif
     return footprints[q]>0.f && gameSameSurface(positions[c],normals[c],instances[c],
         positions[q],normals[q],instances[q],footprints[c],float(gIndirectRadius+1u));
 }
@@ -54,6 +90,9 @@ float receiverArea(uint i)
 [numthreads(8,8,1)]
 void horizontal(uint3 id:SV_DispatchThreadID,uint3 tid:SV_GroupThreadID,uint3 gid:SV_GroupID)
 {
+#if HRENDER_SURFACE_BOUNDARY >= 2
+    classifyDensityGroup(gid.xy,tid.y*8u+tid.x,true);
+#endif
     for(uint i=tid.y*8u+tid.x;i<176u;i+=64u)
     {
         int2 p=int2(gid.xy*8u)+int2(i%22u,i/22u)-int2(7,0);
@@ -66,6 +105,9 @@ void horizontal(uint3 id:SV_DispatchThreadID,uint3 tid:SV_GroupThreadID,uint3 gi
 #endif
         if(gDensityMode==1u) indirectFlux[i].w=inside&&footprints[i]>0.f?receiverArea(i):0.f;
         if(gFastDensity!=0u) narrowFlux[i]=inside?gPhotonRadiance[p].rgb:float3(0.f);
+#if HRENDER_SURFACE_BOUNDARY
+        narrowArea[i]=inside?gPhotonRadiance[p].w:0.f;
+#endif
     }
     GroupMemoryBarrierWithGroupSync();
     if(any(id.xy>=screenDim)) return;
@@ -99,14 +141,30 @@ void horizontal(uint3 id:SV_DispatchThreadID,uint3 tid:SV_GroupThreadID,uint3 gi
     if(gFastDensity!=0u)
     {
         float3 direct={};
-        [unroll] for(int x=-3;x<=3;++x) direct+=narrowFlux[uint(int(c)+x)];
+        float area=0.f;
+        [unroll] for(int x=-3;x<=3;++x)
+        {
+            uint q=uint(int(c)+x);
+#if HRENDER_SURFACE_BOUNDARY
+            if(!same(c,q)) continue;
+            area+=narrowArea[q];
+#endif
+            direct+=narrowFlux[q];
+        }
+#if HRENDER_SURFACE_BOUNDARY
+        gDirectOutput[id.xy]=float4(direct,area);
+#else
         gDirectOutput[id.xy]=float4(direct,1.f);
+#endif
     }
 }
 
 [numthreads(8,8,1)]
 void main(uint3 id:SV_DispatchThreadID,uint3 tid:SV_GroupThreadID,uint3 gid:SV_GroupID)
 {
+#if HRENDER_SURFACE_BOUNDARY >= 2
+    classifyDensityGroup(gid.xy,tid.y*8u+tid.x,false);
+#endif
     for(uint i=tid.y*8u+tid.x;i<176u;i+=64u)
     {
         int2 p=int2(gid.xy*8u)+int2(i%8u,i/8u)-int2(0,7);
@@ -122,7 +180,7 @@ void main(uint3 id:SV_DispatchThreadID,uint3 tid:SV_GroupThreadID,uint3 gid:SV_G
         bool inside=all(p>=0)&&all(p<int2(screenDim));
         narrowFlux[i]=inside?(gFastDensity!=0u?gDirectHorizontal[p].rgb:gPhotonRadiance[p].rgb):float3(0.f);
 #if HRENDER_SURFACE_FLUX
-        narrowArea[i]=inside?gPhotonRadiance[p].w:0.f;
+        narrowArea[i]=inside?(gFastDensity!=0u?gDirectHorizontal[p].w:gPhotonRadiance[p].w):0.f;
 #endif
     }
     GroupMemoryBarrierWithGroupSync();
@@ -131,7 +189,20 @@ void main(uint3 id:SV_DispatchThreadID,uint3 tid:SV_GroupThreadID,uint3 gid:SV_G
     uint small=(tid.y+3u)*directStride+tid.x+(gFastDensity!=0u?0u:3u);
     float3 narrow={};float4 wide={};
     if(gFastDensity!=0u)
-        [unroll] for(int y=-3;y<=3;++y) narrow+=narrowFlux[uint(int(small)+y*8)];
+    {
+        float area=0.f;
+        [unroll] for(int y=-3;y<=3;++y)
+        {
+#if HRENDER_SURFACE_BOUNDARY
+            if(!same(c,uint(int(c)+y*8))) continue;
+            area+=narrowArea[uint(int(small)+y*8)];
+#endif
+            narrow+=narrowFlux[uint(int(small)+y*8)];
+        }
+#if HRENDER_SURFACE_BOUNDARY
+        narrow=area>0.f?narrow/area:float3(0.f);
+#endif
+    }
     else
     {
 #if HRENDER_SURFACE_FLUX
@@ -200,5 +271,10 @@ void main(uint3 id:SV_DispatchThreadID,uint3 tid:SV_GroupThreadID,uint3 gid:SV_G
             indirect=lerp(indirect,nearEstimate,blend);
         }
     }
+#if HRENDER_SURFACE_BOUNDARY
+    // 接收图与折射后的相机终点是两种映射，不能借用终点的有效标记。
+    gPhotonRadianceFinal[id.xy]=float4(footprints[c]>0.f?narrow+indirect:float3(0.f),1.f);
+#else
     gPhotonRadianceFinal[id.xy]=float4(gPosW[id.xy].w>.5f?narrow+indirect:float3(0.f),1.f);
+#endif
 }

@@ -2,6 +2,7 @@
 // Local compatibility sampling and safe float-CAS screen accumulation live outside Falcor core.
 #include "Utils/Math/MathConstants.slangh"
 #include "Surface.slangh"
+#include "Boundary.slangh"
 import HRender.Shaders.LegacySampling;
 import Scene.Raytracing;
 import Utils.Math.MathHelpers;
@@ -51,16 +52,43 @@ Texture2D<int> gLightSample;
 #include "PathSequence.slangh"
 StructuredBuffer<uint> gNumPhotonsPerEmissive;
 Texture2D<float4> gDiffuseDepth;
-#if HRENDER_GAME_SURFACE
+#if HRENDER_GAME_SURFACE || HRENDER_SURFACE_BOUNDARY
 Texture2D<float4> gReceiverNormal;
 Texture2D<uint2> gReceiverSurface;
 #endif
 #if HRENDER_GAME_SURFACE >= 3
 Texture2D<uint> gReceiverOwners;
 Texture2D<float4> gSecondaryPosition;
+RWByteAddressBuffer gSecondaryFluxBits;
+#endif
+#if HRENDER_GAME_SURFACE >= 3 || HRENDER_SURFACE_BOUNDARY >= 2
 Texture2D<float4> gTerminalNormal;
 Texture2D<uint2> gTerminalSurface;
-RWByteAddressBuffer gSecondaryFluxBits;
+#endif
+#if HRENDER_SURFACE_BOUNDARY >= 2
+Texture2D<float4> gPosW;
+StructuredBuffer<uint> gBoundaryPageIDs;
+StructuredBuffer<BoundaryPatch> gBoundaryPatches;
+RWStructuredBuffer<BoundaryCell> gBoundaryCells;
+StructuredBuffer<BoundaryPrimaryTile> gBoundaryPrimaryTiles;
+
+void accumulateBoundary(uint cell,float3 value,bool indirect)
+{
+    [unroll] for(uint channel=0u;channel<3u;++channel)
+    {
+        uint expected=indirect?gBoundaryCells[cell].indirectBits[channel]:gBoundaryCells[cell].narrowBits[channel];
+        [loop] while(true)
+        {
+            uint original;
+            if(indirect) InterlockedCompareExchange(gBoundaryCells[cell].indirectBits[channel],expected,
+                asuint(asfloat(expected)+value[channel]),original);
+            else InterlockedCompareExchange(gBoundaryCells[cell].narrowBits[channel],expected,
+                asuint(asfloat(expected)+value[channel]),original);
+            if(original==expected) break;
+            expected=original;
+        }
+    }
+}
 #endif
 #if HRENDER_GAME_SURFACE >= 4
 Texture2D<uint> gRareOwners;
@@ -84,7 +112,13 @@ struct RayData
     float3 origin;
     bool terminated;
     float3 direction;
+#if HRENDER_SURFACE_BOUNDARY
+    // C2 复用原漫反射状态字携带实例索引，避免扩大 DXR payload。
+    // 0 表示非漫反射；其余值为 instanceID+1，所有原来的真假判断保持一致。
+    uint diffuseHit;
+#else
     bool diffuseHit;
+#endif
     HRenderPhotonGenerator sg;
     float3 normal;
 #if HRENDER_SCATTER_SAMPLING
@@ -300,8 +334,10 @@ void closestHit(inout RayData data : SV_RayPayload, BuiltInTriangleIntersectionA
 #if HRENDER_PHOTON_DIAGNOSTICS
     data.rejectedDiffuseReceiver = false;
 #endif
+#if HRENDER_GAME_SURFACE || HRENDER_SURFACE_BOUNDARY
 #if HRENDER_GAME_SURFACE
     data.instanceID = instanceID.index;
+#endif
     data.normal = sd.getOrientedFaceNormal();
 #else
     data.normal = sd.faceN;
@@ -311,7 +347,11 @@ void closestHit(inout RayData data : SV_RayPayload, BuiltInTriangleIntersectionA
     if (sd.mtl.getMaterialType() != MaterialType::Standard || float(sd.mtl.getIoR()) <= 1.0001f)
         independentReceiver = properties.roughness > gSpecRoughCutoff && !properties.isTransmissive &&
             any(properties.diffuseReflectionAlbedo > 1e-6f) && all(properties.specularReflectionAlbedo <= 1e-6f);
+#if HRENDER_SURFACE_BOUNDARY
+    data.diffuseHit = independentReceiver ? instanceID.index+1u : 0u;
+#else
     data.diffuseHit = independentReceiver;
+#endif
     data.independentArrival = independentReceiver;
     data.origin = vertex.posW; // Only used if continuation fails; valid continuations overwrite it below.
     if (independentReceiver) countEvent(8);
@@ -369,6 +409,9 @@ void closestHit(inout RayData data : SV_RayPayload, BuiltInTriangleIntersectionA
     data.thp *= sample.weight;
     data.diffuseHit = independentReceiver || sample.isLobe(LobeType::Diffuse) ||
         (sample.isLobe(LobeType::Reflection) && properties.roughness > gSpecRoughCutoff);
+#if HRENDER_SURFACE_BOUNDARY
+    data.diffuseHit = data.diffuseHit!=0u ? instanceID.index+1u : 0u;
+#endif
     if (!all(isfinite(data.thp)) || any(data.thp < 0.f))
     {
         data.terminated = true;
@@ -561,6 +604,31 @@ void rayGen()
                         uint2 pixel = uint2(coord * float2(screenDim));
                         uint layer = 0u;
                         bool accepted = abs(ndc.z - gDiffuseDepth[pixel].w) <= gDepthTolerance;
+#if HRENDER_SURFACE_BOUNDARY >= 2
+                        uint arrivalInstance=data.diffuseHit-1u;
+                        accepted=boundaryPrimaryFast(data.origin,data.normal,arrivalInstance,0.f,int2(pixel),screenDim,
+                            gBoundaryPrimaryTiles,gDiffuseDepth,gReceiverNormal,gReceiverSurface);
+#elif HRENDER_SURFACE_BOUNDARY
+                        accepted=boundaryPrimary(data.origin,data.normal,data.diffuseHit-1u,
+                            gReceiverNormal[pixel].w,int2(pixel),gDiffuseDepth,gReceiverNormal,gReceiverSurface);
+#endif
+#if HRENDER_SURFACE_BOUNDARY >= 2
+                        uint boundaryCell=0xffffffffu;
+                        if(!accepted)
+                        {
+                            uint address=boundaryAddress(pixel,screenDim);
+                            [unroll] for(uint lane=0;lane<kBoundaryLanes;++lane)
+                            {
+                                uint page=gBoundaryPageIDs[address+lane];
+                                if(page==0xffffffffu) continue;
+                                GameReceiver r=boundaryPatchReceiver(gBoundaryPatches[page]);
+                                uint cell=page*64u+(pixel.y%8u)*8u+pixel.x%8u;
+                                if(gBoundaryCells[cell].area>0.f && gameSameSurface(r.position,r.normal,r.instanceID,
+                                    data.origin,data.normal,arrivalInstance,r.footprint,32.f))
+                                {boundaryCell=cell;accepted=true;break;}
+                            }
+                        }
+#endif
 #if HRENDER_GAME_SURFACE
                         float4 n = gReceiverNormal[pixel];
                         accepted = n.w > 0.f && abs(ndc.z - gDiffuseDepth[pixel].w) <= 4.f * gDepthTolerance &&
@@ -601,6 +669,10 @@ void rayGen()
 #endif
                             if (all(isfinite(contribution)) && all(contribution >= 0.f))
                             {
+#if HRENDER_SURFACE_BOUNDARY >= 2
+                                if(boundaryCell!=0xffffffffu) accumulateBoundary(boundaryCell,contribution,!wasSpecular && bounce!=0u);
+                                else
+#endif
                                 accumulatePhoton(pixel, contribution, layer, !wasSpecular && bounce!=0u);
 #if HRENDER_PHOTON_DIAGNOSTICS
                                 recordDiagnostic(wasSpecular ? 5u : (bounce==0u ? 3u : 4u),contribution,

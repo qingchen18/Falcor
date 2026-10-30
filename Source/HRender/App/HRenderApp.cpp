@@ -209,6 +209,7 @@ void HRenderApp::configurePipeline(RenderContext* context)
                 settings.fastDensity=mOptions.gameFastDensity;
                 settings.cacheLightLayout=mOptions.gameCacheLightLayout;
                 settings.surfaceFlux=mOptions.gameSurfaceFlux;
+                settings.surfaceBoundary=mOptions.gameSurfaceBoundary;
                 settings.independentDeposit = mOptions.gameIndependentDeposit;
             }
             mpSSPM = std::make_shared<SSPM>(settings);
@@ -798,6 +799,7 @@ void HRenderApp::saveEvidence(const ref<Fbo>& target, bool snapshot)
                 {"traceMode",settings.traceMode},
                 {"fastDensity",settings.fastDensity},
                 {"surfaceFlux",settings.surfaceFlux},
+                {"surfaceBoundary",settings.surfaceBoundary},
                 {"radiometricContract",settings.surfaceFlux ? "incoming photon flux / world receiver area; albedo/pi and camera throughput once" : "legacy fixed research scale"},
                 {"photonSeed",settings.randomSeed},
                 {"pathSequence",settings.traceMode==5u ? "Original emission/specular prefix; 32D indirect Sobol and hashed tail" :
@@ -809,6 +811,7 @@ void HRenderApp::saveEvidence(const ref<Fbo>& target, bool snapshot)
         mReport["sspmSurfaceResources"] = mpSSPM->getSurfaceResourceUsage();
         mReport["lightLayout"] = mpSSPM->getLightLayoutStats();
         mReport["sspmPhotonDiagnostics"] = mpSSPM->getPhotonDiagnostics();
+        mReport["surfaceBoundary"] = mpSSPM->getBoundaryStats();
         mReport["globalComponent"] = settings.globalComponent;
         mReport["gameScatter"]={{"mode",settings.scatterSampling},{"cellSize",settings.scatterCellSize},
             {"scope","Current-frame directional strata; original PDFs and BSDF weights; no radiance history"}};
@@ -1167,6 +1170,7 @@ void HRenderApp::onGuiRender(Gui* gui)
             mOptions.gameFastDensity=settings.fastDensity;
             mOptions.gameCacheLightLayout=settings.cacheLightLayout;
             mOptions.gameSurfaceFlux=settings.surfaceFlux;
+            mOptions.gameSurfaceBoundary=settings.surfaceBoundary;
             mOptions.gameIndependentDeposit = settings.independentDeposit;
             mpVBuffer->setGameReceiverMetadata(settings.surfaceMode != 0u || settings.splitEstimate);
         }
@@ -1242,6 +1246,7 @@ int runMain(int argc, char** argv)
     args::Flag gameFastDensity(parser,"fast","Separable identical 7x7 direct/caustic density.",{"game-fast-density"});
     args::Flag gameCacheLayout(parser,"cache","Reuse exactly identical emitter indices and quotas, never photon radiance.",{"game-cache-light-layout"});
     args::Flag gameSurfaceFlux(parser,"surface-flux","C1: actual emitter quotas and world receiver area; requires split density mode 0.",{"game-surface-flux"});
+    args::ValueFlag<uint32_t> gameSurfaceBoundary(parser,"boundary","C2: 0 C1 control, 1 strict geometry, 2 bounded current-frame receiver patches.",{"game-surface-boundary"},0u);
     args::ValueFlag<std::string> gameEvidenceSeeds(parser,"seeds","Headless quality diagnostics: independent photon seeds, reset sample index each frame.",{"game-evidence-seeds"});
     args::ValueFlag<std::string> videoPipe(parser,"pipe","Stream an eight-second dolly to a Windows named pipe.",{"dolly-video-pipe"});
     args::ValueFlag<uint32_t> gameIndirectRadius(parser,"pixels","Indirect Global support radius 3..7.",{"game-indirect-radius"},7u);
@@ -1356,6 +1361,7 @@ int runMain(int argc, char** argv)
     options.gameFastDensity=bool(gameFastDensity);
     options.gameCacheLightLayout=bool(gameCacheLayout);
     options.gameSurfaceFlux=bool(gameSurfaceFlux);
+    options.gameSurfaceBoundary=args::get(gameSurfaceBoundary);
     if ((options.gameFastDensity && !options.gameSplitEstimate) || (options.gameTraceMode!=0u && options.gameScatterSampling!=0u))
         throw std::invalid_argument("Fast density requires split estimate; prepared materials require original scatter mode.");
     if (options.gameDepositMode>1u || options.gameDensityMode>2u || options.gameTraceMode>5u ||

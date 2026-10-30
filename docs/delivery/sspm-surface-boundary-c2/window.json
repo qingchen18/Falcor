@@ -1,0 +1,49 @@
+{
+  "c1": {
+    "runs": [
+      {
+        "run": "window-r0-c1",
+        "samples": 911,
+        "p50": 10.705699998652562,
+        "p95": 12.252049993549008,
+        "max": 14.312500003143214,
+        "meanFps": 92.50693520256573,
+        "resourcePayloadBytes": 58064132,
+        "allocation": {
+          "mode": 0,
+          "capacityPatches": 0,
+          "scope": "Current-frame geometry-selected 8x8 receiver patches; real photon packets, no radiance history or image denoising."
+        }
+      }
+    ],
+    "p50": 10.705699998652562,
+    "p95": 12.252049993549008
+  },
+  "c2": {
+    "runs": [
+      {
+        "run": "window-r0-c2",
+        "samples": 911,
+        "p50": 11.401499999919906,
+        "p95": 13.407600003120024,
+        "max": 15.366699997684918,
+        "meanFps": 85.92585843369568,
+        "resourcePayloadBytes": 73950884,
+        "allocation": {
+          "mode": 2,
+          "capacityPatches": 4096,
+          "scope": "Current-frame geometry-selected 8x8 receiver patches; real photon packets, no radiance history or image denoising.",
+          "requestedPatches": 2029,
+          "planeSlotCollisions": 0,
+          "affectedTerminalPixels": 12705,
+          "capacityOverflow": 0,
+          "validReceiverCells": 88912,
+          "cellsWithPhotonFlux": 47063
+        }
+      }
+    ],
+    "p50": 11.401499999919906,
+    "p95": 13.407600003120024
+  },
+  "extraP50Ms": 0.6958000012673438
+}

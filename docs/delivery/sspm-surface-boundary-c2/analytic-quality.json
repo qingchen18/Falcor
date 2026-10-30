@@ -1,0 +1,326 @@
+{
+  "c1": {
+    "singleFrames": [
+      {
+        "seed": 1337,
+        "boundaryNRMSE": 0.6616860481085215,
+        "litNRMSE": 0.23300878569507297,
+        "litZeroPixels": 7391,
+        "shadowMeanRGB": [
+          0.005396423760493288,
+          0.0026971141382816713,
+          0.000899038058614267
+        ]
+      },
+      {
+        "seed": 2112,
+        "boundaryNRMSE": 0.648106905982355,
+        "litNRMSE": 0.23142199114059558,
+        "litZeroPixels": 7405,
+        "shadowMeanRGB": [
+          0.005274572000635973,
+          0.002636213039364439,
+          0.00087873769556239
+        ]
+      },
+      {
+        "seed": 4099,
+        "boundaryNRMSE": 0.6386934126456638,
+        "litNRMSE": 0.23197336728198947,
+        "litZeroPixels": 7207,
+        "shadowMeanRGB": [
+          0.00521815154763241,
+          0.002608014286446258,
+          0.0008693381106256787
+        ]
+      },
+      {
+        "seed": 7301,
+        "boundaryNRMSE": 0.6520023420002806,
+        "litNRMSE": 0.2310587263022805,
+        "litZeroPixels": 7558,
+        "shadowMeanRGB": [
+          0.0052961271942539865,
+          0.0026469862504121806,
+          0.0008823287642713089
+        ]
+      },
+      {
+        "seed": 104729,
+        "boundaryNRMSE": 0.658235032749542,
+        "litNRMSE": 0.2321831868874223,
+        "litZeroPixels": 7349,
+        "shadowMeanRGB": [
+          0.005433468057923867,
+          0.0027156287439773544,
+          0.0009052095964816005
+        ]
+      },
+      {
+        "seed": 65537,
+        "boundaryNRMSE": 0.648026273181221,
+        "litNRMSE": 0.23224975880951185,
+        "litZeroPixels": 7343,
+        "shadowMeanRGB": [
+          0.005363251322620366,
+          0.0026805346565816194,
+          0.0008935115676970314
+        ]
+      },
+      {
+        "seed": 8191,
+        "boundaryNRMSE": 0.6535116432385669,
+        "litNRMSE": 0.23228869672125338,
+        "litZeroPixels": 7244,
+        "shadowMeanRGB": [
+          0.00542232770599303,
+          0.002710060834694347,
+          0.0009033536258039649
+        ]
+      },
+      {
+        "seed": 12289,
+        "boundaryNRMSE": 0.6399321970582048,
+        "litNRMSE": 0.23273757718542443,
+        "litZeroPixels": 7397,
+        "shadowMeanRGB": [
+          0.005335860862108125,
+          0.002666845002419096,
+          0.0008889483490763503
+        ]
+      }
+    ],
+    "boundaryNRMSEMean": 0.6500242318705445,
+    "meanImageBoundaryNRMSE": 0.5956028015884921,
+    "allocation": {
+      "mode": 0,
+      "capacityPatches": 0,
+      "scope": "Current-frame geometry-selected 8x8 receiver patches; real photon packets, no radiance history or image denoising."
+    }
+  },
+  "strict": {
+    "singleFrames": [
+      {
+        "seed": 1337,
+        "boundaryNRMSE": 0.2782599874285321,
+        "litNRMSE": 0.23318521361111408,
+        "litZeroPixels": 7806,
+        "shadowMeanRGB": [
+          0.00136219925160671,
+          0.0006808225447832943,
+          0.00022694084392490616
+        ]
+      },
+      {
+        "seed": 2112,
+        "boundaryNRMSE": 0.28238189844413386,
+        "litNRMSE": 0.2315169556742238,
+        "litZeroPixels": 7800,
+        "shadowMeanRGB": [
+          0.0014268998398851485,
+          0.0007131596758359956,
+          0.00023771988786028427
+        ]
+      },
+      {
+        "seed": 4099,
+        "boundaryNRMSE": 0.28237609226984567,
+        "litNRMSE": 0.23207505512589613,
+        "litZeroPixels": 7605,
+        "shadowMeanRGB": [
+          0.001485957950994658,
+          0.0007426767202279982,
+          0.00024755890216704917
+        ]
+      },
+      {
+        "seed": 7301,
+        "boundaryNRMSE": 0.28600883701537966,
+        "litNRMSE": 0.231231120800877,
+        "litZeroPixels": 7966,
+        "shadowMeanRGB": [
+          0.001350599075823868,
+          0.0006750248158252895,
+          0.00022500826777978268
+        ]
+      },
+      {
+        "seed": 104729,
+        "boundaryNRMSE": 0.28525906258594025,
+        "litNRMSE": 0.23233726490824683,
+        "litZeroPixels": 7752,
+        "shadowMeanRGB": [
+          0.0013986704569750597,
+          0.0006990507292295258,
+          0.0002330169053627931
+        ]
+      },
+      {
+        "seed": 65537,
+        "boundaryNRMSE": 0.28699382299708925,
+        "litNRMSE": 0.2324752206078573,
+        "litZeroPixels": 7750,
+        "shadowMeanRGB": [
+          0.0014620640580668568,
+          0.0007307346348481892,
+          0.00024357820684763537
+        ]
+      },
+      {
+        "seed": 8191,
+        "boundaryNRMSE": 0.2834994691562509,
+        "litNRMSE": 0.23244973174841554,
+        "litZeroPixels": 7643,
+        "shadowMeanRGB": [
+          0.0014650512446477896,
+          0.0007322276196705411,
+          0.00024407586858254037
+        ]
+      },
+      {
+        "seed": 12289,
+        "boundaryNRMSE": 0.27892697270423816,
+        "litNRMSE": 0.23293632430458824,
+        "litZeroPixels": 7818,
+        "shadowMeanRGB": [
+          0.0014806384713168773,
+          0.0007400180635418139,
+          0.0002466726831226649
+        ]
+      }
+    ],
+    "boundaryNRMSEMean": 0.2829632678251762,
+    "meanImageBoundaryNRMSE": 0.20490334443470007,
+    "allocation": {
+      "mode": 1,
+      "capacityPatches": 0,
+      "scope": "Current-frame geometry-selected 8x8 receiver patches; real photon packets, no radiance history or image denoising."
+    },
+    "newLitZeroPixelsPerSeed": [
+      434,
+      434,
+      434,
+      436,
+      434,
+      436,
+      434,
+      434
+    ]
+  },
+  "c2": {
+    "singleFrames": [
+      {
+        "seed": 1337,
+        "boundaryNRMSE": 0.2100816409975958,
+        "litNRMSE": 0.23284889818389098,
+        "litZeroPixels": 7372,
+        "shadowMeanRGB": [
+          0.0013775755417111703,
+          0.0006885075618222502,
+          0.0002295025163396937
+        ]
+      },
+      {
+        "seed": 2112,
+        "boundaryNRMSE": 0.21432314133248595,
+        "litNRMSE": 0.23117796026133325,
+        "litZeroPixels": 7366,
+        "shadowMeanRGB": [
+          0.0014332668020015304,
+          0.0007163418616056535,
+          0.00023878061648414573
+        ]
+      },
+      {
+        "seed": 4099,
+        "boundaryNRMSE": 0.21486573341227302,
+        "litNRMSE": 0.2317393891133788,
+        "litZeroPixels": 7171,
+        "shadowMeanRGB": [
+          0.0014934581689953152,
+          0.0007464253034329504,
+          0.00024880842997744237
+        ]
+      },
+      {
+        "seed": 7301,
+        "boundaryNRMSE": 0.22046237480295006,
+        "litNRMSE": 0.23089912959179842,
+        "litZeroPixels": 7530,
+        "shadowMeanRGB": [
+          0.001353391213847208,
+          0.0006764203167438619,
+          0.0002254734347909403
+        ]
+      },
+      {
+        "seed": 104729,
+        "boundaryNRMSE": 0.21777040066991604,
+        "litNRMSE": 0.23199646317752146,
+        "litZeroPixels": 7318,
+        "shadowMeanRGB": [
+          0.0014100192583666063,
+          0.0007047228211440078,
+          0.0002349076027729393
+        ]
+      },
+      {
+        "seed": 65537,
+        "boundaryNRMSE": 0.22007323269901952,
+        "litNRMSE": 0.23213740233840413,
+        "litZeroPixels": 7314,
+        "shadowMeanRGB": [
+          0.0014674300796675525,
+          0.0007334165540859627,
+          0.0002444721799397635
+        ]
+      },
+      {
+        "seed": 8191,
+        "boundaryNRMSE": 0.21482568701264337,
+        "litNRMSE": 0.23210663264026196,
+        "litZeroPixels": 7209,
+        "shadowMeanRGB": [
+          0.0014741920051398669,
+          0.0007367961404734151,
+          0.0002455987088585553
+        ]
+      },
+      {
+        "seed": 12289,
+        "boundaryNRMSE": 0.20674205579692623,
+        "litNRMSE": 0.2325868449685381,
+        "litZeroPixels": 7384,
+        "shadowMeanRGB": [
+          0.0014885399295099279,
+          0.0007439671853123061,
+          0.0002479890570599649
+        ]
+      }
+    ],
+    "boundaryNRMSEMean": 0.21489303334047624,
+    "meanImageBoundaryNRMSE": 0.07810302211455362,
+    "allocation": {
+      "mode": 2,
+      "capacityPatches": 4096,
+      "scope": "Current-frame geometry-selected 8x8 receiver patches; real photon packets, no radiance history or image denoising.",
+      "requestedPatches": 243,
+      "planeSlotCollisions": 0,
+      "affectedTerminalPixels": 3218,
+      "capacityOverflow": 0,
+      "validReceiverCells": 12432,
+      "cellsWithPhotonFlux": 98
+    },
+    "newLitZeroPixelsPerSeed": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "boundaryImprovement": 0.6694076577390222
+}

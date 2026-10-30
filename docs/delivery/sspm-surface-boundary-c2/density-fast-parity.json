@@ -1,0 +1,14 @@
+{
+  "water": {
+    "relativeL2": 1.1001089236493587e-09,
+    "maxAbs": 2.384185791015625e-07
+  },
+  "plane": {
+    "relativeL2": 0.0,
+    "maxAbs": 0.0
+  },
+  "occlusion": {
+    "relativeL2": 0.0,
+    "maxAbs": 0.0
+  }
+}

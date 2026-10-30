@@ -47,6 +47,7 @@ public:
         bool fastDensity = false; // 直接项和焦散的同一个 7x7 核分解为两次 7-tap。
         bool cacheLightLayout = false; // 仅复用完全相同的发射布局，不缓存光子或光照。
         bool surfaceFlux = false; // C1：光子包按实际发射配额加权，密度按接收面的世界面积归一化。
+        uint32_t surfaceBoundary = 0; // C2：0 C1 对照，1 仅几何校验，2 本帧稀疏接收块。
         float bilateralSigma = 10.f;
         float bilateralRangeSigma = 0.1f;
     };
@@ -87,6 +88,7 @@ public:
     const Statistics& getStats() const { return mStatistics; }
     nlohmann::ordered_json getSurfaceResourceUsage() const;
     nlohmann::ordered_json getLightLayoutStats() const;
+    const nlohmann::ordered_json& getBoundaryStats() const { return mBoundaryStats; }
     const nlohmann::ordered_json& getPhotonDiagnostics() const { return mPhotonDiagnostics; }
     bool isIndependentDepositCompiled() const { return mIndependentDepositCompiled; }
     void recordTimings(); // Called after the pipeline's single benchmark synchronization.
@@ -107,6 +109,8 @@ private:
     void splatPhotons(Falcor::RenderContext* context);
     void postProcess(Falcor::RenderContext* context);
     void buildReceiverLayer(Falcor::RenderContext* context);
+    void buildBoundaryReceivers(Falcor::RenderContext* context);
+    void estimateBoundaryDensity(Falcor::RenderContext* context);
     Settings mSettings;
     Statistics mStatistics;
     Falcor::ref<Falcor::Program> mpGenerateProgram;
@@ -131,6 +135,14 @@ private:
     Falcor::ref<Falcor::Buffer> mpIndirectFluxBits;
     Falcor::ref<Falcor::Buffer> mpPathDirections;
     Falcor::ref<Falcor::Buffer> mpBoundaryHorizontal;
+    Falcor::ref<Falcor::ComputePass> mpBoundaryTag, mpBoundaryAllocate, mpBoundaryDensity;
+    Falcor::ref<Falcor::Program> mpBoundaryBuild;
+    Falcor::ref<Falcor::RtProgramVars> mpBoundaryVars;
+    Falcor::ref<Falcor::Buffer> mpBoundaryOwners, mpBoundaryPageIDs, mpBoundaryAllocator;
+    Falcor::ref<Falcor::Buffer> mpBoundaryPatches, mpBoundaryCells, mpBoundaryFinal;
+    Falcor::ref<Falcor::ComputePass> mpBoundaryClassify;
+    Falcor::ref<Falcor::Buffer> mpBoundaryDemand, mpBoundaryPrimaryTiles;
+    nlohmann::ordered_json mBoundaryStats;
     nlohmann::ordered_json mPhotonDiagnostics;
     Falcor::ref<Falcor::Texture> mpLightSamples;
     Falcor::ref<Falcor::Buffer> mpPhotonsPerTriangle;

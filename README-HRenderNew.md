@@ -67,6 +67,16 @@ quality at equal cost, tracing overhead, and dynamic water frame times.
 ## SurfaceFlux C1 energy calibration
 
 `Start-HRender-SurfaceFlux.bat` enables world receiver area normalization at 1920x1080.
-The original launchers remain available. Calibration covers Lambert receivers; the next stage
+The original launchers remain available. Calibration covers Lambert receivers; SurfaceBoundary C2
 addresses cube boundary artifacts. See the [C1 review](docs/optimization/SSPM-SurfaceFlux-C1-Review.md)
 and [saved calibration and performance data](docs/delivery/sspm-surface-flux-c1/README.md).
+
+## SurfaceBoundary C2 geometry candidate
+
+`Start-HRender-SurfaceBoundary.bat` opens the 1920x1080 calibrated surface-boundary candidate.
+It uses current-frame geometric receivers and real photon flux, without NRD, image denoising,
+or radiance history. The eight single-frame boundary errors improve by 66.94%; GPU P50 costs
+an extra 0.639 ms, above the 0.5 ms target, so the default remains unchanged.
+See the [C2 review](docs/optimization/SSPM-SurfaceBoundary-C2-Review.md),
+[saved evidence](docs/delivery/sspm-surface-boundary-c2/README.md), and
+[next-stage side/upward/rotation bug plan](docs/optimization/SSPM-View-Bugs-Next-Stage-Plan.md).
