@@ -60,3 +60,6 @@ image denoising or radiance history. The original Balanced and Stage 1 launchers
 This candidate improves measured Global error but misses the original quality and GPU-cost targets;
 it does not replace the default. See the [Stage 2 review](docs/optimization/SSPM-Realtime-Stage2-Review.md)
 and [saved comparison data](docs/delivery/sspm-realtime-stage2/README.md).
+
+The [Stage 3 plan](docs/optimization/SSPM-Realtime-Stage3-Plan.md) focuses on Global single-frame
+quality at equal cost, tracing overhead, and dynamic water frame times.
