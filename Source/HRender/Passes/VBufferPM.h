@@ -29,10 +29,12 @@ public:
     void setScene(const Falcor::ref<Falcor::Scene>& scene) override;
     void setSamplingMode(uint32_t mode);
     void setTransmissionPolicy(uint32_t policy);
+    void setCutawayCamera(bool enabled);
     void setAdaptiveSSPM(bool enabled);
     void setEnhancedReceiverCoverage(bool enabled);
     void setGameReceiverMetadata(bool enabled);
     uint32_t getSamplingMode() const { return mSamplingMode; }
+    uint32_t getCutawayEnclosureCount() const { return mCutawayEnclosureCount; }
     void setMaxPathLength(uint32_t value);
     Statistics readStats(Falcor::RenderContext* context) const;
     const Falcor::ref<Falcor::Buffer>& getStatisticsBuffer() const { return mpStatistics; }
@@ -43,10 +45,14 @@ private:
     Falcor::ref<Falcor::Program> mpProgram;
     Falcor::ref<Falcor::RtProgramVars> mpVars;
     Falcor::ref<Falcor::Buffer> mpStatistics;
+    Falcor::ref<Falcor::Buffer> mpCutawayEnclosures;
+    Falcor::float3 mCutawayInterior = {};
+    uint32_t mCutawayEnclosureCount = 0;
     uint32_t mSamplingMode = 1;
     uint32_t mMaxPathLength = 10;
     bool mAdaptiveSSPM = false;
     uint32_t mTransmissionPolicy = 0;
+    bool mCutawayCamera = false;
     bool mEnhancedReceiverCoverage = false;
     bool mGameReceiverMetadata = false;
     bool mReceiverAtlasDirty = true;

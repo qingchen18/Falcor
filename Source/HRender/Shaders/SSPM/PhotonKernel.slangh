@@ -1,0 +1,26 @@
+#ifndef HRENDER_PHOTON_KERNEL
+#define HRENDER_PHOTON_KERNEL
+#ifndef HRENDER_SMOOTH_GLOBAL
+#define HRENDER_SMOOTH_GLOBAL 0
+#endif
+static const uint kDensityHalo=HRENDER_SMOOTH_GLOBAL?8u:7u;
+static const uint kDensityWidth=8u+2u*kDensityHalo;
+
+uint globalKernelRadius(uint radius) {return radius+(HRENDER_SMOOTH_GLOBAL?1u:0u);}
+
+float globalKernelWeight(int offset,uint radius)
+{
+#if HRENDER_SMOOTH_GLOBAL
+    // 匹配旧等权核的二阶矩，避免把单纯增大带宽误当作质量提升。
+    // 通量与几何面积必须同时乘此权重；零光子单元仍保留面积。
+    float r=float(radius),s=r+1.f;
+    float target=r*(r+1.f)/3.f;
+    float m2=s*(s+1.f)/3.f;
+    float m4=s*(s+1.f)*(3.f*s*s+3.f*s-1.f)/15.f;
+    float a=(m2-target)/(m4-target*m2);
+    return max(0.f,1.f-a*float(offset*offset));
+#else
+    return 1.f;
+#endif
+}
+#endif

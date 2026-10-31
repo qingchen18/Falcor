@@ -1,0 +1,38 @@
+{
+  "c2": {
+    "allocation": {
+      "mode": 2,
+      "capacityPatches": 4096,
+      "scope": "Current-frame geometry-selected 8x8 receiver patches; real photon packets, no radiance history or image denoising.",
+      "projection": "original pinhole",
+      "requestedPatches": 2429,
+      "planeSlotCollisions": 0,
+      "affectedTerminalPixels": 17365,
+      "capacityOverflow": 0,
+      "validReceiverCells": 108614,
+      "cellsWithPhotonFlux": 57044
+    },
+    "validZeroRgb": 0
+  },
+  "candidate": {
+    "allocation": {
+      "mode": 3,
+      "capacityPatches": 16384,
+      "scope": "Current-frame geometry-selected 8x8 receiver patches; real photon packets, no radiance history or image denoising.",
+      "projection": "six orthographic surface charts, sparse geometry only",
+      "directionResolution": 512,
+      "planeSlotsPerTile": 8,
+      "worldChartsActive": false,
+      "requestedPatches": 2429,
+      "planeSlotCollisions": 0,
+      "affectedTerminalPixels": 17365,
+      "capacityOverflow": 0,
+      "validReceiverCells": 108614,
+      "cellsWithPhotonFlux": 57044
+    },
+    "validZeroRgb": 0
+  },
+  "relativeL2": 9.433816795636723e-10,
+  "maxAbs": 2.384185791015625e-07,
+  "newZeroRgb": 0
+}

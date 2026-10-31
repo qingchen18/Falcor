@@ -80,3 +80,31 @@ an extra 0.639 ms, above the 0.5 ms target, so the default remains unchanged.
 See the [C2 review](docs/optimization/SSPM-SurfaceBoundary-C2-Review.md),
 [saved evidence](docs/delivery/sspm-surface-boundary-c2/README.md), and
 [next-stage side/upward/rotation bug plan](docs/optimization/SSPM-View-Bugs-Next-Stage-Plan.md).
+
+## ViewStability V1 candidate
+
+`Start-HRender-ViewStability.bat` opens the 1920x1080 current-frame view correction at
+2.6M photons / 10 bounces, with stable light samples. Opaque wall backsides now retain normal
+occlusion; the archived V1 used enclosure cutaway, which is available only with explicit `-CutawayCamera`.
+The matched-width indirect Global photon kernel is enabled in this candidate and can be switched off in the UI.
+Existing launchers retain their comparison settings. No NRD, image denoising or lighting history is used.
+The archived V1 tests have no missing receiver representation in three fixed poses; its upward
+cutaway motion test was about 57 FPS. That historical timing is not a measurement of the corrected launcher.
+This remains an independent candidate.
+See the [V1 results](docs/optimization/SSPM-View-Stability-V1-Results.md) and
+[curated evidence](docs/delivery/sspm-view-stability-v1/README.md).
+
+## ViewQuality V2 candidate
+
+`Start-HRender-ViewQuality.bat` opens the next independent candidate at 1920x1080, 2.6M photons
+and 10 bounces. It preserves normal opaque occlusion, matches the world-chart direct/caustic
+kernel to local projected scale, and evaluates the existing indirect Global kernel with separable
+world-chart computation. Global bandwidth is preserved; shrinking every component exposed coarse
+color cells and was rejected.
+
+The candidate keeps the first two diffuse continuations before applying Max RGB roulette. The
+eight-seed front-wall Global color-direction variance falls about 40% at the same photon count;
+this uses additional tracing work. Existing launchers and renderer comparisons remain available.
+No NRD, RGB image filtering, accumulated film, or lighting history is used. See the
+[V2 results and limits](docs/optimization/SSPM-Color-Visibility-V2-Results.md) for formal timing,
+quality tradeoffs, regression checks and retained evidence.

@@ -1,4 +1,5 @@
 #include "HRenderApp.h"
+#include <cstring>
 #include "Core/AssetResolver.h"
 #include "Core/Pass/ComputePass.h"
 #include "Utils/Timing/Clock.h"
@@ -170,6 +171,7 @@ void HRenderApp::configurePipeline(RenderContext* context)
         const bool game = mOptions.renderer == "sspm-game";
         if (game) { mOptions.denoise = false; mOptions.bilateral = false; mOptions.regenerateEveryFrame = true; }
         mpVBuffer->setTransmissionPolicy(game ? mOptions.gameCameraPolicy : 0u);
+        mpVBuffer->setCutawayCamera(game && mOptions.gameCutawayCamera);
         mpVBuffer->setGameReceiverMetadata(game && (mOptions.gameSurfaceMode != 0u || mOptions.gameSplitEstimate));
         const bool adaptive = mOptions.renderer == "sspm-adaptive" || mOptions.renderer == "sspm-v6";
         mpVBuffer->setAdaptiveSSPM(adaptive);
@@ -181,6 +183,8 @@ void HRenderApp::configurePipeline(RenderContext* context)
         {
             SSPM::Settings settings;
             settings.photonCount = mOptions.photonCount;
+            settings.maxBounces = mOptions.photonMaxBounces;
+            settings.photonSequence = mOptions.gamePhotonSequence;
             settings.randomSeed = mOptions.seed;
             settings.samplingMode = mOptions.samplingMode;
             settings.enableGlobal = mOptions.enableGlobal;
@@ -209,6 +213,7 @@ void HRenderApp::configurePipeline(RenderContext* context)
                 settings.fastDensity=mOptions.gameFastDensity;
                 settings.cacheLightLayout=mOptions.gameCacheLightLayout;
                 settings.surfaceFlux=mOptions.gameSurfaceFlux;
+                settings.smoothGlobal=mOptions.gameSmoothGlobal;
                 settings.surfaceBoundary=mOptions.gameSurfaceBoundary;
                 settings.independentDeposit = mOptions.gameIndependentDeposit;
             }
@@ -412,17 +417,35 @@ void HRenderApp::onFrameRender(RenderContext* context, const ref<Fbo>& target)
             mVideoStart=std::chrono::steady_clock::now();mVideoActive=true;
             mReport["dollyVideo"]={{"width",1920},{"height",1080},{"durationSeconds",8.},
                 {"warmupFrames",48},{"amplitudeWorld",.3f},{"rawFramesOnDisk",false},
+                {"motionMode",mOptions.dollyMotion},{"offsetUnits",mOptions.dollyMotion==2u?"radians":"world units"},
                 {"scope","Real framebuffer timestamps; capture cost excluded from separate performance runs"},
                 {"frames",nlohmann::ordered_json::array()}};
         }
         mVideoPoseSeconds=std::chrono::duration<double>(std::chrono::steady_clock::now()-mVideoStart).count();
         mVideoOffset=-.15f*(1.f-std::cos(float(std::min(mVideoPoseSeconds,8.)*6.283185307179586/8.)));
-        camera->setPosition(mVideoBasePosition+float3(0,0,mVideoOffset));
-        camera->setTarget(mVideoBaseTarget+float3(0,0,mVideoOffset));
+        if(mOptions.dollyMotion!=0u)
+        {
+            const float t=float(std::min(mVideoPoseSeconds,8.));
+            mVideoOffset=t<2.f?0.f:(t<4.f?-.15f*(t-2.f):(t<7.f?-.3f:-.3f*(8.f-t)));
+        }
+        if(mOptions.dollyMotion==2u)
+        {
+            const auto d=mVideoBaseTarget-mVideoBasePosition;
+            const float c=std::cos(mVideoOffset),s=std::sin(mVideoOffset);
+            camera->setPosition(mVideoBasePosition);
+            camera->setTarget(mVideoBasePosition+float3(c*d.x+s*d.z,d.y,-s*d.x+c*d.z));
+        }
+        else
+        {
+            camera->setPosition(mVideoBasePosition+float3(0,0,mVideoOffset));
+            camera->setTarget(mVideoBaseTarget+float3(0,0,mVideoOffset));
+        }
     }
     if (mRenderedFrames && mAppFrameIntervals.size() < 10000 && previousAppSeconds > 0. && std::isfinite(previousAppSeconds))
         mAppFrameIntervals.push_back({{"completedFrame",mRenderedFrames},{"appFrameMs",previousAppSeconds*1000.}});
-    if (mpScene && (mOptions.cameraStepX != 0.f || mOptions.cameraStepZ != 0.f) && mRenderedFrames > 0)
+    if (mpScene && (mOptions.cameraStepX != 0.f || mOptions.cameraStepZ != 0.f) && mRenderedFrames > 0 &&
+        (!mOptions.cameraMotionStart || mRenderedFrames+1>=mOptions.cameraMotionStart) &&
+        (!mOptions.cameraMotionEnd || mRenderedFrames+1<=mOptions.cameraMotionEnd))
     {
         auto camera = mpScene->getCamera();
         camera->setPosition(camera->getPosition() + float3(mOptions.cameraStepX, 0, mOptions.cameraStepZ));
@@ -524,6 +547,32 @@ void HRenderApp::onFrameRender(RenderContext* context, const ref<Fbo>& target)
         }
         mPreviousViewProjection = state.viewProjection;
         if (mOptions.selfTest && mRenderedFrames == 0) validateMaterials(context);
+    }
+    if(mpSSPM && mOptions.gameSequenceReport)
+    {
+        const auto& s=mpSSPM->getStats();
+        mReport["photonSequenceFrames"].push_back({{"frame",mRenderedFrames+1},{"sampleOrdinal",s.samplingOrdinal},
+            {"cameraRefresh",s.cameraRefresh},{"frameSinceReset",s.frameSinceReset},
+            {"photonCount",mpSSPM->getSettings().photonCount},{"maxBounces",mpSSPM->getSettings().maxBounces}});
+    }
+    if(mpSSPM && mOptions.gameRoiSeries)
+    {
+        // 仅诊断：同步读回本帧 HDR 后保存少量样本，绝不反馈渲染或用于计时。
+        auto texture=mpResources->getTexture("finalOutput");
+        require(texture->getWidth()==1920u && texture->getHeight()==1080u && texture->getFormat()==ResourceFormat::RGBA32Float,
+            "ROI diagnostics require 1920x1080 RGBA32F");
+        const auto bytes=context->readTextureSubresource(texture.get(),0);
+        require(bytes.size()==size_t(1920)*1080*16u,"ROI diagnostic texture layout");
+        auto values=nlohmann::ordered_json::array();
+        for(uint32_t y=450u;y<700u;y+=16u)
+            for(uint32_t x=750u;x<1250u;x+=16u)
+            {
+                std::array<float,3> value;
+                std::memcpy(value.data(),bytes.data()+(size_t(y)*1920u+x)*16u,sizeof(value));
+                values.push_back(value);
+            }
+        mReport["photonRoiFrames"].push_back({{"frame",mRenderedFrames+1},{"values",values}});
+        mReport["photonRoiScope"]="CPU-only linear HDR samples, x=750..1249 y=450..699 stride=16; no rendering feedback or timing evidence";
     }
     ++mRenderedFrames;
     if (mVideoActive)
@@ -777,6 +826,10 @@ void HRenderApp::saveEvidence(const ref<Fbo>& target, bool snapshot)
     {
         const auto& settings = mpSSPM->getSettings();
         mReport["samplingMode"] = settings.samplingMode;
+        mReport["photonMaxBounces"] = settings.maxBounces;
+        mReport["photonSequence"] = settings.photonSequence;
+        mReport["cutawayCamera"] = mOptions.gameCutawayCamera;
+        mReport["cutawayEnclosureInstances"] = mpVBuffer->getCutawayEnclosureCount();
         mReport["photonCount"] = settings.photonCount;
         mReport["enableGlobal"] = settings.enableGlobal;
         mReport["enableCaustic"] = settings.enableCaustic;
@@ -799,6 +852,7 @@ void HRenderApp::saveEvidence(const ref<Fbo>& target, bool snapshot)
                 {"traceMode",settings.traceMode},
                 {"fastDensity",settings.fastDensity},
                 {"surfaceFlux",settings.surfaceFlux},
+                {"smoothGlobal",settings.smoothGlobal},
                 {"surfaceBoundary",settings.surfaceBoundary},
                 {"radiometricContract",settings.surfaceFlux ? "incoming photon flux / world receiver area; albedo/pi and camera throughput once" : "legacy fixed research scale"},
                 {"photonSeed",settings.randomSeed},
@@ -1153,6 +1207,8 @@ void HRenderApp::onGuiRender(Gui* gui)
         {
             const auto& settings = mpSSPM->getSettings();
             mOptions.photonCount=settings.photonCount;
+            mOptions.photonMaxBounces=settings.maxBounces;
+            mOptions.gamePhotonSequence=settings.photonSequence;
             mOptions.gameGlobalRetention = settings.rejectionProbability;
             mOptions.gameRouletteMode = settings.rouletteMode;
             mOptions.gameEmissionStrata = uint32_t(settings.stratifiedEmission);
@@ -1170,6 +1226,7 @@ void HRenderApp::onGuiRender(Gui* gui)
             mOptions.gameFastDensity=settings.fastDensity;
             mOptions.gameCacheLightLayout=settings.cacheLightLayout;
             mOptions.gameSurfaceFlux=settings.surfaceFlux;
+            mOptions.gameSmoothGlobal=settings.smoothGlobal;
             mOptions.gameSurfaceBoundary=settings.surfaceBoundary;
             mOptions.gameIndependentDeposit = settings.independentDeposit;
             mpVBuffer->setGameReceiverMetadata(settings.surfaceMode != 0u || settings.splitEstimate);
@@ -1177,6 +1234,7 @@ void HRenderApp::onGuiRender(Gui* gui)
     }
     if (mOptions.renderer == "sspm-game")
     {
+        if(window.checkbox("Cutaway camera",mOptions.gameCutawayCamera)) mpVBuffer->setCutawayCamera(mOptions.gameCutawayCamera);
         const Gui::DropdownList policies = {{0, "Thesis camera control"}, {1, "Radiance-weighted transmission"}, {2, "Deterministic thesis transmission"}};
         if (window.dropdown("Camera", policies, mOptions.gameCameraPolicy)) configurePipeline(getDevice()->getRenderContext());
     }
@@ -1227,6 +1285,13 @@ int runMain(int argc, char** argv)
     args::Flag noNrd(parser, "", "Bypass NRD.", {"no-nrd"});
     args::Flag captureNoRaw(parser, "", "Keep HDR captures without duplicate raw BIN files (float channels).", {"capture-no-raw"});
     args::ValueFlag<uint32_t> gameCamera(parser, "policy", "Game S2: 0 thesis control, 1 radiance weight, 2 deterministic thesis weight (biased).", {"game-camera-policy"}, 2);
+    args::ValueFlag<uint32_t> photonBounces(parser,"count","SSPM photon segments; camera path limit is independent.",{"photon-max-bounces"},10u);
+    args::ValueFlag<uint32_t> photonSequence(parser,"mode","0 legacy reset, 1 continuous, 2 stable light samples with fresh tracing.",{"game-photon-sequence"},0u);
+    args::Flag cutawayCamera(parser,"","Camera skips opaque backfaces; photon occlusion is unchanged.",{"game-cutaway-camera"});
+    args::Flag sequenceReport(parser,"","Record CPU sample ordinals and camera refresh flags for diagnostics.",{"game-sequence-report"});
+    args::Flag roiSeries(parser,"","Diagnostic CPU HDR samples only; excludes performance timing.",{"game-roi-series"});
+    args::ValueFlag<uint32_t> cameraMotionStart(parser,"frame","First frame with controlled camera step; zero is unrestricted.",{"camera-motion-start-frame"},0u);
+    args::ValueFlag<uint32_t> cameraMotionEnd(parser,"frame","Last frame with controlled camera step; zero is unrestricted.",{"camera-motion-end-frame"},0u);
     args::ValueFlag<float> gameRetention(parser, "probability", "Game Global deposit retention (0,1].", {"game-global-retention"}, .3f);
     args::ValueFlag<uint32_t> gameRoulette(parser, "mode", "Game RR: 0 original, 1/2/3 delayed max RGB, 4 RGB L2.", {"game-roulette-mode"}, 0);
     args::ValueFlag<uint32_t> gameStrata(parser, "mode", "Game analytic emission: 0 original random, 1 equal-area stratified.", {"game-emission-strata"}, 0);
@@ -1237,7 +1302,7 @@ int runMain(int argc, char** argv)
     args::Flag gameIndependent(parser, "", "Separate purely diffuse arrival deposits from continuation sampling.", {"game-independent-deposit"});
     args::ValueFlag<uint32_t> gameGlobalComponent(parser, "component", "Global display contribution: 0 all, 1 direct first bounce, 2 indirect later bounces. Caustic selection is independent.", {"game-global-component"}, 0);
     args::Flag gamePhotonDiagnostics(parser, "", "Collect slow, sharded photon packet moments; exclude from performance measurements.", {"game-photon-diagnostics"});
-    args::ValueFlag<uint32_t> gameScatter(parser,"mode","Photon scattering: 0 original, 1 receiver-cell sequence, 2 photon-index sequence.",{"game-scatter-sampling"},0);
+    args::ValueFlag<uint32_t> gameScatter(parser,"mode","Photon scattering: 0 original, 1 cell rank, 2 photon rank, 3 first two diffuse directions.",{"game-scatter-sampling"},0);
     args::ValueFlag<float> gameScatterCell(parser,"world","Receiver-cell sampling extent.",{"game-scatter-cell"},.05f);
     args::Flag gameSplit(parser,"split","Separate indirect Global photon density.",{"game-split-estimate"});
     args::ValueFlag<uint32_t> gameDeposit(parser,"mode","Photon deposit: 0 original, 1 wave address aggregation.",{"game-deposit-mode"},0u);
@@ -1246,9 +1311,11 @@ int runMain(int argc, char** argv)
     args::Flag gameFastDensity(parser,"fast","Separable identical 7x7 direct/caustic density.",{"game-fast-density"});
     args::Flag gameCacheLayout(parser,"cache","Reuse exactly identical emitter indices and quotas, never photon radiance.",{"game-cache-light-layout"});
     args::Flag gameSurfaceFlux(parser,"surface-flux","C1: actual emitter quotas and world receiver area; requires split density mode 0.",{"game-surface-flux"});
-    args::ValueFlag<uint32_t> gameSurfaceBoundary(parser,"boundary","C2: 0 C1 control, 1 strict geometry, 2 bounded current-frame receiver patches.",{"game-surface-boundary"},0u);
+    args::Flag gameSmoothGlobal(parser,"smooth-global","Matched-second-moment smooth indirect photon density kernel; requires surface flux.",{"game-smooth-global"});
+    args::ValueFlag<uint32_t> gameSurfaceBoundary(parser,"boundary","0 C1, 1 strict, 2 C2, 3 V1 charts, 4 narrow chart detail, 5 experimental all-component scale.",{"game-surface-boundary"},0u);
     args::ValueFlag<std::string> gameEvidenceSeeds(parser,"seeds","Headless quality diagnostics: independent photon seeds, reset sample index each frame.",{"game-evidence-seeds"});
     args::ValueFlag<std::string> videoPipe(parser,"pipe","Stream an eight-second dolly to a Windows named pipe.",{"dolly-video-pipe"});
+    args::ValueFlag<uint32_t> dollyMotion(parser,"motion","0 cosine dolly, 1 translation with stops, 2 yaw with stops.",{"dolly-motion-mode"},0u);
     args::ValueFlag<uint32_t> gameIndirectRadius(parser,"pixels","Indirect Global support radius 3..7.",{"game-indirect-radius"},7u);
     args::Flag asProbe(parser, "", "Run the independent photon acceleration-structure GPU probe.", {"as-probe"});
     args::Flag auxPrecisionProbe(parser, "", "Run the independent auxiliary power GPU probe; requires --headless --clear-only.", {"aux-precision-probe"});
@@ -1340,6 +1407,13 @@ int runMain(int argc, char** argv)
     options.exerciseLifecycle = bool(lifecycle);
     options.renderer = args::get(renderer);
     options.gameCameraPolicy = args::get(gameCamera);
+    options.photonMaxBounces=args::get(photonBounces);options.gamePhotonSequence=args::get(photonSequence);
+    options.gameCutawayCamera=bool(cutawayCamera);options.gameSequenceReport=bool(sequenceReport);
+    options.gameRoiSeries=bool(roiSeries);
+    options.cameraMotionStart=args::get(cameraMotionStart);options.cameraMotionEnd=args::get(cameraMotionEnd);
+    if(!options.photonMaxBounces || options.photonMaxBounces>64u || options.gamePhotonSequence>2u ||
+       (options.cameraMotionEnd && options.cameraMotionStart>options.cameraMotionEnd))
+        throw std::invalid_argument("Invalid photon bounce, sequence or controlled camera interval.");
     options.gameGlobalRetention = args::get(gameRetention);
     options.gameRouletteMode = args::get(gameRoulette);
     options.gameEmissionStrata = args::get(gameStrata);
@@ -1361,6 +1435,7 @@ int runMain(int argc, char** argv)
     options.gameFastDensity=bool(gameFastDensity);
     options.gameCacheLightLayout=bool(gameCacheLayout);
     options.gameSurfaceFlux=bool(gameSurfaceFlux);
+    options.gameSmoothGlobal=bool(gameSmoothGlobal);
     options.gameSurfaceBoundary=args::get(gameSurfaceBoundary);
     if ((options.gameFastDensity && !options.gameSplitEstimate) || (options.gameTraceMode!=0u && options.gameScatterSampling!=0u))
         throw std::invalid_argument("Fast density requires split estimate; prepared materials require original scatter mode.");
@@ -1387,14 +1462,17 @@ int runMain(int argc, char** argv)
             throw std::invalid_argument("Dolly recording requires sspm-game, 1920x1080 and a Windows named pipe.");
         options.videoPipe=pipe;
     }
+    options.dollyMotion=args::get(dollyMotion);
+    if(options.dollyMotion>2u || (bool(dollyMotion) && !videoPipe))
+        throw std::invalid_argument("Dolly motion mode 0..2 requires a recording pipe.");
     options.gameIndirectRadius=args::get(gameIndirectRadius);
     if(options.gameIndirectRadius<3u || options.gameIndirectRadius>7u ||
         ((bool(gameSplit)||bool(gameIndirectRadius)) && options.renderer!="sspm-game") ||
         (options.gameSplitEstimate && options.gameSurfaceMode!=0u))
         throw std::invalid_argument("Split density requires sspm-game, legacy receiver mode and radius 3..7.");
-    if (options.gameScatterSampling>2u || !std::isfinite(options.gameScatterCellSize) || options.gameScatterCellSize<=0.f ||
+    if (options.gameScatterSampling>3u || !std::isfinite(options.gameScatterCellSize) || options.gameScatterCellSize<=0.f ||
         ((bool(gameScatter)||bool(gameScatterCell)) && options.renderer!="sspm-game"))
-        throw std::invalid_argument("Scatter sampling requires sspm-game, mode 0..2 and positive cell size.");
+        throw std::invalid_argument("Scatter sampling requires sspm-game, mode 0..3 and positive cell size.");
     if (options.gameGlobalComponent > 2u || ((bool(gameGlobalComponent) || bool(gamePhotonDiagnostics)) && options.renderer != "sspm-game"))
         throw std::invalid_argument("Global diagnostics require sspm-game and component 0..2.");
     options.captureRaw = !captureNoRaw;

@@ -2,6 +2,8 @@
 #include <algorithm>
 #include <cstring>
 #include <cmath>
+#include "Scene/Animation/AnimationController.h"
+#include <vector>
 
 using namespace Falcor;
 
@@ -69,6 +71,14 @@ void VBufferPM::setTransmissionPolicy(uint32_t policy)
     refresh();
 }
 
+void VBufferPM::setCutawayCamera(bool enabled)
+{
+    if(mCutawayCamera==enabled) return;
+    mCutawayCamera=enabled;
+    mpProgram=nullptr;mpVars=nullptr;
+    refresh();
+}
+
 void VBufferPM::setEnhancedReceiverCoverage(bool enabled)
 {
     if (mEnhancedReceiverCoverage == enabled) return;
@@ -120,6 +130,37 @@ void VBufferPM::createProgram()
     defines.add("PAD_RANDOM_NUMBERS", "0");
     defines.add("HRENDER_WEIGHTED_TRANSMISSION", std::to_string(mTransmissionPolicy));
     defines.add("HRENDER_GAME_RECEIVERS", mGameReceiverMetadata ? "1" : "0");
+    defines.add("HRENDER_CAMERA_CUTAWAY", mCutawayCamera ? "1" : "0");
+    mCutawayEnclosureCount=0;
+    if(mCutawayCamera)
+    {
+        const auto& bounds=mpScene->getSceneBounds();
+        const auto extent=bounds.extent();
+        mCutawayInterior=bounds.center();
+        const auto& matrices=mpScene->getAnimationController()->getGlobalMatrices();
+        std::vector<uint32_t> enclosures(std::max(1u,mpScene->getGeometryInstanceCount()),0u);
+        // 仅对场景边界附近的大型静态平面定义剖视内侧，不按材质名字识别墙壁。
+        for(uint32_t i=0;i<mpScene->getGeometryInstanceCount();++i)
+        {
+            const auto& instance=mpScene->getGeometryInstance(i);
+            if(instance.getType()!=GeometryType::TriangleMesh || instance.isDynamic()) continue;
+            const auto box=mpScene->getMeshBounds(instance.geometryID).transform(matrices.at(instance.globalMatrixID));
+            const auto size=box.extent();
+            for(uint32_t axis=0;axis<3u;++axis)
+            {
+                const uint32_t a=(axis+1u)%3u,b=(axis+2u)%3u;
+                const float tolerance=std::max(1e-5f,extent[axis]*.02f);
+                if(size[axis]<=std::max(1e-5f,extent[axis]*1e-5f) &&
+                   size[a]>=extent[a]*.5f && size[b]>=extent[b]*.5f &&
+                   (std::abs(box.center()[axis]-bounds.minPoint[axis])<=tolerance ||
+                    std::abs(box.center()[axis]-bounds.maxPoint[axis])<=tolerance))
+                    enclosures[i]=1u;
+            }
+            mCutawayEnclosureCount+=enclosures[i];
+        }
+        mpCutawayEnclosures=mpDevice->createStructuredBuffer(sizeof(uint32_t),uint32_t(enclosures.size()),
+            ResourceBindFlags::ShaderResource,MemoryType::DeviceLocal,enclosures.data());
+    }
     mpProgram = Program::create(mpDevice, desc, defines);
     mpVars = RtProgramVars::create(mpDevice, mpProgram, table);
 }
@@ -180,6 +221,11 @@ void VBufferPM::execute(RenderContext* context)
     cb["gHistoryValid"] = mpResources->getFrameState().historyValid ? 1u : 0u;
     cb["gAdaptiveSSPM"] = mAdaptiveSSPM ? 1u : 0u;
     cb["gUpdateReceiverAtlas"] = updateAtlas ? 1u : 0u;
+    if(mCutawayCamera)
+    {
+        cb["gCutawayInterior"]=mCutawayInterior;
+        var["gCutawayEnclosures"]=mpCutawayEnclosures;
+    }
     if (mGameReceiverMetadata)
     {
         const auto p = mpScene->getCamera()->getProjMatrix();

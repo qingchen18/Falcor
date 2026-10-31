@@ -26,6 +26,7 @@ struct Options
     std::filesystem::path report;
     std::filesystem::path captureDirectory;
     std::filesystem::path videoPipe; // Optional bounded stream; no raw-frame files.
+    uint32_t dollyMotion = 0; // 0 原往返；1 平移并停止；2 转向并停止。
     uint32_t frames = 0;
     bool clearOnly = false;
     bool selfTest = false;
@@ -52,7 +53,11 @@ struct Options
     bool gameFastDensity = false;
     bool gameCacheLightLayout = false;
     bool gameSurfaceFlux = false;
+    bool gameSmoothGlobal = false;
     uint32_t gameSurfaceBoundary = 0;
+    uint32_t photonMaxBounces = 10, gamePhotonSequence = 0;
+    bool gameCutawayCamera = false, gameSequenceReport = false, gameRoiSeries = false;
+    uint32_t cameraMotionStart = 0, cameraMotionEnd = 0;
     std::vector<uint32_t> gameEvidenceSeeds;
     bool captureRaw = true;
     uint32_t samplingMode = 1;

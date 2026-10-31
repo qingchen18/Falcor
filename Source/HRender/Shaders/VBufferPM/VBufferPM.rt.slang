@@ -19,7 +19,21 @@ cbuffer PerFrame
     uint gAdaptiveSSPM;
     uint gUpdateReceiverAtlas;
     float2 gGamePixelScale;
+    float3 gCutawayInterior;
 };
+#if HRENDER_CAMERA_CUTAWAY
+StructuredBuffer<uint> gCutawayEnclosures;
+
+bool cutawayBackface(VertexData vertex,GeometryInstanceID instance)
+{
+    if(gCutawayEnclosures[instance.index]==0u) return false;
+    float3 normal=vertex.faceNormalW;
+    float inward=dot(normal,gCutawayInterior-vertex.posW);
+    if(abs(inward)<1e-5f) return false;
+    if(inward<0.f) normal=-normal;
+    return dot(normal,-WorldRayDirection())<0.f;
+}
+#endif
 
 RWTexture2D<PackedHitInfo> gVBuffer;
 RWTexture2D<float4> gViewWorld;
@@ -145,7 +159,16 @@ void primaryAnyHit(inout RayData path, BuiltInTriangleIntersectionAttributes att
 {
     let instance = getGeometryInstanceID();
     VertexData vertex = getVertexData(instance, PrimitiveIndex(), attributes);
-    if (gScene.materials.alphaTest(vertex, gScene.getMaterialID(instance), 0.f)) IgnoreHit();
+    if (gScene.materials.alphaTest(vertex, gScene.getMaterialID(instance), 0.f)) {IgnoreHit();return;}
+#if HRENDER_CAMERA_CUTAWAY
+    // 剖视只影响相机可见性。光子射线仍保留完整墙体遮挡，透射表面背面也保留。
+    if(cutawayBackface(vertex,instance))
+    {
+        ShadingData sd=gScene.materials.prepareShadingData(vertex,gScene.getMaterialID(instance),-WorldRayDirection());
+        let material=gScene.materials.getMaterialInstance(sd,ExplicitLodTextureSampler(0.f));
+        if(!material.getProperties(sd).isTransmissive) IgnoreHit();
+    }
+#endif
 }
 
 [shader("closesthit")]
@@ -257,6 +280,9 @@ void depthAnyHit(inout DepthData depth, BuiltInTriangleIntersectionAttributes at
     let material = gScene.materials.getMaterialInstance(sd, ExplicitLodTextureSampler(0.f));
     let properties = material.getProperties(sd);
     if (gAdaptiveSSPM != 0u ? !isDiffuseReceiver(properties) : properties.roughness <= gRoughnessCutoff) IgnoreHit();
+#if HRENDER_CAMERA_CUTAWAY
+    if(cutawayBackface(vertex,instance) && !properties.isTransmissive) IgnoreHit();
+#endif
 }
 
 [shader("closesthit")]

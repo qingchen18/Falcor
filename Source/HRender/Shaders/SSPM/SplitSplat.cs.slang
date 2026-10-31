@@ -1,5 +1,6 @@
 #include "Surface.slangh"
 #include "Boundary.slangh"
+#include "PhotonKernel.slangh"
 // Current-frame photon density estimation before camera composition. Indirect
 // support is separable and restricted to the receiver surface on both axes.
 // Bandwidth and normalization never depend on measured photon brightness.
@@ -49,11 +50,11 @@ void classifyDensityGroup(uint2 tile,uint thread,bool horizontal)
 }
 #endif
 
-// One-axis halo: under 11 KiB of shared storage, with O(radius) work per pixel.
-groupshared float3 positions[176], normals[176], narrowFlux[196];
-groupshared float4 indirectFlux[176];
-groupshared float footprints[176];
-groupshared uint instances[176];
+// One-axis halo: under 13 KiB of shared storage, with O(radius) work per pixel.
+groupshared float3 positions[8*kDensityWidth], normals[8*kDensityWidth], narrowFlux[196];
+groupshared float4 indirectFlux[8*kDensityWidth];
+groupshared float footprints[8*kDensityWidth];
+groupshared uint instances[8*kDensityWidth];
 #if HRENDER_SURFACE_FLUX
 groupshared float narrowArea[196];
 #endif
@@ -93,9 +94,9 @@ void horizontal(uint3 id:SV_DispatchThreadID,uint3 tid:SV_GroupThreadID,uint3 gi
 #if HRENDER_SURFACE_BOUNDARY >= 2
     classifyDensityGroup(gid.xy,tid.y*8u+tid.x,true);
 #endif
-    for(uint i=tid.y*8u+tid.x;i<176u;i+=64u)
+    for(uint i=tid.y*8u+tid.x;i<8u*kDensityWidth;i+=64u)
     {
-        int2 p=int2(gid.xy*8u)+int2(i%22u,i/22u)-int2(7,0);
+        int2 p=int2(gid.xy*8u)+int2(i%kDensityWidth,i/kDensityWidth)-int2(kDensityHalo,0);
         loadReceiver(i,p);
         bool inside=all(p>=0)&&all(p<int2(screenDim));
         indirectFlux[i]=inside?float4(asfloat(gIndirectFluxBits.Load3((uint(p.y)*screenDim.x+uint(p.x))*12u)),1.f):float4(0.f);
@@ -111,8 +112,8 @@ void horizontal(uint3 id:SV_DispatchThreadID,uint3 tid:SV_GroupThreadID,uint3 gi
     }
     GroupMemoryBarrierWithGroupSync();
     if(any(id.xy>=screenDim)) return;
-    uint c=tid.y*22u+tid.x+7u;
-    float4 sum={},nearSum={};int radius=int(gIndirectRadius);uint boundary=0u;
+    uint c=tid.y*kDensityWidth+tid.x+kDensityHalo;
+    float4 sum={},nearSum={};int radius=int(globalKernelRadius(gIndirectRadius));uint boundary=0u;
     if(footprints[c]>0.f)
         [loop] for(int x=-radius;x<=radius;++x)
         {
@@ -120,7 +121,7 @@ void horizontal(uint3 id:SV_DispatchThreadID,uint3 tid:SV_GroupThreadID,uint3 gi
             bool accepted=same(c,q);
             if(accepted)
             {
-                sum+=indirectFlux[q];
+                sum+=indirectFlux[q]*globalKernelWeight(x,gIndirectRadius);
                 if(gDensityMode==2u && abs(x)<=3) nearSum+=indirectFlux[q];
             }
             else if(gDensityMode==2u)
@@ -165,9 +166,9 @@ void main(uint3 id:SV_DispatchThreadID,uint3 tid:SV_GroupThreadID,uint3 gid:SV_G
 #if HRENDER_SURFACE_BOUNDARY >= 2
     classifyDensityGroup(gid.xy,tid.y*8u+tid.x,false);
 #endif
-    for(uint i=tid.y*8u+tid.x;i<176u;i+=64u)
+    for(uint i=tid.y*8u+tid.x;i<8u*kDensityWidth;i+=64u)
     {
-        int2 p=int2(gid.xy*8u)+int2(i%8u,i/8u)-int2(0,7);
+        int2 p=int2(gid.xy*8u)+int2(i%8u,i/8u)-int2(0,kDensityHalo);
         loadReceiver(i,p);
         bool inside=all(p>=0)&&all(p<int2(screenDim));
         indirectFlux[i]=inside?gIndirectHorizontal[p]:float4(0.f);
@@ -185,7 +186,7 @@ void main(uint3 id:SV_DispatchThreadID,uint3 tid:SV_GroupThreadID,uint3 gid:SV_G
     }
     GroupMemoryBarrierWithGroupSync();
     if(any(id.xy>=screenDim)) return;
-    uint c=(tid.y+7u)*8u+tid.x;
+    uint c=(tid.y+kDensityHalo)*8u+tid.x;
     uint small=(tid.y+3u)*directStride+tid.x+(gFastDensity!=0u?0u:3u);
     float3 narrow={};float4 wide={};
     if(gFastDensity!=0u)
@@ -221,7 +222,7 @@ void main(uint3 id:SV_DispatchThreadID,uint3 tid:SV_GroupThreadID,uint3 gid:SV_G
         narrow=area>0.f?narrow/area:float3(0.f);
 #endif
     }
-    int radius=int(gIndirectRadius);uint verticalMask=0u,verticalBoundary=0u;
+    int radius=int(globalKernelRadius(gIndirectRadius));uint verticalMask=0u,verticalBoundary=0u;
     if(footprints[c]>0.f)
     {
         [loop] for(int y=-radius;y<=radius;++y)
@@ -232,7 +233,7 @@ void main(uint3 id:SV_DispatchThreadID,uint3 tid:SV_GroupThreadID,uint3 gid:SV_G
             {
                 float4 value=indirectFlux[q];
                 if(gDensityMode==2u) value.w=floor(value.w);
-                wide+=value;
+                wide+=value*globalKernelWeight(y,gIndirectRadius);
                 if(gDensityMode==2u) verticalMask|=1u<<uint(y+7);
             }
             else if(gDensityMode==2u)

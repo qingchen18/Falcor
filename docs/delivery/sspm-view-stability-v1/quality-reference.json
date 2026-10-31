@@ -1,0 +1,35 @@
+{
+  "purpose": "Independent high-photon/deeper-path CPU reference, never a real-time input",
+  "photonsPerSingleFrame": 16000000,
+  "maxBounces": 20,
+  "seeds": [
+    900001,
+    900007,
+    900019,
+    900037
+  ],
+  "combined": {
+    "meanRgb": [
+      0.6357552173067712,
+      0.5562549817115874,
+      0.4227170495809882
+    ],
+    "referenceMeanNormalizedVarianceWall": 0.00011955814261455089
+  },
+  "global": {
+    "meanRgb": [
+      0.4373974305392505,
+      0.3558593390472529,
+      0.2430063681023308
+    ],
+    "referenceMeanNormalizedVarianceWall": 0.00031204859260469675
+  },
+  "caustic": {
+    "meanRgb": [
+      0.198357787310995,
+      0.20039564199073373,
+      0.1797106836353564
+    ],
+    "referenceMeanNormalizedVarianceWall": 0.00014481878315564245
+  }
+}

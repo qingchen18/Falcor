@@ -1,9 +1,14 @@
 #ifndef HRENDER_BOUNDARY_HELPERS
 #define HRENDER_BOUNDARY_HELPERS
 #include "Surface.slangh"
+#ifndef HRENDER_SURFACE_BOUNDARY
+#define HRENDER_SURFACE_BOUNDARY 0
+#endif
 
 // 只保存本帧缺失表面的有界 8x8 接收块；不缓存光照或重建邻域颜色。
-static const uint kBoundaryLanes = 4u;
+static const uint kBoundaryLanes = HRENDER_SURFACE_BOUNDARY>=3 ? 8u : 4u;
+static const uint kBoundaryWorldLanes = 8u;
+static const uint kBoundaryCubeSide = 512u;
 struct BoundaryPatch
 {
     uint2 tile; uint owner; uint tableAddress;
@@ -69,5 +74,82 @@ bool boundaryPrimaryFast(float3 position,float3 normal,uint instanceID,float foo
         return instanceID==tile.instanceID && dot(normal,tile.normal)>=.95f &&
             abs(dot(position,tile.normal)-tile.planeDistance)<=max(2e-5f,(footprint>0.f?footprint:tile.footprint)*.15f);
     return boundaryPrimary(position,normal,instanceID,footprint>0.f?footprint:normals[pixel].w,pixel,positions,normals,surfaces,32.f);
+}
+
+// 按接收面法线选择世界正交图，避免相机掠射时把有限表面压成亚像素。
+// 只分配真实终点需要的块，不保存六张完整颜色图，也不缓存光照。
+uint2 boundaryGridDimensions(uint2 screenDim,bool world=false)
+{
+#if HRENDER_SURFACE_BOUNDARY>=3
+    if(world) return uint2(kBoundaryCubeSide,6u*kBoundaryCubeSide);
+#endif
+    return screenDim;
+}
+
+uint boundaryWorldBase(uint2 screenDim)
+{
+    return ((screenDim.x+7u)/8u)*((screenDim.y+7u)/8u)*kBoundaryLanes;
+}
+
+bool boundaryWorldPatch(BoundaryPatch patch,uint2 screenDim)
+{
+    return HRENDER_SURFACE_BOUNDARY>=3 && patch.tableAddress>=boundaryWorldBase(screenDim);
+}
+
+uint boundaryPatchAddress(uint2 pixel,uint2 screenDim,bool world=false)
+{
+    uint2 dimensions=boundaryGridDimensions(screenDim,world);
+    uint slots=world?kBoundaryWorldLanes:kBoundaryLanes;
+    return (world?boundaryWorldBase(screenDim):0u)+((pixel.y/8u)*((dimensions.x+7u)/8u)+pixel.x/8u)*slots;
+}
+
+void boundaryCubeAxes(uint face,out float3 u,out float3 v,out float3 forward)
+{
+    if(face==0u) {u=float3(0,0,-1);v=float3(0,1,0);forward=float3(1,0,0);}
+    else if(face==1u) {u=float3(0,0,1);v=float3(0,1,0);forward=float3(-1,0,0);}
+    else if(face==2u) {u=float3(1,0,0);v=float3(0,0,-1);forward=float3(0,1,0);}
+    else if(face==3u) {u=float3(1,0,0);v=float3(0,0,1);forward=float3(0,-1,0);}
+    else if(face==4u) {u=float3(1,0,0);v=float3(0,1,0);forward=float3(0,0,1);}
+    else {u=float3(-1,0,0);v=float3(0,1,0);forward=float3(0,0,-1);}
+}
+
+float2 boundaryChartCoordinate(float3 position,float3 normal,float3 chartCenter,float chartSide)
+{
+    float3 a=abs(normal);
+    uint axis=a.x>=a.y && a.x>=a.z ? 0u : (a.y>=a.z ? 1u : 2u);
+    uint face=axis*2u+(normal[axis]<0.f?1u:0u);
+    float3 u,v,forward;boundaryCubeAxes(face,u,v,forward);
+    float3 delta=position-chartCenter;
+    float2 coordinate=(float2(dot(delta,u),-dot(delta,v))/chartSide+.5f)*float(kBoundaryCubeSide);
+    coordinate=clamp(coordinate,float2(0.f),float2(float(kBoundaryCubeSide)-1e-4f));
+    coordinate.y+=float(face*kBoundaryCubeSide);
+    return coordinate;
+}
+
+bool boundaryPatchPixelValid(int2 pixel,int2 anchor,uint2 screenDim,bool world=false)
+{
+    if(any(pixel<0)||any(pixel>=int2(boundaryGridDimensions(screenDim,world)))) return false;
+#if HRENDER_SURFACE_BOUNDARY>=3
+    if(world) return pixel.y/int(kBoundaryCubeSide)==anchor.y/int(kBoundaryCubeSide);
+#endif
+    return true;
+}
+
+int2 boundaryClampPatchPixel(int2 pixel,int2 anchor,uint2 screenDim,bool world=false)
+{
+#if HRENDER_SURFACE_BOUNDARY>=3
+    if(world)
+    {
+        int faceBase=(anchor.y/int(kBoundaryCubeSide))*int(kBoundaryCubeSide);
+        return clamp(pixel,int2(0,faceBase),int2(kBoundaryCubeSide-1u,faceBase+int(kBoundaryCubeSide)-1));
+    }
+#endif
+    return clamp(pixel,int2(0),int2(screenDim)-1);
+}
+
+float boundaryChartFootprint(float3 normal,float chartSide)
+{
+    float incidence=max(abs(normal.x),max(abs(normal.y),abs(normal.z)));
+    return max(1e-6f,1.414213562f*chartSide/(float(kBoundaryCubeSide)*max(incidence,1e-6f)));
 }
 #endif

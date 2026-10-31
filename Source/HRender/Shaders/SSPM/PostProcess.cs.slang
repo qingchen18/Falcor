@@ -9,6 +9,8 @@ cbuffer PerFrame
     uint gSurfaceMode;
     uint gFuseGame;
     uint gWeightedCamera;
+    float3 chartCenter;
+    float chartSide;
 };
 Texture2D<float4> gPosW;
 Texture2D<float4> gThp;
@@ -66,6 +68,22 @@ bool boundarySample(int2 pixel,GameReceiver target,out float4 value,out bool spa
 #endif
     return false;
 }
+#if HRENDER_SURFACE_BOUNDARY>=3
+bool boundaryChartSample(int2 pixel,GameReceiver target,out float4 value)
+{
+    value={};
+    uint address=boundaryPatchAddress(uint2(pixel),screenDim,true);
+    [unroll] for(uint lane=0;lane<kBoundaryWorldLanes;++lane)
+    {
+        uint page=gBoundaryPageIDs[address+lane];
+        if(page==0xffffffffu) continue;
+        GameReceiver receiver=boundaryPatchReceiver(gBoundaryPatches[page]);
+        float4 candidate=gBoundaryFinal[page*64u+(uint(pixel.y)%8u)*8u+uint(pixel.x)%8u];
+        if(candidate.w>0.f && boundarySamePlane(target,receiver)) {value=candidate;return true;}
+    }
+    return false;
+}
+#endif
 #endif
 
 float4 sparseKernel(int2 center, float3 position, float3 normal, uint instanceID, float footprint)
@@ -201,6 +219,29 @@ void main(uint3 id : SV_DispatchThreadID)
 #endif
         }
     }
+#if HRENDER_SURFACE_BOUNDARY>=3
+    if(position.w>.5f && (status&1u)==0u)
+    {
+        GameReceiver terminal=boundaryTerminal(id.y*screenDim.x+id.x,screenDim,gPosW,gTerminalNormal,gTerminalSurface);
+        float2 coordinate=boundaryChartCoordinate(position.xyz,terminal.normal,chartCenter,chartSide);
+        int2 center=int2(coordinate),base=int2(floor(coordinate-.5f));
+        float2 fraction=frac(coordinate-.5f);float weight=0.f;bool centerRepresented=false;
+        flux={};
+        [unroll] for(int y=0;y<2;++y)
+        [unroll] for(int x=0;x<2;++x)
+        {
+            int2 q=boundaryClampPatchPixel(base+int2(x,y),center,screenDim,true);
+            float4 value;
+            if(boundaryChartSample(q,terminal,value))
+            {
+                float w=(x?fraction.x:1.f-fraction.x)*(y?fraction.y:1.f-fraction.y);
+                flux.rgb+=w*value.rgb;weight+=w;centerRepresented=centerRepresented||all(q==center);
+            }
+        }
+        if(centerRepresented && weight>1e-6f) {flux.rgb/=weight;status=1u|16u|32u|(weight<.99999f?8u:0u);}
+        else {flux={};status=2u;}
+    }
+#endif
     if (gSurfaceMode >= 2u) gSurfaceStatus[id.xy] = status;
     gSpecularRadianceHitDist[id.xy] = flux;
     // Explicit P4 diagnostic output. Old gPhotonImage writes were commented out.
@@ -227,7 +268,12 @@ void main(uint3 id : SV_DispatchThreadID)
         const float weight=(1.f/pi)*(1.f/(pi*.08f*.08f))*.05f;
 #endif
         float z=albedoDepth.w; // The same viewZ written to gLinDepth by VBufferPM.
+#if HRENDER_SURFACE_BOUNDARY>=3
+        // 折射/全反射后的真实终点可以位于原相机背后；viewZ 不是光路有效性。
+        bool valid=position.w>.5f && isfinite(z) && abs(z)<10000.f;
+#else
         bool valid=position.w>.5f && isfinite(z) && z>0.f && z<10000.f;
+#endif
         float3 radiance=valid ? albedoDepth.rgb*flux.rgb*weight : float3(0.f);
         if (gWeightedCamera!=0u) radiance=radiance*gThp[id.xy].rgb+gEmissive[id.xy].rgb;
         finalOutput[id.xy]=float4(radiance,1.f);

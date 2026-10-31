@@ -1,0 +1,82 @@
+{
+  "c2-control": {
+    "p50": 11.087359999999999,
+    "p95": 50.277273599999994,
+    "samples": 64,
+    "photons": 2600000,
+    "bounces": 10,
+    "resourcePayloadBytes": 73950884
+  },
+  "v1-base": {
+    "p50": 48.85811199999999,
+    "p95": 50.280550399999996,
+    "samples": 64,
+    "photons": 2600000,
+    "bounces": 10,
+    "resourcePayloadBytes": 117508772
+  },
+  "b4-n26": {
+    "p50": 33.84063999999999,
+    "p95": 34.6178048,
+    "samples": 64,
+    "photons": 2600000,
+    "bounces": 4,
+    "resourcePayloadBytes": 117508772
+  },
+  "b6-n26": {
+    "p50": 39.95904,
+    "p95": 42.1767168,
+    "samples": 64,
+    "photons": 2600000,
+    "bounces": 6,
+    "resourcePayloadBytes": 117508772
+  },
+  "b8-n26": {
+    "p50": 46.162943999999996,
+    "p95": 47.7097472,
+    "samples": 64,
+    "photons": 2600000,
+    "bounces": 8,
+    "resourcePayloadBytes": 117508772
+  },
+  "b6-n30": {
+    "p50": 19.33056,
+    "p95": 43.99974399999999,
+    "samples": 64,
+    "photons": 3000000,
+    "bounces": 6,
+    "resourcePayloadBytes": 117508772
+  },
+  "b6-n35": {
+    "p50": 45.225984,
+    "p95": 47.8886912,
+    "samples": 64,
+    "photons": 3500000,
+    "bounces": 6,
+    "resourcePayloadBytes": 117508772
+  },
+  "b6-n40": {
+    "p50": 20.144128,
+    "p95": 56.1879552,
+    "samples": 64,
+    "photons": 4000000,
+    "bounces": 6,
+    "resourcePayloadBytes": 117508772
+  },
+  "b6-n50": {
+    "p50": 61.146112,
+    "p95": 64.11479039999999,
+    "samples": 64,
+    "photons": 5000000,
+    "bounces": 6,
+    "resourcePayloadBytes": 117508772
+  },
+  "c2-anchor": {
+    "p50": 46.98265599999999,
+    "p95": 48.582758399999996,
+    "samples": 64,
+    "photons": 2600000,
+    "bounces": 10,
+    "resourcePayloadBytes": 73950884
+  }
+}

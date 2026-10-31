@@ -15,6 +15,7 @@ public:
     {
         uint32_t photonCount = 3000000;
         uint32_t maxBounces = 10;
+        uint32_t photonSequence = 0; // 0 旧刷新序列；1 连续帧序列；2 稳定光源样本，每帧重追踪。
         uint32_t randomSeed = 1337;
         uint32_t samplingMode = 1; // 0: Falcor 9 native, 1: local legacy importance, 2: reference diagnostic.
         float rejectionProbability = 0.3f;
@@ -37,17 +38,18 @@ public:
         bool independentDeposit = false; // Restricted to non-transmissive, purely diffuse receivers.
         uint32_t globalComponent = 0; // 0 all Global, 1 first-bounce direct, 2 subsequent-bounce indirect.
         bool photonDiagnostics = false; // Sharded packet moments; excluded from performance runs.
-        uint32_t scatterSampling = 0; // 0 original, 1 receiver-cell sequence, 2 photon-index sequence.
+        uint32_t scatterSampling = 0; // 0 original, 1 cell rank, 2 photon rank, 3 bounded logical rank.
         float scatterCellSize = .05f;
         bool splitEstimate = false; // Separate later-bounce Global density from direct/caustic density.
         uint32_t indirectRadius = 7; // Geometry-only screen support, never selected from noisy flux.
+        bool smoothGlobal = false; // 等二阶矩平滑光子核，只作用于间接 Global 密度估计。
         uint32_t depositMode = 0; // 0 对照，1 同地址波内合并。
         uint32_t densityMode = 0; // 0 Stage 1，1 面积实验，2 几何边界宽窄核。
         uint32_t traceMode = 0; // 0 对照，1 材质实验，2 路径序列，3/4 编译期采样实验。
         bool fastDensity = false; // 直接项和焦散的同一个 7x7 核分解为两次 7-tap。
         bool cacheLightLayout = false; // 仅复用完全相同的发射布局，不缓存光子或光照。
         bool surfaceFlux = false; // C1：光子包按实际发射配额加权，密度按接收面的世界面积归一化。
-        uint32_t surfaceBoundary = 0; // C2：0 C1 对照，1 仅几何校验，2 本帧稀疏接收块。
+        uint32_t surfaceBoundary = 0; // 0 C1，1 几何校验，2 C2，3 V1，4 窄核尺度匹配，5 全分量实验。
         float bilateralSigma = 10.f;
         float bilateralRangeSigma = 0.1f;
     };
@@ -55,6 +57,8 @@ public:
     {
         uint64_t generatedFrames = 0;
         uint64_t frameSinceReset = 0;
+        uint32_t samplingOrdinal = 0;
+        bool cameraRefresh = false;
         uint32_t dispatchedPhotons = 0;
         uint32_t allocatedPhotons = 0;
         uint32_t analyticPhotons = 0;
@@ -111,6 +115,7 @@ private:
     void buildReceiverLayer(Falcor::RenderContext* context);
     void buildBoundaryReceivers(Falcor::RenderContext* context);
     void estimateBoundaryDensity(Falcor::RenderContext* context);
+    void bindBoundaryChart(const Falcor::ShaderVar& constants) const;
     Settings mSettings;
     Statistics mStatistics;
     Falcor::ref<Falcor::Program> mpGenerateProgram;
@@ -135,7 +140,7 @@ private:
     Falcor::ref<Falcor::Buffer> mpIndirectFluxBits;
     Falcor::ref<Falcor::Buffer> mpPathDirections;
     Falcor::ref<Falcor::Buffer> mpBoundaryHorizontal;
-    Falcor::ref<Falcor::ComputePass> mpBoundaryTag, mpBoundaryAllocate, mpBoundaryDensity;
+    Falcor::ref<Falcor::ComputePass> mpBoundaryTag, mpBoundaryAllocate, mpBoundaryDensity, mpBoundaryWorldDensity;
     Falcor::ref<Falcor::Program> mpBoundaryBuild;
     Falcor::ref<Falcor::RtProgramVars> mpBoundaryVars;
     Falcor::ref<Falcor::Buffer> mpBoundaryOwners, mpBoundaryPageIDs, mpBoundaryAllocator;
@@ -159,6 +164,7 @@ private:
     nlohmann::ordered_json mTimings = nlohmann::ordered_json::array();
     uint64_t mExecutedFrames = 0;
     bool mGeneratedThisFrame = false;
+    bool mEvidenceSamplePending = false;
     bool mIndependentDepositCompiled = false;
     uint32_t mSurfaceResourceMode = ~0u;
     Falcor::uint2 mSurfaceResourceSize = {0, 0};

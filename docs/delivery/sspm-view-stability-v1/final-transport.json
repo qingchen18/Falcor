@@ -1,0 +1,62 @@
+{
+  "QualityCameraTIR": {
+    "vbuffer": {
+      "terminalHits": 0,
+      "misses": 0,
+      "transmissionEvents": 744800,
+      "reflectionEvents": 13288000,
+      "rejectedSamples": 744800,
+      "maxDepth": 1328800,
+      "depthHits": 0,
+      "nonfinite": 0
+    },
+    "centerMaxAbs": 0.0,
+    "cutawayEnclosures": 0,
+    "finiteNonnegative": true
+  },
+  "QualityGlassCamera": {
+    "vbuffer": {
+      "terminalHits": 2073600,
+      "misses": 0,
+      "transmissionEvents": 4147200,
+      "reflectionEvents": 0,
+      "rejectedSamples": 0,
+      "maxDepth": 0,
+      "depthHits": 2073600,
+      "nonfinite": 0
+    },
+    "centerMaxAbs": 0.5,
+    "cutawayEnclosures": 1,
+    "finiteNonnegative": true
+  },
+  "AdaptiveTintedGlass": {
+    "vbuffer": {
+      "terminalHits": 1938231,
+      "misses": 132503,
+      "transmissionEvents": 874797,
+      "reflectionEvents": 26143,
+      "rejectedSamples": 0,
+      "maxDepth": 2866,
+      "depthHits": 2000640,
+      "nonfinite": 0
+    },
+    "centerMaxAbs": 0.0,
+    "cutawayEnclosures": 1,
+    "finiteNonnegative": true
+  },
+  "QualityRoughTransmission": {
+    "vbuffer": {
+      "terminalHits": 1034751,
+      "misses": 1038325,
+      "transmissionEvents": 882701,
+      "reflectionEvents": 110698,
+      "rejectedSamples": 324,
+      "maxDepth": 200,
+      "depthHits": 1035306,
+      "nonfinite": 0
+    },
+    "centerMaxAbs": 1.7308403253555298,
+    "cutawayEnclosures": 5,
+    "finiteNonnegative": true
+  }
+}

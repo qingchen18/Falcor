@@ -1,0 +1,198 @@
+{
+  "vbuffer": {
+    "terminalHits": 2073582,
+    "misses": 18,
+    "transmissionEvents": 235936,
+    "reflectionEvents": 1101670,
+    "rejectedSamples": 0,
+    "maxDepth": 0,
+    "depthHits": 2073600,
+    "nonfinite": 0
+  },
+  "boundary": {
+    "mode": 2,
+    "capacityPatches": 4096,
+    "scope": "Current-frame geometry-selected 8x8 receiver patches; real photon packets, no radiance history or image denoising.",
+    "requestedPatches": 139,
+    "planeSlotCollisions": 0,
+    "affectedTerminalPixels": 38,
+    "capacityOverflow": 0,
+    "validReceiverCells": 1954,
+    "cellsWithPhotonFlux": 0
+  },
+  "validTerminals": 2073582,
+  "validZeroRgb": 567779,
+  "outsideProjection": 567694,
+  "behindCamera": 0,
+  "missingReceiver": 0,
+  "representedZeroRgb": 85,
+  "statusCounts": {
+    "0": 18,
+    "1": 1505444,
+    "4": 567694,
+    "9": 353,
+    "17": 75,
+    "25": 16
+  },
+  "cameraTerminalFailures": {
+    "-2": 18
+  },
+  "byInstance": {
+    "0": {
+      "pixels": 49548,
+      "zeroRgb": 49548,
+      "outsideProjection": 49548,
+      "missingReceiver": 0,
+      "normalMean": [
+        1.7484599368344789e-07,
+        1.0,
+        0.0
+      ],
+      "minPosition": [
+        -0.9999931454658508,
+        -1.747826274822728e-07,
+        -0.999994158744812
+      ],
+      "maxPosition": [
+        0.9996376037597656,
+        1.748447999716518e-07,
+        0.9784374237060547
+      ],
+      "meanRgb": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "1": {
+      "pixels": 229,
+      "zeroRgb": 0,
+      "outsideProjection": 0,
+      "missingReceiver": 0,
+      "normalMean": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "minPosition": [
+        -0.5384132862091064,
+        2.0,
+        -0.9999697208404541
+      ],
+      "maxPosition": [
+        -0.4234966039657593,
+        2.0,
+        -0.9459810256958008
+      ],
+      "meanRgb": [
+        0.616286357157095,
+        0.4664901360934478,
+        0.40031238563976956
+      ]
+    },
+    "2": {
+      "pixels": 1405377,
+      "zeroRgb": 361681,
+      "outsideProjection": 361596,
+      "missingReceiver": 0,
+      "normalMean": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "minPosition": [
+        -0.9999990463256836,
+        7.45559327697265e-06,
+        -1.0
+      ],
+      "maxPosition": [
+        0.9999731779098511,
+        1.9993984699249268,
+        -0.9999999403953552
+      ],
+      "meanRgb": [
+        0.4955426088421356,
+        0.39118990872160975,
+        0.32997190762005
+      ]
+    },
+    "3": {
+      "pixels": 12965,
+      "zeroRgb": 12965,
+      "outsideProjection": 12965,
+      "missingReceiver": 0,
+      "normalMean": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "minPosition": [
+        0.9999999403953552,
+        0.0005704872310161591,
+        -0.9999995231628418
+      ],
+      "maxPosition": [
+        1.0,
+        1.4482080936431885,
+        -0.20012331008911133
+      ],
+      "meanRgb": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "4": {
+      "pixels": 598144,
+      "zeroRgb": 136266,
+      "outsideProjection": 136266,
+      "missingReceiver": 0,
+      "normalMean": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "minPosition": [
+        -1.0,
+        0.00019128753046970814,
+        -0.9999932050704956
+      ],
+      "maxPosition": [
+        -0.9999999403953552,
+        1.7584595680236816,
+        0.1450042426586151
+      ],
+      "meanRgb": [
+        0.5009779028570317,
+        0.047194180558806684,
+        0.03227173150949223
+      ]
+    },
+    "6": {
+      "pixels": 7319,
+      "zeroRgb": 7319,
+      "outsideProjection": 7319,
+      "missingReceiver": 0,
+      "normalMean": [
+        -0.010322101097612502,
+        0.9793687664521629,
+        -0.004616389538945682
+      ],
+      "minPosition": [
+        -0.7534826993942261,
+        0.027407992631196976,
+        -0.5139123201370239
+      ],
+      "maxPosition": [
+        -0.3905741274356842,
+        0.6784210801124573,
+        -0.09749556332826614
+      ],
+      "meanRgb": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  }
+}

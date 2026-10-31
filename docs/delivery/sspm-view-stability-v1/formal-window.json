@@ -1,0 +1,80 @@
+{
+  "c2": {
+    "p50": 11.381899996194988,
+    "p95": 13.390200008871034,
+    "meanMs": 11.670983864463974,
+    "samples": 911,
+    "resourcePayloadBytes": 73950884,
+    "boundary": {
+      "mode": 2,
+      "capacityPatches": 4096,
+      "scope": "Current-frame geometry-selected 8x8 receiver patches; real photon packets, no radiance history or image denoising.",
+      "projection": "original pinhole",
+      "requestedPatches": 2029,
+      "planeSlotCollisions": 0,
+      "affectedTerminalPixels": 12705,
+      "capacityOverflow": 0,
+      "validReceiverCells": 88912,
+      "cellsWithPhotonFlux": 47063
+    },
+    "photonCount": 2600000,
+    "bounces": 10,
+    "scope": "App intervals, no recording/capture/profile",
+    "dataDirectory": "formal-window-c2",
+    "meanFps": 85.68257925921895
+  },
+  "v1": {
+    "p50": 11.370699998224154,
+    "p95": 12.186349995317869,
+    "meanMs": 11.385156531222972,
+    "samples": 911,
+    "resourcePayloadBytes": 117508772,
+    "boundary": {
+      "mode": 3,
+      "capacityPatches": 16384,
+      "scope": "Current-frame geometry-selected 8x8 receiver patches; real photon packets, no radiance history or image denoising.",
+      "projection": "six orthographic surface charts, sparse geometry only",
+      "directionResolution": 512,
+      "planeSlotsPerTile": 8,
+      "worldChartsActive": false,
+      "requestedPatches": 2029,
+      "planeSlotCollisions": 0,
+      "affectedTerminalPixels": 12705,
+      "capacityOverflow": 0,
+      "validReceiverCells": 88912,
+      "cellsWithPhotonFlux": 47063
+    },
+    "photonCount": 2600000,
+    "bounces": 10,
+    "scope": "App intervals, no recording/capture/profile",
+    "dataDirectory": "formal-window-v1",
+    "meanFps": 87.83366282734647
+  },
+  "g0": {
+    "p50": 11.442999995779246,
+    "p95": 12.314949999563396,
+    "meanMs": 11.497402305238902,
+    "samples": 911,
+    "resourcePayloadBytes": 117508772,
+    "boundary": {
+      "mode": 3,
+      "capacityPatches": 16384,
+      "scope": "Current-frame geometry-selected 8x8 receiver patches; real photon packets, no radiance history or image denoising.",
+      "projection": "six orthographic surface charts, sparse geometry only",
+      "directionResolution": 512,
+      "planeSlotsPerTile": 8,
+      "worldChartsActive": false,
+      "requestedPatches": 2029,
+      "planeSlotCollisions": 0,
+      "affectedTerminalPixels": 12705,
+      "capacityOverflow": 0,
+      "validReceiverCells": 88912,
+      "cellsWithPhotonFlux": 47063
+    },
+    "photonCount": 2600000,
+    "bounces": 10,
+    "scope": "App intervals, no recording/capture/profile",
+    "dataDirectory": "formal-window-g0",
+    "meanFps": 86.97616848149606
+  }
+}

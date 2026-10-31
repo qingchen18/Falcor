@@ -21,6 +21,8 @@ cbuffer PerFrame
     uint2 screenDim;
     float4x4 viewProjMat;
     uint gFrameCount;
+    float3 chartCenter;
+    float chartSide;
     uint gRandomSeed;
     uint gMaxRecursion;
     uint gSamplingMode;
@@ -71,6 +73,9 @@ StructuredBuffer<uint> gBoundaryPageIDs;
 StructuredBuffer<BoundaryPatch> gBoundaryPatches;
 RWStructuredBuffer<BoundaryCell> gBoundaryCells;
 StructuredBuffer<BoundaryPrimaryTile> gBoundaryPrimaryTiles;
+#if HRENDER_SURFACE_BOUNDARY>=3
+StructuredBuffer<uint> gBoundaryAllocator;
+#endif
 
 void accumulateBoundary(uint cell,float3 value,bool indirect)
 {
@@ -89,6 +94,24 @@ void accumulateBoundary(uint cell,float3 value,bool indirect)
         }
     }
 }
+#if HRENDER_SURFACE_BOUNDARY>=3
+void accumulateChart(float3 position,float3 normal,uint instanceID,float3 flux,bool indirect)
+{
+    if(gBoundaryAllocator[2]==0u || !all(isfinite(flux)) || any(flux<0.f)) return;
+    uint2 pixel=uint2(boundaryChartCoordinate(position,normal,chartCenter,chartSide));
+    uint address=boundaryPatchAddress(pixel,screenDim,true);
+    [unroll] for(uint lane=0;lane<kBoundaryWorldLanes;++lane)
+    {
+        uint page=gBoundaryPageIDs[address+lane];
+        if(page==0xffffffffu) continue;
+        GameReceiver receiver=boundaryPatchReceiver(gBoundaryPatches[page]);
+        uint cell=page*64u+(pixel.y%8u)*8u+pixel.x%8u;
+        if(gBoundaryCells[cell].area>0.f && gameSameSurface(receiver.position,receiver.normal,receiver.instanceID,
+            position,normal,instanceID,receiver.footprint,32.f))
+        {accumulateBoundary(cell,flux,indirect);return;}
+    }
+}
+#endif
 #endif
 #if HRENDER_GAME_SURFACE >= 4
 Texture2D<uint> gRareOwners;
@@ -181,21 +204,23 @@ void recordDiagnostic(uint category, float3 value, uint photonIndex, uint bounce
     // Hash without consuming path random dimensions; shards avoid one hot
     // global floating-point CAS address. This is diagnostic-only work.
     uint bucket=makeSeed(photonIndex ^ (bounce*0x9e3779b9u)) & 1023u;
-    uint address=(category*1024u+bucket)*16u;
-    [unroll] for(uint channel=0u;channel<3u;++channel)
+    uint address=(category*1024u+bucket)*32u;
+    [unroll] for(uint channel=0u;channel<6u;++channel)
     {
-        uint a=address+channel*4u;
+        uint a=address+(channel<3u?channel:channel+1u)*4u;
+        float contribution=channel<3u?value[channel]:value[channel-3u]*value[channel-3u];
         uint expected=gDiagnosticMoments.Load(a);
         [loop] while(true)
         {
             uint original;
-            gDiagnosticMoments.InterlockedCompareExchange(a,expected,asuint(asfloat(expected)+value[channel]),original);
+            gDiagnosticMoments.InterlockedCompareExchange(a,expected,asuint(asfloat(expected)+contribution),original);
             if(original==expected) break;
             expected=original;
         }
     }
     uint ignored;
     gDiagnosticMoments.InterlockedAdd(address+12u,1u,ignored);
+    gDiagnosticMoments.InterlockedMax(address+28u,asuint(max(value.x,max(value.y,value.z))),ignored);
 }
 #endif
 
@@ -372,13 +397,23 @@ void closestHit(inout RayData data : SV_RayPayload, BuiltInTriangleIntersectionA
 #if HRENDER_SCATTER_SAMPLING
     if (gSamplingMode==1u && sd.mtl.getMaterialType()==MaterialType::Standard &&
         !properties.isTransmissive && properties.roughness>gSpecRoughCutoff &&
-        any(properties.diffuseReflectionAlbedo>1e-6f))
+        any(properties.diffuseReflectionAlbedo>1e-6f)
+#if HRENDER_SCATTER_SAMPLING == 3
+        && data.scatterBounce<2u
+#endif
+        )
     {
         int3 cell=int3(floor(vertex.posW/gScatterCellSize));
         uint key=scatterHash(uint(cell.x))^scatterHash(uint(cell.y)^0x68bc21ebu)^scatterHash(uint(cell.z)^0x967a889bu);
         key=scatterHash(key^instanceID.index*0x9e3779b9u^data.scatterBounce*0x85ebca6bu);
         uint2 dispatch=DispatchRaysIndex().xy;
         uint rank=dispatch.y*DispatchRaysDimensions().x+dispatch.x;
+#if HRENDER_SCATTER_SAMPLING == 3
+        // 发射配额的稳定逻辑编号，不依赖命中线程的原子竞争次序。
+        // 只替换前两次漫反射方向，保留镜面前缀与所有原随机维度消耗。
+        rank=((dispatch.y/16u)*(DispatchRaysDimensions().x/16u)+dispatch.x/16u)*256u+
+             (dispatch.y%16u)*16u+dispatch.x%16u;
+#endif
 #if HRENDER_SCATTER_SAMPLING == 1
         InterlockedAdd(gScatterRanks[key&262143u],1u,rank);
 #endif
@@ -539,12 +574,19 @@ void rayGen()
     ray.TMax = 1000.f;
     bool wasSpecular = false;
     uint diffuseEvents = 0u;
+#if HRENDER_PHOTON_DIAGNOSTICS
+    bool specularAfterDiffuse=false;
+#endif
     [loop]
     for (uint bounce = 0; bounce < gMaxRecursion && !data.terminated; ++bounce)
     {
         float3 photonFlux = lightFlux * data.thp;
 #if HRENDER_SCATTER_SAMPLING
+#if HRENDER_SCATTER_SAMPLING == 3
+        data.scatterBounce=diffuseEvents;
+#else
         data.scatterBounce=bounce;
+#endif
 #endif
         TraceRay(gScene.rtAccel, 0, 0xff, 0, rayTypeCount, 0, ray, data);
 #if HRENDER_PHOTON_DIAGNOSTICS
@@ -563,8 +605,11 @@ void rayGen()
         bool diffuse = data.diffuseHit;
         if (diffuse) ++diffuseEvents;
 #if HRENDER_PHOTON_DIAGNOSTICS
+        if(!diffuse && diffuseEvents!=0u) specularAfterDiffuse=true;
         if (diffuse) recordDiagnostic(wasSpecular ? 2u : (bounce==0u ? 0u : 1u),photonFlux,
             launchIndex.y*launchDim.x+launchIndex.x,bounce);
+        if(diffuse && !wasSpecular && bounce!=0u)
+            recordDiagnostic(specularAfterDiffuse?9u:8u,photonFlux,launchIndex.y*launchDim.x+launchIndex.x,bounce);
 #endif
 #if HRENDER_RETENTION_ONE
         // 必定沉积时只推进维度，省去没有用途的随机点计算。
@@ -586,6 +631,11 @@ void rayGen()
             if ((wasSpecular && gEnableCaustic) || (!wasSpecular && gEnableGlobal && globalSelected))
             {
                 if (!wasSpecular) photonFlux /= gGlobalRejection;
+#if HRENDER_SURFACE_BOUNDARY>=3
+                // 独立的接收表示估计同一束本帧通量。最终每个终点只读取一种表示，
+                // 不把主图和补充图的两份估计相加，亦不以最终颜色决定沉积。
+                accumulateChart(data.origin,data.normal,data.diffuseHit-1u,photonFlux,!wasSpecular && bounce!=0u);
+#endif
                 float3 depositPosition = data.origin;
 #if HRENDER_GAME_SURFACE
                 depositPosition = data.origin;

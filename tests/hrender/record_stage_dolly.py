@@ -54,10 +54,12 @@ def main():
     assert handle not in [None,wt.HANDLE(-1).value]
     args=[] if a.preset=='balanced' else ['--game-split-estimate']
     photons=2600000 if a.preset=='budget' else 3000000
+    scene=None
     if a.variant:
         variant=json.loads(a.variant.read_text(encoding='utf-8'))
         args=variant['args'];photons=variant['photons']
-    cmd=command(out,frames=100000,capture=False,photons=photons,
+        scene=variant.get('scene')
+    cmd=command(out,frames=100000,capture=False,photons=photons,scene=scene,
         extra=args+['--dolly-video-pipe',pipe])
     save(out/'command.json',{'command':cmd,'sourceHashes':frozen,'executableSha256':exe})
     ffmpeg=imageio_ffmpeg.get_ffmpeg_exe();video=out/'dolly-8s.mp4'
@@ -67,7 +69,8 @@ def main():
         '-color_primaries','bt709','-color_trc','bt709','-movflags','+faststart',str(video)]
     if a.encoder=='nvenc':
         first=encode.index('-c:v');last=encode.index('-pix_fmt')
-        encode[first:last]=['-c:v','h264_nvenc','-preset','p1','-rc','constqp','-qp','18','-bf','0']
+        encode[first:last]=['-c:v','h264_nvenc','-preset','p4','-rc','vbr','-cq','20','-b:v','0',
+                            '-maxrate','12M','-bufsize','24M','-bf','0']
     connected=threading.Event();connect_error=[]
     def connect():
         if not kernel.ConnectNamedPipe(handle,None) and ct.get_last_error()!=535:

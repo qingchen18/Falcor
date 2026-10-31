@@ -1,0 +1,22 @@
+{
+  "verified": true,
+  "branch": "main",
+  "head": "4554d24d5b18e1285d10b4f161b0ba0e2f032113",
+  "rendererSourceChangesThisStage": [
+    "Source/HRender/App/HRenderApp.cpp",
+    "Source/HRender/Passes/SSPM.cpp",
+    "Source/HRender/Passes/SSPM.h",
+    "Source/HRender/Shaders/SSPM/BoundaryDensity.cs.slang",
+    "Source/HRender/Shaders/SSPM/Generate.rt.slang"
+  ],
+  "formalCasesChecked": 36,
+  "frameBudgetTargetsAllMet": false,
+  "oldV6AndLegacySamplingSourcesUnchanged": true,
+  "sceneAssetsMatchHEAD": true,
+  "sourceAndDeployedShadersMatch": true,
+  "pdfPagesVisuallyReviewed": 9,
+  "processPdfPngsRemoved": 9,
+  "pdfSha256": "b87ba766ffc35d4a508055c0b303bc17b36bdf605503cf4d07b784ec381210cf",
+  "archiveMiBBeforeManifest": 209.25708389282227,
+  "videoRealRenderedFrames": 226
+}

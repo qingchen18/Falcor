@@ -1,0 +1,103 @@
+{
+  "pages": 9,
+  "embeddedImages": 15,
+  "pageTextLengths": [
+    287,
+    157,
+    236,
+    324,
+    246,
+    325,
+    629,
+    407,
+    503
+  ],
+  "pagePoints": [
+    [
+      480,
+      800
+    ],
+    [
+      480,
+      800
+    ],
+    [
+      480,
+      800
+    ],
+    [
+      480,
+      800
+    ],
+    [
+      480,
+      800
+    ],
+    [
+      480,
+      800
+    ],
+    [
+      480,
+      800
+    ],
+    [
+      480,
+      800
+    ],
+    [
+      480,
+      800
+    ]
+  ],
+  "renderedPages": 9,
+  "renderDpi": 90,
+  "visualInspection": "All nine Poppler-rendered pages inspected: text/images/tables legible, no clipped or overlapping content.",
+  "removedProcessPngs": [
+    {
+      "path": "tmp/pdfs/color-v2/page-1.png",
+      "bytes": 307224,
+      "sha256": "feee6f0d2adc10d77eaec007a4a517f683a659670755688658ad0907faf56a8b"
+    },
+    {
+      "path": "tmp/pdfs/color-v2/page-2.png",
+      "bytes": 179878,
+      "sha256": "c513c1ef87c0119b6ed190dba226e9ce3d5ef47ad3ed939808c8c50c78d5f822"
+    },
+    {
+      "path": "tmp/pdfs/color-v2/page-3.png",
+      "bytes": 217311,
+      "sha256": "07f016025e98cd3f74d2957b92fb7699e6cc36f2c2ec6a547dfb8195cc093f23"
+    },
+    {
+      "path": "tmp/pdfs/color-v2/page-4.png",
+      "bytes": 259841,
+      "sha256": "7be9498559cd926e07170f83825a0f6bb90ef46297c9cfd9d5b9dcb569fd90bd"
+    },
+    {
+      "path": "tmp/pdfs/color-v2/page-5.png",
+      "bytes": 275924,
+      "sha256": "907b3f228b80d51056e6625d34fe0507e13d7e1f0b51e27560e0d40e6571bf27"
+    },
+    {
+      "path": "tmp/pdfs/color-v2/page-6.png",
+      "bytes": 287946,
+      "sha256": "fb0a8f27cbdba62cafb7d5c600e7201dd51490af810eff2524096941415bfccf"
+    },
+    {
+      "path": "tmp/pdfs/color-v2/page-7.png",
+      "bytes": 123926,
+      "sha256": "e390b793bd99df9c0e79c2ea4b543e91f30bc3882ea06bfb85e12cb579fb519c"
+    },
+    {
+      "path": "tmp/pdfs/color-v2/page-8.png",
+      "bytes": 143859,
+      "sha256": "72a7479f816bc6c791b2d167d346cd4f49aba0cffddb3077795a97f3da1d7b02"
+    },
+    {
+      "path": "tmp/pdfs/color-v2/page-9.png",
+      "bytes": 278164,
+      "sha256": "91d1e569926f6dac04874a900b41717bbc49278aa8c876be783ea347a63a3bf9"
+    }
+  ]
+}

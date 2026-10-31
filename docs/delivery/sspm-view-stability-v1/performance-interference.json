@@ -1,0 +1,13 @@
+{
+  "affectedPhase": "r4-budget-probe",
+  "performanceAccepted": false,
+  "reason": "Concurrent game GPU workload; do not use these timings to select a budget or claim performance gains.",
+  "process": "DeltaForceClient-Win64-Shipping",
+  "pid": 83028,
+  "observedGpuEnginePercent": [79.8917657276412, 89.4816103217912],
+  "observedAtLocal": "2026-10-31 16:55 Asia/Singapore",
+  "request": "User asked asynchronously to exit the game; formal timing is pending. Image correctness checks remain valid.",
+  "userDecision": "暂时继续游戏，先完成其他工作",
+  "formalPerformanceStatus": "User exited the game. Separate formal three-round GPU, window, pose-motion and B0 retests are complete; the earlier probe remains invalid.",
+  "latestUserDecision": "已退出游戏，你可以在你需要的时候测试性能了"
+}

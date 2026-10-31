@@ -1,0 +1,16 @@
+{
+  "lightResponse": {
+    "relativeL2ToHalfIntensity": 8.491674918737762e-10,
+    "generatedFrames": 2
+  },
+  "waterChangeMagnitude": 0.2972655484689829,
+  "waterWarmColdRelativeL2": 1.0605003338420933e-09,
+  "backlitMaxAbs": 0.0,
+  "lifecycle": {
+    "success": true,
+    "finalSize": [
+      317,
+      191
+    ]
+  }
+}

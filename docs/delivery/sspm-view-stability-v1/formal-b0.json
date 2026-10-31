@@ -1,0 +1,338 @@
+{
+  "6": {
+    "runs": [
+      {
+        "p50": 9.601536,
+        "p95": 11.2572416,
+        "meanMs": 9.739370666666666,
+        "samples": 144,
+        "resourcePayloadBytes": 117508772,
+        "boundary": {
+          "mode": 3,
+          "capacityPatches": 16384,
+          "scope": "Current-frame geometry-selected 8x8 receiver patches; real photon packets, no radiance history or image denoising.",
+          "projection": "six orthographic surface charts, sparse geometry only",
+          "directionResolution": 512,
+          "planeSlotsPerTile": 8,
+          "worldChartsActive": false,
+          "requestedPatches": 2407,
+          "planeSlotCollisions": 0,
+          "affectedTerminalPixels": 16001,
+          "capacityOverflow": 0,
+          "validReceiverCells": 106266,
+          "cellsWithPhotonFlux": 51623
+        },
+        "photonCount": 2600000,
+        "bounces": 6,
+        "scope": "Synchronized pipeline GPU timestamps, no capture",
+        "dataDirectory": "formal-b0-r0-b6",
+        "stageP50Ms": {
+          "clearMs": 0.166912,
+          "traceDepositMs": 5.294079999999999,
+          "resolveMs": 0.3072,
+          "densityMs": 1.0813439999999999,
+          "projectionMs": 0.48025599999999996,
+          "composeMs": 0.0,
+          "receiverCoverageMs": 0.44851199999999997
+        }
+      },
+      {
+        "p50": 9.746431999999999,
+        "p95": 10.4029184,
+        "meanMs": 9.757603555555555,
+        "samples": 144,
+        "resourcePayloadBytes": 117508772,
+        "boundary": {
+          "mode": 3,
+          "capacityPatches": 16384,
+          "scope": "Current-frame geometry-selected 8x8 receiver patches; real photon packets, no radiance history or image denoising.",
+          "projection": "six orthographic surface charts, sparse geometry only",
+          "directionResolution": 512,
+          "planeSlotsPerTile": 8,
+          "worldChartsActive": false,
+          "requestedPatches": 2407,
+          "planeSlotCollisions": 0,
+          "affectedTerminalPixels": 16001,
+          "capacityOverflow": 0,
+          "validReceiverCells": 106266,
+          "cellsWithPhotonFlux": 51623
+        },
+        "photonCount": 2600000,
+        "bounces": 6,
+        "scope": "Synchronized pipeline GPU timestamps, no capture",
+        "dataDirectory": "formal-b0-r1-b6",
+        "stageP50Ms": {
+          "clearMs": 0.16383999999999999,
+          "traceDepositMs": 5.4568959999999995,
+          "resolveMs": 0.305152,
+          "densityMs": 1.148928,
+          "projectionMs": 0.474112,
+          "composeMs": 0.0,
+          "receiverCoverageMs": 0.45311999999999997
+        }
+      },
+      {
+        "p50": 9.20064,
+        "p95": 9.950463999999998,
+        "meanMs": 9.253816888888888,
+        "samples": 144,
+        "resourcePayloadBytes": 117508772,
+        "boundary": {
+          "mode": 3,
+          "capacityPatches": 16384,
+          "scope": "Current-frame geometry-selected 8x8 receiver patches; real photon packets, no radiance history or image denoising.",
+          "projection": "six orthographic surface charts, sparse geometry only",
+          "directionResolution": 512,
+          "planeSlotsPerTile": 8,
+          "worldChartsActive": false,
+          "requestedPatches": 2407,
+          "planeSlotCollisions": 0,
+          "affectedTerminalPixels": 16001,
+          "capacityOverflow": 0,
+          "validReceiverCells": 106266,
+          "cellsWithPhotonFlux": 51623
+        },
+        "photonCount": 2600000,
+        "bounces": 6,
+        "scope": "Synchronized pipeline GPU timestamps, no capture",
+        "dataDirectory": "formal-b0-r2-b6",
+        "stageP50Ms": {
+          "clearMs": 0.167936,
+          "traceDepositMs": 5.069312,
+          "resolveMs": 0.311808,
+          "densityMs": 1.064448,
+          "projectionMs": 0.479232,
+          "composeMs": 0.0,
+          "receiverCoverageMs": 0.449536
+        }
+      }
+    ],
+    "p50": 9.601536,
+    "p95": 10.4029184,
+    "meanMs": 9.739370666666666
+  },
+  "8": {
+    "runs": [
+      {
+        "p50": 11.870208,
+        "p95": 13.118003199999999,
+        "meanMs": 11.967354666666665,
+        "samples": 144,
+        "resourcePayloadBytes": 117508772,
+        "boundary": {
+          "mode": 3,
+          "capacityPatches": 16384,
+          "scope": "Current-frame geometry-selected 8x8 receiver patches; real photon packets, no radiance history or image denoising.",
+          "projection": "six orthographic surface charts, sparse geometry only",
+          "directionResolution": 512,
+          "planeSlotsPerTile": 8,
+          "worldChartsActive": false,
+          "requestedPatches": 2407,
+          "planeSlotCollisions": 0,
+          "affectedTerminalPixels": 16001,
+          "capacityOverflow": 0,
+          "validReceiverCells": 106266,
+          "cellsWithPhotonFlux": 54117
+        },
+        "photonCount": 2600000,
+        "bounces": 8,
+        "scope": "Synchronized pipeline GPU timestamps, no capture",
+        "dataDirectory": "formal-b0-r0-b8",
+        "stageP50Ms": {
+          "clearMs": 0.171008,
+          "traceDepositMs": 7.297535999999999,
+          "resolveMs": 0.30924799999999997,
+          "densityMs": 1.179136,
+          "projectionMs": 0.479232,
+          "composeMs": 0.0,
+          "receiverCoverageMs": 0.45977599999999996
+        }
+      },
+      {
+        "p50": 11.721215999999998,
+        "p95": 12.8356864,
+        "meanMs": 11.850460444444444,
+        "samples": 144,
+        "resourcePayloadBytes": 117508772,
+        "boundary": {
+          "mode": 3,
+          "capacityPatches": 16384,
+          "scope": "Current-frame geometry-selected 8x8 receiver patches; real photon packets, no radiance history or image denoising.",
+          "projection": "six orthographic surface charts, sparse geometry only",
+          "directionResolution": 512,
+          "planeSlotsPerTile": 8,
+          "worldChartsActive": false,
+          "requestedPatches": 2407,
+          "planeSlotCollisions": 0,
+          "affectedTerminalPixels": 16001,
+          "capacityOverflow": 0,
+          "validReceiverCells": 106266,
+          "cellsWithPhotonFlux": 54117
+        },
+        "photonCount": 2600000,
+        "bounces": 8,
+        "scope": "Synchronized pipeline GPU timestamps, no capture",
+        "dataDirectory": "formal-b0-r1-b8",
+        "stageP50Ms": {
+          "clearMs": 0.166912,
+          "traceDepositMs": 7.230976,
+          "resolveMs": 0.31078399999999995,
+          "densityMs": 1.189888,
+          "projectionMs": 0.47872,
+          "composeMs": 0.0,
+          "receiverCoverageMs": 0.4608
+        }
+      },
+      {
+        "p50": 10.578944,
+        "p95": 11.551999999999998,
+        "meanMs": 10.636622222222222,
+        "samples": 144,
+        "resourcePayloadBytes": 117508772,
+        "boundary": {
+          "mode": 3,
+          "capacityPatches": 16384,
+          "scope": "Current-frame geometry-selected 8x8 receiver patches; real photon packets, no radiance history or image denoising.",
+          "projection": "six orthographic surface charts, sparse geometry only",
+          "directionResolution": 512,
+          "planeSlotsPerTile": 8,
+          "worldChartsActive": false,
+          "requestedPatches": 2407,
+          "planeSlotCollisions": 0,
+          "affectedTerminalPixels": 16001,
+          "capacityOverflow": 0,
+          "validReceiverCells": 106266,
+          "cellsWithPhotonFlux": 54117
+        },
+        "photonCount": 2600000,
+        "bounces": 8,
+        "scope": "Synchronized pipeline GPU timestamps, no capture",
+        "dataDirectory": "formal-b0-r2-b8",
+        "stageP50Ms": {
+          "clearMs": 0.16383999999999999,
+          "traceDepositMs": 6.450176,
+          "resolveMs": 0.305152,
+          "densityMs": 1.0885120000000001,
+          "projectionMs": 0.47308799999999995,
+          "composeMs": 0.0,
+          "receiverCoverageMs": 0.449536
+        }
+      }
+    ],
+    "p50": 11.721215999999998,
+    "p95": 12.8356864,
+    "meanMs": 11.850460444444444
+  },
+  "10": {
+    "runs": [
+      {
+        "p50": 12.189696,
+        "p95": 13.5215616,
+        "meanMs": 12.370282666666666,
+        "samples": 144,
+        "resourcePayloadBytes": 117508772,
+        "boundary": {
+          "mode": 3,
+          "capacityPatches": 16384,
+          "scope": "Current-frame geometry-selected 8x8 receiver patches; real photon packets, no radiance history or image denoising.",
+          "projection": "six orthographic surface charts, sparse geometry only",
+          "directionResolution": 512,
+          "planeSlotsPerTile": 8,
+          "worldChartsActive": false,
+          "requestedPatches": 2407,
+          "planeSlotCollisions": 0,
+          "affectedTerminalPixels": 16001,
+          "capacityOverflow": 0,
+          "validReceiverCells": 106266,
+          "cellsWithPhotonFlux": 55064
+        },
+        "photonCount": 2600000,
+        "bounces": 10,
+        "scope": "Synchronized pipeline GPU timestamps, no capture",
+        "dataDirectory": "formal-b0-r0-b10",
+        "stageP50Ms": {
+          "clearMs": 0.167936,
+          "traceDepositMs": 7.872,
+          "resolveMs": 0.308224,
+          "densityMs": 1.160192,
+          "projectionMs": 0.479232,
+          "composeMs": 0.0,
+          "receiverCoverageMs": 0.454656
+        }
+      },
+      {
+        "p50": 12.493824,
+        "p95": 13.6078336,
+        "meanMs": 12.633472,
+        "samples": 144,
+        "resourcePayloadBytes": 117508772,
+        "boundary": {
+          "mode": 3,
+          "capacityPatches": 16384,
+          "scope": "Current-frame geometry-selected 8x8 receiver patches; real photon packets, no radiance history or image denoising.",
+          "projection": "six orthographic surface charts, sparse geometry only",
+          "directionResolution": 512,
+          "planeSlotsPerTile": 8,
+          "worldChartsActive": false,
+          "requestedPatches": 2407,
+          "planeSlotCollisions": 0,
+          "affectedTerminalPixels": 16001,
+          "capacityOverflow": 0,
+          "validReceiverCells": 106266,
+          "cellsWithPhotonFlux": 55064
+        },
+        "photonCount": 2600000,
+        "bounces": 10,
+        "scope": "Synchronized pipeline GPU timestamps, no capture",
+        "dataDirectory": "formal-b0-r1-b10",
+        "stageP50Ms": {
+          "clearMs": 0.17407999999999998,
+          "traceDepositMs": 8.067072,
+          "resolveMs": 0.314368,
+          "densityMs": 1.17248,
+          "projectionMs": 0.48127999999999993,
+          "composeMs": 0.0,
+          "receiverCoverageMs": 0.46182399999999996
+        }
+      },
+      {
+        "p50": 12.608512000000001,
+        "p95": 13.828915199999997,
+        "meanMs": 12.776959999999999,
+        "samples": 144,
+        "resourcePayloadBytes": 117508772,
+        "boundary": {
+          "mode": 3,
+          "capacityPatches": 16384,
+          "scope": "Current-frame geometry-selected 8x8 receiver patches; real photon packets, no radiance history or image denoising.",
+          "projection": "six orthographic surface charts, sparse geometry only",
+          "directionResolution": 512,
+          "planeSlotsPerTile": 8,
+          "worldChartsActive": false,
+          "requestedPatches": 2407,
+          "planeSlotCollisions": 0,
+          "affectedTerminalPixels": 16001,
+          "capacityOverflow": 0,
+          "validReceiverCells": 106266,
+          "cellsWithPhotonFlux": 55064
+        },
+        "photonCount": 2600000,
+        "bounces": 10,
+        "scope": "Synchronized pipeline GPU timestamps, no capture",
+        "dataDirectory": "formal-b0-r2-b10",
+        "stageP50Ms": {
+          "clearMs": 0.166912,
+          "traceDepositMs": 8.154112,
+          "resolveMs": 0.305664,
+          "densityMs": 1.177088,
+          "projectionMs": 0.467456,
+          "composeMs": 0.0,
+          "receiverCoverageMs": 0.459264
+        }
+      }
+    ],
+    "p50": 12.493824,
+    "p95": 13.6078336,
+    "meanMs": 12.633472
+  }
+}

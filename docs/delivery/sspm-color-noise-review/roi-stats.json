@@ -1,0 +1,94 @@
+{
+  "scope": "CPU evaluation of eight independent photon frames, not image denoising or temporal reuse",
+  "roi": [
+    1390,
+    640,
+    1660,
+    900
+  ],
+  "component": "Global-only",
+  "seedCount": 8,
+  "ddof": 0,
+  "definition": "Project each RGB deviation perpendicular to its per-pixel eight-seed mean RGB. This separates changes in color direction from pure brightness scaling.",
+  "limits": [
+    "Mean direction is estimated from the same eight samples; this is a matched finite-sample comparison, not exact chromatic error against physical truth.",
+    "The exact per-pixel ROI data here is Global-only in the upward view; do not extend these numbers to Caustic or the PDF main-wall crop."
+  ],
+  "sources": {
+    "up-kernel-old-roi.npz": {
+      "path": "E:\\HRenderResults\\SSPM-View-Stability-V1-20261031\\up-kernel-old-roi.npz",
+      "sha256": "15c3d6704e4a955d8450491c12b6d9cdcc3d5b24fbc4b7d67973177737a2e80f"
+    },
+    "up-kernel-smooth-roi.npz": {
+      "path": "E:\\HRenderResults\\SSPM-View-Stability-V1-20261031\\up-kernel-smooth-roi.npz",
+      "sha256": "eda1e5e455afd38b5d9c6dc0066feeda2f25fe855ba3b3359e48cebb649d1b1c"
+    },
+    "g0-quality.json": {
+      "path": "E:\\HRenderResults\\SSPM-View-Stability-V1-20261031\\g0-quality.json",
+      "sha256": "adb727ecff4daa473fe093955627ae6274f8313da1732943048e67c6dba677e7"
+    }
+  },
+  "oldKernel": {
+    "normalizedRgbVariance": 0.11435347052819979,
+    "normalizedColorDirectionVariance": 0.01853273723835782,
+    "colorDirectionRms": 0.1361349963762361,
+    "colorDirectionFractionOfRgbVariance": 0.16206536760760237,
+    "normalizedLuminanceVariance": 0.10389405992135896,
+    "roiMeanRgb": [
+      0.29745330710678386,
+      0.21792853227059686,
+      0.13956001960046333
+    ]
+  },
+  "smoothKernel": {
+    "normalizedRgbVariance": 0.10034388272748807,
+    "normalizedColorDirectionVariance": 0.016273880499341812,
+    "colorDirectionRms": 0.12756912047726052,
+    "colorDirectionFractionOfRgbVariance": 0.1621810922299877,
+    "normalizedLuminanceVariance": 0.09116950560275087,
+    "roiMeanRgb": [
+      0.2974659157384876,
+      0.21794497301918703,
+      0.13957599583975785
+    ]
+  },
+  "colorDirectionVarianceReduction": 0.12188467952487758,
+  "regionMeanComparison": {
+    "combined": {
+      "normalizedRgbVariance": 5.212391322370385e-06,
+      "normalizedColorDirectionVariance": 6.084435818856801e-07,
+      "colorDirectionRms": 0.0007800279366059142,
+      "colorDirectionFractionOfRgbVariance": 0.1167302192516475,
+      "normalizedLuminanceVariance": 3.825971363899927e-06,
+      "roiMeanRgb": [
+        0.5269104556010663,
+        0.4611024505170062,
+        0.3629622112158686
+      ]
+    },
+    "global": {
+      "normalizedRgbVariance": 2.231613887082406e-05,
+      "normalizedColorDirectionVariance": 3.151983757393827e-06,
+      "colorDirectionRms": 0.0017753827073039286,
+      "colorDirectionFractionOfRgbVariance": 0.14124234374229966,
+      "normalizedLuminanceVariance": 1.619732397307881e-05,
+      "roiMeanRgb": [
+        0.2833743648147732,
+        0.2226502783653885,
+        0.1345138789155595
+      ]
+    },
+    "caustic": {
+      "normalizedRgbVariance": 1.2937627912851075e-06,
+      "normalizedColorDirectionVariance": 1.1005661642554433e-20,
+      "colorDirectionRms": 1.0490787216674653e-10,
+      "colorDirectionFractionOfRgbVariance": 8.506707502093486e-15,
+      "normalizedLuminanceVariance": 1.2937627876239628e-06,
+      "roiMeanRgb": [
+        0.243536090243623,
+        0.2384521718457823,
+        0.22844833247438426
+      ]
+    }
+  }
+}

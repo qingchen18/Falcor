@@ -1,0 +1,20 @@
+{
+  "phase": "final formal GPU runs, upward/rotation portions",
+  "scope": "Ordinary desktop environment, not exclusive GPU. The two observations used separate sampling intervals; do not add engine percentages or numerically correct timings by them.",
+  "processObservation": "One HRenderNew process; no Delta Force game process was found. Chrome had active video decode and 3D engine usage.",
+  "gpuEngineSamplePercent": {
+    "HRenderNew3D": 30.37,
+    "Chrome3D": 6.73,
+    "ChromeVideoDecode": 3.93,
+    "SystemCopy": 1.97,
+    "DesktopWindowManager3D": 1.96
+  },
+  "separateNvidiaSmiSample": {
+    "utilizationPercent": 26,
+    "graphicsClockMHz": 210,
+    "powerW": 7.46,
+    "temperatureC": 50,
+    "memoryMiB": 3654
+  },
+  "interpretation": "Retain raw interleaved runs and report their spread. Small full-pipeline changes are not established speedups. Window measurements remain specific to this desktop session. No browser or user application was closed."
+}

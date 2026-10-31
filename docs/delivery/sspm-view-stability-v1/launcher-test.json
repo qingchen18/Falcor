@@ -1,0 +1,8 @@
+{
+  "command": "Start-HRender-ViewStability.bat -FrameLimit 2",
+  "workingDirectory": "D:/Thesis/HRenderNew",
+  "exitCode": 0,
+  "renderedFrames": 2,
+  "candidateSmoothGlobalDefault": true,
+  "scope": "Actual batch-file launch and normal two-frame completion. Not an automated visual UI inspection."
+}

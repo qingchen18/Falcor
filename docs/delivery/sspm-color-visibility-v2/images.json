@@ -1,0 +1,54 @@
+{
+  "global-before.jpg": {
+    "source": "baseline-global-main-crop.jpg",
+    "sha256": "19d2f84fd7d2dec4b02e650a664822007deb2143a858e70aa8545246bf1879d9"
+  },
+  "global-after.jpg": {
+    "source": "rr3-global-main-crop.jpg",
+    "sha256": "5577f545cb1f06fe6cfd1aca25ab8f239775049f29c7dbe96aeb3b3d8e6e21ff"
+  },
+  "combined-before.jpg": {
+    "source": "baseline-combined-main.jpg",
+    "sha256": "6f1749fb587e3a43afeb2491d160ae44bf6df2a782d3798dd4ead6243a619510"
+  },
+  "combined-after.jpg": {
+    "source": "quality-combined-main.jpg",
+    "sha256": "48e8e437d248f6a4ee021b4dc57013e0aff45c9350519b2c52db421eb96971fd"
+  },
+  "blur-before.jpg": {
+    "source": "v1-normal-rotate/preview.jpg",
+    "sha256": "43bab44d38b9146f4dbdb5221c5a4d6b7ccec4571e9de51c381e8ded7a7d11a7"
+  },
+  "blur-after.jpg": {
+    "source": "v2-detail-rotate/preview.jpg",
+    "sha256": "b4215468b9ccc7817ed2277c13caec7b189e12dfb9d81a034b35bc58e2e38a93"
+  },
+  "side-final.jpg": {
+    "source": "domain-final-side/preview.jpg",
+    "sha256": "36ab5c44f0a32503ad8f4d766819529f9af02806717438e974096d89e5a08c49"
+  },
+  "side-material.png": {
+    "source": "domain-final-side/material-visibility.png",
+    "sha256": "03f11fc3bbbd135cf9dc099f75767ed98b48f878474574fc12d5d85e9891bef8"
+  },
+  "up-final.jpg": {
+    "source": "domain-final-up/preview.jpg",
+    "sha256": "60690306ac6d250c8c5d48e308edd4a59e03ecfc0f776d5c6957882d578e9503"
+  },
+  "rotate-final.jpg": {
+    "source": "domain-final-rotate/preview.jpg",
+    "sha256": "12ff10cec072733a1e37af19b4dec4f2c1b36ccb366c7be434d19fb59d5b8853"
+  },
+  "up-global-before.jpg": {
+    "source": "baseline-global-up-crop.jpg",
+    "sha256": "0961c329c7aaaed1e9777e8a128b985a08ae93cec5a937840b6b25b1e926d7fe"
+  },
+  "up-global-after.jpg": {
+    "source": "rr3-global-up-crop.jpg",
+    "sha256": "d50f0fa14b547bacc1f112d169f332dd4d8492358e1855b505a25dc636aa4eb3"
+  },
+  "rejected-all-scale-up.jpg": {
+    "source": "r1-all-final-up/preview.jpg",
+    "sha256": "d1e95b13cb07a58969b22888bcce978064536413a2d92ba5273d0bcc4a385077"
+  }
+}

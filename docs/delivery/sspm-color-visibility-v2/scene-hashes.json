@@ -1,0 +1,8 @@
+{
+  "data/HRender/scenes/water-caustic/LICENSE.txt": "73c40763ec1795d77b19fc6d26a1376b80689bbcf7a36fc2cc60fdabf25940ba",
+  "data/HRender/scenes/water-caustic/models/Mesh000.ply": "0c15b17e0df3e045c9f09944c8ce71362acbac60376b39af66397d8be598ae8b",
+  "data/HRender/scenes/water-caustic/models/Mesh001.ply": "30284eb76e708575d4105a6d67c98e4f4f51729a401e04562dae704533f364f0",
+  "data/HRender/scenes/water-caustic/scene-v4.pbrt": "7e2364b4959d47655ea30168124dc420419ec20e8e0d53f1560b9d48d96af161",
+  "data/HRender/scenes/water-caustic/waterCaustic.pyscene": "b85a8ac28a4ffc1976fb7e06cbda157c77b4bc8a20a6e21b9771ebf29294d038",
+  "data/HRender/scenes/water-caustic/waterCausticPhysical.pyscene": "c180868ed3f984d7c4d70ff1e70dc9ca3debb319d0488cf9650ffeb21757172e"
+}

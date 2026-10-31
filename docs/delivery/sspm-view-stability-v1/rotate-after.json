@@ -1,0 +1,176 @@
+{
+  "vbuffer": {
+    "terminalHits": 1423449,
+    "misses": 650151,
+    "transmissionEvents": 1423449,
+    "reflectionEvents": 0,
+    "rejectedSamples": 0,
+    "maxDepth": 0,
+    "depthHits": 1423449,
+    "nonfinite": 0
+  },
+  "boundary": {
+    "mode": 3,
+    "capacityPatches": 16384,
+    "scope": "Current-frame geometry-selected 8x8 receiver patches; real photon packets, no radiance history or image denoising.",
+    "projection": "six orthographic surface charts, sparse geometry only",
+    "directionResolution": 512,
+    "planeSlotsPerTile": 8,
+    "worldChartsActive": true,
+    "requestedPatches": 2906,
+    "planeSlotCollisions": 0,
+    "affectedTerminalPixels": 249521,
+    "capacityOverflow": 0,
+    "validReceiverCells": 125813,
+    "cellsWithPhotonFlux": 59935
+  },
+  "validTerminals": 1423449,
+  "validZeroRgb": 0,
+  "outsideProjection": 155961,
+  "behindCamera": 0,
+  "missingReceiver": 0,
+  "representedZeroRgb": 0,
+  "statusCounts": {
+    "0": 650151,
+    "1": 1171177,
+    "9": 1833,
+    "17": 94440,
+    "25": 38,
+    "49": 155961
+  },
+  "cameraTerminalFailures": {
+    "-2": 650151
+  },
+  "byInstance": {
+    "0": {
+      "pixels": 80538,
+      "zeroRgb": 0,
+      "outsideProjection": 1983,
+      "missingReceiver": 0,
+      "normalMean": [
+        1.7484599368344789e-07,
+        1.0,
+        0.0
+      ],
+      "minPosition": [
+        -0.9999827146530151,
+        -7.868378304465296e-08,
+        -0.9997665882110596
+      ],
+      "maxPosition": [
+        0.45001769065856934,
+        1.7484296677139355e-07,
+        0.9999411106109619
+      ],
+      "meanRgb": [
+        1.0584618122147118,
+        0.9022986580715764,
+        0.7797168269043441
+      ]
+    },
+    "2": {
+      "pixels": 660972,
+      "zeroRgb": 0,
+      "outsideProjection": 134869,
+      "missingReceiver": 0,
+      "normalMean": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "minPosition": [
+        -0.9999988079071045,
+        6.661707629973534e-07,
+        -1.0
+      ],
+      "maxPosition": [
+        0.2332179844379425,
+        1.2233326435089111,
+        -0.9999999403953552
+      ],
+      "meanRgb": [
+        0.4600600912530585,
+        0.36423805690264616,
+        0.2860054393196894
+      ]
+    },
+    "4": {
+      "pixels": 447365,
+      "zeroRgb": 0,
+      "outsideProjection": 0,
+      "missingReceiver": 0,
+      "normalMean": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "minPosition": [
+        -1.0,
+        5.358986072678817e-07,
+        -0.9999946355819702
+      ],
+      "maxPosition": [
+        -0.9999999403953552,
+        1.2229827642440796,
+        0.999951183795929
+      ],
+      "meanRgb": [
+        0.46973477349541465,
+        0.045655154522299,
+        0.029189368592731305
+      ]
+    },
+    "5": {
+      "pixels": 39451,
+      "zeroRgb": 0,
+      "outsideProjection": 19109,
+      "missingReceiver": 0,
+      "normalMean": [
+        -0.40619441866874695,
+        -5.517552725435016e-10,
+        0.9137865900993347
+      ],
+      "minPosition": [
+        0.3009715676307678,
+        8.707164852239657e-06,
+        0.5282742381095886
+      ],
+      "maxPosition": [
+        0.4055980145931244,
+        0.3135209083557129,
+        0.5747825503349304
+      ],
+      "meanRgb": [
+        0.4377113056230151,
+        0.3136548750255116,
+        0.2455221931620394
+      ]
+    },
+    "6": {
+      "pixels": 195123,
+      "zeroRgb": 0,
+      "outsideProjection": 0,
+      "missingReceiver": 0,
+      "normalMean": [
+        0.25570102455298027,
+        6.407102785035742e-08,
+        0.8726508321562025
+      ],
+      "minPosition": [
+        -0.7536040544509888,
+        1.8708163906921982e-06,
+        -0.3831767737865448
+      ],
+      "maxPosition": [
+        -0.30320000648498535,
+        0.6784198880195618,
+        -0.06769075244665146
+      ],
+      "meanRgb": [
+        0.4197566308965912,
+        0.33745409811599625,
+        0.25565235701872646
+      ]
+    }
+  }
+}

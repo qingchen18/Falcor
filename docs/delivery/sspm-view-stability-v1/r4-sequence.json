@@ -1,0 +1,815 @@
+{
+  "0": {
+    "normalizedTemporalRms": 0.07635830627668617,
+    "adjacentRelativeRms": 0.11248600917446526,
+    "cpuOnlyEvaluation": true,
+    "roi": [
+      750,
+      450,
+      1250,
+      700
+    ],
+    "stride": 16,
+    "samples": 16,
+    "sequence": [
+      {
+        "frame": 1,
+        "sampleOrdinal": 0,
+        "cameraRefresh": true,
+        "frameSinceReset": 1,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 2,
+        "sampleOrdinal": 1,
+        "cameraRefresh": false,
+        "frameSinceReset": 2,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 3,
+        "sampleOrdinal": 2,
+        "cameraRefresh": false,
+        "frameSinceReset": 3,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 4,
+        "sampleOrdinal": 3,
+        "cameraRefresh": false,
+        "frameSinceReset": 4,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 5,
+        "sampleOrdinal": 4,
+        "cameraRefresh": false,
+        "frameSinceReset": 5,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 6,
+        "sampleOrdinal": 5,
+        "cameraRefresh": false,
+        "frameSinceReset": 6,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 7,
+        "sampleOrdinal": 6,
+        "cameraRefresh": false,
+        "frameSinceReset": 7,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 8,
+        "sampleOrdinal": 7,
+        "cameraRefresh": false,
+        "frameSinceReset": 8,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 9,
+        "sampleOrdinal": 0,
+        "cameraRefresh": true,
+        "frameSinceReset": 1,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 10,
+        "sampleOrdinal": 0,
+        "cameraRefresh": true,
+        "frameSinceReset": 1,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 11,
+        "sampleOrdinal": 0,
+        "cameraRefresh": true,
+        "frameSinceReset": 1,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 12,
+        "sampleOrdinal": 0,
+        "cameraRefresh": true,
+        "frameSinceReset": 1,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 13,
+        "sampleOrdinal": 0,
+        "cameraRefresh": true,
+        "frameSinceReset": 1,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 14,
+        "sampleOrdinal": 0,
+        "cameraRefresh": true,
+        "frameSinceReset": 1,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 15,
+        "sampleOrdinal": 0,
+        "cameraRefresh": true,
+        "frameSinceReset": 1,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 16,
+        "sampleOrdinal": 0,
+        "cameraRefresh": true,
+        "frameSinceReset": 1,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 17,
+        "sampleOrdinal": 1,
+        "cameraRefresh": false,
+        "frameSinceReset": 2,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 18,
+        "sampleOrdinal": 2,
+        "cameraRefresh": false,
+        "frameSinceReset": 3,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 19,
+        "sampleOrdinal": 3,
+        "cameraRefresh": false,
+        "frameSinceReset": 4,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 20,
+        "sampleOrdinal": 4,
+        "cameraRefresh": false,
+        "frameSinceReset": 5,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 21,
+        "sampleOrdinal": 5,
+        "cameraRefresh": false,
+        "frameSinceReset": 6,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 22,
+        "sampleOrdinal": 6,
+        "cameraRefresh": false,
+        "frameSinceReset": 7,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 23,
+        "sampleOrdinal": 7,
+        "cameraRefresh": false,
+        "frameSinceReset": 8,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 24,
+        "sampleOrdinal": 8,
+        "cameraRefresh": false,
+        "frameSinceReset": 9,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 25,
+        "sampleOrdinal": 9,
+        "cameraRefresh": false,
+        "frameSinceReset": 10,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 26,
+        "sampleOrdinal": 10,
+        "cameraRefresh": false,
+        "frameSinceReset": 11,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 27,
+        "sampleOrdinal": 11,
+        "cameraRefresh": false,
+        "frameSinceReset": 12,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 28,
+        "sampleOrdinal": 12,
+        "cameraRefresh": false,
+        "frameSinceReset": 13,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 29,
+        "sampleOrdinal": 13,
+        "cameraRefresh": false,
+        "frameSinceReset": 14,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 30,
+        "sampleOrdinal": 14,
+        "cameraRefresh": false,
+        "frameSinceReset": 15,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 31,
+        "sampleOrdinal": 15,
+        "cameraRefresh": false,
+        "frameSinceReset": 16,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 32,
+        "sampleOrdinal": 16,
+        "cameraRefresh": false,
+        "frameSinceReset": 17,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      }
+    ]
+  },
+  "1": {
+    "normalizedTemporalRms": 0.07609150816133113,
+    "adjacentRelativeRms": 0.11168710416325735,
+    "cpuOnlyEvaluation": true,
+    "roi": [
+      750,
+      450,
+      1250,
+      700
+    ],
+    "stride": 16,
+    "samples": 16,
+    "sequence": [
+      {
+        "frame": 1,
+        "sampleOrdinal": 0,
+        "cameraRefresh": true,
+        "frameSinceReset": 1,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 2,
+        "sampleOrdinal": 1,
+        "cameraRefresh": false,
+        "frameSinceReset": 2,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 3,
+        "sampleOrdinal": 2,
+        "cameraRefresh": false,
+        "frameSinceReset": 3,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 4,
+        "sampleOrdinal": 3,
+        "cameraRefresh": false,
+        "frameSinceReset": 4,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 5,
+        "sampleOrdinal": 4,
+        "cameraRefresh": false,
+        "frameSinceReset": 5,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 6,
+        "sampleOrdinal": 5,
+        "cameraRefresh": false,
+        "frameSinceReset": 6,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 7,
+        "sampleOrdinal": 6,
+        "cameraRefresh": false,
+        "frameSinceReset": 7,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 8,
+        "sampleOrdinal": 7,
+        "cameraRefresh": false,
+        "frameSinceReset": 8,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 9,
+        "sampleOrdinal": 8,
+        "cameraRefresh": true,
+        "frameSinceReset": 1,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 10,
+        "sampleOrdinal": 9,
+        "cameraRefresh": true,
+        "frameSinceReset": 1,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 11,
+        "sampleOrdinal": 10,
+        "cameraRefresh": true,
+        "frameSinceReset": 1,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 12,
+        "sampleOrdinal": 11,
+        "cameraRefresh": true,
+        "frameSinceReset": 1,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 13,
+        "sampleOrdinal": 12,
+        "cameraRefresh": true,
+        "frameSinceReset": 1,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 14,
+        "sampleOrdinal": 13,
+        "cameraRefresh": true,
+        "frameSinceReset": 1,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 15,
+        "sampleOrdinal": 14,
+        "cameraRefresh": true,
+        "frameSinceReset": 1,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 16,
+        "sampleOrdinal": 15,
+        "cameraRefresh": true,
+        "frameSinceReset": 1,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 17,
+        "sampleOrdinal": 16,
+        "cameraRefresh": false,
+        "frameSinceReset": 2,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 18,
+        "sampleOrdinal": 17,
+        "cameraRefresh": false,
+        "frameSinceReset": 3,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 19,
+        "sampleOrdinal": 18,
+        "cameraRefresh": false,
+        "frameSinceReset": 4,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 20,
+        "sampleOrdinal": 19,
+        "cameraRefresh": false,
+        "frameSinceReset": 5,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 21,
+        "sampleOrdinal": 20,
+        "cameraRefresh": false,
+        "frameSinceReset": 6,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 22,
+        "sampleOrdinal": 21,
+        "cameraRefresh": false,
+        "frameSinceReset": 7,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 23,
+        "sampleOrdinal": 22,
+        "cameraRefresh": false,
+        "frameSinceReset": 8,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 24,
+        "sampleOrdinal": 23,
+        "cameraRefresh": false,
+        "frameSinceReset": 9,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 25,
+        "sampleOrdinal": 24,
+        "cameraRefresh": false,
+        "frameSinceReset": 10,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 26,
+        "sampleOrdinal": 25,
+        "cameraRefresh": false,
+        "frameSinceReset": 11,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 27,
+        "sampleOrdinal": 26,
+        "cameraRefresh": false,
+        "frameSinceReset": 12,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 28,
+        "sampleOrdinal": 27,
+        "cameraRefresh": false,
+        "frameSinceReset": 13,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 29,
+        "sampleOrdinal": 28,
+        "cameraRefresh": false,
+        "frameSinceReset": 14,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 30,
+        "sampleOrdinal": 29,
+        "cameraRefresh": false,
+        "frameSinceReset": 15,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 31,
+        "sampleOrdinal": 30,
+        "cameraRefresh": false,
+        "frameSinceReset": 16,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 32,
+        "sampleOrdinal": 31,
+        "cameraRefresh": false,
+        "frameSinceReset": 17,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      }
+    ]
+  },
+  "2": {
+    "normalizedTemporalRms": 0.0,
+    "adjacentRelativeRms": 0.0,
+    "cpuOnlyEvaluation": true,
+    "roi": [
+      750,
+      450,
+      1250,
+      700
+    ],
+    "stride": 16,
+    "samples": 16,
+    "sequence": [
+      {
+        "frame": 1,
+        "sampleOrdinal": 0,
+        "cameraRefresh": true,
+        "frameSinceReset": 1,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 2,
+        "sampleOrdinal": 0,
+        "cameraRefresh": false,
+        "frameSinceReset": 2,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 3,
+        "sampleOrdinal": 0,
+        "cameraRefresh": false,
+        "frameSinceReset": 3,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 4,
+        "sampleOrdinal": 0,
+        "cameraRefresh": false,
+        "frameSinceReset": 4,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 5,
+        "sampleOrdinal": 0,
+        "cameraRefresh": false,
+        "frameSinceReset": 5,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 6,
+        "sampleOrdinal": 0,
+        "cameraRefresh": false,
+        "frameSinceReset": 6,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 7,
+        "sampleOrdinal": 0,
+        "cameraRefresh": false,
+        "frameSinceReset": 7,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 8,
+        "sampleOrdinal": 0,
+        "cameraRefresh": false,
+        "frameSinceReset": 8,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 9,
+        "sampleOrdinal": 0,
+        "cameraRefresh": true,
+        "frameSinceReset": 1,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 10,
+        "sampleOrdinal": 0,
+        "cameraRefresh": true,
+        "frameSinceReset": 1,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 11,
+        "sampleOrdinal": 0,
+        "cameraRefresh": true,
+        "frameSinceReset": 1,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 12,
+        "sampleOrdinal": 0,
+        "cameraRefresh": true,
+        "frameSinceReset": 1,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 13,
+        "sampleOrdinal": 0,
+        "cameraRefresh": true,
+        "frameSinceReset": 1,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 14,
+        "sampleOrdinal": 0,
+        "cameraRefresh": true,
+        "frameSinceReset": 1,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 15,
+        "sampleOrdinal": 0,
+        "cameraRefresh": true,
+        "frameSinceReset": 1,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 16,
+        "sampleOrdinal": 0,
+        "cameraRefresh": true,
+        "frameSinceReset": 1,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 17,
+        "sampleOrdinal": 0,
+        "cameraRefresh": false,
+        "frameSinceReset": 2,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 18,
+        "sampleOrdinal": 0,
+        "cameraRefresh": false,
+        "frameSinceReset": 3,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 19,
+        "sampleOrdinal": 0,
+        "cameraRefresh": false,
+        "frameSinceReset": 4,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 20,
+        "sampleOrdinal": 0,
+        "cameraRefresh": false,
+        "frameSinceReset": 5,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 21,
+        "sampleOrdinal": 0,
+        "cameraRefresh": false,
+        "frameSinceReset": 6,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 22,
+        "sampleOrdinal": 0,
+        "cameraRefresh": false,
+        "frameSinceReset": 7,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 23,
+        "sampleOrdinal": 0,
+        "cameraRefresh": false,
+        "frameSinceReset": 8,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 24,
+        "sampleOrdinal": 0,
+        "cameraRefresh": false,
+        "frameSinceReset": 9,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 25,
+        "sampleOrdinal": 0,
+        "cameraRefresh": false,
+        "frameSinceReset": 10,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 26,
+        "sampleOrdinal": 0,
+        "cameraRefresh": false,
+        "frameSinceReset": 11,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 27,
+        "sampleOrdinal": 0,
+        "cameraRefresh": false,
+        "frameSinceReset": 12,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 28,
+        "sampleOrdinal": 0,
+        "cameraRefresh": false,
+        "frameSinceReset": 13,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 29,
+        "sampleOrdinal": 0,
+        "cameraRefresh": false,
+        "frameSinceReset": 14,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 30,
+        "sampleOrdinal": 0,
+        "cameraRefresh": false,
+        "frameSinceReset": 15,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 31,
+        "sampleOrdinal": 0,
+        "cameraRefresh": false,
+        "frameSinceReset": 16,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      },
+      {
+        "frame": 32,
+        "sampleOrdinal": 0,
+        "cameraRefresh": false,
+        "frameSinceReset": 17,
+        "photonCount": 2600000,
+        "maxBounces": 10
+      }
+    ]
+  }
+}

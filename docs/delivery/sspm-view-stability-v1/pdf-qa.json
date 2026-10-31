@@ -1,0 +1,63 @@
+{
+  "pdf": "D:\\Thesis\\HRenderNew\\output\\pdf\\SSPM-View-Stability-V1-Mobile.pdf",
+  "sha256": "0398fde5a131024325d28ae639b5caf7830c3365f082e4d61384cc33b9a2a8b1",
+  "pages": [
+    {
+      "page": 1,
+      "characters": 347,
+      "images": 1
+    },
+    {
+      "page": 2,
+      "characters": 197,
+      "images": 2
+    },
+    {
+      "page": 3,
+      "characters": 208,
+      "images": 2
+    },
+    {
+      "page": 4,
+      "characters": 189,
+      "images": 2
+    },
+    {
+      "page": 5,
+      "characters": 396,
+      "images": 0
+    },
+    {
+      "page": 6,
+      "characters": 294,
+      "images": 2
+    },
+    {
+      "page": 7,
+      "characters": 259,
+      "images": 2
+    },
+    {
+      "page": 8,
+      "characters": 387,
+      "images": 2
+    },
+    {
+      "page": 9,
+      "characters": 610,
+      "images": 0
+    }
+  ],
+  "renderedAllPages": true,
+  "allPagesVisualLayoutInspected": true,
+  "detailedInspectedPages": [
+    1,
+    7,
+    8,
+    9
+  ],
+  "replacementGlyphs": 0,
+  "imagesEmbedded": true,
+  "externalImageLinksRequired": false,
+  "scope": "Poppler renders plus pypdf text/image inspection and visual layout review"
+}
