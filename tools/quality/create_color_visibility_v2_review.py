@@ -68,7 +68,7 @@ def main(out,pdf):
     text('本候选保持260万光子、10跳和1920×1080。每帧重新追踪；不用VR、NRD、最终RGB降噪或光照历史。')
     picture(out/'quality-combined-main.jpg','新版单帧，seed1337；仅裁去展示黑边。',330,(440,0,1490,1080))
     text(f"主墙Global彩噪方差下降 {pct(g['colorVarianceReduction'])}；合成单帧nRMSE下降 {pct(-combined['singleFrameNrmseRelativeChange'])}。这些是固定区域八种子的匹配统计，不是整幅画面的主观提升比例。")
-    text('保留旧入口作为对照。新入口：Start-HRender-ViewQuality.bat。性能代价与未通过项见后页。',10)
+    text('V2入口：历史启动入口/07-V2-彩噪与细节修复.bat。性能代价与未通过项见后页。',10)
 
     page('墙背面恢复遮挡','剖视已撤出正常启动默认值')
     picture(out/'domain-final-side/material-visibility.png','材质/几何诊断：红墙背面确实挡住了后方。',225,(350,0,1690,1080))
@@ -136,7 +136,7 @@ def main(out,pdf):
         text(f"220万时Caustic单帧nRMSE变化 {s['quality']['budget-caustic']['singleFrameNrmseRelativeChange']*100:+.2f}%，合成变化 {s['quality']['budget-combined']['singleFrameNrmseRelativeChange']*100:+.2f}%。该预算未通过画质保护条件，新质量入口仍用260万。",10)
 
     page('验收方式与下一步','本阶段结果和剩余问题分开看')
-    text('双击 Start-HRender-ViewQuality.bat 启动已构建候选。切换旧ViewStability入口可对照；两者默认均恢复不透明墙背面。默认分辨率1920×1080，最大反弹10，Global和Caustic可单独显示。')
+    text('双击历史启动入口/07-V2-彩噪与细节修复.bat启动V2，切换06-V1-视角覆盖修复.bat可对照；两者默认均恢复不透明墙背面。默认分辨率1920×1080，最大反弹10，Global和Caustic可单独显示。')
     text('三个固定问题姿态均无未表示终点，容量溢出和槽冲突为0。极端仰视依然能看见世界图的颗粒，细节修正也有采样分辨率限制；尚未达到离线渲染的整体质量。')
     text('优先继续：有色Global路径的高权重与有效覆盖；世界图的局部采样密度和光子沉积；动态视角的尾帧成本。保持现有对照，分别检验，不靠NRD、RGB模糊或光照历史补画面。')
     text(f"等价与响应：间接Global二维/可分离误差 {s['loopParity']['relativeL2']:.2e}；灯光减半误差 {s['contracts']['lightHalfRelativeL2']:.2e}；水面冷热误差 {s['contracts']['waterWarmColdRelativeL2']:.2e}。背光薄片最大漏光0。",10)

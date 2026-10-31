@@ -111,8 +111,8 @@ def pdf(out):
         '视频含读取和编码开销；性能结论取自独立的不录制运行。',
         '当前两档额外光子与水平中间资源有效载荷约 55.4 MiB，关闭时按需释放。'],9.5,18)
     text(28,y-7,'启动与保留',14);y-=33
-    y=lines(y,['新入口：D:\\Thesis\\HRenderNew\\Start-HRender-Stage1.bat',
-        '原入口：Start-HRender.bat，仍启动 Balanced 对照。',
+    y=lines(y,['阶段1：历史启动入口/02-Stage1-预算优化.bat',
+        'Balanced对照：历史启动入口/01-S2-初始对照.bat。',
         'UI 提供四种预设；入口及 FPS 已实测，预设参数通过命令行回归。'],9.5,18)
     text(28,y-6,'限制',14);y-=30
     lines(y,['帧预算档减少了约 13% 发射光子，Caustic 的采样噪声可能略有增加。',

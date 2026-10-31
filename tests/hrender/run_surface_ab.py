@@ -198,7 +198,7 @@ def main():
     old=load(Path('E:/HRenderResults/SSPM-Noise-20261029/after.json'))
     assert sha(RUNTIME/'HRenderNew.exe') == old['executableSha256']
     files=[p for p in (ROOT/'Source/HRender').rglob('*') if p.is_file()]
-    files += [ROOT/p for p in ['Start-HRender.bat','tools/run-sspm-game.ps1','README-HRenderNew.md',
+    files += [ROOT/p for p in ['历史启动入口/01-S2-初始对照.bat','tools/start-hrender.bat','tools/run-sspm-game.ps1','README-HRenderNew.md',
         'docs/optimization/SSPM-Next-Optimization-Plan.md','tests/hrender/run_photon_noise.py','tests/hrender/analyze_photon_noise.py']]
     entries=[]
     with zipfile.ZipFile(out/'source-before.zip','w',zipfile.ZIP_DEFLATED) as z:

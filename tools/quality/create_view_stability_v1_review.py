@@ -65,7 +65,7 @@ def main(out,pdf):
     text('本次重点：修复侧视、仰视、旋转中的接收缺失；统一运动与静止采样；研究反弹预算并比较 Global 平滑密度核。')
     picture(out/'g0-combined.png','新版主视角：260 万光子、10 跳、单帧；不是累计图。',300,(430,0,1490,1080))
     text(f"主视角完整GPU P50：C2 {s['performance']['gpu']['c2']['p50']:.3f} ms，新核候选 {s['performance']['gpu']['g0']['p50']:.3f} ms。窗口实测与极端视角见最后一页。")
-    text('新候选启动：Start-HRender-ViewStability.bat；默认包含Global新核，可在UI关闭作对照。旧入口保留。',10)
+    text('V1启动：历史启动入口/06-V1-视角覆盖修复.bat；默认包含Global新核，可在UI关闭作对照。',10)
 
     names={'side':'盒外侧视','up':'盒内仰视','rotate':'盒外旋转'}
     for pose,name in names.items():

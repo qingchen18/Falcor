@@ -18,7 +18,8 @@ def main(out):
     current=identity();save(out/'source-after.json',current)
     with zipfile.ZipFile(out/'source-after.zip','w',zipfile.ZIP_DEFLATED) as z:
         for name in current['rendererSources']:z.write(ROOT/name,name)
-        for name in ['tools/run-sspm-game.ps1','Start-HRender-ViewQuality.bat',
+        for name in ['tools/run-sspm-game.ps1','tools/start-hrender.bat','启动HRender-最新版.bat',
+                     '历史启动入口/07-V2-彩噪与细节修复.bat',
                      'tests/hrender/run_color_visibility_v2.py','tools/quality/summarize_color_visibility_v2.py']:
             z.write(ROOT/name,name)
     for name in ['summary.json','performance-summary.csv','source-after.json','before.json',
@@ -55,8 +56,8 @@ def main(out):
 
 ## 对照与启动
 
-- `Start-HRender-ViewQuality.bat`：260万，10跳，`surfaceBoundary=4`，`rouletteMode=3`，稳定序列2，平滑Global核，统计关闭。保留前两次有效漫反射继续，到第三次才应用Max RGB随机终止；BSDF失败/miss等仍正常终止。
-- `Start-HRender-ViewStability.bat`：正常不透明遮挡的V1估计器对照，`surfaceBoundary=3`、RR1。历史冻结V1曾默认剖视，此处已撤掉；显式 `-CutawayCamera` 仅供诊断。不能把旧剖视FPS直接拿来相减。
+- `历史启动入口/07-V2-彩噪与细节修复.bat`：260万，10跳，`surfaceBoundary=4`，`rouletteMode=3`，稳定序列2，平滑Global核，统计关闭。保留前两次有效漫反射继续，到第三次才应用Max RGB随机终止；BSDF失败/miss等仍正常终止。
+- `历史启动入口/06-V1-视角覆盖修复.bat`：正常不透明遮挡的V1估计器对照，`surfaceBoundary=3`、RR1。历史冻结V1曾默认剖视，此处已撤掉；显式 `-CutawayCamera` 仅供诊断。不能把旧剖视FPS直接拿来相减。
 - `surfaceBoundary=5`：全分量一起匹配带宽的失败研究原型，不作为启动预设；方向分层3同样保持关闭。
 
 新入口为独立候选，不替换通用Balanced默认。质量提高需要更多追踪工作；具体帧率以以下窗口实测为准。

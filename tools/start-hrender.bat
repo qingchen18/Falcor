@@ -1,7 +1,7 @@
 @echo off
 setlocal
-rem Launch the built single-frame SSPM with the selected photon-sampling preset.
-set "PROJECT_ROOT=%~dp0"
+rem Shared bootstrap for the latest and numbered historical launchers.
+for %%I in ("%~dp0..") do set "PROJECT_ROOT=%%~fI\"
 set "LAUNCHER=%PROJECT_ROOT%tools\run-sspm-game.ps1"
 
 if not exist "%LAUNCHER%" (

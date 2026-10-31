@@ -116,7 +116,7 @@ C2侧视需要7525块、超过4096容量，造成41897终点缺失；仰视56769
 
 ## 使用与复核
 
-双击 `Start-HRender-ViewStability.bat`，260万/10跳/稳定序列/剖视，默认包含Global新核；可在UI关闭核作对照。直接调用PowerShell脚本时可显式设置SmoothGlobal开关。旧的SurfaceBoundary入口保留C2与旧刷新序列。
+双击 `历史启动入口/06-V1-视角覆盖修复.bat`，260万/10跳/稳定序列，默认包含Global新核；可在UI关闭核作对照。当前入口保持正常不透明遮挡，冻结V1档案曾默认剖视，两者计时不可直接相减。直接调用PowerShell脚本时可显式设置SmoothGlobal开关。`历史启动入口/05-C2-方块边缘修复.bat`保留C2与旧刷新序列。
 
 无需GPU复核：`C:/Python313/python.exe tests/hrender/verify_view_stability_v1.py --output "{out.as_posix()}" --check-source`。
 

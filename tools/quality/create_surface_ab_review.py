@@ -174,7 +174,7 @@ def pdf():
     p('已验证：三种子、近远镜头、变灯/水面当帧与冷启动一致；120 帧相机和水面运动跑通。连续运动只检查最后一帧覆盖，尚未完成完整动态验收。近镜头仍有旧版同样存在的 11 个投影域外终点。', small)
     p('新增资源有效载荷约 111.6 MiB，当前 Legacy 也会分配。下一步先减少全屏覆盖构建、几何查询和 RT 有效负载成本，并改为按需分配；随后再单独实施能量标定及 Global/Caustic 分项核。', small)
     p('如何对照', heading)
-    p('Start-HRender.bat -Receivers SurfaceB<br/>Start-HRender.bat -Receivers Legacy<br/>UI：A/B: Surface B candidate / A/B: Balanced control', small)
+    p('历史启动入口/01-S2-初始对照.bat -Receivers SurfaceB<br/>历史启动入口/01-S2-初始对照.bat -Receivers Legacy<br/>UI：A/B: Surface B candidate / A/B: Balanced control', small)
     p('完整指标、阶段截图、运行命令与保留清单位于 E:/HRenderResults/SSPM-AB-20261029；源码说明为 docs/optimization/SSPM-AB-Implementation-Review.md。未提交或推送代码，旧 stash 保留。', small)
     target = FINAL/'SSPM-AB-Review.pdf'
     doc = SimpleDocTemplate(str(target), pagesize=A4, leftMargin=28, rightMargin=28, topMargin=25, bottomMargin=33,

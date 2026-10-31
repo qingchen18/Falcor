@@ -33,10 +33,12 @@ different scopes; neither should be inferred from capture/encoding speed.
 
 ## Current photon sampling presets
 
-Double-click `Start-HRender.bat` to run the built 1920x1080 game renderer with Balanced photon
-sampling (fresh photons, no NRD or radiance history). `-PhotonSampling Fast` selects the lower-cost
-stratified preset; `-PhotonSampling Reference` restores original S2 sampling. The original executable
-defaults and the other renderers remain available. See
+Double-click `启动HRender-最新版.bat` for the latest reviewed candidate, currently V2 at 1920x1080,
+2.6M photons and 10 bounces. Numbered comparison launchers are collected in
+[历史启动入口](历史启动入口/README.md), from 01 (oldest) to 07 (V2); they do not need to run in sequence.
+The low-level `tools/run-sspm-game.ps1` retains its Balanced Control default. On Control,
+`-PhotonSampling Fast` selects the lower-cost stratified preset and `-PhotonSampling Reference`
+restores original S2 sampling. The original executable defaults and other renderers remain available. See
 [single-frame noise results](docs/optimization/SSPM-Photon-Noise-Optimization.md) for component
 variance, moving-camera timings, the approximately equal-time comparison, and remaining surface leaks.
 
@@ -45,7 +47,7 @@ variance, moving-camera timings, the approximately equal-time comparison, and re
 The [curated sampling and A/B delivery](docs/delivery/sspm-noise-ab/README.md) includes measured
 results, source hashes, final screenshots, and the failed Surface B performance gates.
 
-`Start-HRender.bat -Receivers SurfaceB` enables current-frame receiver geometry checks,
+`历史启动入口\01-S2-初始对照.bat -Receivers SurfaceB` enables current-frame receiver geometry checks,
 independent deposits on purely diffuse materials, and a bounded sparse receiver fallback.
 The default remains the prior Balanced control (`-Receivers Legacy`). The UI buttons
 `A/B: Balanced control` and `A/B: Surface B candidate` reset the complete comparison configuration.
@@ -54,7 +56,7 @@ See [A/B implementation and limits](docs/optimization/SSPM-AB-Implementation-Rev
 
 ## Stage 2 quality experiment
 
-`Start-HRender-Stage2.bat` opens the current-frame quality candidate at 1920x1080.
+`历史启动入口\03-Stage2-质量实验.bat` opens the Stage 2 quality candidate at 1920x1080.
 It uses geometry-selected indirect photon kernels and subsequent-path sampling, without NRD,
 image denoising or radiance history. The original Balanced and Stage 1 launchers remain available.
 This candidate improves measured Global error but misses the original quality and GPU-cost targets;
@@ -66,14 +68,14 @@ quality at equal cost, tracing overhead, and dynamic water frame times.
 
 ## SurfaceFlux C1 energy calibration
 
-`Start-HRender-SurfaceFlux.bat` enables world receiver area normalization at 1920x1080.
+`历史启动入口\04-C1-亮度标定.bat` enables world receiver area normalization at 1920x1080.
 The original launchers remain available. Calibration covers Lambert receivers; SurfaceBoundary C2
 addresses cube boundary artifacts. See the [C1 review](docs/optimization/SSPM-SurfaceFlux-C1-Review.md)
 and [saved calibration and performance data](docs/delivery/sspm-surface-flux-c1/README.md).
 
 ## SurfaceBoundary C2 geometry candidate
 
-`Start-HRender-SurfaceBoundary.bat` opens the 1920x1080 calibrated surface-boundary candidate.
+`历史启动入口\05-C2-方块边缘修复.bat` opens the 1920x1080 calibrated surface-boundary candidate.
 It uses current-frame geometric receivers and real photon flux, without NRD, image denoising,
 or radiance history. The eight single-frame boundary errors improve by 66.94%; GPU P50 costs
 an extra 0.639 ms, above the 0.5 ms target, so the default remains unchanged.
@@ -83,7 +85,7 @@ See the [C2 review](docs/optimization/SSPM-SurfaceBoundary-C2-Review.md),
 
 ## ViewStability V1 candidate
 
-`Start-HRender-ViewStability.bat` opens the 1920x1080 current-frame view correction at
+`历史启动入口\06-V1-视角覆盖修复.bat` opens the 1920x1080 current-frame view correction at
 2.6M photons / 10 bounces, with stable light samples. Opaque wall backsides now retain normal
 occlusion; the archived V1 used enclosure cutaway, which is available only with explicit `-CutawayCamera`.
 The matched-width indirect Global photon kernel is enabled in this candidate and can be switched off in the UI.
@@ -96,7 +98,7 @@ See the [V1 results](docs/optimization/SSPM-View-Stability-V1-Results.md) and
 
 ## ViewQuality V2 candidate
 
-`Start-HRender-ViewQuality.bat` opens the next independent candidate at 1920x1080, 2.6M photons
+`启动HRender-最新版.bat` (also `历史启动入口\07-V2-彩噪与细节修复.bat`) opens V2 at 1920x1080, 2.6M photons
 and 10 bounces. It preserves normal opaque occlusion, matches the world-chart direct/caustic
 kernel to local projected scale, and evaluates the existing indirect Global kernel with separable
 world-chart computation. Global bandwidth is preserved; shrinking every component exposed coarse

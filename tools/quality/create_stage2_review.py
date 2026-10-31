@@ -144,7 +144,7 @@ def pdf(out):
     text(summary['dynamicConclusion'])
     text(summary['limitations'])
     text('启动与留存', 'heading')
-    text('新入口：Start-HRender-Stage2.bat。原 Stage 1、Balanced 与 v6 入口保留。约 8 秒视频采用真实时间轴；录制回读和编码开销不用于性能结论。', 'small')
+    text('入口：历史启动入口/03-Stage2-质量实验.bat。Stage 1与Balanced对照按01–02编号保留。约8秒视频采用真实时间轴；录制回读和编码开销不用于性能结论。', 'small')
     text(f"同步录制分别取得 {summary['videos']['stage1']['realRenderedFrames']} / {summary['videos']['stage2']['realRenderedFrames']} 帧，编码为 30 Hz 时保持最近完成帧，不插值或加速。约 9-10 FPS 的采集速度不等于上表的正常窗口帧率。", 'small')
     text(f"阶段材料约 {summary['storageMiB']:.1f} MiB；逐帧视频不落盘。配置、源码哈希、逐帧计时、逐种子统计及失败结果均保存。", 'small')
 

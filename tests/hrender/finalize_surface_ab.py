@@ -55,7 +55,7 @@ def main():
     assert git('rev-parse','stash@{0}')=='573ab610b19b1aad2974793ffd1406654bbfea43'
     subprocess.run(['git','diff','--check'],cwd=ROOT,check=True)
     files=[ROOT/p for p in source]
-    additional=['Start-HRender.bat','tools/run-sspm-game.ps1','README-HRenderNew.md',
+    additional=['历史启动入口/01-S2-初始对照.bat','tools/start-hrender.bat','tools/run-sspm-game.ps1','README-HRenderNew.md',
         'docs/optimization/SSPM-Next-Optimization-Plan.md','docs/optimization/SSPM-AB-Implementation-Review.md',
         'tests/hrender/run_surface_ab.py','tests/hrender/analyze_surface_ab.py','tests/hrender/prune_surface_ab.ps1',
         'tests/hrender/finalize_surface_ab.py','tools/quality/create_surface_ab_review.py',
