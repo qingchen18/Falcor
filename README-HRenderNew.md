@@ -33,9 +33,12 @@ different scopes; neither should be inferred from capture/encoding speed.
 
 ## Current photon sampling presets
 
-Double-click `启动HRender-最新版.bat` for the latest reviewed candidate, currently V2 at 1920x1080,
-2.6M photons and 10 bounces. Numbered comparison launchers are collected in
-[历史启动入口](历史启动入口/README.md), from 01 (oldest) to 07 (V2); they do not need to run in sequence.
+Double-click `启动HRender-最新版.bat` for the current V3 photon-guiding preset at 1920x1080,
+2.6M total emitted paths and 10 bounces. Numbered comparison launchers are collected in
+[历史启动入口](历史启动入口/README.md), from 01 (oldest) to 08 (new V3 experiment); they do not need to run in sequence.
+The main launcher and entry 08 both enable the complete V3 preset; entry 07 retains V2.
+The main panel shows the active version, FPS, photon components and budget. Version comparisons,
+diagnostics, debug outputs and scene/camera settings are collapsed by default.
 The low-level `tools/run-sspm-game.ps1` retains its Balanced Control default. On Control,
 `-PhotonSampling Fast` selects the lower-cost stratified preset and `-PhotonSampling Reference`
 restores original S2 sampling. The original executable defaults and other renderers remain available. See
@@ -98,7 +101,7 @@ See the [V1 results](docs/optimization/SSPM-View-Stability-V1-Results.md) and
 
 ## ViewQuality V2 candidate
 
-`启动HRender-最新版.bat` (also `历史启动入口\07-V2-彩噪与细节修复.bat`) opens V2 at 1920x1080, 2.6M photons
+`历史启动入口\07-V2-彩噪与细节修复.bat` retains V2 at 1920x1080, 2.6M photons
 and 10 bounces. It preserves normal opaque occlusion, matches the world-chart direct/caustic
 kernel to local projected scale, and evaluates the existing indirect Global kernel with separable
 world-chart computation. Global bandwidth is preserved; shrinking every component exposed coarse
@@ -110,3 +113,14 @@ this uses additional tracing work. Existing launchers and renderer comparisons r
 No NRD, RGB image filtering, accumulated film, or lighting history is used. See the
 [V2 results and limits](docs/optimization/SSPM-Color-Visibility-V2-Results.md) for formal timing,
 quality tradeoffs, regression checks and retained evidence.
+
+## NearField V3 experiment
+
+`启动HRender-最新版.bat` and `历史启动入口\08-V3-近景引导实验.bat` select the current 1920x1080 V3 preset with 2.6M total
+emitted paths, including the independent current-frame pilot. All Global events use the surface-aware
+Global support; Caustic photons keep the original narrow kernel. The proposal retains a uniform
+component and applies the complete mixture PDF. No lighting history or image denoising is used.
+The V3 default follows the user's request to show current optimizations immediately. V3 still has
+documented correctness/quality limits; this default is not a claim that all rendering defects are fixed.
+See [V3 results](docs/optimization/SSPM-NearField-V3-Results.md) for the frozen measurements.
+Its earlier V2-default description records the configuration before this launcher/UI update.

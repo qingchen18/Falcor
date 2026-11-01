@@ -3,3 +3,6 @@
 # Format slang files as HLSL.
 *.slang gitlab-language=hlsl
 *.slangh gitlab-language=hlsl
+# Preserve frozen evidence bytes so manifest hashes survive Git checkouts.
+docs/delivery/sspm-near-field-v3/** -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+docs/delivery/sspm-ui-defaults/** -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

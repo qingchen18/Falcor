@@ -1,0 +1,31 @@
+{
+  "rendererSourceChanges": [
+    "Source/HRender/App/HRenderApp.cpp",
+    "Source/HRender/Passes/SSPM.cpp"
+  ],
+  "gpuShadersUnchanged": true,
+  "views": {
+    "v3-near": {
+      "fullFrameZeroRgb": 0,
+      "frozenV3RelativeL2": 5.593088944232653e-10
+    },
+    "v3-close": {
+      "fullFrameZeroRgb": 0,
+      "frozenV3RelativeL2": 0.0
+    },
+    "v2-corner": {
+      "fullFrameZeroRgb": 248170,
+      "validPixels": 2073600,
+      "validZeroRgb": 248170,
+      "firstDiffuseZeroRgb": 248170,
+      "reflectedOrRefractedZeroRgb": 0
+    },
+    "v3-corner": {
+      "fullFrameZeroRgb": 6,
+      "validPixels": 2073600,
+      "validZeroRgb": 6,
+      "firstDiffuseZeroRgb": 6,
+      "reflectedOrRefractedZeroRgb": 0
+    }
+  }
+}

@@ -1,0 +1,60 @@
+#ifndef HRENDER_NEAR_GUIDE_HELPERS
+#define HRENDER_NEAR_GUIDE_HELPERS
+static const uint kNearGuideSide=64u;
+static const uint kNearGuideBins=4096u;
+static const float kNearGuideMix=.75f;
+RWStructuredBuffer<uint> gGuideHistogram;
+StructuredBuffer<float> gGuideCdf;
+
+uint nearGuideHash(uint v)
+{
+    v^=v>>16;v*=0x7feb352du;v^=v>>15;v*=0x846ca68bu;return v^(v>>16);
+}
+
+bool nearGuideTarget(float3 position,float3 normal,uint instanceID)
+{
+    if((gBoundaryAllocator[2]&2u)==0u) return false;
+    uint2 pixel=uint2(boundaryChartCoordinate(position,normal,chartCenter,chartSide,true));
+    uint address=boundaryPatchAddress(pixel,screenDim,true);
+    [unroll] for(uint lane=0;lane<kBoundaryWorldLanes;++lane)
+    {
+        uint page=gBoundaryPageIDs[address+lane];
+        if(page==0xffffffffu) continue;
+        GameReceiver r=boundaryPatchReceiver(gBoundaryPatches[page]);
+        uint cell=page*64u+(pixel.y%8u)*8u+pixel.x%8u;
+        if(gBoundaryCells[cell].area>0.f && gameSameSurface(r.position,r.normal,r.instanceID,
+            position,normal,instanceID,r.footprint,32.f)) return true;
+    }
+    return false;
+}
+
+float2 nearGuideSample(float2 uBase,uint lightID,out float density)
+{
+    uint base=lightID*(kNearGuideBins+1u);
+    density=1.f;
+    if(gGuideCdf[base+kNearGuideBins]<=0.f) return uBase;
+    float2 result=uBase;
+    // 保留25%全域采样；两个分支都除以完整混合PDF，而非各自的分支PDF。
+    if(uBase.x<1.f-kNearGuideMix) result.x=uBase.x/(1.f-kNearGuideMix);
+    else
+    {
+        float u=(uBase.x-(1.f-kNearGuideMix))/kNearGuideMix;
+        uint low=0u,high=kNearGuideBins-1u;
+        [unroll] for(uint bit=0u;bit<12u;++bit)
+        {
+            uint middle=(low+high)/2u;
+            if(gGuideCdf[base+middle+1u]<=u) low=middle+1u;
+            else high=middle;
+        }
+        float a=gGuideCdf[base+low],b=gGuideCdf[base+low+1u];
+        float within=saturate((u-a)/max(b-a,1e-20f));
+        result=(float2(low%kNearGuideSide,low/kNearGuideSide)+float2(within,uBase.y))/float(kNearGuideSide);
+    }
+    result=min(result,float2(1.f-1e-7f));
+    uint2 cell=min(uint2(result*float(kNearGuideSide)),uint2(kNearGuideSide-1u));
+    uint index=cell.y*kNearGuideSide+cell.x;
+    float mass=max(0.f,gGuideCdf[base+index+1u]-gGuideCdf[base+index]);
+    density=(1.f-kNearGuideMix)+kNearGuideMix*mass*float(kNearGuideBins);
+    return result;
+}
+#endif

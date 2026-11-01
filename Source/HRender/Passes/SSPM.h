@@ -49,7 +49,7 @@ public:
         bool fastDensity = false; // 直接项和焦散的同一个 7x7 核分解为两次 7-tap。
         bool cacheLightLayout = false; // 仅复用完全相同的发射布局，不缓存光子或光照。
         bool surfaceFlux = false; // C1：光子包按实际发射配额加权，密度按接收面的世界面积归一化。
-        uint32_t surfaceBoundary = 0; // 0 C1，1 几何校验，2 C2，3 V1，4 窄核尺度匹配，5 全分量实验。
+        uint32_t surfaceBoundary = 0; // 0 C1，1 几何校验，2 C2，3 V1，4 窄核尺度匹配，5 全分量实验，6 近景支持，7 独立先导引导。
         float bilateralSigma = 10.f;
         float bilateralRangeSigma = 0.1f;
     };
@@ -94,6 +94,7 @@ public:
     nlohmann::ordered_json getLightLayoutStats() const;
     const nlohmann::ordered_json& getBoundaryStats() const { return mBoundaryStats; }
     const nlohmann::ordered_json& getPhotonDiagnostics() const { return mPhotonDiagnostics; }
+    const nlohmann::ordered_json& getNearGuidingStats() const { return mGuideStats; }
     bool isIndependentDepositCompiled() const { return mIndependentDepositCompiled; }
     void recordTimings(); // Called after the pipeline's single benchmark synchronization.
     const nlohmann::ordered_json& getTimings() const { return mTimings; }
@@ -147,6 +148,10 @@ private:
     Falcor::ref<Falcor::Buffer> mpBoundaryPatches, mpBoundaryCells, mpBoundaryFinal;
     Falcor::ref<Falcor::ComputePass> mpBoundaryClassify;
     Falcor::ref<Falcor::Buffer> mpBoundaryDemand, mpBoundaryPrimaryTiles;
+    Falcor::ref<Falcor::ComputePass> mpGuideBuild;
+    Falcor::ref<Falcor::Buffer> mpGuideHistogram, mpGuideCdf;
+    uint32_t mGuideLightCount=1u, mGuidePilotCount=0u;
+    nlohmann::ordered_json mGuideStats;
     nlohmann::ordered_json mBoundaryStats;
     nlohmann::ordered_json mPhotonDiagnostics;
     Falcor::ref<Falcor::Texture> mpLightSamples;

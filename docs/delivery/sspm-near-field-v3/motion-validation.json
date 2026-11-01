@@ -1,0 +1,1471 @@
+{
+  "passed": true,
+  "preset": "balanced",
+  "width": 1920,
+  "height": 1080,
+  "seconds": 8.0,
+  "encoder": "nvenc",
+  "encodedFrames": 240,
+  "realRenderedFrames": 218,
+  "distinctDisplayedFrames": 211,
+  "rawFrameDiskBytes": 0,
+  "radianceHistory": false,
+  "imageDenoising": false,
+  "nrd": false,
+  "vr": false,
+  "videoSha256": "e3a58ebde0d926995e0411057b6903861f59d2905d0a232eee43a9ef9aff02db",
+  "sourceHashes": {
+    "Source/HRender/CMakeLists.txt": "3741480d7560c3fadcc1d13a710d8e941d07fc4e94bde332b5f6a1c46e28f5f5",
+    "Source/HRender/App/HRenderApp.cpp": "bbeafcfb5c43c865410886b7ce1358da4db89b8d4620daca85dc3840319f438b",
+    "Source/HRender/App/HRenderApp.h": "b31253bbf5b31d62ed82a7780dca560c93be9983528bb88d7b5611269184cd2c",
+    "Source/HRender/Passes/AdaptiveSSPM.cpp": "2dc88457faba801436bb1b2d815b046734a93e6d0f7c5960d3e089eabf76667b",
+    "Source/HRender/Passes/AdaptiveSSPM.h": "cccb90cb08dd39c11ce8db0226753fa8d70a2e024640c1f9ba0abebc4a83b616",
+    "Source/HRender/Passes/AdaptiveSSPMV6.cpp": "b9614f8d1e015671d6af8f8df79ecb6ef8e542bd22b44004bc124438cfdcacb3",
+    "Source/HRender/Passes/AdaptiveSSPMV6.h": "abd0731fbe4aa8f3204b4e6e2b707980d97fdc5f069bde1b932f9e3c462e5893",
+    "Source/HRender/Passes/DenoiseAndShade.cpp": "774f341ae8e6bc78da9057deb2e21ce602133f73e8767b15bf8bf0b41fa4e5fb",
+    "Source/HRender/Passes/DenoiseAndShade.h": "14df36e0f9d3008eb0ac17e445ce0f18e40ae1d582969f53ff312779150b0d7f",
+    "Source/HRender/Passes/PathSobolDirections.h": "31afb06368ae8bc457c1f4b32ce01acf5efa459034969338297206ee3c271c70",
+    "Source/HRender/Passes/PhotonAccelerationStructure.cpp": "0ae06810324d3a15476f0e99d0b0f081878ad417ac56b5070bee8bf73095a424",
+    "Source/HRender/Passes/PhotonAccelerationStructure.h": "9090b580f1e5546f20fbe3c4a8c2bc8954521a6f48a59148744cddaf7e535996",
+    "Source/HRender/Passes/QualitySSPM.cpp": "50d253fb7d5032cb3fd1eb98297886b543ef45c223f7975376cb279ce0f750d3",
+    "Source/HRender/Passes/QualitySSPM.h": "7a4adff4e3dda416a139e40841a5226af341390ae023d4e76dbec392727fe8e2",
+    "Source/HRender/Passes/RealtimeSSPM.cpp": "ff121b9b819f4240df618bfece0eb8f630b71ec62dc5da580e7461846785b78c",
+    "Source/HRender/Passes/RealtimeSSPM.h": "227758c4967053332738ca2bfb32717e773c7c8a250024d590a45dd4ad033c4c",
+    "Source/HRender/Passes/ReceiverPatches.cpp": "9840d330be4e6d25599c7f45d93ef8f4bf6738cc2ebe11fc542e13fbf18cbf3a",
+    "Source/HRender/Passes/ReceiverPatches.h": "8a8c7b021692df7f18a901120c9f2d59b22e16e206be31293e7ba93dd5e937de",
+    "Source/HRender/Passes/RTPM.cpp": "064abd1ed161e77301f1d1e97a5f184a5db1c82e05e6a5e28d047a293b636893",
+    "Source/HRender/Passes/RTPM.h": "52acceca1242c42103db9280e8df9eddef727ed102ee14ae466c7862ec6c427c",
+    "Source/HRender/Passes/SSPM.cpp": "27cc79ce033fec18ca95fdddfa0a7503dc1e3e8819330018402f6c6aa9d67f29",
+    "Source/HRender/Passes/SSPM.h": "de5e297338a1d9fea8cc69e34add575d6760fa67de143d181b5a872cb90339b5",
+    "Source/HRender/Passes/VBufferPM.cpp": "16a14702fd07ea55baa8c6614bc5599c3af67c15669a21e82ecd0d7162541d53",
+    "Source/HRender/Passes/VBufferPM.h": "3a44eec6a4f9784fc8c18a415476ce9cd76edafcaa751efc0b6195b13df6b30f",
+    "Source/HRender/Pipeline/RenderingPipeline.cpp": "8f24017f246d6ca5eb0c2dac69242baef6ed49f06e9b75f5121fbe2fce9f4a32",
+    "Source/HRender/Pipeline/RenderingPipeline.h": "359a296295d9ddc268c114feef3d1566388f19abdae19197ab0f2352a363d330",
+    "Source/HRender/Pipeline/RenderPass.cpp": "af98f2073a74345839bc36c11dec5e6df349e89ebf9bd0f6063f4cb8719d8b1a",
+    "Source/HRender/Pipeline/RenderPass.h": "2eaeaf3b317b6233eb093480f3256a76dcf0391755a109f531f91e92ac130413",
+    "Source/HRender/Pipeline/ResourceManager.cpp": "363603b79ff56a4e6c65072ea4f08be3a000272f876d01264453c2edc9f96316",
+    "Source/HRender/Pipeline/ResourceManager.h": "12b4aec55b987307bdf30aa2988307c7601015332d3ec89b89a49a1c35a17845",
+    "Source/HRender/Shaders/DesktopPreview.3d.slang": "8b5c5149fc56b85d1cd9807ea83ec46f9d3ca63c1b56981f74e5e88dcb241e78",
+    "Source/HRender/Shaders/FinalShading.cs.slang": "0ad7c336a3a11dabe5b2bc2dbae4f6db1f6ae02dcbddff79cd9c4d757039dfbc",
+    "Source/HRender/Shaders/LegacySampling.slang": "dacaaa984208def364d548c4e365910d81f39b180c59936eed31d909bf706d1d",
+    "Source/HRender/Shaders/MaterialProbe.cs.slang": "f9b92234810540be84266d3121f80d2f1aece9c0d5b8062aca7db6ae5bee52f0",
+    "Source/HRender/Shaders/PhotonAsProbe.rt.slang": "0b518eb9ac827237ed3613bcfc06d90f40a51b1948c1059dd3cd3e73afcb9ebd",
+    "Source/HRender/Shaders/PrepareNRD.cs.slang": "7ce8a324264f4a3cfdf15156bd7ca5462d5839c0786728f0f4716f02c2162a86",
+    "Source/HRender/Shaders/ResourceProbe.cs.slang": "dbc959fe70ade1f30791e17aa9f48e7174570f05ef5cb07961efdf2340c9651f",
+    "Source/HRender/Shaders/RTPM/Collect.rt.slang": "fe09c5a6e1544233d951ec7bbdd068f12205db61b735f593c05d8a3581b9bf11",
+    "Source/HRender/Shaders/RTPM/Generate.rt.slang": "8875796c6e9edba00ae76102fd7b90695de61c02a2f21b6bfbd5090557aa4fc7",
+    "Source/HRender/Shaders/RTPM/PostProcess.cs.slang": "13995915da29f84d30a65ca17f7288e652af78ab5c52424febf79dfc31d00cde",
+    "Source/HRender/Shaders/SSPM/Bilateral.cs.slang": "982fb56dcba5783acc512ce9c73f93ef991d6bb7473957f5d8f10b049eeeceb5",
+    "Source/HRender/Shaders/SSPM/Boundary.slangh": "fbdafb64017128f89aabed5c8434c16d8fd8caf324b897d9bf7c56aea63d1474",
+    "Source/HRender/Shaders/SSPM/BoundaryBuild.rt.slang": "0992463931fae250305302f2d3055ef8d40b608b1d125eaf116225ebca02f04d",
+    "Source/HRender/Shaders/SSPM/BoundaryClassify.cs.slang": "1a838315c442e2c73654cfd9ff7a1493e375a57c78f58354f7a2b64020506e4d",
+    "Source/HRender/Shaders/SSPM/BoundaryDensity.cs.slang": "27cce96ef5f44fada95a6a6898932bf51deb0c91abd7e193e1cdabf3b90e89a4",
+    "Source/HRender/Shaders/SSPM/BoundaryTag.cs.slang": "7e856a4049141303041f9e9c1fcc06f7bc2fef95e84c3e190ef307389a50b2d3",
+    "Source/HRender/Shaders/SSPM/GameCompose.cs.slang": "efebd0d6a3d8eab59cf98824e6d9cae269326723f89e63312707e151aa1589a2",
+    "Source/HRender/Shaders/SSPM/Generate.rt.slang": "f5241a0d710fc7ac3ae7696683d2eec83e99996d382606cb173d8d8790098945",
+    "Source/HRender/Shaders/SSPM/NearGuide.slangh": "4a2d603eae63a37d973413a383e395e6f5b2823769a02a4e73a4a10af4e24df2",
+    "Source/HRender/Shaders/SSPM/NearGuideCDF.cs.slang": "505acaa6d67b2b3545b753ca883edc707e6aa490fcd22a73ba833e855dfff4ee",
+    "Source/HRender/Shaders/SSPM/PathSequence.slangh": "040af1e90ae5e3da0327846120e7210521f33cd787d38f3b7162a70a25799255",
+    "Source/HRender/Shaders/SSPM/PhotonKernel.slangh": "2fa416638997f2fbce7ccaf77c75421578da7f0a1044f426291c4a37f3965ba0",
+    "Source/HRender/Shaders/SSPM/PostProcess.cs.slang": "594902b338ea6aaa22c060d0e1a24d9c5f3cbdeedbf3945fb017ede4368bfac1",
+    "Source/HRender/Shaders/SSPM/ReceiverLayer.cs.slang": "6d895184bad09f3641c3c5c4b0e7f0486e81eca9988bdeacd0c29c0b03ee9289",
+    "Source/HRender/Shaders/SSPM/ResolveFlux.cs.slang": "e6db2cc9b24df2f68db68cb0e1884bad2edb9b5e8e1620eca1d2225e02a6e1c8",
+    "Source/HRender/Shaders/SSPM/ResolveReceiverLayer.cs.slang": "3204060cda8a0965c33f0e7e66ff795ae14bf9be11a0aa9c798c52f16d3a4dbe",
+    "Source/HRender/Shaders/SSPM/ResolveSparseReceivers.cs.slang": "c613a1df6cb9d4dcb370b8f1b97f55f5861ae94496e05e57815588462bdb861e",
+    "Source/HRender/Shaders/SSPM/Scatter.slangh": "e909f647d1d0861d93f22ff7afed44554a47c89225dd5ea4f5804131f7b778ba",
+    "Source/HRender/Shaders/SSPM/SparseReceiverTag.cs.slang": "2ac3d4c0044fd8e6e67a60e26e43767d3ca9e9f7032255c4e2632eafc17dfdc5",
+    "Source/HRender/Shaders/SSPM/Splat.cs.slang": "2dc396a95f1620ca32195844d0c5764f1f41e5c5433b2962ef348f390832c40f",
+    "Source/HRender/Shaders/SSPM/SplitSplat.cs.slang": "8ffcf0ce0da4576e22e876af48e68d0c6cfc06abc45a2fca96aeeff061a630e1",
+    "Source/HRender/Shaders/SSPM/Surface.slangh": "d03b011b8a4f9ca7bee70556059fbd5043207b3e26188e8883142a2abc6ec832",
+    "Source/HRender/Shaders/SSPM/SurfaceSplat.cs.slang": "d7d82d5716f890f81df08764df495e26c25d7d192678eb7f3e53b50e8e972cc8",
+    "Source/HRender/Shaders/SSPMAdaptive/Compose.cs.slang": "64c0c849192a72cb93e330d77841b1c588b5d36757a84a3af0749cfca0b0c85e",
+    "Source/HRender/Shaders/SSPMAdaptive/Generate.rt.slang": "9554c8f52a6337685d09e9aef6b158ffcf25c137c486f6cc4ab5f32d0a8e35e2",
+    "Source/HRender/Shaders/SSPMAdaptive/Resolve.cs.slang": "8b0fc0c6f9505d0f8cd9358c1635bec3710b7bb6404b6d10f5370fe17357c02d",
+    "Source/HRender/Shaders/SSPMAdaptive/SurfaceEstimate.cs.slang": "3dffc2482589bf817972b71ef8b9248059e8cd18ef1e7898fa8f0f47a30bda98",
+    "Source/HRender/Shaders/SSPMAdaptiveV6/AuxBuild.cs.slang": "2a8e7deb41d33d950815d90b46583151bcfaf44c74d557f6afa7c934b0afbec6",
+    "Source/HRender/Shaders/SSPMAdaptiveV6/AuxGroupCells.cs.slang": "6170f027dc62043c8e0a4820be031306fca3e461430a7a478f6c0989f2033805",
+    "Source/HRender/Shaders/SSPMAdaptiveV6/AuxiliaryPower.slangh": "3bacf956f74848303d5d6d51cf8ea09015ccd39c5003c66c745cac8d994478c4",
+    "Source/HRender/Shaders/SSPMAdaptiveV6/AuxiliaryTypes.slangh": "4243630939f38cc9a03bd05a51729e5aaa30c0eb3a620a773c53531d37373041",
+    "Source/HRender/Shaders/SSPMAdaptiveV6/AuxPrecisionProbe.cs.slang": "f264a75d7723a12224b43bc14fc2bd2e6f499907ea472dae18e44dc87cc850d0",
+    "Source/HRender/Shaders/SSPMAdaptiveV6/AuxReceiver.slangh": "4ab946a3f68259d2f03cf9e2c7b34c5e7cbcab30d3240992e109b2ad9ffe854b",
+    "Source/HRender/Shaders/SSPMAdaptiveV6/AuxResolve.cs.slang": "11f2351c6a69ee613cb6ce7c25b24e13e44e3bccb47dc87bf4d30e73f275b2d2",
+    "Source/HRender/Shaders/SSPMAdaptiveV6/Compose.cs.slang": "974625667ad9067c5e74609c73a70b26af0b2b588c8953469dfaeac687c2de6a",
+    "Source/HRender/Shaders/SSPMAdaptiveV6/Generate.rt.slang": "947f1c43c916cda874dfc6b5250ac5f511e639c6278077302813afe55a20f787",
+    "Source/HRender/Shaders/SSPMAdaptiveV6/ReceiverQuery.slangh": "0d057f1c819f78f6278afa9e1511d51af7f45d13b3c574f5d0d1205ef76d4aa5",
+    "Source/HRender/Shaders/SSPMAdaptiveV6/Resolve.cs.slang": "4fc8b561636be908f2f9351ab00714d72e8ae2eed9fd64f17eafaa04b81382ba",
+    "Source/HRender/Shaders/SSPMAdaptiveV6/SurfaceEstimate.cs.slang": "34afc0d322bc24e74f43feb966aec551f26b2350c24bb86aaa3f94ecd2f6e6ee",
+    "Source/HRender/Shaders/SSPMQuality/BuildFast.cs.slang": "8874aeeca4f0220063b69cf61ec68aad42df3f5b665d707fc4cc6baf3084d843",
+    "Source/HRender/Shaders/SSPMQuality/Camera.rt.slang": "53219d1f3d3c43656cf6233e5f94882fe2cc247b3a5037f429dd84cdf1316905",
+    "Source/HRender/Shaders/SSPMQuality/Common.slangh": "7688d2c58d963eadc7d033c4825445e2f76008bc8a08fbe60f6af031f32ab244",
+    "Source/HRender/Shaders/SSPMQuality/Compose.cs.slang": "1f821bd8a81eb2d72c81f834416de3f314bd3e96693f8b116c586ac97d2728db",
+    "Source/HRender/Shaders/SSPMQuality/Counters.slangh": "ab3b982181befd87bb2ab87a5590c9d77c449b9bfb87589ac0dd74c1b3bb86c4",
+    "Source/HRender/Shaders/SSPMQuality/DeformWater.cs.slang": "3311d8b1da07936b0b2ced9aec422457f228f8e942efd9084b2530fa96b463f3",
+    "Source/HRender/Shaders/SSPMQuality/FastBins.slangh": "02129880e85bab5356a9a7f920a6cc53d3704f40c017bf2725f70250e0f0c49d",
+    "Source/HRender/Shaders/SSPMQuality/Filter.cs.slang": "7168fa973dc1a20801ad2c28d5f268e1c70717ca5ea46e9d8f345c6edfe0f15f",
+    "Source/HRender/Shaders/SSPMQuality/Gather.cs.slang": "214a6d3bd57403f36916140f465b09d09f694d912fab24f60747a9fc11b1698e",
+    "Source/HRender/Shaders/SSPMQuality/GatherFast.cs.slang": "d02192ee12641741ff6577852db5cc0443d6c4019bd132bdb98ed0a48681bd84",
+    "Source/HRender/Shaders/SSPMQuality/Generate.rt.slang": "969ed21aa9e705960b656e8a638b84778ef2a33b24d8368fd88afa4bfd30825c",
+    "Source/HRender/Shaders/SSPMQuality/KernelProbe.cs.slang": "d417b3f09dae80960ddad94f44087f70b17ec700edb7fe18d85968f2d8205c7b",
+    "Source/HRender/Shaders/SSPMQuality/ReferenceMean.cs.slang": "937d4d0452246928492024a66d7ed857fe6efc5dcf9a7f2c79b9978533a7910c",
+    "Source/HRender/Shaders/SSPMQuality/SurfaceKernel.slangh": "be5659c17b35baeee1d316e0da8320071f79340b2143ca9f9a16a16154924979",
+    "Source/HRender/Shaders/SSPMQuality/Types.slangh": "4d8df2cafeb61a9e73a8e2efc737f949a0a7c88e4798cf8d286b2bae38f975d3",
+    "Source/HRender/Shaders/SSPMRealtime/BuildFast.cs.slang": "8874aeeca4f0220063b69cf61ec68aad42df3f5b665d707fc4cc6baf3084d843",
+    "Source/HRender/Shaders/SSPMRealtime/BuildFootprints.cs.slang": "7d41e3244d56e51b7bed0e20643681ad236564249b498eb753e22bc84c0ae7dc",
+    "Source/HRender/Shaders/SSPMRealtime/Camera.rt.slang": "86f347b591487e6705a86a4e6b88ff3144e05c57d98b4bc7f707fae2ff115c6e",
+    "Source/HRender/Shaders/SSPMRealtime/Common.slangh": "560bf257d7c4271f47349ffdae814178fda271699aa7893ff37aab5253f6cf63",
+    "Source/HRender/Shaders/SSPMRealtime/Compose.cs.slang": "a6936123e22b73873001dd15f84b54f21fdcae8ba969a006302a6f0cfa3cc3d1",
+    "Source/HRender/Shaders/SSPMRealtime/Counters.slangh": "ab3b982181befd87bb2ab87a5590c9d77c449b9bfb87589ac0dd74c1b3bb86c4",
+    "Source/HRender/Shaders/SSPMRealtime/DeformWater.cs.slang": "3311d8b1da07936b0b2ced9aec422457f228f8e942efd9084b2530fa96b463f3",
+    "Source/HRender/Shaders/SSPMRealtime/FastBins.slangh": "02129880e85bab5356a9a7f920a6cc53d3704f40c017bf2725f70250e0f0c49d",
+    "Source/HRender/Shaders/SSPMRealtime/Filter.cs.slang": "7168fa973dc1a20801ad2c28d5f268e1c70717ca5ea46e9d8f345c6edfe0f15f",
+    "Source/HRender/Shaders/SSPMRealtime/Footprint.slangh": "97861886f2e37e9a6b83378cc8432ca280b54fd5dbb6403f0f7ca131f81db661",
+    "Source/HRender/Shaders/SSPMRealtime/FootprintProbe.cs.slang": "5d4f136a88950a7b60d7344263fbeb757d6b476f36b7d5c2cee0b59914059eb6",
+    "Source/HRender/Shaders/SSPMRealtime/Gather.cs.slang": "214a6d3bd57403f36916140f465b09d09f694d912fab24f60747a9fc11b1698e",
+    "Source/HRender/Shaders/SSPMRealtime/GatherFast.cs.slang": "116ca6d705dce614190c047dfcded19d5fd12751e55f7162a0f20aa0a33e9685",
+    "Source/HRender/Shaders/SSPMRealtime/Generate.rt.slang": "850aeae0e61f1e7944c44d63a5979651a2be943bfca220d201d7e1ced65a3521",
+    "Source/HRender/Shaders/SSPMRealtime/KernelProbe.cs.slang": "d417b3f09dae80960ddad94f44087f70b17ec700edb7fe18d85968f2d8205c7b",
+    "Source/HRender/Shaders/SSPMRealtime/Probe.rt.slang": "f0ad40cdcfac82ee28fe2a7f2498e0c69f9a80b75692055532699ac51723e2e9",
+    "Source/HRender/Shaders/SSPMRealtime/ReferenceMean.cs.slang": "937d4d0452246928492024a66d7ed857fe6efc5dcf9a7f2c79b9978533a7910c",
+    "Source/HRender/Shaders/SSPMRealtime/SurfaceKernel.slangh": "be5659c17b35baeee1d316e0da8320071f79340b2143ca9f9a16a16154924979",
+    "Source/HRender/Shaders/SSPMRealtime/Types.slangh": "df58b024d3fa322227c2a65d9a48fa7b954e8c920b546fe6cedb2064e8622887",
+    "Source/HRender/Shaders/VBufferPM/VBufferPM.rt.slang": "e857d2151e0299fe287bcd5739a8a4deb1495652bcca91ebebf625ed9e88f6ac",
+    "Source/HRender/Shaders/VBufferPMV6/VBufferPM.rt.slang": "a06263cb89ab1bba1aedefed98b68941f7c2637ae92b1efd2b4ecbbbd29c35ec"
+  },
+  "executableSha256": "5703307d27a317be91d1f94ca6b2daa3f8c91c8f17743ca4aee94c75a7bac2aa",
+  "timestampOrigin": "First completed framebuffer. Hold latest completed frame on the 30-Hz grid; no speedup or interpolation.",
+  "performanceScope": "Includes readback, pipe and video encoding. Use separate uncaptured GPU runs for timing.",
+  "frames": [
+    {
+      "pts": 0.0338386,
+      "frame": 49,
+      "offset": 0.0
+    },
+    {
+      "pts": 0.0659053,
+      "frame": 50,
+      "offset": 0.0
+    },
+    {
+      "pts": 0.1053333,
+      "frame": 51,
+      "offset": 0.0
+    },
+    {
+      "pts": 0.1503994,
+      "frame": 52,
+      "offset": 0.0
+    },
+    {
+      "pts": 0.1979468,
+      "frame": 53,
+      "offset": 0.0
+    },
+    {
+      "pts": 0.2396008,
+      "frame": 54,
+      "offset": 0.0
+    },
+    {
+      "pts": 0.2818427,
+      "frame": 55,
+      "offset": 0.0
+    },
+    {
+      "pts": 0.3246253,
+      "frame": 56,
+      "offset": 0.0
+    },
+    {
+      "pts": 0.364648,
+      "frame": 57,
+      "offset": 0.0
+    },
+    {
+      "pts": 0.4049228,
+      "frame": 58,
+      "offset": 0.0
+    },
+    {
+      "pts": 0.4400263,
+      "frame": 59,
+      "offset": 0.0
+    },
+    {
+      "pts": 0.477774,
+      "frame": 60,
+      "offset": 0.0
+    },
+    {
+      "pts": 0.5108513,
+      "frame": 61,
+      "offset": 0.0
+    },
+    {
+      "pts": 0.5452797,
+      "frame": 62,
+      "offset": 0.0
+    },
+    {
+      "pts": 0.5830805,
+      "frame": 63,
+      "offset": 0.0
+    },
+    {
+      "pts": 0.822361,
+      "frame": 64,
+      "offset": 0.0
+    },
+    {
+      "pts": 0.8542449,
+      "frame": 65,
+      "offset": 0.0
+    },
+    {
+      "pts": 0.9038433,
+      "frame": 66,
+      "offset": 0.0
+    },
+    {
+      "pts": 0.9396243,
+      "frame": 67,
+      "offset": 0.0
+    },
+    {
+      "pts": 0.9770972,
+      "frame": 68,
+      "offset": 0.0
+    },
+    {
+      "pts": 1.0081812,
+      "frame": 69,
+      "offset": 0.0
+    },
+    {
+      "pts": 1.0401091,
+      "frame": 70,
+      "offset": 0.0
+    },
+    {
+      "pts": 1.0749649,
+      "frame": 71,
+      "offset": 0.0
+    },
+    {
+      "pts": 1.107971,
+      "frame": 72,
+      "offset": 0.0
+    },
+    {
+      "pts": 1.139751,
+      "frame": 73,
+      "offset": 0.0
+    },
+    {
+      "pts": 1.1711867,
+      "frame": 74,
+      "offset": 0.0
+    },
+    {
+      "pts": 1.2039786,
+      "frame": 75,
+      "offset": 0.0
+    },
+    {
+      "pts": 1.2374002,
+      "frame": 76,
+      "offset": 0.0
+    },
+    {
+      "pts": 1.2735869,
+      "frame": 77,
+      "offset": 0.0
+    },
+    {
+      "pts": 1.3082767,
+      "frame": 78,
+      "offset": 0.0
+    },
+    {
+      "pts": 1.3428347,
+      "frame": 79,
+      "offset": 0.0
+    },
+    {
+      "pts": 1.3782469,
+      "frame": 80,
+      "offset": 0.0
+    },
+    {
+      "pts": 1.4142693,
+      "frame": 81,
+      "offset": 0.0
+    },
+    {
+      "pts": 1.4502959,
+      "frame": 82,
+      "offset": 0.0
+    },
+    {
+      "pts": 1.4843683,
+      "frame": 83,
+      "offset": 0.0
+    },
+    {
+      "pts": 1.5197938,
+      "frame": 84,
+      "offset": 0.0
+    },
+    {
+      "pts": 1.5599531,
+      "frame": 85,
+      "offset": 0.0
+    },
+    {
+      "pts": 1.5944731,
+      "frame": 86,
+      "offset": 0.0
+    },
+    {
+      "pts": 1.6276712,
+      "frame": 87,
+      "offset": 0.0
+    },
+    {
+      "pts": 1.6613743,
+      "frame": 88,
+      "offset": 0.0
+    },
+    {
+      "pts": 1.6936277,
+      "frame": 89,
+      "offset": 0.0
+    },
+    {
+      "pts": 1.7302343,
+      "frame": 90,
+      "offset": 0.0
+    },
+    {
+      "pts": 1.7619558,
+      "frame": 91,
+      "offset": 0.0
+    },
+    {
+      "pts": 1.7940286,
+      "frame": 92,
+      "offset": 0.0
+    },
+    {
+      "pts": 1.8261461,
+      "frame": 93,
+      "offset": 0.0
+    },
+    {
+      "pts": 1.8628542,
+      "frame": 94,
+      "offset": 0.0
+    },
+    {
+      "pts": 1.8951269,
+      "frame": 95,
+      "offset": 0.0
+    },
+    {
+      "pts": 1.929073,
+      "frame": 96,
+      "offset": 0.0
+    },
+    {
+      "pts": 1.9650696,
+      "frame": 97,
+      "offset": 0.0
+    },
+    {
+      "pts": 2.000235,
+      "frame": 98,
+      "offset": 0.0
+    },
+    {
+      "pts": 2.0320735,
+      "frame": 99,
+      "offset": -0.0023754716385155916
+    },
+    {
+      "pts": 2.0746477,
+      "frame": 100,
+      "offset": -0.008324682712554932
+    },
+    {
+      "pts": 2.1123945,
+      "frame": 101,
+      "offset": -0.014094722457230091
+    },
+    {
+      "pts": 2.1524451,
+      "frame": 102,
+      "offset": -0.020335186272859573
+    },
+    {
+      "pts": 2.1921494,
+      "frame": 103,
+      "offset": -0.025990428403019905
+    },
+    {
+      "pts": 2.2297639,
+      "frame": 104,
+      "offset": -0.031809210777282715
+    },
+    {
+      "pts": 2.2634328,
+      "frame": 105,
+      "offset": -0.036925651133060455
+    },
+    {
+      "pts": 2.2998932,
+      "frame": 106,
+      "offset": -0.04239703714847565
+    },
+    {
+      "pts": 2.3359773,
+      "frame": 107,
+      "offset": -0.04771210253238678
+    },
+    {
+      "pts": 2.3737922,
+      "frame": 108,
+      "offset": -0.053537074476480484
+    },
+    {
+      "pts": 2.4187085,
+      "frame": 109,
+      "offset": -0.060167957097291946
+    },
+    {
+      "pts": 2.4500619,
+      "frame": 110,
+      "offset": -0.06504596769809723
+    },
+    {
+      "pts": 2.486281,
+      "frame": 111,
+      "offset": -0.07046206295490265
+    },
+    {
+      "pts": 2.5197473,
+      "frame": 112,
+      "offset": -0.07548230141401291
+    },
+    {
+      "pts": 2.5576312,
+      "frame": 113,
+      "offset": -0.08107799291610718
+    },
+    {
+      "pts": 2.5956413,
+      "frame": 114,
+      "offset": -0.08681777864694595
+    },
+    {
+      "pts": 2.630553,
+      "frame": 115,
+      "offset": -0.0920606404542923
+    },
+    {
+      "pts": 2.6663079,
+      "frame": 116,
+      "offset": -0.09719903767108917
+    },
+    {
+      "pts": 2.7013123,
+      "frame": 117,
+      "offset": -0.10260418802499771
+    },
+    {
+      "pts": 2.738407,
+      "frame": 118,
+      "offset": -0.10823986679315567
+    },
+    {
+      "pts": 2.7735702,
+      "frame": 119,
+      "offset": -0.11359885334968567
+    },
+    {
+      "pts": 2.8082931,
+      "frame": 120,
+      "offset": -0.11861193925142288
+    },
+    {
+      "pts": 2.8438536,
+      "frame": 121,
+      "offset": -0.12410713732242584
+    },
+    {
+      "pts": 2.8738659,
+      "frame": 122,
+      "offset": -0.12865623831748962
+    },
+    {
+      "pts": 2.9082635,
+      "frame": 123,
+      "offset": -0.1337593048810959
+    },
+    {
+      "pts": 2.9429046,
+      "frame": 124,
+      "offset": -0.138940691947937
+    },
+    {
+      "pts": 2.9765026,
+      "frame": 125,
+      "offset": -0.1440747231245041
+    },
+    {
+      "pts": 3.0094786,
+      "frame": 126,
+      "offset": -0.14898449182510376
+    },
+    {
+      "pts": 3.0431265,
+      "frame": 127,
+      "offset": -0.15410786867141724
+    },
+    {
+      "pts": 3.0745258,
+      "frame": 128,
+      "offset": -0.15881627798080444
+    },
+    {
+      "pts": 3.1086443,
+      "frame": 129,
+      "offset": -0.1637398600578308
+    },
+    {
+      "pts": 3.1464335,
+      "frame": 130,
+      "offset": -0.16933096945285797
+    },
+    {
+      "pts": 3.1852221,
+      "frame": 131,
+      "offset": -0.17516842484474182
+    },
+    {
+      "pts": 3.2195409,
+      "frame": 132,
+      "offset": -0.18042945861816406
+    },
+    {
+      "pts": 3.254582,
+      "frame": 133,
+      "offset": -0.18583925068378448
+    },
+    {
+      "pts": 3.2909634,
+      "frame": 134,
+      "offset": -0.1911664754152298
+    },
+    {
+      "pts": 3.3283164,
+      "frame": 135,
+      "offset": -0.1966366171836853
+    },
+    {
+      "pts": 3.3638935,
+      "frame": 136,
+      "offset": -0.20218731462955475
+    },
+    {
+      "pts": 3.4012903,
+      "frame": 137,
+      "offset": -0.2076881378889084
+    },
+    {
+      "pts": 3.437884,
+      "frame": 138,
+      "offset": -0.2131490856409073
+    },
+    {
+      "pts": 3.4767622,
+      "frame": 139,
+      "offset": -0.21889591217041016
+    },
+    {
+      "pts": 3.5097212,
+      "frame": 140,
+      "offset": -0.22405444085597992
+    },
+    {
+      "pts": 3.5483975,
+      "frame": 141,
+      "offset": -0.22971494495868683
+    },
+    {
+      "pts": 3.5844435,
+      "frame": 142,
+      "offset": -0.2352297455072403
+    },
+    {
+      "pts": 3.6173911,
+      "frame": 143,
+      "offset": -0.24020721018314362
+    },
+    {
+      "pts": 3.6513825,
+      "frame": 144,
+      "offset": -0.24540267884731293
+    },
+    {
+      "pts": 3.6844941,
+      "frame": 145,
+      "offset": -0.25008177757263184
+    },
+    {
+      "pts": 3.7193247,
+      "frame": 146,
+      "offset": -0.2555530071258545
+    },
+    {
+      "pts": 3.7572924,
+      "frame": 147,
+      "offset": -0.2609334886074066
+    },
+    {
+      "pts": 3.7923727,
+      "frame": 148,
+      "offset": -0.2663794159889221
+    },
+    {
+      "pts": 3.8276132,
+      "frame": 149,
+      "offset": -0.27182894945144653
+    },
+    {
+      "pts": 3.8584747,
+      "frame": 150,
+      "offset": -0.27640992403030396
+    },
+    {
+      "pts": 3.8935169,
+      "frame": 151,
+      "offset": -0.2817404866218567
+    },
+    {
+      "pts": 3.9298118,
+      "frame": 152,
+      "offset": -0.28682515025138855
+    },
+    {
+      "pts": 3.9635469,
+      "frame": 153,
+      "offset": -0.2921273112297058
+    },
+    {
+      "pts": 3.9949436,
+      "frame": 154,
+      "offset": -0.2969115078449249
+    },
+    {
+      "pts": 4.0276122,
+      "frame": 155,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 4.0591169,
+      "frame": 156,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 4.0897042,
+      "frame": 157,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 4.2871618,
+      "frame": 158,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 4.321087,
+      "frame": 159,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 4.3737343,
+      "frame": 160,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 4.4110528,
+      "frame": 161,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 4.4514968,
+      "frame": 162,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 4.4892856,
+      "frame": 163,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 4.5244809,
+      "frame": 164,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 4.5598689,
+      "frame": 165,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 4.5906805,
+      "frame": 166,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 4.6206587,
+      "frame": 167,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 4.6515927,
+      "frame": 168,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 4.6868881,
+      "frame": 169,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 4.7180865,
+      "frame": 170,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 4.7508517,
+      "frame": 171,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 4.7853108,
+      "frame": 172,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 4.8201211,
+      "frame": 173,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 4.8525873,
+      "frame": 174,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 4.88372,
+      "frame": 175,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 4.9152291,
+      "frame": 176,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 4.945874,
+      "frame": 177,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 4.9812846,
+      "frame": 178,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 5.0150097,
+      "frame": 179,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 5.0459001,
+      "frame": 180,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 5.0764173,
+      "frame": 181,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 5.1086094,
+      "frame": 182,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 5.1397099,
+      "frame": 183,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 5.1738658,
+      "frame": 184,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 5.209012,
+      "frame": 185,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 5.2445642,
+      "frame": 186,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 5.2766261,
+      "frame": 187,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 5.3129372,
+      "frame": 188,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 5.3456287,
+      "frame": 189,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 5.3759762,
+      "frame": 190,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 5.4071398,
+      "frame": 191,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 5.4373447,
+      "frame": 192,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 5.4674551,
+      "frame": 193,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 5.4974077,
+      "frame": 194,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 5.5283268,
+      "frame": 195,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 5.5579115,
+      "frame": 196,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 5.589922,
+      "frame": 197,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 5.6237142,
+      "frame": 198,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 5.6569999,
+      "frame": 199,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 5.6894393,
+      "frame": 200,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 5.7231054,
+      "frame": 201,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 5.7630792,
+      "frame": 202,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 5.801152,
+      "frame": 203,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 5.8441043,
+      "frame": 204,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 5.885136,
+      "frame": 205,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 5.9199368,
+      "frame": 206,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 5.9596582,
+      "frame": 207,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 5.9990569,
+      "frame": 208,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 6.0339913,
+      "frame": 209,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 6.0706797,
+      "frame": 210,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 6.1132704,
+      "frame": 211,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 6.1480643,
+      "frame": 212,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 6.1795402,
+      "frame": 213,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 6.2099385,
+      "frame": 214,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 6.242195,
+      "frame": 215,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 6.2740198,
+      "frame": 216,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 6.3057509,
+      "frame": 217,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 6.3375126,
+      "frame": 218,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 6.3698136,
+      "frame": 219,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 6.4009385,
+      "frame": 220,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 6.4349404,
+      "frame": 221,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 6.46571,
+      "frame": 222,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 6.5019578,
+      "frame": 223,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 6.5346492,
+      "frame": 224,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 6.5769307,
+      "frame": 225,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 6.6107795,
+      "frame": 226,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 6.6413275,
+      "frame": 227,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 6.6755783,
+      "frame": 228,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 6.7097681,
+      "frame": 229,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 6.7436713,
+      "frame": 230,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 6.7767158,
+      "frame": 231,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 6.8127201,
+      "frame": 232,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 6.8431081,
+      "frame": 233,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 6.8735012,
+      "frame": 234,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 6.903559,
+      "frame": 235,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 6.9344054,
+      "frame": 236,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 6.9645572,
+      "frame": 237,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 6.9950224,
+      "frame": 238,
+      "offset": -0.30000001192092896
+    },
+    {
+      "pts": 7.0245766,
+      "frame": 239,
+      "offset": -0.29737773537635803
+    },
+    {
+      "pts": 7.0550241,
+      "frame": 240,
+      "offset": -0.28807854652404785
+    },
+    {
+      "pts": 7.0867054,
+      "frame": 241,
+      "offset": -0.2786281704902649
+    },
+    {
+      "pts": 7.1185807,
+      "frame": 242,
+      "offset": -0.2692154049873352
+    },
+    {
+      "pts": 7.1491792,
+      "frame": 243,
+      "offset": -0.2598770260810852
+    },
+    {
+      "pts": 7.1803679,
+      "frame": 244,
+      "offset": -0.25079870223999023
+    },
+    {
+      "pts": 7.2110604,
+      "frame": 245,
+      "offset": -0.24158264696598053
+    },
+    {
+      "pts": 7.242324,
+      "frame": 246,
+      "offset": -0.23221765458583832
+    },
+    {
+      "pts": 7.2751498,
+      "frame": 247,
+      "offset": -0.22220678627490997
+    },
+    {
+      "pts": 7.3105143,
+      "frame": 248,
+      "offset": -0.21157222986221313
+    },
+    {
+      "pts": 7.3422299,
+      "frame": 249,
+      "offset": -0.2022578865289688
+    },
+    {
+      "pts": 7.3743132,
+      "frame": 250,
+      "offset": -0.19250208139419556
+    },
+    {
+      "pts": 7.4053057,
+      "frame": 251,
+      "offset": -0.18318557739257812
+    },
+    {
+      "pts": 7.4371164,
+      "frame": 252,
+      "offset": -0.1739215850830078
+    },
+    {
+      "pts": 7.4707797,
+      "frame": 253,
+      "offset": -0.16358628869056702
+    },
+    {
+      "pts": 7.5052354,
+      "frame": 254,
+      "offset": -0.15390601754188538
+    },
+    {
+      "pts": 7.5420747,
+      "frame": 255,
+      "offset": -0.1424032747745514
+    },
+    {
+      "pts": 7.5750392,
+      "frame": 256,
+      "offset": -0.13260841369628906
+    },
+    {
+      "pts": 7.7936698,
+      "frame": 257,
+      "offset": -0.06653280556201935
+    },
+    {
+      "pts": 7.8260781,
+      "frame": 258,
+      "offset": -0.056913331151008606
+    },
+    {
+      "pts": 7.8772402,
+      "frame": 259,
+      "offset": -0.042000964283943176
+    },
+    {
+      "pts": 7.9093301,
+      "frame": 260,
+      "offset": -0.03202400356531143
+    },
+    {
+      "pts": 7.9517565,
+      "frame": 261,
+      "offset": -0.01929302327334881
+    },
+    {
+      "pts": 7.9865448,
+      "frame": 262,
+      "offset": -0.009068727493286133
+    },
+    {
+      "pts": 8.0194468,
+      "frame": 263,
+      "offset": -0.0
+    },
+    {
+      "pts": 8.0546812,
+      "frame": 264,
+      "offset": -0.0
+    },
+    {
+      "pts": 8.0856907,
+      "frame": 265,
+      "offset": -0.0
+    },
+    {
+      "pts": 8.1158807,
+      "frame": 266,
+      "offset": -0.0
+    }
+  ],
+  "selectedSourceFrames": [
+    0,
+    1,
+    1,
+    2,
+    3,
+    4,
+    4,
+    5,
+    6,
+    7,
+    8,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    15,
+    16,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83,
+    84,
+    85,
+    86,
+    87,
+    87,
+    88,
+    89,
+    90,
+    91,
+    92,
+    93,
+    94,
+    95,
+    96,
+    97,
+    98,
+    99,
+    100,
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    108,
+    108,
+    108,
+    108,
+    108,
+    109,
+    110,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119,
+    120,
+    121,
+    122,
+    123,
+    124,
+    125,
+    126,
+    127,
+    128,
+    129,
+    130,
+    131,
+    132,
+    133,
+    134,
+    135,
+    136,
+    137,
+    138,
+    139,
+    140,
+    141,
+    142,
+    143,
+    145,
+    146,
+    147,
+    148,
+    149,
+    150,
+    151,
+    152,
+    153,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    159,
+    160,
+    161,
+    162,
+    163,
+    164,
+    165,
+    166,
+    167,
+    168,
+    169,
+    170,
+    171,
+    173,
+    173,
+    174,
+    175,
+    176,
+    177,
+    178,
+    179,
+    180,
+    181,
+    182,
+    183,
+    184,
+    185,
+    186,
+    188,
+    189,
+    190,
+    191,
+    192,
+    193,
+    194,
+    195,
+    196,
+    197,
+    198,
+    199,
+    200,
+    201,
+    202,
+    203,
+    204,
+    205,
+    206,
+    207,
+    207,
+    207,
+    207,
+    207,
+    207,
+    208,
+    209,
+    209,
+    210,
+    211,
+    212,
+    213
+  ]
+}

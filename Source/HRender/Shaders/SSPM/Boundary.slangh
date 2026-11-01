@@ -9,6 +9,7 @@
 static const uint kBoundaryLanes = HRENDER_SURFACE_BOUNDARY>=3 ? 8u : 4u;
 static const uint kBoundaryWorldLanes = 8u;
 static const uint kBoundaryCubeSide = 512u;
+static const uint kBoundaryNearCubeSide = 1024u;
 struct BoundaryPatch
 {
     uint2 tile; uint owner; uint tableAddress;
@@ -80,6 +81,10 @@ bool boundaryPrimaryFast(float3 position,float3 normal,uint instanceID,float foo
 // 只分配真实终点需要的块，不保存六张完整颜色图，也不缓存光照。
 uint2 boundaryGridDimensions(uint2 screenDim,bool world=false)
 {
+#if HRENDER_SURFACE_BOUNDARY >= 6
+    // 旧域占前6*512行，右侧空位不分配；后面是独立的6个1024近景域。
+    if(world) return uint2(kBoundaryNearCubeSide,6u*(kBoundaryCubeSide+kBoundaryNearCubeSide));
+#endif
 #if HRENDER_SURFACE_BOUNDARY>=3
     if(world) return uint2(kBoundaryCubeSide,6u*kBoundaryCubeSide);
 #endif
@@ -113,16 +118,36 @@ void boundaryCubeAxes(uint face,out float3 u,out float3 v,out float3 forward)
     else {u=float3(-1,0,0);v=float3(0,1,0);forward=float3(0,0,-1);}
 }
 
-float2 boundaryChartCoordinate(float3 position,float3 normal,float3 chartCenter,float chartSide)
+bool boundaryNearPixel(uint2 pixel)
+{
+#if HRENDER_SURFACE_BOUNDARY >= 6
+    return pixel.y>=6u*kBoundaryCubeSide;
+#else
+    return false;
+#endif
+}
+
+void boundaryChartFrame(uint2 pixel,out uint resolution,out uint face,out uint rowBase)
+{
+    resolution=boundaryNearPixel(pixel)?kBoundaryNearCubeSide:kBoundaryCubeSide;
+    uint origin=boundaryNearPixel(pixel)?6u*kBoundaryCubeSide:0u;
+    face=(pixel.y-origin)/resolution;rowBase=origin+face*resolution;
+}
+
+float2 boundaryChartCoordinate(float3 position,float3 normal,float3 chartCenter,float chartSide,bool near=false)
 {
     float3 a=abs(normal);
     uint axis=a.x>=a.y && a.x>=a.z ? 0u : (a.y>=a.z ? 1u : 2u);
     uint face=axis*2u+(normal[axis]<0.f?1u:0u);
     float3 u,v,forward;boundaryCubeAxes(face,u,v,forward);
     float3 delta=position-chartCenter;
-    float2 coordinate=(float2(dot(delta,u),-dot(delta,v))/chartSide+.5f)*float(kBoundaryCubeSide);
-    coordinate=clamp(coordinate,float2(0.f),float2(float(kBoundaryCubeSide)-1e-4f));
-    coordinate.y+=float(face*kBoundaryCubeSide);
+    uint resolution=kBoundaryCubeSide,origin=0u;
+#if HRENDER_SURFACE_BOUNDARY >= 6
+    if(near) {resolution=kBoundaryNearCubeSide;origin=6u*kBoundaryCubeSide;}
+#endif
+    float2 coordinate=(float2(dot(delta,u),-dot(delta,v))/chartSide+.5f)*float(resolution);
+    coordinate=clamp(coordinate,float2(0.f),float2(float(resolution)-1e-4f));
+    coordinate.y+=float(origin+face*resolution);
     return coordinate;
 }
 
@@ -130,7 +155,11 @@ bool boundaryPatchPixelValid(int2 pixel,int2 anchor,uint2 screenDim,bool world=f
 {
     if(any(pixel<0)||any(pixel>=int2(boundaryGridDimensions(screenDim,world)))) return false;
 #if HRENDER_SURFACE_BOUNDARY>=3
-    if(world) return pixel.y/int(kBoundaryCubeSide)==anchor.y/int(kBoundaryCubeSide);
+    if(world)
+    {
+        uint resolution,face,rowBase;boundaryChartFrame(uint2(anchor),resolution,face,rowBase);
+        return pixel.x<int(resolution) && pixel.y>=int(rowBase) && pixel.y<int(rowBase+resolution);
+    }
 #endif
     return true;
 }
@@ -140,16 +169,31 @@ int2 boundaryClampPatchPixel(int2 pixel,int2 anchor,uint2 screenDim,bool world=f
 #if HRENDER_SURFACE_BOUNDARY>=3
     if(world)
     {
-        int faceBase=(anchor.y/int(kBoundaryCubeSide))*int(kBoundaryCubeSide);
-        return clamp(pixel,int2(0,faceBase),int2(kBoundaryCubeSide-1u,faceBase+int(kBoundaryCubeSide)-1));
+        uint resolution,face,rowBase;boundaryChartFrame(uint2(anchor),resolution,face,rowBase);
+        return clamp(pixel,int2(0,rowBase),int2(resolution-1u,rowBase+resolution-1u));
     }
 #endif
     return clamp(pixel,int2(0),int2(screenDim)-1);
 }
 
-float boundaryChartFootprint(float3 normal,float chartSide)
+float boundaryChartFootprint(float3 normal,float chartSide,bool near=false)
 {
     float incidence=max(abs(normal.x),max(abs(normal.y),abs(normal.z)));
-    return max(1e-6f,1.414213562f*chartSide/(float(kBoundaryCubeSide)*max(incidence,1e-6f)));
+    uint resolution=kBoundaryCubeSide;
+#if HRENDER_SURFACE_BOUNDARY >= 6
+    if(near) resolution=kBoundaryNearCubeSide;
+#endif
+    return max(1e-6f,1.414213562f*chartSide/(float(resolution)*max(incidence,1e-6f)));
 }
+
+#if HRENDER_SURFACE_BOUNDARY >= 6
+float boundaryNearWeight(GameReceiver receiver,float chartSide,float4x4 viewProj)
+{
+    // 由几何像素足迹触发，既不读取本批光子数量，也不以黑色像素扩核。
+    // 背向终点沿用V2屏外表示；负投影w造成的极小足迹不是贴近表面的证据。
+    if(mul(viewProj,float4(receiver.position,1.f)).w<=0.f) return 0.f;
+    float ratio=receiver.footprint/boundaryChartFootprint(receiver.normal,chartSide);
+    return 1.f-smoothstep(.2f,.5f,ratio);
+}
+#endif
 #endif

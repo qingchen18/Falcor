@@ -45,8 +45,8 @@ void rayGen()
         RayDesc ray;float3 forward={};
         if(world)
         {
-            uint face=pixel.y/kBoundaryCubeSide;
-            float2 ndc=(float2(pixel.x,pixel.y%kBoundaryCubeSide)+.5f)/float(kBoundaryCubeSide)*float2(2.f,-2.f)+float2(-1.f,1.f);
+            uint resolution,face,rowBase;boundaryChartFrame(pixel,resolution,face,rowBase);
+            float2 ndc=(float2(pixel.x,pixel.y-rowBase)+.5f)/float(resolution)*float2(2.f,-2.f)+float2(-1.f,1.f);
             float3 u,v;boundaryCubeAxes(face,u,v,forward);
             ray.Origin=chartCenter+(ndc.x*u+ndc.y*v)*(.5f*chartSide)+forward*(.51f*chartSide);
             ray.Direction=-forward;
@@ -67,7 +67,11 @@ void rayGen()
             if(data.valid!=0u)
             {
                 float area=0.f;
-                if(world) area=chartSide*chartSide/(float(kBoundaryCubeSide*kBoundaryCubeSide)*max(abs(dot(r.normal,forward)),1e-8f));
+                if(world)
+                {
+                    uint resolution,face,rowBase;boundaryChartFrame(pixel,resolution,face,rowBase);
+                    area=chartSide*chartSide/(float(resolution*resolution)*max(abs(dot(r.normal,forward)),1e-8f));
+                }
                 else
                 {
                     float z=mul(viewProjMat,float4(data.position,1.f)).w;

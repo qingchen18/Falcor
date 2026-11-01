@@ -1,0 +1,279 @@
+{
+  "changedRendererSources": [
+    "Source/HRender/Shaders/SSPM/BoundaryTag.cs.slang"
+  ],
+  "sameExecutable": true,
+  "qualityMeans": {
+    "near-combined": 1.9212608111898254e-09,
+    "near-global": 9.85960610924906e-10,
+    "near-caustic": 2.0205119485642993e-09,
+    "close-combined": 8.99103106713782e-10,
+    "close-global": 1.5412631031557882e-09,
+    "close-caustic": 1.0440989327008518e-09
+  },
+  "geometryViews": {
+    "far": {
+      "roiRelativeL2": 1.2723509818004871e-09,
+      "identicalStatusMask": true,
+      "matchingBoundaryFields": {
+        "requestedPatches": 2398,
+        "capacityOverflow": 0,
+        "planeSlotCollisions": 0,
+        "affectedTerminalPixels": 17364,
+        "validReceiverCells": 107424
+      }
+    },
+    "near": {
+      "roiRelativeL2": 1.8634305668003085e-09,
+      "identicalStatusMask": true,
+      "matchingBoundaryFields": {
+        "requestedPatches": 2720,
+        "capacityOverflow": 0,
+        "planeSlotCollisions": 0,
+        "affectedTerminalPixels": 2073600,
+        "validReceiverCells": 174080
+      }
+    },
+    "close": {
+      "roiRelativeL2": 2.507011731821518e-09,
+      "identicalStatusMask": true,
+      "matchingBoundaryFields": {
+        "requestedPatches": 216,
+        "capacityOverflow": 0,
+        "planeSlotCollisions": 0,
+        "affectedTerminalPixels": 2073600,
+        "validReceiverCells": 13824
+      }
+    },
+    "up": {
+      "roiRelativeL2": 4.136278379817732e-09,
+      "identicalStatusMask": true,
+      "matchingBoundaryFields": {
+        "requestedPatches": 10302,
+        "capacityOverflow": 0,
+        "planeSlotCollisions": 0,
+        "affectedTerminalPixels": 1438366,
+        "validReceiverCells": 627718
+      }
+    },
+    "side": {
+      "roiRelativeL2": 2.1342290758559306e-09,
+      "identicalStatusMask": true,
+      "matchingBoundaryFields": {
+        "requestedPatches": 7531,
+        "capacityOverflow": 0,
+        "planeSlotCollisions": 0,
+        "affectedTerminalPixels": 144591,
+        "validReceiverCells": 410510
+      }
+    },
+    "rotate": {
+      "roiRelativeL2": 1.9280955692130492e-09,
+      "identicalStatusMask": true,
+      "matchingBoundaryFields": {
+        "requestedPatches": 2906,
+        "capacityOverflow": 0,
+        "planeSlotCollisions": 0,
+        "affectedTerminalPixels": 249521,
+        "validReceiverCells": 125813
+      }
+    },
+    "transition-a": {
+      "roiRelativeL2": 7.676338048364443e-10,
+      "identicalStatusMask": true,
+      "matchingBoundaryFields": {
+        "requestedPatches": 9731,
+        "capacityOverflow": 0,
+        "planeSlotCollisions": 0,
+        "affectedTerminalPixels": 185589,
+        "validReceiverCells": 556475
+      }
+    },
+    "transition-b": {
+      "roiRelativeL2": 0.0,
+      "identicalStatusMask": true,
+      "matchingBoundaryFields": {
+        "requestedPatches": 8474,
+        "capacityOverflow": 0,
+        "planeSlotCollisions": 0,
+        "affectedTerminalPixels": 104849,
+        "validReceiverCells": 497372
+      }
+    },
+    "transition-c": {
+      "roiRelativeL2": 0.0,
+      "identicalStatusMask": true,
+      "matchingBoundaryFields": {
+        "requestedPatches": 3302,
+        "capacityOverflow": 0,
+        "planeSlotCollisions": 0,
+        "affectedTerminalPixels": 10311,
+        "validReceiverCells": 191703
+      }
+    },
+    "mid": {
+      "roiRelativeL2": 0.0,
+      "identicalStatusMask": true,
+      "matchingBoundaryFields": {
+        "requestedPatches": 49,
+        "capacityOverflow": 0,
+        "planeSlotCollisions": 0,
+        "affectedTerminalPixels": 46,
+        "validReceiverCells": 754
+      }
+    }
+  },
+  "pruned": [
+    {
+      "file": "f2-far-combined\\probes.npz",
+      "sha256": "6b6134ea3fe1cce61a9c1388b70e26eb2d005bc03fef13df2ae6993b78e87dbd",
+      "bytes": 1198326
+    },
+    {
+      "file": "f2-far-combined\\final.jpg",
+      "sha256": "d1a66bf2129e45a45f55bb9cdfe3f190b073d8348f52f871ed637f846b7a5886",
+      "bytes": 276850
+    },
+    {
+      "file": "f2-far-combined\\crop.jpg",
+      "sha256": "a768b85e461fe3404c0b0d421bcfbdba860f1f1733a45528bc77046b73dab549",
+      "bytes": 37896
+    },
+    {
+      "file": "f2-near-combined\\probes.npz",
+      "sha256": "aa4c2ca37e61a9cc6c0f597e23b36d56177576a4c8577bcc0dcedba161f9da4b",
+      "bytes": 1140652
+    },
+    {
+      "file": "f2-near-combined\\final.jpg",
+      "sha256": "9991b69fc1f9ff3e1a1a41aed0d9d5dec1d387b51ebeaa501ff30113e5ea6fa5",
+      "bytes": 505761
+    },
+    {
+      "file": "f2-near-combined\\crop.jpg",
+      "sha256": "af6c3a1b1674517e43fc7b2f08b744f3c0062ae17254008b202e19a980d6e02e",
+      "bytes": 42265
+    },
+    {
+      "file": "f2-close-combined\\probes.npz",
+      "sha256": "6fb257bb467dfc29357fa00246ae35b8059183677fb455dcb22b1b96fa84b1b1",
+      "bytes": 1143283
+    },
+    {
+      "file": "f2-close-combined\\final.jpg",
+      "sha256": "83fbf03c6af34074515ab5dfec16afd0d163894061826d5187f26bc090ea2768",
+      "bytes": 608194
+    },
+    {
+      "file": "f2-close-combined\\crop.jpg",
+      "sha256": "3fe3d5bb5cb030d966099109b86c742e9153c5284c6e2249c6d8faa6917448e1",
+      "bytes": 42950
+    },
+    {
+      "file": "f2-up-combined\\probes.npz",
+      "sha256": "7dafb51f7e65686b07d48c4b05e9467a476bfea62bebda68f4cb2407f4f117d1",
+      "bytes": 1237559
+    },
+    {
+      "file": "f2-up-combined\\final.jpg",
+      "sha256": "53bee8fd0a75cc5fc35ccc0800e7795310bed7e63acbf14b0577abc33fea45e2",
+      "bytes": 929971
+    },
+    {
+      "file": "f2-up-combined\\crop.jpg",
+      "sha256": "4b8a1e8a71b2d4420b479d00336a45d0e048632aa977e31165013a62a86d998d",
+      "bytes": 88996
+    },
+    {
+      "file": "f2-side-combined\\probes.npz",
+      "sha256": "2a6e6ac821fb8d042905ecde0bedd0cd3dd3817f32c574fa974a2e9a30f44cef",
+      "bytes": 1205052
+    },
+    {
+      "file": "f2-side-combined\\final.jpg",
+      "sha256": "8c91f1e0366857517355f2b6f9a3c3f76bb16ab429c22a7e3ebc7c3bf4bd6599",
+      "bytes": 270904
+    },
+    {
+      "file": "f2-side-combined\\crop.jpg",
+      "sha256": "2afe86b96d0bf2efe6d28a493c7e6add7fa82ad7633f3a85516986cb79e7e46e",
+      "bytes": 38464
+    },
+    {
+      "file": "f2-rotate-combined\\probes.npz",
+      "sha256": "391f5f9a970f6601b6feaeb3e2e5c19d116e23488ea3d4f96d3da6178e317ed8",
+      "bytes": 1215925
+    },
+    {
+      "file": "f2-rotate-combined\\final.jpg",
+      "sha256": "508a62245a3ed2ef60b732d739a36d804184d48511e681c4820fda043b93a92c",
+      "bytes": 387817
+    },
+    {
+      "file": "f2-rotate-combined\\crop.jpg",
+      "sha256": "49bca3c17c8ce88f4952320824a4268d88a6a5f70bb7c2f0aa3ac99fb0228623",
+      "bytes": 38046
+    },
+    {
+      "file": "f2-transition-a-combined\\probes.npz",
+      "sha256": "3bccce617fd1e0f3f6849a953f855a61e64927bb1eceb88010a4f2f535186be5",
+      "bytes": 1231717
+    },
+    {
+      "file": "f2-transition-a-combined\\final.jpg",
+      "sha256": "04a99b3fc390e9d85e193f6d49220240458e026d15cb73359fef56e557f6fe73",
+      "bytes": 653275
+    },
+    {
+      "file": "f2-transition-a-combined\\crop.jpg",
+      "sha256": "d94fc3b20ed0035f546947a0baee738902f6d2a85d0ee5a6c00a934a4160e041",
+      "bytes": 53684
+    },
+    {
+      "file": "f2-transition-b-combined\\probes.npz",
+      "sha256": "2cf1b0c8b11342e43c70285056ff4f9f0a517c76e5f40bacfdcac4ace253a50c",
+      "bytes": 1210596
+    },
+    {
+      "file": "f2-transition-b-combined\\final.jpg",
+      "sha256": "175d9c753cda88c866da0921704e9a1d95e2d02c17389e719593e11f9b541e4d",
+      "bytes": 824404
+    },
+    {
+      "file": "f2-transition-b-combined\\crop.jpg",
+      "sha256": "97a20fbef93dbca3df39233e9c45e343b9a69d1aba3639b0bba230ca92d304c2",
+      "bytes": 55283
+    },
+    {
+      "file": "f2-transition-c-combined\\probes.npz",
+      "sha256": "2e04b9a0d9e9c3d777f54d8239e1a73120b39f4e20c5c4f1032a2ec06a1e4744",
+      "bytes": 1154153
+    },
+    {
+      "file": "f2-transition-c-combined\\final.jpg",
+      "sha256": "5f5cf9461c7115928a75bf3f747b3de39c0f5bb5311495adfc4c315872ffd692",
+      "bytes": 611086
+    },
+    {
+      "file": "f2-transition-c-combined\\crop.jpg",
+      "sha256": "b277824aaebdc3e2b4dd43a3440589f06498fac8b967ae1304acc035f2e6c654",
+      "bytes": 46008
+    },
+    {
+      "file": "f2-mid-combined\\probes.npz",
+      "sha256": "d8a59f99996907900d9589d59ff1d21edc325b385e2e1afcf61a4a3988a7bd36",
+      "bytes": 1152021
+    },
+    {
+      "file": "f2-mid-combined\\final.jpg",
+      "sha256": "0bf576734749cf6edae4cfe39b5d8170070f9551723287856b4454d2c7b37cfb",
+      "bytes": 607892
+    },
+    {
+      "file": "f2-mid-combined\\crop.jpg",
+      "sha256": "bedba600e86b07f924bde0e0d5e8064afffeffa95b27c468dc9fe2eecfe9ae4f",
+      "bytes": 49233
+    }
+  ],
+  "scope": "Eight-seed linear mean fields and ten fixed single-frame views; original source snapshots, scalar results and quality single-frame JPGs remain. Registration aggregation only; no kernel, packet, BSDF or radiance-history change."
+}

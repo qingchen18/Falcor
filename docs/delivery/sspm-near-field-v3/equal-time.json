@@ -1,0 +1,129 @@
+{
+  "matched": false,
+  "photons": 1530000,
+  "gpuP50RelativeChange": 0.0880885636907871,
+  "baselineRoundP50": [
+    11.14368,
+    9.862656,
+    10.776064
+  ],
+  "candidateRoundP50": [
+    12.390912,
+    11.060736,
+    11.725311999999999
+  ],
+  "quality": {
+    "perSeedNrmse": [
+      0.28548424039793224,
+      0.29317749513598995,
+      0.2893740209411718,
+      0.28729512266900403,
+      1.1306409369956194,
+      0.2965226792448956,
+      0.29260509498683945,
+      0.28904906601305425
+    ],
+    "meanSingleFrameNrmse": 0.39551858204806334,
+    "eightFrameMeanNrmse": 0.2789069784520007,
+    "roiMeanRgbRelativeToReference": [
+      -0.012305577391718558,
+      -0.029955921665822838,
+      -0.019703184191731005
+    ],
+    "referenceMeanNoiseRmsEstimate": 0.23747054352156577,
+    "colorVariance": 0.0006363439892402817,
+    "rgbVariance": 0.16565362184369956,
+    "zeroRgbPerSeed": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "baselineQuality": {
+    "perSeedNrmse": [
+      1.740954856493341,
+      1.752186819137386,
+      1.7587840940146013,
+      1.806451021820571,
+      1.749304775348888,
+      1.8016121228696678,
+      1.725450711377978,
+      1.746587196247839
+    ],
+    "meanSingleFrameNrmse": 1.7601664496637839,
+    "eightFrameMeanNrmse": 0.6531123714325364,
+    "roiMeanRgbRelativeToReference": [
+      -0.005871714098011016,
+      -0.005442296019233961,
+      0.00046426766390661456
+    ],
+    "referenceMeanNoiseRmsEstimate": 0.23747054352156577,
+    "colorVariance": 0.015739768783348398,
+    "rgbVariance": 2.036910647235335,
+    "zeroRgbPerSeed": [
+      741188,
+      708067,
+      715317,
+      724290,
+      722974,
+      724027,
+      730674,
+      742806
+    ]
+  },
+  "singleFrameNrmseReduction": 0.7752947841247555,
+  "window": {
+    "label": "equal-final-f3",
+    "pose": "close",
+    "surfaceBoundary": 7,
+    "photons": 1530000,
+    "samples": 447,
+    "p50": 12.519999989308417,
+    "p95": 14.483609990566038,
+    "meanMs": 12.607830425154551,
+    "resourceBytes": 166464152,
+    "boundary": {
+      "mode": 7,
+      "capacityPatches": 16384,
+      "scope": "Current-frame geometry-selected 8x8 receiver patches; real photon packets, no radiance history or image denoising.",
+      "projection": "six orthographic surface charts, sparse geometry only",
+      "matchedWorldBandwidth": true,
+      "matchedWorldIndirectBandwidth": false,
+      "separableWorldGlobalDensity": true,
+      "nearFieldSurfaceSupport": true,
+      "nearDirectionResolution": 1024,
+      "minimumNearNarrowHalfCells": 0.0,
+      "nearNarrowPolicy": "Caustic only: original screen kernel; all Global events use surface support",
+      "nearFieldCameraPolicy": "first diffuse camera hit only; refracted and reflected paths retain V2",
+      "directionResolution": 512,
+      "planeSlotsPerTile": 8,
+      "chartCenterWorld": [
+        0.0,
+        0.9953830242156982,
+        0.0
+      ],
+      "chartSideWorld": 2.0293262004852295,
+      "chartCellSizeWorld": 0.003963527735322714,
+      "worldBandwidthMetric": "inverse local projection Jacobian diagonal; cell-integrated positive weights; bounded halo, minimum half cell",
+      "worldChartsActive": true,
+      "requestedPatches": 260,
+      "planeSlotCollisions": 0,
+      "affectedTerminalPixels": 2073600,
+      "capacityOverflow": 0,
+      "validReceiverCells": 16640,
+      "cellsWithPhotonFlux": 5629
+    },
+    "meanFps": 79.31578759219722
+  },
+  "description": "贴墙成本对照：新版153万发射路径，三轮GPU P50 11.73 vs V2 10.78 ms（+8.81%）；合成单帧nRMSE 1.760→0.396，独立窗口79.3 FPS。仅贴墙合成验证，此预算不自动用于其它视角。实测超出初始5%计时匹配范围。等耗时仅作诊断，不是当前硬门槛；V2仍有覆盖缺陷，这一对照不能当作等画质效率结论。",
+  "scope": "Close combined only; complete pipeline GPU timing; separate unprofiled window; no quality-based budget tuning.",
+  "originalDescription": "贴墙配平：新版153万发射路径，三轮GPU P50 11.73 vs V2 10.78 ms（+8.81%）；合成单帧nRMSE 1.760→0.396，独立窗口79.3 FPS。仅贴墙合成验证，此预算不自动用于其它视角。实测超出5%配平容差，不能称为等耗时通过。",
+  "timingMatchTolerance": 0.05,
+  "performanceIsHardGate": false,
+  "acceptanceClarification": "2026-11-01用户要求：当前先保证渲染正确，等耗时不是硬门槛。原始计时、预算、质量统计和初始匹配结果均保留。"
+}

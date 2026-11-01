@@ -1,5 +1,5 @@
 @echo off
 setlocal
-rem Latest reviewed quality candidate: V2.
-call "%~dp0tools\start-hrender.bat" -Estimate ViewQuality %*
+rem Latest algorithm: V3 current-frame photon guiding.
+call "%~dp0tools\start-hrender.bat" -Estimate NearField %*
 exit /b %ERRORLEVEL%

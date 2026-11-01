@@ -273,6 +273,9 @@ void main(uint3 id:SV_DispatchThreadID,uint3 tid:SV_GroupThreadID,uint3 gid:SV_G
         }
     }
 #if HRENDER_SURFACE_BOUNDARY
+    #if HRENDER_SURFACE_BOUNDARY == 7
+    gDirectOutput[id.xy]=float4(footprints[c]>0.f?narrow:float3(0.f),1.f);
+    #endif
     // 接收图与折射后的相机终点是两种映射，不能借用终点的有效标记。
     gPhotonRadianceFinal[id.xy]=float4(footprints[c]>0.f?narrow+indirect:float3(0.f),1.f);
 #else

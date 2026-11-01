@@ -21,6 +21,12 @@ Texture2D<float4> gReceiverPosition;
 Texture2D<float4> gReceiverNormal;
 Texture2D<uint2> gReceiverSurface;
 Texture2D<float4> gTerminalNormal;
+#if HRENDER_SURFACE_BOUNDARY >= 6
+Texture2D<float4> gCameraPath;
+#endif
+#if HRENDER_SURFACE_BOUNDARY == 7
+Texture2D<float4> gNearNarrowFinal;
+#endif
 Texture2D<uint2> gTerminalSurface;
 RWTexture2D<uint> gSurfaceStatus;
 Texture2D<uint> gReceiverOwners;
@@ -83,6 +89,28 @@ bool boundaryChartSample(int2 pixel,GameReceiver target,out float4 value)
     }
     return false;
 }
+
+bool boundaryReadChart(GameReceiver target,bool near,out float3 flux,out uint state)
+{
+    float2 coordinate=boundaryChartCoordinate(target.position,target.normal,chartCenter,chartSide,near);
+    int2 center=int2(coordinate),base=int2(floor(coordinate-.5f));
+    float2 fraction=frac(coordinate-.5f);float weight=0.f;bool centerRepresented=false;
+    flux={};state=2u;
+    [unroll] for(int y=0;y<2;++y)
+    [unroll] for(int x=0;x<2;++x)
+    {
+        int2 q=boundaryClampPatchPixel(base+int2(x,y),center,screenDim,true);
+        float4 value;
+        if(boundaryChartSample(q,target,value))
+        {
+            float w=(x?fraction.x:1.f-fraction.x)*(y?fraction.y:1.f-fraction.y);
+            flux+=w*value.rgb;weight+=w;centerRepresented=centerRepresented||all(q==center);
+        }
+    }
+    if(!centerRepresented || weight<=1e-6f) {flux={};return false;}
+    flux/=weight;state=1u|16u|32u|(weight<.99999f?8u:0u);
+    return true;
+}
 #endif
 #endif
 
@@ -109,6 +137,9 @@ void main(uint3 id : SV_DispatchThreadID)
     if (any(id.xy >= screenDim)) return;
     float4 flux = float4(0.f);
     float4 position = gPosW[id.xy];
+#if HRENDER_SURFACE_BOUNDARY == 7
+    float3 primaryNarrow={};float primaryWeight=0.f;
+#endif
     uint status = position.w > .5f ? 4u : 0u;
     float4 projected = mul(viewProjMat, float4(position.xyz,1.f));
     if (position.w > 0.5f && all(isfinite(projected)) && projected.w > 0.f)
@@ -131,12 +162,20 @@ void main(uint3 id : SV_DispatchThreadID)
                 {
                     float w=(x?f.x:1.f-f.x)*(y?f.y:1.f-f.y);
                     flux.rgb+=w*value.rgb;acceptedWeight+=w;usedSparse=usedSparse||(sparse && w>1e-6f);
+#if HRENDER_SURFACE_BOUNDARY == 7
+                    if(!sparse) {primaryNarrow+=w*gNearNarrowFinal[q].rgb;primaryWeight+=w;}
+#endif
                     centerRepresented=centerRepresented||all(q==center);
                 }
             }
             // 只补偿同一已存在表面的插值支持；未表示的目标面不能靠放大邻色补出。
             if(centerRepresented && acceptedWeight>1e-6f)
-            {flux.rgb/=acceptedWeight;status=1u|(acceptedWeight<.99999f?8u:0u)|(usedSparse?16u:0u);}
+            {
+                flux.rgb/=acceptedWeight;status=1u|(acceptedWeight<.99999f?8u:0u)|(usedSparse?16u:0u);
+#if HRENDER_SURFACE_BOUNDARY == 7
+                primaryNarrow/=acceptedWeight;
+#endif
+            }
             else {flux={};status=2u;}
 #else
             if (gSurfaceMode < 2u) flux = gPhotonRadianceFinal.SampleLevel(gSampler, coord, 0);
@@ -220,25 +259,31 @@ void main(uint3 id : SV_DispatchThreadID)
         }
     }
 #if HRENDER_SURFACE_BOUNDARY>=3
-    if(position.w>.5f && (status&1u)==0u)
+    float nearWeight=0.f;
+#if HRENDER_SURFACE_BOUNDARY >= 6
+    if(position.w>.5f && gCameraPath[id.xy].x<1.5f)
+        nearWeight=boundaryNearWeight(boundaryTerminal(id.y*screenDim.x+id.x,screenDim,gPosW,gTerminalNormal,gTerminalSurface),chartSide,viewProjMat);
+#endif
+#if HRENDER_SURFACE_BOUNDARY == 7
+    if(primaryWeight<.99999f) nearWeight=0.f;
+#endif
+    if(position.w>.5f && ((status&1u)==0u || nearWeight>0.f))
     {
+        float4 screenFlux=flux;uint screenStatus=status;
         GameReceiver terminal=boundaryTerminal(id.y*screenDim.x+id.x,screenDim,gPosW,gTerminalNormal,gTerminalSurface);
-        float2 coordinate=boundaryChartCoordinate(position.xyz,terminal.normal,chartCenter,chartSide);
-        int2 center=int2(coordinate),base=int2(floor(coordinate-.5f));
-        float2 fraction=frac(coordinate-.5f);float weight=0.f;bool centerRepresented=false;
-        flux={};
-        [unroll] for(int y=0;y<2;++y)
-        [unroll] for(int x=0;x<2;++x)
+        float3 chartFlux;uint chartStatus;
+        if(boundaryReadChart(terminal,nearWeight>0.f,chartFlux,chartStatus))
         {
-            int2 q=boundaryClampPatchPixel(base+int2(x,y),center,screenDim,true);
-            float4 value;
-            if(boundaryChartSample(q,terminal,value))
-            {
-                float w=(x?fraction.x:1.f-fraction.x)*(y?fraction.y:1.f-fraction.y);
-                flux.rgb+=w*value.rgb;weight+=w;centerRepresented=centerRepresented||all(q==center);
-            }
+            flux=float4(chartFlux,0.f);
+            if((screenStatus&1u)!=0u) flux.rgb=lerp(screenFlux.rgb,flux.rgb,nearWeight);
+#if HRENDER_SURFACE_BOUNDARY == 7
+            if(nearWeight>0.f) flux.rgb=primaryNarrow+lerp(max(screenFlux.rgb-primaryNarrow,float3(0.f)),chartFlux,nearWeight);
+#endif
+            status=chartStatus|(nearWeight>0.f?64u:0u);
         }
-        if(centerRepresented && weight>1e-6f) {flux.rgb/=weight;status=1u|16u|32u|(weight<.99999f?8u:0u);}
+        else if((screenStatus&1u)!=0u) {flux=screenFlux;status=screenStatus|128u;}
+        else if(nearWeight>0.f && boundaryReadChart(terminal,false,chartFlux,chartStatus))
+        {flux=float4(chartFlux,0.f);status=chartStatus|128u;}
         else {flux={};status=2u;}
     }
 #endif

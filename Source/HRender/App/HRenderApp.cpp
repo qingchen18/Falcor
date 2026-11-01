@@ -866,6 +866,7 @@ void HRenderApp::saveEvidence(const ref<Fbo>& target, bool snapshot)
         mReport["lightLayout"] = mpSSPM->getLightLayoutStats();
         mReport["sspmPhotonDiagnostics"] = mpSSPM->getPhotonDiagnostics();
         mReport["surfaceBoundary"] = mpSSPM->getBoundaryStats();
+        mReport["sspmNearGuiding"] = mpSSPM->getNearGuidingStats();
         mReport["globalComponent"] = settings.globalComponent;
         mReport["gameScatter"]={{"mode",settings.scatterSampling},{"cellSize",settings.scatterCellSize},
             {"scope","Current-frame directional strata; original PDFs and BSDF weights; no radiance history"}};
@@ -1190,22 +1191,19 @@ void HRenderApp::onGuiRender(Gui* gui)
     const double seconds = getFrameRate().getFrameCount() ? getFrameRate().getAverageFrameTime() : 0.;
     window.text(seconds > 0. && std::isfinite(seconds) ? fmt::format("FPS: {:.1f} | Frame: {:.2f} ms", 1. / seconds, seconds * 1000.) : "FPS: warming up");
     if (mOptions.profileGpu) window.text("GPU benchmark enabled (synchronized)");
-    uint32_t renderer = mOptions.renderer == "sspm-game" ? 8u : mOptions.renderer == "sspm-realtime" ? 7u : mOptions.renderer == "sspm-quality" ? 6u : (mOptions.renderer == "preview" ? 0 : (mOptions.renderer == "vbuffer" ? 1 : (mOptions.renderer == "sspm" ? 2 : (mOptions.renderer == "rtpm" ? 3 : (mOptions.renderer == "sspm-v6" ? 5 : 4)))));
-    const Gui::DropdownList renderers = {{0, "Material preview"}, {1, "VBuffer photon surface"}, {2, "SSPM legacy / comparison"}, {3, "RTPM"}, {4, "SSPM v5 / comparison"}, {5, "SSPM v6 / no NRD"}, {6, "SSPM quality / Q0-Q6"}, {7, "SSPM realtime / single frame"}, {8, "SSPM game / single frame"}};
-    if (window.dropdown("Renderer", renderers, renderer))
-    {
-        if (renderer == 2 && (mpAdaptiveSSPM || mpAdaptiveSSPMV6)) mOptions.samplingMode = 1;
-        if (renderer == 8) mOptions.samplingMode = 1;
-        mOptions.renderer = renderer == 8 ? "sspm-game" : renderer == 7 ? "sspm-realtime" : renderer == 6 ? "sspm-quality" : (renderer == 0 ? "preview" : (renderer == 1 ? "vbuffer" : (renderer == 2 ? "sspm" : (renderer == 3 ? "rtpm" : (renderer == 5 ? "sspm-v6" : "sspm-adaptive")))));
-        configurePipeline(getDevice()->getRenderContext());
-    }
-    if (mpDenoise && window.checkbox("NRD", mOptions.denoise)) mpDenoise->setEnabled(mOptions.denoise);
     if (mpSSPM)
     {
         mpSSPM->renderUI(window);
         if (mOptions.renderer == "sspm-game")
         {
             const auto& settings = mpSSPM->getSettings();
+            mOptions.enableGlobal = settings.enableGlobal;
+            mOptions.enableCaustic = settings.enableCaustic;
+            if (mOptions.samplingMode != settings.samplingMode)
+            {
+                mOptions.samplingMode = settings.samplingMode;
+                mpVBuffer->setSamplingMode(settings.samplingMode);
+            }
             mOptions.photonCount=settings.photonCount;
             mOptions.photonMaxBounces=settings.maxBounces;
             mOptions.gamePhotonSequence=settings.photonSequence;
@@ -1232,12 +1230,6 @@ void HRenderApp::onGuiRender(Gui* gui)
             mpVBuffer->setGameReceiverMetadata(settings.surfaceMode != 0u || settings.splitEstimate);
         }
     }
-    if (mOptions.renderer == "sspm-game")
-    {
-        if(window.checkbox("Cutaway camera",mOptions.gameCutawayCamera)) mpVBuffer->setCutawayCamera(mOptions.gameCutawayCamera);
-        const Gui::DropdownList policies = {{0, "Thesis camera control"}, {1, "Radiance-weighted transmission"}, {2, "Deterministic thesis transmission"}};
-        if (window.dropdown("Camera", policies, mOptions.gameCameraPolicy)) configurePipeline(getDevice()->getRenderContext());
-    }
     if (mpQuality) mpQuality->renderUI(window);
     if (mpRealtime) mpRealtime->renderUI(window);
     if (mpAdaptiveSSPM) { window.text("Native sampling; surface reconstruction; NRD disabled"); mpAdaptiveSSPM->renderUI(window); }
@@ -1248,25 +1240,91 @@ void HRenderApp::onGuiRender(Gui* gui)
         if (mOptions.legacyCameraSampling) window.text("Fixed reflection choices (biased compatibility)");
         mpAdaptiveSSPMV6->renderUI(window);
     }
+
+    // 版本切换恢复整套参数，防止把早期表面支持实验误当作最新V3。
+    const auto applyGamePreset = [&](uint32_t version)
+    {
+        mOptions.renderer = "sspm-game";
+        mOptions.display = "finalOutput";
+        mOptions.denoise = false;
+        mOptions.bilateral = false;
+        mOptions.referenceFilmMean = false;
+        mOptions.regenerateEveryFrame = true;
+        mOptions.enableGlobal = mOptions.enableCaustic = true;
+        mOptions.photonCount = 2600000;
+        mOptions.photonMaxBounces = 10;
+        mOptions.samplingMode = 1;
+        mOptions.gameCameraPolicy = 2;
+        mOptions.gameCutawayCamera = false;
+        mOptions.gamePhotonSequence = 2;
+        mOptions.gameGlobalRetention = 1.f;
+        mOptions.gameRouletteMode = 3;
+        mOptions.gameEmissionStrata = 1;
+        mOptions.gameStatisticsMode = 0;
+        mOptions.gameSurfaceMode = 0;
+        mOptions.gameIndependentDeposit = false;
+        mOptions.gameGlobalComponent = 0;
+        mOptions.gamePhotonDiagnostics = false;
+        mOptions.gameScatterSampling = 0;
+        mOptions.gameScatterCellSize = .05f;
+        mOptions.gameSplitEstimate = true;
+        mOptions.gameIndirectRadius = 7;
+        mOptions.gameDepositMode = mOptions.gameDensityMode = mOptions.gameTraceMode = 0;
+        mOptions.gameFastDensity = mOptions.gameCacheLightLayout = false;
+        mOptions.gameSurfaceFlux = mOptions.gameSmoothGlobal = true;
+        mOptions.gameSurfaceBoundary = version;
+        configurePipeline(getDevice()->getRenderContext());
+    };
+    if (auto comparisons = window.group("Version comparisons"))
+    {
+        if (mOptions.renderer == "sspm-game")
+        {
+            uint32_t version = mOptions.gameSurfaceBoundary;
+            Gui::DropdownList versions = {{7, "V3 / latest"}, {4, "V2 / previous"}};
+            if (version != 7u && version != 4u) versions.push_back({version, "Historical / custom"});
+            if (comparisons.dropdown("Version", versions, version)) applyGamePreset(version);
+            if (comparisons.button("Restore selected defaults")) applyGamePreset(mOptions.gameSurfaceBoundary == 4u ? 4u : 7u);
+        }
+        uint32_t renderer = mOptions.renderer == "sspm-game" ? 8u : mOptions.renderer == "sspm-realtime" ? 7u : mOptions.renderer == "sspm-quality" ? 6u : (mOptions.renderer == "preview" ? 0 : (mOptions.renderer == "vbuffer" ? 1 : (mOptions.renderer == "sspm" ? 2 : (mOptions.renderer == "rtpm" ? 3 : (mOptions.renderer == "sspm-v6" ? 5 : 4)))));
+        const Gui::DropdownList renderers = {{8, "SSPM game"}, {0, "Material preview"}, {1, "VBuffer photon surface"}, {2, "SSPM legacy"}, {3, "RTPM"}, {4, "SSPM v5"}, {5, "SSPM v6"}, {6, "SSPM quality / Q0-Q6"}, {7, "SSPM realtime / RT0-RT2"}};
+        if (comparisons.dropdown("Renderer", renderers, renderer))
+        {
+            if (renderer == 8u) applyGamePreset(7u);
+            else
+            {
+                if (renderer == 2u && (mpAdaptiveSSPM || mpAdaptiveSSPMV6)) mOptions.samplingMode = 1;
+                mOptions.renderer = renderer == 7 ? "sspm-realtime" : renderer == 6 ? "sspm-quality" : (renderer == 0 ? "preview" : (renderer == 1 ? "vbuffer" : (renderer == 2 ? "sspm" : (renderer == 3 ? "rtpm" : (renderer == 5 ? "sspm-v6" : "sspm-adaptive")))));
+                configurePipeline(getDevice()->getRenderContext());
+            }
+        }
+        if (mpDenoise && mOptions.renderer != "sspm-game" && comparisons.checkbox("NRD", mOptions.denoise))
+            mpDenoise->setEnabled(mOptions.denoise);
+    }
     if (mpVBuffer)
     {
-        const Gui::DropdownList modes = {{0, "Falcor 9 native"}, {1, "HRender legacy importance"}, {2, "Straight-through reference"}};
-        if (!mpAdaptiveSSPM && !mpAdaptiveSSPMV6 && window.dropdown("Sampling", modes, mOptions.samplingMode)) configurePipeline(getDevice()->getRenderContext());
-        Gui::DropdownList channels;
-        for (uint32_t i = 0; i < mpResources->getTextureCount(); ++i)
+        if (mOptions.display != "finalOutput") window.text("Debug output: " + mOptions.display);
+        if (auto debug = window.group("Display / debug"))
         {
-            auto texture = mpResources->getTexture(i);
-            if (texture && getFormatType(texture->getFormat()) != FormatType::Uint) channels.push_back({i, mpResources->getTextureName(i)});
+            const Gui::DropdownList modes = {{0, "Falcor 9 native"}, {1, "HRender legacy importance"}, {2, "Straight-through reference"}};
+            if (mOptions.renderer != "sspm-game" && !mpAdaptiveSSPM && !mpAdaptiveSSPMV6 && debug.dropdown("Sampling", modes, mOptions.samplingMode))
+                configurePipeline(getDevice()->getRenderContext());
+            Gui::DropdownList channels;
+            for (uint32_t i = 0; i < mpResources->getTextureCount(); ++i)
+            {
+                auto texture = mpResources->getTexture(i);
+                if (texture && getFormatType(texture->getFormat()) != FormatType::Uint) channels.push_back({i, mpResources->getTextureName(i)});
+            }
+            uint32_t selected = uint32_t(mpResources->getTextureIndex(mOptions.display));
+            if (debug.dropdown("Display", channels, selected)) mOptions.display = mpResources->getTextureName(selected);
         }
-        uint32_t selected = uint32_t(mpResources->getTextureIndex(mOptions.display));
-        if (window.dropdown("Display", channels, selected)) mOptions.display = mpResources->getTextureName(selected);
     }
     if (window.button("Load scene"))
     {
         std::filesystem::path path;
         if (openFileDialog(Scene::getFileExtensionFilters(), path)) loadScene(path);
     }
-    if (mpScene) mpScene->renderUI(window);
+    if (mpScene)
+        if (auto scene = window.group("Scene and camera")) mpScene->renderUI(scene);
 }
 bool HRenderApp::onKeyEvent(const KeyboardEvent& event) { return mpScene && mpScene->onKeyEvent(event); }
 bool HRenderApp::onMouseEvent(const MouseEvent& event) { return mpScene && mpScene->onMouseEvent(event); }
@@ -1312,7 +1370,7 @@ int runMain(int argc, char** argv)
     args::Flag gameCacheLayout(parser,"cache","Reuse exactly identical emitter indices and quotas, never photon radiance.",{"game-cache-light-layout"});
     args::Flag gameSurfaceFlux(parser,"surface-flux","C1: actual emitter quotas and world receiver area; requires split density mode 0.",{"game-surface-flux"});
     args::Flag gameSmoothGlobal(parser,"smooth-global","Matched-second-moment smooth indirect photon density kernel; requires surface flux.",{"game-smooth-global"});
-    args::ValueFlag<uint32_t> gameSurfaceBoundary(parser,"boundary","0 C1, 1 strict, 2 C2, 3 V1 charts, 4 narrow chart detail, 5 experimental all-component scale.",{"game-surface-boundary"},0u);
+    args::ValueFlag<uint32_t> gameSurfaceBoundary(parser,"boundary","0 C1, 1 strict, 2 C2, 3 V1 charts, 4 narrow chart detail, 5 all-component scale experiment, 6 near-field support control, 7 guided near-field photons.",{"game-surface-boundary"},0u);
     args::ValueFlag<std::string> gameEvidenceSeeds(parser,"seeds","Headless quality diagnostics: independent photon seeds, reset sample index each frame.",{"game-evidence-seeds"});
     args::ValueFlag<std::string> videoPipe(parser,"pipe","Stream an eight-second dolly to a Windows named pipe.",{"dolly-video-pipe"});
     args::ValueFlag<uint32_t> dollyMotion(parser,"motion","0 cosine dolly, 1 translation with stops, 2 yaw with stops.",{"dolly-motion-mode"},0u);

@@ -36,6 +36,12 @@ cbuffer PerFrame
     uint gRouletteMode;
     uint gStratifiedEmission;
     uint gPhotonsPerAnalytic;
+#if HRENDER_SURFACE_BOUNDARY == 7
+    uint gGuidePhase;
+    uint gGuidePilotCount;
+    uint gGuideLogicalCount;
+    uint2 gGuideMainDispatch;
+#endif
     uint gPathShift;
     uint4 gPathScrambles[8];
 #if HRENDER_SCATTER_SAMPLING
@@ -95,10 +101,12 @@ void accumulateBoundary(uint cell,float3 value,bool indirect)
     }
 }
 #if HRENDER_SURFACE_BOUNDARY>=3
-void accumulateChart(float3 position,float3 normal,uint instanceID,float3 flux,bool indirect)
+void accumulateChartDomain(float3 position,float3 normal,uint instanceID,float3 flux,bool indirect,bool near)
 {
-    if(gBoundaryAllocator[2]==0u || !all(isfinite(flux)) || any(flux<0.f)) return;
-    uint2 pixel=uint2(boundaryChartCoordinate(position,normal,chartCenter,chartSide));
+#if HRENDER_SURFACE_BOUNDARY == 7
+    if(near && !indirect) return;
+#endif
+    uint2 pixel=uint2(boundaryChartCoordinate(position,normal,chartCenter,chartSide,near));
     uint address=boundaryPatchAddress(pixel,screenDim,true);
     [unroll] for(uint lane=0;lane<kBoundaryWorldLanes;++lane)
     {
@@ -111,7 +119,20 @@ void accumulateChart(float3 position,float3 normal,uint instanceID,float3 flux,b
         {accumulateBoundary(cell,flux,indirect);return;}
     }
 }
+
+void accumulateChart(float3 position,float3 normal,uint instanceID,float3 flux,bool indirect)
+{
+    uint domains=gBoundaryAllocator[2];
+    if(domains==0u || !all(isfinite(flux)) || any(flux<0.f)) return;
+    if((domains&1u)!=0u) accumulateChartDomain(position,normal,instanceID,flux,indirect,false);
+#if HRENDER_SURFACE_BOUNDARY >= 6
+    if((domains&2u)!=0u) accumulateChartDomain(position,normal,instanceID,flux,indirect,true);
 #endif
+}
+#endif
+#endif
+#if HRENDER_SURFACE_BOUNDARY == 7
+#include "NearGuide.slangh"
 #endif
 #if HRENDER_GAME_SURFACE >= 4
 Texture2D<uint> gRareOwners;
@@ -470,6 +491,19 @@ void rayGen()
 {
     uint2 launchIndex = DispatchRaysIndex().xy;
     uint2 launchDim = DispatchRaysDimensions().xy;
+#if HRENDER_SURFACE_BOUNDARY == 7
+    uint pilotSample=0u;
+    if(gGuidePhase==1u)
+    {
+        uint pilot=launchIndex.y*launchDim.x+launchIndex.x;
+        if(pilot>=gGuidePilotCount || gGuideLogicalCount==0u) return;
+        pilotSample=pilot;
+        uint logical=nearGuideHash(pilot^gRandomSeed^0xa511e9b3u)%gGuideLogicalCount;
+        uint block=logical/256u,within=logical%256u;
+        launchDim=gGuideMainDispatch;
+        launchIndex=uint2((block*16u)%launchDim.x+within%16u,(block*16u/launchDim.x)*16u+within/16u);
+    }
+#endif
     int lightIndex = gLightSample[launchIndex];
     if (lightIndex == 0) return;
     countEvent(0);
@@ -481,6 +515,9 @@ void rayGen()
     data.diffuseHit = false;
     data.normal = float3(0.f);
     uint seed = makeSeed(launchIndex.y * launchDim.x + launchIndex.x + gRandomSeed);
+#if HRENDER_SURFACE_BOUNDARY == 7
+    if(gGuidePhase==1u) seed=nearGuideHash(seed^0x68bc21ebu^(pilotSample*0x9e3779b9u));
+#endif
     data.sg = HRenderPhotonGenerator(launchIndex, seed + gFrameCount);
 
     bool analytic = lightIndex < 0;
@@ -542,6 +579,12 @@ void rayGen()
                      + (launchIndex.y % 16u) * 16u + launchIndex.x % 16u;
         random.xy = stratifyEmission(logical % gPhotonsPerAnalytic, gPhotonsPerAnalytic, random.xy);
     }
+    float guideDensity=1.f;
+#if HRENDER_SURFACE_BOUNDARY == 7
+    uint2 guideCell=min(uint2(random.xy*64.f),uint2(63u));
+    uint guideBin=guideCell.y*64u+guideCell.x;
+    if(analytic && gGuidePhase==2u) random.xy=nearGuideSample(random.xy,lightID,guideDensity);
+#endif
     float directionPdf = 0.f;
     float3 direction;
     if (kind == 0)
@@ -566,6 +609,7 @@ void rayGen()
 #else
     lightFlux /= analytic ? float(launchDim.x * launchDim.y) * directionPdf : directionPdf;
 #endif
+    lightFlux/=guideDensity;
     if (!all(isfinite(lightFlux))) { countEvent(6); return; }
     RayDesc ray;
     ray.Origin = lightPos + 0.01f * direction;
@@ -604,6 +648,14 @@ void rayGen()
 #endif
         bool diffuse = data.diffuseHit;
         if (diffuse) ++diffuseEvents;
+#if HRENDER_SURFACE_BOUNDARY == 7
+        if(gGuidePhase==1u && diffuse)
+        {
+            if(analytic && nearGuideTarget(data.origin,data.normal,data.diffuseHit-1u))
+                InterlockedAdd(gGuideHistogram[lightID*8192u+(wasSpecular?0u:4096u)+guideBin],1u);
+            break; // 先导批只建立提议分布，不沉积、不参与最终光照估计。
+        }
+#endif
 #if HRENDER_PHOTON_DIAGNOSTICS
         if(!diffuse && diffuseEvents!=0u) specularAfterDiffuse=true;
         if (diffuse) recordDiagnostic(wasSpecular ? 2u : (bounce==0u ? 0u : 1u),photonFlux,
@@ -631,10 +683,13 @@ void rayGen()
             if ((wasSpecular && gEnableCaustic) || (!wasSpecular && gEnableGlobal && globalSelected))
             {
                 if (!wasSpecular) photonFlux /= gGlobalRejection;
+                // V3让全部Global使用表面支持；首跳D不再和焦散共用稀疏窄核。
+                // 旧版本仍按原来的首跳/后续划分，焦散路径与能量分类不变。
+                bool broadGlobal=!wasSpecular && (bounce!=0u || HRENDER_SURFACE_BOUNDARY==7);
 #if HRENDER_SURFACE_BOUNDARY>=3
                 // 独立的接收表示估计同一束本帧通量。最终每个终点只读取一种表示，
                 // 不把主图和补充图的两份估计相加，亦不以最终颜色决定沉积。
-                accumulateChart(data.origin,data.normal,data.diffuseHit-1u,photonFlux,!wasSpecular && bounce!=0u);
+                accumulateChart(data.origin,data.normal,data.diffuseHit-1u,photonFlux,broadGlobal);
 #endif
                 float3 depositPosition = data.origin;
 #if HRENDER_GAME_SURFACE
@@ -720,10 +775,10 @@ void rayGen()
                             if (all(isfinite(contribution)) && all(contribution >= 0.f))
                             {
 #if HRENDER_SURFACE_BOUNDARY >= 2
-                                if(boundaryCell!=0xffffffffu) accumulateBoundary(boundaryCell,contribution,!wasSpecular && bounce!=0u);
+                                if(boundaryCell!=0xffffffffu) accumulateBoundary(boundaryCell,contribution,broadGlobal);
                                 else
 #endif
-                                accumulatePhoton(pixel, contribution, layer, !wasSpecular && bounce!=0u);
+                                accumulatePhoton(pixel, contribution, layer, broadGlobal);
 #if HRENDER_PHOTON_DIAGNOSTICS
                                 recordDiagnostic(wasSpecular ? 5u : (bounce==0u ? 3u : 4u),contribution,
                                     launchIndex.y*launchDim.x+launchIndex.x,bounce);

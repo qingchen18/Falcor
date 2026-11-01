@@ -1,0 +1,21 @@
+{
+  "positionsZ": {
+    "far": 6.83879,
+    "mid": 2.0,
+    "near": 0.5969,
+    "close": -0.6087
+  },
+  "y": 0.9909,
+  "direction": [
+    0,
+    0,
+    -1
+  ],
+  "roi": [
+    780,
+    420,
+    1100,
+    740
+  ],
+  "scope": "near/close copied from user camera panel; far/mid matched direction"
+}

@@ -17,7 +17,7 @@ RWStructuredBuffer<float4> gBoundaryFinal;
 groupshared float3 narrowFlux[kDensityWidth*kDensityWidth],indirectFlux[kDensityWidth*kDensityWidth];
 groupshared float areas[kDensityWidth*kDensityWidth];
 groupshared uint neighbors[9];
-#if HRENDER_SURFACE_BOUNDARY == 4
+#if HRENDER_SURFACE_BOUNDARY == 4 || HRENDER_SURFACE_BOUNDARY >= 6
 groupshared float4 indirectHorizontal[8u*kDensityWidth];
 #endif
 
@@ -25,12 +25,13 @@ groupshared float4 indirectHorizontal[8u*kDensityWidth];
 // 二阶矩换算到世界图两轴，不能把相同格数误认为相同的表面带宽。
 float2 worldPixelScale(BoundaryPatch patch,uint2 pixel)
 {
-    float3 u,v,f;boundaryCubeAxes(pixel.y/kBoundaryCubeSide,u,v,f);
+    uint resolution,face,rowBase;boundaryChartFrame(pixel,resolution,face,rowBase);
+    float3 u,v,f;boundaryCubeAxes(face,u,v,f);
     float denominator=dot(patch.normal,f);
-    float cellSize=chartSide/float(kBoundaryCubeSide);
+    float cellSize=chartSide/float(resolution);
     float3 du=(u-f*dot(patch.normal,u)/denominator)*cellSize;
     float3 dv=(-v+f*dot(patch.normal,v)/denominator)*cellSize;
-    float2 q=(float2(pixel.x,pixel.y%kBoundaryCubeSide)+.5f)/float(kBoundaryCubeSide)-.5f;
+    float2 q=(float2(pixel.x,pixel.y-rowBase)+.5f)/float(resolution)-.5f;
     float3 position=chartCenter+(u*q.x-v*q.y)*chartSide;
     position+=f*dot(patch.normal,patch.position-position)/denominator;
     float4 h=mul(viewProjMat,float4(position,1.f));
@@ -121,7 +122,7 @@ void main(uint3 tid:SV_GroupThreadID,uint3 gid:SV_GroupID)
         narrowFlux[i]=narrow;indirectFlux[i]=indirect;areas[i]=area;
     }
     GroupMemoryBarrierWithGroupSync();
-#if HRENDER_SURFACE_BOUNDARY == 4
+#if HRENDER_SURFACE_BOUNDARY == 4 || HRENDER_SURFACE_BOUNDARY >= 6
     if(world)
     {
         // 保留V1的间接Global带宽。所有行（含无输出需求的halo行）先做横向
@@ -151,7 +152,11 @@ void main(uint3 tid:SV_GroupThreadID,uint3 gid:SV_GroupID)
     if(world)
     {
         scale=worldPixelScale(patch,patch.tile*8u+tid.xy);
-#if HRENDER_SURFACE_BOUNDARY == 4
+#if HRENDER_SURFACE_BOUNDARY >= 6
+        // 只为独立近景域设置1格半宽下限；原512世界域保留V2估计。
+        if(boundaryNearPixel(patch.tile*8u+tid.xy)) scale=max(scale,float2(1.f/3.5f));
+#endif
+#if HRENDER_SURFACE_BOUNDARY == 4 || HRENDER_SURFACE_BOUNDARY >= 6
         separableGlobal=true;
         uint centerRow=(tid.y+kDensityHalo)*8u+tid.x;
         [loop] for(int y=-int(globalKernelRadius(indirectRadius));y<=int(globalKernelRadius(indirectRadius));++y)
@@ -175,7 +180,7 @@ void main(uint3 tid:SV_GroupThreadID,uint3 gid:SV_GroupID)
         if(!separableGlobal && abs(x)<=int(globalKernelRadius(indirectRadius)) && abs(y)<=int(globalKernelRadius(indirectRadius)))
         {
             float weight=globalKernelWeight(x,indirectRadius)*globalKernelWeight(y,indirectRadius);
-#if HRENDER_SURFACE_BOUNDARY>=5
+#if HRENDER_SURFACE_BOUNDARY == 5
             if(world) weight=chartKernelWeight(x,indirectRadius,scale.x,HRENDER_SMOOTH_GLOBAL!=0)*
                              chartKernelWeight(y,indirectRadius,scale.y,HRENDER_SMOOTH_GLOBAL!=0);
 #endif
@@ -192,6 +197,10 @@ void main(uint3 tid:SV_GroupThreadID,uint3 gid:SV_GroupID)
     }
     float3 result=(narrowArea>0.f?narrow/narrowArea:float3(0.f))+
                   (indirectArea>0.f?indirect/indirectArea:float3(0.f));
+#if HRENDER_SURFACE_BOUNDARY == 7
+    // 引导版本的焦散保留主图原7x7窄核；近景域仅提供后续Global照明。
+    if(world && boundaryNearPixel(patch.tile*8u+tid.xy)) result=indirectArea>0.f?indirect/indirectArea:float3(0.f);
+#endif
     uint cell=page*64u+thread;
     // 查询点是已经由相机射线确认的真实终点。密度场在有限表面的边缘
     // 仍可用相邻有效接收单元的通量/面积求值，不要求双线性网格中心恰好

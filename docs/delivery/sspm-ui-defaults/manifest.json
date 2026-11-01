@@ -1,0 +1,25 @@
+{
+  "scope": "UI/default preset update; frozen rendering validation, not complete interactive acceptance.",
+  "files": {
+    "README.md": {
+      "bytes": 2969,
+      "sha256": "53b57ba40790d1624c27d20a69803540de07f2602135952d5cbcd9d01c42ecad"
+    },
+    "rendering-validation.json": {
+      "bytes": 760,
+      "sha256": "926f56bcc64c6efb363737f071a6f33e7a6858ac9696a94789c3fb84da0a4091"
+    },
+    "source-after.json": {
+      "bytes": 14524,
+      "sha256": "9cbfa304cd50379b9ecc929c1183f9eac4c301c6ab103ff100cc30d24f75f06f"
+    },
+    "v2-corner.jpg": {
+      "bytes": 1122434,
+      "sha256": "fb43ed91ba4396e44a92b0000b3b94b3888b0c722a55d06c3eb8f851cfd25d41"
+    },
+    "v3-corner.jpg": {
+      "bytes": 463631,
+      "sha256": "7cf835c45cdec882386fa4cc183d3cbc1d77e81b37a00f1746a6cc4d938dd3e5"
+    }
+  }
+}
