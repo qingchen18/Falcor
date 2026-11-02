@@ -30,6 +30,7 @@ public:
         bool useBilateralFilter = false;
         bool gameMode = false;
         bool weightedCamera = false;
+        bool consistentTransport = false; // A：Lambert 接收面，真实 BSDF 分支概率，光子 flux 权重。
         uint32_t rouletteMode = 0; // 0 legacy; 1/2/3 max RGB after that many diffuse events.
         bool stratifiedEmission = false; // Equal-area strata for point / hard-spot directions.
         uint32_t statisticsMode = 1; // 0 off, 1 original atomics, 2 wave-aggregated counters.

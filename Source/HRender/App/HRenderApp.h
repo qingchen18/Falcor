@@ -35,6 +35,8 @@ struct Options
     std::string display = "finalOutput";
     bool denoise = true;
     uint32_t gameCameraPolicy = 2; // 0 thesis control, 1 radiance weight, 2 deterministic thesis weight.
+    bool gameConsistentTransport = false;
+    bool transportProbe = false;
     float gameGlobalRetention = .3f;
     uint32_t gameRouletteMode = 0;
     uint32_t gameEmissionStrata = 0;
@@ -118,6 +120,7 @@ private:
     void configurePipeline(Falcor::RenderContext* context);
     void validateResources(Falcor::RenderContext* context);
     void validateMaterials(Falcor::RenderContext* context);
+    void validateTransport(Falcor::RenderContext* context);
     void validateAuxiliaryPrecision(Falcor::RenderContext* context);
     void saveEvidence(const Falcor::ref<Falcor::Fbo>& target, bool snapshot = false);
     void deformWater(Falcor::RenderContext*, float amplitude);

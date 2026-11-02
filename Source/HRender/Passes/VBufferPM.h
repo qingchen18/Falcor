@@ -29,6 +29,7 @@ public:
     void setScene(const Falcor::ref<Falcor::Scene>& scene) override;
     void setSamplingMode(uint32_t mode);
     void setTransmissionPolicy(uint32_t policy);
+    void setConsistentTransport(bool enabled);
     void setCutawayCamera(bool enabled);
     void setAdaptiveSSPM(bool enabled);
     void setEnhancedReceiverCoverage(bool enabled);
@@ -52,6 +53,7 @@ private:
     uint32_t mMaxPathLength = 10;
     bool mAdaptiveSSPM = false;
     uint32_t mTransmissionPolicy = 0;
+    bool mConsistentTransport = false;
     bool mCutawayCamera = false;
     bool mEnhancedReceiverCoverage = false;
     bool mGameReceiverMetadata = false;

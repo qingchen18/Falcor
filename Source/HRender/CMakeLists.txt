@@ -37,6 +37,8 @@ target_sources(HRenderNew PRIVATE
     Shaders/ResourceProbe.cs.slang
     Shaders/MaterialProbe.cs.slang
     Shaders/LegacySampling.slang
+    Shaders/TransportSampling.slang
+    Shaders/TransportProbe.cs.slang
 )
 file(GLOB_RECURSE hrender_photon_shaders CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/Shaders/VBufferPM/*.slang"

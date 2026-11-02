@@ -1,0 +1,90 @@
+{
+  "endpoint": {
+    "receivers": {
+      "view": {
+        "validPixels": 2073600,
+        "nearChartUsedFractionOfValid": 0.00033661265432098766
+      },
+      "center": {
+        "nearChartUsedFractionOfValid": 0.0,
+        "oneTransmissionFractionOfValid": 1.0,
+        "pathLengthRange": [
+          2.0,
+          2.0
+        ]
+      },
+      "left": {
+        "nearChartUsedFractionOfValid": 0.0,
+        "oneTransmissionFractionOfValid": 1.0,
+        "pathLengthRange": [
+          2.0,
+          2.0
+        ]
+      },
+      "block": {
+        "nearChartUsedFractionOfValid": 0.0,
+        "oneTransmissionFractionOfValid": 1.0,
+        "pathLengthRange": [
+          2.0,
+          2.0
+        ]
+      }
+    },
+    "seed": 1337,
+    "guide": [
+      {
+        "lightID": 0,
+        "pilotHits": 8,
+        "occupiedBins": 4,
+        "validCdf": true,
+        "specularPrefixHits": 8,
+        "directHits": 185,
+        "model": "specular prefix"
+      }
+    ]
+  },
+  "contact": {
+    "receivers": {
+      "view": {
+        "validPixels": 2073600,
+        "nearChartUsedFractionOfValid": 1.0
+      },
+      "center": {
+        "nearChartUsedFractionOfValid": 1.0,
+        "oneTransmissionFractionOfValid": 0.0,
+        "pathLengthRange": [
+          1.0,
+          1.0
+        ]
+      },
+      "left": {
+        "nearChartUsedFractionOfValid": 1.0,
+        "oneTransmissionFractionOfValid": 0.0,
+        "pathLengthRange": [
+          1.0,
+          1.0
+        ]
+      },
+      "block": {
+        "nearChartUsedFractionOfValid": 1.0,
+        "oneTransmissionFractionOfValid": 0.0,
+        "pathLengthRange": [
+          1.0,
+          1.0
+        ]
+      }
+    },
+    "seed": 1337,
+    "guide": [
+      {
+        "lightID": 0,
+        "pilotHits": 303,
+        "occupiedBins": 31,
+        "validCdf": true,
+        "specularPrefixHits": 303,
+        "directHits": 0,
+        "model": "specular prefix"
+      }
+    ]
+  }
+}

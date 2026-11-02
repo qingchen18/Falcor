@@ -1,0 +1,731 @@
+{
+  "contracts": {
+    "passed": true,
+    "caseCount": 84,
+    "checks": [
+      {
+        "case": "TransportWhite",
+        "mode": 0,
+        "lambertAbsoluteError": 0.0
+      },
+      {
+        "case": "TransportWhite",
+        "mode": 1,
+        "lambertAbsoluteError": 0.0
+      },
+      {
+        "case": "TransportWhite",
+        "mode": 2,
+        "lambertAbsoluteError": 0.0
+      },
+      {
+        "case": "TransportWhite",
+        "mode": 0,
+        "lambertAbsoluteError": 0.0
+      },
+      {
+        "case": "TransportWhite",
+        "mode": 1,
+        "lambertAbsoluteError": 0.0
+      },
+      {
+        "case": "TransportWhite",
+        "mode": 2,
+        "lambertAbsoluteError": 0.0
+      },
+      {
+        "case": "TransportWhite",
+        "mode": 0,
+        "lambertAbsoluteError": 0.0
+      },
+      {
+        "case": "TransportWhite",
+        "mode": 1,
+        "lambertAbsoluteError": 0.0
+      },
+      {
+        "case": "TransportWhite",
+        "mode": 2,
+        "lambertAbsoluteError": 0.0
+      },
+      {
+        "case": "TransportWhite",
+        "mode": 0,
+        "lambertAbsoluteError": 0.0
+      },
+      {
+        "case": "TransportWhite",
+        "mode": 1,
+        "lambertAbsoluteError": 0.0
+      },
+      {
+        "case": "TransportWhite",
+        "mode": 2,
+        "lambertAbsoluteError": 0.0
+      },
+      {
+        "case": "TransportGreen",
+        "mode": 0,
+        "lambertAbsoluteError": 0.0
+      },
+      {
+        "case": "TransportGreen",
+        "mode": 1,
+        "lambertAbsoluteError": 0.0
+      },
+      {
+        "case": "TransportGreen",
+        "mode": 2,
+        "lambertAbsoluteError": 0.0
+      },
+      {
+        "case": "TransportGreen",
+        "mode": 0,
+        "lambertAbsoluteError": 0.0
+      },
+      {
+        "case": "TransportGreen",
+        "mode": 1,
+        "lambertAbsoluteError": 0.0
+      },
+      {
+        "case": "TransportGreen",
+        "mode": 2,
+        "lambertAbsoluteError": 0.0
+      },
+      {
+        "case": "TransportGreen",
+        "mode": 0,
+        "lambertAbsoluteError": 0.0
+      },
+      {
+        "case": "TransportGreen",
+        "mode": 1,
+        "lambertAbsoluteError": 0.0
+      },
+      {
+        "case": "TransportGreen",
+        "mode": 2,
+        "lambertAbsoluteError": 0.0
+      },
+      {
+        "case": "TransportGreen",
+        "mode": 0,
+        "lambertAbsoluteError": 0.0
+      },
+      {
+        "case": "TransportGreen",
+        "mode": 1,
+        "lambertAbsoluteError": 0.0
+      },
+      {
+        "case": "TransportGreen",
+        "mode": 2,
+        "lambertAbsoluteError": 0.0
+      },
+      {
+        "case": "TransportBlack",
+        "mode": 0,
+        "lambertAbsoluteError": 0.0
+      },
+      {
+        "case": "TransportBlack",
+        "mode": 1,
+        "lambertAbsoluteError": 0.0
+      },
+      {
+        "case": "TransportBlack",
+        "mode": 2,
+        "lambertAbsoluteError": 0.0
+      },
+      {
+        "case": "TransportBlack",
+        "mode": 0,
+        "lambertAbsoluteError": 0.0
+      },
+      {
+        "case": "TransportBlack",
+        "mode": 1,
+        "lambertAbsoluteError": 0.0
+      },
+      {
+        "case": "TransportBlack",
+        "mode": 2,
+        "lambertAbsoluteError": 0.0
+      },
+      {
+        "case": "TransportBlack",
+        "mode": 0,
+        "lambertAbsoluteError": 0.0
+      },
+      {
+        "case": "TransportBlack",
+        "mode": 1,
+        "lambertAbsoluteError": 0.0
+      },
+      {
+        "case": "TransportBlack",
+        "mode": 2,
+        "lambertAbsoluteError": 0.0
+      },
+      {
+        "case": "TransportBlack",
+        "mode": 0,
+        "lambertAbsoluteError": 0.0
+      },
+      {
+        "case": "TransportBlack",
+        "mode": 1,
+        "lambertAbsoluteError": 0.0
+      },
+      {
+        "case": "TransportBlack",
+        "mode": 2,
+        "lambertAbsoluteError": 0.0
+      },
+      {
+        "case": "TransportStandardGlass",
+        "mode": 0,
+        "backface": false,
+        "cosTheta": 1.0,
+        "expectedReflection": 0.08160418234801828,
+        "measuredReflection": 0.0819244384765625,
+        "expectedMeanWeight": 1.0,
+        "measuredMeanWeight": 1.0
+      },
+      {
+        "case": "TransportStandardGlass",
+        "mode": 1,
+        "backface": false,
+        "cosTheta": 1.0,
+        "expectedReflection": 0.08160418234801828,
+        "measuredReflection": 0.0819244384765625,
+        "expectedMeanWeight": 0.3651212054170032,
+        "measuredMeanWeight": 0.36534245233633555
+      },
+      {
+        "case": "TransportStandardGlass",
+        "mode": 2,
+        "backface": false,
+        "cosTheta": 1.0,
+        "expectedReflection": 0.0,
+        "measuredReflection": 0.0,
+        "expectedMeanWeight": 0.2835170230689849,
+        "measuredMeanWeight": 0.2835170328617096
+      },
+      {
+        "case": "TransportStandardGlass",
+        "mode": 0,
+        "backface": false,
+        "cosTheta": 0.5,
+        "expectedReflection": 0.13461603072595482,
+        "measuredReflection": 0.1332855224609375,
+        "expectedMeanWeight": 1.0,
+        "measuredMeanWeight": 1.0
+      },
+      {
+        "case": "TransportStandardGlass",
+        "mode": 1,
+        "backface": false,
+        "cosTheta": 0.5,
+        "expectedReflection": 0.13461603072595482,
+        "measuredReflection": 0.1332855224609375,
+        "expectedMeanWeight": 0.40176782090665975,
+        "measuredMeanWeight": 0.40084787050727755
+      },
+      {
+        "case": "TransportStandardGlass",
+        "mode": 2,
+        "backface": false,
+        "cosTheta": 0.5,
+        "expectedReflection": 0.0,
+        "measuredReflection": 0.0,
+        "expectedMeanWeight": 0.2671517901807049,
+        "measuredMeanWeight": 0.26715174317359924
+      },
+      {
+        "case": "TransportStandardGlass",
+        "mode": 0,
+        "backface": true,
+        "cosTheta": 1.0,
+        "expectedReflection": 0.08160418234801828,
+        "measuredReflection": 0.0819244384765625,
+        "expectedMeanWeight": 1.0,
+        "measuredMeanWeight": 1.0
+      },
+      {
+        "case": "TransportStandardGlass",
+        "mode": 1,
+        "backface": true,
+        "cosTheta": 1.0,
+        "expectedReflection": 0.08160418234801828,
+        "measuredReflection": 0.0819244384765625,
+        "expectedMeanWeight": 3.056560919515173,
+        "measuredMeanWeight": 3.0558454373385757
+      },
+      {
+        "case": "TransportStandardGlass",
+        "mode": 2,
+        "backface": true,
+        "cosTheta": 1.0,
+        "expectedReflection": 0.0,
+        "measuredReflection": 0.0,
+        "expectedMeanWeight": 2.9749567371671546,
+        "measuredMeanWeight": 2.974959135055542
+      },
+      {
+        "case": "TransportStandardGlass",
+        "mode": 0,
+        "backface": true,
+        "cosTheta": 0.5,
+        "expectedReflection": 1.0,
+        "measuredReflection": 1.0,
+        "expectedMeanWeight": 1.0,
+        "measuredMeanWeight": 1.0
+      },
+      {
+        "case": "TransportStandardGlass",
+        "mode": 1,
+        "backface": true,
+        "cosTheta": 0.5,
+        "expectedReflection": 1.0,
+        "measuredReflection": 1.0,
+        "expectedMeanWeight": 1.0,
+        "measuredMeanWeight": 1.0
+      },
+      {
+        "case": "TransportStandardGlass",
+        "mode": 2,
+        "backface": true,
+        "cosTheta": 0.5,
+        "expectedReflection": 1.0,
+        "measuredReflection": 1.0,
+        "expectedMeanWeight": 1.0,
+        "measuredMeanWeight": 1.0
+      },
+      {
+        "case": "TransportStandardRough",
+        "backface": false,
+        "cosTheta": 1.0,
+        "roughRadianceImportanceRelationPassed": true
+      },
+      {
+        "case": "TransportStandardRough",
+        "backface": false,
+        "cosTheta": 0.5,
+        "roughRadianceImportanceRelationPassed": true
+      },
+      {
+        "case": "TransportStandardRough",
+        "backface": true,
+        "cosTheta": 1.0,
+        "roughRadianceImportanceRelationPassed": true
+      },
+      {
+        "case": "TransportStandardRough",
+        "backface": true,
+        "cosTheta": 0.5,
+        "roughRadianceImportanceRelationPassed": true
+      },
+      {
+        "case": "TransportPBRTGlass",
+        "mode": 0,
+        "backface": false,
+        "cosTheta": 1.0,
+        "expectedReflection": 0.08160418234801828,
+        "measuredReflection": 0.082000732421875,
+        "expectedMeanWeight": 1.0,
+        "measuredMeanWeight": 1.0
+      },
+      {
+        "case": "TransportPBRTGlass",
+        "mode": 1,
+        "backface": false,
+        "cosTheta": 1.0,
+        "expectedReflection": 0.08160418234801828,
+        "measuredReflection": 0.082000732421875,
+        "expectedMeanWeight": 0.3651212054170032,
+        "measuredMeanWeight": 0.365395193482982
+      },
+      {
+        "case": "TransportPBRTGlass",
+        "mode": 2,
+        "backface": false,
+        "cosTheta": 1.0,
+        "expectedReflection": 0.08160418234801828,
+        "measuredReflection": 0.082000732421875,
+        "expectedMeanWeight": 0.3651212054170032,
+        "measuredMeanWeight": 0.365395193482982
+      },
+      {
+        "case": "TransportPBRTGlass",
+        "mode": 0,
+        "backface": false,
+        "cosTheta": 0.5,
+        "expectedReflection": 0.13461603072595482,
+        "measuredReflection": 0.1350860595703125,
+        "expectedMeanWeight": 1.0,
+        "measuredMeanWeight": 1.0
+      },
+      {
+        "case": "TransportPBRTGlass",
+        "mode": 1,
+        "backface": false,
+        "cosTheta": 0.5,
+        "expectedReflection": 0.13461603072595482,
+        "measuredReflection": 0.1350860595703125,
+        "expectedMeanWeight": 0.40176782090665975,
+        "measuredMeanWeight": 0.40209256429807283
+      },
+      {
+        "case": "TransportPBRTGlass",
+        "mode": 2,
+        "backface": false,
+        "cosTheta": 0.5,
+        "expectedReflection": 0.13461603072595482,
+        "measuredReflection": 0.1350860595703125,
+        "expectedMeanWeight": 0.40176782090665975,
+        "measuredMeanWeight": 0.40209256429807283
+      },
+      {
+        "case": "TransportPBRTGlass",
+        "mode": 0,
+        "backface": true,
+        "cosTheta": 1.0,
+        "expectedReflection": 0.08160418234801828,
+        "measuredReflection": 0.082000732421875,
+        "expectedMeanWeight": 1.0,
+        "measuredMeanWeight": 1.0
+      },
+      {
+        "case": "TransportPBRTGlass",
+        "mode": 1,
+        "backface": true,
+        "cosTheta": 1.0,
+        "expectedReflection": 0.08160418234801828,
+        "measuredReflection": 0.082000732421875,
+        "expectedMeanWeight": 3.056560919515173,
+        "measuredMeanWeight": 3.0556745880749077
+      },
+      {
+        "case": "TransportPBRTGlass",
+        "mode": 2,
+        "backface": true,
+        "cosTheta": 1.0,
+        "expectedReflection": 0.08160418234801828,
+        "measuredReflection": 0.082000732421875,
+        "expectedMeanWeight": 3.056560919515173,
+        "measuredMeanWeight": 3.0556745880749077
+      },
+      {
+        "case": "TransportPBRTGlass",
+        "mode": 0,
+        "backface": true,
+        "cosTheta": 0.5,
+        "expectedReflection": 1.0,
+        "measuredReflection": 1.0,
+        "expectedMeanWeight": 1.0,
+        "measuredMeanWeight": 1.0
+      },
+      {
+        "case": "TransportPBRTGlass",
+        "mode": 1,
+        "backface": true,
+        "cosTheta": 0.5,
+        "expectedReflection": 1.0,
+        "measuredReflection": 1.0,
+        "expectedMeanWeight": 1.0,
+        "measuredMeanWeight": 1.0
+      },
+      {
+        "case": "TransportPBRTGlass",
+        "mode": 2,
+        "backface": true,
+        "cosTheta": 0.5,
+        "expectedReflection": 1.0,
+        "measuredReflection": 1.0,
+        "expectedMeanWeight": 1.0,
+        "measuredMeanWeight": 1.0
+      },
+      {
+        "case": "TransportPBRTRough",
+        "backface": false,
+        "cosTheta": 1.0,
+        "roughRadianceImportanceRelationPassed": true
+      },
+      {
+        "case": "TransportPBRTRough",
+        "backface": false,
+        "cosTheta": 0.5,
+        "roughRadianceImportanceRelationPassed": true
+      },
+      {
+        "case": "TransportPBRTRough",
+        "backface": true,
+        "cosTheta": 1.0,
+        "roughRadianceImportanceRelationPassed": true
+      },
+      {
+        "case": "TransportPBRTRough",
+        "backface": true,
+        "cosTheta": 0.5,
+        "roughRadianceImportanceRelationPassed": true
+      }
+    ],
+    "adjointCases": 448,
+    "adjointMaxRelativeError": 1.8512639711428848e-07,
+    "scope": "flat-frame furnace/Fresnel; tilted-frame adjoint identity; direct production sampler calls; no image history",
+    "totalSamples": 5505024
+  },
+  "calibration": {
+    "passed": true,
+    "cases": {
+      "flat": {
+        "measured": [
+          0.7470417388809734,
+          0.37336894284415056,
+          0.12445630465164215
+        ],
+        "expected": [
+          0.747230263596386,
+          0.373615131798193,
+          0.12453837726606266
+        ],
+        "relativeMeanError": [
+          -0.00025229801922810324,
+          -0.0006589373210275085,
+          -0.0006590146444993561
+        ],
+        "independentArrivals": 433354,
+        "recoveredArrivals": 0,
+        "invalidSamples": 0
+      },
+      "bent": {
+        "measured": [
+          0.7470417388809734,
+          0.37336894284415056,
+          0.12445630465164215
+        ],
+        "expected": [
+          0.747230263596386,
+          0.373615131798193,
+          0.12453837726606266
+        ],
+        "relativeMeanError": [
+          -0.00025229801922810324,
+          -0.0006589373210275085,
+          -0.0006590146444993561
+        ],
+        "independentArrivals": 433354,
+        "recoveredArrivals": 102189,
+        "invalidSamples": 102189
+      },
+      "bent-old": {
+        "measured": [
+          0.46662655888987603,
+          0.2332183710308133,
+          0.07773945457190336
+        ],
+        "expected": [
+          0.747230263596386,
+          0.373615131798193,
+          0.12453837726606266
+        ],
+        "relativeMeanError": [
+          -0.37552508025568565,
+          -0.37577910747794485,
+          -0.3757791270571842
+        ],
+        "independentArrivals": 0,
+        "recoveredArrivals": 0,
+        "invalidSamples": 102189
+      }
+    },
+    "flatBentRelativeL2": 0.0,
+    "scope": "incoming deposits and planar area normalization, not an adjoint shading-normal test"
+  },
+  "noise": {
+    "wall": {
+      "legacy": {
+        "seedCount": 4,
+        "ROI": [
+          880,
+          440,
+          1200,
+          760
+        ],
+        "meanRGB": [
+          0.4821465482902022,
+          0.42151928647028397,
+          0.3254862094814962
+        ],
+        "relativeRgbStd": 0.2685319590208137,
+        "absoluteRgbStd": 0.12414626369176107,
+        "absoluteRedGreenStd": 0.04596807917467197,
+        "zeroSamplesFraction": 0.0,
+        "meanLuminance": 0.4274750541746081
+      },
+      "transport": {
+        "seedCount": 4,
+        "ROI": [
+          880,
+          440,
+          1200,
+          760
+        ],
+        "meanRGB": [
+          0.23760023353625911,
+          0.21384915827304213,
+          0.16243233772171606
+        ],
+        "relativeRgbStd": 0.21331111862115681,
+        "absoluteRgbStd": 0.046273377473973906,
+        "absoluteRedGreenStd": 0.019829323220118236,
+        "zeroSamplesFraction": 0.0,
+        "meanLuminance": 0.21518634243019633
+      }
+    },
+    "block": {
+      "legacy": {
+        "seedCount": 4,
+        "ROI": [
+          880,
+          420,
+          1200,
+          740
+        ],
+        "meanRGB": [
+          0.3223708640240147,
+          0.3440107146848459,
+          0.2226006590000179
+        ],
+        "relativeRgbStd": 0.23318440463978624,
+        "absoluteRgbStd": 0.07086380863658416,
+        "absoluteRedGreenStd": 0.034176450918580195,
+        "zeroSamplesFraction": 0.0,
+        "meanLuminance": 0.33064427641390864
+      },
+      "transport": {
+        "seedCount": 4,
+        "ROI": [
+          880,
+          420,
+          1200,
+          740
+        ],
+        "meanRGB": [
+          0.6482076660234452,
+          0.6898594036436407,
+          0.44793597620380754
+        ],
+        "relativeRgbStd": 0.1663148012378033,
+        "absoluteRgbStd": 0.10098515467739248,
+        "absoluteRedGreenStd": 0.05274635380117571,
+        "zeroSamplesFraction": 0.0,
+        "meanLuminance": 0.6635373727644311
+      }
+    }
+  },
+  "performance": {
+    "front": {
+      "legacy": {
+        "pipelineGpuP50Ms": 14.666751999999999,
+        "pipelineGpuP95Ms": 15.640371199999999,
+        "traceDepositP50Ms": 9.310208,
+        "samples": 208,
+        "repeats": 2,
+        "scope": "synchronized GPU pass sum; excludes UI, presentation and CPU waits; not game FPS"
+      },
+      "transport": {
+        "pipelineGpuP50Ms": 14.513663999999999,
+        "pipelineGpuP95Ms": 15.531008,
+        "traceDepositP50Ms": 9.270271999999999,
+        "samples": 208,
+        "repeats": 2,
+        "scope": "synchronized GPU pass sum; excludes UI, presentation and CPU waits; not game FPS"
+      }
+    },
+    "wall": {
+      "legacy": {
+        "pipelineGpuP50Ms": 20.045312,
+        "pipelineGpuP95Ms": 21.465702399999998,
+        "traceDepositP50Ms": 12.128767999999999,
+        "samples": 208,
+        "repeats": 2,
+        "scope": "synchronized GPU pass sum; excludes UI, presentation and CPU waits; not game FPS"
+      },
+      "transport": {
+        "pipelineGpuP50Ms": 20.687872,
+        "pipelineGpuP95Ms": 23.241164799999996,
+        "traceDepositP50Ms": 12.402688,
+        "samples": 208,
+        "repeats": 2,
+        "scope": "synchronized GPU pass sum; excludes UI, presentation and CPU waits; not game FPS"
+      }
+    },
+    "block": {
+      "legacy": {
+        "pipelineGpuP50Ms": 18.606592,
+        "pipelineGpuP95Ms": 19.4546176,
+        "traceDepositP50Ms": 9.132031999999999,
+        "samples": 208,
+        "repeats": 2,
+        "scope": "synchronized GPU pass sum; excludes UI, presentation and CPU waits; not game FPS"
+      },
+      "transport": {
+        "pipelineGpuP50Ms": 17.495552,
+        "pipelineGpuP95Ms": 18.671001599999997,
+        "traceDepositP50Ms": 8.552447999999998,
+        "samples": 208,
+        "repeats": 2,
+        "scope": "synchronized GPU pass sum; excludes UI, presentation and CPU waits; not game FPS"
+      }
+    }
+  },
+  "movingWall": {
+    "frames": 96,
+    "startPosition": [
+      0.0,
+      0.9908999800682068,
+      4.315299987792969
+    ],
+    "endPosition": [
+      0.0,
+      0.9908999800682068,
+      3.365293502807617
+    ],
+    "nonfinite": 0
+  },
+  "cameraScope": "default weighted transmission plus TIR, non-TIR reflection omitted; full-BSDF diagnostic available",
+  "limits": [
+    "Four independent seeds characterize RGB fluctuation, not a converged quality/error reference.",
+    "Material and transport models differ from V3; lower brightness is not a noise improvement metric.",
+    "Flat Lambert receivers are calibrated; arbitrary normal-mapped receivers and nested media are not certified.",
+    "Near-field support and caustic kernel widths are unchanged."
+  ],
+  "measurement": {
+    "adapter": "NVIDIA GeForce RTX 4070 Laptop GPU",
+    "width": 1920,
+    "height": 1080,
+    "photonCount": 2600000,
+    "photonMaxBounces": 10,
+    "displayTransform": "BGRA8UnormSrgb, exposure 0, no tone mapper or auto exposure",
+    "executableSha256": "843ea90ddf39f3c58b409c852d0488e670eaf553f0c2d0356fe08ec8140df0ec",
+    "sourceBase": "67152c1bfec1d3592e6016452b586a580c72e7cb",
+    "evidenceSeeds": [
+      1337,
+      2112,
+      4099,
+      7301
+    ],
+    "redGreenMetric": "RMS over the ROI of the per-pixel sample standard deviation (ddof=1) of linear R-G across seeds."
+  },
+  "launcher": {
+    "passed": true,
+    "frames": 128,
+    "scene": "waterCausticPhysical.pyscene",
+    "windowAppFrameP50Ms": 14.74499999312684,
+    "windowAppFrameP95Ms": 15.911919990321621,
+    "approxFpsFromMedianInterval": 67.8195998959739
+  }
+}

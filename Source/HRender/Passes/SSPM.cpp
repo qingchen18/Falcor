@@ -39,6 +39,8 @@ SSPM::SSPM(const Settings& settings) : RenderPass("SSPM") { setSettings(settings
 
 void SSPM::setSettings(const Settings& settings)
 {
+    if (settings.consistentTransport && (!settings.surfaceFlux || settings.samplingMode != 0u || settings.traceMode != 0u || settings.scatterSampling != 0u))
+        throw std::invalid_argument("Transport A requires SurfaceFlux, native sampling and original trace/scatter modes.");
     if (settings.photonSequence > 2u) throw std::invalid_argument("Photon sequence must be 0..2.");
     if (settings.smoothGlobal && !settings.surfaceFlux)
         throw std::invalid_argument("Smooth Global kernel requires calibrated surface flux.");
@@ -79,7 +81,7 @@ void SSPM::setSettings(const Settings& settings)
         mSettings.depositMode != settings.depositMode || mSettings.traceMode != settings.traceMode ||
         mSettings.fastDensity != settings.fastDensity || mSettings.densityMode != settings.densityMode ||
         mSettings.surfaceFlux != settings.surfaceFlux || mSettings.smoothGlobal != settings.smoothGlobal ||
-        mSettings.surfaceBoundary != settings.surfaceBoundary ||
+        mSettings.surfaceBoundary != settings.surfaceBoundary || mSettings.consistentTransport != settings.consistentTransport ||
         mSettings.samplingMode != settings.samplingMode || mSettings.rejectionProbability != settings.rejectionProbability;
     mSettings = settings;
     if (mSettings.gameMode)
@@ -276,6 +278,7 @@ void SSPM::createPrograms()
     defines.add("HRENDER_SPLIT_ESTIMATE", mSettings.gameMode && mSettings.splitEstimate ? "1" : "0");
     defines.add("HRENDER_SURFACE_FLUX", mSettings.surfaceFlux ? "1" : "0");
     defines.add("HRENDER_SURFACE_BOUNDARY",std::to_string(mSettings.surfaceBoundary));
+    defines.add("HRENDER_CONSISTENT_TRANSPORT", mSettings.consistentTransport ? "1" : "0");
     defines.add("HRENDER_DEPOSIT_MODE", std::to_string(mSettings.gameMode ? mSettings.depositMode : 0u));
     defines.add("HRENDER_PREPARED_MATERIAL", mSettings.gameMode && mSettings.traceMode==1u ? "1" : "0");
     const bool sequence=mSettings.gameMode && (mSettings.traceMode==2u || mSettings.traceMode==4u || mSettings.traceMode==5u);
@@ -309,7 +312,7 @@ void SSPM::createPrograms()
             mpDiagnosticMoments = mpResources->createBuffer(size_t(kDiagnosticBuckets)*kDiagnosticCategories*32u);
     }
     else mpDiagnosticMoments.reset();
-    mIndependentDepositCompiled = false;
+    mIndependentDepositCompiled = mSettings.consistentTransport;
     if (mSettings.gameMode && mSettings.independentDeposit)
         for (uint32_t i=0; i<mpScene->getMaterialCount(); ++i)
         {
@@ -1127,7 +1130,8 @@ void SSPM::renderUI(Gui::Widgets& widget)
 {
     if (mSettings.gameMode)
     {
-        widget.text(mSettings.surfaceBoundary == 7u ? "SSPM V3 / current-frame photon guiding" :
+        widget.text(mSettings.consistentTransport ? "SSPM Transport A / consistent material weights" :
+            mSettings.surfaceBoundary == 7u ? "SSPM V3 / current-frame photon guiding" :
             mSettings.surfaceBoundary == 4u ? "SSPM V2 / comparison" : "SSPM / historical configuration");
     }
     auto settings = mSettings;

@@ -33,12 +33,31 @@ different scopes; neither should be inferred from capture/encoding speed.
 
 ## Current photon sampling presets
 
-Double-click `启动HRender-最新版.bat` for the current V3 photon-guiding preset at 1920x1080,
+Double-click `启动HRender-最新版.bat` for Transport A (with V3 photon guiding) at 1920x1080,
 2.6M total emitted paths and 10 bounces. Numbered comparison launchers are collected in
 [历史启动入口](历史启动入口/README.md), from 01 (oldest) to 08 (new V3 experiment); they do not need to run in sequence.
-The main launcher and entry 08 both enable the complete V3 preset; entry 07 retains V2.
+The main launcher enables Transport A; entry 08 retains the exact V3 thesis comparison and entry 07 retains V2.
 The main panel shows the active version, FPS, photon components and budget. Version comparisons,
 diagnostics, debug outputs and scene/camera settings are collapsed by default.
+Transport A imports the bundled scene's diffuse materials as actual PBRT Lambert materials, uses
+native BSDF branch probabilities and importance/flux weights for photons, and deposits Lambert
+arrivals independently of continuation. Standard dielectric radiance weights are converted to flux;
+PBRT dielectric camera weights are converted to radiance. Photon continuation also applies the
+adjoint shading-normal correction. The density estimator still uses Lambert `rho/pi` exactly once.
+The default camera retains weighted deterministic transmission and total internal reflection;
+non-TIR camera reflection is still omitted. This is a documented real-time approximation, not a
+complete physical camera solution. `启动HRender-最新版.bat -Camera FullBSDF` selects the complete
+single-sample BSDF camera for diagnostics; it may show additional sampling noise.
+`Version comparisons` switches the bundled water scene and sampler together, preserving the camera pose.
+Transport A currently accepts PBRTDiffuse receivers, PBRTDielectric, and non-thin fully transmissive
+Standard materials. It rejects unsupported mixed materials rather than silently treating them as Lambert.
+Near-field photon coverage and caustic kernel widths are unchanged in this stage.
+Calibration covers flat Lambert receivers. Arbitrary normal-mapped diffuse receivers, nested dielectric
+media and a full physical camera solution remain outside this stage's acceptance scope.
+In the four-seed Stage A acceptance run, near-wall red/green fluctuation fell by 56.9%, while
+the near-block value increased by 54.3% as its mean luminance doubled. See the
+[calibration, fixed-view measurements and frame timings](docs/delivery/sspm-transport-a/measurements.json).
+
 The low-level `tools/run-sspm-game.ps1` retains its Balanced Control default. On Control,
 `-PhotonSampling Fast` selects the lower-cost stratified preset and `-PhotonSampling Reference`
 restores original S2 sampling. The original executable defaults and other renderers remain available. See
@@ -116,11 +135,10 @@ quality tradeoffs, regression checks and retained evidence.
 
 ## NearField V3 experiment
 
-`启动HRender-最新版.bat` and `历史启动入口\08-V3-近景引导实验.bat` select the current 1920x1080 V3 preset with 2.6M total
+`历史启动入口\08-V3-近景引导实验.bat` selects the 1920x1080 V3 comparison preset with 2.6M total
 emitted paths, including the independent current-frame pilot. All Global events use the surface-aware
 Global support; Caustic photons keep the original narrow kernel. The proposal retains a uniform
 component and applies the complete mixture PDF. No lighting history or image denoising is used.
-The V3 default follows the user's request to show current optimizations immediately. V3 still has
-documented correctness/quality limits; this default is not a claim that all rendering defects are fixed.
+The root launcher carries V3 guiding forward into Transport A, with revised materials and path weights.
 See [V3 results](docs/optimization/SSPM-NearField-V3-Results.md) for the frozen measurements.
 Its earlier V2-default description records the configuration before this launcher/UI update.

@@ -63,7 +63,7 @@ void VBufferPM::setAdaptiveSSPM(bool enabled)
 
 void VBufferPM::setTransmissionPolicy(uint32_t policy)
 {
-    if (policy > 2u) FALCOR_THROW("Camera transmission policy must be 0, 1 or 2.");
+    if (policy > 3u) FALCOR_THROW("Camera transmission policy must be 0..3.");
     if (mTransmissionPolicy == policy) return;
     mTransmissionPolicy = policy;
     mpProgram = nullptr;
@@ -76,6 +76,15 @@ void VBufferPM::setCutawayCamera(bool enabled)
     if(mCutawayCamera==enabled) return;
     mCutawayCamera=enabled;
     mpProgram=nullptr;mpVars=nullptr;
+    refresh();
+}
+
+void VBufferPM::setConsistentTransport(bool enabled)
+{
+    if (mConsistentTransport == enabled) return;
+    mConsistentTransport = enabled;
+    mpProgram = nullptr;
+    mpVars = nullptr;
     refresh();
 }
 
@@ -129,6 +138,7 @@ void VBufferPM::createProgram()
     auto defines = mpScene->getSceneDefines();
     defines.add("PAD_RANDOM_NUMBERS", "0");
     defines.add("HRENDER_WEIGHTED_TRANSMISSION", std::to_string(mTransmissionPolicy));
+    defines.add("HRENDER_CONSISTENT_TRANSPORT", mConsistentTransport ? "1" : "0");
     defines.add("HRENDER_GAME_RECEIVERS", mGameReceiverMetadata ? "1" : "0");
     defines.add("HRENDER_CAMERA_CUTAWAY", mCutawayCamera ? "1" : "0");
     mCutawayEnclosureCount=0;

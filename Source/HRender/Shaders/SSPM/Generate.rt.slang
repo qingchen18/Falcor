@@ -4,6 +4,7 @@
 #include "Surface.slangh"
 #include "Boundary.slangh"
 import HRender.Shaders.LegacySampling;
+import HRender.Shaders.TransportSampling;
 import Scene.Raytracing;
 import Utils.Math.MathHelpers;
 import Utils.Geometry.GeometryHelpers;
@@ -390,9 +391,13 @@ void closestHit(inout RayData data : SV_RayPayload, BuiltInTriangleIntersectionA
 #endif
 #if HRENDER_INDEPENDENT_DEPOSIT
     // Keep mixed/glossy, transmissive and metallic material policies unchanged.
+#if HRENDER_CONSISTENT_TRANSPORT
+    independentReceiver = isTransportReceiver(sd);
+#else
     if (sd.mtl.getMaterialType() != MaterialType::Standard || float(sd.mtl.getIoR()) <= 1.0001f)
         independentReceiver = properties.roughness > gSpecRoughCutoff && !properties.isTransmissive &&
             any(properties.diffuseReflectionAlbedo > 1e-6f) && all(properties.specularReflectionAlbedo <= 1e-6f);
+#endif
 #if HRENDER_SURFACE_BOUNDARY
     data.diffuseHit = independentReceiver ? instanceID.index+1u : 0u;
 #else
@@ -404,6 +409,9 @@ void closestHit(inout RayData data : SV_RayPayload, BuiltInTriangleIntersectionA
 #endif
     BSDFSample sample = {};
     bool valid;
+#if HRENDER_CONSISTENT_TRANSPORT
+    valid = sampleTransportMaterial(sd, material, data.sg, sample, false);
+#else
 #if HRENDER_PATH_SEQUENCE == 2
     if(gSamplingMode==1u && sd.mtl.getMaterialType()==MaterialType::Standard &&
         !properties.isTransmissive && properties.roughness>gSpecRoughCutoff &&
@@ -446,6 +454,7 @@ void closestHit(inout RayData data : SV_RayPayload, BuiltInTriangleIntersectionA
     else
 #endif
         valid=sampleHRenderMaterial(gScene.materials,sd,material,data.sg,sample,gSamplingMode,hints);
+#endif
     if (!valid || !all(isfinite(sample.weight)) || !all(isfinite(sample.wo)) || any(sample.weight < 0.f))
     {
         data.terminated = true;
@@ -463,8 +472,12 @@ void closestHit(inout RayData data : SV_RayPayload, BuiltInTriangleIntersectionA
 #endif
     data.direction = sample.wo;
     data.thp *= sample.weight;
+#if HRENDER_CONSISTENT_TRANSPORT
+    data.diffuseHit = independentReceiver;
+#else
     data.diffuseHit = independentReceiver || sample.isLobe(LobeType::Diffuse) ||
         (sample.isLobe(LobeType::Reflection) && properties.roughness > gSpecRoughCutoff);
+#endif
 #if HRENDER_SURFACE_BOUNDARY
     data.diffuseHit = data.diffuseHit!=0u ? instanceID.index+1u : 0u;
 #endif

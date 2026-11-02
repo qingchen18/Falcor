@@ -1,0 +1,33 @@
+from falcor import *
+
+# 材质数值与 CPU 解析公式比较；不以渲染自身的均值作为“真值”。
+materials = []
+for name, color in [('TransportWhite', (.725,.71,.68)), ('TransportGreen', (.14,.45,.091)),
+                    ('TransportBlack', (0,0,0))]:
+    material = PBRTDiffuseMaterial(name)
+    material.baseColor = float4(*color,1)
+    material.doubleSided = True
+    materials.append(material)
+for native in [True,False]:
+    for rough in [False,True]:
+        name = ('TransportStandard' if native else 'TransportPBRT') + ('Rough' if rough else 'Glass')
+        material = StandardMaterial(name) if native else PBRTDielectricMaterial(name)
+        material.indexOfRefraction = 1.8
+        material.doubleSided = True
+        if native:
+            material.baseColor=float4(1)
+            material.metallic=0
+            material.specularTransmission=1
+            material.roughness=.2 if rough else 0
+        else:
+            material.roughness=float2(.04 if rough else 0)
+        materials.append(material)
+for i,material in enumerate(materials):
+    mesh=sceneBuilder.addTriangleMesh(TriangleMesh.createSphere(.1,8,8),material)
+    transform=Transform()
+    transform.translation=float3(i*.3,0,0)
+    sceneBuilder.addMeshInstance(sceneBuilder.addNode(material.name,transform),mesh)
+camera=Camera()
+camera.position=float3(1,0,5)
+camera.target=float3(1,0,0)
+sceneBuilder.addCamera(camera)

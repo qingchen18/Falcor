@@ -1,0 +1,32 @@
+{
+  "stage": "diagnosis only; comparison of the fixed 75% proposal and a uniform main batch",
+  "rendererSourcesVerified": 117,
+  "executableSha256": "843ea90ddf39f3c58b409c852d0488e670eaf553f0c2d0356fe08ec8140df0ec",
+  "deployedHRenderShadersCompared": 87,
+  "onlyControlDifference": "Shaders/SSPM/NearGuide.slangh",
+  "defaultGuideSha256": "4a2d603eae63a37d973413a383e395e6f5b2823769a02a4e73a4a10af4e24df2",
+  "controlGuideSha256": "5f397311636fbc72ec388dab130d57abaaec78e5915b71de019f043aaf343741",
+  "controlNote": "In the isolated copy the main batch returns the original uniform coordinates and unit proposal density. The unchanged C++ guideMixtureWeight report still prints the default 0.75. Pilot allocation and work are identical.",
+  "pdf": {
+    "path": "D:\\Thesis\\HRenderNew\\output\\pdf\\SSPM-Grain-Diagnosis-20261102.pdf",
+    "bytes": 1277604,
+    "sha256": "aff0eb77771268b2512bdb8b24b10f81cff12ef37a0571df1b1ef511bd235c4c",
+    "pages": 4,
+    "embeddedImages": 7,
+    "visualReview": "all four pages rendered with Poppler and inspected"
+  },
+  "seeds": [
+    1337,
+    2112,
+    4099,
+    7301
+  ],
+  "results": {
+    "geometry.json": "98c2095a00d3b7726fe2e73ee256792ab866098912f8842363e546b6177c2bd4",
+    "base-metrics.json": "b60e7983828b1d6c152ecdd053dfa27e2b76595a774793511f89e5e77f28bdbf",
+    "uniform-metrics.json": "58a83b2f7247dcd1cee23e056a801cb3d59ed9d8c0400c54c3cbc9c73633a579",
+    "contact-metrics.json": "e9b80be8fa71e0a42fec4071db8c49ec14f763a4d35a8ae151de263399b49693",
+    "receiver-usage.json": "3ff3fe3ed0dde9fd1bcbbcaeb2b16b7c595d11ef1b1de1b7cc26fe5ffe9aadd4",
+    "timings.json": "09bf6519511802a308ecd809fa2ae6aa25ff4ce34a0e27095a4caa4bdc625464"
+  }
+}

@@ -1,0 +1,228 @@
+{
+  "seeds": [
+    1337,
+    2112,
+    4099,
+    7301
+  ],
+  "photonCount": 2600000,
+  "boxes": {
+    "center": [
+      880,
+      440,
+      1200,
+      760
+    ],
+    "left": [
+      300,
+      360,
+      620,
+      680
+    ],
+    "block": [
+      355,
+      878,
+      611,
+      1038
+    ]
+  },
+  "channels": {
+    "combined": {
+      "center": {
+        "redGreenStd": 0.011131271130296402,
+        "lumaStd": 0.029916429479625518,
+        "rgbStd": 0.02972985249590126,
+        "meanY": 0.21192002935278434,
+        "relativeLumaStd": 0.14116848497516715,
+        "seedMeans": [
+          0.21214365275845498,
+          0.2105871496746397,
+          0.21225048077609912,
+          0.21269883420194358
+        ],
+        "zeroFraction": 0.0,
+        "intermittentZeroFraction": 0.0
+      },
+      "left": {
+        "redGreenStd": 0.013319427420366818,
+        "lumaStd": 0.026488378102363038,
+        "rgbStd": 0.0269347112637911,
+        "meanY": 0.17530185326190628,
+        "relativeLumaStd": 0.15110152921651432,
+        "seedMeans": [
+          0.1764054509001882,
+          0.1744538286482195,
+          0.17545290471185745,
+          0.17489522878736
+        ],
+        "zeroFraction": 0.0,
+        "intermittentZeroFraction": 0.0
+      },
+      "block": {
+        "redGreenStd": 0.01242306256989779,
+        "lumaStd": 0.02595345659698074,
+        "rgbStd": 0.02590698865602495,
+        "meanY": 0.1548559593848465,
+        "relativeLumaStd": 0.16759740277402863,
+        "seedMeans": [
+          0.1546312120906303,
+          0.15355522932749083,
+          0.15630830684184352,
+          0.15492908927942137
+        ],
+        "zeroFraction": 0.0,
+        "intermittentZeroFraction": 0.0
+      }
+    },
+    "global": {
+      "center": {
+        "redGreenStd": 0.011114812433154262,
+        "lumaStd": 0.01341999970063381,
+        "rgbStd": 0.013463699890691022,
+        "meanY": 0.12590130352711665,
+        "relativeLumaStd": 0.10659142776661885,
+        "seedMeans": [
+          0.12677330702085265,
+          0.12463680816919574,
+          0.125779102767843,
+          0.1264159961505752
+        ],
+        "zeroFraction": 0.0,
+        "intermittentZeroFraction": 0.0
+      },
+      "left": {
+        "redGreenStd": 0.013311079375384774,
+        "lumaStd": 0.011792980170261435,
+        "rgbStd": 0.013150304687677694,
+        "meanY": 0.10085972963549032,
+        "relativeLumaStd": 0.1169245665527914,
+        "seedMeans": [
+          0.10192421053214311,
+          0.1001733742873126,
+          0.1008454746773304,
+          0.1004958590451752
+        ],
+        "zeroFraction": 0.0,
+        "intermittentZeroFraction": 0.0
+      },
+      "block": {
+        "redGreenStd": 0.012420799241575712,
+        "lumaStd": 0.017290762692222565,
+        "rgbStd": 0.017405641133570317,
+        "meanY": 0.1319305065865041,
+        "relativeLumaStd": 0.13105962479485644,
+        "seedMeans": [
+          0.13211001344416357,
+          0.1298777263965007,
+          0.13333516434553902,
+          0.13239912215981303
+        ],
+        "zeroFraction": 0.0,
+        "intermittentZeroFraction": 0.0
+      }
+    },
+    "caustic": {
+      "center": {
+        "redGreenStd": 0.000564204089533315,
+        "lumaStd": 0.026502782494448787,
+        "rgbStd": 0.02629019192329774,
+        "meanY": 0.08601872573601599,
+        "relativeLumaStd": 0.3081048023866748,
+        "seedMeans": [
+          0.08537034567528874,
+          0.0859503414044724,
+          0.08647137790675286,
+          0.08628283795754994
+        ],
+        "zeroFraction": 0.008994140625,
+        "intermittentZeroFraction": 0.032294921875
+      },
+      "left": {
+        "redGreenStd": 0.0005078404076696446,
+        "lumaStd": 0.023855171760985,
+        "rgbStd": 0.023663818832464913,
+        "meanY": 0.07444212348753756,
+        "relativeLumaStd": 0.3204525965057756,
+        "seedMeans": [
+          0.0744812402333568,
+          0.07428045419263102,
+          0.07460742990969091,
+          0.07439936961447154
+        ],
+        "zeroFraction": 0.04021728515625,
+        "intermittentZeroFraction": 0.118125
+      },
+      "block": {
+        "redGreenStd": 0.0004077972703505565,
+        "lumaStd": 0.01915576920302058,
+        "rgbStd": 0.019002112272703216,
+        "meanY": 0.022925452820110864,
+        "relativeLumaStd": 0.8355677575195631,
+        "seedMeans": [
+          0.022521198721539164,
+          0.02367750298049931,
+          0.022973142501403854,
+          0.022529967077001133
+        ],
+        "zeroFraction": 0.260943603515625,
+        "intermittentZeroFraction": 0.59814453125
+      }
+    }
+  },
+  "closure": {
+    "center": {
+      "sumRelativeRms": 7.413983159779625e-08,
+      "sumMaxAbs": 1.9371509552001953e-07,
+      "luma": {
+        "globalVariance": 0.00018009639196501153,
+        "causticVariance": 0.000702397479948061,
+        "combinedVariance": 0.0008949927528094068,
+        "twiceCovariance": 1.2498882697868222e-05,
+        "globalOverSumStandaloneVar": 0.20407664879824955
+      },
+      "redGreen": {
+        "globalVariance": 0.00012353905542420059,
+        "causticVariance": 3.1832625464611693e-07,
+        "combinedVariance": 0.00012390519697617013,
+        "twiceCovariance": 4.781341122978947e-08,
+        "globalOverSumStandaloneVar": 0.9974298967866807
+      }
+    },
+    "left": {
+      "sumRelativeRms": 7.390807648559809e-08,
+      "sumMaxAbs": 1.9371509552001953e-07,
+      "luma": {
+        "globalVariance": 0.00013907438129617943,
+        "causticVariance": 0.0005690692197460962,
+        "combinedVariance": 0.0007016341744937456,
+        "twiceCovariance": -6.509424402016556e-06,
+        "globalOverSumStandaloneVar": 0.19639290829075332
+      },
+      "redGreen": {
+        "globalVariance": 0.0001771848341377939,
+        "causticVariance": 2.5790187966207085e-07,
+        "combinedVariance": 0.00017740714680641946,
+        "twiceCovariance": -3.559107279349247e-08,
+        "globalOverSumStandaloneVar": 0.9985465627646954
+      }
+    },
+    "block": {
+      "sumRelativeRms": 6.912595182874385e-08,
+      "sumMaxAbs": 7.450580596923828e-08,
+      "luma": {
+        "globalVariance": 0.00029897047447875573,
+        "causticVariance": 0.00036694349375939166,
+        "combinedVariance": 0.0006735819093313631,
+        "twiceCovariance": 7.667942202828524e-06,
+        "globalOverSumStandaloneVar": 0.44896261189679154
+      },
+      "redGreen": {
+        "globalVariance": 0.0001542762537995278,
+        "causticVariance": 1.6629861370536486e-07,
+        "combinedVariance": 0.0001543324836155955,
+        "twiceCovariance": -1.1006870379432054e-07,
+        "globalOverSumStandaloneVar": 0.9989232331950821
+      }
+    }
+  }
+}

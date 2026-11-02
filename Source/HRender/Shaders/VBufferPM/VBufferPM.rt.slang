@@ -4,6 +4,7 @@ import Scene.Material.MaterialFactory;
 import Utils.Sampling.UniformSampleGenerator;
 import Utils.Math.MathHelpers;
 import HRender.Shaders.LegacySampling;
+import HRender.Shaders.TransportSampling;
 import Rendering.Materials.Fresnel;
 
 #ifndef HRENDER_WEIGHTED_TRANSMISSION
@@ -191,7 +192,8 @@ void primaryClosestHit(inout RayData path, BuiltInTriangleIntersectionAttributes
     }
     // A rough terminal surface is a receiver, even if its outgoing BSDF has no
     // valid sample. Do not scatter past it or consume uninitialized sample data.
-    if (gAdaptiveSSPM != 0u ? isDiffuseReceiver(properties) : properties.roughness > gRoughnessCutoff)
+    if (HRENDER_CONSISTENT_TRANSPORT ? isTransportReceiver(sd) :
+        (gAdaptiveSSPM != 0u ? isDiffuseReceiver(properties) : properties.roughness > gRoughnessCutoff))
     {
         writeTerminal(DispatchRaysIndex().xy, hit, vertex, sd, properties, path);
         path.terminated = 1;
@@ -199,7 +201,12 @@ void primaryClosestHit(inout RayData path, BuiltInTriangleIntersectionAttributes
     }
     BSDFSample sample = {};
     bool valid = false;
-#if HRENDER_WEIGHTED_TRANSMISSION
+#if HRENDER_CONSISTENT_TRANSPORT
+    bool handled = false;
+    if (HRENDER_WEIGHTED_TRANSMISSION == 1)
+        handled = sampleWeightedTransmission(gScene.materials, sd, properties, hints, sample, valid);
+    if (!handled) valid = sampleTransportMaterial(sd, material, path.sg, sample, true);
+#elif HRENDER_WEIGHTED_TRANSMISSION
     // Restricted real-time approximation: integrate the first-order transmitted
     // path and retain TIR. Non-TIR camera reflection is deliberately omitted.
     bool idealTransmission = false;
@@ -279,7 +286,8 @@ void depthAnyHit(inout DepthData depth, BuiltInTriangleIntersectionAttributes at
     ShadingData sd = gScene.materials.prepareShadingData(vertex, materialID, -WorldRayDirection());
     let material = gScene.materials.getMaterialInstance(sd, ExplicitLodTextureSampler(0.f));
     let properties = material.getProperties(sd);
-    if (gAdaptiveSSPM != 0u ? !isDiffuseReceiver(properties) : properties.roughness <= gRoughnessCutoff) IgnoreHit();
+    if (HRENDER_CONSISTENT_TRANSPORT ? !isTransportReceiver(sd) :
+        (gAdaptiveSSPM != 0u ? !isDiffuseReceiver(properties) : properties.roughness <= gRoughnessCutoff)) IgnoreHit();
 #if HRENDER_CAMERA_CUTAWAY
     if(cutawayBackface(vertex,instance) && !properties.isTransmissive) IgnoreHit();
 #endif

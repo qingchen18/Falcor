@@ -1,6 +1,7 @@
 [CmdletBinding(PositionalBinding = $false)]
 param(
-    [ValidateSet('ThesisControl', 'WeightedTransmission', 'DeterministicThesis')][string]$Camera = 'DeterministicThesis',
+    [ValidateSet('ThesisControl', 'WeightedTransmission', 'DeterministicThesis', 'FullBSDF')][string]$Camera = 'DeterministicThesis',
+    [ValidateSet('Legacy', 'Consistent')][string]$Transport = 'Legacy',
     [ValidateSet('Balanced', 'Fast', 'Reference')][string]$PhotonSampling = 'Balanced',
     [ValidateSet('Legacy', 'SurfaceB')][string]$Receivers = 'Legacy',
     [ValidateSet('Control', 'Stage1Budget', 'Stage1Quality', 'Stage2Quality', 'SurfaceFlux', 'SurfaceBoundary', 'ViewStability', 'ViewQuality', 'NearField')][string]$Estimate = 'Control',
@@ -9,14 +10,23 @@ param(
     [ValidateRange(1, 64)][int]$MaxBounces = 10,
     [ValidateRange(0, 2)][int]$StatisticsMode = 1,
     [ValidateRange(1, 16000000)][int]$PhotonCount = 3000000,
-    [ValidateRange(0, 100000000)][int]$FrameLimit = 0
+    [ValidateRange(0, 100000000)][int]$FrameLimit = 0,
+    [string]$Report = ''
 )
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
 $runtime = Join-Path $projectRoot 'build/windows-vs2022/bin/Release'
 $exe = Join-Path $runtime 'HRenderNew.exe'
 if (!(Test-Path -LiteralPath $exe -PathType Leaf)) { throw 'Build HRenderNew first.' }
-$cameraPolicy = @{ThesisControl='0'; WeightedTransmission='1'; DeterministicThesis='2'}[$Camera]
+if ($Transport -eq 'Consistent' -and !$PSBoundParameters.ContainsKey('Camera')) { $Camera = 'WeightedTransmission' }
+$cameraPolicy = @{ThesisControl='0'; WeightedTransmission='1'; DeterministicThesis='2'; FullBSDF='3'}[$Camera]
+$samplingMode = '1'
+$sceneName = 'waterCaustic.pyscene'
+if ($Transport -eq 'Consistent') {
+    if ($Estimate -ne 'NearField' -or $Camera -notin @('WeightedTransmission','FullBSDF')) { throw 'Consistent transport requires NearField and WeightedTransmission or FullBSDF.' }
+    $samplingMode = '0'
+    $sceneName = 'waterCausticPhysical.pyscene'
+}
 $photonSettings = @{Balanced=@('1', '1', '1'); Fast=@('1', '0', '1'); Reference=@('0.3', '0', '0')}[$PhotonSampling]
 if ($Estimate -ne 'Control') {
     if ($Receivers -ne 'Legacy' -or $PhotonSampling -ne 'Balanced') { throw 'Separate estimates require Balanced sampling and Legacy receivers.' }
@@ -34,12 +44,13 @@ if ($SmoothGlobal -and $Estimate -notin @('SurfaceFlux', 'SurfaceBoundary', 'Vie
 $applicationOptions = @('--renderer', 'sspm-game', '--game-camera-policy', $cameraPolicy,
     '--game-global-retention', $photonSettings[0], '--game-roulette-mode', $photonSettings[1], '--game-emission-strata', $photonSettings[2],
     '--game-statistics-mode', [string]$StatisticsMode,
-    '--sampling-mode', '1', '--no-nrd', '--regenerate-every-frame', '--capture-no-raw',
+    '--sampling-mode', $samplingMode, '--no-nrd', '--regenerate-every-frame', '--capture-no-raw',
     '--width', '1920', '--height', '1080', '--photon-count', [string]$PhotonCount, '--seed', '1337',
     '--photon-max-bounces', [string]$MaxBounces,
-    '--scene', (Join-Path $projectRoot 'data/HRender/scenes/water-caustic/waterCaustic.pyscene'),
+    '--scene', (Join-Path $projectRoot ('data/HRender/scenes/water-caustic/' + $sceneName)),
     '--camera-focal-length', '66', '--camera-target-y', '0.990944', '--camera-target-z', '0')
 if ($Receivers -eq 'SurfaceB') { $applicationOptions += @('--game-surface-mode', '4', '--game-independent-deposit') }
+if ($Transport -eq 'Consistent') { $applicationOptions += '--game-consistent-transport' }
 if ($Estimate -ne 'Control') { $applicationOptions += '--game-split-estimate' }
 if ($Estimate -eq 'Stage2Quality') { $applicationOptions += @('--game-trace-mode', '2', '--game-density-mode', '2', '--game-cache-light-layout') }
 if ($Estimate -in @('SurfaceFlux', 'SurfaceBoundary', 'ViewStability', 'ViewQuality', 'NearField')) { $applicationOptions += '--game-surface-flux' }
@@ -50,6 +61,7 @@ if ($Estimate -eq 'NearField') { $applicationOptions += @('--game-surface-bounda
 if ($CutawayCamera) { $applicationOptions += '--game-cutaway-camera' }
 if ($SmoothGlobal) { $applicationOptions += '--game-smooth-global' }
 if ($FrameLimit -gt 0) { $applicationOptions += @('--frames', [string]$FrameLimit) }
+if ($Report) { $applicationOptions += @('--report', [IO.Path]::GetFullPath($Report)) }
 Push-Location $runtime
 try { & $exe @applicationOptions; $result = $LASTEXITCODE } finally { Pop-Location }
 exit $result

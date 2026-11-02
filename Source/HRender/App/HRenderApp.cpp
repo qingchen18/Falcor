@@ -5,6 +5,7 @@
 #include "Utils/Timing/Clock.h"
 #include "Passes/PhotonAccelerationStructure.h"
 #include "Scene/Material/BasicMaterial.h"
+#include "Scene/Material/StandardMaterial.h"
 #include <args.hxx>
 #include <algorithm>
 #include <array>
@@ -71,6 +72,17 @@ void require(bool condition, const std::string& message)
 {
     if (!condition) FALCOR_THROW("HRender validation failed: {}", message);
 }
+void validateTransportMaterials(const ref<Scene>& scene)
+{
+    for (const auto& material : scene->getMaterials())
+    {
+        // 通量密度无法还原一般 BRDF。拒绝静默把混合/金属材质当 Lambert。
+        bool supported = material->getType() == MaterialType::PBRTDiffuse || material->getType() == MaterialType::PBRTDielectric;
+        if (auto standard = dynamic_ref_cast<StandardMaterial>(material))
+            supported = standard->getSpecularTransmission() >= 1.f - 1e-6f && !standard->isThinSurface();
+        if (!supported) FALCOR_THROW("Transport A requires explicit PBRTDiffuse receivers or dielectric materials. Unsupported material: {}", material->getName());
+    }
+}
 } // namespace
 
 HRenderApp::HRenderApp(const SampleAppConfig& config, Options options) : SampleApp(config), mOptions(std::move(options))
@@ -94,7 +106,7 @@ void HRenderApp::onLoad(RenderContext* context)
     if (!mOptions.clearOnly)
     {
         const char* defaultScene = mOptions.renderer == "preview" || mOptions.selfTest ? kDefaultScene :
-            ((mOptions.renderer == "sspm-quality" || mOptions.renderer == "sspm-realtime") ? "data/HRender/scenes/water-caustic/waterCausticPhysical.pyscene" :
+            ((mOptions.renderer == "sspm-quality" || mOptions.renderer == "sspm-realtime" || mOptions.gameConsistentTransport) ? "data/HRender/scenes/water-caustic/waterCausticPhysical.pyscene" :
             "data/HRender/scenes/water-caustic/waterCaustic.pyscene");
         loadScene(mOptions.scene.empty() ? std::filesystem::path(defaultScene) : mOptions.scene);
     }
@@ -171,6 +183,7 @@ void HRenderApp::configurePipeline(RenderContext* context)
         const bool game = mOptions.renderer == "sspm-game";
         if (game) { mOptions.denoise = false; mOptions.bilateral = false; mOptions.regenerateEveryFrame = true; }
         mpVBuffer->setTransmissionPolicy(game ? mOptions.gameCameraPolicy : 0u);
+        mpVBuffer->setConsistentTransport(game && mOptions.gameConsistentTransport);
         mpVBuffer->setCutawayCamera(game && mOptions.gameCutawayCamera);
         mpVBuffer->setGameReceiverMetadata(game && (mOptions.gameSurfaceMode != 0u || mOptions.gameSplitEstimate));
         const bool adaptive = mOptions.renderer == "sspm-adaptive" || mOptions.renderer == "sspm-v6";
@@ -193,6 +206,7 @@ void HRenderApp::configurePipeline(RenderContext* context)
             settings.regenerateEveryFrame = mOptions.regenerateEveryFrame;
             settings.gameMode = game;
             settings.weightedCamera = game && mOptions.gameCameraPolicy != 0u;
+            settings.consistentTransport = game && mOptions.gameConsistentTransport;
             settings.profile = mOptions.profileGpu;
             if (game)
             {
@@ -299,6 +313,7 @@ void HRenderApp::loadScene(const std::filesystem::path& path)
 {
     // Scene creation is transactional: retain the last working scene if loading fails.
     auto scene = Scene::create(getDevice(), path);
+    if (mOptions.gameConsistentTransport) validateTransportMaterials(scene);
     auto camera = scene->getCamera();
     camera->setAspectRatio(float(getTargetFbo()->getWidth()) / getTargetFbo()->getHeight());
     camera->setIsAnimated(false);
@@ -547,6 +562,7 @@ void HRenderApp::onFrameRender(RenderContext* context, const ref<Fbo>& target)
         }
         mPreviousViewProjection = state.viewProjection;
         if (mOptions.selfTest && mRenderedFrames == 0) validateMaterials(context);
+        if (mOptions.transportProbe && mRenderedFrames == 0) validateTransport(context);
     }
     if(mpSSPM && mOptions.gameSequenceReport)
     {
@@ -796,6 +812,87 @@ void HRenderApp::validateMaterials(RenderContext* context)
                                 {"fullLegacyBsdfParity", false}};
 }
 
+void HRenderApp::validateTransport(RenderContext* context)
+{
+    struct Result { float4 weightValid, events, reflected, transmitted; };
+    const std::array<std::string,7> names = {"TransportWhite","TransportGreen","TransportBlack",
+        "TransportStandardGlass","TransportStandardRough","TransportPBRTGlass","TransportPBRTRough"};
+    constexpr uint32_t threads=1024, samples=threads*64, caseCount=7*4*3;
+    ProgramDesc desc;
+    desc.addShaderModules(mpScene->getShaderModules());
+    desc.addShaderLibrary("HRender/Shaders/TransportProbe.cs.slang").csEntry("main");
+    desc.addTypeConformances(mpScene->getTypeConformances());
+    auto compute=ComputePass::create(getDevice(),desc,mpScene->getSceneDefines());
+    auto buffer=getDevice()->createStructuredBuffer(sizeof(Result),caseCount*threads);
+    auto var=compute->getRootVar();
+    mpScene->bindShaderData(var["gScene"]);
+    var["gResults"]=buffer;
+    auto rows=nlohmann::ordered_json::array();
+    uint32_t index=0;
+    for(const auto& name:names)
+    {
+        uint32_t id=0;
+        while(id<mpScene->getMaterialCount() && mpScene->getMaterial(MaterialID{id})->getName()!=name) ++id;
+        require(id<mpScene->getMaterialCount(),"transport probe material: "+name);
+        auto material=mpScene->getMaterial(MaterialID{id});
+        auto basic=dynamic_ref_cast<BasicMaterial>(material);
+        require(bool(basic),"transport probe requires BasicMaterial");
+        for(uint32_t view=0;view<4;++view)
+            for(uint32_t mode=0;mode<3;++mode)
+            {
+                float cosine=view%2u==0u?1.f:.5f;
+                auto cb=var["PerFrameCB"];
+                cb["materialID"]=id;cb["caseIndex"]=index++;
+                cb["mode"]=mode;cb["backface"]=view/2u;cb["cosTheta"]=cosine;
+                compute->execute(context,threads,1);
+                rows.push_back({{"material",name},{"ior",material->getIndexOfRefraction()},
+                    {"baseColor",toJson(float4(basic->getBaseColor()))},{"mode",mode},
+                    {"backface",view/2u!=0u},{"cosTheta",cosine},{"samples",samples}});
+            }
+    }
+    auto values=context->readBuffer<Result>(buffer.get());
+    for(uint32_t i=0;i<caseCount;++i)
+    {
+        std::array<double,16> sums={};
+        for(uint32_t j=0;j<threads;++j)
+        {
+            const float* value=reinterpret_cast<const float*>(&values[i*threads+j]);
+            for(uint32_t k=0;k<16;++k) {require(std::isfinite(value[k]),"finite transport probe");sums[k]+=value[k];}
+        }
+        for(uint32_t field=0;field<4;++field)
+        {
+            auto a=nlohmann::ordered_json::array();
+            for(uint32_t k=0;k<4;++k) a.push_back(sums[field*4+k]/samples);
+            rows[i][std::array<const char*,4>{"weightValid","events","reflected","transmitted"}[field]]=a;
+        }
+    }
+    mReport["transportProbe"]={{"samplesPerCase",samples},{"cases",rows},
+        {"scope","production BSDF samples; flat frames; CPU analytic acceptance performed separately"}};
+    ProgramDesc adjointDesc;
+    adjointDesc.addShaderModules(mpScene->getShaderModules());
+    adjointDesc.addShaderLibrary("HRender/Shaders/TransportProbe.cs.slang").csEntry("adjoint");
+    adjointDesc.addTypeConformances(mpScene->getTypeConformances());
+    auto adjoint=ComputePass::create(getDevice(),adjointDesc,mpScene->getSceneDefines());
+    auto adjointBuffer=getDevice()->createStructuredBuffer(sizeof(Result),uint32_t(names.size())*64u);
+    auto avar=adjoint->getRootVar();mpScene->bindShaderData(avar["gScene"]);avar["gResults"]=adjointBuffer;
+    for(uint32_t i=0;i<names.size();++i)
+        for(uint32_t id=0;id<mpScene->getMaterialCount();++id)
+            if(mpScene->getMaterial(MaterialID{id})->getName()==names[i])
+            {
+                avar["PerFrameCB"]["materialID"]=id;avar["PerFrameCB"]["caseIndex"]=i;
+                adjoint->execute(context,64,1);break;
+            }
+    auto adjointValues=context->readBuffer<Result>(adjointBuffer.get());
+    auto pairs=nlohmann::ordered_json::array();
+    for(uint32_t i=0;i<adjointValues.size();++i)
+    {
+        const auto& r=adjointValues[i];
+        pairs.push_back({{"material",names[i/64u]},{"flux",toJson(r.weightValid)},
+            {"radiance",toJson(r.events)},{"direction",toJson(r.reflected)},{"normalEta",toJson(r.transmitted)}});
+    }
+    mReport["transportProbe"]["adjointSamples"]=pairs;
+}
+
 void HRenderApp::saveEvidence(const ref<Fbo>& target, bool snapshot)
 {
     const auto captureDirectory = snapshot ? mOptions.captureDirectory / ("frame-" + std::to_string(mRenderedFrames)) : mOptions.captureDirectory;
@@ -837,7 +934,11 @@ void HRenderApp::saveEvidence(const ref<Fbo>& target, bool snapshot)
             mReport["gameS2"] = {{"cameraPolicy", mOptions.gameCameraPolicy}, {"weightedCamera", settings.weightedCamera},
                 {"freshPhotonsEveryFrame", true}, {"imageDenoising", false}, {"radianceHistory", false},
                 {"normalization", settings.surfaceFlux ? "C1 world receiver area and actual light quotas; Lambert calibration candidate" : "unchanged thesis 0.08 radius research scale; not physically calibrated"},
-                {"cameraApproximation", mOptions.gameCameraPolicy == 2u ? "deterministic ideal Standard transmission plus TIR; thesis transmission weight; legacy fallback; biased" :
+                {"consistentTransport", settings.consistentTransport},
+                {"receiverModel", settings.consistentTransport ? "PBRTDiffuse Lambert; arrival independent of continuation" : "historical roughness-based receiver"},
+                {"photonTransport", settings.consistentTransport ? "native BSDF probabilities; importance/flux weights" : "legacy sampling weights"},
+                {"cameraApproximation", mOptions.gameCameraPolicy == 3u ? "full native BSDF sampling; radiance weights; one camera sample per pixel" :
+                    mOptions.gameCameraPolicy == 2u ? "deterministic ideal Standard transmission plus TIR; thesis transmission weight; legacy fallback; biased" :
                     (settings.weightedCamera ? "ideal Standard transmission plus TIR; radiance weight; non-TIR reflection omitted; native fallback" : "thesis camera and unweighted composition control")}};
         else mReport.erase("gameS2");
         if (settings.gameMode)
@@ -1244,6 +1345,16 @@ void HRenderApp::onGuiRender(Gui* gui)
     // 版本切换恢复整套参数，防止把早期表面支持实验误当作最新V3。
     const auto applyGamePreset = [&](uint32_t version)
     {
+        const bool consistent = version == 8u;
+        const auto sceneName = mLoadedScene.filename().string();
+        const bool bundledWater = sceneName == "waterCaustic.pyscene" || sceneName == "waterCausticPhysical.pyscene";
+        const bool reloadWater = bundledWater && consistent != mOptions.gameConsistentTransport;
+        if (consistent && !bundledWater && mpScene) validateTransportMaterials(mpScene);
+        const auto oldCamera = mpScene ? mpScene->getCamera() : nullptr;
+        const float3 position = oldCamera ? oldCamera->getPosition() : float3(0);
+        const float3 target = oldCamera ? oldCamera->getTarget() : float3(0);
+        const float3 up = oldCamera ? oldCamera->getUpVector() : float3(0,1,0);
+        const float focal = oldCamera ? oldCamera->getFocalLength() : 66.f;
         mOptions.renderer = "sspm-game";
         mOptions.display = "finalOutput";
         mOptions.denoise = false;
@@ -1253,8 +1364,9 @@ void HRenderApp::onGuiRender(Gui* gui)
         mOptions.enableGlobal = mOptions.enableCaustic = true;
         mOptions.photonCount = 2600000;
         mOptions.photonMaxBounces = 10;
-        mOptions.samplingMode = 1;
-        mOptions.gameCameraPolicy = 2;
+        mOptions.gameConsistentTransport = consistent;
+        mOptions.samplingMode = consistent ? 0u : 1u;
+        mOptions.gameCameraPolicy = consistent ? 1u : 2u;
         mOptions.gameCutawayCamera = false;
         mOptions.gamePhotonSequence = 2;
         mOptions.gameGlobalRetention = 1.f;
@@ -1272,28 +1384,35 @@ void HRenderApp::onGuiRender(Gui* gui)
         mOptions.gameDepositMode = mOptions.gameDensityMode = mOptions.gameTraceMode = 0;
         mOptions.gameFastDensity = mOptions.gameCacheLightLayout = false;
         mOptions.gameSurfaceFlux = mOptions.gameSmoothGlobal = true;
-        mOptions.gameSurfaceBoundary = version;
+        mOptions.gameSurfaceBoundary = consistent ? 7u : version;
         configurePipeline(getDevice()->getRenderContext());
+        if (reloadWater)
+        {
+            loadScene(mLoadedScene.parent_path() / (consistent ? "waterCausticPhysical.pyscene" : "waterCaustic.pyscene"));
+            auto camera = mpScene->getCamera();
+            camera->setPosition(position);camera->setTarget(target);camera->setUpVector(up);camera->setFocalLength(focal);
+        }
     };
     if (auto comparisons = window.group("Version comparisons"))
     {
         if (mOptions.renderer == "sspm-game")
         {
-            uint32_t version = mOptions.gameSurfaceBoundary;
-            Gui::DropdownList versions = {{7, "V3 / latest"}, {4, "V2 / previous"}};
-            if (version != 7u && version != 4u) versions.push_back({version, "Historical / custom"});
+            uint32_t version = mOptions.gameConsistentTransport ? 8u : mOptions.gameSurfaceBoundary;
+            Gui::DropdownList versions = {{8, "Transport A / latest"}, {7, "V3 / thesis comparison"}, {4, "V2 / previous"}};
+            if (version != 8u && version != 7u && version != 4u) versions.push_back({version, "Historical / custom"});
             if (comparisons.dropdown("Version", versions, version)) applyGamePreset(version);
-            if (comparisons.button("Restore selected defaults")) applyGamePreset(mOptions.gameSurfaceBoundary == 4u ? 4u : 7u);
+            if (comparisons.button("Restore selected defaults")) applyGamePreset(version);
         }
         uint32_t renderer = mOptions.renderer == "sspm-game" ? 8u : mOptions.renderer == "sspm-realtime" ? 7u : mOptions.renderer == "sspm-quality" ? 6u : (mOptions.renderer == "preview" ? 0 : (mOptions.renderer == "vbuffer" ? 1 : (mOptions.renderer == "sspm" ? 2 : (mOptions.renderer == "rtpm" ? 3 : (mOptions.renderer == "sspm-v6" ? 5 : 4)))));
         const Gui::DropdownList renderers = {{8, "SSPM game"}, {0, "Material preview"}, {1, "VBuffer photon surface"}, {2, "SSPM legacy"}, {3, "RTPM"}, {4, "SSPM v5"}, {5, "SSPM v6"}, {6, "SSPM quality / Q0-Q6"}, {7, "SSPM realtime / RT0-RT2"}};
         if (comparisons.dropdown("Renderer", renderers, renderer))
         {
-            if (renderer == 8u) applyGamePreset(7u);
+            if (renderer == 8u) applyGamePreset(8u);
             else
             {
                 if (renderer == 2u && (mpAdaptiveSSPM || mpAdaptiveSSPMV6)) mOptions.samplingMode = 1;
                 mOptions.renderer = renderer == 7 ? "sspm-realtime" : renderer == 6 ? "sspm-quality" : (renderer == 0 ? "preview" : (renderer == 1 ? "vbuffer" : (renderer == 2 ? "sspm" : (renderer == 3 ? "rtpm" : (renderer == 5 ? "sspm-v6" : "sspm-adaptive")))));
+                mOptions.gameConsistentTransport = false;
                 configurePipeline(getDevice()->getRenderContext());
             }
         }
@@ -1343,6 +1462,8 @@ int runMain(int argc, char** argv)
     args::Flag noNrd(parser, "", "Bypass NRD.", {"no-nrd"});
     args::Flag captureNoRaw(parser, "", "Keep HDR captures without duplicate raw BIN files (float channels).", {"capture-no-raw"});
     args::ValueFlag<uint32_t> gameCamera(parser, "policy", "Game S2: 0 thesis control, 1 radiance weight, 2 deterministic thesis weight (biased).", {"game-camera-policy"}, 2);
+    args::Flag gameTransport(parser, "", "Transport A: Lambert receivers and consistent native BSDF/flux weights. Camera 1 or 3.", {"game-consistent-transport"});
+    args::Flag transportProbe(parser, "", "GPU transport contracts; requires TransportProbe.pyscene.", {"transport-probe"});
     args::ValueFlag<uint32_t> photonBounces(parser,"count","SSPM photon segments; camera path limit is independent.",{"photon-max-bounces"},10u);
     args::ValueFlag<uint32_t> photonSequence(parser,"mode","0 legacy reset, 1 continuous, 2 stable light samples with fresh tracing.",{"game-photon-sequence"},0u);
     args::Flag cutawayCamera(parser,"","Camera skips opaque backfaces; photon occlusion is unchanged.",{"game-cutaway-camera"});
@@ -1465,6 +1586,9 @@ int runMain(int argc, char** argv)
     options.exerciseLifecycle = bool(lifecycle);
     options.renderer = args::get(renderer);
     options.gameCameraPolicy = args::get(gameCamera);
+    options.gameConsistentTransport = bool(gameTransport);
+    options.transportProbe = bool(transportProbe);
+    if (options.gameConsistentTransport && !gameCamera) options.gameCameraPolicy = 1;
     options.photonMaxBounces=args::get(photonBounces);options.gamePhotonSequence=args::get(photonSequence);
     options.gameCutawayCamera=bool(cutawayCamera);options.gameSequenceReport=bool(sequenceReport);
     options.gameRoiSeries=bool(roiSeries);
@@ -1630,8 +1754,13 @@ int runMain(int argc, char** argv)
         }
     }
     options.denoise = !noNrd && options.renderer != "sspm-game";
-    if (options.gameCameraPolicy > 2u || (gameCamera && options.renderer != "sspm-game"))
-        FALCOR_THROW("--game-camera-policy requires sspm-game and a value of 0, 1 or 2.");
+    if (options.gameCameraPolicy > 3u || (gameCamera && options.renderer != "sspm-game"))
+        FALCOR_THROW("--game-camera-policy requires sspm-game and a value of 0..3.");
+    if (options.gameConsistentTransport && (options.renderer != "sspm-game" || !options.gameSurfaceFlux ||
+        options.samplingMode != 0u || (options.gameCameraPolicy != 1u && options.gameCameraPolicy != 3u)))
+        FALCOR_THROW("Transport A requires sspm-game, SurfaceFlux, native sampling and camera policy 1 or 3.");
+    if (options.gameCameraPolicy == 3u && !options.gameConsistentTransport)
+        FALCOR_THROW("Full radiance camera policy 3 requires --game-consistent-transport.");
     if (!std::isfinite(options.gameGlobalRetention) || options.gameGlobalRetention <= 0.f || options.gameGlobalRetention > 1.f ||
         options.gameRouletteMode > 4u || options.gameEmissionStrata > 1u || options.gameStatisticsMode > 2u || options.gameSurfaceMode > 4u ||
         ((bool(gameRetention) || bool(gameRoulette) || bool(gameStrata) || bool(gameStatistics) || bool(gameSurface) || bool(gameIndependent)) && options.renderer != "sspm-game"))
