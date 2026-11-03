@@ -1,0 +1,92 @@
+{
+  "camera": "Reconstructed interior box pose from the Nov 3 screenshot",
+  "scope": "Static camera only; reference is an offline arithmetic mean of outputs of the same SSPM estimator. No rendering changes.",
+  "sourceSHA256": "6b319e4818ebbc21991f76797383e495fca69895f809928f9cde43e336864796",
+  "grid": "x=750..1249 and y=450..699, stride 16. Only unbroken 3x3 neighborhoods fully within a single verified box-face ROI.",
+  "peakRule": "Linear luminance > 0.70, > all eight sampled neighbors by 0.05, > their mean by 0.15. Sparse-grid diagnostic; do not extrapolate to all image dots.",
+  "sameInitialFrameExcluded": true,
+  "regions": {
+    "front": {
+      "testPoints": 140,
+      "peakPoints": 5
+    },
+    "side": {
+      "testPoints": 140,
+      "peakPoints": 4
+    }
+  },
+  "fixedMedianExcess": 0.2778156715869903,
+  "reference": {
+    "all": {
+      "frames": 95,
+      "stillPeak": 1,
+      "medianExcess": 0.01597327741997845
+    },
+    "first47": {
+      "frames": 47,
+      "stillPeak": 1,
+      "medianExcess": 0.012285181447990401
+    },
+    "last48": {
+      "frames": 48,
+      "stillPeak": 1,
+      "medianExcess": 0.029910646502844584
+    }
+  },
+  "pixels": [
+    {
+      "x": 814,
+      "y": 498,
+      "fixedY": 0.7388793629407883,
+      "referenceY": 0.6720956147347625
+    },
+    {
+      "x": 894,
+      "y": 530,
+      "fixedY": 0.93594824552536,
+      "referenceY": 0.7499778509956911
+    },
+    {
+      "x": 1054,
+      "y": 530,
+      "fixedY": 0.8692951528310775,
+      "referenceY": 0.7280020421225147
+    },
+    {
+      "x": 830,
+      "y": 562,
+      "fixedY": 0.7619763437509537,
+      "referenceY": 0.7047977406840576
+    },
+    {
+      "x": 1054,
+      "y": 562,
+      "fixedY": 1.0043795269727707,
+      "referenceY": 0.7365741516359857
+    },
+    {
+      "x": 1182,
+      "y": 626,
+      "fixedY": 1.055557820391655,
+      "referenceY": 0.6785256189163734
+    },
+    {
+      "x": 766,
+      "y": 642,
+      "fixedY": 1.497690049982071,
+      "referenceY": 1.3523843887758253
+    },
+    {
+      "x": 910,
+      "y": 658,
+      "fixedY": 1.008921389043331,
+      "referenceY": 0.7186014822049521
+    },
+    {
+      "x": 1198,
+      "y": 658,
+      "fixedY": 1.1545754185080528,
+      "referenceY": 0.6788869626541517
+    }
+  ]
+}

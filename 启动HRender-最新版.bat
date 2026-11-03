@@ -1,5 +1,5 @@
 @echo off
 setlocal
-rem Latest: Transport A material/weight consistency, retaining V3 guiding.
-call "%~dp0tools\start-hrender.bat" -Estimate NearField -Transport Consistent %*
+rem Latest: C indirect Global density on visible receiver surfaces.
+call "%~dp0tools\start-hrender.bat" -Estimate NearField -Transport Consistent -AdaptiveGuide -SurfaceGlobal %*
 exit /b %ERRORLEVEL%

@@ -36,6 +36,8 @@ struct Options
     bool denoise = true;
     uint32_t gameCameraPolicy = 2; // 0 thesis control, 1 radiance weight, 2 deterministic thesis weight.
     bool gameConsistentTransport = false;
+    bool gameAdaptiveGuide = false;
+    bool gameSurfaceGlobal = false;
     bool transportProbe = false;
     float gameGlobalRetention = .3f;
     uint32_t gameRouletteMode = 0;
@@ -90,6 +92,7 @@ struct Options
     float kernelNormalThreshold = 0.9f;
     float kernelPlaneTolerance = 0.25f;
     float cameraStepX = 0.f;
+    float cameraStepYaw = 0.f;
     float cameraFocalLength = 66.f;
     std::optional<float> cameraTargetY;
     std::optional<float> cameraTargetZ;

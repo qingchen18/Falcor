@@ -4,6 +4,9 @@
 #ifndef HRENDER_SURFACE_BOUNDARY
 #define HRENDER_SURFACE_BOUNDARY 0
 #endif
+#ifndef HRENDER_SURFACE_GLOBAL
+#define HRENDER_SURFACE_GLOBAL 0
+#endif
 
 // 只保存本帧缺失表面的有界 8x8 接收块；不缓存光照或重建邻域颜色。
 static const uint kBoundaryLanes = HRENDER_SURFACE_BOUNDARY>=3 ? 8u : 4u;

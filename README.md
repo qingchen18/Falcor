@@ -19,8 +19,8 @@ cd SSPM
 ```
 
 默认构建位置为 `build/windows-vs2022/bin/Release/HRenderNew.exe`。
-双击根目录 **`启动HRender-最新版.bat`** 直接查看**阶段 A 的材质与采样权重修正**。默认使用 V3 的本帧光子引导、1920×1080、260 万条发射路径和最多 10 次反弹。
-要在同一相机位置对照，展开 `Version comparisons`，选择 `V3 / thesis comparison`。独立启动时，08 对应 V3，07 对应 V2。见[历史启动入口](历史启动入口/README.md)。
+双击根目录 **`启动HRender-最新版.bat`** 查看**阶段 C 的近景间接 Global 光照**。在 B 的可变光子引导基础上，C 在同一个可见表面上汇总本帧的间接光子，减少方块和后墙的红绿颗粒。默认分辨率 1920×1080，每帧 260 万条光路，最多 10 次反弹。
+要在同一镜头对照，展开 `Version comparisons`，在 `C / surface Global` 和 `B / adaptive guiding` 之间切换。独立启动时，10 对应 B，09 对应 A，08 对应 V3，07 对应 V2。见[历史启动入口](历史启动入口/README.md)。
 主面板保留当前版本、FPS、Global/Caustic与光子预算；版本对照、诊断、场景和相机设置默认折叠。早期V3表面支持实验不再作为普通菜单选项。
 启动脚本也可从项目外目录调用；依赖和场景路径按项目位置解析。
 
@@ -38,11 +38,14 @@ cd SSPM
 | `sspm-v6` | 接收面覆盖、交叉拟合带宽与性能研究 | 不使用 NRD；历史模式与失败边界见对应报告 |
 | `sspm-quality` | Q0–Q6 质量与物理参考实验 | 部分配置含重建、静态累积或历史；不是游戏主线 |
 | `sspm-realtime` | RT0–RT2 单帧与 BSDF 消融 | 无 NRD；足迹实验未通过质量和性能目标 |
-| `sspm-game` | 逐帧光子主线，默认BAT启用V3，保留旧版对照 | 逐帧新光子，无 NRD、图像降噪和历史光照 |
+| `sspm-game` | 逐帧光子主线，默认 BAT 启用阶段 C | 逐帧新光子，无 NRD、图像降噪和历史光照 |
 
 ## 文档与验证
 
-- [当前V3默认入口、菜单整理及验证范围](docs/delivery/sspm-ui-defaults/README.md)
+- [阶段 C 内部表面彩噪验收 PDF](docs/delivery/sspm-surface-global-c/SSPM-Surface-Global-C.pdf) · [实测数据](docs/delivery/sspm-surface-global-c/measurements.json)
+- [盒面白点与移动闪烁诊断](docs/delivery/sspm-box-white-review-c/SSPM-C-Box-White-Spots.pdf) · [分量与运动对照](docs/delivery/sspm-box-white-review-c/analysis.json) · [静止亮点复查](docs/delivery/sspm-box-white-review-c/static-peak-check.json)
+- [阶段 B 单帧对照与推镜验收 PDF](docs/delivery/sspm-adaptive-guiding-b/SSPM-Adaptive-Guiding-B-20261102.pdf) · [实测数据](docs/delivery/sspm-adaptive-guiding-b/measurements.json)
+- [V3 阶段的菜单整理及验证范围](docs/delivery/sspm-ui-defaults/README.md)
 - [特性提交、验证范围及精选阶段结果](docs/delivery/README.md)
 - [S2 首轮结果与已知问题](docs/optimization/SSPM-Game-S2-Review.md)
 - [后续游戏路线开发计划](docs/review/SSPM-Game-Development-Plan.md)

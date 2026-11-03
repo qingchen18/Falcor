@@ -90,12 +90,12 @@ bool boundaryChartSample(int2 pixel,GameReceiver target,out float4 value)
     return false;
 }
 
-bool boundaryReadChart(GameReceiver target,bool near,out float3 flux,out uint state)
+bool boundaryReadChart(GameReceiver target,bool near,out float3 flux,out uint state,out float confidence)
 {
     float2 coordinate=boundaryChartCoordinate(target.position,target.normal,chartCenter,chartSide,near);
     int2 center=int2(coordinate),base=int2(floor(coordinate-.5f));
     float2 fraction=frac(coordinate-.5f);float weight=0.f;bool centerRepresented=false;
-    flux={};state=2u;
+    flux={};state=2u;confidence=0.f;
     [unroll] for(int y=0;y<2;++y)
     [unroll] for(int x=0;x<2;++x)
     {
@@ -105,10 +105,14 @@ bool boundaryReadChart(GameReceiver target,bool near,out float3 flux,out uint st
         {
             float w=(x?fraction.x:1.f-fraction.x)*(y?fraction.y:1.f-fraction.y);
             flux+=w*value.rgb;weight+=w;centerRepresented=centerRepresented||all(q==center);
+#if HRENDER_SURFACE_GLOBAL
+            if (near) confidence += w*saturate(value.w-1.f);
+#endif
         }
     }
     if(!centerRepresented || weight<=1e-6f) {flux={};return false;}
     flux/=weight;state=1u|16u|32u|(weight<.99999f?8u:0u);
+    // 不将缺失的双线性邻格重新归一成完整的几何支持。
     return true;
 }
 #endif
@@ -271,9 +275,12 @@ void main(uint3 id : SV_DispatchThreadID)
     {
         float4 screenFlux=flux;uint screenStatus=status;
         GameReceiver terminal=boundaryTerminal(id.y*screenDim.x+id.x,screenDim,gPosW,gTerminalNormal,gTerminalSurface);
-        float3 chartFlux;uint chartStatus;
-        if(boundaryReadChart(terminal,nearWeight>0.f,chartFlux,chartStatus))
+        float3 chartFlux;uint chartStatus;float confidence;
+        if(boundaryReadChart(terminal,nearWeight>0.f,chartFlux,chartStatus,confidence))
         {
+#if HRENDER_SURFACE_GLOBAL
+            nearWeight=lerp(nearWeight,smoothstep(0.f,.5f,nearWeight),confidence);
+#endif
             flux=float4(chartFlux,0.f);
             if((screenStatus&1u)!=0u) flux.rgb=lerp(screenFlux.rgb,flux.rgb,nearWeight);
 #if HRENDER_SURFACE_BOUNDARY == 7
@@ -282,7 +289,7 @@ void main(uint3 id : SV_DispatchThreadID)
             status=chartStatus|(nearWeight>0.f?64u:0u);
         }
         else if((screenStatus&1u)!=0u) {flux=screenFlux;status=screenStatus|128u;}
-        else if(nearWeight>0.f && boundaryReadChart(terminal,false,chartFlux,chartStatus))
+        else if(nearWeight>0.f && boundaryReadChart(terminal,false,chartFlux,chartStatus,confidence))
         {flux=float4(chartFlux,0.f);status=chartStatus|128u;}
         else {flux={};status=2u;}
     }

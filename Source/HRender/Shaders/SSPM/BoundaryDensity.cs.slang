@@ -20,6 +20,40 @@ groupshared uint neighbors[9];
 #if HRENDER_SURFACE_BOUNDARY == 4 || HRENDER_SURFACE_BOUNDARY >= 6
 groupshared float4 indirectHorizontal[8u*kDensityWidth];
 #endif
+#if HRENDER_SURFACE_GLOBAL && HRENDER_BOUNDARY_DOMAIN == 2
+StructuredBuffer<float4> gGlobalPageFluxArea;
+groupshared float4 parentFluxArea[25];
+groupshared float3 firstBounceHorizontal[8u*kDensityWidth];
+
+// 在粗表面格上做 [1,2,1]/4 卷积，并在相邻格心之间连续插值。
+float4 parentWeights(float f)
+{
+    return .25f * float4(1.f-f, 2.f-f, 1.f+f, f);
+}
+
+float4 coarseIndirect(uint2 local, float fullPageArea, out float confidence)
+{
+    float2 p = (float2(local) + .5f) / 8.f - .5f;
+    int2 base = int2(floor(p)) + 1;
+    float4 wx = parentWeights(frac(p.x)), wy = parentWeights(frac(p.y));
+    float4 total = {};
+    float fullSupport = 0.f;
+    [unroll] for (int y = 0; y < 4; ++y)
+    [unroll] for (int x = 0; x < 4; ++x)
+    {
+        float4 parent = parentFluxArea[(base.y+y)*5+base.x+x];
+        float w = wx[x]*wy[y];
+        if (parent.w >= .999f*fullPageArea)
+        {
+            total += w*parent;
+            fullSupport += w;
+        }
+    }
+    // 缺块、有限表面或分配失败都减小几何置信度；权重与光子颜色、命中数无关。
+    confidence = smoothstep(.92f, .995f, fullSupport);
+    return total;
+}
+#endif
 
 // 世界格与针孔像素之间的局部雅可比。用其逆矩阵的行长将原核的
 // 二阶矩换算到世界图两轴，不能把相同格数误认为相同的表面带宽。
@@ -76,6 +110,27 @@ void main(uint3 tid:SV_GroupThreadID,uint3 gid:SV_GroupID)
     if(all(demand==0u)) return;
     GameReceiver r=boundaryPatchReceiver(patch);
     uint thread=tid.y*8u+tid.x;
+#if HRENDER_SURFACE_GLOBAL && HRENDER_BOUNDARY_DOMAIN == 2
+    bool nearPage = boundaryNearPixel(patch.tile*8u);
+    if (nearPage && thread < 25u)
+    {
+        int2 tile = int2(patch.tile) + int2(thread%5u,thread/5u) - 2;
+        float4 parent = {};
+        if (boundaryPatchPixelValid(tile*8, int2(patch.tile)*8, screenDim, true))
+        {
+            uint address = boundaryPatchAddress(uint2(tile*8), screenDim, true);
+            [unroll] for (uint lane=0; lane<kBoundaryWorldLanes; ++lane)
+            {
+                uint other = gBoundaryPageIDs[address+lane];
+                if (other==0xffffffffu) continue;
+                if (!boundarySamePlane(r,boundaryPatchReceiver(gBoundaryPatches[other]))) continue;
+                parent = gGlobalPageFluxArea[other];
+                break;
+            }
+        }
+        parentFluxArea[thread] = parent;
+    }
+#endif
     if(thread<9u)
     {
         int2 tile=int2(patch.tile)+int2(int(thread%3u)-1,int(thread/3u)-1);
@@ -131,13 +186,22 @@ void main(uint3 tid:SV_GroupThreadID,uint3 gid:SV_GroupID)
         {
             uint center=(i/8u)*kDensityWidth+(i%8u)+kDensityHalo;
             float3 flux={};float area=0.f;
+#if HRENDER_SURFACE_GLOBAL && HRENDER_BOUNDARY_DOMAIN == 2
+            float3 firstBounce={};
+#endif
             [loop] for(int x=-int(globalKernelRadius(indirectRadius));x<=int(globalKernelRadius(indirectRadius));++x)
             {
                 float weight=globalKernelWeight(x,indirectRadius);
                 flux+=indirectFlux[uint(int(center)+x)]*weight;
                 area+=areas[uint(int(center)+x)]*weight;
+#if HRENDER_SURFACE_GLOBAL && HRENDER_BOUNDARY_DOMAIN == 2
+                if (nearPage) firstBounce += narrowFlux[uint(int(center)+x)]*weight;
+#endif
             }
             indirectHorizontal[i]=float4(flux,area);
+#if HRENDER_SURFACE_GLOBAL && HRENDER_BOUNDARY_DOMAIN == 2
+            if (nearPage) firstBounceHorizontal[i]=firstBounce;
+#endif
         }
         GroupMemoryBarrierWithGroupSync();
     }
@@ -159,12 +223,37 @@ void main(uint3 tid:SV_GroupThreadID,uint3 gid:SV_GroupID)
 #if HRENDER_SURFACE_BOUNDARY == 4 || HRENDER_SURFACE_BOUNDARY >= 6
         separableGlobal=true;
         uint centerRow=(tid.y+kDensityHalo)*8u+tid.x;
+#if HRENDER_SURFACE_GLOBAL && HRENDER_BOUNDARY_DOMAIN == 2
+        float3 firstBounce={};
+#endif
         [loop] for(int y=-int(globalKernelRadius(indirectRadius));y<=int(globalKernelRadius(indirectRadius));++y)
         {
             float weight=globalKernelWeight(y,indirectRadius);
             float4 row=indirectHorizontal[uint(int(centerRow)+y*8)];
             indirect+=row.xyz*weight;indirectArea+=row.w*weight;
+#if HRENDER_SURFACE_GLOBAL && HRENDER_BOUNDARY_DOMAIN == 2
+            if (nearPage) firstBounce += firstBounceHorizontal[uint(int(centerRow)+y*8)]*weight;
+#endif
         }
+#if HRENDER_SURFACE_GLOBAL && HRENDER_BOUNDARY_DOMAIN == 2
+        if (nearPage)
+        {
+            float cellSide=chartSide/float(kBoundaryNearCubeSide);
+            float3 n=abs(r.normal);
+            float pageArea=64.f*cellSide*cellSide/max(max(n.x,n.y),n.z);
+            float confidence;
+            float4 coarse=coarseIndirect(tid.xy,pageArea,confidence);
+            float4 result={};
+            if (indirectArea>0.f)
+            {
+                float3 fine=indirect/indirectArea;
+                float3 broad=coarse.w>0.f ? coarse.xyz/coarse.w : fine;
+                result=float4(firstBounce/indirectArea+lerp(fine,broad,confidence),1.f+confidence);
+            }
+            gBoundaryFinal[page*64u+thread]=result;
+            return;
+        }
+#endif
         halo=int2(3); // 仅剩直接/焦散的7x7细尺度估计。
 #else
         // 缩到实际非零支持，避免仍遍历原来过宽的17x17世界邻域。

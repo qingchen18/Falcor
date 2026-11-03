@@ -2,6 +2,8 @@
 param(
     [ValidateSet('ThesisControl', 'WeightedTransmission', 'DeterministicThesis', 'FullBSDF')][string]$Camera = 'DeterministicThesis',
     [ValidateSet('Legacy', 'Consistent')][string]$Transport = 'Legacy',
+    [switch]$AdaptiveGuide,
+    [switch]$SurfaceGlobal,
     [ValidateSet('Balanced', 'Fast', 'Reference')][string]$PhotonSampling = 'Balanced',
     [ValidateSet('Legacy', 'SurfaceB')][string]$Receivers = 'Legacy',
     [ValidateSet('Control', 'Stage1Budget', 'Stage1Quality', 'Stage2Quality', 'SurfaceFlux', 'SurfaceBoundary', 'ViewStability', 'ViewQuality', 'NearField')][string]$Estimate = 'Control',
@@ -22,6 +24,8 @@ if ($Transport -eq 'Consistent' -and !$PSBoundParameters.ContainsKey('Camera')) 
 $cameraPolicy = @{ThesisControl='0'; WeightedTransmission='1'; DeterministicThesis='2'; FullBSDF='3'}[$Camera]
 $samplingMode = '1'
 $sceneName = 'waterCaustic.pyscene'
+if ($AdaptiveGuide -and $Transport -ne 'Consistent') { throw 'Adaptive guiding requires Consistent transport.' }
+if ($SurfaceGlobal -and !$AdaptiveGuide) { throw 'Surface Global requires adaptive guiding.' }
 if ($Transport -eq 'Consistent') {
     if ($Estimate -ne 'NearField' -or $Camera -notin @('WeightedTransmission','FullBSDF')) { throw 'Consistent transport requires NearField and WeightedTransmission or FullBSDF.' }
     $samplingMode = '0'
@@ -51,6 +55,8 @@ $applicationOptions = @('--renderer', 'sspm-game', '--game-camera-policy', $came
     '--camera-focal-length', '66', '--camera-target-y', '0.990944', '--camera-target-z', '0')
 if ($Receivers -eq 'SurfaceB') { $applicationOptions += @('--game-surface-mode', '4', '--game-independent-deposit') }
 if ($Transport -eq 'Consistent') { $applicationOptions += '--game-consistent-transport' }
+if ($AdaptiveGuide) { $applicationOptions += '--game-adaptive-guide' }
+if ($SurfaceGlobal) { $applicationOptions += '--game-surface-global' }
 if ($Estimate -ne 'Control') { $applicationOptions += '--game-split-estimate' }
 if ($Estimate -eq 'Stage2Quality') { $applicationOptions += @('--game-trace-mode', '2', '--game-density-mode', '2', '--game-cache-light-layout') }
 if ($Estimate -in @('SurfaceFlux', 'SurfaceBoundary', 'ViewStability', 'ViewQuality', 'NearField')) { $applicationOptions += '--game-surface-flux' }

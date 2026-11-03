@@ -207,6 +207,8 @@ void HRenderApp::configurePipeline(RenderContext* context)
             settings.gameMode = game;
             settings.weightedCamera = game && mOptions.gameCameraPolicy != 0u;
             settings.consistentTransport = game && mOptions.gameConsistentTransport;
+            settings.adaptiveGuide = game && mOptions.gameAdaptiveGuide;
+            settings.surfaceGlobal = game && mOptions.gameSurfaceGlobal;
             settings.profile = mOptions.profileGpu;
             if (game)
             {
@@ -458,13 +460,19 @@ void HRenderApp::onFrameRender(RenderContext* context, const ref<Fbo>& target)
     }
     if (mRenderedFrames && mAppFrameIntervals.size() < 10000 && previousAppSeconds > 0. && std::isfinite(previousAppSeconds))
         mAppFrameIntervals.push_back({{"completedFrame",mRenderedFrames},{"appFrameMs",previousAppSeconds*1000.}});
-    if (mpScene && (mOptions.cameraStepX != 0.f || mOptions.cameraStepZ != 0.f) && mRenderedFrames > 0 &&
+    if (mpScene && (mOptions.cameraStepX != 0.f || mOptions.cameraStepZ != 0.f || mOptions.cameraStepYaw != 0.f) && mRenderedFrames > 0 &&
         (!mOptions.cameraMotionStart || mRenderedFrames+1>=mOptions.cameraMotionStart) &&
         (!mOptions.cameraMotionEnd || mRenderedFrames+1<=mOptions.cameraMotionEnd))
     {
         auto camera = mpScene->getCamera();
         camera->setPosition(camera->getPosition() + float3(mOptions.cameraStepX, 0, mOptions.cameraStepZ));
         camera->setTarget(camera->getTarget() + float3(mOptions.cameraStepX, 0, mOptions.cameraStepZ));
+        if (mOptions.cameraStepYaw != 0.f)
+        {
+            const float c=std::cos(mOptions.cameraStepYaw), s=std::sin(mOptions.cameraStepYaw);
+            const auto direction=camera->getTarget()-camera->getPosition();
+            camera->setTarget(camera->getPosition()+float3(c*direction.x+s*direction.z,direction.y,-s*direction.x+c*direction.z));
+        }
     }
     if (mOptions.exerciseLifecycle && mRenderedFrames == 1)
     {
@@ -935,6 +943,8 @@ void HRenderApp::saveEvidence(const ref<Fbo>& target, bool snapshot)
                 {"freshPhotonsEveryFrame", true}, {"imageDenoising", false}, {"radianceHistory", false},
                 {"normalization", settings.surfaceFlux ? "C1 world receiver area and actual light quotas; Lambert calibration candidate" : "unchanged thesis 0.08 radius research scale; not physically calibrated"},
                 {"consistentTransport", settings.consistentTransport},
+                {"adaptiveGuide", settings.adaptiveGuide},
+                {"surfaceGlobal", settings.surfaceGlobal},
                 {"receiverModel", settings.consistentTransport ? "PBRTDiffuse Lambert; arrival independent of continuation" : "historical roughness-based receiver"},
                 {"photonTransport", settings.consistentTransport ? "native BSDF probabilities; importance/flux weights" : "legacy sampling weights"},
                 {"cameraApproximation", mOptions.gameCameraPolicy == 3u ? "full native BSDF sampling; radiance weights; one camera sample per pixel" :
@@ -1345,7 +1355,7 @@ void HRenderApp::onGuiRender(Gui* gui)
     // 版本切换恢复整套参数，防止把早期表面支持实验误当作最新V3。
     const auto applyGamePreset = [&](uint32_t version)
     {
-        const bool consistent = version == 8u;
+        const bool consistent = version >= 8u;
         const auto sceneName = mLoadedScene.filename().string();
         const bool bundledWater = sceneName == "waterCaustic.pyscene" || sceneName == "waterCausticPhysical.pyscene";
         const bool reloadWater = bundledWater && consistent != mOptions.gameConsistentTransport;
@@ -1365,6 +1375,8 @@ void HRenderApp::onGuiRender(Gui* gui)
         mOptions.photonCount = 2600000;
         mOptions.photonMaxBounces = 10;
         mOptions.gameConsistentTransport = consistent;
+        mOptions.gameAdaptiveGuide = version >= 9u;
+        mOptions.gameSurfaceGlobal = version == 10u;
         mOptions.samplingMode = consistent ? 0u : 1u;
         mOptions.gameCameraPolicy = consistent ? 1u : 2u;
         mOptions.gameCutawayCamera = false;
@@ -1397,9 +1409,9 @@ void HRenderApp::onGuiRender(Gui* gui)
     {
         if (mOptions.renderer == "sspm-game")
         {
-            uint32_t version = mOptions.gameConsistentTransport ? 8u : mOptions.gameSurfaceBoundary;
-            Gui::DropdownList versions = {{8, "Transport A / latest"}, {7, "V3 / thesis comparison"}, {4, "V2 / previous"}};
-            if (version != 8u && version != 7u && version != 4u) versions.push_back({version, "Historical / custom"});
+            uint32_t version = mOptions.gameSurfaceGlobal ? 10u : mOptions.gameAdaptiveGuide ? 9u : mOptions.gameConsistentTransport ? 8u : mOptions.gameSurfaceBoundary;
+            Gui::DropdownList versions = {{10, "C / surface Global"}, {9, "B / adaptive guiding"}, {8, "A / fixed guiding"}, {7, "V3 / thesis comparison"}, {4, "V2 / previous"}};
+            if (version < 7u && version != 4u) versions.push_back({version, "Historical / custom"});
             if (comparisons.dropdown("Version", versions, version)) applyGamePreset(version);
             if (comparisons.button("Restore selected defaults")) applyGamePreset(version);
         }
@@ -1407,12 +1419,14 @@ void HRenderApp::onGuiRender(Gui* gui)
         const Gui::DropdownList renderers = {{8, "SSPM game"}, {0, "Material preview"}, {1, "VBuffer photon surface"}, {2, "SSPM legacy"}, {3, "RTPM"}, {4, "SSPM v5"}, {5, "SSPM v6"}, {6, "SSPM quality / Q0-Q6"}, {7, "SSPM realtime / RT0-RT2"}};
         if (comparisons.dropdown("Renderer", renderers, renderer))
         {
-            if (renderer == 8u) applyGamePreset(8u);
+            if (renderer == 8u) applyGamePreset(10u);
             else
             {
                 if (renderer == 2u && (mpAdaptiveSSPM || mpAdaptiveSSPMV6)) mOptions.samplingMode = 1;
                 mOptions.renderer = renderer == 7 ? "sspm-realtime" : renderer == 6 ? "sspm-quality" : (renderer == 0 ? "preview" : (renderer == 1 ? "vbuffer" : (renderer == 2 ? "sspm" : (renderer == 3 ? "rtpm" : (renderer == 5 ? "sspm-v6" : "sspm-adaptive")))));
                 mOptions.gameConsistentTransport = false;
+                mOptions.gameAdaptiveGuide = false;
+                mOptions.gameSurfaceGlobal = false;
                 configurePipeline(getDevice()->getRenderContext());
             }
         }
@@ -1463,6 +1477,8 @@ int runMain(int argc, char** argv)
     args::Flag captureNoRaw(parser, "", "Keep HDR captures without duplicate raw BIN files (float channels).", {"capture-no-raw"});
     args::ValueFlag<uint32_t> gameCamera(parser, "policy", "Game S2: 0 thesis control, 1 radiance weight, 2 deterministic thesis weight (biased).", {"game-camera-policy"}, 2);
     args::Flag gameTransport(parser, "", "Transport A: Lambert receivers and consistent native BSDF/flux weights. Camera 1 or 3.", {"game-consistent-transport"});
+    args::Flag gameAdaptiveGuide(parser, "", "Adaptive current-frame photon guiding on Transport A.", {"game-adaptive-guide"});
+    args::Flag gameSurfaceGlobal(parser, "", "Estimate indirect Global on current-frame near-surface patches.", {"game-surface-global"});
     args::Flag transportProbe(parser, "", "GPU transport contracts; requires TransportProbe.pyscene.", {"transport-probe"});
     args::ValueFlag<uint32_t> photonBounces(parser,"count","SSPM photon segments; camera path limit is independent.",{"photon-max-bounces"},10u);
     args::ValueFlag<uint32_t> photonSequence(parser,"mode","0 legacy reset, 1 continuous, 2 stable light samples with fresh tracing.",{"game-photon-sequence"},0u);
@@ -1515,6 +1531,7 @@ int runMain(int argc, char** argv)
     args::ValueFlag<float> footprintMaxRadius(parser, "world", "Realtime footprint maximum support bound.", {"realtime-max-radius"}, .06f);
     args::ValueFlag<float> cameraOffsetZ(parser, "world", "Initial camera and target z translation.", {"camera-offset-z"}, 0.f);
     args::ValueFlag<float> cameraStepZ(parser, "world", "Camera and target z translation per frame.", {"camera-step-z"}, 0.f);
+    args::ValueFlag<float> cameraStepYaw(parser, "radians", "Rotate around the world Y axis per motion frame.", {"camera-step-yaw"}, 0.f);
     args::ValueFlag<uint32_t> qualityStage(parser, "stage", "Quality ablation stage Q1-Q6.", {"quality-stage"}, 6);
     args::ValueFlag<float> radiusC(parser, "world", "Quality caustic world-space bandwidth.", {"quality-radius-c"}, .025f);
     args::ValueFlag<float> radiusG(parser, "world", "Quality global world-space bandwidth.", {"quality-radius-g"}, .075f);
@@ -1587,6 +1604,8 @@ int runMain(int argc, char** argv)
     options.renderer = args::get(renderer);
     options.gameCameraPolicy = args::get(gameCamera);
     options.gameConsistentTransport = bool(gameTransport);
+    options.gameAdaptiveGuide = bool(gameAdaptiveGuide);
+    options.gameSurfaceGlobal = bool(gameSurfaceGlobal);
     options.transportProbe = bool(transportProbe);
     if (options.gameConsistentTransport && !gameCamera) options.gameCameraPolicy = 1;
     options.photonMaxBounces=args::get(photonBounces);options.gamePhotonSequence=args::get(photonSequence);
@@ -1719,6 +1738,8 @@ int runMain(int argc, char** argv)
     options.kernelNormalThreshold = args::get(normalThreshold);
     options.kernelPlaneTolerance = args::get(planeTolerance);
     options.cameraStepX = args::get(cameraStep);
+    options.cameraStepYaw = args::get(cameraStepYaw);
+    if (!std::isfinite(options.cameraStepYaw)) FALCOR_THROW("Camera yaw step must be finite.");
     options.cameraFocalLength = args::get(cameraFocalLength);
     if (cameraTargetY) options.cameraTargetY = args::get(cameraTargetY);
     if (cameraTargetZ) options.cameraTargetZ = args::get(cameraTargetZ);
@@ -1759,6 +1780,10 @@ int runMain(int argc, char** argv)
     if (options.gameConsistentTransport && (options.renderer != "sspm-game" || !options.gameSurfaceFlux ||
         options.samplingMode != 0u || (options.gameCameraPolicy != 1u && options.gameCameraPolicy != 3u)))
         FALCOR_THROW("Transport A requires sspm-game, SurfaceFlux, native sampling and camera policy 1 or 3.");
+    if (options.gameAdaptiveGuide && (!options.gameConsistentTransport || options.gameSurfaceBoundary != 7u))
+        FALCOR_THROW("--game-adaptive-guide requires --game-consistent-transport and --game-surface-boundary 7.");
+    if (options.gameSurfaceGlobal && !options.gameAdaptiveGuide)
+        FALCOR_THROW("--game-surface-global requires --game-adaptive-guide.");
     if (options.gameCameraPolicy == 3u && !options.gameConsistentTransport)
         FALCOR_THROW("Full radiance camera policy 3 requires --game-consistent-transport.");
     if (!std::isfinite(options.gameGlobalRetention) || options.gameGlobalRetention <= 0.f || options.gameGlobalRetention > 1.f ||

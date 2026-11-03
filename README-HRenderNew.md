@@ -33,10 +33,19 @@ different scopes; neither should be inferred from capture/encoding speed.
 
 ## Current photon sampling presets
 
-Double-click `启动HRender-最新版.bat` for Transport A (with V3 photon guiding) at 1920x1080,
+Double-click `启动HRender-最新版.bat` for stage C surface Global on adaptive photon guiding B at 1920x1080,
 2.6M total emitted paths and 10 bounces. Numbered comparison launchers are collected in
-[历史启动入口](历史启动入口/README.md), from 01 (oldest) to 08 (new V3 experiment); they do not need to run in sequence.
-The main launcher enables Transport A; entry 08 retains the exact V3 thesis comparison and entry 07 retains V2.
+[历史启动入口](历史启动入口/README.md), from 01 (oldest) to 10 (B with adaptive guiding).
+Stage C pools the current frame's indirect photon flux and receiver area on visible planar patches.
+Only compatible surface support contributes to the wider estimate. Direct photons and caustics
+keep their existing kernel widths. See the [B/C quality and performance measurements](docs/delivery/sspm-surface-global-c/measurements.json).
+Entry 08 retains the V3 thesis comparison and entry 07 retains V2.
+For each analytic light with a proposal, B mixes at most 75% guided directions with uniform sampling.
+The fraction is 0.75 times the mean near-surface blending weight of valid receiver samples times
+`smoothstep(0, 32, sqrt(pilotHits * occupiedDirectionBins))`. Geometry is sampled once per 8x8 tile
+before photon deposition. An empty proposal uses uniform sampling. Both sampling branches divide
+flux by their full mixture density. The A preset uses its original 75% mixture with a valid proposal.
+See the [three camera positions, dolly and timings](docs/delivery/sspm-adaptive-guiding-b/measurements.json).
 The main panel shows the active version, FPS, photon components and budget. Version comparisons,
 diagnostics, debug outputs and scene/camera settings are collapsed by default.
 Transport A imports the bundled scene's diffuse materials as actual PBRT Lambert materials, uses
@@ -51,7 +60,7 @@ single-sample BSDF camera for diagnostics; it may show additional sampling noise
 `Version comparisons` switches the bundled water scene and sampler together, preserving the camera pose.
 Transport A currently accepts PBRTDiffuse receivers, PBRTDielectric, and non-thin fully transmissive
 Standard materials. It rejects unsupported mixed materials rather than silently treating them as Lambert.
-Near-field photon coverage and caustic kernel widths are unchanged in this stage.
+Transport A keeps the near-field coverage and caustic kernel widths of its V3 control.
 Calibration covers flat Lambert receivers. Arbitrary normal-mapped diffuse receivers, nested dielectric
 media and a full physical camera solution remain outside this stage's acceptance scope.
 In the four-seed Stage A acceptance run, near-wall red/green fluctuation fell by 56.9%, while
@@ -139,6 +148,6 @@ quality tradeoffs, regression checks and retained evidence.
 emitted paths, including the independent current-frame pilot. All Global events use the surface-aware
 Global support; Caustic photons keep the original narrow kernel. The proposal retains a uniform
 component and applies the complete mixture PDF. No lighting history or image denoising is used.
-The root launcher carries V3 guiding forward into Transport A, with revised materials and path weights.
+Entry 09 combines V3 guiding with Transport A's materials and path weights.
 See [V3 results](docs/optimization/SSPM-NearField-V3-Results.md) for the frozen measurements.
 Its earlier V2-default description records the configuration before this launcher/UI update.

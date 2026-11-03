@@ -1,0 +1,597 @@
+{
+  "poseSource": "Fitted to box corners and room edges in attached screenshot, originally unrecorded camera.",
+  "focalLength": 66,
+  "resolution": [
+    1920,
+    1080
+  ],
+  "photonCount": 2600000,
+  "maxBounces": 10,
+  "position": [
+    0.9994951027698008,
+    0.7115852370973689,
+    0.7678709476098746
+  ],
+  "target": [
+    0.2016866504926309,
+    0.5403322320748283,
+    0.18979302747638915
+  ],
+  "up": [
+    -0.1389998665252393,
+    0.9852269342747462,
+    -0.10003461943522735
+  ],
+  "roiXYXY": {
+    "front": [
+      560,
+      220,
+      930,
+      875
+    ],
+    "side": [
+      1035,
+      220,
+      1215,
+      885
+    ],
+    "wall": [
+      1425,
+      266,
+      1770,
+      700
+    ],
+    "floor": [
+      1400,
+      1025,
+      1800,
+      1068
+    ]
+  },
+  "surface": {
+    "front": {
+      "count": 242350,
+      "instance": 6,
+      "normalMean": [
+        0.38063561651985595,
+        8.53899323810421e-08,
+        0.9247251315222147
+      ],
+      "maxNormalSpread": 2.384185791015625e-07,
+      "albedoMean": [
+        0.72509765625,
+        0.7099609375,
+        0.68017578125
+      ]
+    },
+    "side": {
+      "count": 119700,
+      "instance": 6,
+      "normalMean": [
+        0.9247252941131592,
+        2.0058895680785735e-09,
+        -0.38063493371009827
+      ],
+      "maxNormalSpread": 3.5726186453644004e-09,
+      "albedoMean": [
+        0.72509765625,
+        0.7099609375,
+        0.68017578125
+      ]
+    },
+    "wall": {
+      "count": 149730,
+      "instance": 2,
+      "normalMean": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "maxNormalSpread": 0.0,
+      "albedoMean": [
+        0.72509765625,
+        0.7099609375,
+        0.68017578125
+      ]
+    },
+    "floor": {
+      "count": 17200,
+      "instance": 0,
+      "normalMean": [
+        1.7484599368344789e-07,
+        1.0,
+        0.0
+      ],
+      "maxNormalSpread": 0.0,
+      "albedoMean": [
+        0.72509765625,
+        0.7099609375,
+        0.68017578125
+      ]
+    }
+  },
+  "peakDefinition": "Linear Y>.7, above each of eight ring neighbors by .05 and above ring mean by .15; 9px axis/7px diagonal. Pixel statistic, excludes 9px ROI edge.",
+  "spatial": {
+    "front": {
+      "peakPixels": 6554,
+      "testedPixels": 224224,
+      "closureMax": 4.76837158203125e-07,
+      "peakCausticExcessAtLeast80Pct": 1.0,
+      "meanRGB": {
+        "full": [
+          0.7130235532488484,
+          0.6222973220273363,
+          0.4586044909028873
+        ],
+        "global": [
+          0.5860650050982171,
+          0.4979890870541521,
+          0.3395113882962128
+        ],
+        "caustic": [
+          0.1269585480760772,
+          0.12430823496373954,
+          0.11909310268535134
+        ]
+      },
+      "allChannelsClipped": 0.006413229627515342,
+      "anyChannelClipped": 0.021933423719138003
+    },
+    "side": {
+      "peakPixels": 1184,
+      "testedPixels": 104814,
+      "closureMax": 2.980232238769531e-07,
+      "peakCausticExcessAtLeast80Pct": 0.9755067567567568,
+      "meanRGB": {
+        "full": [
+          0.6858385729480831,
+          0.7290241392170996,
+          0.48510387872137845
+        ],
+        "global": [
+          0.6435099265681727,
+          0.6875791209617572,
+          0.4453976131927456
+        ],
+        "caustic": [
+          0.04232864633834539,
+          0.041445018038809546,
+          0.03970626556033962
+        ]
+      },
+      "allChannelsClipped": 3.816284084187227e-05,
+      "anyChannelClipped": 0.005590856183334288
+    },
+    "wall": {
+      "peakPixels": 734,
+      "testedPixels": 136032,
+      "closureMax": 2.384185791015625e-07,
+      "peakCausticExcessAtLeast80Pct": 1.0,
+      "meanRGB": {
+        "full": [
+          0.5893352870233278,
+          0.4139862806519607,
+          0.2981210384275054
+        ],
+        "global": [
+          0.47660674790647367,
+          0.30361099745263265,
+          0.19237635505169462
+        ],
+        "caustic": [
+          0.11272853899400305,
+          0.1103752833300408,
+          0.10574468339269
+        ]
+      },
+      "allChannelsClipped": 0.00402111267936956,
+      "anyChannelClipped": 0.015555163490943307
+    },
+    "floor": {
+      "peakPixels": 637,
+      "testedPixels": 9550,
+      "closureMax": 3.5762786865234375e-07,
+      "peakCausticExcessAtLeast80Pct": 0.8116169544740973,
+      "meanRGB": {
+        "full": [
+          0.8569711339941823,
+          0.7205710811952022,
+          0.5466295006075454
+        ],
+        "global": [
+          0.5653428808244735,
+          0.43503068977313514,
+          0.27306845203198066
+        ],
+        "caustic": [
+          0.2916282534162204,
+          0.28554039082732213,
+          0.2735610484396707
+        ]
+      },
+      "allChannelsClipped": 0.05926701570680628,
+      "anyChannelClipped": 0.2595811518324607
+    }
+  },
+  "staticMaxRGBPairs_1_16_and_20_33": {
+    "full": {
+      "front": [
+        0.0,
+        0.0
+      ],
+      "side": [
+        0.0,
+        0.0
+      ],
+      "wall": [
+        8.940696716308594e-08,
+        1.1920928955078125e-07
+      ],
+      "floor": [
+        1.1920928955078125e-07,
+        0.0
+      ]
+    },
+    "global": {
+      "front": [
+        0.0,
+        0.0
+      ],
+      "side": [
+        1.1920928955078125e-07,
+        0.0
+      ],
+      "wall": [
+        0.0,
+        0.0
+      ],
+      "floor": [
+        5.960464477539063e-08,
+        0.0
+      ]
+    },
+    "caustic": {
+      "front": [
+        0.0,
+        0.0
+      ],
+      "side": [
+        0.0,
+        0.0
+      ],
+      "wall": [
+        2.384185791015625e-07,
+        5.960464477539063e-08
+      ],
+      "floor": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "motionMatchedWorld_16_to_20": {
+    "full": {
+      "front": {
+        "points": 60680,
+        "rmsDeltaY": 0.13225464270606568,
+        "p95AbsDeltaY": 0.21617308638402594,
+        "percentOver8DisplayCodes": 65.0708635464733
+      },
+      "side": {
+        "points": 29970,
+        "rmsDeltaY": 0.08253334427597797,
+        "p95AbsDeltaY": 0.16121544133217167,
+        "percentOver8DisplayCodes": 53.3667000333667
+      },
+      "wall": {
+        "points": 37541,
+        "rmsDeltaY": 0.07156288387978216,
+        "p95AbsDeltaY": 0.1148583935363923,
+        "percentOver8DisplayCodes": 58.83700487467036
+      },
+      "floor": {
+        "points": 4400,
+        "rmsDeltaY": 0.297481816019612,
+        "p95AbsDeltaY": 0.6362326959238342,
+        "percentOver8DisplayCodes": 88.8409090909091
+      }
+    },
+    "global": {
+      "front": {
+        "points": 60680,
+        "rmsDeltaY": 0.04879484172796877,
+        "p95AbsDeltaY": 0.09901820521622155,
+        "percentOver8DisplayCodes": 43.93869479235333
+      },
+      "side": {
+        "points": 29970,
+        "rmsDeltaY": 0.05598779652693267,
+        "p95AbsDeltaY": 0.10515444022874391,
+        "percentOver8DisplayCodes": 41.43476810143476
+      },
+      "wall": {
+        "points": 37541,
+        "rmsDeltaY": 0.041750607703270146,
+        "p95AbsDeltaY": 0.08180770892087914,
+        "percentOver8DisplayCodes": 59.377746996617034
+      },
+      "floor": {
+        "points": 4400,
+        "rmsDeltaY": 0.11374298389723013,
+        "p95AbsDeltaY": 0.2269197083313092,
+        "percentOver8DisplayCodes": 91.38636363636363
+      }
+    },
+    "caustic": {
+      "front": {
+        "points": 60680,
+        "rmsDeltaY": 0.121692930320403,
+        "p95AbsDeltaY": 0.196728908970431,
+        "percentOver8DisplayCodes": 79.59624258404746
+      },
+      "side": {
+        "points": 29970,
+        "rmsDeltaY": 0.06176905935902707,
+        "p95AbsDeltaY": 0.12419946357670796,
+        "percentOver8DisplayCodes": 74.36102769436103
+      },
+      "wall": {
+        "points": 37541,
+        "rmsDeltaY": 0.05826511543456536,
+        "p95AbsDeltaY": 0.07902276044088208,
+        "percentOver8DisplayCodes": 56.053381636077894
+      },
+      "floor": {
+        "points": 4400,
+        "rmsDeltaY": 0.27281701942797276,
+        "p95AbsDeltaY": 0.5823840472072198,
+        "percentOver8DisplayCodes": 85.97727272727272
+      }
+    }
+  },
+  "sequence": {
+    "full": [
+      {
+        "frame": 1,
+        "position": [
+          0.9994950890541077,
+          0.7115852236747742,
+          0.7678709626197815
+        ],
+        "seed": 1337,
+        "ordinal": null,
+        "mixture": 0.6293230056762695
+      },
+      {
+        "frame": 16,
+        "position": [
+          0.9994950890541077,
+          0.7115852236747742,
+          0.7678709626197815
+        ],
+        "seed": 1337,
+        "ordinal": null,
+        "mixture": 0.6293230056762695
+      },
+      {
+        "frame": 20,
+        "position": [
+          0.9974949955940247,
+          0.7115852236747742,
+          0.7678709626197815
+        ],
+        "seed": 1337,
+        "ordinal": null,
+        "mixture": 0.6300237774848938
+      },
+      {
+        "frame": 33,
+        "position": [
+          0.9974949955940247,
+          0.7115852236747742,
+          0.7678709626197815
+        ],
+        "seed": 1337,
+        "ordinal": null,
+        "mixture": 0.6300237774848938
+      }
+    ],
+    "global": [
+      {
+        "frame": 1,
+        "position": [
+          0.9994950890541077,
+          0.7115852236747742,
+          0.7678709626197815
+        ],
+        "seed": 1337,
+        "ordinal": null,
+        "mixture": 0.6293230056762695
+      },
+      {
+        "frame": 16,
+        "position": [
+          0.9994950890541077,
+          0.7115852236747742,
+          0.7678709626197815
+        ],
+        "seed": 1337,
+        "ordinal": null,
+        "mixture": 0.6293230056762695
+      },
+      {
+        "frame": 20,
+        "position": [
+          0.9974949955940247,
+          0.7115852236747742,
+          0.7678709626197815
+        ],
+        "seed": 1337,
+        "ordinal": null,
+        "mixture": 0.6300237774848938
+      },
+      {
+        "frame": 33,
+        "position": [
+          0.9974949955940247,
+          0.7115852236747742,
+          0.7678709626197815
+        ],
+        "seed": 1337,
+        "ordinal": null,
+        "mixture": 0.6300237774848938
+      }
+    ],
+    "caustic": [
+      {
+        "frame": 1,
+        "position": [
+          0.9994950890541077,
+          0.7115852236747742,
+          0.7678709626197815
+        ],
+        "seed": 1337,
+        "ordinal": null,
+        "mixture": 0.6293230056762695
+      },
+      {
+        "frame": 16,
+        "position": [
+          0.9994950890541077,
+          0.7115852236747742,
+          0.7678709626197815
+        ],
+        "seed": 1337,
+        "ordinal": null,
+        "mixture": 0.6293230056762695
+      },
+      {
+        "frame": 20,
+        "position": [
+          0.9974949955940247,
+          0.7115852236747742,
+          0.7678709626197815
+        ],
+        "seed": 1337,
+        "ordinal": null,
+        "mixture": 0.6300237774848938
+      },
+      {
+        "frame": 33,
+        "position": [
+          0.9974949955940247,
+          0.7115852236747742,
+          0.7678709626197815
+        ],
+        "seed": 1337,
+        "ordinal": null,
+        "mixture": 0.6300237774848938
+      }
+    ]
+  },
+  "display": "BGRA8UnormSrgb, exposure 0, no tone mapper or auto exposure",
+  "globalWallControl": {
+    "colored": {
+      "front": {
+        "meanRGB": [
+          0.5860650050982171,
+          0.4979890870541521,
+          0.3395113882962128
+        ],
+        "spatialSdRG": 0.0317181120121079,
+        "rgAbsMean": 0.0880809305784675,
+        "nearChartFraction": 1.0
+      },
+      "side": {
+        "meanRGB": [
+          0.6435099265425825,
+          0.6875791209617572,
+          0.4453976131927456
+        ],
+        "spatialSdRG": 0.03132526525355871,
+        "rgAbsMean": 0.046392174561932176,
+        "nearChartFraction": 1.0
+      },
+      "wall": {
+        "meanRGB": [
+          0.47660674790647367,
+          0.30361099745263265,
+          0.19237635505169462
+        ],
+        "spatialSdRG": 0.039548615983456624,
+        "rgAbsMean": 0.17299575045723684,
+        "nearChartFraction": 1.0
+      },
+      "floor": {
+        "meanRGB": [
+          0.5653428808244735,
+          0.4350306897606525,
+          0.27306845203198066
+        ],
+        "spatialSdRG": 0.08392166170511087,
+        "rgAbsMean": 0.13414906271153096,
+        "nearChartFraction": 0.0
+      }
+    },
+    "gray": {
+      "front": {
+        "meanRGB": [
+          0.530020157416741,
+          0.5048058299843259,
+          0.45771452594140155
+        ],
+        "spatialSdRG": 0.002913189243510592,
+        "rgAbsMean": 0.025214327432415116,
+        "nearChartFraction": 1.0
+      },
+      "side": {
+        "meanRGB": [
+          0.6966437612581984,
+          0.6606041157881637,
+          0.5939491769012407
+        ],
+        "spatialSdRG": 0.0030319708524596334,
+        "rgAbsMean": 0.036039645470034645,
+        "nearChartFraction": 1.0
+      },
+      "wall": {
+        "meanRGB": [
+          0.3468875739967941,
+          0.32806327221185577,
+          0.2934644132618354
+        ],
+        "spatialSdRG": 0.0029264901965839938,
+        "rgAbsMean": 0.018824301784938293,
+        "nearChartFraction": 1.0
+      },
+      "floor": {
+        "meanRGB": [
+          0.47232890905510067,
+          0.4463904930986659,
+          0.39877672955159743
+        ],
+        "spatialSdRG": 0.005941158431497814,
+        "rgAbsMean": 0.025938415956434778,
+        "nearChartFraction": 0.0
+      }
+    }
+  },
+  "adjacentFrames": {
+    "default": {
+      "frames": 96,
+      "points": 512,
+      "pairs": 48640,
+      "maxLinearDifference": 0.0,
+      "maxDisplayCodeDifference": 0,
+      "displayedChangesOverEightCodes": 0
+    },
+    "changingSequenceControl": {
+      "frames": 96,
+      "points": 512,
+      "pairs": 48640,
+      "maxLinearDifference": 3.7316311597824097,
+      "maxDisplayCodeDifference": 102,
+      "displayedChangesOverEightCodes": 33653
+    }
+  }
+}

@@ -23,6 +23,7 @@ constexpr uint32_t kBoundaryPatchCapacity = 4096;
 constexpr uint32_t kBoundaryCubeSide = 512;
 constexpr uint32_t kBoundaryNearCubeSide = 1024;
 constexpr uint32_t kNearGuideBins=4096;
+constexpr uint32_t kNearGuideStride=kNearGuideBins+2u; // CDF 的两个端点以及该灯的混合比例。
 uint32_t boundaryCapacity(uint32_t mode) { return mode>=3u?16384u:kBoundaryPatchCapacity; }
 constexpr uint32_t kDiagnosticBuckets = 1024;
 constexpr uint32_t kDiagnosticCategories = 10;
@@ -39,6 +40,10 @@ SSPM::SSPM(const Settings& settings) : RenderPass("SSPM") { setSettings(settings
 
 void SSPM::setSettings(const Settings& settings)
 {
+    if (settings.surfaceGlobal && !settings.adaptiveGuide)
+        throw std::invalid_argument("Surface Global requires the adaptive near-field preset.");
+    if (settings.adaptiveGuide && (!settings.consistentTransport || settings.surfaceBoundary != 7u))
+        throw std::invalid_argument("Adaptive guiding requires Transport A and near-field receiver guiding.");
     if (settings.consistentTransport && (!settings.surfaceFlux || settings.samplingMode != 0u || settings.traceMode != 0u || settings.scatterSampling != 0u))
         throw std::invalid_argument("Transport A requires SurfaceFlux, native sampling and original trace/scatter modes.");
     if (settings.photonSequence > 2u) throw std::invalid_argument("Photon sequence must be 0..2.");
@@ -82,6 +87,7 @@ void SSPM::setSettings(const Settings& settings)
         mSettings.fastDensity != settings.fastDensity || mSettings.densityMode != settings.densityMode ||
         mSettings.surfaceFlux != settings.surfaceFlux || mSettings.smoothGlobal != settings.smoothGlobal ||
         mSettings.surfaceBoundary != settings.surfaceBoundary || mSettings.consistentTransport != settings.consistentTransport ||
+        mSettings.adaptiveGuide != settings.adaptiveGuide || mSettings.surfaceGlobal != settings.surfaceGlobal ||
         mSettings.samplingMode != settings.samplingMode || mSettings.rejectionProbability != settings.rejectionProbability;
     mSettings = settings;
     if (mSettings.gameMode)
@@ -199,14 +205,16 @@ void SSPM::updateSurfaceResources()
         if(!buffer || buffer->getSize()!=size_t(stride)*count) buffer=mpResources->createStructuredBuffer(stride,count);
     };
     structured(mpBoundaryOwners,4u,tableCount);structured(mpBoundaryPageIDs,4u,tableCount);
-    structured(mpBoundaryAllocator,4u,5u);structured(mpBoundaryPatches,48u,patchCount);
+    structured(mpBoundaryAllocator,4u,mSettings.adaptiveGuide?7u:5u);structured(mpBoundaryPatches,48u,patchCount);
     structured(mpBoundaryCells,32u,patchCount*64u);structured(mpBoundaryFinal,16u,patchCount*64u);
+    if (mSettings.surfaceGlobal) structured(mpGlobalPageFluxArea, sizeof(float4), patchCount);
+    else mpGlobalPageFluxArea.reset();
     structured(mpBoundaryDemand,8u,tableCount);structured(mpBoundaryPrimaryTiles,32u,mSettings.surfaceBoundary>=2u?primaryTileCount:1u);
     if(mSettings.surfaceBoundary==7u)
     {
         mGuideLightCount=mpScene?std::max(1u,uint32_t(mpScene->getActiveAnalyticLights().size())):1u;
         structured(mpGuideHistogram,4u,2u*kNearGuideBins*mGuideLightCount);
-        structured(mpGuideCdf,4u,(kNearGuideBins+1u)*mGuideLightCount);
+        structured(mpGuideCdf,4u,kNearGuideStride*mGuideLightCount);
     }
     else {mpGuideHistogram.reset();mpGuideCdf.reset();}
     if (mode == mSurfaceResourceMode && all(size == mSurfaceResourceSize)) return;
@@ -249,7 +257,7 @@ nlohmann::ordered_json SSPM::getSurfaceResourceUsage() const
     for (const auto& buffer : {mpSecondaryFluxBits, mpRareReceivers, mpRareAllocator, mpRareTiles, mpIndirectFluxBits, mpPathDirections, mpBoundaryHorizontal,mpGuideHistogram,mpGuideCdf})
         if (buffer) bytes += buffer->getSize();
     for(const auto& buffer:{mpBoundaryOwners,mpBoundaryPageIDs,mpBoundaryAllocator,mpBoundaryPatches,mpBoundaryCells,mpBoundaryFinal,
-                           mpBoundaryDemand,mpBoundaryPrimaryTiles})
+                           mpBoundaryDemand,mpBoundaryPrimaryTiles,mpGlobalPageFluxArea})
         if(buffer) bytes+=buffer->getSize();
     return {{"payloadBytes",bytes}, {"textures",textures},
         {"scope","Optional surface resources only; excludes driver alignment, deferred release and shader caches."}};
@@ -279,6 +287,8 @@ void SSPM::createPrograms()
     defines.add("HRENDER_SURFACE_FLUX", mSettings.surfaceFlux ? "1" : "0");
     defines.add("HRENDER_SURFACE_BOUNDARY",std::to_string(mSettings.surfaceBoundary));
     defines.add("HRENDER_CONSISTENT_TRANSPORT", mSettings.consistentTransport ? "1" : "0");
+    defines.add("HRENDER_ADAPTIVE_GUIDE", mSettings.adaptiveGuide ? "1" : "0");
+    defines.add("HRENDER_SURFACE_GLOBAL", mSettings.surfaceGlobal ? "1" : "0");
     defines.add("HRENDER_DEPOSIT_MODE", std::to_string(mSettings.gameMode ? mSettings.depositMode : 0u));
     defines.add("HRENDER_PREPARED_MATERIAL", mSettings.gameMode && mSettings.traceMode==1u ? "1" : "0");
     const bool sequence=mSettings.gameMode && (mSettings.traceMode==2u || mSettings.traceMode==4u || mSettings.traceMode==5u);
@@ -331,10 +341,12 @@ void SSPM::createPrograms()
     densityDefines.add("HRENDER_SURFACE_FLUX",mSettings.surfaceFlux?"1":"0");
     densityDefines.add("HRENDER_SURFACE_BOUNDARY",std::to_string(mSettings.surfaceBoundary));
     densityDefines.add("HRENDER_SMOOTH_GLOBAL",mSettings.smoothGlobal?"1":"0");
+    densityDefines.add("HRENDER_ADAPTIVE_GUIDE",mSettings.adaptiveGuide?"1":"0");
+    densityDefines.add("HRENDER_SURFACE_GLOBAL",mSettings.surfaceGlobal?"1":"0");
     mpResolve=ComputePass::create(mpResources->getDevice(),std::string(kShaderRoot)+"ResolveFlux.cs.slang","main",densityDefines);
     mpPost=ComputePass::create(mpResources->getDevice(),std::string(kShaderRoot)+"PostProcess.cs.slang","main",densityDefines);
     mpGuideBuild=mSettings.surfaceBoundary==7u?
-        ComputePass::create(mpResources->getDevice(),std::string(kShaderRoot)+"NearGuideCDF.cs.slang"):nullptr;
+        ComputePass::create(mpResources->getDevice(),std::string(kShaderRoot)+"NearGuideCDF.cs.slang","main",densityDefines):nullptr;
     mpSplat = ComputePass::create(mpResources->getDevice(), std::string(kShaderRoot) +
         (mSettings.gameMode && mSettings.splitEstimate ? "SplitSplat.cs.slang" :
         (mSettings.gameMode && mSettings.surfaceMode>=2u ? "SurfaceSplat.cs.slang" : "Splat.cs.slang")),"main",densityDefines);
@@ -372,6 +384,9 @@ void SSPM::createPrograms()
         mpBoundaryVars=RtProgramVars::create(mpResources->getDevice(),mpBoundaryBuild,table);
     }
     else {mpBoundaryClassify.reset();mpBoundaryTag.reset();mpBoundaryAllocate.reset();mpBoundaryDensity.reset();mpBoundaryWorldDensity.reset();mpBoundaryBuild.reset();mpBoundaryVars.reset();}
+    if (mSettings.surfaceGlobal)
+        mpPoolGlobal = ComputePass::create(mpResources->getDevice(), std::string(kShaderRoot) + "SurfaceGlobal.cs.slang", "pool", densityDefines);
+    else mpPoolGlobal.reset();
     mProgramsDirty = false;
 }
 
@@ -441,6 +456,22 @@ void SSPM::buildBoundaryReceivers(RenderContext* context)
 
 void SSPM::estimateBoundaryDensity(RenderContext* context)
 {
+    if (mpPoolGlobal)
+    {
+        auto var = mpPoolGlobal->getRootVar();
+        const uint32_t capacity = boundaryCapacity(mSettings.surfaceBoundary);
+        var["PerFrame"]["capacity"] = capacity;
+        var["PerFrame"]["screenDim"] = mpResources->getScreenSize();
+        var["PerFrame"]["viewProjMat"] = mpResources->getFrameState().viewProjection;
+        bindBoundaryChart(var["PerFrame"]);
+        var["gBoundaryAllocator"] = mpBoundaryAllocator;
+        var["gBoundaryPatches"] = mpBoundaryPatches;
+        var["gBoundaryCells"] = mpBoundaryCells;
+        var["gBoundaryPrimaryTiles"] = mpBoundaryPrimaryTiles;
+        var["gGlobalPageFluxArea"] = mpGlobalPageFluxArea;
+        mpPoolGlobal->execute(context, uint3(capacity * 64u, 1, 1));
+        context->uavBarrier(mpGlobalPageFluxArea.get());
+    }
     for(const auto& pass:{mpBoundaryDensity,mpBoundaryWorldDensity})
     {
         if(!pass) continue;
@@ -462,6 +493,8 @@ void SSPM::estimateBoundaryDensity(RenderContext* context)
         var["gBoundaryPageIDs"]=mpBoundaryPageIDs;var["gBoundaryAllocator"]=mpBoundaryAllocator;
         var["gBoundaryPatches"]=mpBoundaryPatches;var["gBoundaryCells"]=mpBoundaryCells;var["gBoundaryFinal"]=mpBoundaryFinal;
         var["gBoundaryDemand"]=mpBoundaryDemand;
+        if (pass == mpBoundaryWorldDensity && mSettings.surfaceGlobal)
+            var["gGlobalPageFluxArea"] = mpGlobalPageFluxArea;
         pass->execute(context,uint3(boundaryCapacity(mSettings.surfaceBoundary)*8u,8,1));
     }
     context->uavBarrier(mpBoundaryFinal.get());
@@ -730,6 +763,7 @@ void SSPM::generatePhotons(RenderContext* context)
         context->uavBarrier(mpGuideHistogram.get());
         auto guide=mpGuideBuild->getRootVar();guide["PerFrame"]["lightCount"]=mGuideLightCount;
         guide["gHistogram"]=mpGuideHistogram;guide["gCdf"]=mpGuideCdf;
+        if(mSettings.adaptiveGuide) guide["gBoundaryAllocator"]=mpBoundaryAllocator;
         mpGuideBuild->execute(context,uint3(mGuideLightCount*256u,1u,1u));
         context->uavBarrier(mpGuideCdf.get());cb["gGuidePhase"]=2u;
     }
@@ -971,7 +1005,8 @@ void SSPM::readbackStats(RenderContext* context)
         mGuideStats["requestedTotalRays"]=mSettings.photonCount;
         mGuideStats["actualTotalRays"]=mStatistics.allocatedPhotons+mGuidePilotCount;
         mGuideStats["directionBinsPerLight"]=kNearGuideBins;
-        mGuideStats["guideMixtureWeight"]=.75f;
+        mGuideStats["adaptiveMixture"]=mSettings.adaptiveGuide;
+        mGuideStats["guideMixtureWeight"]=nullptr; // 多灯时各自的比例在 lights 数组内。
         mGuideStats["scope"]="Independent current-frame pilot, no deposits; main photons divide by complete mixture PDF; no lighting history.";
         const auto histogram=context->readBuffer<uint32_t>(mpGuideHistogram.get());
         const auto cdf=context->readBuffer<float>(mpGuideCdf.get());
@@ -987,20 +1022,24 @@ void SSPM::readbackStats(RenderContext* context)
             }
             const uint32_t offset=base+(specularHits?0u:kNearGuideBins);
             const uint32_t hits=specularHits?specularHits:directHits;
+            const uint32_t cdfBase=light*kNearGuideStride;
+            const float mixture=cdf.at(cdfBase+kNearGuideBins+1u);
+            if(!std::isfinite(mixture) || mixture<0.f || mixture>.75f || (!hits && mixture!=0.f))
+                throw std::runtime_error("Invalid near-field guiding mixture.");
+            if(mGuideLightCount==1u) mGuideStats["guideMixtureWeight"]=mixture;
             uint32_t occupied=0;bool valid=true;
             for(uint32_t bin=0;bin<kNearGuideBins;++bin)
             {
                 occupied+=uint32_t(histogram.at(offset+bin)!=0u);
-                const float a=cdf.at(light*(kNearGuideBins+1u)+bin),b=cdf.at(light*(kNearGuideBins+1u)+bin+1u);
+                const float a=cdf.at(cdfBase+bin),b=cdf.at(cdfBase+bin+1u);
                 valid=valid && std::isfinite(a) && std::isfinite(b) && a>=0.f && b>=a && b<=1.f;
             }
-            valid=valid && cdf.at(light*(kNearGuideBins+1u))==0.f &&
-                cdf.at(light*(kNearGuideBins+1u)+kNearGuideBins)==(hits?1.f:0.f);
+            valid=valid && cdf.at(cdfBase)==0.f && cdf.at(cdfBase+kNearGuideBins)==(hits?1.f:0.f);
             if(!valid) throw std::runtime_error("Invalid near-field guiding CDF: light="+std::to_string(light)+
-                ", hits="+std::to_string(hits)+", first="+std::to_string(cdf.at(light*(kNearGuideBins+1u)))+
-                ", last="+std::to_string(cdf.at(light*(kNearGuideBins+1u)+kNearGuideBins)));
+                ", hits="+std::to_string(hits)+", first="+std::to_string(cdf.at(cdfBase))+
+                ", last="+std::to_string(cdf.at(cdfBase+kNearGuideBins)));
             mGuideStats["lights"].push_back({{"lightID",light},{"pilotHits",hits},{"occupiedBins",occupied},{"validCdf",valid},
-                {"specularPrefixHits",specularHits},{"directHits",directHits},{"model",specularHits?"specular prefix":"direct fallback"}});
+                {"specularPrefixHits",specularHits},{"directHits",directHits},{"guideMixtureWeight",mixture},{"model",specularHits?"specular prefix":"direct fallback"}});
         }
     }
     mBoundaryStats={{"mode",mSettings.surfaceBoundary},{"capacityPatches",mSettings.surfaceBoundary>=2u?boundaryCapacity(mSettings.surfaceBoundary):0u},
@@ -1010,6 +1049,8 @@ void SSPM::readbackStats(RenderContext* context)
     mBoundaryStats["matchedWorldIndirectBandwidth"]=mSettings.surfaceBoundary==5u;
     mBoundaryStats["separableWorldGlobalDensity"]=mSettings.surfaceBoundary==4u || mSettings.surfaceBoundary>=6u;
     mBoundaryStats["nearFieldSurfaceSupport"]=mSettings.surfaceBoundary>=6u;
+    mBoundaryStats["surfaceGlobal"] = mSettings.surfaceGlobal;
+    if (mSettings.surfaceGlobal) mBoundaryStats["surfaceGlobalPageBytes"] = mpGlobalPageFluxArea->getSize();
     if(mSettings.surfaceBoundary>=6u)
     {
         mBoundaryStats["nearDirectionResolution"]=kBoundaryNearCubeSide;
@@ -1030,6 +1071,11 @@ void SSPM::readbackStats(RenderContext* context)
     if(mSettings.surfaceBoundary>=2u)
     {
         const auto allocator=context->readBuffer<uint32_t>(mpBoundaryAllocator.get());
+        if(mSettings.adaptiveGuide)
+        {
+            mGuideStats["validReceiverSamples"]=allocator.at(5);
+            mGuideStats["weightedNearDemand"]=double(allocator.at(6))/(255.*std::max(1u,allocator.at(5)));
+        }
         if(mSettings.surfaceBoundary>=3u) mBoundaryStats["worldChartsActive"]=allocator.at(2)!=0u;
         mBoundaryStats["requestedPatches"]=allocator.at(0);mBoundaryStats["planeSlotCollisions"]=allocator.at(1);
         mBoundaryStats["affectedTerminalPixels"]=allocator.at(3);mBoundaryStats["capacityOverflow"]=allocator.at(4);
@@ -1130,7 +1176,9 @@ void SSPM::renderUI(Gui::Widgets& widget)
 {
     if (mSettings.gameMode)
     {
-        widget.text(mSettings.consistentTransport ? "SSPM Transport A / consistent material weights" :
+        widget.text(mSettings.surfaceGlobal ? "SSPM C / surface Global" :
+            mSettings.adaptiveGuide ? "SSPM B / adaptive photon guiding" :
+            mSettings.consistentTransport ? "SSPM Transport A / fixed guiding" :
             mSettings.surfaceBoundary == 7u ? "SSPM V3 / current-frame photon guiding" :
             mSettings.surfaceBoundary == 4u ? "SSPM V2 / comparison" : "SSPM / historical configuration");
     }

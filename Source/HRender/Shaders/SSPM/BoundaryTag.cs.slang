@@ -111,9 +111,19 @@ void tag(uint3 id:SV_DispatchThreadID)
 #if HRENDER_SURFACE_BOUNDARY >= 6
     // 仅首次漫反射终点与针孔像素具有本阶段使用的几何足迹关系。
     // 折射/镜面后的终点沿用V2，不能用错误的针孔尺度触发过量细化。
-    near=gCameraPath[id.xy].x<1.5f && boundaryNearWeight(r,chartSide,viewProjMat)>0.f;
+    bool firstDiffuse=gCameraPath[id.xy].x<1.5f;
+    float nearWeight=firstDiffuse ? boundaryNearWeight(r,chartSide,viewProjMat) : 0.f;
+    near=nearWeight>0.f;
 #if HRENDER_SURFACE_BOUNDARY == 7
     near=near && primary;
+#if HRENDER_ADAPTIVE_GUIDE
+    // 每个 8×8 块只投一个几何样本，在普通接收面提前返回之前统计分母。
+    if(all((id.xy & 7u)==0u))
+    {
+        InterlockedAdd(gBoundaryAllocator[5],1u);
+        if(near) InterlockedAdd(gBoundaryAllocator[6],uint(round(nearWeight*255.f)));
+    }
+#endif
 #endif
 #endif
     if(primary && !near) return;

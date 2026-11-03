@@ -2,7 +2,6 @@
 #define HRENDER_NEAR_GUIDE_HELPERS
 static const uint kNearGuideSide=64u;
 static const uint kNearGuideBins=4096u;
-static const float kNearGuideMix=.75f;
 RWStructuredBuffer<uint> gGuideHistogram;
 StructuredBuffer<float> gGuideCdf;
 
@@ -30,15 +29,21 @@ bool nearGuideTarget(float3 position,float3 normal,uint instanceID)
 
 float2 nearGuideSample(float2 uBase,uint lightID,out float density)
 {
-    uint base=lightID*(kNearGuideBins+1u);
+    uint base=lightID*(kNearGuideBins+2u);
     density=1.f;
+#if HRENDER_ADAPTIVE_GUIDE
+    float mixture=gGuideCdf[base+kNearGuideBins+1u];
+    if(mixture<=0.f) return uBase;
+#else
     if(gGuideCdf[base+kNearGuideBins]<=0.f) return uBase;
+    const float mixture=.75f;
+#endif
     float2 result=uBase;
-    // 保留25%全域采样；两个分支都除以完整混合PDF，而非各自的分支PDF。
-    if(uBase.x<1.f-kNearGuideMix) result.x=uBase.x/(1.f-kNearGuideMix);
+    // 分支选择、局部重映射和两个分支的通量补偿使用同一盏灯的同一个比例。
+    if(uBase.x<1.f-mixture) result.x=uBase.x/(1.f-mixture);
     else
     {
-        float u=(uBase.x-(1.f-kNearGuideMix))/kNearGuideMix;
+        float u=(uBase.x-(1.f-mixture))/mixture;
         uint low=0u,high=kNearGuideBins-1u;
         [unroll] for(uint bit=0u;bit<12u;++bit)
         {
@@ -54,7 +59,7 @@ float2 nearGuideSample(float2 uBase,uint lightID,out float density)
     uint2 cell=min(uint2(result*float(kNearGuideSide)),uint2(kNearGuideSide-1u));
     uint index=cell.y*kNearGuideSide+cell.x;
     float mass=max(0.f,gGuideCdf[base+index+1u]-gGuideCdf[base+index]);
-    density=(1.f-kNearGuideMix)+kNearGuideMix*mass*float(kNearGuideBins);
+    density=(1.f-mixture)+mixture*mass*float(kNearGuideBins);
     return result;
 }
 #endif

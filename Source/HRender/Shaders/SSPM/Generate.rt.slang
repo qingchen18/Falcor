@@ -104,9 +104,6 @@ void accumulateBoundary(uint cell,float3 value,bool indirect)
 #if HRENDER_SURFACE_BOUNDARY>=3
 void accumulateChartDomain(float3 position,float3 normal,uint instanceID,float3 flux,bool indirect,bool near)
 {
-#if HRENDER_SURFACE_BOUNDARY == 7
-    if(near && !indirect) return;
-#endif
     uint2 pixel=uint2(boundaryChartCoordinate(position,normal,chartCenter,chartSide,near));
     uint address=boundaryPatchAddress(pixel,screenDim,true);
     [unroll] for(uint lane=0;lane<kBoundaryWorldLanes;++lane)
@@ -121,13 +118,15 @@ void accumulateChartDomain(float3 position,float3 normal,uint instanceID,float3 
     }
 }
 
-void accumulateChart(float3 position,float3 normal,uint instanceID,float3 flux,bool indirect)
+void accumulateChart(float3 position,float3 normal,uint instanceID,float3 flux,bool indirect,bool firstBounce)
 {
     uint domains=gBoundaryAllocator[2];
     if(domains==0u || !all(isfinite(flux)) || any(flux<0.f)) return;
     if((domains&1u)!=0u) accumulateChartDomain(position,normal,instanceID,flux,indirect,false);
 #if HRENDER_SURFACE_BOUNDARY >= 6
-    if((domains&2u)!=0u) accumulateChartDomain(position,normal,instanceID,flux,indirect,true);
+    // 近景焦散由主屏幕核保留。C 的近景表面另存首跳 Global，粗层只收后续漫反射。
+    if((domains&2u)!=0u && (HRENDER_SURFACE_BOUNDARY!=7 || indirect))
+        accumulateChartDomain(position,normal,instanceID,flux,indirect && !(HRENDER_SURFACE_GLOBAL && firstBounce),true);
 #endif
 }
 #endif
@@ -702,7 +701,7 @@ void rayGen()
 #if HRENDER_SURFACE_BOUNDARY>=3
                 // 独立的接收表示估计同一束本帧通量。最终每个终点只读取一种表示，
                 // 不把主图和补充图的两份估计相加，亦不以最终颜色决定沉积。
-                accumulateChart(data.origin,data.normal,data.diffuseHit-1u,photonFlux,broadGlobal);
+                accumulateChart(data.origin,data.normal,data.diffuseHit-1u,photonFlux,broadGlobal,bounce==0u);
 #endif
                 float3 depositPosition = data.origin;
 #if HRENDER_GAME_SURFACE

@@ -1,5 +1,9 @@
 cbuffer PerFrame { uint lightCount; };
 StructuredBuffer<uint> gHistogram;
+#if HRENDER_ADAPTIVE_GUIDE
+StructuredBuffer<uint> gBoundaryAllocator;
+groupshared uint occupiedBins;
+#endif
 RWStructuredBuffer<float> gCdf;
 groupshared uint prefix[4096];
 groupshared uint total;
@@ -27,6 +31,9 @@ void guideScan(uint thread)
 void main(uint3 tid:SV_GroupThreadID,uint3 gid:SV_GroupID)
 {
     uint light=gid.x;if(light>=lightCount) return;
+#if HRENDER_ADAPTIVE_GUIDE
+    if(tid.x==0u) occupiedBins=0u;
+#endif
     for(uint i=tid.x;i<4096u;i+=256u) prefix[i]=gHistogram[light*8192u+i];
     guideScan(tid.x);
     if(total==0u)
@@ -36,6 +43,25 @@ void main(uint3 tid:SV_GroupThreadID,uint3 gid:SV_GroupID)
         guideScan(tid.x);
     }
     // 快速浮点除法在prefix==total时可能略大于1；与精确的末端1保持单调。
-    for(uint i=tid.x;i<4096u;i+=256u) gCdf[light*4097u+i]=total>0u?saturate(float(prefix[i])/float(total)):0.f;
-    if(tid.x==0u) gCdf[light*4097u+4096u]=total>0u?1.f:0.f;
+    uint base=light*4098u;
+    for(uint i=tid.x;i<4096u;i+=256u) gCdf[base+i]=total>0u?saturate(float(prefix[i])/float(total)):0.f;
+#if HRENDER_ADAPTIVE_GUIDE
+    uint occupied=0u;
+    for(uint i=tid.x;i<4096u;i+=256u)
+        occupied+=uint((i==4095u ? total : prefix[i+1u])>prefix[i]);
+    if(occupied!=0u) InterlockedAdd(occupiedBins,occupied);
+    GroupMemoryBarrierWithGroupSync();
+#endif
+    if(tid.x==0u)
+    {
+        gCdf[base+4096u]=total>0u?1.f:0.f;
+        float mixture=total>0u?.75f:0.f;
+#if HRENDER_ADAPTIVE_GUIDE
+        float demand=saturate(float(gBoundaryAllocator[6])/(255.f*max(1u,gBoundaryAllocator[5])));
+        // 既考虑先导的命中数，也考虑覆盖的方向数。高置信的窄焦束仍可使用全部引导预算。
+        float confidence=smoothstep(0.f,32.f,sqrt(float(total)*float(occupiedBins)));
+        mixture*=demand*confidence;
+#endif
+        gCdf[base+4097u]=mixture;
+    }
 }

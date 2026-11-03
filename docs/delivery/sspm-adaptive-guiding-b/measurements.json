@@ -1,0 +1,504 @@
+{
+  "sourceBase": "e7f5a4710fc74620ff9fcf40c3273b7a0c4af04b",
+  "executableSha256": "66bc41324cc090d5849377c75af3b3be63f288e5d3abc3c0e4d298fcd2232442",
+  "shaderSha256": {
+    "BoundaryTag.cs.slang": "e34f7add3004657917bffab86bc928908130c8c49efaf50d028c967f0e75a9f6",
+    "NearGuideCDF.cs.slang": "fc8170befbfc9b950b461df41aaf458e5e3e8d92f49cd1164681f390d3fe4de1",
+    "NearGuide.slangh": "1af0c6744e3b294a784c96dc8eb85ef6bd0354643a34a3f1309c9716a7be3bcd"
+  },
+  "adapter": "NVIDIA GeForce RTX 4070 Laptop GPU",
+  "dimensions": [
+    1920,
+    1080
+  ],
+  "comparison": "A fixed 75% when pilot has a proposal; B current-frame adaptive mixture capped at 75%",
+  "photons": 2600000,
+  "bounces": 10,
+  "singleFrame": true,
+  "denoising": false,
+  "radianceHistory": false,
+  "seeds": [
+    104729,
+    65537,
+    8191,
+    12289
+  ],
+  "referenceSeeds": [
+    40009,
+    50021,
+    60013,
+    70001
+  ],
+  "reference": "same transport and B estimator, four independent 10.4M-path frames averaged only in the evaluator",
+  "quality": {
+    "wall/wall": {
+      "A": {
+        "meanY": 0.21000443628888021,
+        "stdY": 0.06495706854689272,
+        "stdRG": 0.020760869328402903,
+        "zero": 0.0,
+        "seedMeans": [
+          0.21053275320188886,
+          0.2097694910810867,
+          0.21153163332930816,
+          0.20818386754323703
+        ],
+        "relativeRmsToReferenceY": 0.29450277026067545,
+        "referenceMeanY": 0.21206684784113528,
+        "mixtureLastSeed": 0.75
+      },
+      "B": {
+        "meanY": 0.21199838295681367,
+        "stdY": 0.03002624321529812,
+        "stdRG": 0.011327728406747796,
+        "zero": 0.0,
+        "seedMeans": [
+          0.2119231396887659,
+          0.21186195351621176,
+          0.21332097813833897,
+          0.21088746048393797
+        ],
+        "relativeRmsToReferenceY": 0.13923159271754276,
+        "referenceMeanY": 0.21206684784113528,
+        "mixtureLastSeed": 9.82762412604643e-06
+      }
+    },
+    "wall/smallBox": {
+      "A": {
+        "meanY": 0.15474034449582588,
+        "stdY": 0.05264892627872133,
+        "stdRG": 0.028085642473549218,
+        "zero": 0.0,
+        "seedMeans": [
+          0.15969747145405494,
+          0.152913038612216,
+          0.1513489235189928,
+          0.15500194439803983
+        ],
+        "relativeRmsToReferenceY": 0.3417757013028173,
+        "referenceMeanY": 0.15364648252337418,
+        "mixtureLastSeed": 0.75
+      },
+      "B": {
+        "meanY": 0.15378960390008872,
+        "stdY": 0.025695156075311306,
+        "stdRG": 0.012773022444533278,
+        "zero": 0.0,
+        "seedMeans": [
+          0.15344851339002244,
+          0.15495724972764763,
+          0.1527050597990261,
+          0.1540475926836587
+        ],
+        "relativeRmsToReferenceY": 0.17184720918546492,
+        "referenceMeanY": 0.15364648252337418,
+        "mixtureLastSeed": 9.82762412604643e-06
+      }
+    },
+    "contact/wall": {
+      "A": {
+        "meanY": 1.4304800160074285,
+        "stdY": 1.289475972153068,
+        "stdRG": 0.061085442240464145,
+        "zero": 0.0,
+        "seedMeans": [
+          1.3525648191761774,
+          1.3747538600685367,
+          1.4764436841252182,
+          1.518157700659782
+        ],
+        "relativeRmsToReferenceY": 0.8677865668940369,
+        "referenceMeanY": 1.4083324936717496,
+        "mixtureLastSeed": 0.75
+      },
+      "B": {
+        "meanY": 1.430480016000177,
+        "stdY": 1.2894759721508813,
+        "stdRG": 0.06108544223933571,
+        "zero": 0.0,
+        "seedMeans": [
+          1.3525648191602155,
+          1.3747538600685367,
+          1.4764436841372082,
+          1.5181577006347466
+        ],
+        "relativeRmsToReferenceY": 0.8677865668936204,
+        "referenceMeanY": 1.4083324936717496,
+        "mixtureLastSeed": 0.75
+      }
+    },
+    "block/block": {
+      "A": {
+        "meanY": 0.651831794278886,
+        "stdY": 0.10329884343177649,
+        "stdRG": 0.05050259493644315,
+        "zero": 0.0,
+        "seedMeans": [
+          0.6431721620918646,
+          0.6501527682016728,
+          0.666999287552957,
+          0.64700295926905
+        ],
+        "relativeRmsToReferenceY": 0.1604281231487668,
+        "referenceMeanY": 0.659748341079167,
+        "mixtureLastSeed": 0.75
+      },
+      "B": {
+        "meanY": 0.6544525672516557,
+        "stdY": 0.09690001665054751,
+        "stdRG": 0.036466905573025114,
+        "zero": 0.0,
+        "seedMeans": [
+          0.6564141833797876,
+          0.6594519934249184,
+          0.6633510411942564,
+          0.6385930510076596
+        ],
+        "relativeRmsToReferenceY": 0.14988447771708696,
+        "referenceMeanY": 0.659748341079167,
+        "mixtureLastSeed": 0.683769702911377
+      }
+    }
+  },
+  "components": {
+    "wall-global-A": {
+      "meanY": 0.1245722574205374,
+      "stdY": 0.02643075682336475,
+      "stdRG": 0.020725736403872694,
+      "zero": 0.0,
+      "seedMeans": [
+        0.12480369796009168,
+        0.12415463309518003,
+        0.12609682705131686,
+        0.12323387157556105
+      ]
+    },
+    "wall-global-B": {
+      "meanY": 0.1260109982411806,
+      "stdY": 0.01384925109669771,
+      "stdRG": 0.011307737006413817,
+      "zero": 0.0,
+      "seedMeans": [
+        0.12598779505304245,
+        0.1258719572951311,
+        0.1273616371975247,
+        0.12482260341902415
+      ]
+    },
+    "wall-caustic-A": {
+      "meanY": 0.08543217892413868,
+      "stdY": 0.05956310532290467,
+      "stdRG": 0.0012680081422418907,
+      "zero": 0.14912353515625,
+      "seedMeans": [
+        0.08572905523592858,
+        0.08561485803080413,
+        0.08543480633694323,
+        0.08494999609287875
+      ]
+    },
+    "wall-caustic-B": {
+      "meanY": 0.08598738470619688,
+      "stdY": 0.026670545979691606,
+      "stdRG": 0.0005677754797437535,
+      "zero": 0.008330078125,
+      "seedMeans": [
+        0.08593534458225097,
+        0.08598999615183796,
+        0.08595934105007448,
+        0.08606485704062411
+      ]
+    }
+  },
+  "motion": {
+    "poses": 81,
+    "sampledWorldPoses": 5,
+    "worldCommonCellsOf64": 64,
+    "worldMeans": {
+      "A:1": [
+        {
+          "step": 0,
+          "meanY": 0.30343644745513226,
+          "guideMixture": 0.75,
+          "nearDemand": null
+        },
+        {
+          "step": 20,
+          "meanY": 0.30410569272335664,
+          "guideMixture": 0.0,
+          "nearDemand": null
+        },
+        {
+          "step": 40,
+          "meanY": 0.30406630411606683,
+          "guideMixture": 0.0,
+          "nearDemand": null
+        },
+        {
+          "step": 60,
+          "meanY": 1.0650423485473328,
+          "guideMixture": 0.75,
+          "nearDemand": null
+        },
+        {
+          "step": 80,
+          "meanY": 1.0600467477100664,
+          "guideMixture": 0.75,
+          "nearDemand": null
+        }
+      ],
+      "A:-1": [
+        {
+          "step": 80,
+          "meanY": 1.0600456881999765,
+          "guideMixture": 0.75,
+          "nearDemand": null
+        },
+        {
+          "step": 60,
+          "meanY": 1.0650413302964563,
+          "guideMixture": 0.75,
+          "nearDemand": null
+        },
+        {
+          "step": 40,
+          "meanY": 0.3040661432629518,
+          "guideMixture": 0.0,
+          "nearDemand": null
+        },
+        {
+          "step": 20,
+          "meanY": 0.3041068163486459,
+          "guideMixture": 0.0,
+          "nearDemand": null
+        },
+        {
+          "step": 0,
+          "meanY": 0.3034200861640713,
+          "guideMixture": 0.75,
+          "nearDemand": null
+        }
+      ],
+      "B:1": [
+        {
+          "step": 0,
+          "meanY": 0.3046173639653217,
+          "guideMixture": 1.2387199603836052e-05,
+          "nearDemand": 0.00019970951343500364
+        },
+        {
+          "step": 20,
+          "meanY": 0.30410569272335664,
+          "guideMixture": 0.0,
+          "nearDemand": 0.0
+        },
+        {
+          "step": 40,
+          "meanY": 0.30406630411606683,
+          "guideMixture": 0.0,
+          "nearDemand": 0.0
+        },
+        {
+          "step": 60,
+          "meanY": 1.0650423485513039,
+          "guideMixture": 0.75,
+          "nearDemand": 1.0
+        },
+        {
+          "step": 80,
+          "meanY": 1.0600467477113749,
+          "guideMixture": 0.75,
+          "nearDemand": 1.0
+        }
+      ],
+      "B:-1": [
+        {
+          "step": 80,
+          "meanY": 1.0600456882063782,
+          "guideMixture": 0.75,
+          "nearDemand": 1.0
+        },
+        {
+          "step": 60,
+          "meanY": 1.0650413302691661,
+          "guideMixture": 0.75,
+          "nearDemand": 1.0
+        },
+        {
+          "step": 40,
+          "meanY": 0.3040661432629518,
+          "guideMixture": 0.0,
+          "nearDemand": 0.0
+        },
+        {
+          "step": 20,
+          "meanY": 0.3041068163486459,
+          "guideMixture": 0.0,
+          "nearDemand": 0.0
+        },
+        {
+          "step": 0,
+          "meanY": 0.30462979633469467,
+          "guideMixture": 1.2387199603836052e-05,
+          "nearDemand": 0.00019970951343500364
+        }
+      ]
+    },
+    "screenConsecutiveChanges": {
+      "A:1": {
+        "p95RelativeStep": 0.031078767167809884,
+        "maxRelativeStep": 1.0508240802612159,
+        "stepPair": [
+          45,
+          46
+        ]
+      },
+      "A:-1": {
+        "p95RelativeStep": 0.03106763851913601,
+        "maxRelativeStep": 1.050822978774921,
+        "stepPair": [
+          45,
+          46
+        ]
+      },
+      "B:1": {
+        "p95RelativeStep": 0.031078767167809884,
+        "maxRelativeStep": 1.0508240802612159,
+        "stepPair": [
+          45,
+          46
+        ]
+      },
+      "B:-1": {
+        "p95RelativeStep": 0.03106763851913601,
+        "maxRelativeStep": 1.050822978774921,
+        "stepPair": [
+          45,
+          46
+        ]
+      }
+    },
+    "scope": "actual camera motion; screen ROI includes legitimate perspective and optical changes"
+  },
+  "pipelineGpuMs": {
+    "wall-A": {
+      "p50": 16.255488,
+      "p95": 17.3001728,
+      "samples": 144
+    },
+    "wall-B": {
+      "p50": 15.502336,
+      "p95": 15.883878399999999,
+      "samples": 144
+    },
+    "contact-A": {
+      "p50": 12.091904,
+      "p95": 12.560742399999999,
+      "samples": 72
+    },
+    "contact-B": {
+      "p50": 12.100096,
+      "p95": 12.3452928,
+      "samples": 72
+    },
+    "block-A": {
+      "p50": 17.393664,
+      "p95": 18.113535999999996,
+      "samples": 72
+    },
+    "block-B": {
+      "p50": 15.939072,
+      "p95": 16.1921024,
+      "samples": 72
+    }
+  },
+  "window": {
+    "pose": "front",
+    "frames": 128,
+    "samples": 103,
+    "p50Ms": 13.250600022729486,
+    "p95Ms": 14.122709992807359,
+    "medianEquivalentFps": 75.4682805521746
+  },
+  "twoLightContract": {
+    "enabled": true,
+    "pilotRays": 162496,
+    "mainRays": 2437504,
+    "requestedTotalRays": 2600000,
+    "actualTotalRays": 2600000,
+    "directionBinsPerLight": 4096,
+    "adaptiveMixture": true,
+    "guideMixtureWeight": null,
+    "scope": "Independent current-frame pilot, no deposits; main photons divide by complete mixture PDF; no lighting history.",
+    "lights": [
+      {
+        "lightID": 0,
+        "pilotHits": 180,
+        "occupiedBins": 53,
+        "validCdf": true,
+        "specularPrefixHits": 0,
+        "directHits": 180,
+        "guideMixtureWeight": 0.75,
+        "model": "direct fallback"
+      },
+      {
+        "lightID": 1,
+        "pilotHits": 0,
+        "occupiedBins": 0,
+        "validCdf": true,
+        "specularPrefixHits": 0,
+        "directHits": 0,
+        "guideMixtureWeight": 0.0,
+        "model": "direct fallback"
+      }
+    ],
+    "validReceiverSamples": 32400,
+    "weightedNearDemand": 1.0
+  },
+  "frozenAComparison": {
+    "pose": "camera z=3.3652935, dolly first frame, seed 1337, same JPEG encoding as frozen A",
+    "comparison": "current fixed A vs archived A endpoint",
+    "meanAbsolute8BitDifference": 0.0,
+    "identicalPixelFraction": 1.0,
+    "archivedJpegSha256": "ed7c7fa4dc8cca221984f10c0d0b461ad326df07c2854ad8ee0ecf2ddb734e56",
+    "currentJpegSha256": "ed7c7fa4dc8cca221984f10c0d0b461ad326df07c2854ad8ee0ecf2ddb734e56"
+  },
+  "nearPlaneDiagnostic": {
+    "0.1": [
+      {
+        "z": 1.1299221515655518,
+        "meanY": 0.2506893190373921,
+        "medianPathLength": 2.0,
+        "medianCameraThroughput": 0.2835169732570648,
+        "backWallFraction": 1.0,
+        "guideMixture": 0.0
+      },
+      {
+        "z": 1.0802472829818726,
+        "meanY": 0.8057598508501541,
+        "medianPathLength": 1.0,
+        "medianCameraThroughput": 1.0,
+        "backWallFraction": 1.0,
+        "guideMixture": 0.75
+      }
+    ],
+    "0.01": [
+      {
+        "z": 1.1299221515655518,
+        "meanY": 0.2506893190373921,
+        "medianPathLength": 2.0,
+        "medianCameraThroughput": 0.2835169732570648,
+        "backWallFraction": 1.0,
+        "guideMixture": 0.0
+      },
+      {
+        "z": 1.0802472829818726,
+        "meanY": 0.2563731725835525,
+        "medianPathLength": 2.0,
+        "medianCameraThroughput": 0.2835169732570648,
+        "backWallFraction": 1.0,
+        "guideMixture": 0.0
+      }
+    ]
+  }
+}
