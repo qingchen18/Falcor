@@ -1,0 +1,5 @@
+# 独立离线参考环境，不修改 Falcor / HRender 的运行依赖。
+mitsuba==3.9.1
+drjit==1.5.0
+numpy==2.5.4
+pillow==13.0.0

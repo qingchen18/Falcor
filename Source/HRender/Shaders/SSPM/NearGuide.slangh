@@ -19,6 +19,9 @@ bool nearGuideTarget(float3 position,float3 normal,uint instanceID)
     {
         uint page=gBoundaryPageIDs[address+lane];
         if(page==0xffffffffu) continue;
+#if HRENDER_CAUSTIC_FOOTPRINT
+        if ((gBoundaryPatches[page].owner & kGrazingReceiverBit)!=0u) continue;
+#endif
         GameReceiver r=boundaryPatchReceiver(gBoundaryPatches[page]);
         uint cell=page*64u+(pixel.y%8u)*8u+pixel.x%8u;
         if(gBoundaryCells[cell].area>0.f && gameSameSurface(r.position,r.normal,r.instanceID,

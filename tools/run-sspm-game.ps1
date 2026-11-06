@@ -4,6 +4,10 @@ param(
     [ValidateSet('Legacy', 'Consistent')][string]$Transport = 'Legacy',
     [switch]$AdaptiveGuide,
     [switch]$SurfaceGlobal,
+    [switch]$CausticFootprint,
+    [switch]$ReferenceAlignment,
+    [switch]$WorldFootprint,
+    [switch]$EfficientWorld,
     [ValidateSet('Balanced', 'Fast', 'Reference')][string]$PhotonSampling = 'Balanced',
     [ValidateSet('Legacy', 'SurfaceB')][string]$Receivers = 'Legacy',
     [ValidateSet('Control', 'Stage1Budget', 'Stage1Quality', 'Stage2Quality', 'SurfaceFlux', 'SurfaceBoundary', 'ViewStability', 'ViewQuality', 'NearField')][string]$Estimate = 'Control',
@@ -26,6 +30,11 @@ $samplingMode = '1'
 $sceneName = 'waterCaustic.pyscene'
 if ($AdaptiveGuide -and $Transport -ne 'Consistent') { throw 'Adaptive guiding requires Consistent transport.' }
 if ($SurfaceGlobal -and !$AdaptiveGuide) { throw 'Surface Global requires adaptive guiding.' }
+if ($CausticFootprint -and !$SurfaceGlobal) { throw 'Caustic footprints require surface Global.' }
+if ($ReferenceAlignment -and !$CausticFootprint) { throw 'Reference alignment requires caustic footprints.' }
+if ($WorldFootprint -and !$ReferenceAlignment) { throw 'World caustics require reference alignment.' }
+if ($EfficientWorld -and !$WorldFootprint) { throw 'G requires world caustic footprints.' }
+if ($ReferenceAlignment -and !$PSBoundParameters.ContainsKey('MaxBounces')) { $MaxBounces = 24 }
 if ($Transport -eq 'Consistent') {
     if ($Estimate -ne 'NearField' -or $Camera -notin @('WeightedTransmission','FullBSDF')) { throw 'Consistent transport requires NearField and WeightedTransmission or FullBSDF.' }
     $samplingMode = '0'
@@ -57,6 +66,9 @@ if ($Receivers -eq 'SurfaceB') { $applicationOptions += @('--game-surface-mode',
 if ($Transport -eq 'Consistent') { $applicationOptions += '--game-consistent-transport' }
 if ($AdaptiveGuide) { $applicationOptions += '--game-adaptive-guide' }
 if ($SurfaceGlobal) { $applicationOptions += '--game-surface-global' }
+if ($CausticFootprint) { $applicationOptions += '--game-caustic-footprint' }
+if ($ReferenceAlignment) { $applicationOptions += @('--game-reference-alignment', '3') }
+if ($WorldFootprint) { $applicationOptions += @('--game-world-footprint', $(if ($EfficientWorld) {'2'} else {'1'})) }
 if ($Estimate -ne 'Control') { $applicationOptions += '--game-split-estimate' }
 if ($Estimate -eq 'Stage2Quality') { $applicationOptions += @('--game-trace-mode', '2', '--game-density-mode', '2', '--game-cache-light-layout') }
 if ($Estimate -in @('SurfaceFlux', 'SurfaceBoundary', 'ViewStability', 'ViewQuality', 'NearField')) { $applicationOptions += '--game-surface-flux' }

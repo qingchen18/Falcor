@@ -56,7 +56,8 @@ def verify(report, variant):
         expected = .75 if lamp['pilotHits'] else 0.
         if variant == 'B':
             t = min(1., math.sqrt(lamp['pilotHits']*lamp['occupiedBins'])/32)
-            expected *= guide['weightedNearDemand']*t*t*(3-2*t)
+            demand = 1. if guide.get('viewIndependentProposal') else guide['weightedNearDemand']
+            expected *= demand*t*t*(3-2*t)
         assert abs(lamp['guideMixtureWeight']-expected) < 2e-6, (expected, lamp)
     return guide
 

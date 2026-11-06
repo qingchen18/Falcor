@@ -1,0 +1,47 @@
+{
+  "build": "Release HRenderNew compiled, runtime D3D12 verification completed",
+  "verification": [
+    "motion reprojection and guide invariance",
+    "8 independent seeds and high-sample reference",
+    "caustic line profiles",
+    "4-seed contact-energy test",
+    "light scaling and water deformation",
+    "flat, contact and near-wall smoke tests",
+    "resize and scene reload",
+    "actual C/D BAT launches",
+    "GPU and window timing",
+    "240-frame 8-second video decoded",
+    "six PDF pages visually inspected",
+    "source/executable provenance and deployed shader hashes verified",
+    "Python syntax and git diff whitespace checks"
+  ],
+  "artifacts": [
+    {
+      "path": "D:\\Thesis\\HRenderNew\\docs\\delivery\\sspm-caustic-surface-d\\SSPM-Caustic-Surface-D.pdf",
+      "bytes": 2784916,
+      "sha256": "4dbe6946b34c7c3b75b243467178be2b3d2d1beafe6af67e66ee6f4615adaae9"
+    },
+    {
+      "path": "D:\\Thesis\\HRenderNew\\docs\\delivery\\sspm-caustic-surface-d\\measurements.json",
+      "bytes": 219395,
+      "sha256": "36ccf386d04f822c245d3ef3c46b7a74f2371b853a5709a02d49dbdc8847abd3"
+    },
+    {
+      "path": "E:\\HRenderResults\\SSPM-Caustic-D-20261103\\world-stable\\SSPM-D-Motion-8s.mp4",
+      "bytes": 7151685,
+      "sha256": "fb3337fcdaf31320c4efa5fdc6447350c33f3e291bf8fcf7a9672d752bdd97dd"
+    },
+    {
+      "path": "E:\\HRenderResults\\SSPM-Caustic-D-20261103\\world-stable\\video-D-geometry\\dolly-8s.mp4",
+      "bytes": 1246870,
+      "sha256": "e030d0ffeb8354b35c7cb59cf8f1ad56ca87a1a2c89d9f1bc20b65aed71cb805"
+    }
+  ],
+  "retainedStageBytes": 85873110,
+  "removedIntermediateBytes": 37564240,
+  "git": {
+    "branch": "main",
+    "pushedBaseline": "aa11e3b6738fdf871dde530f3548483182d9658a",
+    "D": "uncommitted local stage"
+  }
+}

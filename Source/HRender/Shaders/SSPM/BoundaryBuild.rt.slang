@@ -9,6 +9,10 @@ StructuredBuffer<BoundaryPatch> gBoundaryPatches;
 RWStructuredBuffer<BoundaryCell> gBoundaryCells;
 RWStructuredBuffer<float4> gBoundaryFinal;
 struct Payload { uint instanceID; uint valid; float3 normal; float3 position; };
+#if HRENDER_CAUSTIC_FOOTPRINT
+static const uint kOutsideProbe=0x80000000u;
+static const uint kReturnProbe=0x40000000u;
+#endif
 
 [shader("miss")]
 void miss(inout Payload data) {}
@@ -17,6 +21,17 @@ void miss(inout Payload data) {}
 void anyHit(inout Payload data,BuiltInTriangleIntersectionAttributes attributes)
 {
     let instance=getGeometryInstanceID();
+#if HRENDER_CAUSTIC_FOOTPRINT
+    if ((data.valid & (kOutsideProbe | kReturnProbe))!=0u)
+    {
+        bool select=(data.valid & kReturnProbe)!=0u ? instance.index==data.instanceID : instance.index!=data.instanceID;
+        if (!select || gScene.materials.getMaterialHeader(gScene.getMaterialID(instance)).getMaterialType()!=MaterialType::PBRTDiffuse)
+        {IgnoreHit();return;}
+        VertexData vertex=getVertexData(instance,PrimitiveIndex(),attributes);
+        if(gScene.materials.alphaTest(vertex,gScene.getMaterialID(instance),0.f)) IgnoreHit();
+        return;
+    }
+#endif
     if(instance.index!=data.instanceID) {IgnoreHit();return;}
     VertexData vertex=getVertexData(instance,PrimitiveIndex(),attributes);
     if(gScene.materials.alphaTest(vertex,gScene.getMaterialID(instance),0.f)) IgnoreHit();
@@ -25,10 +40,36 @@ void anyHit(inout Payload data,BuiltInTriangleIntersectionAttributes attributes)
 [shader("closesthit")]
 void closestHit(inout Payload data,BuiltInTriangleIntersectionAttributes attributes)
 {
+#if HRENDER_CAUSTIC_FOOTPRINT
+    if ((data.valid & (kOutsideProbe | kReturnProbe))!=0u)
+    {
+        data.instanceID=getGeometryInstanceID().index;
+        data.valid=(data.valid & (kOutsideProbe | kReturnProbe)) | (HitKind()==HIT_KIND_TRIANGLE_BACK_FACE ? 1u : 2u);
+        return;
+    }
+#endif
     VertexData vertex=getVertexData(getGeometryInstanceID(),PrimitiveIndex(),attributes);
     if(abs(dot(vertex.faceNormalW,data.normal))<.9999f) return;
     data.position=vertex.posW;data.valid=1u;
 }
+
+#if HRENDER_CAUSTIC_FOOTPRINT
+bool accessibleReceiver(float3 position,GameReceiver receiver)
+{
+    // 地面延伸到实体内部时，三角形存在仍不足以说明它属于可积光照的表面域。
+    // 相反两条射线均从同一不透明实例的内部穿出，才排除该单元。
+    RayDesc probe;
+    probe.Origin=position+receiver.normal*max(2e-5f,receiver.footprint*.01f);
+    probe.Direction=receiver.normal;probe.TMin=0.f;probe.TMax=2.f*chartSide;
+    Payload first={};first.instanceID=receiver.instanceID;first.valid=kOutsideProbe;
+    TraceRay(gScene.rtAccel,RAY_FLAG_FORCE_NON_OPAQUE,0xff,0,getRayTypeCount(),0,probe,first);
+    if((first.valid & 3u)!=1u) return true;
+    Payload reverse={};reverse.instanceID=first.instanceID;reverse.valid=kReturnProbe;
+    probe.Direction=-receiver.normal;
+    TraceRay(gScene.rtAccel,RAY_FLAG_FORCE_NON_OPAQUE,0xff,0,getRayTypeCount(),0,probe,reverse);
+    return (reverse.valid & 3u)!=1u;
+}
+#endif
 
 [shader("raygeneration")]
 void rayGen()
@@ -78,7 +119,11 @@ void rayGen()
                     float distance=abs(dot(r.normal,data.position-gScene.camera.data.posW));
                     area=distance>1e-12f?pixelAreaScale*z*z*z/distance:0.f;
                 }
-                if(isfinite(area)&&area>0.f) cell.area=area;
+                bool supported=true;
+#if HRENDER_CAUSTIC_FOOTPRINT
+                if(world && boundaryNearPixel(pixel)) supported=accessibleReceiver(data.position,r);
+#endif
+                if(supported && isfinite(area)&&area>0.f) cell.area=area;
             }
         }
     }

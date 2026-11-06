@@ -1,0 +1,5229 @@
+{
+  "stage": "E / reference alignment",
+  "date": "2026-11-04",
+  "adapter": "NVIDIA GeForce RTX 4070 Laptop GPU",
+  "configuration": {
+    "resolution": [
+      1920,
+      1080
+    ],
+    "emittedPaths": 2600000,
+    "maxSegments": 24,
+    "alignmentMode": 3,
+    "nrd": false,
+    "lightingHistory": false,
+    "filmAccumulation": false,
+    "imageDenoising": false
+  },
+  "reference": {
+    "path": "E:\\HRenderResults\\SSPM-Box-GT-20261104\\gpu-65536-unlimited\\reference-65536.exr",
+    "sha256": "8099ee596c779a62c7d262ab5ca88d5fcb06c531638cb0a5a7b9e16a3ea21b9e",
+    "spp": 65536,
+    "method": "Mitsuba CUDA ptracer, unlimited depth; fixed primary Lambert view"
+  },
+  "quality": {
+    "D": {
+      "mode": 0,
+      "maxBounces": 10,
+      "photonCount": 2600000,
+      "seeds": [
+        1337,
+        2112,
+        4099,
+        7301,
+        104729,
+        65537,
+        8191,
+        12289
+      ],
+      "regions": {
+        "front": {
+          "meanYBias": -0.028281514637039984,
+          "singleFrameRmsY": 0.12300859278990785,
+          "seedSigmaY": 0.05200908790885924,
+          "seedSigmaRG": 0.0234953129483111,
+          "singleFrameBlock16RgError": 0.03851793660375323,
+          "zeroFraction": 0.0
+        },
+        "side": {
+          "meanYBias": -0.029300247530182122,
+          "singleFrameRmsY": 0.06500212689757076,
+          "seedSigmaY": 0.03770013714227405,
+          "seedSigmaRG": 0.024114399357113375,
+          "singleFrameBlock16RgError": 0.03300037056174843,
+          "zeroFraction": 0.0
+        },
+        "wall": {
+          "meanYBias": -0.038289493263960694,
+          "singleFrameRmsY": 0.15189060257505455,
+          "seedSigmaY": 0.050889187210013044,
+          "seedSigmaRG": 0.02666665643089297,
+          "singleFrameBlock16RgError": 0.047071718724346956,
+          "zeroFraction": 0.0
+        },
+        "floor": {
+          "meanYBias": -0.025203078385266697,
+          "singleFrameRmsY": 0.15699005593519735,
+          "seedSigmaY": 0.06672585979531381,
+          "seedSigmaRG": 0.03161860297690601,
+          "singleFrameBlock16RgError": 0.04833746159461914,
+          "zeroFraction": 0.0
+        }
+      },
+      "perSeed": [
+        {
+          "front": {
+            "meanRGB": [
+              0.7221141280065696,
+              0.630713332033364,
+              0.4662258606250197
+            ],
+            "referenceMeanRGB": [
+              0.7521618025893646,
+              0.648669931358447,
+              0.47107417848864264
+            ],
+            "meanYRelativeDifference": -0.029764759873359137,
+            "meanRGBRelativeDifference": [
+              -0.03994841865055365,
+              -0.027682182350395323,
+              -0.010292047590419684
+            ],
+            "pixelRelativeRmsRGB": 0.12807109238437983,
+            "pixelRelativeRmsY": 0.1244860854523394,
+            "block8RelativeRmsY": 0.08180997206668346,
+            "block16RelativeRmsY": 0.07261983998876922,
+            "block16AlbedoNormalizedRgRms": 0.03745283802346717,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.010096967196203838
+          },
+          "side": {
+            "meanRGB": [
+              0.673243291941701,
+              0.7098314837300986,
+              0.47201553146343184
+            ],
+            "referenceMeanRGB": [
+              0.7087998798123577,
+              0.739371742216268,
+              0.4823684142234929
+            ],
+            "meanYRelativeDifference": -0.04120582486535895,
+            "meanRGBRelativeDifference": [
+              -0.050164494779640356,
+              -0.039953188361814274,
+              -0.021462605043754635
+            ],
+            "pixelRelativeRmsRGB": 0.07262660053353921,
+            "pixelRelativeRmsY": 0.06890736368572856,
+            "block8RelativeRmsY": 0.06252380042741515,
+            "block16RelativeRmsY": 0.05885259834791142,
+            "block16AlbedoNormalizedRgRms": 0.033330909006813854,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.0
+          },
+          "wall": {
+            "meanRGB": [
+              0.6074326779322403,
+              0.4244653064078609,
+              0.30785940219474955
+            ],
+            "referenceMeanRGB": [
+              0.6378273156725762,
+              0.4336816688788675,
+              0.3085240801799427
+            ],
+            "meanYRelativeDifference": -0.02799172266249006,
+            "meanRGBRelativeDifference": [
+              -0.047653396136359216,
+              -0.02125144577780358,
+              -0.002154379602413825
+            ],
+            "pixelRelativeRmsRGB": 0.15137067807032628,
+            "pixelRelativeRmsY": 0.15154401840252987,
+            "block8RelativeRmsY": 0.09883084939100029,
+            "block16RelativeRmsY": 0.07485447719600259,
+            "block16AlbedoNormalizedRgRms": 0.04715174505574605,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.017150871568823882
+          },
+          "floor": {
+            "meanRGB": [
+              0.8898078359212986,
+              0.7372208395236454,
+              0.5603218041533647
+            ],
+            "referenceMeanRGB": [
+              0.9178146441904611,
+              0.7504285725171482,
+              0.5631038148475941
+            ],
+            "meanYRelativeDifference": -0.020196092077984673,
+            "meanRGBRelativeDifference": [
+              -0.03051466703700867,
+              -0.017600253344832617,
+              -0.004940493423903236
+            ],
+            "pixelRelativeRmsRGB": 0.16046593810029866,
+            "pixelRelativeRmsY": 0.15773219873310312,
+            "block8RelativeRmsY": 0.07722759425640888,
+            "block16RelativeRmsY": 0.05731421614385613,
+            "block16AlbedoNormalizedRgRms": 0.043541102171401384,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.2383139534883721
+          }
+        },
+        {
+          "front": {
+            "meanRGB": [
+              0.7212067264860774,
+              0.6283616480274941,
+              0.466917291622519
+            ],
+            "referenceMeanRGB": [
+              0.7521618025893646,
+              0.648669931358447,
+              0.47107417848864264
+            ],
+            "meanYRelativeDifference": -0.03253882227644156,
+            "meanRGBRelativeDifference": [
+              -0.04115481003784338,
+              -0.03130757624054381,
+              -0.008824272388396004
+            ],
+            "pixelRelativeRmsRGB": 0.12691435270238677,
+            "pixelRelativeRmsY": 0.12252690760310189,
+            "block8RelativeRmsY": 0.07823001892941553,
+            "block16RelativeRmsY": 0.06775288146756987,
+            "block16AlbedoNormalizedRgRms": 0.03756793766720951,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.007629461522591294
+          },
+          "side": {
+            "meanRGB": [
+              0.6813545250872721,
+              0.7202266435396104,
+              0.4784282274204388
+            ],
+            "referenceMeanRGB": [
+              0.7087998798123577,
+              0.739371742216268,
+              0.4823684142234929
+            ],
+            "meanYRelativeDifference": -0.027735517533133303,
+            "meanRGBRelativeDifference": [
+              -0.03872087948484315,
+              -0.025893738675040634,
+              -0.008168417928850036
+            ],
+            "pixelRelativeRmsRGB": 0.07074364271609504,
+            "pixelRelativeRmsY": 0.06478817012030127,
+            "block8RelativeRmsY": 0.05853162962753854,
+            "block16RelativeRmsY": 0.05459860200255611,
+            "block16AlbedoNormalizedRgRms": 0.03284312771441318,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.0
+          },
+          "wall": {
+            "meanRGB": [
+              0.605728655777275,
+              0.4205676494445534,
+              0.30278042380635267
+            ],
+            "referenceMeanRGB": [
+              0.6378273156725762,
+              0.4336816688788675,
+              0.3085240801799427
+            ],
+            "meanYRelativeDifference": -0.0355050369202653,
+            "meanRGBRelativeDifference": [
+              -0.050325000366994055,
+              -0.030238814262580793,
+              -0.01861655780722249
+            ],
+            "pixelRelativeRmsRGB": 0.15162419315805853,
+            "pixelRelativeRmsY": 0.15158608830742948,
+            "block8RelativeRmsY": 0.09941988951525503,
+            "block16RelativeRmsY": 0.07909812276905138,
+            "block16AlbedoNormalizedRgRms": 0.04837022263583184,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.01663661256929139
+          },
+          "floor": {
+            "meanRGB": [
+              0.8775382622660592,
+              0.7299925151242073,
+              0.552636224335536
+            ],
+            "referenceMeanRGB": [
+              0.9178146441904611,
+              0.7504285725171482,
+              0.5631038148475941
+            ],
+            "meanYRelativeDifference": -0.030983426271159464,
+            "meanRGBRelativeDifference": [
+              -0.04388291489936602,
+              -0.027232515047225236,
+              -0.018589095360490693
+            ],
+            "pixelRelativeRmsRGB": 0.16107244336810186,
+            "pixelRelativeRmsY": 0.1588926185723479,
+            "block8RelativeRmsY": 0.0852911188269089,
+            "block16RelativeRmsY": 0.058641097796170764,
+            "block16AlbedoNormalizedRgRms": 0.04960271904424617,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.21784883720930232
+          }
+        },
+        {
+          "front": {
+            "meanRGB": [
+              0.7148318253800331,
+              0.6282564236105952,
+              0.46092563086658356
+            ],
+            "referenceMeanRGB": [
+              0.7521618025893646,
+              0.648669931358447,
+              0.47107417848864264
+            ],
+            "meanYRelativeDifference": -0.035371016084645324,
+            "meanRGBRelativeDifference": [
+              -0.04963024854601861,
+              -0.03146979189416366,
+              -0.021543417333165782
+            ],
+            "pixelRelativeRmsRGB": 0.1284310958588265,
+            "pixelRelativeRmsY": 0.12305732174315621,
+            "block8RelativeRmsY": 0.07865351523249038,
+            "block16RelativeRmsY": 0.06824938507744127,
+            "block16AlbedoNormalizedRgRms": 0.03950005651029406,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.008405199092221993
+          },
+          "side": {
+            "meanRGB": [
+              0.684802198141639,
+              0.7140479746886662,
+              0.47517418298531094
+            ],
+            "referenceMeanRGB": [
+              0.7087998798123577,
+              0.739371742216268,
+              0.4823684142234929
+            ],
+            "meanYRelativeDifference": -0.03322461171950586,
+            "meanRGBRelativeDifference": [
+              -0.03385678010706161,
+              -0.03425038594482088,
+              -0.014914391212291767
+            ],
+            "pixelRelativeRmsRGB": 0.06826941165533672,
+            "pixelRelativeRmsY": 0.06494505250960024,
+            "block8RelativeRmsY": 0.05800289737834286,
+            "block16RelativeRmsY": 0.05455556812238844,
+            "block16AlbedoNormalizedRgRms": 0.0312906367390512,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.0
+          },
+          "wall": {
+            "meanRGB": [
+              0.6060234069710766,
+              0.4236132900547123,
+              0.3051395748600544
+            ],
+            "referenceMeanRGB": [
+              0.6378273156725762,
+              0.4336816688788675,
+              0.3085240801799427
+            ],
+            "meanYRelativeDifference": -0.030353334742677318,
+            "meanRGBRelativeDifference": [
+              -0.04986288282113327,
+              -0.02321605810589933,
+              -0.010969987554664606
+            ],
+            "pixelRelativeRmsRGB": 0.1468666176719932,
+            "pixelRelativeRmsY": 0.14665926245576297,
+            "block8RelativeRmsY": 0.09327997774492933,
+            "block16RelativeRmsY": 0.07379808219456428,
+            "block16AlbedoNormalizedRgRms": 0.045606398729049855,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.015734989648033125
+          },
+          "floor": {
+            "meanRGB": [
+              0.9000326518090659,
+              0.7467492872268655,
+              0.5678014041084882
+            ],
+            "referenceMeanRGB": [
+              0.9178146441904611,
+              0.7504285725171482,
+              0.5631038148475941
+            ],
+            "meanYRelativeDifference": -0.007861215607947947,
+            "meanRGBRelativeDifference": [
+              -0.019374273982171508,
+              -0.004902912049232544,
+              0.00834231475090541
+            ],
+            "pixelRelativeRmsRGB": 0.15595013482975345,
+            "pixelRelativeRmsY": 0.1540159330507823,
+            "block8RelativeRmsY": 0.07564432751238485,
+            "block16RelativeRmsY": 0.05133875625008118,
+            "block16AlbedoNormalizedRgRms": 0.0368990969724218,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.2486046511627907
+          }
+        },
+        {
+          "front": {
+            "meanRGB": [
+              0.7266232663327845,
+              0.6371792377390418,
+              0.47083324583124714
+            ],
+            "referenceMeanRGB": [
+              0.7521618025893646,
+              0.648669931358447,
+              0.47107417848864264
+            ],
+            "meanYRelativeDifference": -0.020772264971037346,
+            "meanRGBRelativeDifference": [
+              -0.03395351394960777,
+              -0.01771423811080819,
+              -0.0005114537548385201
+            ],
+            "pixelRelativeRmsRGB": 0.1300675539988529,
+            "pixelRelativeRmsY": 0.12521681877923221,
+            "block8RelativeRmsY": 0.0813274533854785,
+            "block16RelativeRmsY": 0.07013159393269176,
+            "block16AlbedoNormalizedRgRms": 0.03563529223199775,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.013047245719001444
+          },
+          "side": {
+            "meanRGB": [
+              0.6874766006814308,
+              0.7318259056379323,
+              0.4844550640220033
+            ],
+            "referenceMeanRGB": [
+              0.7087998798123577,
+              0.739371742216268,
+              0.4823684142234929
+            ],
+            "meanYRelativeDifference": -0.013690646961389663,
+            "meanRGBRelativeDifference": [
+              -0.030083638186524375,
+              -0.010205741100839272,
+              0.004325842524057988
+            ],
+            "pixelRelativeRmsRGB": 0.06471716734428631,
+            "pixelRelativeRmsY": 0.05935719384972866,
+            "block8RelativeRmsY": 0.05201708144444947,
+            "block16RelativeRmsY": 0.04819704862918932,
+            "block16AlbedoNormalizedRgRms": 0.038062457395509994,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.0
+          },
+          "wall": {
+            "meanRGB": [
+              0.5985536002690031,
+              0.4186827223790016,
+              0.3032048354763183
+            ],
+            "referenceMeanRGB": [
+              0.6378273156725762,
+              0.4336816688788675,
+              0.3085240801799427
+            ],
+            "meanYRelativeDifference": -0.041578948746074595,
+            "meanRGBRelativeDifference": [
+              -0.06157421364458149,
+              -0.03458515214313862,
+              -0.017240938537186445
+            ],
+            "pixelRelativeRmsRGB": 0.1493103875423465,
+            "pixelRelativeRmsY": 0.14817746091810394,
+            "block8RelativeRmsY": 0.09707441656217004,
+            "block16RelativeRmsY": 0.07843723568347773,
+            "block16AlbedoNormalizedRgRms": 0.048574045885588904,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.01582849128431176
+          },
+          "floor": {
+            "meanRGB": [
+              0.8667318585826908,
+              0.7357639411299728,
+              0.5520023808559013
+            ],
+            "referenceMeanRGB": [
+              0.9178146441904611,
+              0.7504285725171482,
+              0.5631038148475941
+            ],
+            "meanYRelativeDifference": -0.02867333947636208,
+            "meanRGBRelativeDifference": [
+              -0.055656973803056786,
+              -0.01954167514968963,
+              -0.019714719913054513
+            ],
+            "pixelRelativeRmsRGB": 0.16034494782228964,
+            "pixelRelativeRmsY": 0.15593730991534593,
+            "block8RelativeRmsY": 0.08147775594918508,
+            "block16RelativeRmsY": 0.06277314852571671,
+            "block16AlbedoNormalizedRgRms": 0.06204364588532827,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.21906976744186046
+          }
+        },
+        {
+          "front": {
+            "meanRGB": [
+              0.7175521507182268,
+              0.627238658692189,
+              0.4607804063244753
+            ],
+            "referenceMeanRGB": [
+              0.7521618025893646,
+              0.648669931358447,
+              0.47107417848864264
+            ],
+            "meanYRelativeDifference": -0.0356143079315544,
+            "meanRGBRelativeDifference": [
+              -0.04601357281371099,
+              -0.033038794663067805,
+              -0.02185170114225543
+            ],
+            "pixelRelativeRmsRGB": 0.1293061120809144,
+            "pixelRelativeRmsY": 0.12538826951173032,
+            "block8RelativeRmsY": 0.08243075911193679,
+            "block16RelativeRmsY": 0.07254362751260257,
+            "block16AlbedoNormalizedRgRms": 0.03417912923890206,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.009572931710336291
+          },
+          "side": {
+            "meanRGB": [
+              0.6781813579974517,
+              0.7185843812010143,
+              0.4750479445917067
+            ],
+            "referenceMeanRGB": [
+              0.7087998798123577,
+              0.739371742216268,
+              0.4823684142234929
+            ],
+            "meanYRelativeDifference": -0.030665896010740767,
+            "meanRGBRelativeDifference": [
+              -0.043197696115597095,
+              -0.028114897863074306,
+              -0.015176096560075458
+            ],
+            "pixelRelativeRmsRGB": 0.06973301854796726,
+            "pixelRelativeRmsY": 0.06476288219931976,
+            "block8RelativeRmsY": 0.05699301870610457,
+            "block16RelativeRmsY": 0.05239182108862598,
+            "block16AlbedoNormalizedRgRms": 0.03221000316713644,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.0
+          },
+          "wall": {
+            "meanRGB": [
+              0.6008321313869815,
+              0.4210351850414757,
+              0.3048622643216924
+            ],
+            "referenceMeanRGB": [
+              0.6378273156725762,
+              0.4336816688788675,
+              0.3085240801799427
+            ],
+            "meanYRelativeDifference": -0.03669361659439141,
+            "meanRGBRelativeDifference": [
+              -0.05800188135025852,
+              -0.029160752563245018,
+              -0.011868817034037082
+            ],
+            "pixelRelativeRmsRGB": 0.15228746361977205,
+            "pixelRelativeRmsY": 0.15237973398178042,
+            "block8RelativeRmsY": 0.0993263527640399,
+            "block16RelativeRmsY": 0.07794915873155002,
+            "block16AlbedoNormalizedRgRms": 0.04439538056459479,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.016082281439925197
+          },
+          "floor": {
+            "meanRGB": [
+              0.8701628325948881,
+              0.7178505934480318,
+              0.5486164779579916
+            ],
+            "referenceMeanRGB": [
+              0.9178146441904611,
+              0.7504285725171482,
+              0.5631038148475941
+            ],
+            "meanYRelativeDifference": -0.04463039175523542,
+            "meanRGBRelativeDifference": [
+              -0.051918774555621994,
+              -0.04341249822063775,
+              -0.025727648273033865
+            ],
+            "pixelRelativeRmsRGB": 0.16192407055866168,
+            "pixelRelativeRmsY": 0.15950363569840004,
+            "block8RelativeRmsY": 0.08723824463131831,
+            "block16RelativeRmsY": 0.06833292828714764,
+            "block16AlbedoNormalizedRgRms": 0.04621400770322496,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.1966860465116279
+          }
+        },
+        {
+          "front": {
+            "meanRGB": [
+              0.7222083710039033,
+              0.6399743027492285,
+              0.4710566832978922
+            ],
+            "referenceMeanRGB": [
+              0.7521618025893646,
+              0.648669931358447,
+              0.47107417848864264
+            ],
+            "meanYRelativeDifference": -0.01913578839772101,
+            "meanRGBRelativeDifference": [
+              -0.039823122474904604,
+              -0.013405320932647569,
+              -3.7138929598223847e-05
+            ],
+            "pixelRelativeRmsRGB": 0.12401804960288781,
+            "pixelRelativeRmsY": 0.11851148590742355,
+            "block8RelativeRmsY": 0.07153826382290504,
+            "block16RelativeRmsY": 0.05945204553697933,
+            "block16AlbedoNormalizedRgRms": 0.04187753054190144,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.009073653806478234
+          },
+          "side": {
+            "meanRGB": [
+              0.6824267950083877,
+              0.7219791034732944,
+              0.4800526943695774
+            ],
+            "referenceMeanRGB": [
+              0.7087998798123577,
+              0.739371742216268,
+              0.4823684142234929
+            ],
+            "meanYRelativeDifference": -0.025497559443345974,
+            "meanRGBRelativeDifference": [
+              -0.03720808306422374,
+              -0.023523537281583295,
+              -0.004800728624910655
+            ],
+            "pixelRelativeRmsRGB": 0.06925614372559655,
+            "pixelRelativeRmsY": 0.06459344511867003,
+            "block8RelativeRmsY": 0.05782178512509883,
+            "block16RelativeRmsY": 0.054459284719468856,
+            "block16AlbedoNormalizedRgRms": 0.03246268798591182,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.0
+          },
+          "wall": {
+            "meanRGB": [
+              0.6013896923231822,
+              0.4179417679824643,
+              0.3056037789282456
+            ],
+            "referenceMeanRGB": [
+              0.6378273156725762,
+              0.4336816688788675,
+              0.3085240801799427
+            ],
+            "meanYRelativeDifference": -0.041052876610616185,
+            "meanRGBRelativeDifference": [
+              -0.05712772478389594,
+              -0.03629367350732904,
+              -0.009465391647854204
+            ],
+            "pixelRelativeRmsRGB": 0.15123096092088711,
+            "pixelRelativeRmsY": 0.15137060574421102,
+            "block8RelativeRmsY": 0.09936435381274972,
+            "block16RelativeRmsY": 0.07844421452165844,
+            "block16AlbedoNormalizedRgRms": 0.04518681627120238,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.014292392974019902
+          },
+          "floor": {
+            "meanRGB": [
+              0.8795087563991547,
+              0.7369423528968595,
+              0.5591734371819469
+            ],
+            "referenceMeanRGB": [
+              0.9178146441904611,
+              0.7504285725171482,
+              0.5631038148475941
+            ],
+            "meanYRelativeDifference": -0.02339570634470578,
+            "meanRGBRelativeDifference": [
+              -0.04173597363451664,
+              -0.017971356787565007,
+              -0.006979845566684628
+            ],
+            "pixelRelativeRmsRGB": 0.16088556713244667,
+            "pixelRelativeRmsY": 0.15708688434222165,
+            "block8RelativeRmsY": 0.08258929993661458,
+            "block16RelativeRmsY": 0.058506806794291856,
+            "block16AlbedoNormalizedRgRms": 0.058231850444299384,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.24604651162790697
+          }
+        },
+        {
+          "front": {
+            "meanRGB": [
+              0.7180777460743724,
+              0.6330829470651234,
+              0.4660220975603594
+            ],
+            "referenceMeanRGB": [
+              0.7521618025893646,
+              0.648669931358447,
+              0.47107417848864264
+            ],
+            "meanYRelativeDifference": -0.028515383394966065,
+            "meanRGBRelativeDifference": [
+              -0.045314793170373346,
+              -0.02402914570231629,
+              -0.010724597439180306
+            ],
+            "pixelRelativeRmsRGB": 0.12663287488630484,
+            "pixelRelativeRmsY": 0.12122008106563908,
+            "block8RelativeRmsY": 0.07606842844121821,
+            "block16RelativeRmsY": 0.06580899948880942,
+            "block16AlbedoNormalizedRgRms": 0.03940783059385877,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.007518052403548587
+          },
+          "side": {
+            "meanRGB": [
+              0.6797173911338064,
+              0.7184626053419328,
+              0.4768036400933214
+            ],
+            "referenceMeanRGB": [
+              0.7087998798123577,
+              0.739371742216268,
+              0.4823684142234929
+            ],
+            "meanYRelativeDifference": -0.030153199253362573,
+            "meanRGBRelativeDifference": [
+              -0.04103060610880804,
+              -0.028279599666143573,
+              -0.011536356788886315
+            ],
+            "pixelRelativeRmsRGB": 0.07010895368439403,
+            "pixelRelativeRmsY": 0.06610373875803657,
+            "block8RelativeRmsY": 0.05921994673922752,
+            "block16RelativeRmsY": 0.05479857477308747,
+            "block16AlbedoNormalizedRgRms": 0.034281913396940304,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.0
+          },
+          "wall": {
+            "meanRGB": [
+              0.5959964687992797,
+              0.41315488977455894,
+              0.29994853552728684
+            ],
+            "referenceMeanRGB": [
+              0.6378273156725762,
+              0.4336816688788675,
+              0.3085240801799427
+            ],
+            "meanYRelativeDifference": -0.05168960081471452,
+            "meanRGBRelativeDifference": [
+              -0.06558334183161585,
+              -0.047331442800829904,
+              -0.027795381960637577
+            ],
+            "pixelRelativeRmsRGB": 0.15826902369210924,
+            "pixelRelativeRmsY": 0.16016508494337875,
+            "block8RelativeRmsY": 0.11259073062032263,
+            "block16RelativeRmsY": 0.0966003031910459,
+            "block16AlbedoNormalizedRgRms": 0.04338649189266202,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.015133907700527617
+          },
+          "floor": {
+            "meanRGB": [
+              0.8783633573318637,
+              0.7385312346490317,
+              0.5604057107744522
+            ],
+            "referenceMeanRGB": [
+              0.9178146441904611,
+              0.7504285725171482,
+              0.5631038148475941
+            ],
+            "meanYRelativeDifference": -0.022124717029722074,
+            "meanRGBRelativeDifference": [
+              -0.0429839370163837,
+              -0.015854057672950117,
+              -0.004791486049285809
+            ],
+            "pixelRelativeRmsRGB": 0.1612169907521275,
+            "pixelRelativeRmsY": 0.1567283959027123,
+            "block8RelativeRmsY": 0.08344012250350066,
+            "block16RelativeRmsY": 0.06340215818197725,
+            "block16AlbedoNormalizedRgRms": 0.06128528913437931,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.21982558139534883
+          }
+        },
+        {
+          "front": {
+            "meanRGB": [
+              0.7190509898090255,
+              0.6361766306121054,
+              0.46873456296316734
+            ],
+            "referenceMeanRGB": [
+              0.7521618025893646,
+              0.648669931358447,
+              0.47107417848864264
+            ],
+            "meanYRelativeDifference": -0.02453977416659414,
+            "meanRGBRelativeDifference": [
+              -0.04402086448202114,
+              -0.019259873384570247,
+              -0.004966554382117794
+            ],
+            "pixelRelativeRmsRGB": 0.1290205696205288,
+            "pixelRelativeRmsY": 0.12351286583477503,
+            "block8RelativeRmsY": 0.07981912606602337,
+            "block16RelativeRmsY": 0.06857047799965733,
+            "block16AlbedoNormalizedRgRms": 0.04252287802239507,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.010447699608004951
+          },
+          "side": {
+            "meanRGB": [
+              0.6784479929127092,
+              0.716812071629933,
+              0.47635701717664125
+            ],
+            "referenceMeanRGB": [
+              0.7087998798123577,
+              0.739371742216268,
+              0.4823684142234929
+            ],
+            "meanYRelativeDifference": -0.03222872445461966,
+            "meanRGBRelativeDifference": [
+              -0.042821518123964175,
+              -0.030511945883558322,
+              -0.012462252646721628
+            ],
+            "pixelRelativeRmsRGB": 0.06980537767333128,
+            "pixelRelativeRmsY": 0.06617473539023354,
+            "block8RelativeRmsY": 0.059900212137234274,
+            "block16RelativeRmsY": 0.05644165330233856,
+            "block16AlbedoNormalizedRgRms": 0.029521229088210612,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.0
+          },
+          "wall": {
+            "meanRGB": [
+              0.5937084395794466,
+              0.4202909839901284,
+              0.3023714258964312
+            ],
+            "referenceMeanRGB": [
+              0.6378273156725762,
+              0.4336816688788675,
+              0.3085240801799427
+            ],
+            "meanYRelativeDifference": -0.04145080902045617,
+            "meanRGBRelativeDifference": [
+              -0.06917056546348621,
+              -0.03087676018992469,
+              -0.01994221741111124
+            ],
+            "pixelRelativeRmsRGB": 0.15434607605657819,
+            "pixelRelativeRmsY": 0.15287613380812365,
+            "block8RelativeRmsY": 0.10174912532194237,
+            "block16RelativeRmsY": 0.08143156226703725,
+            "block16AlbedoNormalizedRgRms": 0.053902648760099814,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.015674881453282576
+          },
+          "floor": {
+            "meanRGB": [
+              0.8920801178868427,
+              0.7322163042131552,
+              0.5650763090734565
+            ],
+            "referenceMeanRGB": [
+              0.9178146441904611,
+              0.7504285725171482,
+              0.5631038148475941
+            ],
+            "meanYRelativeDifference": -0.02375973851901725,
+            "meanRGBRelativeDifference": [
+              -0.028038914465476794,
+              -0.024269156280795623,
+              0.00350289622242439
+            ],
+            "pixelRelativeRmsRGB": 0.1575451642750402,
+            "pixelRelativeRmsY": 0.15595470231321948,
+            "block8RelativeRmsY": 0.08075130237021476,
+            "block16RelativeRmsY": 0.05551041950307581,
+            "block16AlbedoNormalizedRgRms": 0.028881981401651782,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.23732558139534884
+          }
+        }
+      ]
+    },
+    "D24": {
+      "mode": 0,
+      "maxBounces": 24,
+      "photonCount": 2600000,
+      "seeds": [
+        1337,
+        2112,
+        4099,
+        7301,
+        104729,
+        65537,
+        8191,
+        12289
+      ],
+      "regions": {
+        "front": {
+          "meanYBias": -0.004360214171445387,
+          "singleFrameRmsY": 0.12009183907033481,
+          "seedSigmaY": 0.052211110577984846,
+          "seedSigmaRG": 0.02531289501788666,
+          "singleFrameBlock16RgError": 0.03463053571780998,
+          "zeroFraction": 0.0
+        },
+        "side": {
+          "meanYBias": -0.00558745454754761,
+          "singleFrameRmsY": 0.058703183380070155,
+          "seedSigmaY": 0.03805070572418858,
+          "seedSigmaRG": 0.025881361460439574,
+          "singleFrameBlock16RgError": 0.0335926671979534,
+          "zeroFraction": 0.0
+        },
+        "wall": {
+          "meanYBias": -0.007755600778091565,
+          "singleFrameRmsY": 0.14790438952574883,
+          "seedSigmaY": 0.05107692636259215,
+          "seedSigmaRG": 0.02840180187680171,
+          "singleFrameBlock16RgError": 0.03763519417211942,
+          "zeroFraction": 0.0
+        },
+        "floor": {
+          "meanYBias": -0.0018768520745801043,
+          "singleFrameRmsY": 0.15520272096278295,
+          "seedSigmaY": 0.0668791831454454,
+          "seedSigmaRG": 0.032940315267212826,
+          "singleFrameBlock16RgError": 0.04109427567456005,
+          "zeroFraction": 0.0
+        }
+      },
+      "perSeed": [
+        {
+          "front": {
+            "meanRGB": [
+              0.7496346494070348,
+              0.6439117594790356,
+              0.46928261836005014
+            ],
+            "referenceMeanRGB": [
+              0.7521618025893646,
+              0.648669931358447,
+              0.47107417848864264
+            ],
+            "meanYRelativeDifference": -0.0061863169682763175,
+            "meanRGBRelativeDifference": [
+              -0.003359853124194623,
+              -0.0073352743042163215,
+              -0.0038031380415296523
+            ],
+            "pixelRelativeRmsRGB": 0.12463454191669356,
+            "pixelRelativeRmsY": 0.12136893920002703,
+            "block8RelativeRmsY": 0.07693147109468021,
+            "block16RelativeRmsY": 0.06710618325525493,
+            "block16AlbedoNormalizedRgRms": 0.03578875870710323,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.016756756756756756
+          },
+          "side": {
+            "meanRGB": [
+              0.6988775321111743,
+              0.7257191984067883,
+              0.47621629895846246
+            ],
+            "referenceMeanRGB": [
+              0.7087998798123577,
+              0.739371742216268,
+              0.4823684142234929
+            ],
+            "meanYRelativeDifference": -0.01724441863275672,
+            "meanRGBRelativeDifference": [
+              -0.01399879992052222,
+              -0.018465060307222614,
+              -0.012753976180082227
+            ],
+            "pixelRelativeRmsRGB": 0.06160453773410048,
+            "pixelRelativeRmsY": 0.058195896949835256,
+            "block8RelativeRmsY": 0.05023050713102953,
+            "block16RelativeRmsY": 0.045764696182950274,
+            "block16AlbedoNormalizedRgRms": 0.0333632872282371,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.0
+          },
+          "wall": {
+            "meanRGB": [
+              0.6366157317132898,
+              0.4360714362757459,
+              0.3108901136206146
+            ],
+            "referenceMeanRGB": [
+              0.6378273156725762,
+              0.4336816688788675,
+              0.3085240801799427
+            ],
+            "meanYRelativeDifference": 0.0034663350072330346,
+            "meanRGBRelativeDifference": [
+              -0.0018995485604264006,
+              0.005510418282276719,
+              0.007668877707347477
+            ],
+            "pixelRelativeRmsRGB": 0.1473185359347804,
+            "pixelRelativeRmsY": 0.14938008982535664,
+            "block8RelativeRmsY": 0.09548255356918088,
+            "block16RelativeRmsY": 0.07048144118961203,
+            "block16AlbedoNormalizedRgRms": 0.04031429703739137,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.020750684565551326
+          },
+          "floor": {
+            "meanRGB": [
+              0.929306067009998,
+              0.7539586291791395,
+              0.567684497471119
+            ],
+            "referenceMeanRGB": [
+              0.9178146441904611,
+              0.7504285725171482,
+              0.5631038148475941
+            ],
+            "meanYRelativeDifference": 0.006858986232952002,
+            "meanRGBRelativeDifference": [
+              0.012520417812327045,
+              0.004704054178201744,
+              0.008134703588830616
+            ],
+            "pixelRelativeRmsRGB": 0.1583757754273535,
+            "pixelRelativeRmsY": 0.15617234212265785,
+            "block8RelativeRmsY": 0.0741571762503066,
+            "block16RelativeRmsY": 0.05351113396007781,
+            "block16AlbedoNormalizedRgRms": 0.03381478811503244,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.2844767441860465
+          }
+        },
+        {
+          "front": {
+            "meanRGB": [
+              0.7467404896750115,
+              0.6416376850894979,
+              0.4704373952119848
+            ],
+            "referenceMeanRGB": [
+              0.7521618025893646,
+              0.648669931358447,
+              0.47107417848864264
+            ],
+            "meanYRelativeDifference": -0.009467219659147097,
+            "meanRGBRelativeDifference": [
+              -0.007207641887277294,
+              -0.010841023961480789,
+              -0.001351768587063762
+            ],
+            "pixelRelativeRmsRGB": 0.12350553973565837,
+            "pixelRelativeRmsY": 0.11894569644970236,
+            "block8RelativeRmsY": 0.07238211209455131,
+            "block16RelativeRmsY": 0.06080120629625763,
+            "block16AlbedoNormalizedRgRms": 0.038846891297270154,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.013410356921807304
+          },
+          "side": {
+            "meanRGB": [
+              0.7063173377902286,
+              0.7360718333118641,
+              0.482230919189969
+            ],
+            "referenceMeanRGB": [
+              0.7087998798123577,
+              0.739371742216268,
+              0.4823684142234929
+            ],
+            "meanYRelativeDifference": -0.0040567596106777515,
+            "meanRGBRelativeDifference": [
+              -0.003502458300058242,
+              -0.004463125537517043,
+              -0.0002850415356180358
+            ],
+            "pixelRelativeRmsRGB": 0.0653236424852791,
+            "pixelRelativeRmsY": 0.059850715368686615,
+            "block8RelativeRmsY": 0.05290198521625751,
+            "block16RelativeRmsY": 0.04845831233155227,
+            "block16AlbedoNormalizedRgRms": 0.03210360181185513,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.0
+          },
+          "wall": {
+            "meanRGB": [
+              0.6359013297959016,
+              0.4320231234346396,
+              0.30587462671198123
+            ],
+            "referenceMeanRGB": [
+              0.6378273156725762,
+              0.4336816688788675,
+              0.3085240801799427
+            ],
+            "meanYRelativeDifference": -0.003817881868283246,
+            "meanRGBRelativeDifference": [
+              -0.0030196039419284615,
+              -0.0038243383643939977,
+              -0.008587509494935364
+            ],
+            "pixelRelativeRmsRGB": 0.14671706722670963,
+            "pixelRelativeRmsY": 0.14796216846932986,
+            "block8RelativeRmsY": 0.09361094016134609,
+            "block16RelativeRmsY": 0.07146705162354296,
+            "block16AlbedoNormalizedRgRms": 0.04216955320363589,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.019428304281039203
+          },
+          "floor": {
+            "meanRGB": [
+              0.9083695751116719,
+              0.7473582651570093,
+              0.5579464004145459
+            ],
+            "referenceMeanRGB": [
+              0.9178146441904611,
+              0.7504285725171482,
+              0.5631038148475941
+            ],
+            "meanYRelativeDifference": -0.005924051844520606,
+            "meanRGBRelativeDifference": [
+              -0.01029082412072424,
+              -0.004091405195087661,
+              -0.009158905155782104
+            ],
+            "pixelRelativeRmsRGB": 0.1581300887553527,
+            "pixelRelativeRmsY": 0.15669004111324666,
+            "block8RelativeRmsY": 0.08028972633366903,
+            "block16RelativeRmsY": 0.04846221174262961,
+            "block16AlbedoNormalizedRgRms": 0.04097377628277292,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.2515697674418605
+          }
+        },
+        {
+          "front": {
+            "meanRGB": [
+              0.7444143054026389,
+              0.6435546886549552,
+              0.46475503127636897
+            ],
+            "referenceMeanRGB": [
+              0.7521618025893646,
+              0.648669931358447,
+              0.47107417848864264
+            ],
+            "meanYRelativeDifference": -0.00875850555161517,
+            "meanRGBRelativeDifference": [
+              -0.010300306609634324,
+              -0.007885740430081833,
+              -0.013414335790060794
+            ],
+            "pixelRelativeRmsRGB": 0.12290513103345967,
+            "pixelRelativeRmsY": 0.11842944768444692,
+            "block8RelativeRmsY": 0.0710164634777612,
+            "block16RelativeRmsY": 0.059310925862773006,
+            "block16AlbedoNormalizedRgRms": 0.03570528881535977,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.01264699814318135
+          },
+          "side": {
+            "meanRGB": [
+              0.7105964157002711,
+              0.7306415729708938,
+              0.4787586087337014
+            ],
+            "referenceMeanRGB": [
+              0.7087998798123577,
+              0.739371742216268,
+              0.4823684142234929
+            ],
+            "meanYRelativeDifference": -0.008571132355585931,
+            "meanRGBRelativeDifference": [
+              0.0025346165244681806,
+              -0.011807550582343729,
+              -0.007483503030774719
+            ],
+            "pixelRelativeRmsRGB": 0.06263959594220543,
+            "pixelRelativeRmsY": 0.0574004864697798,
+            "block8RelativeRmsY": 0.04902074335022595,
+            "block16RelativeRmsY": 0.04455834020836194,
+            "block16AlbedoNormalizedRgRms": 0.03663513788034187,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.0
+          },
+          "wall": {
+            "meanRGB": [
+              0.635577771484609,
+              0.43377552375586537,
+              0.30791349872217255
+            ],
+            "referenceMeanRGB": [
+              0.6378273156725762,
+              0.4336816688788675,
+              0.3085240801799427
+            ],
+            "meanYRelativeDifference": -0.0009725784005745197,
+            "meanRGBRelativeDifference": [
+              -0.0035268859340009673,
+              0.0002164142128500135,
+              -0.001979039877257005
+            ],
+            "pixelRelativeRmsRGB": 0.14229612743570402,
+            "pixelRelativeRmsY": 0.14404979924520664,
+            "block8RelativeRmsY": 0.08905930411410405,
+            "block16RelativeRmsY": 0.06804795460250468,
+            "block16AlbedoNormalizedRgRms": 0.038092745296222294,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.018286248580778736
+          },
+          "floor": {
+            "meanRGB": [
+              0.9294823436057845,
+              0.7594142475013816,
+              0.5715458630112021
+            ],
+            "referenceMeanRGB": [
+              0.9178146441904611,
+              0.7504285725171482,
+              0.5631038148475941
+            ],
+            "meanYRelativeDifference": 0.012319413163134563,
+            "meanRGBRelativeDifference": [
+              0.012712479027412682,
+              0.011974057642945235,
+              0.014991992490572814
+            ],
+            "pixelRelativeRmsRGB": 0.15592019452882364,
+            "pixelRelativeRmsY": 0.15424470675551782,
+            "block8RelativeRmsY": 0.07607081915275385,
+            "block16RelativeRmsY": 0.04864565198525697,
+            "block16AlbedoNormalizedRgRms": 0.03683566058647845,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.27744186046511626
+          }
+        },
+        {
+          "front": {
+            "meanRGB": [
+              0.7542375264781171,
+              0.6499188814563852,
+              0.4741944871439205
+            ],
+            "referenceMeanRGB": [
+              0.7521618025893646,
+              0.648669931358447,
+              0.47107417848864264
+            ],
+            "meanYRelativeDifference": 0.002371109758976253,
+            "meanRGBRelativeDifference": [
+              0.002759677348153966,
+              0.0019254015602707675,
+              0.006623815946118716
+            ],
+            "pixelRelativeRmsRGB": 0.1279929373894069,
+            "pixelRelativeRmsY": 0.1238087068621107,
+            "block8RelativeRmsY": 0.07925403206979782,
+            "block16RelativeRmsY": 0.06780414277299861,
+            "block16AlbedoNormalizedRgRms": 0.03196139875452384,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.018432019806065607
+          },
+          "side": {
+            "meanRGB": [
+              0.7111012502884805,
+              0.7471511521803507,
+              0.4878944612468096
+            ],
+            "referenceMeanRGB": [
+              0.7087998798123577,
+              0.739371742216268,
+              0.4823684142234929
+            ],
+            "meanYRelativeDifference": 0.009032530745048728,
+            "meanRGBRelativeDifference": [
+              0.0032468550597553048,
+              0.010521649016182133,
+              0.011456071459845507
+            ],
+            "pixelRelativeRmsRGB": 0.06300709039062208,
+            "pixelRelativeRmsY": 0.05952122549526986,
+            "block8RelativeRmsY": 0.052411538789913205,
+            "block16RelativeRmsY": 0.04865149784458421,
+            "block16AlbedoNormalizedRgRms": 0.03629271535861978,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.0
+          },
+          "wall": {
+            "meanRGB": [
+              0.6285883752680538,
+              0.4288966197257512,
+              0.30591669593269855
+            ],
+            "referenceMeanRGB": [
+              0.6378273156725762,
+              0.4336816688788675,
+              0.3085240801799427
+            ],
+            "meanYRelativeDifference": -0.011910605410066832,
+            "meanRGBRelativeDifference": [
+              -0.014485018401540484,
+              -0.011033551788080742,
+              -0.008451153134379163
+            ],
+            "pixelRelativeRmsRGB": 0.1420363638419084,
+            "pixelRelativeRmsY": 0.14333710817481596,
+            "block8RelativeRmsY": 0.08941797233202423,
+            "block16RelativeRmsY": 0.06828108211737662,
+            "block16AlbedoNormalizedRgRms": 0.03697317597004033,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.018052494490082147
+          },
+          "floor": {
+            "meanRGB": [
+              0.8984299381215906,
+              0.7508868455765553,
+              0.556321905101108
+            ],
+            "referenceMeanRGB": [
+              0.9178146441904611,
+              0.7504285725171482,
+              0.5631038148475941
+            ],
+            "meanYRelativeDifference": -0.005544518997653958,
+            "meanRGBRelativeDifference": [
+              -0.021120502044253642,
+              0.0006106817839703904,
+              -0.012043800037692232
+            ],
+            "pixelRelativeRmsRGB": 0.15575795774119772,
+            "pixelRelativeRmsY": 0.1532712924639,
+            "block8RelativeRmsY": 0.07663002824820586,
+            "block16RelativeRmsY": 0.05567430552274831,
+            "block16AlbedoNormalizedRgRms": 0.04183255464534227,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.25133720930232556
+          }
+        },
+        {
+          "front": {
+            "meanRGB": [
+              0.7447692835418274,
+              0.6432852438252711,
+              0.46460134842862094
+            ],
+            "referenceMeanRGB": [
+              0.7521618025893646,
+              0.648669931358447,
+              0.47107417848864264
+            ],
+            "meanYRelativeDifference": -0.008953587276779529,
+            "meanRGBRelativeDifference": [
+              -0.009828362756641007,
+              -0.008301120913527305,
+              -0.013740574957406104
+            ],
+            "pixelRelativeRmsRGB": 0.12394913403138143,
+            "pixelRelativeRmsY": 0.12057921836245358,
+            "block8RelativeRmsY": 0.0750050101662437,
+            "block16RelativeRmsY": 0.064103386195162,
+            "block16AlbedoNormalizedRgRms": 0.03258139338748736,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.014231483391788735
+          },
+          "side": {
+            "meanRGB": [
+              0.7025175448811443,
+              0.7335235333741458,
+              0.478543649086279
+            ],
+            "referenceMeanRGB": [
+              0.7087998798123577,
+              0.739371742216268,
+              0.4823684142234929
+            ],
+            "meanYRelativeDifference": -0.008111826086309448,
+            "meanRGBRelativeDifference": [
+              -0.008863340852818147,
+              -0.00790970023359594,
+              -0.007929136785149837
+            ],
+            "pixelRelativeRmsRGB": 0.06275834414900038,
+            "pixelRelativeRmsY": 0.05798135615651457,
+            "block8RelativeRmsY": 0.04916505498813704,
+            "block16RelativeRmsY": 0.043883971886065486,
+            "block16AlbedoNormalizedRgRms": 0.03257279309798421,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.0
+          },
+          "wall": {
+            "meanRGB": [
+              0.6325792391674955,
+              0.4321723507268789,
+              0.308003444019037
+            ],
+            "referenceMeanRGB": [
+              0.6378273156725762,
+              0.4336816688788675,
+              0.3085240801799427
+            ],
+            "meanYRelativeDifference": -0.0047704546372521195,
+            "meanRGBRelativeDifference": [
+              -0.008228052289586785,
+              -0.0034802442904502406,
+              -0.001687505755148977
+            ],
+            "pixelRelativeRmsRGB": 0.14556041876874545,
+            "pixelRelativeRmsY": 0.14815834567633096,
+            "block8RelativeRmsY": 0.09262015840665491,
+            "block16RelativeRmsY": 0.0691146638045058,
+            "block16AlbedoNormalizedRgRms": 0.032634210715725906,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.018292927269084353
+          },
+          "floor": {
+            "meanRGB": [
+              0.9074940293299597,
+              0.732611725086043,
+              0.5527943302465733
+            ],
+            "referenceMeanRGB": [
+              0.9178146441904611,
+              0.7504285725171482,
+              0.5631038148475941
+            ],
+            "meanYRelativeDifference": -0.02029944298578179,
+            "meanRGBRelativeDifference": [
+              -0.011244770309373875,
+              -0.023742229552031202,
+              -0.018308319583682953
+            ],
+            "pixelRelativeRmsRGB": 0.15801342926035059,
+            "pixelRelativeRmsY": 0.1556878186321679,
+            "block8RelativeRmsY": 0.07962862171704388,
+            "block16RelativeRmsY": 0.05759386005521671,
+            "block16AlbedoNormalizedRgRms": 0.043619211723382005,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.23587209302325582
+          }
+        },
+        {
+          "front": {
+            "meanRGB": [
+              0.7495226959695712,
+              0.6534979511011942,
+              0.47448320201814653
+            ],
+            "referenceMeanRGB": [
+              0.7521618025893646,
+              0.648669931358447,
+              0.47107417848864264
+            ],
+            "meanYRelativeDifference": 0.004770172040782894,
+            "meanRGBRelativeDifference": [
+              -0.003508695350798341,
+              0.0074429528938337874,
+              0.007236702169584275
+            ],
+            "pixelRelativeRmsRGB": 0.12145414034280304,
+            "pixelRelativeRmsY": 0.11742620900036468,
+            "block8RelativeRmsY": 0.06992153391734751,
+            "block16RelativeRmsY": 0.057585514137198694,
+            "block16AlbedoNormalizedRgRms": 0.033571465070810345,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.015523003919950484
+          },
+          "side": {
+            "meanRGB": [
+              0.7074242808336801,
+              0.738193083882531,
+              0.48392289942517913
+            ],
+            "referenceMeanRGB": [
+              0.7087998798123577,
+              0.739371742216268,
+              0.4823684142234929
+            ],
+            "meanYRelativeDifference": -0.0014324111472056034,
+            "meanRGBRelativeDifference": [
+              -0.0019407438091577633,
+              -0.0015941349478734157,
+              0.003222609847264968
+            ],
+            "pixelRelativeRmsRGB": 0.0637549920629857,
+            "pixelRelativeRmsY": 0.05920576077749101,
+            "block8RelativeRmsY": 0.05167598997995897,
+            "block16RelativeRmsY": 0.04777521967626208,
+            "block16AlbedoNormalizedRgRms": 0.0327014593094408,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.0
+          },
+          "wall": {
+            "meanRGB": [
+              0.6305856037277628,
+              0.42831062807491355,
+              0.3084374834843025
+            ],
+            "referenceMeanRGB": [
+              0.6378273156725762,
+              0.4336816688788675,
+              0.3085240801799427
+            ],
+            "meanYRelativeDifference": -0.011509982094241145,
+            "meanRGBRelativeDifference": [
+              -0.011353718736829443,
+              -0.012384754047453539,
+              -0.0002806805082756769
+            ],
+            "pixelRelativeRmsRGB": 0.14468905220629094,
+            "pixelRelativeRmsY": 0.14652359721382463,
+            "block8RelativeRmsY": 0.09169060985851793,
+            "block16RelativeRmsY": 0.06790738666204227,
+            "block16AlbedoNormalizedRgRms": 0.03643388136030054,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.01670339945234756
+          },
+          "floor": {
+            "meanRGB": [
+              0.9147389798767345,
+              0.7512855219442484,
+              0.5635235688194286
+            ],
+            "referenceMeanRGB": [
+              0.9178146441904611,
+              0.7504285725171482,
+              0.5631038148475941
+            ],
+            "meanYRelativeDifference": -1.3838063944726642e-05,
+            "meanRGBRelativeDifference": [
+              -0.0033510734800265007,
+              0.0011419466935083111,
+              0.0007454291034203475
+            ],
+            "pixelRelativeRmsRGB": 0.15830053467981733,
+            "pixelRelativeRmsY": 0.15535183167211988,
+            "block8RelativeRmsY": 0.07890927546794485,
+            "block16RelativeRmsY": 0.05144646081461742,
+            "block16AlbedoNormalizedRgRms": 0.04823896105816681,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.28854651162790695
+          }
+        },
+        {
+          "front": {
+            "meanRGB": [
+              0.7423418125263657,
+              0.6455350719176791,
+              0.46929956390768174
+            ],
+            "referenceMeanRGB": [
+              0.7521618025893646,
+              0.648669931358447,
+              0.47107417848864264
+            ],
+            "meanYRelativeDifference": -0.00677648290457622,
+            "meanRGBRelativeDifference": [
+              -0.013055688322902048,
+              -0.0048327497379180295,
+              -0.0037671658987007417
+            ],
+            "pixelRelativeRmsRGB": 0.12235621916048085,
+            "pixelRelativeRmsY": 0.11825480173015454,
+            "block8RelativeRmsY": 0.07119774018923819,
+            "block16RelativeRmsY": 0.0600347634093192,
+            "block16AlbedoNormalizedRgRms": 0.03227492562931489,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.010361048070971735
+          },
+          "side": {
+            "meanRGB": [
+              0.7064906199315039,
+              0.7327877147026428,
+              0.48010709254912964
+            ],
+            "referenceMeanRGB": [
+              0.7087998798123577,
+              0.739371742216268,
+              0.4823684142234929
+            ],
+            "meanYRelativeDifference": -0.007508033726225882,
+            "meanRGBRelativeDifference": [
+              -0.003257985711658362,
+              -0.00890489470680822,
+              -0.004687955528770438
+            ],
+            "pixelRelativeRmsRGB": 0.06273694849632516,
+            "pixelRelativeRmsY": 0.058891963055704454,
+            "block8RelativeRmsY": 0.0511064245227025,
+            "block16RelativeRmsY": 0.04632322459507327,
+            "block16AlbedoNormalizedRgRms": 0.03634825838829435,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.0
+          },
+          "wall": {
+            "meanRGB": [
+              0.6245512193740748,
+              0.4232592432885906,
+              0.3028118210857198
+            ],
+            "referenceMeanRGB": [
+              0.6378273156725762,
+              0.4336816688788675,
+              0.3085240801799427
+            ],
+            "meanYRelativeDifference": -0.022837556548281457,
+            "meanRGBRelativeDifference": [
+              -0.02081456214289301,
+              -0.024032432860767283,
+              -0.018514791749452142
+            ],
+            "pixelRelativeRmsRGB": 0.15098641855844472,
+            "pixelRelativeRmsY": 0.15468487628341365,
+            "block8RelativeRmsY": 0.10448323267220166,
+            "block16RelativeRmsY": 0.08682970026973522,
+            "block16AlbedoNormalizedRgRms": 0.03379394605260691,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.01806585186669338
+          },
+          "floor": {
+            "meanRGB": [
+              0.9100876426211624,
+              0.7517433707364077,
+              0.5640579820008472
+            ],
+            "referenceMeanRGB": [
+              0.9178146441904611,
+              0.7504285725171482,
+              0.5631038148475941
+            ],
+            "meanYRelativeDifference": -0.0008201089665825778,
+            "meanRGBRelativeDifference": [
+              -0.008418912923441324,
+              0.0017520631108824958,
+              0.0016944782260290836
+            ],
+            "pixelRelativeRmsRGB": 0.15850564015411306,
+            "pixelRelativeRmsY": 0.15547422713847944,
+            "block8RelativeRmsY": 0.0808547830778614,
+            "block16RelativeRmsY": 0.060655387285947326,
+            "block16AlbedoNormalizedRgRms": 0.04187576440560303,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.2576744186046512
+          }
+        },
+        {
+          "front": {
+            "meanRGB": [
+              0.7439278571520094,
+              0.6492869138052372,
+              0.472070472174166
+            ],
+            "referenceMeanRGB": [
+              0.7521618025893646,
+              0.648669931358447,
+              0.47107417848864264
+            ],
+            "meanYRelativeDifference": -0.0018808828109277975,
+            "meanRGBRelativeDifference": [
+              -0.010947040130207863,
+              0.0009511500640981829,
+              0.0021149401326130413
+            ],
+            "pixelRelativeRmsRGB": 0.12589594301955237,
+            "pixelRelativeRmsY": 0.12178386517461985,
+            "block8RelativeRmsY": 0.07710383638781877,
+            "block16RelativeRmsY": 0.06535616786525061,
+            "block16AlbedoNormalizedRgRms": 0.036314164080610264,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.014726635031978543
+          },
+          "side": {
+            "meanRGB": [
+              0.7042195889998598,
+              0.7341075298829983,
+              0.4806504589431268
+            ],
+            "referenceMeanRGB": [
+              0.7087998798123577,
+              0.739371742216268,
+              0.4823684142234929
+            ],
+            "meanYRelativeDifference": -0.006807585566668162,
+            "meanRGBRelativeDifference": [
+              -0.006462036666414872,
+              -0.007119845177596562,
+              -0.0035615003588732597
+            ],
+            "pixelRelativeRmsRGB": 0.06211979860194364,
+            "pixelRelativeRmsY": 0.05853737391379199,
+            "block8RelativeRmsY": 0.05096046399702546,
+            "block16RelativeRmsY": 0.04674987550732685,
+            "block16AlbedoNormalizedRgRms": 0.028724084508853984,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.0
+          },
+          "wall": {
+            "meanRGB": [
+              0.62468996489505,
+              0.43157585716158786,
+              0.30523780071776385
+            ],
+            "referenceMeanRGB": [
+              0.6378273156725762,
+              0.4336816688788675,
+              0.3085240801799427
+            ],
+            "meanYRelativeDifference": -0.009692082273266456,
+            "meanRGBRelativeDifference": [
+              -0.020597033796950437,
+              -0.004855662271184946,
+              -0.01065161416334881
+            ],
+            "pixelRelativeRmsRGB": 0.14684480223027466,
+            "pixelRelativeRmsY": 0.14884592996166543,
+            "block8RelativeRmsY": 0.09545587019783774,
+            "block16RelativeRmsY": 0.07305849327768761,
+            "block16AlbedoNormalizedRgRms": 0.04066974374103213,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.017544914178855273
+          },
+          "floor": {
+            "meanRGB": [
+              0.9254571126020232,
+              0.7459408482372067,
+              0.5680290632677633
+            ],
+            "referenceMeanRGB": [
+              0.9178146441904611,
+              0.7504285725171482,
+              0.5631038148475941
+            ],
+            "meanYRelativeDifference": -0.0015912551342436299,
+            "meanRGBRelativeDifference": [
+              0.008326810276930052,
+              -0.005980215098804642,
+              0.008746608156974034
+            ],
+            "pixelRelativeRmsRGB": 0.1566105621089505,
+            "pixelRelativeRmsY": 0.15470250447740402,
+            "block8RelativeRmsY": 0.07828751236186753,
+            "block16RelativeRmsY": 0.054024005167186105,
+            "block16AlbedoNormalizedRgRms": 0.04156348857970253,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.2744767441860465
+          }
+        }
+      ]
+    },
+    "E": {
+      "mode": 3,
+      "maxBounces": 24,
+      "photonCount": 2600000,
+      "seeds": [
+        1337,
+        2112,
+        4099,
+        7301,
+        104729,
+        65537,
+        8191,
+        12289
+      ],
+      "regions": {
+        "front": {
+          "meanYBias": -0.008184789624181343,
+          "singleFrameRmsY": 0.10802996466616145,
+          "seedSigmaY": 0.05705145304613307,
+          "seedSigmaRG": 0.02452180317010448,
+          "singleFrameBlock16RgError": 0.033543871347846824,
+          "zeroFraction": 0.0
+        },
+        "side": {
+          "meanYBias": -0.005766715865214378,
+          "singleFrameRmsY": 0.06023722257427437,
+          "seedSigmaY": 0.04099018850135076,
+          "seedSigmaRG": 0.024634939195501096,
+          "singleFrameBlock16RgError": 0.03232914622596797,
+          "zeroFraction": 0.0
+        },
+        "wall": {
+          "meanYBias": -0.00987437256482293,
+          "singleFrameRmsY": 0.1274602326302809,
+          "seedSigmaY": 0.05019459432825629,
+          "seedSigmaRG": 0.0293409846312275,
+          "singleFrameBlock16RgError": 0.03934930846653669,
+          "zeroFraction": 0.0
+        },
+        "floor": {
+          "meanYBias": -0.005539409211223534,
+          "singleFrameRmsY": 0.14104691811319742,
+          "seedSigmaY": 0.06766690315064958,
+          "seedSigmaRG": 0.028646594995841466,
+          "singleFrameBlock16RgError": 0.03391949972983734,
+          "zeroFraction": 0.0
+        }
+      },
+      "perSeed": [
+        {
+          "front": {
+            "meanRGB": [
+              0.7345625833924441,
+              0.636206563659764,
+              0.46384569820409366
+            ],
+            "referenceMeanRGB": [
+              0.7521618025893646,
+              0.648669931358447,
+              0.47107417848864264
+            ],
+            "meanYRelativeDifference": -0.02003084755310125,
+            "meanRGBRelativeDifference": [
+              -0.023398182593604377,
+              -0.01921372811682842,
+              -0.015344675243589623
+            ],
+            "pixelRelativeRmsRGB": 0.11324770712112152,
+            "pixelRelativeRmsY": 0.10975201456620837,
+            "block8RelativeRmsY": 0.07258383707524811,
+            "block16RelativeRmsY": 0.061831822620875,
+            "block16AlbedoNormalizedRgRms": 0.03452866885939414,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.01716525685991335
+          },
+          "side": {
+            "meanRGB": [
+              0.7052336957296333,
+              0.7375813770727406,
+              0.4801708107210739
+            ],
+            "referenceMeanRGB": [
+              0.7087998798123577,
+              0.739371742216268,
+              0.4823684142234929
+            ],
+            "meanYRelativeDifference": -0.0030760969202346944,
+            "meanRGBRelativeDifference": [
+              -0.0050312989382397255,
+              -0.0024214681753467193,
+              -0.0045558611169777
+            ],
+            "pixelRelativeRmsRGB": 0.06686626419566309,
+            "pixelRelativeRmsY": 0.060686310677566996,
+            "block8RelativeRmsY": 0.0515158196537325,
+            "block16RelativeRmsY": 0.046793929134498216,
+            "block16AlbedoNormalizedRgRms": 0.03214947521967213,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.0007685881370091896
+          },
+          "wall": {
+            "meanRGB": [
+              0.6275465469743943,
+              0.425653549201788,
+              0.3051628322080987
+            ],
+            "referenceMeanRGB": [
+              0.6378273156725762,
+              0.4336816688788675,
+              0.3085240801799427
+            ],
+            "meanYRelativeDifference": -0.017455705806538213,
+            "meanRGBRelativeDifference": [
+              -0.016118420214319418,
+              -0.018511549491666113,
+              -0.010894604952338294
+            ],
+            "pixelRelativeRmsRGB": 0.12780088345716561,
+            "pixelRelativeRmsY": 0.12911596546454623,
+            "block8RelativeRmsY": 0.07883894822853577,
+            "block16RelativeRmsY": 0.0608204235274492,
+            "block16AlbedoNormalizedRgRms": 0.04218869320584934,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.01891404528150671
+          },
+          "floor": {
+            "meanRGB": [
+              0.8924596292820087,
+              0.7355972990341658,
+              0.5536989291930614
+            ],
+            "referenceMeanRGB": [
+              0.9178146441904611,
+              0.7504285725171482,
+              0.5631038148475941
+            ],
+            "meanYRelativeDifference": -0.021588416193974114,
+            "meanRGBRelativeDifference": [
+              -0.02762541986984335,
+              -0.01976373771754736,
+              -0.016701868121916652
+            ],
+            "pixelRelativeRmsRGB": 0.1456598604764153,
+            "pixelRelativeRmsY": 0.1434546797158773,
+            "block8RelativeRmsY": 0.0649162388128419,
+            "block16RelativeRmsY": 0.04602092718055162,
+            "block16AlbedoNormalizedRgRms": 0.03887835945708082,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.22965116279069767
+          }
+        },
+        {
+          "front": {
+            "meanRGB": [
+              0.7466631627144311,
+              0.6432911773869886,
+              0.46926110236195157
+            ],
+            "referenceMeanRGB": [
+              0.7521618025893646,
+              0.648669931358447,
+              0.47107417848864264
+            ],
+            "meanYRelativeDifference": -0.007823668976390086,
+            "meanRGBRelativeDifference": [
+              -0.007310448172193951,
+              -0.008291973639342531,
+              -0.0038488123728369628
+            ],
+            "pixelRelativeRmsRGB": 0.11267947817777284,
+            "pixelRelativeRmsY": 0.10845600300778581,
+            "block8RelativeRmsY": 0.07139750026525862,
+            "block16RelativeRmsY": 0.06056904073697168,
+            "block16AlbedoNormalizedRgRms": 0.03283737311524674,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.020210439447080668
+          },
+          "side": {
+            "meanRGB": [
+              0.7063127051773127,
+              0.7292301241800799,
+              0.4796944632202561
+            ],
+            "referenceMeanRGB": [
+              0.7087998798123577,
+              0.739371742216268,
+              0.4823684142234929
+            ],
+            "meanYRelativeDifference": -0.011164683360256,
+            "meanRGBRelativeDifference": [
+              -0.003508994154603151,
+              -0.013716534534831681,
+              -0.005543379135927173
+            ],
+            "pixelRelativeRmsRGB": 0.0696757167208335,
+            "pixelRelativeRmsY": 0.06517124637931232,
+            "block8RelativeRmsY": 0.05604119540012724,
+            "block16RelativeRmsY": 0.05140643446124018,
+            "block16AlbedoNormalizedRgRms": 0.0347686011578128,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.0004010025062656642
+          },
+          "wall": {
+            "meanRGB": [
+              0.6332993467175108,
+              0.43051045085362266,
+              0.307105698011199
+            ],
+            "referenceMeanRGB": [
+              0.6378273156725762,
+              0.4336816688788675,
+              0.3085240801799427
+            ],
+            "meanYRelativeDifference": -0.00712131682822259,
+            "meanRGBRelativeDifference": [
+              -0.007099051489023789,
+              -0.007312317427303094,
+              -0.004597314309847111
+            ],
+            "pixelRelativeRmsRGB": 0.1249456687836856,
+            "pixelRelativeRmsY": 0.12701811045810926,
+            "block8RelativeRmsY": 0.07651365907252763,
+            "block16RelativeRmsY": 0.05888953778171104,
+            "block16AlbedoNormalizedRgRms": 0.03452768124820851,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.02043678621518734
+          },
+          "floor": {
+            "meanRGB": [
+              0.9134349755180436,
+              0.7520771969421658,
+              0.5630221788515878
+            ],
+            "referenceMeanRGB": [
+              0.9178146441904611,
+              0.7504285725171482,
+              0.5631038148475941
+            ],
+            "meanYRelativeDifference": 0.000313382061771561,
+            "meanRGBRelativeDifference": [
+              -0.00477184440250511,
+              0.002196910519395079,
+              -0.00014497503631438757
+            ],
+            "pixelRelativeRmsRGB": 0.14511132957503511,
+            "pixelRelativeRmsY": 0.14303081259934441,
+            "block8RelativeRmsY": 0.06256112488204263,
+            "block16RelativeRmsY": 0.04771178768506573,
+            "block16AlbedoNormalizedRgRms": 0.033659441964045966,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.258546511627907
+          }
+        },
+        {
+          "front": {
+            "meanRGB": [
+              0.7458119587438831,
+              0.6393209730702035,
+              0.46924674898539714
+            ],
+            "referenceMeanRGB": [
+              0.7521618025893646,
+              0.648669931358447,
+              0.47107417848864264
+            ],
+            "meanYRelativeDifference": -0.012416650524345374,
+            "meanRGBRelativeDifference": [
+              -0.008442124850825738,
+              -0.014412504474602073,
+              -0.003879281834356707
+            ],
+            "pixelRelativeRmsRGB": 0.11229116885883254,
+            "pixelRelativeRmsY": 0.10816079938988303,
+            "block8RelativeRmsY": 0.0693894867111702,
+            "block16RelativeRmsY": 0.05862371557451099,
+            "block16AlbedoNormalizedRgRms": 0.03867643616216358,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.01796162574788529
+          },
+          "side": {
+            "meanRGB": [
+              0.7043988459321391,
+              0.7382386624793161,
+              0.4824509856926469
+            ],
+            "referenceMeanRGB": [
+              0.7087998798123577,
+              0.739371742216268,
+              0.4823684142234929
+            ],
+            "meanYRelativeDifference": -0.002436002405508675,
+            "meanRGBRelativeDifference": [
+              -0.006209134631038227,
+              -0.0015324899130652048,
+              0.00017117926198984001
+            ],
+            "pixelRelativeRmsRGB": 0.06327272456818547,
+            "pixelRelativeRmsY": 0.05859642035242095,
+            "block8RelativeRmsY": 0.049331207812597644,
+            "block16RelativeRmsY": 0.044672997044785015,
+            "block16AlbedoNormalizedRgRms": 0.030359629693897015,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.00015037593984962405
+          },
+          "wall": {
+            "meanRGB": [
+              0.6308289437781496,
+              0.4297230234277206,
+              0.30568195992345154
+            ],
+            "referenceMeanRGB": [
+              0.6378273156725762,
+              0.4336816688788675,
+              0.3085240801799427
+            ],
+            "meanYRelativeDifference": -0.009666297410594327,
+            "meanRGBRelativeDifference": [
+              -0.010972204737025093,
+              -0.009127998103725665,
+              -0.009211988428370121
+            ],
+            "pixelRelativeRmsRGB": 0.13023437962663706,
+            "pixelRelativeRmsY": 0.13134210618885347,
+            "block8RelativeRmsY": 0.08077100263603298,
+            "block16RelativeRmsY": 0.06343286956115206,
+            "block16AlbedoNormalizedRgRms": 0.0416064298202357,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.02198624190209043
+          },
+          "floor": {
+            "meanRGB": [
+              0.8913773713971294,
+              0.735720306070045,
+              0.5569398364078166
+            ],
+            "referenceMeanRGB": [
+              0.9178146441904611,
+              0.7504285725171482,
+              0.5631038148475941
+            ],
+            "meanYRelativeDifference": -0.021469476005515187,
+            "meanRGBRelativeDifference": [
+              -0.028804588116645435,
+              -0.0195998220027358,
+              -0.010946433459069649
+            ],
+            "pixelRelativeRmsRGB": 0.14350023384901867,
+            "pixelRelativeRmsY": 0.14128217107805727,
+            "block8RelativeRmsY": 0.06398960814974952,
+            "block16RelativeRmsY": 0.042448011180859384,
+            "block16AlbedoNormalizedRgRms": 0.035018397014276365,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.253546511627907
+          }
+        },
+        {
+          "front": {
+            "meanRGB": [
+              0.7534542651739173,
+              0.6475163036764393,
+              0.4732400831961991
+            ],
+            "referenceMeanRGB": [
+              0.7521618025893646,
+              0.648669931358447,
+              0.47107417848864264
+            ],
+            "meanYRelativeDifference": -0.0005987971707576145,
+            "meanRGBRelativeDifference": [
+              0.0017183305242347569,
+              -0.0017784509906166868,
+              0.004597799680944981
+            ],
+            "pixelRelativeRmsRGB": 0.10761719398485338,
+            "pixelRelativeRmsY": 0.10429191380759746,
+            "block8RelativeRmsY": 0.0655465924025819,
+            "block16RelativeRmsY": 0.05356308421861831,
+            "block16AlbedoNormalizedRgRms": 0.030271863878371063,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.02103569218073035
+          },
+          "side": {
+            "meanRGB": [
+              0.7107067329074904,
+              0.7363223129774793,
+              0.4824318962086711
+            ],
+            "referenceMeanRGB": [
+              0.7087998798123577,
+              0.739371742216268,
+              0.4823684142234929
+            ],
+            "meanYRelativeDifference": -0.0024792530548488623,
+            "meanRGBRelativeDifference": [
+              0.0026902559515635804,
+              -0.004124351885085642,
+              0.00013160477200901965
+            ],
+            "pixelRelativeRmsRGB": 0.06127189546123383,
+            "pixelRelativeRmsY": 0.056995139786432746,
+            "block8RelativeRmsY": 0.04809675717558097,
+            "block16RelativeRmsY": 0.04305409311071408,
+            "block16AlbedoNormalizedRgRms": 0.034145173431679554,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 2.506265664160401e-05
+          },
+          "wall": {
+            "meanRGB": [
+              0.6310969361245079,
+              0.43258474537137276,
+              0.3080867632306952
+            ],
+            "referenceMeanRGB": [
+              0.6378273156725762,
+              0.4336816688788675,
+              0.3085240801799427
+            ],
+            "meanYRelativeDifference": -0.004800745057981115,
+            "meanRGBRelativeDifference": [
+              -0.010552040313562383,
+              -0.0025293287362835315,
+              -0.0014174483527912285
+            ],
+            "pixelRelativeRmsRGB": 0.12564400678023707,
+            "pixelRelativeRmsY": 0.1276673295887764,
+            "block8RelativeRmsY": 0.08052486637284663,
+            "block16RelativeRmsY": 0.06497704065113798,
+            "block16AlbedoNormalizedRgRms": 0.037096035340468896,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.02082415013691311
+          },
+          "floor": {
+            "meanRGB": [
+              0.9059698040783405,
+              0.744228152414394,
+              0.5582153135668053
+            ],
+            "referenceMeanRGB": [
+              0.9178146441904611,
+              0.7504285725171482,
+              0.5631038148475941
+            ],
+            "meanYRelativeDifference": -0.0094573434237053,
+            "meanRGBRelativeDifference": [
+              -0.012905481719098222,
+              -0.008262505360045469,
+              -0.008681349960507512
+            ],
+            "pixelRelativeRmsRGB": 0.14080848220116773,
+            "pixelRelativeRmsY": 0.1389672386383679,
+            "block8RelativeRmsY": 0.060432979911880194,
+            "block16RelativeRmsY": 0.03893006122676376,
+            "block16AlbedoNormalizedRgRms": 0.024653641352535217,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.2666279069767442
+          }
+        },
+        {
+          "front": {
+            "meanRGB": [
+              0.7510996737263979,
+              0.6495142795732397,
+              0.46893177248680495
+            ],
+            "referenceMeanRGB": [
+              0.7521618025893646,
+              0.648669931358447,
+              0.47107417848864264
+            ],
+            "meanYRelativeDifference": 0.0003395721988792566,
+            "meanRGBRelativeDifference": [
+              -0.001412101570845925,
+              0.0013016607892160081,
+              -0.004547916442185884
+            ],
+            "pixelRelativeRmsRGB": 0.1112414851292454,
+            "pixelRelativeRmsY": 0.10805157210999372,
+            "block8RelativeRmsY": 0.07067199055110486,
+            "block16RelativeRmsY": 0.059994340377566235,
+            "block16AlbedoNormalizedRgRms": 0.0318048769514658,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.023420672580977926
+          },
+          "side": {
+            "meanRGB": [
+              0.7071108229053747,
+              0.734109502701134,
+              0.48128248262699186
+            ],
+            "referenceMeanRGB": [
+              0.7087998798123577,
+              0.739371742216268,
+              0.4823684142234929
+            ],
+            "meanYRelativeDifference": -0.005881218367259522,
+            "meanRGBRelativeDifference": [
+              -0.002382981367646586,
+              -0.0071171769418187925,
+              -0.0022512493863205973
+            ],
+            "pixelRelativeRmsRGB": 0.0654983076861975,
+            "pixelRelativeRmsY": 0.06116814127966378,
+            "block8RelativeRmsY": 0.05132155224620942,
+            "block16RelativeRmsY": 0.0470716441728792,
+            "block16AlbedoNormalizedRgRms": 0.03256059634079983,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.0003258145363408521
+          },
+          "wall": {
+            "meanRGB": [
+              0.6315486835567983,
+              0.43291713511763485,
+              0.3085545481861549
+            ],
+            "referenceMeanRGB": [
+              0.6378273156725762,
+              0.4336816688788675,
+              0.3085240801799427
+            ],
+            "meanYRelativeDifference": -0.004015479913769271,
+            "meanRGBRelativeDifference": [
+              -0.009843780536675895,
+              -0.0017628915771540354,
+              9.875406222570327e-05
+            ],
+            "pixelRelativeRmsRGB": 0.12526546346911346,
+            "pixelRelativeRmsY": 0.12644787095995233,
+            "block8RelativeRmsY": 0.07555614882220438,
+            "block16RelativeRmsY": 0.05868329718444947,
+            "block16AlbedoNormalizedRgRms": 0.04021662730517456,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.02132505175983437
+          },
+          "floor": {
+            "meanRGB": [
+              0.9183911107619142,
+              0.7552289864351583,
+              0.5708325515774101
+            ],
+            "referenceMeanRGB": [
+              0.9178146441904611,
+              0.7504285725171482,
+              0.5631038148475941
+            ],
+            "meanYRelativeDifference": 0.0053254121071280025,
+            "meanRGBRelativeDifference": [
+              0.0006280860466783,
+              0.006396896511960071,
+              0.01372524306536227
+            ],
+            "pixelRelativeRmsRGB": 0.1454794920336881,
+            "pixelRelativeRmsY": 0.14403054622166592,
+            "block8RelativeRmsY": 0.0707220360828363,
+            "block16RelativeRmsY": 0.05211768787216788,
+            "block16AlbedoNormalizedRgRms": 0.03675053814810656,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.2861627906976744
+          }
+        },
+        {
+          "front": {
+            "meanRGB": [
+              0.7428115154019773,
+              0.6386858548071794,
+              0.4663608499003214
+            ],
+            "referenceMeanRGB": [
+              0.7521618025893646,
+              0.648669931358447,
+              0.47107417848864264
+            ],
+            "meanYRelativeDifference": -0.014393534263723251,
+            "meanRGBRelativeDifference": [
+              -0.012431217798083205,
+              -0.015391613004720028,
+              -0.010005491286835366
+            ],
+            "pixelRelativeRmsRGB": 0.11612289233210443,
+            "pixelRelativeRmsY": 0.11215844942612986,
+            "block8RelativeRmsY": 0.07363285746704915,
+            "block16RelativeRmsY": 0.06273003919743053,
+            "block16AlbedoNormalizedRgRms": 0.033155894668684224,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.019814318134928822
+          },
+          "side": {
+            "meanRGB": [
+              0.7065383052626748,
+              0.7356024444277524,
+              0.4823204288668401
+            ],
+            "referenceMeanRGB": [
+              0.7087998798123577,
+              0.739371742216268,
+              0.4823684142234929
+            ],
+            "meanYRelativeDifference": -0.004451915871418799,
+            "meanRGBRelativeDifference": [
+              -0.0031907095558221243,
+              -0.005097973824665258,
+              -9.94786458604624e-05
+            ],
+            "pixelRelativeRmsRGB": 0.06526455488454169,
+            "pixelRelativeRmsY": 0.061458925502715,
+            "block8RelativeRmsY": 0.05316205463505577,
+            "block16RelativeRmsY": 0.049198136619504916,
+            "block16AlbedoNormalizedRgRms": 0.02881799044273994,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.00043441938178780283
+          },
+          "wall": {
+            "meanRGB": [
+              0.6355031992723857,
+              0.4317349697266227,
+              0.3093519615929367
+            ],
+            "referenceMeanRGB": [
+              0.6378273156725762,
+              0.4336816688788675,
+              0.3085240801799427
+            ],
+            "meanYRelativeDifference": -0.0039026309043110885,
+            "meanRGBRelativeDifference": [
+              -0.0036438019242555075,
+              -0.00448877435211259,
+              0.002683360768829246
+            ],
+            "pixelRelativeRmsRGB": 0.12643704980095466,
+            "pixelRelativeRmsY": 0.1260479849232441,
+            "block8RelativeRmsY": 0.07761268433842877,
+            "block16RelativeRmsY": 0.06045044939289214,
+            "block16AlbedoNormalizedRgRms": 0.04293234419069132,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.022821077940292527
+          },
+          "floor": {
+            "meanRGB": [
+              0.9137314689713855,
+              0.755497374104899,
+              0.5615396545428869
+            ],
+            "referenceMeanRGB": [
+              0.9178146441904611,
+              0.7504285725171482,
+              0.5631038148475941
+            ],
+            "meanYRelativeDifference": 0.0034229458721817263,
+            "meanRGBRelativeDifference": [
+              -0.004448801558050053,
+              0.006754542368700989,
+              -0.0027777476612026453
+            ],
+            "pixelRelativeRmsRGB": 0.141961385567256,
+            "pixelRelativeRmsY": 0.1406485057192253,
+            "block8RelativeRmsY": 0.061681338840549334,
+            "block16RelativeRmsY": 0.04092068348516703,
+            "block16AlbedoNormalizedRgRms": 0.03081029181133358,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.253546511627907
+          }
+        },
+        {
+          "front": {
+            "meanRGB": [
+              0.7441017189425785,
+              0.6487254163511567,
+              0.4715667232585145
+            ],
+            "referenceMeanRGB": [
+              0.7521618025893646,
+              0.648669931358447,
+              0.47107417848864264
+            ],
+            "meanYRelativeDifference": -0.0024904301261976514,
+            "meanRGBRelativeDifference": [
+              -0.010715890675435435,
+              8.553655723408937e-05,
+              0.0010455779415718958
+            ],
+            "pixelRelativeRmsRGB": 0.11150807041592704,
+            "pixelRelativeRmsY": 0.10809451796835803,
+            "block8RelativeRmsY": 0.070289484431967,
+            "block16RelativeRmsY": 0.058816654424762874,
+            "block16AlbedoNormalizedRgRms": 0.03174034257344959,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.018044151021250256
+          },
+          "side": {
+            "meanRGB": [
+              0.6991808140487001,
+              0.7292163263053424,
+              0.4777846252071728
+            ],
+            "referenceMeanRGB": [
+              0.7087998798123577,
+              0.739371742216268,
+              0.4823684142234929
+            ],
+            "meanYRelativeDifference": -0.01349418091857868,
+            "meanRGBRelativeDifference": [
+              -0.013570919010601479,
+              -0.01373519615516372,
+              -0.009502672399682277
+            ],
+            "pixelRelativeRmsRGB": 0.06330733448889747,
+            "pixelRelativeRmsY": 0.05971653391825326,
+            "block8RelativeRmsY": 0.050716255958153114,
+            "block16RelativeRmsY": 0.046010212944368814,
+            "block16AlbedoNormalizedRgRms": 0.030983936942791574,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.00020885547201336674
+          },
+          "wall": {
+            "meanRGB": [
+              0.6279773358507162,
+              0.4263207923521668,
+              0.3048405617935293
+            ],
+            "referenceMeanRGB": [
+              0.6378273156725762,
+              0.4336816688788675,
+              0.3085240801799427
+            ],
+            "meanYRelativeDifference": -0.01629015941082279,
+            "meanRGBRelativeDifference": [
+              -0.015443019732501395,
+              -0.01697299437564348,
+              -0.011939160094943113
+            ],
+            "pixelRelativeRmsRGB": 0.12367225768253026,
+            "pixelRelativeRmsY": 0.12499451638009239,
+            "block8RelativeRmsY": 0.07623749482333798,
+            "block16RelativeRmsY": 0.059555558896333634,
+            "block16AlbedoNormalizedRgRms": 0.037298863149772585,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.019581914112068388
+          },
+          "floor": {
+            "meanRGB": [
+              0.9163458947733392,
+              0.7437463321207568,
+              0.5579896470367215
+            ],
+            "referenceMeanRGB": [
+              0.9178146441904611,
+              0.7504285725171482,
+              0.5631038148475941
+            ],
+            "meanYRelativeDifference": -0.007068877715311839,
+            "meanRGBRelativeDifference": [
+              -0.0016002680131753655,
+              -0.008904565525773234,
+              -0.009082104713243222
+            ],
+            "pixelRelativeRmsRGB": 0.13926495069833045,
+            "pixelRelativeRmsY": 0.13637026875298341,
+            "block8RelativeRmsY": 0.05924191490395311,
+            "block16RelativeRmsY": 0.03987476464159726,
+            "block16AlbedoNormalizedRgRms": 0.03865693666522764,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.2557558139534884
+          }
+        },
+        {
+          "front": {
+            "meanRGB": [
+              0.7430305449185923,
+              0.6441002434960635,
+              0.46975382616612404
+            ],
+            "referenceMeanRGB": [
+              0.7521618025893646,
+              0.648669931358447,
+              0.47107417848864264
+            ],
+            "meanYRelativeDifference": -0.008063960577815443,
+            "meanRGBRelativeDifference": [
+              -0.012140017798480729,
+              -0.0070447043118117,
+              -0.0028028543758324975
+            ],
+            "pixelRelativeRmsRGB": 0.1094968383233078,
+            "pixelRelativeRmsY": 0.10507583070418344,
+            "block8RelativeRmsY": 0.0674535235641523,
+            "block16RelativeRmsY": 0.05564734106202901,
+            "block16AlbedoNormalizedRgRms": 0.03533551457399943,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.016963069940169176
+          },
+          "side": {
+            "meanRGB": [
+              0.7046378283149118,
+              0.7376557594338555,
+              0.48045369654893877
+            ],
+            "referenceMeanRGB": [
+              0.7087998798123577,
+              0.739371742216268,
+              0.4823684142234929
+            ],
+            "meanYRelativeDifference": -0.0031503760236106793,
+            "meanRGBRelativeDifference": [
+              -0.005871969812618616,
+              -0.0023208660602429543,
+              -0.003969409310591865
+            ],
+            "pixelRelativeRmsRGB": 0.06249761198703125,
+            "pixelRelativeRmsY": 0.057717175236271324,
+            "block8RelativeRmsY": 0.04680664668613388,
+            "block16RelativeRmsY": 0.042193920379387816,
+            "block16AlbedoNormalizedRgRms": 0.03484776657835086,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.0003091060985797828
+          },
+          "wall": {
+            "meanRGB": [
+              0.6297693680528249,
+              0.4262360688389753,
+              0.3039523403539508
+            ],
+            "referenceMeanRGB": [
+              0.6378273156725762,
+              0.4336816688788675,
+              0.3085240801799427
+            ],
+            "meanYRelativeDifference": -0.01574264518634505,
+            "meanRGBRelativeDifference": [
+              -0.012633431372023218,
+              -0.01716835313593079,
+              -0.014818097256218965
+            ],
+            "pixelRelativeRmsRGB": 0.1259974286816439,
+            "pixelRelativeRmsY": 0.1269404218287879,
+            "block8RelativeRmsY": 0.0760228135409095,
+            "block16RelativeRmsY": 0.058606291275366214,
+            "block16AlbedoNormalizedRgRms": 0.038927793471892645,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.021178120617110798
+          },
+          "floor": {
+            "meanRGB": [
+              0.9218429407200148,
+              0.755375171298551,
+              0.5686536640050106
+            ],
+            "referenceMeanRGB": [
+              0.9178146441904611,
+              0.7504285725171482,
+              0.5631038148475941
+            ],
+            "meanYRelativeDifference": 0.006207099607636879,
+            "meanRGBRelativeDifference": [
+              0.004389008777591297,
+              0.006591698347532926,
+              0.009855818787018134
+            ],
+            "pixelRelativeRmsRGB": 0.14271455800522823,
+            "pixelRelativeRmsY": 0.14043009116143365,
+            "block8RelativeRmsY": 0.05868763355267379,
+            "block16RelativeRmsY": 0.040214284387205,
+            "block16AlbedoNormalizedRgRms": 0.03292839142609257,
+            "zeroFraction": 0.0,
+            "displayClippedFraction": 0.27924418604651163
+          }
+        }
+      ]
+    }
+  },
+  "motion": {
+    "D": {
+      "inside-turn": {
+        "regions": {
+          "front": {
+            "points": 30294,
+            "meanY": [
+              0.638146588610645,
+              0.6381419357398266,
+              0.638133824551386,
+              0.6381394221520329,
+              0.6381326997725428,
+              0.6381448318886601
+            ],
+            "motionRmsY": 0.0004859184925643855,
+            "motionRmsRG": 1.7538415880984232e-05,
+            "perStepRmsY": [
+              0.0005118831262976367,
+              0.00040030445301824285,
+              0.00046161704224501044,
+              0.0005079178728793071,
+              0.0005359524770951945
+            ],
+            "p95AbsY": 0.0008680253177534809,
+            "p99AbsY": 0.0018737033057265083,
+            "heldMaxRGB": null
+          },
+          "side": {
+            "points": 14963,
+            "meanY": [
+              0.685307173203086,
+              0.685308071457198,
+              0.6853093626016254,
+              0.6853100410979961,
+              0.6853071536999267,
+              0.6853105923144489
+            ],
+            "motionRmsY": 0.00030375132883482796,
+            "motionRmsRG": 2.7274416734727645e-05,
+            "perStepRmsY": [
+              0.00034255266856014223,
+              0.00024044279215037652,
+              0.0002044269465842553,
+              0.0003968964846132498,
+              0.0002947067793956521
+            ],
+            "p95AbsY": 0.0006265098590395106,
+            "p99AbsY": 0.0011547920385010547,
+            "heldMaxRGB": null
+          },
+          "wall": {
+            "points": 14485,
+            "meanY": [
+              0.4342527353476722,
+              0.4342626174949348,
+              0.4342627061776777,
+              0.4342559179540552,
+              0.43425426720789234,
+              0.43434378203058244
+            ],
+            "motionRmsY": 0.0014530977438139549,
+            "motionRmsRG": 0.00025004103900393436,
+            "perStepRmsY": [
+              0.0005614231906102136,
+              0.00032577194584185203,
+              0.000548872124998667,
+              0.0005390432331333448,
+              0.0030893872675574504
+            ],
+            "p95AbsY": 0.0009870618525921503,
+            "p99AbsY": 0.0023331100184327985,
+            "heldMaxRGB": null
+          },
+          "floor": {
+            "points": 1591,
+            "meanY": [
+              0.7203821008409727,
+              0.7204596830874556,
+              0.7203945320199326,
+              0.7204085580871981,
+              0.7204879552855141,
+              0.7205274057236398
+            ],
+            "motionRmsY": 0.0015403997662436738,
+            "motionRmsRG": 8.998025694918151e-05,
+            "perStepRmsY": [
+              0.0017441904394508198,
+              0.0007505488252318168,
+              0.0012614624750385756,
+              0.0011448342248065728,
+              0.0023144546642503943
+            ],
+            "p95AbsY": 0.002786597368030045,
+            "p99AbsY": 0.00589928984666338,
+            "heldMaxRGB": null
+          }
+        },
+        "frames": [
+          1,
+          2,
+          3,
+          9,
+          17,
+          25
+        ],
+        "camera": [
+          {
+            "position": [
+              0.9994950890541077,
+              0.7115852236747742,
+              0.7678709626197815
+            ],
+            "target": [
+              0.20168665051460266,
+              0.5403322577476501,
+              0.18979302048683167
+            ],
+            "focalLength": 66.0,
+            "aspectRatio": 1.7777777910232544,
+            "viewProjectionIndexedRows": [
+              [
+                1.8150078058242798,
+                0.0016838887240737677,
+                -2.5054008960723877,
+                0.10853488743305206
+              ],
+              [
+                -0.7644991874694824,
+                5.41874885559082,
+                -0.5501903891563416,
+                -2.6693131923675537
+              ],
+              [
+                -0.7978883385658264,
+                -0.17127010226249695,
+                -0.5781357884407043,
+                1.2632824182510376
+              ],
+              [
+                -0.7978085279464722,
+                -0.17125298082828522,
+                -0.5780779719352722,
+                1.3631560802459717
+              ]
+            ],
+            "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+          },
+          {
+            "position": [
+              0.9994950890541077,
+              0.7115852236747742,
+              0.7678709626197815
+            ],
+            "target": [
+              0.1999559998512268,
+              0.5403322577476501,
+              0.1921890377998352
+            ],
+            "focalLength": 66.0,
+            "aspectRatio": 1.7777777910232544,
+            "viewProjectionIndexedRows": [
+              [
+                1.8077045679092407,
+                0.00011794804595410824,
+                -2.5106756687164307,
+                0.12099915742874146
+              ],
+              [
+                -0.7644952535629272,
+                5.41874885559082,
+                -0.5501875281333923,
+                -2.6693196296691895
+              ],
+              [
+                -0.7996190786361694,
+                -0.17127008736133575,
+                -0.5757395029067993,
+                1.2631722688674927
+              ],
+              [
+                -0.7995390892028809,
+                -0.17125296592712402,
+                -0.5756819248199463,
+                1.3630459308624268
+              ]
+            ],
+            "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+          },
+          {
+            "position": [
+              0.9994950890541077,
+              0.7115852236747742,
+              0.7678709626197815
+            ],
+            "target": [
+              0.1982325315475464,
+              0.5403322577476501,
+              0.19459021091461182
+            ],
+            "focalLength": 66.0,
+            "aspectRatio": 1.7777777910232544,
+            "viewProjectionIndexedRows": [
+              [
+                1.8003857135772705,
+                -0.001448015682399273,
+                -2.5159289836883545,
+                0.13346269726753235
+              ],
+              [
+                -0.7644981145858765,
+                5.418748378753662,
+                -0.5501895546913147,
+                -2.6693146228790283
+              ],
+              [
+                -0.8013427257537842,
+                -0.17127008736133575,
+                -0.5733380913734436,
+                1.2630510330200195
+              ],
+              [
+                -0.8012625575065613,
+                -0.17125296592712402,
+                -0.5732807517051697,
+                1.3629248142242432
+              ]
+            ],
+            "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+          },
+          {
+            "position": [
+              0.9994950890541077,
+              0.7115852236747742,
+              0.7678709626197815
+            ],
+            "target": [
+              0.18804365396499634,
+              0.5403322577476501,
+              0.20910489559173584
+            ],
+            "focalLength": 66.0,
+            "aspectRatio": 1.7777777910232544,
+            "viewProjectionIndexedRows": [
+              [
+                1.7561438083648682,
+                -0.010843060910701752,
+                -2.5469846725463867,
+                0.20821404457092285
+              ],
+              [
+                -0.7646574378013611,
+                5.418715000152588,
+                -0.550299346446991,
+                -2.6690471172332764
+              ],
+              [
+                -0.8115324378013611,
+                -0.17127004265785217,
+                -0.5588218569755554,
+                1.2620890140533447
+              ],
+              [
+                -0.811451256275177,
+                -0.17125292122364044,
+                -0.5587659478187561,
+                1.3619627952575684
+              ]
+            ],
+            "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+          },
+          {
+            "position": [
+              0.9994950890541077,
+              0.7115852236747742,
+              0.7678709626197815
+            ],
+            "target": [
+              0.17486798763275146,
+              0.5403322577476501,
+              0.2287387251853943
+            ],
+            "focalLength": 66.0,
+            "aspectRatio": 1.7777777910232544,
+            "viewProjectionIndexedRows": [
+              [
+                1.6962989568710327,
+                -0.023363811895251274,
+                -2.587144136428833,
+                0.3077757656574249
+              ],
+              [
+                -0.7652617692947388,
+                5.418590545654297,
+                -0.5506889224052429,
+                -2.668055534362793
+              ],
+              [
+                -0.8247091770172119,
+                -0.17127001285552979,
+                -0.5391859412193298,
+                1.260181188583374
+              ],
+              [
+                -0.8246266841888428,
+                -0.17125289142131805,
+                -0.5391319990158081,
+                1.3600552082061768
+              ]
+            ],
+            "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+          },
+          {
+            "position": [
+              0.9994950890541077,
+              0.7115852236747742,
+              0.7678709626197815
+            ],
+            "target": [
+              0.16216731071472168,
+              0.5403322577476501,
+              0.2486829161643982
+            ],
+            "focalLength": 66.0,
+            "aspectRatio": 1.7777777910232544,
+            "viewProjectionIndexedRows": [
+              [
+                1.635507583618164,
+                -0.035871054977178574,
+                -2.6258556842803955,
+                0.4071617126464844
+              ],
+              [
+                -0.7663313150405884,
+                5.418374061584473,
+                -0.551326334476471,
+                -2.6663429737091064
+              ],
+              [
+                -0.8374108076095581,
+                -0.17126993834972382,
+                -0.5192395448684692,
+                1.257560133934021
+              ],
+              [
+                -0.8373270630836487,
+                -0.17125281691551208,
+                -0.5191876292228699,
+                1.3574343919754028
+              ]
+            ],
+            "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+          }
+        ],
+        "scope": "Same visible first-diffuse world points. Refraction is excluded from pinhole registration.",
+        "cdfStable": true
+      },
+      "inside-translate": {
+        "regions": {
+          "front": {
+            "points": 30294,
+            "meanY": [
+              0.6381465886412355,
+              0.6381400027206814,
+              0.6381497525317734,
+              0.6381364572126093,
+              0.6381364572180864
+            ],
+            "motionRmsY": 0.000788069487928053,
+            "motionRmsRG": 2.310404743270521e-05,
+            "perStepRmsY": [
+              0.0006149670335360492,
+              0.0008482432085722996,
+              0.0008749054578549577
+            ],
+            "p95AbsY": 0.001533845786406324,
+            "p99AbsY": 0.0029292428468892925,
+            "heldMaxRGB": 6.669559815541959e-08
+          },
+          "side": {
+            "points": 14963,
+            "meanY": [
+              0.6853071732959273,
+              0.6853025275020203,
+              0.6853126678592066,
+              0.6853040321081835,
+              0.685304032105669
+            ],
+            "motionRmsY": 0.0009025071898431349,
+            "motionRmsRG": 3.603232804817959e-05,
+            "perStepRmsY": [
+              0.0003591190700974884,
+              0.0010897734409535808,
+              0.0010615955086755806
+            ],
+            "p95AbsY": 0.0018870000575225854,
+            "p99AbsY": 0.0033857791411927413,
+            "heldMaxRGB": 4.9493080023221836e-08
+          },
+          "wall": {
+            "points": 18717,
+            "meanY": [
+              0.4549496989127196,
+              0.4549604581268957,
+              0.45495647570532355,
+              0.4549527492773925,
+              0.4549527492729956
+            ],
+            "motionRmsY": 0.0010056851551118059,
+            "motionRmsRG": 4.4532767195594854e-05,
+            "perStepRmsY": [
+              0.0008675678819948518,
+              0.0010151199394565346,
+              0.0011185103362443727
+            ],
+            "p95AbsY": 0.0018325273234332086,
+            "p99AbsY": 0.0040603171068382005,
+            "heldMaxRGB": 9.1929096446286e-08
+          },
+          "floor": {
+            "points": 2150,
+            "meanY": [
+              0.756601813745635,
+              0.7566182312927603,
+              0.7566010443313033,
+              0.7566134682601368,
+              0.756613468314755
+            ],
+            "motionRmsY": 0.0019716008550974,
+            "motionRmsRG": 5.0891499156858965e-05,
+            "perStepRmsY": [
+              0.000597337148302622,
+              0.0022844932517514347,
+              0.002466963459279899
+            ],
+            "p95AbsY": 0.003968415513758421,
+            "p99AbsY": 0.008002744107866321,
+            "heldMaxRGB": 1.0104042913461342e-07
+          }
+        },
+        "frames": [
+          1,
+          2,
+          17,
+          33,
+          41
+        ],
+        "camera": [
+          {
+            "position": [
+              0.9994950890541077,
+              0.7115852236747742,
+              0.7678709626197815
+            ],
+            "target": [
+              0.20168665051460266,
+              0.5403322577476501,
+              0.18979302048683167
+            ],
+            "focalLength": 66.0,
+            "aspectRatio": 1.7777777910232544,
+            "viewProjectionIndexedRows": [
+              [
+                1.8150078058242798,
+                0.0016838887240737677,
+                -2.5054008960723877,
+                0.10853488743305206
+              ],
+              [
+                -0.7644991874694824,
+                5.41874885559082,
+                -0.5501903891563416,
+                -2.6693131923675537
+              ],
+              [
+                -0.7978883385658264,
+                -0.17127010226249695,
+                -0.5781357884407043,
+                1.2632824182510376
+              ],
+              [
+                -0.7978085279464722,
+                -0.17125298082828522,
+                -0.5780779719352722,
+                1.3631560802459717
+              ]
+            ],
+            "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+          },
+          {
+            "position": [
+              1.001495122909546,
+              0.7115852236747742,
+              0.7648709416389465
+            ],
+            "target": [
+              0.2036866545677185,
+              0.5403322577476501,
+              0.1867930144071579
+            ],
+            "focalLength": 66.0,
+            "aspectRatio": 1.7777777910232544,
+            "viewProjectionIndexedRows": [
+              [
+                1.8150078058242798,
+                0.0016838889569044113,
+                -2.505401134490967,
+                0.09738871455192566
+              ],
+              [
+                -0.7644991874694824,
+                5.418748378753662,
+                -0.5501903295516968,
+                -2.6694347858428955
+              ],
+              [
+                -0.7978882789611816,
+                -0.17127008736133575,
+                -0.5781357288360596,
+                1.2631436586380005
+              ],
+              [
+                -0.7978084683418274,
+                -0.17125296592712402,
+                -0.5780779123306274,
+                1.3630173206329346
+              ]
+            ],
+            "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+          },
+          {
+            "position": [
+              1.0314947366714478,
+              0.7115852236747742,
+              0.7198706269264221
+            ],
+            "target": [
+              0.23368671536445618,
+              0.5403322577476501,
+              0.1417929232120514
+            ],
+            "focalLength": 66.0,
+            "aspectRatio": 1.7777777910232544,
+            "viewProjectionIndexedRows": [
+              [
+                1.8150080442428589,
+                0.0016839350573718548,
+                -2.5054008960723877,
+                -0.06980514526367188
+              ],
+              [
+                -0.7644994854927063,
+                5.41874885559082,
+                -0.5501905679702759,
+                -2.6712582111358643
+              ],
+              [
+                -0.7978882193565369,
+                -0.17127016186714172,
+                -0.5781357884407043,
+                1.261063814163208
+              ],
+              [
+                -0.7978084087371826,
+                -0.17125304043293,
+                -0.5780779719352722,
+                1.3609377145767212
+              ]
+            ],
+            "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+          },
+          {
+            "position": [
+              1.063494324684143,
+              0.7115852236747742,
+              0.6718702912330627
+            ],
+            "target": [
+              0.2656867802143097,
+              0.5403322577476501,
+              0.09379290789365768
+            ],
+            "focalLength": 66.0,
+            "aspectRatio": 1.7777777910232544,
+            "viewProjectionIndexedRows": [
+              [
+                1.8150080442428589,
+                0.0016839348245412111,
+                -2.5054006576538086,
+                -0.24814461171627045
+              ],
+              [
+                -0.7644999027252197,
+                5.418748378753662,
+                -0.5501908659934998,
+                -2.673203468322754
+              ],
+              [
+                -0.7978882193565369,
+                -0.17127026617527008,
+                -0.5781357884407043,
+                1.2588452100753784
+              ],
+              [
+                -0.7978084087371826,
+                -0.17125314474105835,
+                -0.5780779719352722,
+                1.3587193489074707
+              ]
+            ],
+            "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+          },
+          {
+            "position": [
+              1.063494324684143,
+              0.7115852236747742,
+              0.6718702912330627
+            ],
+            "target": [
+              0.2656867802143097,
+              0.5403322577476501,
+              0.09379290789365768
+            ],
+            "focalLength": 66.0,
+            "aspectRatio": 1.7777777910232544,
+            "viewProjectionIndexedRows": [
+              [
+                1.8150080442428589,
+                0.0016839348245412111,
+                -2.5054006576538086,
+                -0.24814461171627045
+              ],
+              [
+                -0.7644999027252197,
+                5.418748378753662,
+                -0.5501908659934998,
+                -2.673203468322754
+              ],
+              [
+                -0.7978882193565369,
+                -0.17127026617527008,
+                -0.5781357884407043,
+                1.2588452100753784
+              ],
+              [
+                -0.7978084087371826,
+                -0.17125314474105835,
+                -0.5780779719352722,
+                1.3587193489074707
+              ]
+            ],
+            "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+          }
+        ],
+        "scope": "Same visible first-diffuse world points. Refraction is excluded from pinhole registration.",
+        "cdfStable": true
+      },
+      "far-to-near": {
+        "regions": {
+          "wall": {
+            "points": 0,
+            "reason": "Refraction changes visible world points during the dolly. No full-route pinhole error is claimed."
+          }
+        },
+        "frames": [
+          1,
+          2,
+          17,
+          33,
+          41
+        ],
+        "camera": [
+          {
+            "position": [
+              0.0,
+              0.9908999800682068,
+              6.198999881744385
+            ],
+            "target": [
+              0.0,
+              0.9908999800682068,
+              5.198999881744385
+            ],
+            "focalLength": 66.0,
+            "aspectRatio": 1.7777777910232544,
+            "viewProjectionIndexedRows": [
+              [
+                3.09375,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                5.5,
+                0.0,
+                -5.449949741363525
+              ],
+              [
+                0.0,
+                0.0,
+                -1.000100016593933,
+                6.099609851837158
+              ],
+              [
+                0.0,
+                0.0,
+                -1.0,
+                6.198999881744385
+              ]
+            ],
+            "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+          },
+          {
+            "position": [
+              0.0,
+              0.9908999800682068,
+              6.0289998054504395
+            ],
+            "target": [
+              0.0,
+              0.9908999800682068,
+              5.0289998054504395
+            ],
+            "focalLength": 66.0,
+            "aspectRatio": 1.7777777910232544,
+            "viewProjectionIndexedRows": [
+              [
+                3.09375,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                5.5,
+                0.0,
+                -5.449949741363525
+              ],
+              [
+                0.0,
+                0.0,
+                -1.000100016593933,
+                5.929593086242676
+              ],
+              [
+                0.0,
+                0.0,
+                -1.0,
+                6.0289998054504395
+              ]
+            ],
+            "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+          },
+          {
+            "position": [
+              0.0,
+              0.9908999800682068,
+              3.4789986610412598
+            ],
+            "target": [
+              0.0,
+              0.9908999800682068,
+              2.4789986610412598
+            ],
+            "focalLength": 66.0,
+            "aspectRatio": 1.7777777910232544,
+            "viewProjectionIndexedRows": [
+              [
+                3.09375,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                5.5,
+                0.0,
+                -5.449949741363525
+              ],
+              [
+                0.0,
+                0.0,
+                -1.000100016593933,
+                3.3793365955352783
+              ],
+              [
+                0.0,
+                0.0,
+                -1.0,
+                3.4789986610412598
+              ]
+            ],
+            "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+          },
+          {
+            "position": [
+              0.0,
+              0.9908999800682068,
+              0.7589982748031616
+            ],
+            "target": [
+              0.0,
+              0.9908999800682068,
+              -0.24100132286548615
+            ],
+            "focalLength": 66.0,
+            "aspectRatio": 1.7777777910232544,
+            "viewProjectionIndexedRows": [
+              [
+                3.09375,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                5.5,
+                0.0,
+                -5.449949741363525
+              ],
+              [
+                0.0,
+                0.0,
+                -1.000100016593933,
+                0.6590642333030701
+              ],
+              [
+                0.0,
+                0.0,
+                -1.0,
+                0.7589982748031616
+              ]
+            ],
+            "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+          },
+          {
+            "position": [
+              0.0,
+              0.9908999800682068,
+              0.7589982748031616
+            ],
+            "target": [
+              0.0,
+              0.9908999800682068,
+              -0.24100132286548615
+            ],
+            "focalLength": 66.0,
+            "aspectRatio": 1.7777777910232544,
+            "viewProjectionIndexedRows": [
+              [
+                3.09375,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                5.5,
+                0.0,
+                -5.449949741363525
+              ],
+              [
+                0.0,
+                0.0,
+                -1.000100016593933,
+                0.6590642333030701
+              ],
+              [
+                0.0,
+                0.0,
+                -1.0,
+                0.7589982748031616
+              ]
+            ],
+            "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+          }
+        ],
+        "scope": "Same visible first-diffuse world points. Refraction is excluded from pinhole registration.",
+        "cdfStable": true
+      }
+    },
+    "E": {
+      "inside-turn": {
+        "regions": {
+          "front": {
+            "points": 30294,
+            "meanY": [
+              0.6445834064460095,
+              0.6445746102592482,
+              0.6445607934375767,
+              0.6445635938345717,
+              0.6445572074657038,
+              0.6445833818106109
+            ],
+            "motionRmsY": 0.002109251129085826,
+            "motionRmsRG": 4.750733495700889e-05,
+            "perStepRmsY": [
+              0.0025752361505633503,
+              0.001657871009877647,
+              0.0021256123536337692,
+              0.0019239440984192007,
+              0.0021551184049665405
+            ],
+            "p95AbsY": 0.0038859354150203268,
+            "p99AbsY": 0.007453545156548124,
+            "heldMaxRGB": null
+          },
+          "side": {
+            "points": 14963,
+            "meanY": [
+              0.712909642317077,
+              0.7128830890596788,
+              0.7128642605390229,
+              0.7128646218268968,
+              0.712903568386396,
+              0.712922373946844
+            ],
+            "motionRmsY": 0.001250425360092076,
+            "motionRmsRG": 3.9685206713345094e-05,
+            "perStepRmsY": [
+              0.0016482431355947379,
+              0.000954374325130417,
+              0.0006088248436706159,
+              0.0015790664767842365,
+              0.0011515917205890925
+            ],
+            "p95AbsY": 0.002529584592429919,
+            "p99AbsY": 0.005196406981965498,
+            "heldMaxRGB": null
+          },
+          "wall": {
+            "points": 14485,
+            "meanY": [
+              0.4355897061633058,
+              0.4355706959286713,
+              0.4355683486280077,
+              0.43556309855455866,
+              0.4355777157462086,
+              0.43559410257214437
+            ],
+            "motionRmsY": 0.002194232318900237,
+            "motionRmsRG": 0.00034423189599406043,
+            "perStepRmsY": [
+              0.0025987304731638437,
+              0.001378936469188879,
+              0.0019188448160511436,
+              0.0016771799861834556,
+              0.0029872250257021835
+            ],
+            "p95AbsY": 0.0033249175948384373,
+            "p99AbsY": 0.008987556620141132,
+            "heldMaxRGB": null
+          },
+          "floor": {
+            "points": 1591,
+            "meanY": [
+              0.7220300810794719,
+              0.7221041385184354,
+              0.7221179444485717,
+              0.7220948821510831,
+              0.7220402297753955,
+              0.7221176468937348
+            ],
+            "motionRmsY": 0.0034015346324236225,
+            "motionRmsRG": 0.0001043647875678881,
+            "perStepRmsY": [
+              0.004875338418539405,
+              0.0019610353702264323,
+              0.0027236320393015153,
+              0.0030458163692592033,
+              0.0036800048938233853
+            ],
+            "p95AbsY": 0.006832874985642627,
+            "p99AbsY": 0.012890993222813393,
+            "heldMaxRGB": null
+          }
+        },
+        "frames": [
+          1,
+          2,
+          3,
+          9,
+          17,
+          25
+        ],
+        "camera": [
+          {
+            "position": [
+              0.9994950890541077,
+              0.7115852236747742,
+              0.7678709626197815
+            ],
+            "target": [
+              0.20168665051460266,
+              0.5403322577476501,
+              0.18979302048683167
+            ],
+            "focalLength": 66.0,
+            "aspectRatio": 1.7777777910232544,
+            "viewProjectionIndexedRows": [
+              [
+                1.8150078058242798,
+                0.0016838887240737677,
+                -2.5054008960723877,
+                0.10853488743305206
+              ],
+              [
+                -0.7644991874694824,
+                5.41874885559082,
+                -0.5501903891563416,
+                -2.6693131923675537
+              ],
+              [
+                -0.7978883385658264,
+                -0.17127010226249695,
+                -0.5781357884407043,
+                1.2632824182510376
+              ],
+              [
+                -0.7978085279464722,
+                -0.17125298082828522,
+                -0.5780779719352722,
+                1.3631560802459717
+              ]
+            ],
+            "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+          },
+          {
+            "position": [
+              0.9994950890541077,
+              0.7115852236747742,
+              0.7678709626197815
+            ],
+            "target": [
+              0.1999559998512268,
+              0.5403322577476501,
+              0.1921890377998352
+            ],
+            "focalLength": 66.0,
+            "aspectRatio": 1.7777777910232544,
+            "viewProjectionIndexedRows": [
+              [
+                1.8077045679092407,
+                0.00011794804595410824,
+                -2.5106756687164307,
+                0.12099915742874146
+              ],
+              [
+                -0.7644952535629272,
+                5.41874885559082,
+                -0.5501875281333923,
+                -2.6693196296691895
+              ],
+              [
+                -0.7996190786361694,
+                -0.17127008736133575,
+                -0.5757395029067993,
+                1.2631722688674927
+              ],
+              [
+                -0.7995390892028809,
+                -0.17125296592712402,
+                -0.5756819248199463,
+                1.3630459308624268
+              ]
+            ],
+            "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+          },
+          {
+            "position": [
+              0.9994950890541077,
+              0.7115852236747742,
+              0.7678709626197815
+            ],
+            "target": [
+              0.1982325315475464,
+              0.5403322577476501,
+              0.19459021091461182
+            ],
+            "focalLength": 66.0,
+            "aspectRatio": 1.7777777910232544,
+            "viewProjectionIndexedRows": [
+              [
+                1.8003857135772705,
+                -0.001448015682399273,
+                -2.5159289836883545,
+                0.13346269726753235
+              ],
+              [
+                -0.7644981145858765,
+                5.418748378753662,
+                -0.5501895546913147,
+                -2.6693146228790283
+              ],
+              [
+                -0.8013427257537842,
+                -0.17127008736133575,
+                -0.5733380913734436,
+                1.2630510330200195
+              ],
+              [
+                -0.8012625575065613,
+                -0.17125296592712402,
+                -0.5732807517051697,
+                1.3629248142242432
+              ]
+            ],
+            "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+          },
+          {
+            "position": [
+              0.9994950890541077,
+              0.7115852236747742,
+              0.7678709626197815
+            ],
+            "target": [
+              0.18804365396499634,
+              0.5403322577476501,
+              0.20910489559173584
+            ],
+            "focalLength": 66.0,
+            "aspectRatio": 1.7777777910232544,
+            "viewProjectionIndexedRows": [
+              [
+                1.7561438083648682,
+                -0.010843060910701752,
+                -2.5469846725463867,
+                0.20821404457092285
+              ],
+              [
+                -0.7646574378013611,
+                5.418715000152588,
+                -0.550299346446991,
+                -2.6690471172332764
+              ],
+              [
+                -0.8115324378013611,
+                -0.17127004265785217,
+                -0.5588218569755554,
+                1.2620890140533447
+              ],
+              [
+                -0.811451256275177,
+                -0.17125292122364044,
+                -0.5587659478187561,
+                1.3619627952575684
+              ]
+            ],
+            "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+          },
+          {
+            "position": [
+              0.9994950890541077,
+              0.7115852236747742,
+              0.7678709626197815
+            ],
+            "target": [
+              0.17486798763275146,
+              0.5403322577476501,
+              0.2287387251853943
+            ],
+            "focalLength": 66.0,
+            "aspectRatio": 1.7777777910232544,
+            "viewProjectionIndexedRows": [
+              [
+                1.6962989568710327,
+                -0.023363811895251274,
+                -2.587144136428833,
+                0.3077757656574249
+              ],
+              [
+                -0.7652617692947388,
+                5.418590545654297,
+                -0.5506889224052429,
+                -2.668055534362793
+              ],
+              [
+                -0.8247091770172119,
+                -0.17127001285552979,
+                -0.5391859412193298,
+                1.260181188583374
+              ],
+              [
+                -0.8246266841888428,
+                -0.17125289142131805,
+                -0.5391319990158081,
+                1.3600552082061768
+              ]
+            ],
+            "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+          },
+          {
+            "position": [
+              0.9994950890541077,
+              0.7115852236747742,
+              0.7678709626197815
+            ],
+            "target": [
+              0.16216731071472168,
+              0.5403322577476501,
+              0.2486829161643982
+            ],
+            "focalLength": 66.0,
+            "aspectRatio": 1.7777777910232544,
+            "viewProjectionIndexedRows": [
+              [
+                1.635507583618164,
+                -0.035871054977178574,
+                -2.6258556842803955,
+                0.4071617126464844
+              ],
+              [
+                -0.7663313150405884,
+                5.418374061584473,
+                -0.551326334476471,
+                -2.6663429737091064
+              ],
+              [
+                -0.8374108076095581,
+                -0.17126993834972382,
+                -0.5192395448684692,
+                1.257560133934021
+              ],
+              [
+                -0.8373270630836487,
+                -0.17125281691551208,
+                -0.5191876292228699,
+                1.3574343919754028
+              ]
+            ],
+            "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+          }
+        ],
+        "scope": "Same visible first-diffuse world points. Refraction is excluded from pinhole registration.",
+        "cdfStable": true
+      },
+      "inside-translate": {
+        "regions": {
+          "front": {
+            "points": 30294,
+            "meanY": [
+              0.644583406462278,
+              0.6445623308916679,
+              0.6445722786831156,
+              0.6445607408962649,
+              0.6445607409025872
+            ],
+            "motionRmsY": 0.002767642635100609,
+            "motionRmsRG": 6.13524667299456e-05,
+            "perStepRmsY": [
+              0.002988587651768603,
+              0.0029947222278103604,
+              0.0022537790248457626
+            ],
+            "p95AbsY": 0.0046904527009354845,
+            "p99AbsY": 0.009860172572323835,
+            "heldMaxRGB": 5.956282544961056e-08
+          },
+          "side": {
+            "points": 14963,
+            "meanY": [
+              0.7129096423170769,
+              0.712878597582775,
+              0.7128921231838797,
+              0.7129340001737356,
+              0.7129340001737356
+            ],
+            "motionRmsY": 0.0016792165389400882,
+            "motionRmsRG": 4.954437505296013e-05,
+            "perStepRmsY": [
+              0.001800565710618625,
+              0.0015247400382330546,
+              0.001700716170177521
+            ],
+            "p95AbsY": 0.003259309390892179,
+            "p99AbsY": 0.007227253239518622,
+            "heldMaxRGB": 0.0
+          },
+          "wall": {
+            "points": 18717,
+            "meanY": [
+              0.46014493835777437,
+              0.4601310619939676,
+              0.4601197035442537,
+              0.46011288392678196,
+              0.46011288392548866
+            ],
+            "motionRmsY": 0.002815456212841886,
+            "motionRmsRG": 7.40893754433066e-05,
+            "perStepRmsY": [
+              0.003781327909422099,
+              0.002066173609499876,
+              0.002283170365111127
+            ],
+            "p95AbsY": 0.005279399505637865,
+            "p99AbsY": 0.01206407687789731,
+            "heldMaxRGB": 7.191762052549677e-08
+          },
+          "floor": {
+            "points": 2150,
+            "meanY": [
+              0.7563728246012476,
+              0.7563847142128465,
+              0.7561610058748588,
+              0.7561073469367426,
+              0.7561073469480083
+            ],
+            "motionRmsY": 0.002376187772112802,
+            "motionRmsRG": 5.7092696309983984e-05,
+            "perStepRmsY": [
+              0.0017646153419170513,
+              0.0024801595397085513,
+              0.002770152764321643
+            ],
+            "p95AbsY": 0.0048911694717239575,
+            "p99AbsY": 0.009144882279849022,
+            "heldMaxRGB": 9.698051806061869e-08
+          }
+        },
+        "frames": [
+          1,
+          2,
+          17,
+          33,
+          41
+        ],
+        "camera": [
+          {
+            "position": [
+              0.9994950890541077,
+              0.7115852236747742,
+              0.7678709626197815
+            ],
+            "target": [
+              0.20168665051460266,
+              0.5403322577476501,
+              0.18979302048683167
+            ],
+            "focalLength": 66.0,
+            "aspectRatio": 1.7777777910232544,
+            "viewProjectionIndexedRows": [
+              [
+                1.8150078058242798,
+                0.0016838887240737677,
+                -2.5054008960723877,
+                0.10853488743305206
+              ],
+              [
+                -0.7644991874694824,
+                5.41874885559082,
+                -0.5501903891563416,
+                -2.6693131923675537
+              ],
+              [
+                -0.7978883385658264,
+                -0.17127010226249695,
+                -0.5781357884407043,
+                1.2632824182510376
+              ],
+              [
+                -0.7978085279464722,
+                -0.17125298082828522,
+                -0.5780779719352722,
+                1.3631560802459717
+              ]
+            ],
+            "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+          },
+          {
+            "position": [
+              1.001495122909546,
+              0.7115852236747742,
+              0.7648709416389465
+            ],
+            "target": [
+              0.2036866545677185,
+              0.5403322577476501,
+              0.1867930144071579
+            ],
+            "focalLength": 66.0,
+            "aspectRatio": 1.7777777910232544,
+            "viewProjectionIndexedRows": [
+              [
+                1.8150078058242798,
+                0.0016838889569044113,
+                -2.505401134490967,
+                0.09738871455192566
+              ],
+              [
+                -0.7644991874694824,
+                5.418748378753662,
+                -0.5501903295516968,
+                -2.6694347858428955
+              ],
+              [
+                -0.7978882789611816,
+                -0.17127008736133575,
+                -0.5781357288360596,
+                1.2631436586380005
+              ],
+              [
+                -0.7978084683418274,
+                -0.17125296592712402,
+                -0.5780779123306274,
+                1.3630173206329346
+              ]
+            ],
+            "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+          },
+          {
+            "position": [
+              1.0314947366714478,
+              0.7115852236747742,
+              0.7198706269264221
+            ],
+            "target": [
+              0.23368671536445618,
+              0.5403322577476501,
+              0.1417929232120514
+            ],
+            "focalLength": 66.0,
+            "aspectRatio": 1.7777777910232544,
+            "viewProjectionIndexedRows": [
+              [
+                1.8150080442428589,
+                0.0016839350573718548,
+                -2.5054008960723877,
+                -0.06980514526367188
+              ],
+              [
+                -0.7644994854927063,
+                5.41874885559082,
+                -0.5501905679702759,
+                -2.6712582111358643
+              ],
+              [
+                -0.7978882193565369,
+                -0.17127016186714172,
+                -0.5781357884407043,
+                1.261063814163208
+              ],
+              [
+                -0.7978084087371826,
+                -0.17125304043293,
+                -0.5780779719352722,
+                1.3609377145767212
+              ]
+            ],
+            "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+          },
+          {
+            "position": [
+              1.063494324684143,
+              0.7115852236747742,
+              0.6718702912330627
+            ],
+            "target": [
+              0.2656867802143097,
+              0.5403322577476501,
+              0.09379290789365768
+            ],
+            "focalLength": 66.0,
+            "aspectRatio": 1.7777777910232544,
+            "viewProjectionIndexedRows": [
+              [
+                1.8150080442428589,
+                0.0016839348245412111,
+                -2.5054006576538086,
+                -0.24814461171627045
+              ],
+              [
+                -0.7644999027252197,
+                5.418748378753662,
+                -0.5501908659934998,
+                -2.673203468322754
+              ],
+              [
+                -0.7978882193565369,
+                -0.17127026617527008,
+                -0.5781357884407043,
+                1.2588452100753784
+              ],
+              [
+                -0.7978084087371826,
+                -0.17125314474105835,
+                -0.5780779719352722,
+                1.3587193489074707
+              ]
+            ],
+            "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+          },
+          {
+            "position": [
+              1.063494324684143,
+              0.7115852236747742,
+              0.6718702912330627
+            ],
+            "target": [
+              0.2656867802143097,
+              0.5403322577476501,
+              0.09379290789365768
+            ],
+            "focalLength": 66.0,
+            "aspectRatio": 1.7777777910232544,
+            "viewProjectionIndexedRows": [
+              [
+                1.8150080442428589,
+                0.0016839348245412111,
+                -2.5054006576538086,
+                -0.24814461171627045
+              ],
+              [
+                -0.7644999027252197,
+                5.418748378753662,
+                -0.5501908659934998,
+                -2.673203468322754
+              ],
+              [
+                -0.7978882193565369,
+                -0.17127026617527008,
+                -0.5781357884407043,
+                1.2588452100753784
+              ],
+              [
+                -0.7978084087371826,
+                -0.17125314474105835,
+                -0.5780779719352722,
+                1.3587193489074707
+              ]
+            ],
+            "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+          }
+        ],
+        "scope": "Same visible first-diffuse world points. Refraction is excluded from pinhole registration.",
+        "cdfStable": true
+      },
+      "far-to-near": {
+        "regions": {
+          "wall": {
+            "points": 0,
+            "reason": "Refraction changes visible world points during the dolly. No full-route pinhole error is claimed."
+          }
+        },
+        "frames": [
+          1,
+          2,
+          17,
+          33,
+          41
+        ],
+        "camera": [
+          {
+            "position": [
+              0.0,
+              0.9908999800682068,
+              6.198999881744385
+            ],
+            "target": [
+              0.0,
+              0.9908999800682068,
+              5.198999881744385
+            ],
+            "focalLength": 66.0,
+            "aspectRatio": 1.7777777910232544,
+            "viewProjectionIndexedRows": [
+              [
+                3.09375,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                5.5,
+                0.0,
+                -5.449949741363525
+              ],
+              [
+                0.0,
+                0.0,
+                -1.000100016593933,
+                6.099609851837158
+              ],
+              [
+                0.0,
+                0.0,
+                -1.0,
+                6.198999881744385
+              ]
+            ],
+            "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+          },
+          {
+            "position": [
+              0.0,
+              0.9908999800682068,
+              6.0289998054504395
+            ],
+            "target": [
+              0.0,
+              0.9908999800682068,
+              5.0289998054504395
+            ],
+            "focalLength": 66.0,
+            "aspectRatio": 1.7777777910232544,
+            "viewProjectionIndexedRows": [
+              [
+                3.09375,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                5.5,
+                0.0,
+                -5.449949741363525
+              ],
+              [
+                0.0,
+                0.0,
+                -1.000100016593933,
+                5.929593086242676
+              ],
+              [
+                0.0,
+                0.0,
+                -1.0,
+                6.0289998054504395
+              ]
+            ],
+            "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+          },
+          {
+            "position": [
+              0.0,
+              0.9908999800682068,
+              3.4789986610412598
+            ],
+            "target": [
+              0.0,
+              0.9908999800682068,
+              2.4789986610412598
+            ],
+            "focalLength": 66.0,
+            "aspectRatio": 1.7777777910232544,
+            "viewProjectionIndexedRows": [
+              [
+                3.09375,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                5.5,
+                0.0,
+                -5.449949741363525
+              ],
+              [
+                0.0,
+                0.0,
+                -1.000100016593933,
+                3.3793365955352783
+              ],
+              [
+                0.0,
+                0.0,
+                -1.0,
+                3.4789986610412598
+              ]
+            ],
+            "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+          },
+          {
+            "position": [
+              0.0,
+              0.9908999800682068,
+              0.7589982748031616
+            ],
+            "target": [
+              0.0,
+              0.9908999800682068,
+              -0.24100132286548615
+            ],
+            "focalLength": 66.0,
+            "aspectRatio": 1.7777777910232544,
+            "viewProjectionIndexedRows": [
+              [
+                3.09375,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                5.5,
+                0.0,
+                -5.449949741363525
+              ],
+              [
+                0.0,
+                0.0,
+                -1.000100016593933,
+                0.6590642333030701
+              ],
+              [
+                0.0,
+                0.0,
+                -1.0,
+                0.7589982748031616
+              ]
+            ],
+            "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+          },
+          {
+            "position": [
+              0.0,
+              0.9908999800682068,
+              0.7589982748031616
+            ],
+            "target": [
+              0.0,
+              0.9908999800682068,
+              -0.24100132286548615
+            ],
+            "focalLength": 66.0,
+            "aspectRatio": 1.7777777910232544,
+            "viewProjectionIndexedRows": [
+              [
+                3.09375,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                5.5,
+                0.0,
+                -5.449949741363525
+              ],
+              [
+                0.0,
+                0.0,
+                -1.000100016593933,
+                0.6590642333030701
+              ],
+              [
+                0.0,
+                0.0,
+                -1.0,
+                0.7589982748031616
+              ]
+            ],
+            "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+          }
+        ],
+        "scope": "Same visible first-diffuse world points. Refraction is excluded from pinhole registration.",
+        "cdfStable": true
+      }
+    }
+  },
+  "performance": {
+    "D": {
+      "gpuMedianMs": 28.71296,
+      "gpuP95Ms": 30.390835199999998,
+      "rounds": [
+        {
+          "medianMs": 28.737536,
+          "p95Ms": 30.2812672,
+          "stageMedians": {
+            "clearMs": 0.19302399999999997,
+            "traceDepositMs": 12.524031999999998,
+            "resolveMs": 5.150207999999999,
+            "densityMs": 2.471936,
+            "projectionMs": 1.324544,
+            "composeMs": 0.0,
+            "receiverCoverageMs": 5.024768
+          }
+        },
+        {
+          "medianMs": 28.708351999999998,
+          "p95Ms": 30.4893952,
+          "stageMedians": {
+            "clearMs": 0.191488,
+            "traceDepositMs": 12.364799999999999,
+            "resolveMs": 5.123583999999999,
+            "densityMs": 2.4340479999999998,
+            "projectionMs": 1.3132799999999998,
+            "composeMs": 0.0,
+            "receiverCoverageMs": 4.9515519999999995
+          }
+        }
+      ],
+      "framesPerRound": 192,
+      "discardedWarmupPerRound": 48,
+      "measuredFrames": 288
+    },
+    "E": {
+      "gpuMedianMs": 30.273536,
+      "gpuP95Ms": 33.21758719999999,
+      "rounds": [
+        {
+          "medianMs": 30.461951999999997,
+          "p95Ms": 33.6594432,
+          "stageMedians": {
+            "clearMs": 0.18431999999999998,
+            "traceDepositMs": 15.51104,
+            "resolveMs": 0.529408,
+            "densityMs": 6.46144,
+            "projectionMs": 1.518592,
+            "composeMs": 0.0,
+            "receiverCoverageMs": 4.463616
+          }
+        },
+        {
+          "medianMs": 30.119935999999996,
+          "p95Ms": 31.842047999999995,
+          "stageMedians": {
+            "clearMs": 0.19455999999999998,
+            "traceDepositMs": 15.171584,
+            "resolveMs": 0.5411839999999999,
+            "densityMs": 6.361599999999999,
+            "projectionMs": 1.549312,
+            "composeMs": 0.0,
+            "receiverCoverageMs": 4.483072
+          }
+        }
+      ],
+      "framesPerRound": 192,
+      "discardedWarmupPerRound": 48,
+      "measuredFrames": 288
+    }
+  },
+  "window": {
+    "medianMs": 37.513500021304935,
+    "p95Ms": 39.420230011455715,
+    "measuredFrames": 143,
+    "discardedWarmup": 48,
+    "scope": "wall intervals between application frame starts, attributed to preceding completed frame; windowed includes UI/presentation; includes waits, not isolated CPU compute",
+    "camera": {
+      "position": [
+        -1.0326298252039123e-06,
+        0.9909440279006958,
+        6.838789939880371
+      ],
+      "target": [
+        -8.81633809513005e-07,
+        0.9909440279006958,
+        0.0
+      ],
+      "focalLength": 66.0,
+      "aspectRatio": 1.7777777910232544,
+      "viewProjectionIndexedRows": [
+        [
+          3.09375,
+          0.0,
+          6.830798326973309e-08,
+          2.7275546017335728e-06
+        ],
+        [
+          0.0,
+          5.499999523162842,
+          0.0,
+          -5.450191974639893
+        ],
+        [
+          2.2081554362785027e-08,
+          0.0,
+          -1.0000998973846436,
+          6.7394633293151855
+        ],
+        [
+          2.2079346351233653e-08,
+          0.0,
+          -0.9999999403953552,
+          6.838789463043213
+        ]
+      ],
+      "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+    }
+  },
+  "contracts": {
+    "lifecycleCompleted": true,
+    "DControlMaxAbsoluteDifference": 7.152557373046875e-07,
+    "dynamic": {
+      "light": {
+        "meanRatio": 2.0000000000067004,
+        "cdfFingerprints": [
+          "8753594682631659652",
+          "8753594682631659652"
+        ],
+        "meanAbsoluteRGBChange": 0.500382125377655
+      },
+      "water": {
+        "meanRatio": 1.0149062941252474,
+        "cdfFingerprints": [
+          "8753594682631659652",
+          "16809082186944540281"
+        ],
+        "meanAbsoluteRGBChange": 0.08890599012374878
+      }
+    },
+    "kernelIntegration": {
+      "scope": "Independent 32x32 pixel-area integration of the normalized ellipse; no shader geometry rejection.",
+      "configurations": 45,
+      "maxFluxError": 0.008346038320013793,
+      "maxQuadratureToCenterErrorRatio": 0.23240138653653697,
+      "cases": [
+        {
+          "axes": [
+            3,
+            2
+          ],
+          "angle": 0.13,
+          "phase": 0.07,
+          "quadratureFlux": 1.0083460383200138,
+          "centerFlux": 0.9763351552762785,
+          "quadratureRms": 7.081461389208948e-05,
+          "centerRms": 0.0004246101620962271
+        },
+        {
+          "axes": [
+            3,
+            2
+          ],
+          "angle": 0.13,
+          "phase": 0.31,
+          "quadratureFlux": 0.9991320980353147,
+          "centerFlux": 1.0029265808668606,
+          "quadratureRms": 4.034235128933545e-05,
+          "centerRms": 0.0003170069334790234
+        },
+        {
+          "axes": [
+            3,
+            2
+          ],
+          "angle": 0.13,
+          "phase": 0.73,
+          "quadratureFlux": 0.9973533241174689,
+          "centerFlux": 1.0159714383911982,
+          "quadratureRms": 3.075613580616425e-05,
+          "centerRms": 0.0003139982232147101
+        },
+        {
+          "axes": [
+            3,
+            2
+          ],
+          "angle": 0.71,
+          "phase": 0.07,
+          "quadratureFlux": 0.9991947414866257,
+          "centerFlux": 1.0213209320246752,
+          "quadratureRms": 4.091920097825102e-05,
+          "centerRms": 0.00027904466017267547
+        },
+        {
+          "axes": [
+            3,
+            2
+          ],
+          "angle": 0.71,
+          "phase": 0.31,
+          "quadratureFlux": 1.0006742598938823,
+          "centerFlux": 1.0056453397068716,
+          "quadratureRms": 4.7824280588537886e-05,
+          "centerRms": 0.00030921312306635514
+        },
+        {
+          "axes": [
+            3,
+            2
+          ],
+          "angle": 0.71,
+          "phase": 0.73,
+          "quadratureFlux": 1.0006651134482405,
+          "centerFlux": 0.9886249148205957,
+          "quadratureRms": 5.180652041020627e-05,
+          "centerRms": 0.00038589323356229727
+        },
+        {
+          "axes": [
+            3,
+            2
+          ],
+          "angle": 1.12,
+          "phase": 0.07,
+          "quadratureFlux": 0.9993572476403274,
+          "centerFlux": 0.9827599403270723,
+          "quadratureRms": 5.8368357506197946e-05,
+          "centerRms": 0.0003923001382274034
+        },
+        {
+          "axes": [
+            3,
+            2
+          ],
+          "angle": 1.12,
+          "phase": 0.31,
+          "quadratureFlux": 0.9995646398828422,
+          "centerFlux": 1.0006334086150646,
+          "quadratureRms": 4.714677453884388e-05,
+          "centerRms": 0.00036550101275646706
+        },
+        {
+          "axes": [
+            3,
+            2
+          ],
+          "angle": 1.12,
+          "phase": 0.73,
+          "quadratureFlux": 1.0014620034363222,
+          "centerFlux": 1.0014486360259907,
+          "quadratureRms": 5.140356858295449e-05,
+          "centerRms": 0.00033229460323101236
+        },
+        {
+          "axes": [
+            6,
+            2
+          ],
+          "angle": 0.13,
+          "phase": 0.07,
+          "quadratureFlux": 1.005763584348452,
+          "centerFlux": 0.9787956480553874,
+          "quadratureRms": 4.62644566003615e-05,
+          "centerRms": 0.0002676571670892301
+        },
+        {
+          "axes": [
+            6,
+            2
+          ],
+          "angle": 0.13,
+          "phase": 0.31,
+          "quadratureFlux": 0.9988428019523519,
+          "centerFlux": 0.9997768934926333,
+          "quadratureRms": 4.083056972102868e-05,
+          "centerRms": 0.0002110194070756175
+        },
+        {
+          "axes": [
+            6,
+            2
+          ],
+          "angle": 0.13,
+          "phase": 0.73,
+          "quadratureFlux": 0.9977969384757296,
+          "centerFlux": 1.0179321948282367,
+          "quadratureRms": 2.7597921583177793e-05,
+          "centerRms": 0.0001723906578994104
+        },
+        {
+          "axes": [
+            6,
+            2
+          ],
+          "angle": 0.71,
+          "phase": 0.07,
+          "quadratureFlux": 1.0013110300777421,
+          "centerFlux": 1.0007012089850689,
+          "quadratureRms": 2.2448767712625577e-05,
+          "centerRms": 0.00019885849735988413
+        },
+        {
+          "axes": [
+            6,
+            2
+          ],
+          "angle": 0.71,
+          "phase": 0.31,
+          "quadratureFlux": 0.9991516741423228,
+          "centerFlux": 0.9972384995467445,
+          "quadratureRms": 2.79720298590082e-05,
+          "centerRms": 0.00021447380251275166
+        },
+        {
+          "axes": [
+            6,
+            2
+          ],
+          "angle": 0.71,
+          "phase": 0.73,
+          "quadratureFlux": 0.9985386275597337,
+          "centerFlux": 1.001322259089686,
+          "quadratureRms": 2.566728720612053e-05,
+          "centerRms": 0.00021246499597990702
+        },
+        {
+          "axes": [
+            6,
+            2
+          ],
+          "angle": 1.12,
+          "phase": 0.07,
+          "quadratureFlux": 1.0019658715801112,
+          "centerFlux": 0.9979015462911477,
+          "quadratureRms": 2.632980921517837e-05,
+          "centerRms": 0.0001963212147295608
+        },
+        {
+          "axes": [
+            6,
+            2
+          ],
+          "angle": 1.12,
+          "phase": 0.31,
+          "quadratureFlux": 0.9992987868045138,
+          "centerFlux": 1.0017326960419317,
+          "quadratureRms": 2.5883151440001082e-05,
+          "centerRms": 0.000220796270635785
+        },
+        {
+          "axes": [
+            6,
+            2
+          ],
+          "angle": 1.12,
+          "phase": 0.73,
+          "quadratureFlux": 1.00028887689474,
+          "centerFlux": 1.0007651336900536,
+          "quadratureRms": 2.5753950473362605e-05,
+          "centerRms": 0.0001994562464299686
+        },
+        {
+          "axes": [
+            12,
+            2
+          ],
+          "angle": 0.13,
+          "phase": 0.07,
+          "quadratureFlux": 0.9990862998687438,
+          "centerFlux": 1.0100827316324237,
+          "quadratureRms": 2.489476822102447e-05,
+          "centerRms": 0.00013344421438882416
+        },
+        {
+          "axes": [
+            12,
+            2
+          ],
+          "angle": 0.13,
+          "phase": 0.31,
+          "quadratureFlux": 0.9971328074410382,
+          "centerFlux": 1.004127255481102,
+          "quadratureRms": 3.1212853920669715e-05,
+          "centerRms": 0.000134305799056679
+        },
+        {
+          "axes": [
+            12,
+            2
+          ],
+          "angle": 0.13,
+          "phase": 0.73,
+          "quadratureFlux": 1.003901841806229,
+          "centerFlux": 0.9854681001698482,
+          "quadratureRms": 3.238627871933362e-05,
+          "centerRms": 0.00017739193871364913
+        },
+        {
+          "axes": [
+            12,
+            2
+          ],
+          "angle": 0.71,
+          "phase": 0.07,
+          "quadratureFlux": 0.9986778249028225,
+          "centerFlux": 0.9904885581424354,
+          "quadratureRms": 1.5046245917873445e-05,
+          "centerRms": 0.0001649032619949436
+        },
+        {
+          "axes": [
+            12,
+            2
+          ],
+          "angle": 0.71,
+          "phase": 0.31,
+          "quadratureFlux": 0.9993415777826109,
+          "centerFlux": 0.9934645338500774,
+          "quadratureRms": 1.5592086327319634e-05,
+          "centerRms": 0.00015972063818791546
+        },
+        {
+          "axes": [
+            12,
+            2
+          ],
+          "angle": 0.71,
+          "phase": 0.73,
+          "quadratureFlux": 1.0007203240384293,
+          "centerFlux": 0.9999638483395558,
+          "quadratureRms": 1.4466336393572525e-05,
+          "centerRms": 0.00013838459782095053
+        },
+        {
+          "axes": [
+            12,
+            2
+          ],
+          "angle": 1.12,
+          "phase": 0.07,
+          "quadratureFlux": 1.000346619265002,
+          "centerFlux": 1.001058800171828,
+          "quadratureRms": 1.3933391204802495e-05,
+          "centerRms": 0.00013753155960015144
+        },
+        {
+          "axes": [
+            12,
+            2
+          ],
+          "angle": 1.12,
+          "phase": 0.31,
+          "quadratureFlux": 0.9997720229486557,
+          "centerFlux": 0.9973625079147399,
+          "quadratureRms": 1.562033515045781e-05,
+          "centerRms": 0.00015216432568845002
+        },
+        {
+          "axes": [
+            12,
+            2
+          ],
+          "angle": 1.12,
+          "phase": 0.73,
+          "quadratureFlux": 1.0002067830847494,
+          "centerFlux": 1.0014217697104792,
+          "quadratureRms": 1.396370510272224e-05,
+          "centerRms": 0.00013286506576718363
+        },
+        {
+          "axes": [
+            12,
+            6
+          ],
+          "angle": 0.13,
+          "phase": 0.07,
+          "quadratureFlux": 1.0004978691895026,
+          "centerFlux": 0.9986686057046739,
+          "quadratureRms": 3.1819092080877314e-06,
+          "centerRms": 2.0561484416723977e-05
+        },
+        {
+          "axes": [
+            12,
+            6
+          ],
+          "angle": 0.13,
+          "phase": 0.31,
+          "quadratureFlux": 1.0000276057237651,
+          "centerFlux": 0.9999805191293949,
+          "quadratureRms": 2.9048531732106205e-06,
+          "centerRms": 1.7163971657782806e-05
+        },
+        {
+          "axes": [
+            12,
+            6
+          ],
+          "angle": 0.13,
+          "phase": 0.73,
+          "quadratureFlux": 0.9997723077494187,
+          "centerFlux": 1.0012027745648315,
+          "quadratureRms": 2.4311963336654077e-06,
+          "centerRms": 1.5605666096144483e-05
+        },
+        {
+          "axes": [
+            12,
+            6
+          ],
+          "angle": 0.71,
+          "phase": 0.07,
+          "quadratureFlux": 1.0001488579938227,
+          "centerFlux": 0.9997542246154453,
+          "quadratureRms": 2.3277109289658937e-06,
+          "centerRms": 1.7588362305929478e-05
+        },
+        {
+          "axes": [
+            12,
+            6
+          ],
+          "angle": 0.71,
+          "phase": 0.31,
+          "quadratureFlux": 1.000052149262878,
+          "centerFlux": 1.0005229972169496,
+          "quadratureRms": 1.9776739851115357e-06,
+          "centerRms": 1.5703808588000134e-05
+        },
+        {
+          "axes": [
+            12,
+            6
+          ],
+          "angle": 0.71,
+          "phase": 0.73,
+          "quadratureFlux": 1.0000614828595533,
+          "centerFlux": 1.0003236336158703,
+          "quadratureRms": 2.012831705193832e-06,
+          "centerRms": 1.758106938259773e-05
+        },
+        {
+          "axes": [
+            12,
+            6
+          ],
+          "angle": 1.12,
+          "phase": 0.07,
+          "quadratureFlux": 1.0001637180016387,
+          "centerFlux": 1.0005184533993943,
+          "quadratureRms": 2.162492689363905e-06,
+          "centerRms": 1.620665185045847e-05
+        },
+        {
+          "axes": [
+            12,
+            6
+          ],
+          "angle": 1.12,
+          "phase": 0.31,
+          "quadratureFlux": 1.0000214117754909,
+          "centerFlux": 1.0002410148812981,
+          "quadratureRms": 2.300405356696539e-06,
+          "centerRms": 1.669953547546791e-05
+        },
+        {
+          "axes": [
+            12,
+            6
+          ],
+          "angle": 1.12,
+          "phase": 0.73,
+          "quadratureFlux": 0.9998425459290767,
+          "centerFlux": 1.0003740449533662,
+          "quadratureRms": 2.2271037616827943e-06,
+          "centerRms": 1.6853484494963987e-05
+        },
+        {
+          "axes": [
+            24,
+            3
+          ],
+          "angle": 0.13,
+          "phase": 0.07,
+          "quadratureFlux": 0.9998655391817683,
+          "centerFlux": 0.9993340623370419,
+          "quadratureRms": 9.230357706449979e-06,
+          "centerRms": 4.613456417183177e-05
+        },
+        {
+          "axes": [
+            24,
+            3
+          ],
+          "angle": 0.13,
+          "phase": 0.31,
+          "quadratureFlux": 1.0004923809304396,
+          "centerFlux": 0.9992145005993002,
+          "quadratureRms": 9.109404663059524e-06,
+          "centerRms": 4.787679349036898e-05
+        },
+        {
+          "axes": [
+            24,
+            3
+          ],
+          "angle": 0.13,
+          "phase": 0.73,
+          "quadratureFlux": 0.9992818945840314,
+          "centerFlux": 1.0017312687656077,
+          "quadratureRms": 8.565115586540065e-06,
+          "centerRms": 4.320439229436999e-05
+        },
+        {
+          "axes": [
+            24,
+            3
+          ],
+          "angle": 0.71,
+          "phase": 0.07,
+          "quadratureFlux": 1.0000815118318416,
+          "centerFlux": 0.9990726775452219,
+          "quadratureRms": 4.5745602182794824e-06,
+          "centerRms": 4.637746366231339e-05
+        },
+        {
+          "axes": [
+            24,
+            3
+          ],
+          "angle": 0.71,
+          "phase": 0.31,
+          "quadratureFlux": 0.9999625754870027,
+          "centerFlux": 0.998703536934697,
+          "quadratureRms": 5.2426772457195055e-06,
+          "centerRms": 4.7183898698456364e-05
+        },
+        {
+          "axes": [
+            24,
+            3
+          ],
+          "angle": 0.71,
+          "phase": 0.73,
+          "quadratureFlux": 1.0000274747338682,
+          "centerFlux": 0.9995957943777951,
+          "quadratureRms": 4.975606420281111e-06,
+          "centerRms": 4.494351242963746e-05
+        },
+        {
+          "axes": [
+            24,
+            3
+          ],
+          "angle": 1.12,
+          "phase": 0.07,
+          "quadratureFlux": 1.0001083639019446,
+          "centerFlux": 1.0010543577046287,
+          "quadratureRms": 3.918077176082824e-06,
+          "centerRms": 4.179554385959563e-05
+        },
+        {
+          "axes": [
+            24,
+            3
+          ],
+          "angle": 1.12,
+          "phase": 0.31,
+          "quadratureFlux": 0.9998735729175042,
+          "centerFlux": 0.9996231256694403,
+          "quadratureRms": 4.863264180527863e-06,
+          "centerRms": 4.626448865044881e-05
+        },
+        {
+          "axes": [
+            24,
+            3
+          ],
+          "angle": 1.12,
+          "phase": 0.73,
+          "quadratureFlux": 1.000171363148928,
+          "centerFlux": 1.000511400698656,
+          "quadratureRms": 4.123185978044624e-06,
+          "centerRms": 4.235730850008175e-05
+        }
+      ]
+    },
+    "finalDeployment": {
+      "maxAbsoluteDifference": 4.76837158203125e-07,
+      "finite": true,
+      "uiInitialMode": "E / reference alignment",
+      "uiInitialMaxBounces": 24,
+      "uiSwitchToDObserved": true,
+      "uiDMaxBounces": 10,
+      "uiSwitchBackToEObserved": true,
+      "uiFinalReportMode": 3,
+      "uiFinalReportMaxBounces": 24,
+      "uiEvidence": [
+        "launcher/latest-ui.png",
+        "launcher/D-switch-ui.png",
+        "launcher/E-switch-ui.png"
+      ]
+    }
+  },
+  "capacityChecks": [
+    {
+      "path": "E:\\HRenderResults\\SSPM-Reference-E-20261104\\accepted-quality\\E-0\\result.json",
+      "beamRecords": 157058,
+      "beamOverflow": 0,
+      "surfaceOverflow": 0,
+      "alignmentMode": 3
+    },
+    {
+      "path": "E:\\HRenderResults\\SSPM-Reference-E-20261104\\accepted-quality\\E-4\\result.json",
+      "beamRecords": 157094,
+      "beamOverflow": 0,
+      "surfaceOverflow": 0,
+      "alignmentMode": 3
+    },
+    {
+      "path": "E:\\HRenderResults\\SSPM-Reference-E-20261104\\accepted-motion\\E-far-to-near\\result.json",
+      "beamRecords": 96831,
+      "beamOverflow": 0,
+      "surfaceOverflow": 0,
+      "alignmentMode": 3
+    },
+    {
+      "path": "E:\\HRenderResults\\SSPM-Reference-E-20261104\\accepted-motion\\E-inside-translate\\result.json",
+      "beamRecords": 151566,
+      "beamOverflow": 0,
+      "surfaceOverflow": 0,
+      "alignmentMode": 3
+    },
+    {
+      "path": "E:\\HRenderResults\\SSPM-Reference-E-20261104\\accepted-motion\\E-inside-turn\\result.json",
+      "beamRecords": 161942,
+      "beamOverflow": 0,
+      "surfaceOverflow": 0,
+      "alignmentMode": 3
+    },
+    {
+      "path": "E:\\HRenderResults\\SSPM-Reference-E-20261104\\accepted-contracts\\D-parity\\result.json",
+      "beamRecords": 155489,
+      "beamOverflow": 0,
+      "surfaceOverflow": 0,
+      "alignmentMode": 0
+    },
+    {
+      "path": "E:\\HRenderResults\\SSPM-Reference-E-20261104\\accepted-contracts\\dynamic-light\\result.json",
+      "beamRecords": 156935,
+      "beamOverflow": 0,
+      "surfaceOverflow": 0,
+      "alignmentMode": 3
+    },
+    {
+      "path": "E:\\HRenderResults\\SSPM-Reference-E-20261104\\accepted-contracts\\dynamic-water\\result.json",
+      "beamRecords": 166503,
+      "beamOverflow": 0,
+      "surfaceOverflow": 0,
+      "alignmentMode": 3
+    },
+    {
+      "path": "E:\\HRenderResults\\SSPM-Reference-E-20261104\\accepted-contracts\\lifecycle\\result.json",
+      "beamRecords": 140949,
+      "beamOverflow": 0,
+      "surfaceOverflow": 0,
+      "alignmentMode": 3
+    },
+    {
+      "path": "E:\\HRenderResults\\SSPM-Reference-E-20261104\\accepted-performance\\D-0\\result.json",
+      "beamRecords": 155489,
+      "beamOverflow": 0,
+      "surfaceOverflow": 0,
+      "alignmentMode": 0
+    },
+    {
+      "path": "E:\\HRenderResults\\SSPM-Reference-E-20261104\\accepted-performance\\D-1\\result.json",
+      "beamRecords": 155489,
+      "beamOverflow": 0,
+      "surfaceOverflow": 0,
+      "alignmentMode": 0
+    },
+    {
+      "path": "E:\\HRenderResults\\SSPM-Reference-E-20261104\\accepted-performance\\E-0\\result.json",
+      "beamRecords": 156935,
+      "beamOverflow": 0,
+      "surfaceOverflow": 0,
+      "alignmentMode": 3
+    },
+    {
+      "path": "E:\\HRenderResults\\SSPM-Reference-E-20261104\\accepted-performance\\E-1\\result.json",
+      "beamRecords": 156935,
+      "beamOverflow": 0,
+      "surfaceOverflow": 0,
+      "alignmentMode": 3
+    }
+  ],
+  "kernelIntegrationExplanation": "Four-point integration of each photon ellipse over a pixel; no color filtering.",
+  "provenance": {
+    "exeSha256": "f580c90267e566b03b136cc6dd18dae45411175b8d1723c442d20cd50af002f1",
+    "deployedShaders": {
+      "Bilateral.cs.slang": "982fb56dcba5783acc512ce9c73f93ef991d6bb7473957f5d8f10b049eeeceb5",
+      "Boundary.slangh": "e4094ad499121291f42953510d1f034ad6186c05d69f2427f8da04aca0c1897d",
+      "BoundaryBuild.rt.slang": "3cf2f6d574d10da5db1a6d45a9040ee2f9f0aab9799b8937981df083f3388437",
+      "BoundaryClassify.cs.slang": "1a838315c442e2c73654cfd9ff7a1493e375a57c78f58354f7a2b64020506e4d",
+      "BoundaryDensity.cs.slang": "797419eb8c546e48be22c46fcd5bb772f9fbc3b9ea37b80e841b80e6cf78ea89",
+      "BoundaryTag.cs.slang": "59f569bfa240ea0703522eac74573b0c9cd2c9f2f5fea79af0ef0735c475f2f0",
+      "CausticBeam.slangh": "efad53a08dc9878d1a89266031f5f35302fe1c1b0911de75698f19e1db28dd2d",
+      "CausticBeamRecord.slangh": "918713ba51e83e615314b1362bd8c1b43ec4dfbafe819c6286d2d2a4b0a40af2",
+      "CausticBeamSplat.slang": "14d83ec058b71f60c9c07d3ff146a4a900ccaa2fb7c4767fadbd1f51d5d726a3",
+      "GameCompose.cs.slang": "efebd0d6a3d8eab59cf98824e6d9cae269326723f89e63312707e151aa1589a2",
+      "Generate.rt.slang": "58cab665fadf974ff44a863e72ae9a8a9d392ab786bc81e49ee452b72ab8db14",
+      "NearGuide.slangh": "0c1c7673c7239d3630d4ee5c2a3f337f0493ea6c411117b1e941c392e63e784c",
+      "NearGuideCDF.cs.slang": "0e22a6ef878537e3a897d665fe47fb77ea2c33f543d1fd1ee9755a9d77d13189",
+      "PathSequence.slangh": "6750bece85fa3b776e3737e5a979376a4337d7564ffb8512fc5645e19f62a655",
+      "PhotonKernel.slangh": "2fa416638997f2fbce7ccaf77c75421578da7f0a1044f426291c4a37f3965ba0",
+      "PostProcess.cs.slang": "18f2ffe0249cd30db0c01c292f1fcec88c2799f901fa2f7cd6968c8dc4e69670",
+      "ReceiverLayer.cs.slang": "6d895184bad09f3641c3c5c4b0e7f0486e81eca9988bdeacd0c29c0b03ee9289",
+      "ResolveFlux.cs.slang": "e6db2cc9b24df2f68db68cb0e1884bad2edb9b5e8e1620eca1d2225e02a6e1c8",
+      "ResolveReceiverLayer.cs.slang": "3204060cda8a0965c33f0e7e66ff795ae14bf9be11a0aa9c798c52f16d3a4dbe",
+      "ResolveSparseReceivers.cs.slang": "c613a1df6cb9d4dcb370b8f1b97f55f5861ae94496e05e57815588462bdb861e",
+      "Scatter.slangh": "e909f647d1d0861d93f22ff7afed44554a47c89225dd5ea4f5804131f7b778ba",
+      "SparseReceiverTag.cs.slang": "2ac3d4c0044fd8e6e67a60e26e43767d3ca9e9f7032255c4e2632eafc17dfdc5",
+      "Splat.cs.slang": "2dc396a95f1620ca32195844d0c5764f1f41e5c5433b2962ef348f390832c40f",
+      "SplitSplat.cs.slang": "a9b89d01e7bb393fcec5047ab894f29b610cefc55f0b56f46574dd17d5ae0340",
+      "Surface.slangh": "d03b011b8a4f9ca7bee70556059fbd5043207b3e26188e8883142a2abc6ec832",
+      "SurfaceGlobal.cs.slang": "b0746441d57ce59e5fdb07d1b969a240c50a2effa17357a3fba66bdc62505fc8",
+      "SurfaceSplat.cs.slang": "d7d82d5716f890f81df08764df495e26c25d7d192678eb7f3e53b50e8e972cc8"
+    },
+    "DSourceControl": "E:\\HRenderResults\\SSPM-Reference-E-20261104\\D-source-control.zip"
+  },
+  "limitations": [
+    "Residual chromatic patches and caustic kernel bias remain.",
+    "E resolves thinner lines; motion error remains above blurred D in all measured turn and translation regions.",
+    "Far-to-near refraction changes visibility: no full-route pinhole registration score.",
+    "Ground truth only validates a primary-Lambert view, not general specular camera paths.",
+    "No claim of 60 FPS or complete game-quality acceptance."
+  ]
+}

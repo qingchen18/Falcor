@@ -1,0 +1,1540 @@
+{
+  "stage": "same-view high-sample offline target",
+  "createdUtc": "2026-11-04T07:04:45.172581+00:00",
+  "renderingCodeChangedInThisStep": false,
+  "defaultLauncherChangedInThisStep": false,
+  "baselineProvenance": {
+    "sourceReport": "D:\\Thesis\\HRenderNew\\docs\\delivery\\sspm-caustic-surface-d\\measurements.json",
+    "reportSha256": "36ccf386d04f822c245d3ef3c46b7a74f2371b853a5709a02d49dbdc8847abd3",
+    "executableSha256": "c5b55c07ea7a4d927c1fc1fd524dba45916e000a0c35fa69f114e9c6ee649d08",
+    "sourceHashes": {
+      "Source/HRender/CMakeLists.txt": "d789ec408b64c9f275f57e94361c8599e1a21c06e26136c0b3dd7f05da329c04",
+      "Source/HRender/App/HRenderApp.cpp": "32a7138129a14a2b515317cd901850f634077ad08ba6c8273c66e0363465df85",
+      "Source/HRender/App/HRenderApp.h": "d2ca9fc3d43d30d8a9cc3d733205dcaf495b8e3ea5eeb4bfaa510b38e2360d6e",
+      "Source/HRender/Passes/AdaptiveSSPM.cpp": "2dc88457faba801436bb1b2d815b046734a93e6d0f7c5960d3e089eabf76667b",
+      "Source/HRender/Passes/AdaptiveSSPM.h": "cccb90cb08dd39c11ce8db0226753fa8d70a2e024640c1f9ba0abebc4a83b616",
+      "Source/HRender/Passes/AdaptiveSSPMV6.cpp": "b9614f8d1e015671d6af8f8df79ecb6ef8e542bd22b44004bc124438cfdcacb3",
+      "Source/HRender/Passes/AdaptiveSSPMV6.h": "abd0731fbe4aa8f3204b4e6e2b707980d97fdc5f069bde1b932f9e3c462e5893",
+      "Source/HRender/Passes/DenoiseAndShade.cpp": "774f341ae8e6bc78da9057deb2e21ce602133f73e8767b15bf8bf0b41fa4e5fb",
+      "Source/HRender/Passes/DenoiseAndShade.h": "14df36e0f9d3008eb0ac17e445ce0f18e40ae1d582969f53ff312779150b0d7f",
+      "Source/HRender/Passes/PathSobolDirections.h": "31afb06368ae8bc457c1f4b32ce01acf5efa459034969338297206ee3c271c70",
+      "Source/HRender/Passes/PhotonAccelerationStructure.cpp": "0ae06810324d3a15476f0e99d0b0f081878ad417ac56b5070bee8bf73095a424",
+      "Source/HRender/Passes/PhotonAccelerationStructure.h": "9090b580f1e5546f20fbe3c4a8c2bc8954521a6f48a59148744cddaf7e535996",
+      "Source/HRender/Passes/QualitySSPM.cpp": "50d253fb7d5032cb3fd1eb98297886b543ef45c223f7975376cb279ce0f750d3",
+      "Source/HRender/Passes/QualitySSPM.h": "7a4adff4e3dda416a139e40841a5226af341390ae023d4e76dbec392727fe8e2",
+      "Source/HRender/Passes/RealtimeSSPM.cpp": "ff121b9b819f4240df618bfece0eb8f630b71ec62dc5da580e7461846785b78c",
+      "Source/HRender/Passes/RealtimeSSPM.h": "227758c4967053332738ca2bfb32717e773c7c8a250024d590a45dd4ad033c4c",
+      "Source/HRender/Passes/ReceiverPatches.cpp": "9840d330be4e6d25599c7f45d93ef8f4bf6738cc2ebe11fc542e13fbf18cbf3a",
+      "Source/HRender/Passes/ReceiverPatches.h": "8a8c7b021692df7f18a901120c9f2d59b22e16e206be31293e7ba93dd5e937de",
+      "Source/HRender/Passes/RTPM.cpp": "064abd1ed161e77301f1d1e97a5f184a5db1c82e05e6a5e28d047a293b636893",
+      "Source/HRender/Passes/RTPM.h": "52acceca1242c42103db9280e8df9eddef727ed102ee14ae466c7862ec6c427c",
+      "Source/HRender/Passes/SSPM.cpp": "8bfd670cf98a129633872b7c73f3426b852b77237101bfd0550c6012018eea6e",
+      "Source/HRender/Passes/SSPM.h": "df9290a3f0b501e21f9ee2eb2a8cfb42f7b01af01174b8ef4bca29781fa50d79",
+      "Source/HRender/Passes/VBufferPM.cpp": "4a0cc83f58c19ee0a60066c42ceeee1c33eae343f1a487320b2fdb65add85eb2",
+      "Source/HRender/Passes/VBufferPM.h": "7b202fd9b3d3f2aa6aab865e961f5b7ebc8b487fb6f359ccaf8cbc91a2692485",
+      "Source/HRender/Pipeline/RenderingPipeline.cpp": "8f24017f246d6ca5eb0c2dac69242baef6ed49f06e9b75f5121fbe2fce9f4a32",
+      "Source/HRender/Pipeline/RenderingPipeline.h": "359a296295d9ddc268c114feef3d1566388f19abdae19197ab0f2352a363d330",
+      "Source/HRender/Pipeline/RenderPass.cpp": "af98f2073a74345839bc36c11dec5e6df349e89ebf9bd0f6063f4cb8719d8b1a",
+      "Source/HRender/Pipeline/RenderPass.h": "2eaeaf3b317b6233eb093480f3256a76dcf0391755a109f531f91e92ac130413",
+      "Source/HRender/Pipeline/ResourceManager.cpp": "363603b79ff56a4e6c65072ea4f08be3a000272f876d01264453c2edc9f96316",
+      "Source/HRender/Pipeline/ResourceManager.h": "12b4aec55b987307bdf30aa2988307c7601015332d3ec89b89a49a1c35a17845",
+      "Source/HRender/Shaders/DesktopPreview.3d.slang": "8b5c5149fc56b85d1cd9807ea83ec46f9d3ca63c1b56981f74e5e88dcb241e78",
+      "Source/HRender/Shaders/FinalShading.cs.slang": "0ad7c336a3a11dabe5b2bc2dbae4f6db1f6ae02dcbddff79cd9c4d757039dfbc",
+      "Source/HRender/Shaders/LegacySampling.slang": "dacaaa984208def364d548c4e365910d81f39b180c59936eed31d909bf706d1d",
+      "Source/HRender/Shaders/MaterialProbe.cs.slang": "f9b92234810540be84266d3121f80d2f1aece9c0d5b8062aca7db6ae5bee52f0",
+      "Source/HRender/Shaders/PhotonAsProbe.rt.slang": "0b518eb9ac827237ed3613bcfc06d90f40a51b1948c1059dd3cd3e73afcb9ebd",
+      "Source/HRender/Shaders/PrepareNRD.cs.slang": "7ce8a324264f4a3cfdf15156bd7ca5462d5839c0786728f0f4716f02c2162a86",
+      "Source/HRender/Shaders/ResourceProbe.cs.slang": "dbc959fe70ade1f30791e17aa9f48e7174570f05ef5cb07961efdf2340c9651f",
+      "Source/HRender/Shaders/TransportProbe.cs.slang": "4bde863a1099cb8afb087fbb69a429a4d77b513ee544b06a62ca37b0cdb052e3",
+      "Source/HRender/Shaders/TransportSampling.slang": "4b9637db9f20f9630ce7fdd0ac8f6a04222cd1c757709ea32fd388b5fd5307f1",
+      "Source/HRender/Shaders/RTPM/Collect.rt.slang": "fe09c5a6e1544233d951ec7bbdd068f12205db61b735f593c05d8a3581b9bf11",
+      "Source/HRender/Shaders/RTPM/Generate.rt.slang": "8875796c6e9edba00ae76102fd7b90695de61c02a2f21b6bfbd5090557aa4fc7",
+      "Source/HRender/Shaders/RTPM/PostProcess.cs.slang": "13995915da29f84d30a65ca17f7288e652af78ab5c52424febf79dfc31d00cde",
+      "Source/HRender/Shaders/SSPM/Bilateral.cs.slang": "982fb56dcba5783acc512ce9c73f93ef991d6bb7473957f5d8f10b049eeeceb5",
+      "Source/HRender/Shaders/SSPM/Boundary.slangh": "68873de920265c80a9d77983b9de50d2c3b863d1b0c25e149b4698c692b61b71",
+      "Source/HRender/Shaders/SSPM/BoundaryBuild.rt.slang": "3cf2f6d574d10da5db1a6d45a9040ee2f9f0aab9799b8937981df083f3388437",
+      "Source/HRender/Shaders/SSPM/BoundaryClassify.cs.slang": "1a838315c442e2c73654cfd9ff7a1493e375a57c78f58354f7a2b64020506e4d",
+      "Source/HRender/Shaders/SSPM/BoundaryDensity.cs.slang": "797419eb8c546e48be22c46fcd5bb772f9fbc3b9ea37b80e841b80e6cf78ea89",
+      "Source/HRender/Shaders/SSPM/BoundaryTag.cs.slang": "59f569bfa240ea0703522eac74573b0c9cd2c9f2f5fea79af0ef0735c475f2f0",
+      "Source/HRender/Shaders/SSPM/CausticBeam.slangh": "efad53a08dc9878d1a89266031f5f35302fe1c1b0911de75698f19e1db28dd2d",
+      "Source/HRender/Shaders/SSPM/CausticBeamRecord.slangh": "918713ba51e83e615314b1362bd8c1b43ec4dfbafe819c6286d2d2a4b0a40af2",
+      "Source/HRender/Shaders/SSPM/CausticBeamSplat.slang": "278a3936f69fad1cf9f1aeaf5bdf03c605ced26a20e46f2a4eeb8aa15ca545af",
+      "Source/HRender/Shaders/SSPM/GameCompose.cs.slang": "efebd0d6a3d8eab59cf98824e6d9cae269326723f89e63312707e151aa1589a2",
+      "Source/HRender/Shaders/SSPM/Generate.rt.slang": "1be7511d1ce5e8d7d711c30c607575863063e86cec3123a4243f3c7227d93b77",
+      "Source/HRender/Shaders/SSPM/NearGuide.slangh": "0c1c7673c7239d3630d4ee5c2a3f337f0493ea6c411117b1e941c392e63e784c",
+      "Source/HRender/Shaders/SSPM/NearGuideCDF.cs.slang": "0e22a6ef878537e3a897d665fe47fb77ea2c33f543d1fd1ee9755a9d77d13189",
+      "Source/HRender/Shaders/SSPM/PathSequence.slangh": "040af1e90ae5e3da0327846120e7210521f33cd787d38f3b7162a70a25799255",
+      "Source/HRender/Shaders/SSPM/PhotonKernel.slangh": "2fa416638997f2fbce7ccaf77c75421578da7f0a1044f426291c4a37f3965ba0",
+      "Source/HRender/Shaders/SSPM/PostProcess.cs.slang": "aba283170f14f4cc30c919975430ca33c24a9a529bad7142a234b5f8cce339a5",
+      "Source/HRender/Shaders/SSPM/ReceiverLayer.cs.slang": "6d895184bad09f3641c3c5c4b0e7f0486e81eca9988bdeacd0c29c0b03ee9289",
+      "Source/HRender/Shaders/SSPM/ResolveFlux.cs.slang": "e6db2cc9b24df2f68db68cb0e1884bad2edb9b5e8e1620eca1d2225e02a6e1c8",
+      "Source/HRender/Shaders/SSPM/ResolveReceiverLayer.cs.slang": "3204060cda8a0965c33f0e7e66ff795ae14bf9be11a0aa9c798c52f16d3a4dbe",
+      "Source/HRender/Shaders/SSPM/ResolveSparseReceivers.cs.slang": "c613a1df6cb9d4dcb370b8f1b97f55f5861ae94496e05e57815588462bdb861e",
+      "Source/HRender/Shaders/SSPM/Scatter.slangh": "e909f647d1d0861d93f22ff7afed44554a47c89225dd5ea4f5804131f7b778ba",
+      "Source/HRender/Shaders/SSPM/SparseReceiverTag.cs.slang": "2ac3d4c0044fd8e6e67a60e26e43767d3ca9e9f7032255c4e2632eafc17dfdc5",
+      "Source/HRender/Shaders/SSPM/Splat.cs.slang": "2dc396a95f1620ca32195844d0c5764f1f41e5c5433b2962ef348f390832c40f",
+      "Source/HRender/Shaders/SSPM/SplitSplat.cs.slang": "a9b89d01e7bb393fcec5047ab894f29b610cefc55f0b56f46574dd17d5ae0340",
+      "Source/HRender/Shaders/SSPM/Surface.slangh": "d03b011b8a4f9ca7bee70556059fbd5043207b3e26188e8883142a2abc6ec832",
+      "Source/HRender/Shaders/SSPM/SurfaceGlobal.cs.slang": "b0746441d57ce59e5fdb07d1b969a240c50a2effa17357a3fba66bdc62505fc8",
+      "Source/HRender/Shaders/SSPM/SurfaceSplat.cs.slang": "d7d82d5716f890f81df08764df495e26c25d7d192678eb7f3e53b50e8e972cc8",
+      "Source/HRender/Shaders/SSPMAdaptive/Compose.cs.slang": "64c0c849192a72cb93e330d77841b1c588b5d36757a84a3af0749cfca0b0c85e",
+      "Source/HRender/Shaders/SSPMAdaptive/Generate.rt.slang": "9554c8f52a6337685d09e9aef6b158ffcf25c137c486f6cc4ab5f32d0a8e35e2",
+      "Source/HRender/Shaders/SSPMAdaptive/Resolve.cs.slang": "8b0fc0c6f9505d0f8cd9358c1635bec3710b7bb6404b6d10f5370fe17357c02d",
+      "Source/HRender/Shaders/SSPMAdaptive/SurfaceEstimate.cs.slang": "3dffc2482589bf817972b71ef8b9248059e8cd18ef1e7898fa8f0f47a30bda98",
+      "Source/HRender/Shaders/SSPMAdaptiveV6/AuxBuild.cs.slang": "2a8e7deb41d33d950815d90b46583151bcfaf44c74d557f6afa7c934b0afbec6",
+      "Source/HRender/Shaders/SSPMAdaptiveV6/AuxGroupCells.cs.slang": "6170f027dc62043c8e0a4820be031306fca3e461430a7a478f6c0989f2033805",
+      "Source/HRender/Shaders/SSPMAdaptiveV6/AuxiliaryPower.slangh": "3bacf956f74848303d5d6d51cf8ea09015ccd39c5003c66c745cac8d994478c4",
+      "Source/HRender/Shaders/SSPMAdaptiveV6/AuxiliaryTypes.slangh": "4243630939f38cc9a03bd05a51729e5aaa30c0eb3a620a773c53531d37373041",
+      "Source/HRender/Shaders/SSPMAdaptiveV6/AuxPrecisionProbe.cs.slang": "f264a75d7723a12224b43bc14fc2bd2e6f499907ea472dae18e44dc87cc850d0",
+      "Source/HRender/Shaders/SSPMAdaptiveV6/AuxReceiver.slangh": "4ab946a3f68259d2f03cf9e2c7b34c5e7cbcab30d3240992e109b2ad9ffe854b",
+      "Source/HRender/Shaders/SSPMAdaptiveV6/AuxResolve.cs.slang": "11f2351c6a69ee613cb6ce7c25b24e13e44e3bccb47dc87bf4d30e73f275b2d2",
+      "Source/HRender/Shaders/SSPMAdaptiveV6/Compose.cs.slang": "974625667ad9067c5e74609c73a70b26af0b2b588c8953469dfaeac687c2de6a",
+      "Source/HRender/Shaders/SSPMAdaptiveV6/Generate.rt.slang": "947f1c43c916cda874dfc6b5250ac5f511e639c6278077302813afe55a20f787",
+      "Source/HRender/Shaders/SSPMAdaptiveV6/ReceiverQuery.slangh": "0d057f1c819f78f6278afa9e1511d51af7f45d13b3c574f5d0d1205ef76d4aa5",
+      "Source/HRender/Shaders/SSPMAdaptiveV6/Resolve.cs.slang": "4fc8b561636be908f2f9351ab00714d72e8ae2eed9fd64f17eafaa04b81382ba",
+      "Source/HRender/Shaders/SSPMAdaptiveV6/SurfaceEstimate.cs.slang": "34afc0d322bc24e74f43feb966aec551f26b2350c24bb86aaa3f94ecd2f6e6ee",
+      "Source/HRender/Shaders/SSPMQuality/BuildFast.cs.slang": "8874aeeca4f0220063b69cf61ec68aad42df3f5b665d707fc4cc6baf3084d843",
+      "Source/HRender/Shaders/SSPMQuality/Camera.rt.slang": "53219d1f3d3c43656cf6233e5f94882fe2cc247b3a5037f429dd84cdf1316905",
+      "Source/HRender/Shaders/SSPMQuality/Common.slangh": "7688d2c58d963eadc7d033c4825445e2f76008bc8a08fbe60f6af031f32ab244",
+      "Source/HRender/Shaders/SSPMQuality/Compose.cs.slang": "1f821bd8a81eb2d72c81f834416de3f314bd3e96693f8b116c586ac97d2728db",
+      "Source/HRender/Shaders/SSPMQuality/Counters.slangh": "ab3b982181befd87bb2ab87a5590c9d77c449b9bfb87589ac0dd74c1b3bb86c4",
+      "Source/HRender/Shaders/SSPMQuality/DeformWater.cs.slang": "3311d8b1da07936b0b2ced9aec422457f228f8e942efd9084b2530fa96b463f3",
+      "Source/HRender/Shaders/SSPMQuality/FastBins.slangh": "02129880e85bab5356a9a7f920a6cc53d3704f40c017bf2725f70250e0f0c49d",
+      "Source/HRender/Shaders/SSPMQuality/Filter.cs.slang": "7168fa973dc1a20801ad2c28d5f268e1c70717ca5ea46e9d8f345c6edfe0f15f",
+      "Source/HRender/Shaders/SSPMQuality/Gather.cs.slang": "214a6d3bd57403f36916140f465b09d09f694d912fab24f60747a9fc11b1698e",
+      "Source/HRender/Shaders/SSPMQuality/GatherFast.cs.slang": "d02192ee12641741ff6577852db5cc0443d6c4019bd132bdb98ed0a48681bd84",
+      "Source/HRender/Shaders/SSPMQuality/Generate.rt.slang": "969ed21aa9e705960b656e8a638b84778ef2a33b24d8368fd88afa4bfd30825c",
+      "Source/HRender/Shaders/SSPMQuality/KernelProbe.cs.slang": "d417b3f09dae80960ddad94f44087f70b17ec700edb7fe18d85968f2d8205c7b",
+      "Source/HRender/Shaders/SSPMQuality/ReferenceMean.cs.slang": "937d4d0452246928492024a66d7ed857fe6efc5dcf9a7f2c79b9978533a7910c",
+      "Source/HRender/Shaders/SSPMQuality/SurfaceKernel.slangh": "be5659c17b35baeee1d316e0da8320071f79340b2143ca9f9a16a16154924979",
+      "Source/HRender/Shaders/SSPMQuality/Types.slangh": "4d8df2cafeb61a9e73a8e2efc737f949a0a7c88e4798cf8d286b2bae38f975d3",
+      "Source/HRender/Shaders/SSPMRealtime/BuildFast.cs.slang": "8874aeeca4f0220063b69cf61ec68aad42df3f5b665d707fc4cc6baf3084d843",
+      "Source/HRender/Shaders/SSPMRealtime/BuildFootprints.cs.slang": "7d41e3244d56e51b7bed0e20643681ad236564249b498eb753e22bc84c0ae7dc",
+      "Source/HRender/Shaders/SSPMRealtime/Camera.rt.slang": "86f347b591487e6705a86a4e6b88ff3144e05c57d98b4bc7f707fae2ff115c6e",
+      "Source/HRender/Shaders/SSPMRealtime/Common.slangh": "560bf257d7c4271f47349ffdae814178fda271699aa7893ff37aab5253f6cf63",
+      "Source/HRender/Shaders/SSPMRealtime/Compose.cs.slang": "a6936123e22b73873001dd15f84b54f21fdcae8ba969a006302a6f0cfa3cc3d1",
+      "Source/HRender/Shaders/SSPMRealtime/Counters.slangh": "ab3b982181befd87bb2ab87a5590c9d77c449b9bfb87589ac0dd74c1b3bb86c4",
+      "Source/HRender/Shaders/SSPMRealtime/DeformWater.cs.slang": "3311d8b1da07936b0b2ced9aec422457f228f8e942efd9084b2530fa96b463f3",
+      "Source/HRender/Shaders/SSPMRealtime/FastBins.slangh": "02129880e85bab5356a9a7f920a6cc53d3704f40c017bf2725f70250e0f0c49d",
+      "Source/HRender/Shaders/SSPMRealtime/Filter.cs.slang": "7168fa973dc1a20801ad2c28d5f268e1c70717ca5ea46e9d8f345c6edfe0f15f",
+      "Source/HRender/Shaders/SSPMRealtime/Footprint.slangh": "97861886f2e37e9a6b83378cc8432ca280b54fd5dbb6403f0f7ca131f81db661",
+      "Source/HRender/Shaders/SSPMRealtime/FootprintProbe.cs.slang": "5d4f136a88950a7b60d7344263fbeb757d6b476f36b7d5c2cee0b59914059eb6",
+      "Source/HRender/Shaders/SSPMRealtime/Gather.cs.slang": "214a6d3bd57403f36916140f465b09d09f694d912fab24f60747a9fc11b1698e",
+      "Source/HRender/Shaders/SSPMRealtime/GatherFast.cs.slang": "116ca6d705dce614190c047dfcded19d5fd12751e55f7162a0f20aa0a33e9685",
+      "Source/HRender/Shaders/SSPMRealtime/Generate.rt.slang": "850aeae0e61f1e7944c44d63a5979651a2be943bfca220d201d7e1ced65a3521",
+      "Source/HRender/Shaders/SSPMRealtime/KernelProbe.cs.slang": "d417b3f09dae80960ddad94f44087f70b17ec700edb7fe18d85968f2d8205c7b",
+      "Source/HRender/Shaders/SSPMRealtime/Probe.rt.slang": "f0ad40cdcfac82ee28fe2a7f2498e0c69f9a80b75692055532699ac51723e2e9",
+      "Source/HRender/Shaders/SSPMRealtime/ReferenceMean.cs.slang": "937d4d0452246928492024a66d7ed857fe6efc5dcf9a7f2c79b9978533a7910c",
+      "Source/HRender/Shaders/SSPMRealtime/SurfaceKernel.slangh": "be5659c17b35baeee1d316e0da8320071f79340b2143ca9f9a16a16154924979",
+      "Source/HRender/Shaders/SSPMRealtime/Types.slangh": "df58b024d3fa322227c2a65d9a48fa7b954e8c920b546fe6cedb2064e8622887",
+      "Source/HRender/Shaders/VBufferPM/VBufferPM.rt.slang": "56e94367bf0627d9e57529a4e357df0936a96fa3c9464a414f26967782af8fd0",
+      "Source/HRender/Shaders/VBufferPMV6/VBufferPM.rt.slang": "a06263cb89ab1bba1aedefed98b68941f7c2637ae92b1efd2b4ecbbbd29c35ec"
+    },
+    "regions": {
+      "front": [
+        560,
+        220,
+        930,
+        875
+      ],
+      "side": [
+        1035,
+        220,
+        1215,
+        885
+      ],
+      "wall": [
+        1425,
+        266,
+        1770,
+        700
+      ],
+      "floor": [
+        1400,
+        1025,
+        1800,
+        1068
+      ]
+    }
+  },
+  "referenceExecution": {
+    "status": "completed",
+    "startedUtc": "2026-11-04T06:37:56.935845+00:00",
+    "renderer": "Mitsuba 3.9.1",
+    "drjit": "1.5.0",
+    "variant": "cuda_ad_rgb",
+    "sourceManifest": "E:\\HRenderResults\\SSPM-Box-GT-20261104\\seed-a\\box.json",
+    "sourceManifestSha256": "ff069bf440306dac582ad40695f22b8c85cfd6a63ba4fd38c83958e46cda3c31",
+    "scriptSha256": "c771f9c583153b6e537c757c410570b12d2cb5921e78e90dfb0e40b73c448d4a",
+    "resolution": [
+      1920,
+      1080
+    ],
+    "camera": {
+      "position": [
+        0.9994950890541077,
+        0.7115852236747742,
+        0.7678709626197815
+      ],
+      "target": [
+        0.20168665051460266,
+        0.5403322577476501,
+        0.18979302048683167
+      ],
+      "focalLength": 66.0,
+      "aspectRatio": 1.7777777910232544,
+      "viewProjectionIndexedRows": [
+        [
+          1.8150078058242798,
+          0.0016838887240737677,
+          -2.5054008960723877,
+          0.10853488743305206
+        ],
+        [
+          -0.7644991874694824,
+          5.41874885559082,
+          -0.5501903891563416,
+          -2.6693131923675537
+        ],
+        [
+          -0.7978883385658264,
+          -0.17127010226249695,
+          -0.5781357884407043,
+          1.2632824182510376
+        ],
+        [
+          -0.7978085279464722,
+          -0.17125298082828522,
+          -0.5780779719352722,
+          1.3631560802459717
+        ]
+      ],
+      "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+    },
+    "runtimeMaterials": [
+      {
+        "name": "Floor",
+        "type": 6,
+        "ior": 1.5,
+        "baseColor": [
+          0.72509765625,
+          0.7099609375,
+          0.68017578125,
+          1.0
+        ]
+      },
+      {
+        "name": "RightWall",
+        "type": 6,
+        "ior": 1.5,
+        "baseColor": [
+          0.1400146484375,
+          0.449951171875,
+          0.09100341796875,
+          1.0
+        ]
+      },
+      {
+        "name": "LeftWall",
+        "type": 6,
+        "ior": 1.5,
+        "baseColor": [
+          0.6298828125,
+          0.06500244140625,
+          0.04998779296875,
+          1.0
+        ]
+      },
+      {
+        "name": "WaterPhysical",
+        "type": 1,
+        "ior": 1.7998046875,
+        "baseColor": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    ],
+    "runtimeLight": {
+      "name": "Spotlight",
+      "type": 0,
+      "position": [
+        0.0,
+        1.9950000047683716,
+        0.0
+      ],
+      "direction": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "intensity": [
+        8.0,
+        8.0,
+        8.0
+      ],
+      "openingAngle": 1.5707000494003296,
+      "penumbraAngle": 0.0
+    },
+    "integrator": "ptracer",
+    "maxDepth": -1,
+    "rrDepth": 5,
+    "water": true,
+    "targetSpp": 65536,
+    "batchSpp": 256,
+    "completedSpp": 65536,
+    "seedBase": 1000003,
+    "pixelFilter": "box",
+    "imageDenoising": false,
+    "densityKernel": false,
+    "scope": "全部相机首交点为 Lambert 的固定近景；ptracer 不能表示相机端镜面链。",
+    "referenceConverged": false,
+    "cameraRayMaxError": 4.038987855281562e-08,
+    "elapsedSeconds": 1196.0858388000051,
+    "endedUtc": "2026-11-04T06:57:53.022007+00:00",
+    "independentSpp": [
+      32768,
+      32768
+    ],
+    "images": [
+      {
+        "file": "independent-0.exr",
+        "sha256": "6c8543116a390aae97b1b03e0537946176c425832f279cd73ca31df2d54d4487",
+        "bytes": 20156774
+      },
+      {
+        "file": "independent-1.exr",
+        "sha256": "2bf7a0a4c158edeb9bdb454eefbc5bd4947e75d8d3312d46a1911ae9fc299137",
+        "bytes": 20155581
+      },
+      {
+        "file": "reference-32768.exr",
+        "sha256": "5bb35ccdb1440d4e2852fc2990d3a020bd34e21f257c45a5d2ec66c1ef16157c",
+        "bytes": 20156237
+      },
+      {
+        "file": "reference-65536.exr",
+        "sha256": "8099ee596c779a62c7d262ab5ca88d5fcb06c531638cb0a5a7b9e16a3ea21b9e",
+        "bytes": 19946096
+      }
+    ]
+  },
+  "validation": {
+    "schemaVersion": 1,
+    "reference": "E:\\HRenderResults\\SSPM-Box-GT-20261104\\gpu-65536-unlimited\\reference-65536.exr",
+    "referenceSha256": "8099ee596c779a62c7d262ab5ca88d5fcb06c531638cb0a5a7b9e16a3ea21b9e",
+    "cameraAligned": true,
+    "noExposureFit": true,
+    "noDenoising": true,
+    "noDensityKernel": true,
+    "maxDepth": -1,
+    "regions": {
+      "front": {
+        "estimatedFullImageNoiseRmsY": 0.013872672634859123,
+        "estimatedBlock8NoiseRmsY": 0.0017333834278970535,
+        "independentPairMeanRGBDifference": [
+          -7.262578741717984e-05,
+          -5.569365796254111e-05,
+          -0.000104695472783356
+        ],
+        "samplingPrecisionMet": true
+      },
+      "side": {
+        "estimatedFullImageNoiseRmsY": 0.00922650044527061,
+        "estimatedBlock8NoiseRmsY": 0.001161245058652442,
+        "independentPairMeanRGBDifference": [
+          3.4714053640305664e-05,
+          1.4382034734916616e-05,
+          2.9871535809800065e-05
+        ],
+        "samplingPrecisionMet": true
+      },
+      "wall": {
+        "estimatedFullImageNoiseRmsY": 0.01086534387680532,
+        "estimatedBlock8NoiseRmsY": 0.0013865452685216078,
+        "independentPairMeanRGBDifference": [
+          7.963810045041875e-05,
+          7.742621908901626e-05,
+          8.577578064739022e-05
+        ],
+        "samplingPrecisionMet": true
+      },
+      "floor": {
+        "estimatedFullImageNoiseRmsY": 0.006819504492320319,
+        "estimatedBlock8NoiseRmsY": 0.0008750760170789593,
+        "independentPairMeanRGBDifference": [
+          5.9842288154365875e-05,
+          3.3978530152412034e-05,
+          3.709526798068019e-05
+        ],
+        "samplingPrecisionMet": true
+      }
+    },
+    "independentHalfComparison": {
+      "front": {
+        "meanRGB": [
+          0.7521344884061213,
+          0.6486518674627737,
+          0.4710495175551896
+        ],
+        "referenceMeanRGB": [
+          0.7521891167330107,
+          0.6486879952701067,
+          0.4710988394709157
+        ],
+        "meanYRelativeDifference": -6.234302778485024e-05,
+        "meanRGBRelativeDifference": [
+          -7.262578741717984e-05,
+          -5.569365796254111e-05,
+          -0.000104695472783356
+        ],
+        "pixelRelativeRmsRGB": 0.02909467944088796,
+        "pixelRelativeRmsY": 0.027742102940827337,
+        "block8RelativeRmsY": 0.003466668636244513,
+        "block16RelativeRmsY": 0.0017918345833206582,
+        "block16AlbedoNormalizedRgRms": 0.0009131652235008311,
+        "zeroFraction": 0.0,
+        "displayClippedFraction": 0.008174128326800083
+      },
+      "side": {
+        "meanRGB": [
+          0.708812182304654,
+          0.7393770590959834,
+          0.4823756185968219
+        ],
+        "referenceMeanRGB": [
+          0.708787577414672,
+          0.73936642550237,
+          0.48236120972667224
+        ],
+        "meanYRelativeDifference": 1.9426403429001482e-05,
+        "meanRGBRelativeDifference": [
+          3.4714053640305664e-05,
+          1.4382034734916616e-05,
+          2.9871535809800065e-05
+        ],
+        "pixelRelativeRmsRGB": 0.019584985402684867,
+        "pixelRelativeRmsY": 0.018452355081223202,
+        "block8RelativeRmsY": 0.00232250901247185,
+        "block16RelativeRmsY": 0.0011599802591488384,
+        "block16AlbedoNormalizedRgRms": 0.0005402159213924617,
+        "zeroFraction": 0.0,
+        "displayClippedFraction": 0.00017543859649122806
+      },
+      "wall": {
+        "meanRGB": [
+          0.6378527122995128,
+          0.4336984573465179,
+          0.3085373115394848
+        ],
+        "referenceMeanRGB": [
+          0.6378019189662226,
+          0.43366488031448347,
+          0.3085108487805925
+        ],
+        "meanYRelativeDifference": 7.846441691317096e-05,
+        "meanRGBRelativeDifference": [
+          7.963810045041875e-05,
+          7.742621908901626e-05,
+          8.577578064739022e-05
+        ],
+        "pixelRelativeRmsRGB": 0.021855945235239076,
+        "pixelRelativeRmsY": 0.021730020429496916,
+        "block8RelativeRmsY": 0.002773199351788067,
+        "block16RelativeRmsY": 0.0013591858039681607,
+        "block16AlbedoNormalizedRgRms": 0.0006112290797284882,
+        "zeroFraction": 0.0,
+        "displayClippedFraction": 0.018393107593668603
+      },
+      "floor": {
+        "meanRGB": [
+          0.9178421055646829,
+          0.7504413213216982,
+          0.5631142589588498
+        ],
+        "referenceMeanRGB": [
+          0.9177871830796086,
+          0.7504158232950194,
+          0.5630933708593596
+        ],
+        "meanYRelativeDifference": 4.067556689246743e-05,
+        "meanRGBRelativeDifference": [
+          5.9842288154365875e-05,
+          3.3978530152412034e-05,
+          3.709526798068019e-05
+        ],
+        "pixelRelativeRmsRGB": 0.013961955059740743,
+        "pixelRelativeRmsY": 0.013638691467760932,
+        "block8RelativeRmsY": 0.0017501693074426748,
+        "block16RelativeRmsY": 0.0009348827314616962,
+        "block16AlbedoNormalizedRgRms": 0.0004922658686566432,
+        "zeroFraction": 0.0,
+        "displayClippedFraction": 0.26069767441860464
+      }
+    },
+    "nested32768To65536": {
+      "front": {
+        "meanRGB": [
+          0.7521260002873376,
+          0.6486411631826718,
+          0.4710447120763652
+        ],
+        "referenceMeanRGB": [
+          0.7521618025893646,
+          0.648669931358447,
+          0.47107417848864264
+        ],
+        "meanYRelativeDifference": -4.6080487601463105e-05,
+        "meanRGBRelativeDifference": [
+          -4.7599202596781964e-05,
+          -4.434948250930937e-05,
+          -6.255153354395304e-05
+        ],
+        "pixelRelativeRmsRGB": 0.014519985636001634,
+        "pixelRelativeRmsY": 0.013845468399426894,
+        "block8RelativeRmsY": 0.0017654400633296554,
+        "block16RelativeRmsY": 0.0008713625357189974,
+        "block16AlbedoNormalizedRgRms": 0.0004462578571611417,
+        "zeroFraction": 0.0,
+        "displayClippedFraction": 0.00810398184443986
+      },
+      "side": {
+        "meanRGB": [
+          0.7087995157255764,
+          0.7393526683848604,
+          0.48236905690870785
+        ],
+        "referenceMeanRGB": [
+          0.7087998798123577,
+          0.739371742216268,
+          0.4823684142234929
+        ],
+        "meanYRelativeDifference": -1.91408244677449e-05,
+        "meanRGBRelativeDifference": [
+          -5.136665391924922e-07,
+          -2.5797349720857454e-05,
+          1.3323534377995827e-06
+        ],
+        "pixelRelativeRmsRGB": 0.00979819435698976,
+        "pixelRelativeRmsY": 0.00923380995753622,
+        "block8RelativeRmsY": 0.0011912611691654806,
+        "block16RelativeRmsY": 0.0005887559247578119,
+        "block16AlbedoNormalizedRgRms": 0.00024909167985882847,
+        "zeroFraction": 0.0,
+        "displayClippedFraction": 0.0001420217209690894
+      },
+      "wall": {
+        "meanRGB": [
+          0.6378209066734933,
+          0.4336711287414877,
+          0.3085160313648467
+        ],
+        "referenceMeanRGB": [
+          0.6378273156725762,
+          0.4336816688788675,
+          0.3085240801799427
+        ],
+        "meanYRelativeDifference": -2.0258629771285896e-05,
+        "meanRGBRelativeDifference": [
+          -1.004817279759429e-05,
+          -2.430385726703843e-05,
+          -2.6088126059198302e-05
+        ],
+        "pixelRelativeRmsRGB": 0.010932516391799745,
+        "pixelRelativeRmsY": 0.010871469808795753,
+        "block8RelativeRmsY": 0.0013889825716079988,
+        "block16RelativeRmsY": 0.0007382336412855627,
+        "block16AlbedoNormalizedRgRms": 0.00030016045271141106,
+        "zeroFraction": 0.0,
+        "displayClippedFraction": 0.01841982234689107
+      },
+      "floor": {
+        "meanRGB": [
+          0.9178849542937999,
+          0.7504999167957278,
+          0.5631705026917679
+        ],
+        "referenceMeanRGB": [
+          0.9178146441904611,
+          0.7504285725171482,
+          0.5631038148475941
+        ],
+        "meanYRelativeDifference": 9.163641989706761e-05,
+        "meanRGBRelativeDifference": [
+          7.660599423187087e-05,
+          9.5071378132916e-05,
+          0.00011842903993097842
+        ],
+        "pixelRelativeRmsRGB": 0.006992509432470907,
+        "pixelRelativeRmsY": 0.006819100450237299,
+        "block8RelativeRmsY": 0.0009233364675350077,
+        "block16RelativeRmsY": 0.00045591903001965527,
+        "block16AlbedoNormalizedRgRms": 0.00022236793735394572,
+        "zeroFraction": 0.0,
+        "displayClippedFraction": 0.2591279069767442
+      }
+    },
+    "pbrtComparison": {
+      "front": {
+        "meanRGB": [
+          0.7517026317825459,
+          0.6483206973224417,
+          0.47025471820520426
+        ],
+        "referenceMeanRGB": [
+          0.7521618025893646,
+          0.648669931358447,
+          0.47107417848864264
+        ],
+        "meanYRelativeDifference": -0.0006180086594723688,
+        "meanRGBRelativeDifference": [
+          -0.0006104681269880619,
+          -0.0005383848073147179,
+          -0.0017395567850215787
+        ],
+        "pixelRelativeRmsRGB": 0.09212732678273117,
+        "pixelRelativeRmsY": 0.08879519752534307,
+        "block8RelativeRmsY": 0.015175017566912382,
+        "block16RelativeRmsY": 0.00837943017278438,
+        "block16AlbedoNormalizedRgRms": 0.0072438872975570745,
+        "zeroFraction": 0.0,
+        "displayClippedFraction": 0.00792242624303693
+      },
+      "side": {
+        "meanRGB": [
+          0.7088651846086571,
+          0.7389099824757206,
+          0.4814272232501827
+        ],
+        "referenceMeanRGB": [
+          0.7087998798123577,
+          0.739371742216268,
+          0.4823684142234929
+        ],
+        "meanYRelativeDifference": -0.0005380258500442547,
+        "meanRGBRelativeDifference": [
+          9.213432191423898e-05,
+          -0.0006245298733804638,
+          -0.0019511869881142507
+        ],
+        "pixelRelativeRmsRGB": 0.03344098350958017,
+        "pixelRelativeRmsY": 0.030446134168327175,
+        "block8RelativeRmsY": 0.010445442859354129,
+        "block16RelativeRmsY": 0.005783055632257975,
+        "block16AlbedoNormalizedRgRms": 0.004908227920718853,
+        "zeroFraction": 0.0,
+        "displayClippedFraction": 0.0
+      },
+      "wall": {
+        "meanRGB": [
+          0.6372923182301059,
+          0.4330816286372763,
+          0.30753900885526236
+        ],
+        "referenceMeanRGB": [
+          0.6378273156725762,
+          0.4336816688788675,
+          0.3085240801799427
+        ],
+        "meanYRelativeDifference": -0.0013118593616772145,
+        "meanRGBRelativeDifference": [
+          -0.0008387810138017482,
+          -0.0013835960444037454,
+          -0.003192850697766647
+        ],
+        "pixelRelativeRmsRGB": 0.07615572288751798,
+        "pixelRelativeRmsY": 0.07528471088606971,
+        "block8RelativeRmsY": 0.015426526626499227,
+        "block16RelativeRmsY": 0.008690367798194931,
+        "block16AlbedoNormalizedRgRms": 0.0063979323880392035,
+        "zeroFraction": 0.0,
+        "displayClippedFraction": 0.01678354371201496
+      },
+      "floor": {
+        "meanRGB": [
+          0.917448844022529,
+          0.750361143600109,
+          0.5622762848610102
+        ],
+        "referenceMeanRGB": [
+          0.9178146441904611,
+          0.7504285725171482,
+          0.5631038148475941
+        ],
+        "meanYRelativeDifference": -0.00024044575499271303,
+        "meanRGBRelativeDifference": [
+          -0.000398555601882733,
+          -8.985387751569984e-05,
+          -0.001469586894572661
+        ],
+        "pixelRelativeRmsRGB": 0.06680661542749007,
+        "pixelRelativeRmsY": 0.06490067314682957,
+        "block8RelativeRmsY": 0.014528857015869024,
+        "block16RelativeRmsY": 0.010009919099377904,
+        "block16AlbedoNormalizedRgRms": 0.004736618886443185,
+        "zeroFraction": 0.0,
+        "displayClippedFraction": 0.2561046511627907
+      }
+    },
+    "depth24Comparison": {
+      "front": {
+        "meanRGB": [
+          0.7519021336199059,
+          0.64858755331581,
+          0.4710315205917079
+        ],
+        "referenceMeanRGB": [
+          0.7521618025893646,
+          0.648669931358447,
+          0.47107417848864264
+        ],
+        "meanYRelativeDifference": -0.00017815963941369972,
+        "meanRGBRelativeDifference": [
+          -0.00034523019989152193,
+          -0.0001269953155751402,
+          -9.0554521735009e-05
+        ],
+        "pixelRelativeRmsRGB": 0.03174691798405404,
+        "pixelRelativeRmsY": 0.030591573156269772,
+        "block8RelativeRmsY": 0.00389497746842255,
+        "block16RelativeRmsY": 0.002016836879718321,
+        "block16AlbedoNormalizedRgRms": 0.0009509167240900293,
+        "zeroFraction": 0.0,
+        "displayClippedFraction": 0.00849185062925521
+      },
+      "side": {
+        "meanRGB": [
+          0.7086925675994471,
+          0.7393570726054255,
+          0.48240554032668337
+        ],
+        "referenceMeanRGB": [
+          0.7087998798123577,
+          0.739371742216268,
+          0.4823684142234929
+        ],
+        "meanYRelativeDifference": -4.2874239165269223e-05,
+        "meanRGBRelativeDifference": [
+          -0.00015139987458667736,
+          -1.9840643082358334e-05,
+          7.696628157183305e-05
+        ],
+        "pixelRelativeRmsRGB": 0.021905163154952275,
+        "pixelRelativeRmsY": 0.02057881617421153,
+        "block8RelativeRmsY": 0.0024972369713841714,
+        "block16RelativeRmsY": 0.0013109741919773725,
+        "block16AlbedoNormalizedRgRms": 0.0005765148026125239,
+        "zeroFraction": 0.0,
+        "displayClippedFraction": 0.00017543859649122806
+      },
+      "wall": {
+        "meanRGB": [
+          0.6375941044702038,
+          0.43365377232075086,
+          0.3085197630494182
+        ],
+        "referenceMeanRGB": [
+          0.6378273156725762,
+          0.4336816688788675,
+          0.3085240801799427
+        ],
+        "meanYRelativeDifference": -0.0001492244757976824,
+        "meanRGBRelativeDifference": [
+          -0.00036563376425247096,
+          -6.432496487285277e-05,
+          -1.3992847890498261e-05
+        ],
+        "pixelRelativeRmsRGB": 0.024765326875800776,
+        "pixelRelativeRmsY": 0.0246560358643886,
+        "block8RelativeRmsY": 0.0029685997780919933,
+        "block16RelativeRmsY": 0.001486146444773826,
+        "block16AlbedoNormalizedRgRms": 0.0007243962990398899,
+        "zeroFraction": 0.0,
+        "displayClippedFraction": 0.018473251853336006
+      },
+      "floor": {
+        "meanRGB": [
+          0.9176475395920665,
+          0.7505043535229079,
+          0.5632114160805941
+        ],
+        "referenceMeanRGB": [
+          0.9178146441904611,
+          0.7504285725171482,
+          0.5631038148475941
+        ],
+        "meanYRelativeDifference": 3.422820566134632e-05,
+        "meanRGBRelativeDifference": [
+          -0.0001820679147498394,
+          0.0001009836359315841,
+          0.00019108595992922695
+        ],
+        "pixelRelativeRmsRGB": 0.015466658593110215,
+        "pixelRelativeRmsY": 0.015095353197040551,
+        "block8RelativeRmsY": 0.001990682697985174,
+        "block16RelativeRmsY": 0.0011248999541982367,
+        "block16AlbedoNormalizedRgRms": 0.0005453331550583203,
+        "zeroFraction": 0.0,
+        "displayClippedFraction": 0.25895348837209303
+      }
+    },
+    "crossRendererMaxRegionMeanDifference": 0.0013118593616772145,
+    "depth24MaxRegionMeanDifference": 0.00017815963941369972,
+    "samplingPrecisionSatisfiedForAllROIs": true,
+    "exactGroundTruthClaimed": false,
+    "scope": "固定近景的高质量数值参考；半批方差估计不构成逐像素真值或所有场景的正确性证明。",
+    "thresholds": {
+      "estimatedRmsY": 0.02,
+      "estimatedBlock8RmsY": 0.003,
+      "independentMeanRGBDifference": 0.002
+    }
+  },
+  "comparison": {
+    "reference": "E:\\HRenderResults\\SSPM-Box-GT-20261104\\gpu-65536-unlimited\\reference-65536.exr",
+    "referenceConverged": false,
+    "scope": "单帧高采样离线参考；是否足够稳定由独立采样和深度核对另行判断。",
+    "roiXYXY": {
+      "front": [
+        560,
+        220,
+        930,
+        875
+      ],
+      "side": [
+        1035,
+        220,
+        1215,
+        885
+      ],
+      "wall": [
+        1425,
+        266,
+        1770,
+        700
+      ],
+      "floor": [
+        1400,
+        1025,
+        1800,
+        1068
+      ]
+    },
+    "exposureFit": false,
+    "denoising": false,
+    "comparisons": {
+      "reference": {
+        "front": {
+          "meanRGB": [
+            0.7521618025893646,
+            0.648669931358447,
+            0.47107417848864264
+          ],
+          "referenceMeanRGB": [
+            0.7521618025893646,
+            0.648669931358447,
+            0.47107417848864264
+          ],
+          "meanYRelativeDifference": 0.0,
+          "meanRGBRelativeDifference": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "pixelRelativeRmsRGB": 0.0,
+          "pixelRelativeRmsY": 0.0,
+          "block8RelativeRmsY": 0.0,
+          "block16RelativeRmsY": 0.0,
+          "block16AlbedoNormalizedRgRms": 0.0,
+          "zeroFraction": 0.0,
+          "displayClippedFraction": 0.008009077780070147
+        },
+        "side": {
+          "meanRGB": [
+            0.7087998798123577,
+            0.739371742216268,
+            0.4823684142234929
+          ],
+          "referenceMeanRGB": [
+            0.7087998798123577,
+            0.739371742216268,
+            0.4823684142234929
+          ],
+          "meanYRelativeDifference": 0.0,
+          "meanRGBRelativeDifference": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "pixelRelativeRmsRGB": 0.0,
+          "pixelRelativeRmsY": 0.0,
+          "block8RelativeRmsY": 0.0,
+          "block16RelativeRmsY": 0.0,
+          "block16AlbedoNormalizedRgRms": 0.0,
+          "zeroFraction": 0.0,
+          "displayClippedFraction": 0.00015873015873015873
+        },
+        "wall": {
+          "meanRGB": [
+            0.6378273156725762,
+            0.4336816688788675,
+            0.3085240801799427
+          ],
+          "referenceMeanRGB": [
+            0.6378273156725762,
+            0.4336816688788675,
+            0.3085240801799427
+          ],
+          "meanYRelativeDifference": 0.0,
+          "meanRGBRelativeDifference": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "pixelRelativeRmsRGB": 0.0,
+          "pixelRelativeRmsY": 0.0,
+          "block8RelativeRmsY": 0.0,
+          "block16RelativeRmsY": 0.0,
+          "block16AlbedoNormalizedRgRms": 0.0,
+          "zeroFraction": 0.0,
+          "displayClippedFraction": 0.01841982234689107
+        },
+        "floor": {
+          "meanRGB": [
+            0.9178146441904611,
+            0.7504285725171482,
+            0.5631038148475941
+          ],
+          "referenceMeanRGB": [
+            0.9178146441904611,
+            0.7504285725171482,
+            0.5631038148475941
+          ],
+          "meanYRelativeDifference": 0.0,
+          "meanRGBRelativeDifference": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "pixelRelativeRmsRGB": 0.0,
+          "pixelRelativeRmsY": 0.0,
+          "block8RelativeRmsY": 0.0,
+          "block16RelativeRmsY": 0.0,
+          "block16AlbedoNormalizedRgRms": 0.0,
+          "zeroFraction": 0.0,
+          "displayClippedFraction": 0.2592441860465116
+        }
+      },
+      "D": {
+        "front": {
+          "meanRGB": [
+            0.7221141280053398,
+            0.6307133320322572,
+            0.46622586062440485
+          ],
+          "referenceMeanRGB": [
+            0.7521618025893646,
+            0.648669931358447,
+            0.47107417848864264
+          ],
+          "meanYRelativeDifference": -0.029764759875027136,
+          "meanRGBRelativeDifference": [
+            -0.03994841865218868,
+            -0.027682182352101625,
+            -0.010292047591724862
+          ],
+          "pixelRelativeRmsRGB": 0.12807109238461725,
+          "pixelRelativeRmsY": 0.12448608545308436,
+          "block8RelativeRmsY": 0.08180997206876879,
+          "block16RelativeRmsY": 0.07261983999104268,
+          "block16AlbedoNormalizedRgRms": 0.03745283802282018,
+          "zeroFraction": 0.0,
+          "displayClippedFraction": 0.010096967196203838
+        },
+        "side": {
+          "meanRGB": [
+            0.6732432919426968,
+            0.7098314837291028,
+            0.47201553146392977
+          ],
+          "referenceMeanRGB": [
+            0.7087998798123577,
+            0.739371742216268,
+            0.4823684142234929
+          ],
+          "meanYRelativeDifference": -0.04120582486600921,
+          "meanRGBRelativeDifference": [
+            -0.05016449477823537,
+            -0.039953188363161196,
+            -0.02146260504272235
+          ],
+          "pixelRelativeRmsRGB": 0.07262660053450254,
+          "pixelRelativeRmsY": 0.06890736368549287,
+          "block8RelativeRmsY": 0.0625238004282034,
+          "block16RelativeRmsY": 0.058852598347569646,
+          "block16AlbedoNormalizedRgRms": 0.03333090900609148,
+          "zeroFraction": 0.0,
+          "displayClippedFraction": 0.0
+        },
+        "wall": {
+          "meanRGB": [
+            0.6074326779326384,
+            0.42446530641064745,
+            0.3078594022010193
+          ],
+          "referenceMeanRGB": [
+            0.6378273156725762,
+            0.4336816688788675,
+            0.3085240801799427
+          ],
+          "meanYRelativeDifference": -0.027991722657084273,
+          "meanRGBRelativeDifference": [
+            -0.04765339613573505,
+            -0.021251445771378163,
+            -0.0021543795820919698
+          ],
+          "pixelRelativeRmsRGB": 0.15137067807085244,
+          "pixelRelativeRmsY": 0.15154401839905424,
+          "block8RelativeRmsY": 0.09883084939776089,
+          "block16RelativeRmsY": 0.0748544771948877,
+          "block16AlbedoNormalizedRgRms": 0.04715174505968343,
+          "zeroFraction": 0.0,
+          "displayClippedFraction": 0.017150871568823882
+        },
+        "floor": {
+          "meanRGB": [
+            0.8898078359178332,
+            0.7372208395271107,
+            0.560321804168959
+          ],
+          "referenceMeanRGB": [
+            0.9178146441904611,
+            0.7504285725171482,
+            0.5631038148475941
+          ],
+          "meanYRelativeDifference": -0.020196092074272753,
+          "meanRGBRelativeDifference": [
+            -0.030514667040784427,
+            -0.017600253340214755,
+            -0.004940493396209722
+          ],
+          "pixelRelativeRmsRGB": 0.16046593808793938,
+          "pixelRelativeRmsY": 0.15773219871632654,
+          "block8RelativeRmsY": 0.0772275942683366,
+          "block16RelativeRmsY": 0.057314216171071575,
+          "block16AlbedoNormalizedRgRms": 0.04354110215884998,
+          "zeroFraction": 0.0,
+          "displayClippedFraction": 0.2383139534883721
+        }
+      },
+      "D-depth24": {
+        "front": {
+          "meanRGB": [
+            0.749634649405805,
+            0.6439117594780518,
+            0.4692826183610339
+          ],
+          "referenceMeanRGB": [
+            0.7521618025893646,
+            0.648669931358447,
+            0.47107417848864264
+          ],
+          "meanYRelativeDifference": -0.0061863169696353415,
+          "meanRGBRelativeDifference": [
+            -0.0033598531258296482,
+            -0.007335274305732997,
+            -0.0038031380394413228
+          ],
+          "pixelRelativeRmsRGB": 0.12463454190924696,
+          "pixelRelativeRmsY": 0.1213689391933655,
+          "block8RelativeRmsY": 0.07693147108428758,
+          "block16RelativeRmsY": 0.06710618324500314,
+          "block16AlbedoNormalizedRgRms": 0.035788758701363915,
+          "zeroFraction": 0.0,
+          "displayClippedFraction": 0.016756756756756756
+        },
+        "side": {
+          "meanRGB": [
+            0.6988775321106764,
+            0.7257191984062904,
+            0.47621629895846246
+          ],
+          "referenceMeanRGB": [
+            0.7087998798123577,
+            0.739371742216268,
+            0.4823684142234929
+          ],
+          "meanYRelativeDifference": -0.017244418633403424,
+          "meanRGBRelativeDifference": [
+            -0.01399879992122477,
+            -0.018465060307896075,
+            -0.012753976180082227
+          ],
+          "pixelRelativeRmsRGB": 0.061604537734304965,
+          "pixelRelativeRmsY": 0.058195896949997175,
+          "block8RelativeRmsY": 0.050230507131946954,
+          "block16RelativeRmsY": 0.04576469618381521,
+          "block16AlbedoNormalizedRgRms": 0.03336328722821963,
+          "zeroFraction": 0.0,
+          "displayClippedFraction": 0.0
+        },
+        "wall": {
+          "meanRGB": [
+            0.6366157317176687,
+            0.4360714362769401,
+            0.3108901136212117
+          ],
+          "referenceMeanRGB": [
+            0.6378273156725762,
+            0.4336816688788675,
+            0.3085240801799427
+          ],
+          "meanYRelativeDifference": 0.003466335011139021,
+          "meanRGBRelativeDifference": [
+            -0.0018995485535608925,
+            0.005510418285030516,
+            0.00766887770928304
+          ],
+          "pixelRelativeRmsRGB": 0.1473185359258611,
+          "pixelRelativeRmsY": 0.1493800898177243,
+          "block8RelativeRmsY": 0.0954825535694174,
+          "block16RelativeRmsY": 0.07048144118876715,
+          "block16AlbedoNormalizedRgRms": 0.04031429704030145,
+          "zeroFraction": 0.0,
+          "displayClippedFraction": 0.020750684565551326
+        },
+        "floor": {
+          "meanRGB": [
+            0.9293060670273249,
+            0.7539586291791395,
+            0.5676844974416633
+          ],
+          "referenceMeanRGB": [
+            0.9178146441904611,
+            0.7504285725171482,
+            0.5631038148475941
+          ],
+          "meanYRelativeDifference": 0.006858986234967279,
+          "meanRGBRelativeDifference": [
+            0.0125204178312055,
+            0.004704054178201744,
+            0.008134703536520904
+          ],
+          "pixelRelativeRmsRGB": 0.15837577536401412,
+          "pixelRelativeRmsY": 0.15617234206583785,
+          "block8RelativeRmsY": 0.07415717620457515,
+          "block16RelativeRmsY": 0.053511134001367824,
+          "block16AlbedoNormalizedRgRms": 0.03381478813569921,
+          "zeroFraction": 0.0,
+          "displayClippedFraction": 0.2844767441860465
+        }
+      },
+      "D-budget4x-depth24": {
+        "front": {
+          "meanRGB": [
+            0.7440848006650249,
+            0.6423234832991466,
+            0.4678620362717121
+          ],
+          "referenceMeanRGB": [
+            0.7521618025893646,
+            0.648669931358447,
+            0.47107417848864264
+          ],
+          "meanYRelativeDifference": -0.00986253403632098,
+          "meanRGBRelativeDifference": [
+            -0.010738383545314423,
+            -0.009783786410462514,
+            -0.006818760958701153
+          ],
+          "pixelRelativeRmsRGB": 0.10357923638935616,
+          "pixelRelativeRmsY": 0.10067568700904986,
+          "block8RelativeRmsY": 0.04352755386909951,
+          "block16RelativeRmsY": 0.0353778172586369,
+          "block16AlbedoNormalizedRgRms": 0.014711371152000089,
+          "zeroFraction": 0.0,
+          "displayClippedFraction": 0.010662265318753868
+        },
+        "side": {
+          "meanRGB": [
+            0.7041615015512321,
+            0.732969739468972,
+            0.48003105432243276
+          ],
+          "referenceMeanRGB": [
+            0.7087998798123577,
+            0.739371742216268,
+            0.4823684142234929
+          ],
+          "meanYRelativeDifference": -0.00802667833585391,
+          "meanRGBRelativeDifference": [
+            -0.006543988498352249,
+            -0.008658706279612405,
+            -0.004845590698186131
+          ],
+          "pixelRelativeRmsRGB": 0.0397242412898357,
+          "pixelRelativeRmsY": 0.03723390019173228,
+          "block8RelativeRmsY": 0.027925259045859258,
+          "block16RelativeRmsY": 0.025871467808494385,
+          "block16AlbedoNormalizedRgRms": 0.015683358408120983,
+          "zeroFraction": 0.0,
+          "displayClippedFraction": 0.0
+        },
+        "wall": {
+          "meanRGB": [
+            0.6322562592812039,
+            0.4311465837608269,
+            0.30716736563500985
+          ],
+          "referenceMeanRGB": [
+            0.6378273156725762,
+            0.4336816688788675,
+            0.3085240801799427
+          ],
+          "meanYRelativeDifference": -0.006613559180713158,
+          "meanRGBRelativeDifference": [
+            -0.008734427413943147,
+            -0.005845497515710507,
+            -0.004397434858703919
+          ],
+          "pixelRelativeRmsRGB": 0.11716401595809676,
+          "pixelRelativeRmsY": 0.11987253583781483,
+          "block8RelativeRmsY": 0.05770570141013086,
+          "block16RelativeRmsY": 0.03929795949762167,
+          "block16AlbedoNormalizedRgRms": 0.01978954946056763,
+          "zeroFraction": 0.0,
+          "displayClippedFraction": 0.016035530621785882
+        },
+        "floor": {
+          "meanRGB": [
+            0.9158037817374218,
+            0.7431135514153298,
+            0.5601463210929272
+          ],
+          "referenceMeanRGB": [
+            0.9178146441904611,
+            0.7504285725171482,
+            0.5631038148475941
+          ],
+          "meanYRelativeDifference": -0.007602355330614041,
+          "meanRGBRelativeDifference": [
+            -0.0021909243503223097,
+            -0.009747791288492458,
+            -0.005252128784578369
+          ],
+          "pixelRelativeRmsRGB": 0.1412123983166305,
+          "pixelRelativeRmsY": 0.13997114168329922,
+          "block8RelativeRmsY": 0.05540800374369775,
+          "block16RelativeRmsY": 0.03395615431996792,
+          "block16AlbedoNormalizedRgRms": 0.018257175767890432,
+          "zeroFraction": 0.0,
+          "displayClippedFraction": 0.25732558139534883
+        }
+      },
+      "PBRT": {
+        "front": {
+          "meanRGB": [
+            0.7517026317825459,
+            0.6483206973224417,
+            0.47025471820520426
+          ],
+          "referenceMeanRGB": [
+            0.7521618025893646,
+            0.648669931358447,
+            0.47107417848864264
+          ],
+          "meanYRelativeDifference": -0.0006180086594723688,
+          "meanRGBRelativeDifference": [
+            -0.0006104681269880619,
+            -0.0005383848073147179,
+            -0.0017395567850215787
+          ],
+          "pixelRelativeRmsRGB": 0.09212732678273117,
+          "pixelRelativeRmsY": 0.08879519752534307,
+          "block8RelativeRmsY": 0.015175017566912382,
+          "block16RelativeRmsY": 0.00837943017278438,
+          "block16AlbedoNormalizedRgRms": 0.0072438872975570745,
+          "zeroFraction": 0.0,
+          "displayClippedFraction": 0.00792242624303693
+        },
+        "side": {
+          "meanRGB": [
+            0.7088651846086571,
+            0.7389099824757206,
+            0.4814272232501827
+          ],
+          "referenceMeanRGB": [
+            0.7087998798123577,
+            0.739371742216268,
+            0.4823684142234929
+          ],
+          "meanYRelativeDifference": -0.0005380258500442547,
+          "meanRGBRelativeDifference": [
+            9.213432191423898e-05,
+            -0.0006245298733804638,
+            -0.0019511869881142507
+          ],
+          "pixelRelativeRmsRGB": 0.03344098350958017,
+          "pixelRelativeRmsY": 0.030446134168327175,
+          "block8RelativeRmsY": 0.010445442859354129,
+          "block16RelativeRmsY": 0.005783055632257975,
+          "block16AlbedoNormalizedRgRms": 0.004908227920718853,
+          "zeroFraction": 0.0,
+          "displayClippedFraction": 0.0
+        },
+        "wall": {
+          "meanRGB": [
+            0.6372923182301059,
+            0.4330816286372763,
+            0.30753900885526236
+          ],
+          "referenceMeanRGB": [
+            0.6378273156725762,
+            0.4336816688788675,
+            0.3085240801799427
+          ],
+          "meanYRelativeDifference": -0.0013118593616772145,
+          "meanRGBRelativeDifference": [
+            -0.0008387810138017482,
+            -0.0013835960444037454,
+            -0.003192850697766647
+          ],
+          "pixelRelativeRmsRGB": 0.07615572288751798,
+          "pixelRelativeRmsY": 0.07528471088606971,
+          "block8RelativeRmsY": 0.015426526626499227,
+          "block16RelativeRmsY": 0.008690367798194931,
+          "block16AlbedoNormalizedRgRms": 0.0063979323880392035,
+          "zeroFraction": 0.0,
+          "displayClippedFraction": 0.01678354371201496
+        },
+        "floor": {
+          "meanRGB": [
+            0.917448844022529,
+            0.750361143600109,
+            0.5622762848610102
+          ],
+          "referenceMeanRGB": [
+            0.9178146441904611,
+            0.7504285725171482,
+            0.5631038148475941
+          ],
+          "meanYRelativeDifference": -0.00024044575499271303,
+          "meanRGBRelativeDifference": [
+            -0.000398555601882733,
+            -8.985387751569984e-05,
+            -0.001469586894572661
+          ],
+          "pixelRelativeRmsRGB": 0.06680661542749007,
+          "pixelRelativeRmsY": 0.06490067314682957,
+          "block8RelativeRmsY": 0.014528857015869024,
+          "block16RelativeRmsY": 0.010009919099377904,
+          "block16AlbedoNormalizedRgRms": 0.004736618886443185,
+          "zeroFraction": 0.0,
+          "displayClippedFraction": 0.2561046511627907
+        }
+      }
+    },
+    "files": {
+      "reference": {
+        "path": "E:\\HRenderResults\\SSPM-Box-GT-20261104\\gpu-65536-unlimited\\reference-65536.exr",
+        "sha256": "8099ee596c779a62c7d262ab5ca88d5fcb06c531638cb0a5a7b9e16a3ea21b9e"
+      },
+      "D": {
+        "path": "E:\\HRenderResults\\SSPM-Box-RT-20261104\\D-full.exr",
+        "sha256": "1ceffd5a4dd785ae42a491bb4077d29c85a720ddb365e986fb09c4572d0e7173"
+      },
+      "D-depth24": {
+        "path": "E:\\HRenderResults\\SSPM-Box-GT-20261104\\sspm-probes\\D-depth24.exr",
+        "sha256": "fe6ceed7d20a55becb3c29a6af1e4114e46d69e21fa08fedfd1ece5899192a30"
+      },
+      "D-budget4x-depth24": {
+        "path": "E:\\HRenderResults\\SSPM-Box-GT-20261104\\sspm-probes\\D-budget4x-depth24.exr",
+        "sha256": "609df6849818d22aa661be2789b8b4b18d8f8e96e81f42ac6dc113db3678a521"
+      },
+      "PBRT": {
+        "path": "E:\\HRenderResults\\SSPM-Box-GT-20261104\\seed-a\\box.exr",
+        "sha256": "f4ea794383fc7ad01d66c1945faef1d0bb5f31805e7b2d7b88a91da2034ef1da"
+      }
+    }
+  },
+  "parameterProbes": {
+    "D-depth24": {
+      "pathsPerFrame": 2600000,
+      "maxBounces": 24,
+      "exrSha256": "fe6ceed7d20a55becb3c29a6af1e4114e46d69e21fa08fedfd1ece5899192a30",
+      "nonfinite": 0,
+      "scope": "单帧参数诊断；不是已优化的默认版本，非正式性能测量"
+    },
+    "D-budget4x-depth24": {
+      "pathsPerFrame": 10400000,
+      "maxBounces": 24,
+      "exrSha256": "609df6849818d22aa661be2789b8b4b18d8f8e96e81f42ac6dc113db3678a521",
+      "nonfinite": 0,
+      "scope": "单帧参数诊断；不是已优化的默认版本，非正式性能测量"
+    }
+  },
+  "unusedPreparedPBRTCases": [
+    "seed-b",
+    "half-radius",
+    "depth-48"
+  ],
+  "planAdjustment": "Use independent GPU light tracing without a density kernel as the main reference; PBRT1024 is a cross-check.",
+  "toolsSha256": {
+    "export_pbrt_reference.py": "b10227ca37f378a38eb802e490787cf6372790b7d5c05068939a8b27634d7e3f",
+    "refine_box_reference.py": "a857953c840c4579582eb905508c440a99621bfa04faa8fafeffe1842e5a4928",
+    "render_mitsuba_reference.py": "c771f9c583153b6e537c757c410570b12d2cb5921e78e90dfb0e40b73c448d4a",
+    "compare_box_ground_truth.py": "968e79d45880c7857deb665791a1b529a46e1ba2fbfc9d21af9cfbfa6539a00b",
+    "validate_box_reference.py": "f9df58a99a5e15ae60105a3f1952d39f7a208a0a930d4e42afbb2726a83f9a03",
+    "probe_box_alignment.py": "74f74e44de76f4703c4347720997bf5f728fba06e7dfc21db5059ff78939cfe1"
+  },
+  "pdf": {
+    "path": "D:\\Thesis\\HRenderNew\\docs\\delivery\\sspm-ground-truth\\SSPM-Ground-Truth-Alignment.pdf",
+    "sha256": "c39f5ce95fd415c1956dc283e747c8628e7404c617154f77c0a87fd3cbc7d60b",
+    "bytes": 3517541
+  },
+  "cleanup": {
+    "scope": "E:\\HRenderResults\\SSPM-Box-GT-20261104",
+    "bytesBefore": 334791885,
+    "bytesAfter": 159775476,
+    "bytesRemoved": 175016409,
+    "files": [
+      {
+        "file": "E:\\HRenderResults\\SSPM-Box-GT-20261104\\seed-a\\box.iter-1024.exr",
+        "bytes": 6010554,
+        "sha256": "f4ea794383fc7ad01d66c1945faef1d0bb5f31805e7b2d7b88a91da2034ef1da",
+        "reason": "Byte-identical to retained PBRT final."
+      },
+      {
+        "file": "E:\\HRenderResults\\SSPM-Box-GT-20261104\\gpu-pilot\\independent-0.exr",
+        "bytes": 24331664,
+        "sha256": "43df775c7447b641ce51e6139457a484cff39f676617558ce4fe2f8969cecd0a",
+        "reason": "Low-sample setup pilot superseded by final reference; metadata retained."
+      },
+      {
+        "file": "E:\\HRenderResults\\SSPM-Box-GT-20261104\\gpu-pilot\\independent-1.exr",
+        "bytes": 24333491,
+        "sha256": "59e01355d06fd18adde6ea73b4c660dccb87d48f53b44249d0db340a462446a5",
+        "reason": "Low-sample setup pilot superseded by final reference; metadata retained."
+      },
+      {
+        "file": "E:\\HRenderResults\\SSPM-Box-GT-20261104\\gpu-pilot\\preview.jpg",
+        "bytes": 3229815,
+        "sha256": "742149c8807e66dae4fd6fefe26d84874315ff9ed0a68d1ef645493542e77067",
+        "reason": "Low-sample setup pilot superseded by final reference; metadata retained."
+      },
+      {
+        "file": "E:\\HRenderResults\\SSPM-Box-GT-20261104\\gpu-pilot\\reference-16.exr",
+        "bytes": 24331487,
+        "sha256": "6e347a2d05ff47b5dab8791c097273ee211910914d68fe53ad17db7e79272a95",
+        "reason": "Low-sample setup pilot superseded by final reference; metadata retained."
+      },
+      {
+        "file": "E:\\HRenderResults\\SSPM-Box-GT-20261104\\gpu-pilot\\reference-32.exr",
+        "bytes": 23594854,
+        "sha256": "373095cccf86835404b45090915b79a5c9cfaa5b73d1823858e3dd7e04fa650c",
+        "reason": "Low-sample setup pilot superseded by final reference; metadata retained."
+      },
+      {
+        "file": "E:\\HRenderResults\\SSPM-Box-GT-20261104\\gpu-16384\\independent-0.exr",
+        "bytes": 20661968,
+        "sha256": "a22bf57377b15b842bff32edb97e08fdeabb0e80c1abf0892f62a7dca8fca0ac",
+        "reason": "Intermediate image; final 16384 depth24 reference and measured results retained."
+      },
+      {
+        "file": "E:\\HRenderResults\\SSPM-Box-GT-20261104\\gpu-16384\\independent-1.exr",
+        "bytes": 20663823,
+        "sha256": "7e9f52552cfa8eab54d3b498f300d27e097d17fa2c0f3e827f1b3584e8768926",
+        "reason": "Intermediate image; final 16384 depth24 reference and measured results retained."
+      },
+      {
+        "file": "E:\\HRenderResults\\SSPM-Box-GT-20261104\\gpu-16384\\reference-8192.exr",
+        "bytes": 20663028,
+        "sha256": "68fbbf91c11194ba38bbfd24e0ef4954e6ac2dae276415a4a744ddf4aa229666",
+        "reason": "Intermediate image; final 16384 depth24 reference and measured results retained."
+      },
+      {
+        "file": "E:\\HRenderResults\\SSPM-Box-GT-20261104\\comparison\\D-minus1ev.jpg",
+        "bytes": 353694,
+        "sha256": "9dd8ef73a3c5260d8567be669c91f97ebe53bc2268267521a0d330eb0a7fa9b3",
+        "reason": "Provisional comparison preview; original measurements and final comparison retained."
+      },
+      {
+        "file": "E:\\HRenderResults\\SSPM-Box-GT-20261104\\comparison\\D.jpg",
+        "bytes": 403372,
+        "sha256": "e1db79eb5ad2e50e7caa04631d3deb4e81bb51e186722403dcb8e5c1c93410a4",
+        "reason": "Provisional comparison preview; original measurements and final comparison retained."
+      },
+      {
+        "file": "E:\\HRenderResults\\SSPM-Box-GT-20261104\\comparison\\half-minus1ev.jpg",
+        "bytes": 618936,
+        "sha256": "d8dde8cef04c46b2428d5da1cec6b3bf49bed922d205424c552e4f0d90ce9c86",
+        "reason": "Provisional comparison preview; original measurements and final comparison retained."
+      },
+      {
+        "file": "E:\\HRenderResults\\SSPM-Box-GT-20261104\\comparison\\half.jpg",
+        "bytes": 740675,
+        "sha256": "9f3d7e177c096060f939171e581397692848849f733eb3ac11db0be98667631d",
+        "reason": "Provisional comparison preview; original measurements and final comparison retained."
+      },
+      {
+        "file": "E:\\HRenderResults\\SSPM-Box-GT-20261104\\comparison\\PBRT-minus1ev.jpg",
+        "bytes": 543188,
+        "sha256": "a9426531afcb1e00a671a98c9301407fa7122c383e513aadf6786771cd5a7308",
+        "reason": "Provisional comparison preview; original measurements and final comparison retained."
+      },
+      {
+        "file": "E:\\HRenderResults\\SSPM-Box-GT-20261104\\comparison\\PBRT.jpg",
+        "bytes": 640890,
+        "sha256": "f019305d7c48a68e693a90dcfca80df16097c711ca135eff8829383eca96e610",
+        "reason": "Provisional comparison preview; original measurements and final comparison retained."
+      },
+      {
+        "file": "E:\\HRenderResults\\SSPM-Box-GT-20261104\\comparison\\reference-minus1ev.jpg",
+        "bytes": 535879,
+        "sha256": "40f3dbd681e3a0cc3cc27c7f6a263ab1953f7b30a09d726348c030ff172df9d9",
+        "reason": "Provisional comparison preview; original measurements and final comparison retained."
+      },
+      {
+        "file": "E:\\HRenderResults\\SSPM-Box-GT-20261104\\comparison\\reference.jpg",
+        "bytes": 639734,
+        "sha256": "1275295e3238283705bfa1f66239744acd3921a0176994439fe9831f0449c360",
+        "reason": "Provisional comparison preview; original measurements and final comparison retained."
+      },
+      {
+        "file": "E:\\HRenderResults\\SSPM-Box-GT-20261104\\comparison\\seed0-minus1ev.jpg",
+        "bytes": 619202,
+        "sha256": "f8c051590b032ba60cd02c035b43922a1e1c14c14b912b3ff0a3c77463eb4871",
+        "reason": "Provisional comparison preview; original measurements and final comparison retained."
+      },
+      {
+        "file": "E:\\HRenderResults\\SSPM-Box-GT-20261104\\comparison\\seed0.jpg",
+        "bytes": 740531,
+        "sha256": "a2ac6ac9d30150ba9f3d4b79042623f38777ad5f422eb609d83f05fd434cde80",
+        "reason": "Provisional comparison preview; original measurements and final comparison retained."
+      },
+      {
+        "file": "E:\\HRenderResults\\SSPM-Box-GT-20261104\\comparison\\seed1-minus1ev.jpg",
+        "bytes": 618925,
+        "sha256": "58a760e5833586b3bb22389223d02c32c531a408ef038bd9297093b1c5654d8f",
+        "reason": "Provisional comparison preview; original measurements and final comparison retained."
+      },
+      {
+        "file": "E:\\HRenderResults\\SSPM-Box-GT-20261104\\comparison\\seed1.jpg",
+        "bytes": 740699,
+        "sha256": "43fc42a2d659694596e487ec0448d9fbdb2f56d732321ddfb58d72412ac226ab",
+        "reason": "Provisional comparison preview; original measurements and final comparison retained."
+      }
+    ]
+  },
+  "referenceEnvironment": {
+    "path": "E:/BuildTmp/sspm-reference-mitsuba",
+    "requirements": "tools/quality/requirements-reference.txt",
+    "bytes": 223994805
+  },
+  "limitations": [
+    "Finite-sample numerical reference, not an exact analytic ground truth.",
+    "Only the fixed close view with opaque Lambert primary hits is covered.",
+    "Parameter probes are individual fresh frames, not accepted runtime defaults or performance benchmarks."
+  ]
+}

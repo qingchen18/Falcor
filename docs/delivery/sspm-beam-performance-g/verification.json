@@ -1,0 +1,33 @@
+{
+  "branch": "main",
+  "committedAtVerification": false,
+  "pdfPages": 6,
+  "visuallyInspectedPages": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "gitDiffCheck": true,
+  "sourceAndExecutableMatchMeasuredBuild": true,
+  "validatedScripts": {
+    "tests/hrender/run_receiver_culling_g.py": "94bc9770d6ad4661adf0c9a9e600f99fa563c5b4b895829ec8517f33404b70c6",
+    "tools/quality/build_beam_performance_report.py": "25e4782c262274dc47d94a9cc58817085ade13fd94a5783258b165aab3ce488d"
+  },
+  "deliverablesSHA256": {
+    "F-front.jpg": "933614e659fa165066014b7f65ff4f08dc87418ae2507a7b344356cb17b3f545",
+    "F-nearbox.jpg": "aa9577630978aeb0b6caf7602a2f6f292c548b37f8e2a4d10b1be12619869588",
+    "G-floor.jpg": "1938dc8923983cb1a8da3e66e77e8ac66ef461e164496a452a82bb91cf71ca8d",
+    "G-front.jpg": "606bb87d5ac375da096eb8168926e3d8421bb685fbf16e247977724fda96e4db",
+    "G-nearbox.jpg": "47adcefadef960e26c4b73232bce6d92e586643c861cd19081b94ee8e81ae050",
+    "measurements.json": "b20ccab9ade6e04fc08408b52674d2bbde4b6b5aabfe21e4432fb29a8f16ca4a",
+    "SSPM-Beam-Performance-G.pdf": "f9dcb1deb3f14d68ca4f7a855585cd33b583001d0da48e055be1ecfddb7b09b8"
+  },
+  "invalidCameraWindowRunExcluded": true,
+  "cleanupFiles": 18,
+  "cleanupBytes": 5741106,
+  "retainedStageBytes": 36025840,
+  "scope": "Implementation and measured regression stage only; no 60 FPS or ground-truth quality acceptance."
+}

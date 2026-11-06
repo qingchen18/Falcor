@@ -1,7 +1,9 @@
 cbuffer PerFrame { uint lightCount; };
 StructuredBuffer<uint> gHistogram;
 #if HRENDER_ADAPTIVE_GUIDE
+#if !HRENDER_CAUSTIC_FOOTPRINT
 StructuredBuffer<uint> gBoundaryAllocator;
+#endif
 groupshared uint occupiedBins;
 #endif
 RWStructuredBuffer<float> gCdf;
@@ -57,7 +59,12 @@ void main(uint3 tid:SV_GroupThreadID,uint3 gid:SV_GroupID)
         gCdf[base+4096u]=total>0u?1.f:0.f;
         float mixture=total>0u?.75f:0.f;
 #if HRENDER_ADAPTIVE_GUIDE
+#if HRENDER_CAUSTIC_FOOTPRINT
+        // 采样分布只随本帧灯光和场景变化，屏幕覆盖率不能改变固定种子的发射方向。
+        float demand=1.f;
+#else
         float demand=saturate(float(gBoundaryAllocator[6])/(255.f*max(1u,gBoundaryAllocator[5])));
+#endif
         // 既考虑先导的命中数，也考虑覆盖的方向数。高置信的窄焦束仍可使用全部引导预算。
         float confidence=smoothstep(0.f,32.f,sqrt(float(total)*float(occupiedBins)));
         mixture*=demand*confidence;

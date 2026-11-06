@@ -1,6 +1,7 @@
 #pragma once
 #include "Pipeline/RenderPass.h"
 #include "Core/API/GpuTimer.h"
+#include "Core/Pass/RasterPass.h"
 #include <nlohmann/json.hpp>
 #include <array>
 #include <vector>
@@ -33,6 +34,9 @@ public:
         bool consistentTransport = false; // A：Lambert 接收面，真实 BSDF 分支概率，光子 flux 权重。
         bool adaptiveGuide = false; // B：按当前接收需求和各灯先导证据分配引导比例。
         bool surfaceGlobal = false; // C：在近景表面分层估计本帧间接 Global。
+        bool causticFootprint = false; // D：在主接收面连续沉积本帧焦散通量。
+        uint32_t referenceAlignment = 0; // E：位 0 为整条光路低差异采样，位 1 为光束单次重建。
+        uint32_t worldFootprint = 0; // 0 E，1 F 历史对照，2 G，3 为无剔除/专用路径的足量容量验证对照。
         uint32_t rouletteMode = 0; // 0 legacy; 1/2/3 max RGB after that many diffuse events.
         bool stratifiedEmission = false; // Equal-area strata for point / hard-spot directions.
         uint32_t statisticsMode = 1; // 0 off, 1 original atomics, 2 wave-aggregated counters.
@@ -120,6 +124,8 @@ private:
     void buildBoundaryReceivers(Falcor::RenderContext* context);
     void estimateBoundaryDensity(Falcor::RenderContext* context);
     void bindBoundaryChart(const Falcor::ShaderVar& constants) const;
+    void bindCausticKernel(const Falcor::ShaderVar& constants, bool horizontal) const;
+    void rasterizeBeams(Falcor::RenderContext* context);
     Settings mSettings;
     Statistics mStatistics;
     Falcor::ref<Falcor::Program> mpGenerateProgram;
@@ -147,6 +153,24 @@ private:
     Falcor::ref<Falcor::ComputePass> mpBoundaryTag, mpBoundaryAllocate, mpBoundaryDensity, mpBoundaryWorldDensity;
     Falcor::ref<Falcor::ComputePass> mpPoolGlobal;
     Falcor::ref<Falcor::Buffer> mpGlobalPageFluxArea;
+    Falcor::ref<Falcor::Buffer> mpBeamRecords, mpBeamDrawArgs;
+    Falcor::ref<Falcor::ComputePass> mpPrepareBeamDraw;
+    Falcor::ref<Falcor::RasterPass> mpBeamSplat;
+    Falcor::ref<Falcor::Fbo> mpBeamFbo;
+    Falcor::ref<Falcor::RasterPass> mpBeamMask;
+    Falcor::ref<Falcor::RasterPass> mpBeamVisibilityDepth;
+    Falcor::ref<Falcor::ComputePass> mpBeamUpsample;
+    Falcor::ref<Falcor::Texture> mpBeamCoarseFlux, mpBeamSafeMask, mpBeamStencil;
+    Falcor::ref<Falcor::Texture> mpBeamMonoFlux, mpBeamMonoCoarse;
+    Falcor::ref<Falcor::Buffer> mpBeamClassArgs;
+    Falcor::ref<Falcor::Buffer> mpBeamDrawIndices, mpBeamProjection;
+    Falcor::ref<Falcor::Buffer> mpBeamReceiverBounds;
+    Falcor::ref<Falcor::ComputePass> mpClearBeamBounds, mpGatherBeamBounds;
+    Falcor::ref<Falcor::ComputePass> mpClassifyBeamFlux, mpPrepareBeamClasses;
+    Falcor::ref<Falcor::RasterPass> mpBeamColorSplat;
+    Falcor::ref<Falcor::Fbo> mpBeamMaskFbo;
+    Falcor::ref<Falcor::DepthStencilState> mpBeamNoDepth, mpBeamEdgeDepth;
+    Falcor::ref<Falcor::DepthStencilState> mpBeamVisibleDepth;
     Falcor::ref<Falcor::Program> mpBoundaryBuild;
     Falcor::ref<Falcor::RtProgramVars> mpBoundaryVars;
     Falcor::ref<Falcor::Buffer> mpBoundaryOwners, mpBoundaryPageIDs, mpBoundaryAllocator;
@@ -171,6 +195,7 @@ private:
     uint64_t mLightLayoutBuilds = 0, mLightLayoutReuses = 0;
     bool mGeneratePending = true;
     std::array<Falcor::ref<Falcor::GpuTimer>, 7> mTimers;
+    std::array<Falcor::ref<Falcor::GpuTimer>, 4> mBeamTimers;
     nlohmann::ordered_json mTimings = nlohmann::ordered_json::array();
     uint64_t mExecutedFrames = 0;
     bool mGeneratedThisFrame = false;

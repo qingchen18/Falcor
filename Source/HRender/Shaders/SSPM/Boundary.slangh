@@ -7,12 +7,20 @@
 #ifndef HRENDER_SURFACE_GLOBAL
 #define HRENDER_SURFACE_GLOBAL 0
 #endif
+#ifndef HRENDER_CAUSTIC_FOOTPRINT
+#define HRENDER_CAUSTIC_FOOTPRINT 0
+#endif
+#ifndef HRENDER_REFERENCE_ALIGNMENT
+#define HRENDER_REFERENCE_ALIGNMENT 0
+#endif
 
 // 只保存本帧缺失表面的有界 8x8 接收块；不缓存光照或重建邻域颜色。
 static const uint kBoundaryLanes = HRENDER_SURFACE_BOUNDARY>=3 ? 8u : 4u;
 static const uint kBoundaryWorldLanes = 8u;
 static const uint kBoundaryCubeSide = 512u;
 static const uint kBoundaryNearCubeSide = 1024u;
+// 高位标记只服务于掠射面的块，避免扩展接收范围时改变已有灯光引导。
+static const uint kGrazingReceiverBit = 0x80000000u;
 struct BoundaryPatch
 {
     uint2 tile; uint owner; uint tableAddress;
@@ -197,6 +205,29 @@ float boundaryNearWeight(GameReceiver receiver,float chartSide,float4x4 viewProj
     if(mul(viewProj,float4(receiver.position,1.f)).w<=0.f) return 0.f;
     float ratio=receiver.footprint/boundaryChartFootprint(receiver.normal,chartSide);
     return 1.f-smoothstep(.2f,.5f,ratio);
+}
+
+float boundaryGlobalWeight(GameReceiver receiver,float chartSide,float4x4 viewProj,uint2 dimensions,float original)
+{
+#if HRENDER_CAUSTIC_FOOTPRINT
+    if (original>=1.f) return original;
+    float4 h=mul(viewProj,float4(receiver.position,1.f));
+    if (!(h.w>0.f)) return 0.f;
+    // 切平面到屏幕的雅可比。小像素轴决定可辨细节，大像素轴限制单个表面格能代表的范围。
+    float3 gx=(viewProj[0].xyz-h.x/h.w*viewProj[3].xyz)*(.5f*dimensions.x/h.w);
+    float3 gy=(viewProj[1].xyz-h.y/h.w*viewProj[3].xyz)*(.5f*dimensions.y/h.w);
+    gx-=receiver.normal*dot(gx,receiver.normal);
+    gy-=receiver.normal*dot(gy,receiver.normal);
+    float xx=dot(gx,gx), yy=dot(gy,gy), xy=dot(gx,gy);
+    float largest=.5f*(xx+yy+sqrt(max(0.f,(xx-yy)*(xx-yy)+4.f*xy*xy)));
+    float cell=boundaryChartFootprint(receiver.normal,chartSide);
+    float shortAxis=1.41421356f*rsqrt(max(largest,1e-12f))/cell;
+    float longAxis=1.41421356f*sqrt(max(largest,1e-12f)/max(xx*yy-xy*xy,1e-12f))/cell;
+    float supported=(1.f-smoothstep(.25f,.65f,shortAxis))*(1.f-smoothstep(2.f,6.f,longAxis));
+    return max(original,supported);
+#else
+    return original;
+#endif
 }
 #endif
 #endif

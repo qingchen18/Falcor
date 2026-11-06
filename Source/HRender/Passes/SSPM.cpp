@@ -18,6 +18,8 @@ namespace
 constexpr uint32_t kDispatchHeight = 512;
 constexpr uint32_t kLightBlockSize = 16;
 constexpr uint32_t kCounterCount = 16;
+constexpr uint32_t kMaxBeamRecords = 1u << 20;
+uint32_t beamRecordSize(uint32_t mode) { return mode ? 64u : 56u; } // CausticBeamRecord.slangh
 constexpr uint32_t kRareReceiverCapacity = 16384;
 constexpr uint32_t kBoundaryPatchCapacity = 4096;
 constexpr uint32_t kBoundaryCubeSide = 512;
@@ -40,6 +42,12 @@ SSPM::SSPM(const Settings& settings) : RenderPass("SSPM") { setSettings(settings
 
 void SSPM::setSettings(const Settings& settings)
 {
+    if (settings.referenceAlignment > 3u || (settings.referenceAlignment && !settings.causticFootprint))
+        throw std::invalid_argument("Reference alignment requires caustic footprints and mode 0..3.");
+    if (settings.worldFootprint > 3u || (settings.worldFootprint && settings.referenceAlignment != 3u))
+        throw std::invalid_argument("World footprints require reference alignment 3 and mode 0..3.");
+    if (settings.causticFootprint && !settings.surfaceGlobal)
+        throw std::invalid_argument("Caustic footprints require the surface Global preset.");
     if (settings.surfaceGlobal && !settings.adaptiveGuide)
         throw std::invalid_argument("Surface Global requires the adaptive near-field preset.");
     if (settings.adaptiveGuide && (!settings.consistentTransport || settings.surfaceBoundary != 7u))
@@ -88,6 +96,9 @@ void SSPM::setSettings(const Settings& settings)
         mSettings.surfaceFlux != settings.surfaceFlux || mSettings.smoothGlobal != settings.smoothGlobal ||
         mSettings.surfaceBoundary != settings.surfaceBoundary || mSettings.consistentTransport != settings.consistentTransport ||
         mSettings.adaptiveGuide != settings.adaptiveGuide || mSettings.surfaceGlobal != settings.surfaceGlobal ||
+        mSettings.causticFootprint != settings.causticFootprint ||
+        mSettings.referenceAlignment != settings.referenceAlignment ||
+        mSettings.worldFootprint != settings.worldFootprint ||
         mSettings.samplingMode != settings.samplingMode || mSettings.rejectionProbability != settings.rejectionProbability;
     mSettings = settings;
     if (mSettings.gameMode)
@@ -123,6 +134,7 @@ bool SSPM::initialize(RenderContext* context, const ResourceManager::SharedPtr& 
     resources->requestTextureResource("sspmGameDirectHorizontal", ResourceFormat::RGBA32Float, ResourceManager::kDefaultFlags, 1, 1);
     resources->initializeResources();
     for (auto& timer : mTimers) timer = GpuTimer::create(resources->getDevice());
+    for (auto& timer : mBeamTimers) timer = GpuTimer::create(resources->getDevice());
     context->clearUAV(mpCounters->getUAV().get(), uint4(0));
     Sampler::Desc sampler;
     sampler.setFilterMode(TextureFilteringMode::Linear, TextureFilteringMode::Linear, TextureFilteringMode::Point);
@@ -209,6 +221,46 @@ void SSPM::updateSurfaceResources()
     structured(mpBoundaryCells,32u,patchCount*64u);structured(mpBoundaryFinal,16u,patchCount*64u);
     if (mSettings.surfaceGlobal) structured(mpGlobalPageFluxArea, sizeof(float4), patchCount);
     else mpGlobalPageFluxArea.reset();
+    if (mSettings.causticFootprint)
+    {
+        // 焦散只记录 L-S*-D 前缀，每条主批光路最多一条记录。G 按真实预算分配，
+        // 不能让 GPU 执行顺序决定哪些光子退回点核；F 的历史容量保留作对照。
+        structured(mpBeamRecords,beamRecordSize(mSettings.worldFootprint),mSettings.worldFootprint>=2u ?
+            std::max(mSettings.photonCount,mStatistics.allocatedPhotons) : std::min(kMaxBeamRecords,mSettings.photonCount));
+        if (!mpBeamDrawArgs)
+            mpBeamDrawArgs=mpResources->createBuffer(32,ResourceBindFlags::UnorderedAccess|ResourceBindFlags::IndirectArg);
+    }
+    else {mpBeamRecords.reset();mpBeamDrawArgs.reset();}
+    if (mSettings.worldFootprint && mSettings.causticFootprint)
+    {
+        auto device=mpResources->getDevice();
+        const uint2 coarse=(size+uint2(3))/4u;
+        const auto flags=ResourceBindFlags::ShaderResource|ResourceBindFlags::UnorderedAccess|ResourceBindFlags::RenderTarget;
+        if(!mpBeamCoarseFlux || mpBeamCoarseFlux->getWidth()!=coarse.x || mpBeamCoarseFlux->getHeight()!=coarse.y)
+            mpBeamCoarseFlux=device->createTexture2D(coarse.x,coarse.y,ResourceFormat::RGBA32Float,1,1,nullptr,flags);
+        if(!mpBeamSafeMask || mpBeamSafeMask->getWidth()!=size.x || mpBeamSafeMask->getHeight()!=size.y)
+        {
+            mpBeamSafeMask=device->createTexture2D(size.x,size.y,ResourceFormat::R32Uint,1,1,nullptr,flags);
+            mpBeamStencil=device->createTexture2D(size.x,size.y,ResourceFormat::D32FloatS8Uint,1,1,nullptr,ResourceBindFlags::DepthStencil);
+        }
+    }
+    else {mpBeamCoarseFlux.reset();mpBeamSafeMask.reset();mpBeamStencil.reset();}
+    if(mSettings.worldFootprint==2u)
+    {
+        const auto coarse=(size+uint2(3u))/4u;
+        const auto flags=ResourceBindFlags::ShaderResource|ResourceBindFlags::UnorderedAccess|ResourceBindFlags::RenderTarget;
+        auto device=mpResources->getDevice();
+        if(!mpBeamMonoFlux || mpBeamMonoFlux->getWidth()!=size.x || mpBeamMonoFlux->getHeight()!=size.y)
+            mpBeamMonoFlux=device->createTexture2D(size.x,size.y,ResourceFormat::R32Float,1,1,nullptr,flags);
+        if(!mpBeamMonoCoarse || mpBeamMonoCoarse->getWidth()!=coarse.x || mpBeamMonoCoarse->getHeight()!=coarse.y)
+            mpBeamMonoCoarse=device->createTexture2D(coarse.x,coarse.y,ResourceFormat::R32Float,1,1,nullptr,flags);
+        if(!mpBeamClassArgs)
+            mpBeamClassArgs=mpResources->createBuffer(96,ResourceBindFlags::UnorderedAccess|ResourceBindFlags::IndirectArg);
+        const auto beamCapacity=uint32_t(mpBeamRecords->getSize()/64u);
+        structured(mpBeamDrawIndices,4u,beamCapacity*2u);structured(mpBeamProjection,12u,beamCapacity);
+        structured(mpBeamReceiverBounds,16u,std::max(1u,mpScene?mpScene->getGeometryInstanceCount():0u));
+    }
+    else {mpBeamMonoFlux.reset();mpBeamMonoCoarse.reset();mpBeamClassArgs.reset();mpBeamReceiverBounds.reset();mpBeamDrawIndices.reset();mpBeamProjection.reset();}
     structured(mpBoundaryDemand,8u,tableCount);structured(mpBoundaryPrimaryTiles,32u,mSettings.surfaceBoundary>=2u?primaryTileCount:1u);
     if(mSettings.surfaceBoundary==7u)
     {
@@ -257,8 +309,17 @@ nlohmann::ordered_json SSPM::getSurfaceResourceUsage() const
     for (const auto& buffer : {mpSecondaryFluxBits, mpRareReceivers, mpRareAllocator, mpRareTiles, mpIndirectFluxBits, mpPathDirections, mpBoundaryHorizontal,mpGuideHistogram,mpGuideCdf})
         if (buffer) bytes += buffer->getSize();
     for(const auto& buffer:{mpBoundaryOwners,mpBoundaryPageIDs,mpBoundaryAllocator,mpBoundaryPatches,mpBoundaryCells,mpBoundaryFinal,
-                           mpBoundaryDemand,mpBoundaryPrimaryTiles,mpGlobalPageFluxArea})
+                           mpBoundaryDemand,mpBoundaryPrimaryTiles,mpGlobalPageFluxArea,mpBeamRecords,mpBeamDrawArgs,
+                           mpBeamClassArgs,mpBeamDrawIndices,mpBeamProjection,mpBeamReceiverBounds})
         if(buffer) bytes+=buffer->getSize();
+    for(const auto& [name,texture]:std::array<std::pair<const char*,ref<Texture>>,2>{{
+        {"beamMonoFine",mpBeamMonoFlux},{"beamMonoCoarse",mpBeamMonoCoarse}}})
+    {
+        if(!texture) continue;
+        const uint64_t payload=uint64_t(texture->getWidth())*texture->getHeight()*4u;
+        bytes+=payload;
+        textures.push_back({{"name",name},{"width",texture->getWidth()},{"height",texture->getHeight()},{"bytes",payload}});
+    }
     return {{"payloadBytes",bytes}, {"textures",textures},
         {"scope","Optional surface resources only; excludes driver alignment, deferred release and shader caches."}};
 }
@@ -269,7 +330,7 @@ void SSPM::createPrograms()
     desc.addShaderModules(mpScene->getShaderModules());
     desc.addShaderLibrary(std::string(kShaderRoot) + "Generate.rt.slang");
     desc.addTypeConformances(mpScene->getTypeConformances());
-    desc.setMaxPayloadSize(mSettings.scatterSampling!=0u || mSettings.traceMode==5u ? 112u : 96u);
+    desc.setMaxPayloadSize(mSettings.causticFootprint || mSettings.scatterSampling!=0u || mSettings.traceMode==5u ? 112u : 96u);
     desc.setMaxAttributeSize(mpScene->getRaytracingMaxAttributeSize());
     desc.setMaxTraceRecursionDepth(1);
     auto sbt = RtBindingTable::create(1, 1, mpScene->getGeometryCount());
@@ -289,10 +350,14 @@ void SSPM::createPrograms()
     defines.add("HRENDER_CONSISTENT_TRANSPORT", mSettings.consistentTransport ? "1" : "0");
     defines.add("HRENDER_ADAPTIVE_GUIDE", mSettings.adaptiveGuide ? "1" : "0");
     defines.add("HRENDER_SURFACE_GLOBAL", mSettings.surfaceGlobal ? "1" : "0");
+    defines.add("HRENDER_CAUSTIC_FOOTPRINT", mSettings.causticFootprint ? "1" : "0");
+    defines.add("HRENDER_REFERENCE_ALIGNMENT", std::to_string(mSettings.referenceAlignment));
+    defines.add("HRENDER_WORLD_FOOTPRINT", std::to_string(mSettings.worldFootprint));
     defines.add("HRENDER_DEPOSIT_MODE", std::to_string(mSettings.gameMode ? mSettings.depositMode : 0u));
     defines.add("HRENDER_PREPARED_MATERIAL", mSettings.gameMode && mSettings.traceMode==1u ? "1" : "0");
-    const bool sequence=mSettings.gameMode && (mSettings.traceMode==2u || mSettings.traceMode==4u || mSettings.traceMode==5u);
-    defines.add("HRENDER_PATH_SEQUENCE", mSettings.gameMode && mSettings.traceMode==5u ? "2" : (sequence ? "1" : "0"));
+    const bool alignedSequence=(mSettings.referenceAlignment&1u)!=0u;
+    const bool sequence=mSettings.gameMode && (alignedSequence || mSettings.traceMode==2u || mSettings.traceMode==4u || mSettings.traceMode==5u);
+    defines.add("HRENDER_PATH_SEQUENCE", mSettings.gameMode && !alignedSequence && mSettings.traceMode==5u ? "2" : (sequence ? "1" : "0"));
     defines.add("HRENDER_RETENTION_ONE",sequence && mSettings.rejectionProbability==1.f ? "1":"0");
     defines.add("HRENDER_STATIC_SAMPLING", mSettings.gameMode && (mSettings.traceMode==3u || mSettings.traceMode==4u) ? std::to_string(mSettings.samplingMode) : "-1");
     if(sequence)
@@ -343,6 +408,10 @@ void SSPM::createPrograms()
     densityDefines.add("HRENDER_SMOOTH_GLOBAL",mSettings.smoothGlobal?"1":"0");
     densityDefines.add("HRENDER_ADAPTIVE_GUIDE",mSettings.adaptiveGuide?"1":"0");
     densityDefines.add("HRENDER_SURFACE_GLOBAL",mSettings.surfaceGlobal?"1":"0");
+    densityDefines.add("HRENDER_CAUSTIC_FOOTPRINT",mSettings.causticFootprint?"1":"0");
+    densityDefines.add("HRENDER_REFERENCE_ALIGNMENT",std::to_string(mSettings.referenceAlignment));
+    densityDefines.add("HRENDER_WORLD_FOOTPRINT",std::to_string(mSettings.worldFootprint));
+    densityDefines.add("HRENDER_MONO_FLUX",mSettings.worldFootprint==2u?"1":"0");
     mpResolve=ComputePass::create(mpResources->getDevice(),std::string(kShaderRoot)+"ResolveFlux.cs.slang","main",densityDefines);
     mpPost=ComputePass::create(mpResources->getDevice(),std::string(kShaderRoot)+"PostProcess.cs.slang","main",densityDefines);
     mpGuideBuild=mSettings.surfaceBoundary==7u?
@@ -380,6 +449,7 @@ void SSPM::createPrograms()
         table->setHitGroup(0,mpScene->getGeometryIDs(Scene::GeometryType::TriangleMesh),boundary.addHitGroup("closestHit","anyHit"));
         auto boundaryDefines=mpScene->getSceneDefines();
         boundaryDefines.add("HRENDER_SURFACE_BOUNDARY",std::to_string(mSettings.surfaceBoundary));
+        boundaryDefines.add("HRENDER_CAUSTIC_FOOTPRINT",mSettings.causticFootprint?"1":"0");
         mpBoundaryBuild=Program::create(mpResources->getDevice(),boundary,boundaryDefines);
         mpBoundaryVars=RtProgramVars::create(mpResources->getDevice(),mpBoundaryBuild,table);
     }
@@ -387,6 +457,77 @@ void SSPM::createPrograms()
     if (mSettings.surfaceGlobal)
         mpPoolGlobal = ComputePass::create(mpResources->getDevice(), std::string(kShaderRoot) + "SurfaceGlobal.cs.slang", "pool", densityDefines);
     else mpPoolGlobal.reset();
+    if (mSettings.causticFootprint)
+    {
+        auto device=mpResources->getDevice();
+        const auto path=std::string(kShaderRoot)+"CausticBeamSplat.slang";
+        mpPrepareBeamDraw=ComputePass::create(device,path,"prepareDraw",densityDefines);
+        mpBeamSplat=RasterPass::create(device,path,"vsMain","psMain",densityDefines);
+        if(mSettings.worldFootprint==2u)
+        {
+            auto colorDefines=densityDefines;colorDefines.add("HRENDER_MONO_FLUX","0");
+            mpBeamColorSplat=RasterPass::create(device,path,"vsMain","psMain",colorDefines);
+            mpClassifyBeamFlux=ComputePass::create(device,path,"classifyFlux",densityDefines);
+            mpPrepareBeamClasses=ComputePass::create(device,path,"prepareClasses",densityDefines);
+            const auto boundsPath=std::string(kShaderRoot)+"WorldBeamGrid.slang";
+            mpClearBeamBounds=ComputePass::create(device,boundsPath,"clearBounds",densityDefines);
+            mpGatherBeamBounds=ComputePass::create(device,boundsPath,"gatherBounds",densityDefines);
+        }
+        else {mpBeamColorSplat.reset();mpClassifyBeamFlux.reset();mpPrepareBeamClasses.reset();mpClearBeamBounds.reset();mpGatherBeamBounds.reset();}
+        mpBeamFbo=Fbo::create(device);
+        mpBeamNoDepth=DepthStencilState::create(DepthStencilState::Desc().setDepthEnabled(false).setDepthWriteMask(false));
+        for(auto pass:{mpBeamSplat,mpBeamColorSplat}) if(pass)
+        {
+            auto state=pass->getState();
+            state->setVao(Vao::create(Vao::Topology::TriangleStrip,VertexLayout::create()));
+            state->setRasterizerState(RasterizerState::create(RasterizerState::Desc().setCullMode(RasterizerState::CullMode::None)));
+            state->setDepthStencilState(mpBeamNoDepth);
+            BlendState::Desc blend;
+            blend.setRtBlend(0,true).setRtParams(0,BlendState::BlendOp::Add,BlendState::BlendOp::Add,
+                BlendState::BlendFunc::One,BlendState::BlendFunc::One,BlendState::BlendFunc::Zero,BlendState::BlendFunc::One);
+            blend.setRenderTargetWriteMask(0,true,true,true,false);
+            if(mSettings.worldFootprint==2u && pass==mpBeamSplat)
+            {
+                blend.setRtParams(0,BlendState::BlendOp::Add,BlendState::BlendOp::Add,
+                    BlendState::BlendFunc::One,BlendState::BlendFunc::One,BlendState::BlendFunc::One,BlendState::BlendFunc::One);
+                blend.setRenderTargetWriteMask(0,true,true,true,true);
+            }
+            state->setBlendState(BlendState::create(blend));
+        }
+        if(mSettings.worldFootprint)
+        {
+            const auto coarsePath=std::string(kShaderRoot)+"WorldBeamGrid.slang";
+            mpBeamMask=RasterPass::create(device,coarsePath,"maskVertex","maskPixel",densityDefines);
+            if(mSettings.worldFootprint==2u)
+            {
+                mpBeamVisibilityDepth=RasterPass::create(device,coarsePath,"maskVertex","visibilityDepth",densityDefines);
+                auto depthState=mpBeamVisibilityDepth->getState();
+                depthState->setVao(Vao::create(Vao::Topology::TriangleList,VertexLayout::create()));
+                depthState->setRasterizerState(RasterizerState::create(RasterizerState::Desc().setCullMode(RasterizerState::CullMode::None)));
+                depthState->setDepthStencilState(DepthStencilState::create(DepthStencilState::Desc()
+                    .setDepthEnabled(true).setDepthWriteMask(true).setDepthFunc(ComparisonFunc::Always)));
+                mpBeamVisibleDepth=DepthStencilState::create(DepthStencilState::Desc()
+                    .setDepthEnabled(true).setDepthWriteMask(false).setDepthFunc(ComparisonFunc::LessEqual));
+            }
+            else {mpBeamVisibilityDepth.reset();mpBeamVisibleDepth.reset();}
+            mpBeamUpsample=ComputePass::create(device,coarsePath,"reconstruct",densityDefines);
+            mpBeamMaskFbo=Fbo::create(device);
+            auto maskState=mpBeamMask->getState();
+            maskState->setVao(Vao::create(Vao::Topology::TriangleList,VertexLayout::create()));
+            maskState->setRasterizerState(RasterizerState::create(RasterizerState::Desc().setCullMode(RasterizerState::CullMode::None)));
+            using Face=DepthStencilState::Face;using Op=DepthStencilState::StencilOp;
+            // 使用零参考值和递增，避免依赖后端未绑定的非零动态 stencil reference。
+            maskState->setDepthStencilState(DepthStencilState::create(DepthStencilState::Desc()
+                .setDepthEnabled(false).setDepthWriteMask(false).setStencilEnabled(true)
+                .setStencilFunc(Face::FrontAndBack,ComparisonFunc::Always).setStencilOp(Face::FrontAndBack,Op::Keep,Op::Keep,Op::IncreaseSaturate)));
+            mpBeamEdgeDepth=DepthStencilState::create(DepthStencilState::Desc()
+                .setDepthEnabled(mSettings.worldFootprint==2u).setDepthWriteMask(false).setDepthFunc(ComparisonFunc::LessEqual).setStencilEnabled(true)
+                .setStencilWriteMask(0).setStencilFunc(Face::FrontAndBack,ComparisonFunc::NotEqual));
+        }
+    }
+    else {mpPrepareBeamDraw.reset();mpBeamSplat.reset();mpBeamFbo.reset();mpBeamColorSplat.reset();mpClassifyBeamFlux.reset();mpPrepareBeamClasses.reset();}
+    if(!mSettings.worldFootprint) {mpBeamMask.reset();mpBeamUpsample.reset();mpBeamMaskFbo.reset();mpBeamEdgeDepth.reset();}
+    if(mSettings.worldFootprint!=2u) {mpBeamVisibilityDepth.reset();mpBeamVisibleDepth.reset();mpClearBeamBounds.reset();mpGatherBeamBounds.reset();}
     mProgramsDirty = false;
 }
 
@@ -396,6 +537,22 @@ void SSPM::bindBoundaryChart(const ShaderVar& constants) const
     const auto extent=bounds.extent();
     constants["chartCenter"]=bounds.center();
     constants["chartSide"]=std::max({.01f,extent.x,extent.y,extent.z})*1.01f;
+}
+
+void SSPM::bindCausticKernel(const ShaderVar& constants, bool horizontal) const
+{
+    const auto camera = mpScene->getCamera();
+    const auto& data = camera->getData();
+    const auto projection = camera->getProjMatrix();
+    const auto size = mpResources->getScreenSize();
+    const auto extent = mpScene->getSceneBounds().extent();
+    const float axisScale = horizontal ? 2.f / (float(size.x) * projection[0][0]) : 2.f / (float(size.y) * projection[1][1]);
+    constants["gCameraPosition"] = data.posW;
+    constants["gCameraForward"] = normalize(data.cameraW);
+    constants["gPixelAxis"] = axisScale * normalize(horizontal ? data.cameraU : data.cameraV);
+    // 以发射路径面密度换算支持半径；视距和接收面倾角另由投影微分处理。
+    constants["gCausticWorldRadius"] = 3.5f * std::max({.01f, extent.x, extent.y, extent.z}) /
+                                      std::sqrt(float(std::max(1u, mSettings.photonCount)));
 }
 
 void SSPM::buildBoundaryReceivers(RenderContext* context)
@@ -434,10 +591,11 @@ void SSPM::buildBoundaryReceivers(RenderContext* context)
     allocate["gTerminalSurface"]=mpResources->getTexture("sspmTerminalSurface");
     if(mSettings.surfaceBoundary>=6u) allocate["PerFrame"]["allocationDomain"]=0u;
     mpBoundaryAllocate->execute(context,uint3(uint32_t(mpBoundaryOwners->getSize()/sizeof(uint32_t)),1,1));
-    if(mSettings.surfaceBoundary>=6u)
+    const uint32_t lastDomain=mSettings.causticFootprint?2u:(mSettings.surfaceBoundary>=6u?1u:0u);
+    for(uint32_t domain=1;domain<=lastDomain;++domain)
     {
         context->uavBarrier(mpBoundaryAllocator.get());context->uavBarrier(mpBoundaryPageIDs.get());context->uavBarrier(mpBoundaryPatches.get());
-        allocate["PerFrame"]["allocationDomain"]=1u;
+        allocate["PerFrame"]["allocationDomain"]=domain;
         mpBoundaryAllocate->execute(context,uint3(uint32_t(mpBoundaryOwners->getSize()/sizeof(uint32_t)),1,1));
     }
     context->uavBarrier(mpBoundaryPageIDs.get());context->uavBarrier(mpBoundaryPatches.get());context->uavBarrier(mpBoundaryAllocator.get());
@@ -467,7 +625,7 @@ void SSPM::estimateBoundaryDensity(RenderContext* context)
         var["gBoundaryAllocator"] = mpBoundaryAllocator;
         var["gBoundaryPatches"] = mpBoundaryPatches;
         var["gBoundaryCells"] = mpBoundaryCells;
-        var["gBoundaryPrimaryTiles"] = mpBoundaryPrimaryTiles;
+        if (!mSettings.causticFootprint) var["gBoundaryPrimaryTiles"] = mpBoundaryPrimaryTiles;
         var["gGlobalPageFluxArea"] = mpGlobalPageFluxArea;
         mpPoolGlobal->execute(context, uint3(capacity * 64u, 1, 1));
         context->uavBarrier(mpGlobalPageFluxArea.get());
@@ -545,6 +703,16 @@ void SSPM::createLightSamples(RenderContext* context)
             emissiveCount += count;
         }
     const uint32_t allocated = analyticCount + emissiveCount;
+    // 面光源整数取整可能略超用户预算，主批启动前仍保证每条光路有容量。
+    if(mSettings.worldFootprint>=2u && mpBeamRecords->getSize()<size_t(allocated)*64u)
+    {
+        mpBeamRecords=mpResources->createStructuredBuffer(64u,allocated);
+        if(mSettings.worldFootprint==2u)
+        {
+            mpBeamDrawIndices=mpResources->createStructuredBuffer(4u,allocated*2u);
+            mpBeamProjection=mpResources->createStructuredBuffer(12u,allocated);
+        }
+    }
     uint32_t height = kDispatchHeight;
     const auto dispatchWidth = [allocated](uint32_t rows)
     {
@@ -681,11 +849,22 @@ void SSPM::generatePhotons(RenderContext* context)
     if (mSettings.splitEstimate) context->clearUAV(mpIndirectFluxBits->getUAV().get(),uint4(0));
     if (mSettings.gameMode && mSettings.surfaceMode >= 3u) context->clearUAV(mpSecondaryFluxBits->getUAV().get(), uint4(0));
     context->clearUAV(mpCounters->getUAV().get(), uint4(0));
+    if (mpBeamDrawArgs)
+    {
+        context->clearUAV(mpBeamDrawArgs->getUAV().get(),uint4(0));
+        context->uavBarrier(mpBeamDrawArgs.get());
+    }
     if (mpDiagnosticMoments) context->clearUAV(mpDiagnosticMoments->getUAV().get(), uint4(0));
     if (mpScatterRanks) context->clearUAV(mpScatterRanks->getUAV().get(),uint4(0));
     if (mSettings.profile) { mTimers[0]->end(); mTimers[1]->begin(); }
     auto var = mpGenerateVars->getRootVar();
     auto cb = var["PerFrame"];
+    if (mSettings.causticFootprint)
+    {
+        var["gBeams"]=mpBeamRecords;
+        var["gBeamDrawArgs"]=mpBeamDrawArgs;
+        if(mSettings.worldFootprint==2u) var["gBeamReceiverBounds"]=mpBeamReceiverBounds;
+    }
     cb["screenDim"] = mpResources->getScreenSize();
     cb["viewProjMat"] = mpResources->getFrameState().viewProjection;
     mStatistics.samplingOrdinal = mEvidenceSamplePending || mSettings.photonSequence==2u ? 0u :
@@ -763,7 +942,7 @@ void SSPM::generatePhotons(RenderContext* context)
         context->uavBarrier(mpGuideHistogram.get());
         auto guide=mpGuideBuild->getRootVar();guide["PerFrame"]["lightCount"]=mGuideLightCount;
         guide["gHistogram"]=mpGuideHistogram;guide["gCdf"]=mpGuideCdf;
-        if(mSettings.adaptiveGuide) guide["gBoundaryAllocator"]=mpBoundaryAllocator;
+        if(mSettings.adaptiveGuide && !mSettings.causticFootprint) guide["gBoundaryAllocator"]=mpBoundaryAllocator;
         mpGuideBuild->execute(context,uint3(mGuideLightCount*256u,1u,1u));
         context->uavBarrier(mpGuideCdf.get());cb["gGuidePhase"]=2u;
     }
@@ -781,6 +960,135 @@ void SSPM::generatePhotons(RenderContext* context)
     ++mStatistics.generatedFrames;
     mStatistics.gpuCountersRead = false;
     mGeneratePending = false;
+}
+
+void SSPM::rasterizeBeams(RenderContext* context)
+{
+    context->uavBarrier(mpBeamRecords.get());
+    context->uavBarrier(mpBeamDrawArgs.get());
+    auto prepare=mpPrepareBeamDraw->getRootVar();
+    prepare["PerFrame"]["beamCapacity"]=uint32_t(mpBeamRecords->getSize()/beamRecordSize(mSettings.worldFootprint));
+    prepare["drawArgs"]=mpBeamDrawArgs;
+    mpPrepareBeamDraw->execute(context,uint3(1));
+    context->uavBarrier(mpBeamDrawArgs.get());
+    const bool resolved=(mSettings.referenceAlignment&2u)!=0u;
+    // 密度估计已消费完横向暂存。E 在这里复用它保存光束通量，避免双 MRT 过绘制。
+    const auto flux=mpResources->getTexture(resolved?"sspmGameIndirectHorizontal":"gPhotonRadiance");
+    if (resolved) context->clearUAV(flux->getUAV().get(),float4(0.f));
+    if(mSettings.worldFootprint)
+    {
+        // 只有四个粗网格接收点都属于同一平面时才允许插值；其余像素写入模板，完整计算。
+        if(mSettings.profile) mBeamTimers[0]->begin();
+        if(mSettings.worldFootprint==2u)
+        {
+            context->clearUAV(mpBeamMonoFlux->getUAV().get(),float4(0.f));
+            context->clearUAV(mpBeamMonoCoarse->getUAV().get(),float4(0.f));
+            context->clearUAV(mpBeamClassArgs->getUAV().get(),uint4(0));
+            context->uavBarrier(mpBeamClassArgs.get());
+            const uint32_t capacity=uint32_t(mpBeamRecords->getSize()/beamRecordSize(mSettings.worldFootprint));
+            auto classify=mpClassifyBeamFlux->getRootVar();
+            classify["PerFrame"]["beamCapacity"]=capacity;classify["beams"]=mpBeamRecords;
+            classify["PerFrame"]["screenDim"]=mpResources->getScreenSize();
+            classify["PerFrame"]["viewProjMat"]=mpResources->getFrameState().viewProjection;
+            classify["beamDrawIndices"]=mpBeamDrawIndices;classify["beamProjection"]=mpBeamProjection;
+            classify["drawArgs"]=mpBeamDrawArgs;classify["splitDrawArgs"]=mpBeamClassArgs;
+            mpClassifyBeamFlux->execute(context,uint3(capacity,1,1));
+            context->uavBarrier(mpBeamClassArgs.get());
+            context->uavBarrier(mpBeamDrawIndices.get());context->uavBarrier(mpBeamProjection.get());
+            auto split=mpPrepareBeamClasses->getRootVar();
+            split["splitDrawArgs"]=mpBeamClassArgs;
+            mpPrepareBeamClasses->execute(context,uint3(1));
+            context->uavBarrier(mpBeamClassArgs.get());
+        }
+        context->clearUAV(mpBeamSafeMask->getUAV().get(),uint4(1));
+        context->clearDsv(mpBeamStencil->getDSV().get(),1.f,0);
+        mpBeamMaskFbo->attachColorTarget(mpBeamSafeMask,0);mpBeamMaskFbo->attachDepthStencilTarget(mpBeamStencil);
+        if(mSettings.worldFootprint==2u)
+        {
+            auto depth=mpBeamVisibilityDepth->getRootVar();
+            depth["GridFrame"]["screenDim"]=mpResources->getScreenSize();
+            depth["GridFrame"]["viewProjMat"]=mpResources->getFrameState().viewProjection;
+            depth["GridFrame"]["cameraPosition"]=mpScene->getCamera()->getData().posW;
+            depth["receiverPosition"]=mpResources->getTexture("gDiffuseDepth");
+            depth["receiverNormal"]=mpResources->getTexture("sspmReceiverNormalArea");
+            depth["primaryTiles"]=mpBoundaryPrimaryTiles;
+            auto depthState=mpBeamVisibilityDepth->getState();depthState->setFbo(mpBeamMaskFbo);
+            context->draw(depthState.get(),mpBeamVisibilityDepth->getVars().get(),3,0);
+        }
+        auto maskState=mpBeamMask->getState();maskState->setFbo(mpBeamMaskFbo);
+        auto mask=mpBeamMask->getRootVar();mask["GridFrame"]["screenDim"]=mpResources->getScreenSize();
+        mask["receiverPosition"]=mpResources->getTexture("gDiffuseDepth");
+        mask["receiverNormal"]=mpResources->getTexture("sspmReceiverNormalArea");
+        mask["receiverSurface"]=mpResources->getTexture("sspmReceiverSurface");
+        context->draw(maskState.get(),mpBeamMask->getVars().get(),3,0);
+        if(mSettings.profile) {mBeamTimers[0]->end();mBeamTimers[1]->begin();}
+    }
+    mpBeamFbo->attachColorTarget(flux,0);
+    mpBeamFbo->attachDepthStencilTarget(mSettings.worldFootprint?mpBeamStencil:nullptr);
+    const auto colorPass=mSettings.worldFootprint==2u?mpBeamColorSplat:mpBeamSplat;
+    const auto args=mSettings.worldFootprint==2u?mpBeamClassArgs:mpBeamDrawArgs;
+    const uint32_t argOffset=mSettings.worldFootprint==2u?16u:0u;
+    const uint32_t wideOffset=mSettings.worldFootprint==2u?48u:0u;
+    auto state=colorPass->getState();
+    state->setFbo(mpBeamFbo);
+    auto root=colorPass->getRootVar();
+    root["PerFrame"]["screenDim"]=mpResources->getScreenSize();
+    if(mSettings.worldFootprint) root["PerFrame"]["viewProjMat"]=mpResources->getFrameState().viewProjection;
+    root["beams"]=mpBeamRecords;
+    if(mSettings.worldFootprint==2u)
+    {
+        root["PerFrame"]["beamCapacity"]=uint32_t(mpBeamRecords->getSize()/64u);
+        root["beamDrawIndices"]=mpBeamDrawIndices;root["beamProjection"]=mpBeamProjection;
+    }
+    root["primaryTiles"]=mpBoundaryPrimaryTiles;
+    root["receiverPosition"]=mpResources->getTexture("gDiffuseDepth");
+    root["receiverNormal"]=mpResources->getTexture("sspmReceiverNormalArea");
+    root["receiverSurface"]=mpResources->getTexture("sspmReceiverSurface");
+    const auto drawMono=[&](uint32_t mode,const ref<Texture>& colorTarget,const ref<Texture>& monoTarget,
+                           const ref<DepthStencilState>& depth)
+    {
+        if(mSettings.worldFootprint!=2u) return;
+        mpBeamFbo->attachColorTarget(monoTarget,0);
+        auto monoState=mpBeamSplat->getState();monoState->setFbo(mpBeamFbo);monoState->setDepthStencilState(depth);
+        auto mono=mpBeamSplat->getRootVar();
+        mono["PerFrame"]["screenDim"]=mpResources->getScreenSize();
+        mono["PerFrame"]["viewProjMat"]=mpResources->getFrameState().viewProjection;mono["PerFrame"]["drawMode"]=mode;
+        mono["beams"]=mpBeamRecords;mono["primaryTiles"]=mpBoundaryPrimaryTiles;
+        mono["PerFrame"]["beamCapacity"]=uint32_t(mpBeamRecords->getSize()/64u);
+        mono["beamDrawIndices"]=mpBeamDrawIndices;mono["beamProjection"]=mpBeamProjection;
+        mono["receiverPosition"]=mpResources->getTexture("gDiffuseDepth");
+        mono["receiverNormal"]=mpResources->getTexture("sspmReceiverNormalArea");
+        mono["receiverSurface"]=mpResources->getTexture("sspmReceiverSurface");
+        context->drawIndirect(monoState.get(),mpBeamSplat->getVars().get(),1,mpBeamClassArgs.get(),mode==0u?0u:32u,nullptr,0);
+        mpBeamFbo->attachColorTarget(colorTarget,0);
+    };
+    const auto fineDepth=mSettings.worldFootprint==2u?mpBeamVisibleDepth:mpBeamNoDepth;
+    state->setDepthStencilState(fineDepth);
+    if(mSettings.worldFootprint) root["PerFrame"]["drawMode"]=0u;
+    context->drawIndirect(state.get(),colorPass->getVars().get(),1,args.get(),argOffset,nullptr,0);
+    drawMono(0u,flux,mpBeamMonoFlux,fineDepth);
+    if(mSettings.worldFootprint)
+    {
+        // 宽核只在物体边缘执行完整分辨率；early stencil 在运行像素着色器前排除平坦内部。
+        if(mSettings.profile) {mBeamTimers[1]->end();mBeamTimers[2]->begin();}
+        state->setDepthStencilState(mpBeamEdgeDepth);root["PerFrame"]["drawMode"]=2u;
+        context->drawIndirect(state.get(),colorPass->getVars().get(),1,args.get(),wideOffset,nullptr,0);
+        drawMono(2u,flux,mpBeamMonoFlux,mpBeamEdgeDepth);
+        if(mSettings.profile) {mBeamTimers[2]->end();mBeamTimers[3]->begin();}
+        context->clearUAV(mpBeamCoarseFlux->getUAV().get(),float4(0.f));
+        mpBeamFbo->attachDepthStencilTarget(nullptr);mpBeamFbo->attachColorTarget(mpBeamCoarseFlux,0);
+        state->setFbo(mpBeamFbo);state->setDepthStencilState(mpBeamNoDepth);root["PerFrame"]["drawMode"]=1u;
+        context->drawIndirect(state.get(),colorPass->getVars().get(),1,args.get(),wideOffset,nullptr,0);
+        drawMono(1u,mpBeamCoarseFlux,mpBeamMonoCoarse,mpBeamNoDepth);
+        auto reconstruct=mpBeamUpsample->getRootVar();
+        reconstruct["GridFrame"]["screenDim"]=mpResources->getScreenSize();
+        reconstruct["safeMask"]=mpBeamSafeMask;reconstruct["coarseFlux"]=mpBeamCoarseFlux;reconstruct["outputFlux"]=flux;
+        if(mSettings.worldFootprint==2u)
+        {reconstruct["monoFine"]=mpBeamMonoFlux;reconstruct["monoCoarse"]=mpBeamMonoCoarse;}
+        mpBeamUpsample->execute(context,uint3(mpResources->getScreenSize(),1));
+        context->uavBarrier(flux.get());
+        if(mSettings.profile) mBeamTimers[3]->end();
+    }
 }
 
 void SSPM::resolveFlux(RenderContext* context)
@@ -806,6 +1114,7 @@ void SSPM::resolveFlux(RenderContext* context)
     mpResolve->execute(context, uint3(mpResources->getScreenSize(), 1));
     context->uavBarrier(mpResources->getTexture("gPhotonRadiance").get());
     if (mSettings.gameMode && mSettings.surfaceMode >= 3u) context->uavBarrier(mpResources->getTexture("sspmGameSecondaryFlux").get());
+    if (mSettings.causticFootprint && (mSettings.referenceAlignment&2u)==0u) rasterizeBeams(context);
     if (mSettings.profile) mTimers[2]->end();
 }
 
@@ -817,6 +1126,7 @@ void SSPM::splatPhotons(RenderContext* context)
         auto horizontal=mpIndirectHorizontal->getRootVar();
         horizontal["PerFrame"]["screenDim"]=mpResources->getScreenSize();
         horizontal["PerFrame"]["gIndirectRadius"]=mSettings.indirectRadius;
+        if (mSettings.causticFootprint) bindCausticKernel(horizontal["PerFrame"], true);
         if(mSettings.densityMode==1u) horizontal["PerFrame"]["gCameraPosition"]=mpScene->getCamera()->getPosition();
         horizontal["gIndirectFluxBits"]=mpIndirectFluxBits;
         horizontal["gReceiverPosition"]=mpResources->getTexture("gDiffuseDepth");
@@ -851,6 +1161,7 @@ void SSPM::splatPhotons(RenderContext* context)
     if (mSettings.gameMode && mSettings.splitEstimate)
     {
         var["PerFrame"]["gIndirectRadius"]=mSettings.indirectRadius;
+        if (mSettings.causticFootprint) bindCausticKernel(var["PerFrame"], false);
         if(mSettings.densityMode==1u) var["PerFrame"]["gCameraPosition"]=mpScene->getCamera()->getPosition();
         var["gIndirectHorizontal"]=mpResources->getTexture("sspmGameIndirectHorizontal");
         if(mSettings.densityMode==2u) var["gBoundaryHorizontal"]=mpBoundaryHorizontal;
@@ -880,6 +1191,8 @@ void SSPM::splatPhotons(RenderContext* context)
     if(mSettings.surfaceBoundary==7u) context->uavBarrier(mpResources->getTexture("sspmGameDirectHorizontal").get());
     if (mSettings.gameMode && mSettings.surfaceMode >= 3u) context->uavBarrier(mpResources->getTexture("sspmGameSecondaryFinal").get());
     if(mSettings.surfaceBoundary>=2u) estimateBoundaryDensity(context);
+    // 光束已经按自己的覆盖核积分；E 直接合成照度，避免再经过点光子密度核。
+    if ((mSettings.referenceAlignment&2u)!=0u) rasterizeBeams(context);
     if (mSettings.profile) mTimers[3]->end();
 }
 
@@ -907,6 +1220,7 @@ void SSPM::postProcess(RenderContext* context)
     var["gSurfaceStatus"] = mpResources->getTexture("sspmGameSurfaceStatus");
     if(mSettings.surfaceBoundary>=6u) var["gCameraPath"]=mpResources->getTexture("gPathInfo");
     if(mSettings.surfaceBoundary==7u) var["gNearNarrowFinal"]=mpResources->getTexture("sspmGameDirectHorizontal");
+    if((mSettings.referenceAlignment&2u)!=0u) var["gBeamFlux"]=mpResources->getTexture("sspmGameIndirectHorizontal");
     var["gReceiverOwners"] = mpResources->getTexture("sspmGameReceiverOwners");
     var["gSecondaryFinal"] = mpResources->getTexture("sspmGameSecondaryFinal");
     var["gSecondaryPosition"] = mpResources->getTexture("sspmReceiverPosition");
@@ -970,6 +1284,21 @@ void SSPM::execute(RenderContext* context)
     if (mSettings.profile) mTimers[6]->begin();
     if (mSettings.gameMode && mSettings.surfaceMode >= 3u) buildReceiverLayer(context);
     if(mSettings.surfaceBoundary>=2u) buildBoundaryReceivers(context);
+    if(mSettings.worldFootprint==2u)
+    {
+        const auto size=mpResources->getScreenSize();
+        const uint32_t count=uint32_t(mpBeamReceiverBounds->getSize()/16u);
+        auto clear=mpClearBeamBounds->getRootVar();
+        clear["GridFrame"]["screenDim"]=size;clear["GridFrame"]["receiverCount"]=count;
+        clear["receiverBounds"]=mpBeamReceiverBounds;
+        mpClearBeamBounds->execute(context,uint3(count,1,1));context->uavBarrier(mpBeamReceiverBounds.get());
+        auto gather=mpGatherBeamBounds->getRootVar();
+        gather["GridFrame"]["screenDim"]=size;gather["GridFrame"]["receiverCount"]=count;
+        gather["receiverBounds"]=mpBeamReceiverBounds;gather["primaryTiles"]=mpBoundaryPrimaryTiles;
+        gather["receiverNormal"]=mpResources->getTexture("sspmReceiverNormalArea");
+        gather["receiverSurface"]=mpResources->getTexture("sspmReceiverSurface");
+        mpGatherBeamBounds->execute(context,uint3((size+uint2(7u))/8u,1));context->uavBarrier(mpBeamReceiverBounds.get());
+    }
     if (mSettings.profile) mTimers[6]->end();
     mGeneratedThisFrame = mGeneratePending || mSettings.regenerateEveryFrame;
     if (mGeneratedThisFrame) generatePhotons(context);
@@ -989,6 +1318,7 @@ void SSPM::execute(RenderContext* context)
     {
         mTimers[5]->end();
         for (auto& timer : mTimers) timer->resolve();
+        if(mSettings.worldFootprint) for(auto& timer:mBeamTimers) timer->resolve();
     }
     ++mExecutedFrames;
     ++mStatistics.frameSinceReset;
@@ -1006,6 +1336,7 @@ void SSPM::readbackStats(RenderContext* context)
         mGuideStats["actualTotalRays"]=mStatistics.allocatedPhotons+mGuidePilotCount;
         mGuideStats["directionBinsPerLight"]=kNearGuideBins;
         mGuideStats["adaptiveMixture"]=mSettings.adaptiveGuide;
+        mGuideStats["viewIndependentProposal"]=mSettings.causticFootprint;
         mGuideStats["guideMixtureWeight"]=nullptr; // 多灯时各自的比例在 lights 数组内。
         mGuideStats["scope"]="Independent current-frame pilot, no deposits; main photons divide by complete mixture PDF; no lighting history.";
         const auto histogram=context->readBuffer<uint32_t>(mpGuideHistogram.get());
@@ -1028,6 +1359,14 @@ void SSPM::readbackStats(RenderContext* context)
                 throw std::runtime_error("Invalid near-field guiding mixture.");
             if(mGuideLightCount==1u) mGuideStats["guideMixtureWeight"]=mixture;
             uint32_t occupied=0;bool valid=true;
+            uint64_t cdfFingerprint=14695981039346656037ull;
+            // 验收回读中记录整份分布和混合比例，检查镜头运动是否改变光源采样。
+            for(uint32_t entry=0;entry<kNearGuideStride;++entry)
+            {
+                uint32_t bits;
+                std::memcpy(&bits,&cdf.at(cdfBase+entry),sizeof(bits));
+                cdfFingerprint=(cdfFingerprint ^ bits)*1099511628211ull;
+            }
             for(uint32_t bin=0;bin<kNearGuideBins;++bin)
             {
                 occupied+=uint32_t(histogram.at(offset+bin)!=0u);
@@ -1039,6 +1378,7 @@ void SSPM::readbackStats(RenderContext* context)
                 ", hits="+std::to_string(hits)+", first="+std::to_string(cdf.at(cdfBase))+
                 ", last="+std::to_string(cdf.at(cdfBase+kNearGuideBins)));
             mGuideStats["lights"].push_back({{"lightID",light},{"pilotHits",hits},{"occupiedBins",occupied},{"validCdf",valid},
+                {"cdfFingerprint",std::to_string(cdfFingerprint)},
                 {"specularPrefixHits",specularHits},{"directHits",directHits},{"guideMixtureWeight",mixture},{"model",specularHits?"specular prefix":"direct fallback"}});
         }
     }
@@ -1050,12 +1390,68 @@ void SSPM::readbackStats(RenderContext* context)
     mBoundaryStats["separableWorldGlobalDensity"]=mSettings.surfaceBoundary==4u || mSettings.surfaceBoundary>=6u;
     mBoundaryStats["nearFieldSurfaceSupport"]=mSettings.surfaceBoundary>=6u;
     mBoundaryStats["surfaceGlobal"] = mSettings.surfaceGlobal;
+    mBoundaryStats["geometryValidatedGlobalSupport"] = mSettings.surfaceGlobal && mSettings.causticFootprint;
+    mBoundaryStats["causticFootprint"] = mSettings.causticFootprint;
+    mBoundaryStats["referenceAlignment"] = mSettings.referenceAlignment;
+    mBoundaryStats["worldFootprint"] = mSettings.worldFootprint;
+    mBoundaryStats["beamReconstruction"] = !mSettings.causticFootprint ? "Disabled" : mSettings.worldFootprint ?
+        "World-surface normalized optical kernel; perspective-correct rasterization; no screen-space axis cap or point/beam blend" : (mSettings.referenceAlignment&2u)!=0u ?
+        "Single surface-normalized beam; geometry-only smooth flux split with point kernel" : "D beam followed by point density kernel";
+    if (mSettings.causticFootprint)
+    {
+        mBoundaryStats["beamStorageBytes"]=mpBeamRecords->getSize()+mpBeamDrawArgs->getSize();
+        const auto drawArgs=context->readBuffer<uint32_t>(mpBeamDrawArgs.get());
+        mBoundaryStats["beamRecordsRequested"]=drawArgs.at(4);
+        mBoundaryStats["beamRecordsDrawn"]=drawArgs.at(1);
+        mBoundaryStats["beamRecordsOverflow"]=drawArgs.at(4)-drawArgs.at(1);
+        if(mSettings.worldFootprint==2u)
+        {
+            const auto classes=context->readBuffer<uint32_t>(mpBeamClassArgs.get());
+            const bool monochrome=classes.at(16)==0u;
+            mBoundaryStats["exactMonochromeFlux"]={{"enabled",monochrome},
+                {"scalarRecords",monochrome?drawArgs.at(1):0u},{"colorRecords",monochrome?0u:drawArgs.at(1)},
+                {"fineDrawRecords",classes.at(17)},{"wideDrawRecords",classes.at(18)},
+                {"extraBytes",mpBeamMonoFlux->getWidth()*size_t(mpBeamMonoFlux->getHeight())*4u+
+                    mpBeamMonoCoarse->getWidth()*size_t(mpBeamMonoCoarse->getHeight())*4u+mpBeamClassArgs->getSize()+
+                    mpBeamDrawIndices->getSize()+mpBeamProjection->getSize()+mpBeamReceiverBounds->getSize()}};
+        }
+        if(mSettings.worldFootprint && mSettings.statisticsMode==2u)
+        {
+            const auto raw=context->readBuffer<float>(mpBeamRecords.get());
+            const auto vp=mpResources->getFrameState().viewProjection;
+            const auto dim=mpResources->getScreenSize();
+            std::array<uint32_t,6> counts={};
+            std::array<double,6> areas={};
+            uint32_t crossing=0;
+            for(uint32_t i=0;i<drawArgs.at(1);++i)
+            {
+                const auto v=[&](uint32_t o){return float3(raw[i*16+o],raw[i*16+o+1],raw[i*16+o+2]);};
+                const auto c=math::mul(vp,float4(v(0),1.f)),a=math::mul(vp,float4(v(3),0.f)),b=math::mul(vp,float4(v(6),0.f));
+                if(c.w<=0.f) {++crossing;continue;}
+                const float2 u=(a.xy()-c.xy()*(a.w/c.w))*(float2(dim)*.5f/c.w);
+                const float2 w=(b.xy()-c.xy()*(b.w/c.w))*(float2(dim)*.5f/c.w);
+                const double det=std::abs(u.x*w.y-u.y*w.x);
+                const double tr=dot(u,u)+dot(w,w);
+                const double big=std::sqrt(.5*(tr+std::sqrt(std::max(0.,tr*tr-4.*det*det))));
+                const double small=det/std::max(1e-12,big);
+                const uint32_t bin=small<1?0:small<2?1:small<4?2:small<8?3:small<16?4:5;
+                ++counts[bin];areas[bin]+=3.141592653589793*det;
+                if(c.w<std::abs(a.w)+std::abs(b.w)) ++crossing;
+            }
+            mBoundaryStats["projectedMinorBins"]=counts;
+            mBoundaryStats["projectedEllipseAreaBins"]=areas;
+            mBoundaryStats["nearPlaneCrossingBeams"]=crossing;
+        }
+        mBoundaryStats["beamVisibility"]="Footprint overlap with per-pixel surface validation, independent of center visibility";
+    }
     if (mSettings.surfaceGlobal) mBoundaryStats["surfaceGlobalPageBytes"] = mpGlobalPageFluxArea->getSize();
     if(mSettings.surfaceBoundary>=6u)
     {
         mBoundaryStats["nearDirectionResolution"]=kBoundaryNearCubeSide;
         mBoundaryStats["minimumNearNarrowHalfCells"]=mSettings.surfaceBoundary==7u?0.f:1.f;
-        mBoundaryStats["nearNarrowPolicy"]=mSettings.surfaceBoundary==7u?"Caustic only: original screen kernel; all Global events use surface support":"world support control";
+        mBoundaryStats["nearNarrowPolicy"]=mSettings.worldFootprint?"World-space minimum support on compatible primary receivers; screen-space point fallback only on record overflow":
+            mSettings.causticFootprint?"Projected caustic beam on compatible primary receivers, subpixel deposition for narrow or unsupported arrivals":
+            mSettings.surfaceBoundary==7u?"Caustic only: original screen kernel; all Global events use surface support":"world support control";
         mBoundaryStats["nearFieldCameraPolicy"]="first diffuse camera hit only; refracted and reflected paths retain V2";
     }
     if(mSettings.surfaceBoundary>=3u)
@@ -1159,6 +1555,12 @@ void SSPM::readbackStats(RenderContext* context)
     mStatistics.surfaceRejected = values[10];
     mStatistics.secondaryDeposits = values[11];
     mStatistics.sparseDeposits = values[12];
+    if (mSettings.causticFootprint)
+    {
+        mBoundaryStats["differentialArrivals"]=values[13];
+        mBoundaryStats["integratedBeamArrivals"]=values[14];
+        if(!mSettings.worldFootprint) mBoundaryStats["clampedBeamArrivals"]=values[15];
+    }
     mStatistics.gpuCountersRead = true;
 }
 
@@ -1169,6 +1571,11 @@ void SSPM::recordTimings()
     const char* names[] = {"clearMs", "traceDepositMs", "resolveMs", "densityMs", "projectionMs", "composeMs", "receiverCoverageMs"};
     for (size_t i = 0; i < mTimers.size(); ++i)
         row[names[i]] = i < 3 && !mGeneratedThisFrame ? 0. : mTimers[i]->getElapsedTime();
+    if(mSettings.worldFootprint)
+    {
+        const char* beamNames[]={"maskMs","fineMs","edgeMs","coarseMs"};
+        for(size_t i=0;i<mBeamTimers.size();++i) row["worldBeamSubstages"][beamNames[i]]=mBeamTimers[i]->getElapsedTime();
+    }
     mTimings.push_back(std::move(row));
 }
 
@@ -1176,7 +1583,10 @@ void SSPM::renderUI(Gui::Widgets& widget)
 {
     if (mSettings.gameMode)
     {
-        widget.text(mSettings.surfaceGlobal ? "SSPM C / surface Global" :
+        widget.text(mSettings.worldFootprint==3u ? "Capacity control / no G acceleration" : mSettings.worldFootprint==2u ? "SSPM G / full-capacity caustics" : mSettings.worldFootprint ? "SSPM F / world caustics" : mSettings.referenceAlignment == 3u ? "SSPM E / reference alignment" :
+            mSettings.referenceAlignment ? "SSPM E / diagnostic variant" :
+            mSettings.causticFootprint ? "SSPM D / caustic footprint" :
+            mSettings.surfaceGlobal ? "SSPM C / surface Global" :
             mSettings.adaptiveGuide ? "SSPM B / adaptive photon guiding" :
             mSettings.consistentTransport ? "SSPM Transport A / fixed guiding" :
             mSettings.surfaceBoundary == 7u ? "SSPM V3 / current-frame photon guiding" :

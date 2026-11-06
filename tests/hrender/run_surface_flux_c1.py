@@ -34,7 +34,7 @@ def storage(out):
 
 
 def run(out, name, *, scene=None, surface=True, photons=2600000, focal=66,
-        frames=1, channels=(), seeds=False, extra=(), capture=True, window=False):
+        frames=1, channels=(), seeds=False, extra=(), capture=True, window=False, timeout=300):
     storage(out)
     d = out / name
     assert not d.exists(), d
@@ -59,7 +59,7 @@ def run(out, name, *, scene=None, surface=True, photons=2600000, focal=66,
     save(d/'command.json', cmd)
     print('START ' + name, flush=True)
     with (d/'console.log').open('w', encoding='utf-8') as log:
-        process = subprocess.run(cmd, cwd=RUNTIME, stdout=log, stderr=subprocess.STDOUT, timeout=300)
+        process = subprocess.run(cmd, cwd=RUNTIME, stdout=log, stderr=subprocess.STDOUT, timeout=timeout)
     if process.returncode:
         print((d/'console.log').read_text(encoding='utf-8')[-4500:], flush=True)
     assert process.returncode == 0, d

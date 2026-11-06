@@ -37,7 +37,7 @@ void registerReceiver(uint owner,GameReceiver r,bool world,float2 gridCoordinate
             uint previous;
             InterlockedCompareExchange(gBoundaryOwners[address+lane],0xffffffffu,owner,previous);
             if(previous==0xffffffffu) {stored=address+lane;break;}
-            GameReceiver other=boundaryTerminal(previous,screenDim,gPosW,gTerminalNormal,gTerminalSurface);
+            GameReceiver other=boundaryTerminal(previous & ~kGrazingReceiverBit,screenDim,gPosW,gTerminalNormal,gTerminalSurface);
             if(boundarySamePlane(r,other)) {InterlockedMin(gBoundaryOwners[address+lane],owner);stored=address+lane;break;}
         }
         if(stored==0xffffffffu) InterlockedAdd(gBoundaryAllocator[1],multiplicity);
@@ -58,7 +58,7 @@ void registerReceiver(uint owner,GameReceiver r,bool world,float2 gridCoordinate
 }
 
 #if HRENDER_SURFACE_BOUNDARY == 7
-void registerNearWave(uint owner,GameReceiver r,float2 coordinate,uint2 local)
+void registerNearWave(uint owner,GameReceiver r,float2 coordinate,uint2 local,uint ownerFlag)
 {
     // 仅合并注册输入完全一致的平面/格点；不读取光子、颜色或历史。
     // center/base共同决定四个双线性需求格，不能只按8x8块合并。
@@ -66,7 +66,7 @@ void registerNearWave(uint owner,GameReceiver r,float2 coordinate,uint2 local)
     uint centerKey=uint(center.y)*kBoundaryNearCubeSide+uint(center.x);
     uint baseKey=uint(base.y+1)*(kBoundaryNearCubeSide+2u)+uint(base.x+1);
     uint4 mask=WaveMatch(uint4(centerKey,baseKey,r.instanceID,asuint(r.normal.x))) &
-        WaveMatch(uint4(asuint(r.normal.y),asuint(r.normal.z),asuint(dot(r.position,r.normal)),0u));
+        WaveMatch(uint4(asuint(r.normal.y),asuint(r.normal.z),asuint(dot(r.position,r.normal)),ownerFlag));
     uint index=local.y*8u+local.x;
     uint bit=1u<<(index&31u);
     uint2 own=index<32u?uint2(bit,0u):uint2(0u,bit);
@@ -80,7 +80,7 @@ void registerNearWave(uint owner,GameReceiver r,float2 coordinate,uint2 local)
     uint representative=groupBase+(minimum/8u)*screenDim.x+minimum%8u;
     GameReceiver selected=boundaryTerminal(representative,screenDim,gPosW,gTerminalNormal,gTerminalSurface);
     uint multiplicity=countbits(mask.x)+countbits(mask.y)+countbits(mask.z)+countbits(mask.w);
-    registerReceiver(representative,selected,true,coordinate,true,multiplicity);
+    registerReceiver(representative|ownerFlag,selected,true,coordinate,true,multiplicity);
 }
 #endif
 
@@ -114,6 +114,7 @@ void tag(uint3 id:SV_DispatchThreadID)
     bool firstDiffuse=gCameraPath[id.xy].x<1.5f;
     float nearWeight=firstDiffuse ? boundaryNearWeight(r,chartSide,viewProjMat) : 0.f;
     near=nearWeight>0.f;
+    uint ownerFlag=0u;
 #if HRENDER_SURFACE_BOUNDARY == 7
     near=near && primary;
 #if HRENDER_ADAPTIVE_GUIDE
@@ -122,6 +123,13 @@ void tag(uint3 id:SV_DispatchThreadID)
     {
         InterlockedAdd(gBoundaryAllocator[5],1u);
         if(near) InterlockedAdd(gBoundaryAllocator[6],uint(round(nearWeight*255.f)));
+    }
+#endif
+#if HRENDER_CAUSTIC_FOOTPRINT
+    if (firstDiffuse && primary)
+    {
+        ownerFlag=near ? 0u : kGrazingReceiverBit;
+        near=boundaryGlobalWeight(r,chartSide,viewProjMat,screenDim,nearWeight)>0.f;
     }
 #endif
 #endif
@@ -153,7 +161,7 @@ void tag(uint3 id:SV_DispatchThreadID)
     {
         float2 nearCoordinate=boundaryChartCoordinate(r.position,r.normal,chartCenter,chartSide,true);
 #if HRENDER_SURFACE_BOUNDARY == 7
-        registerNearWave(owner,r,nearCoordinate,id.xy&uint2(7u));
+        registerNearWave(owner,r,nearCoordinate,id.xy&uint2(7u),ownerFlag);
 #else
         registerReceiver(owner,r,true,nearCoordinate,true);
 #endif
@@ -180,14 +188,15 @@ void allocate(uint3 id:SV_DispatchThreadID)
     bool near=world && boundaryNearPixel(uint2(tile%tilesX,tile/tilesX)*8u);
 #if HRENDER_SURFACE_BOUNDARY >= 6
     // 两次分配之间有显式UAV屏障，近景需求不能挤占原有接收表示。
-    if(near!=(allocationDomain!=0u)) return;
+    uint domain=near ? ((owner&kGrazingReceiverBit)!=0u?2u:1u) : 0u;
+    if(domain!=allocationDomain) return;
 #endif
     uint page;
     InterlockedAdd(gBoundaryAllocator[0],1u,page);
     if(page>=capacity) {InterlockedAdd(gBoundaryAllocator[4],1u);return;}
     gBoundaryPageIDs[id.x]=page;
     if(world) InterlockedOr(gBoundaryAllocator[2],near?2u:1u);
-    GameReceiver r=boundaryTerminal(owner,screenDim,gPosW,gTerminalNormal,gTerminalSurface);
+    GameReceiver r=boundaryTerminal(owner & ~kGrazingReceiverBit,screenDim,gPosW,gTerminalNormal,gTerminalSurface);
 #if HRENDER_SURFACE_BOUNDARY>=3
     if(world) r.footprint=boundaryChartFootprint(r.normal,chartSide,near);
 #endif

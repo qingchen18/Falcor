@@ -33,6 +33,19 @@ Texture2D<uint> gReceiverOwners;
 Texture2D<float4> gSecondaryFinal;
 Texture2D<float4> gSecondaryPosition;
 Texture2D<float4> gPhotonRadiance;
+#if HRENDER_REFERENCE_ALIGNMENT & 2
+Texture2D<float4> gBeamFlux;
+float3 primaryBeam(int2 pixel)
+{
+#if HRENDER_WORLD_FOOTPRINT
+    // F 已在真实表面按世界面积归一化；屏幕像素仅对该核积分一次。
+    return gBeamFlux[pixel].rgb;
+#else
+    float area=gPhotonRadiance[pixel].w;
+    return area>0.f ? gBeamFlux[pixel].rgb/area : float3(0.f);
+#endif
+}
+#endif
 Texture2D<float4> gSecondaryFlux;
 Texture2D<uint> gRareOwners;
 StructuredBuffer<GameSparseReceiver> gRareReceivers;
@@ -60,7 +73,13 @@ bool boundarySample(int2 pixel,GameReceiver target,out float4 value,out bool spa
         gReceiverPosition,gReceiverNormal,gReceiverSurface);
 #endif
     if(primary)
-    {value=gPhotonRadianceFinal[pixel];return true;}
+    {
+        value=gPhotonRadianceFinal[pixel];
+#if HRENDER_REFERENCE_ALIGNMENT & 2
+        value.rgb+=primaryBeam(pixel);
+#endif
+        return true;
+    }
 #if HRENDER_SURFACE_BOUNDARY >= 2
     uint address=boundaryAddress(uint2(pixel),screenDim);
     [unroll] for(uint lane=0;lane<kBoundaryLanes;++lane)
@@ -167,7 +186,14 @@ void main(uint3 id : SV_DispatchThreadID)
                     float w=(x?f.x:1.f-f.x)*(y?f.y:1.f-f.y);
                     flux.rgb+=w*value.rgb;acceptedWeight+=w;usedSparse=usedSparse||(sparse && w>1e-6f);
 #if HRENDER_SURFACE_BOUNDARY == 7
-                    if(!sparse) {primaryNarrow+=w*gNearNarrowFinal[q].rgb;primaryWeight+=w;}
+                    if(!sparse)
+                    {
+                        float3 narrow=gNearNarrowFinal[q].rgb;
+#if HRENDER_REFERENCE_ALIGNMENT & 2
+                        narrow+=primaryBeam(q);
+#endif
+                        primaryNarrow+=w*narrow;primaryWeight+=w;
+                    }
 #endif
                     centerRepresented=centerRepresented||all(q==center);
                 }
@@ -266,7 +292,10 @@ void main(uint3 id : SV_DispatchThreadID)
     float nearWeight=0.f;
 #if HRENDER_SURFACE_BOUNDARY >= 6
     if(position.w>.5f && gCameraPath[id.xy].x<1.5f)
-        nearWeight=boundaryNearWeight(boundaryTerminal(id.y*screenDim.x+id.x,screenDim,gPosW,gTerminalNormal,gTerminalSurface),chartSide,viewProjMat);
+    {
+        GameReceiver r=boundaryTerminal(id.y*screenDim.x+id.x,screenDim,gPosW,gTerminalNormal,gTerminalSurface);
+        nearWeight=boundaryGlobalWeight(r,chartSide,viewProjMat,screenDim,boundaryNearWeight(r,chartSide,viewProjMat));
+    }
 #endif
 #if HRENDER_SURFACE_BOUNDARY == 7
     if(primaryWeight<.99999f) nearWeight=0.f;

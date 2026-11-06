@@ -1,0 +1,72 @@
+// 一个解析光源样本覆盖的立体角。两条微分贯穿真实镜面前缀，
+// 在接收面给出有限束的横截面；不读取相机图像或前一帧。
+struct CausticBeam
+{
+    float3 originU, originV;
+    float3 directionU, directionV;
+    bool active;
+};
+
+CausticBeam emittedBeam(float3 direction, float solidAngle)
+{
+    CausticBeam b={};
+    b.active=solidAngle>0.f && isfinite(solidAngle);
+    if (!b.active) return b;
+    float3 u=normalize(cross(direction,abs(direction.z)<.9f ? float3(0,0,1) : float3(0,1,0)));
+    float angularWidth=sqrt(solidAngle);
+    b.directionU=u*angularWidth;
+    b.directionV=cross(direction,u)*angularWidth;
+    return b;
+}
+
+void intersectBeam(inout CausticBeam b, float3 direction, float distance, float3 faceNormal)
+{
+    float incidence=dot(faceNormal,direction);
+    if (abs(incidence)<1e-5f) {b.active=false;return;}
+    b.originU+=distance*b.directionU;
+    b.originV+=distance*b.directionV;
+    b.originU-=direction*(dot(faceNormal,b.originU)/incidence);
+    b.originV-=direction*(dot(faceNormal,b.originV)/incidence);
+}
+
+float3 scatterDifferential(float3 dI,float3 dP,float3 dN1,float3 dN2,float3 grad1,float3 grad2,
+                           float3 incident,float3 n,float eta,float root,bool transmission)
+{
+    float3 dN=dN1*dot(grad1,dP)+dN2*dot(grad2,dP);
+    float c=dot(incident,n);
+    float dc=dot(dI,n)+dot(incident,dN);
+    if (!transmission) return dI-2.f*(n*dc+c*dN);
+    return eta*dI-(eta*c+root)*dN-(eta+eta*eta*c/root)*dc*n;
+}
+
+void scatterBeam(inout CausticBeam b, GeometryInstanceID instance,uint primitive,float2 bary,
+                 float3 incident,float3 outgoing,float eta,bool transmission)
+{
+    uint3 indices=gScene.getIndices(instance,primitive);
+    StaticVertexData a=gScene.getVertex(indices.x), v=gScene.getVertex(indices.y), w=gScene.getVertex(indices.z);
+    float3x3 world=(float3x3)gScene.getWorldMatrix(instance);
+    float3 e1=mul(world,v.position-a.position),e2=mul(world,w.position-a.position);
+    float3 crossE=cross(e1,e2);float determinant=dot(crossE,crossE);
+    if(determinant<1e-20f) {b.active=false;return;}
+    float3 grad1=cross(e2,crossE)/determinant,grad2=cross(crossE,e1)/determinant;
+    float3x3 nt=gScene.getInverseTransposeWorldMatrix(instance);
+    float3 dn1=mul(nt,v.normal-a.normal),dn2=mul(nt,w.normal-a.normal);
+    float3 raw=mul(nt,a.normal)+dn1*bary.x+dn2*bary.y;
+    float norm=length(raw);
+    if(norm<1e-8f) {b.active=false;return;}
+    float3 n=raw/norm;
+    n=dot(incident,n)<0.f?n:-n;
+    float c=dot(incident,n);
+    float root2=1.f-eta*eta*(1.f-c*c);
+    if(transmission && root2<1e-4f) {b.active=false;return;}
+    float root=sqrt(max(0.f,root2));
+    float3 nominal=transmission ? eta*incident-(eta*c+root)*n : reflect(incident,n);
+    // 实际 BSDF 方向若与插值法线的理想镜面不符，不传播该局部模型。
+    if (dot(nominal,outgoing)<.9999f) {b.active=false;return;}
+    float signedScale=sign(dot(raw,n))/norm;
+    dn1=(dn1-n*dot(n,dn1))*signedScale;
+    dn2=(dn2-n*dot(n,dn2))*signedScale;
+    b.directionU=scatterDifferential(b.directionU,b.originU,dn1,dn2,grad1,grad2,incident,n,eta,root,transmission);
+    b.directionV=scatterDifferential(b.directionV,b.originV,dn1,dn2,grad1,grad2,incident,n,eta,root,transmission);
+    b.active=all(isfinite(b.directionU)) && all(isfinite(b.directionV));
+}

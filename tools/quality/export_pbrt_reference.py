@@ -19,8 +19,10 @@ def main():
     p.add_argument('--photons', type=int, default=2000000)
     p.add_argument('--radius', type=float, default=.0125)
     p.add_argument('--checkpoint-interval', type=int, default=64)
-    p.add_argument('--integrator', choices=['sppm', 'path'], default='sppm')
+    p.add_argument('--max-depth', type=int, default=10)
+    p.add_argument('--integrator', choices=['sppm', 'path', 'bdpt'], default='sppm')
     args = p.parse_args()
+    assert args.max_depth > 0 and args.iterations > 0 and args.photons > 0 and args.radius > 0
     args.output = args.output.resolve()
     root = Path(__file__).resolve().parents[2]
     original = root / 'data/HRender/scenes/water-caustic/scene-v4.pbrt'
@@ -69,8 +71,8 @@ def main():
     position, target = camera['position'], camera['target']
     image = args.output.with_suffix('.exr')
     integrator = (f'Integrator "sppm" "integer iterations" [{args.iterations}] '
-                  f'"integer photonsperiteration" [{args.photons}] "integer maxdepth" [10] '
-                  f'"float radius" [{args.radius}] "integer imagewritefrequency" [{args.checkpoint_interval}]') if args.integrator == 'sppm' else 'Integrator "path" "integer maxdepth" [10]'
+                  f'"integer photonsperiteration" [{args.photons}] "integer maxdepth" [{args.max_depth}] '
+                  f'"float radius" [{args.radius}] "integer imagewritefrequency" [{args.checkpoint_interval}]') if args.integrator == 'sppm' else f'Integrator "{args.integrator}" "integer maxdepth" [{args.max_depth}]'
     def normalized(values):
         length = math.sqrt(sum(v * v for v in values))
         return [v / length for v in values]
@@ -103,8 +105,9 @@ def main():
         'source': str(original), 'sourceSha256': sha(original), 'cameraReport': str(args.camera_report.resolve()),
         'cameraReportSha256': sha(args.camera_report), 'resolution': [1920, 1080],
         'camera': camera, 'worldToCameraRows': rows, 'fovYDegrees': fov, 'pixelFilter': 'box width .5',
+        'integrator': args.integrator, 'cameraSamplesPerPixel': args.iterations,
         'iterations': args.iterations, 'photonsPerIteration': args.photons, 'initialRadius': args.radius,
-        'maxDepth': 10, 'meshFiles': meshes, 'scene': str(args.output.resolve()),
+        'maxDepth': args.max_depth, 'meshFiles': meshes, 'scene': str(args.output.resolve()),
         'sceneSha256': sha(args.output), 'outputExr': str(image.resolve()),
         'seedMechanism': 'PBRT_REFERENCE_SEED randomizes Halton permutations and photon Cranley-Patterson shifts',
         'runtimeMaterials': list(gpu_materials.values()), 'runtimeLight': light,

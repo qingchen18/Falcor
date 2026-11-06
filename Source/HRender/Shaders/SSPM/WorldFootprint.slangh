@@ -1,0 +1,96 @@
+// F 的光子密度核定义在真实接收面。相机只裁剪绘制范围，不改变核宽或能量。
+float depositWorldBeam(RayData data,CausticBeam beam,float3 flux)
+{
+    if(!all(isfinite(flux)) || any(flux<0.f)) return 0.f;
+    countEvent(13);
+#if HRENDER_WORLD_FOOTPRINT == 2
+    uint boundCount,boundStride;
+    gBeamReceiverBounds.GetDimensions(boundCount,boundStride);
+    uint4 receiverBounds=uint4(0u,0u,screenDim-1u);
+    if(data.diffuseHit-1u<boundCount)
+    {
+        receiverBounds=gBeamReceiverBounds[data.diffuseHit-1u];
+        // 图表/补充接收面在调用本函数之前已沉积；这里只跳过主图中不存在的实例。
+        if(any(receiverBounds.xy>receiverBounds.zw)) return 1.f;
+    }
+#endif
+    float3 n=data.normal;
+    float3 tangent=normalize(cross(n,abs(n.z)<.9f?float3(0,0,1):float3(0,1,0)));
+    float3 bitangent=cross(n,tangent);
+    float3 du=beam.active?beam.originU:float3(0.f);
+    float3 dv=beam.active?beam.originV:float3(0.f);
+    float2 u=float2(dot(du,tangent),dot(du,bitangent));
+    float2 v=float2(dot(dv,tangent),dot(dv,bitangent));
+    // 线性范围扩大四倍使多个独立光子共同估计照度；总通量仍只计一次。
+    // 固定世界尺度下限随发射预算缩小，不随相机远近变化。
+    float radius=chartSide*.002f*pow(2600000.f/max(1.f,float(gPhotonsPerAnalytic)),.25f);
+    float xx=8.f*(u.x*u.x+v.x*v.x)+radius*radius;
+    float yy=8.f*(u.y*u.y+v.y*v.y)+radius*radius;
+    float xy=8.f*(u.x*u.y+v.x*v.y);
+    float gap=length(float2(xx-yy,2.f*xy));
+    float l1=.5f*(xx+yy+gap);
+    float l2=max(radius*radius,(xx*yy-xy*xy)/max(l1,1e-30f));
+    if(!isfinite(l1) || !isfinite(l2)) {l1=l2=radius*radius;xy=0.f;xx=yy=l1;}
+    float2 axis=abs(xy)>1e-20f?normalize(float2(l1-yy,xy)):(xx>=yy?float2(1,0):float2(0,1));
+    CausticBeamRecord record;
+    record.center=data.origin;
+    record.major=(axis.x*tangent+axis.y*bitangent)*sqrt(l1);
+    record.minor=(-axis.y*tangent+axis.x*bitangent)*sqrt(l2);
+    record.instanceID=data.diffuseHit-1u;
+    record.normal=n;
+    record.flux=flux;
+
+    // 使用完整世界核的四角作保守视锥裁剪，允许中心在屏外但核覆盖屏内。
+    float2 lo=float2(1e30f),hi=float2(-1e30f);
+    bool allBehind=true,allInFront=true;
+    [unroll] for(uint i=0u;i<4u;++i)
+    {
+        float3 p=record.center+((i&1u)?1.f:-1.f)*record.major+((i&2u)?1.f:-1.f)*record.minor;
+        float4 h=mul(viewProjMat,float4(p,1.f));
+        allBehind=allBehind && h.w<=0.f;
+        allInFront=allInFront && h.w>1e-6f;
+        float2 q=h.xy/max(h.w,1e-6f);lo=min(lo,q);hi=max(hi,q);
+    }
+    if(allBehind || (allInFront && (any(lo>1.f+2.f/float2(screenDim)) || any(hi<-1.f-2.f/float2(screenDim))))) return 1.f;
+#if HRENDER_WORLD_FOOTPRINT == 2
+    // 使用与光栅阶段相同的最大（粗网格）扩张四边形，而非只测试光子中心。
+    // 遇到近裁面交叉或非有限投影则不剔除。额外 8 像素包含粗网格插值的支持。
+    float4 center=mul(viewProjMat,float4(record.center,1.f));
+    float4 hu=mul(viewProjMat,float4(record.major,0.f));
+    float4 hv=mul(viewProjMat,float4(record.minor,0.f));
+    if(center.w>1e-6f)
+    {
+        float2 pu=(hu.xy-center.xy*(hu.w/center.w))*(float2(.5f,-.5f)*float2(screenDim)/center.w);
+        float2 pv=(hv.xy-center.xy*(hv.w/center.w))*(float2(.5f,-.5f)*float2(screenDim)/center.w);
+        float det=pu.x*pv.y-pu.y*pv.x;
+        float2 extra=2.f*float2(abs(pv.x)+abs(pv.y),abs(pu.x)+abs(pu.y))/max(abs(det),1e-8f);
+        float2 pixelLo=float2(1e30f),pixelHi=float2(-1e30f);
+        bool bounded=true;
+        [unroll] for(uint corner=0u;corner<4u;++corner)
+        {
+            float2 uv=float2((corner&1u)?1.f:-1.f,(corner&2u)?1.f:-1.f)*(1.f+extra);
+            float4 h=mul(viewProjMat,float4(record.center+uv.x*record.major+uv.y*record.minor,1.f));
+            bounded=bounded && all(isfinite(h)) && h.w>1e-6f;
+            float2 pixel=(h.xy/max(h.w,1e-6f)*float2(.5f,-.5f)+.5f)*float2(screenDim);
+            pixelLo=min(pixelLo,pixel);pixelHi=max(pixelHi,pixel);
+        }
+        if(bounded && (any(pixelLo>float2(receiverBounds.zw)+8.f) ||
+                       any(pixelHi<float2(receiverBounds.xy)-8.f))) return 1.f;
+    }
+#endif
+    uint slot,capacity,stride;
+#if HRENDER_WORLD_FOOTPRINT == 2
+    // 同一波次的有效光路合并预约，减少数百万光束对单一计数器的竞争。
+    // 前缀只决定存储位置，不参与采样或权重。
+    uint baseSlot=0u,activeCount=WaveActiveCountBits(true);
+    if(WaveIsFirstLane()) gBeamDrawArgs.InterlockedAdd(16u,activeCount,baseSlot);
+    slot=WaveReadLaneFirst(baseSlot)+WavePrefixCountBits(true);
+#else
+    gBeamDrawArgs.InterlockedAdd(16u,1u,slot);
+#endif
+    gBeams.GetDimensions(capacity,stride);
+    if(slot>=capacity) return 0.f;
+    gBeams[slot]=record;
+    countEvent(14);
+    return 1.f;
+}

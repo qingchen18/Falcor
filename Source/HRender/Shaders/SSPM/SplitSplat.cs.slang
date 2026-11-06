@@ -4,7 +4,12 @@
 // Current-frame photon density estimation before camera composition. Indirect
 // support is separable and restricted to the receiver surface on both axes.
 // Bandwidth and normalization never depend on measured photon brightness.
-cbuffer PerFrame { uint2 screenDim; uint gIndirectRadius; float3 gCameraPosition; };
+cbuffer PerFrame {
+    uint2 screenDim; uint gIndirectRadius; float3 gCameraPosition;
+#if HRENDER_CAUSTIC_FOOTPRINT
+    float3 gCameraForward; float3 gPixelAxis; float gCausticWorldRadius;
+#endif
+};
 #if HRENDER_SURFACE_BOUNDARY
 #define gFastDensity 1
 #else
@@ -24,6 +29,32 @@ RWTexture2D<float4> gHorizontalOutput;
 RWTexture2D<float4> gDirectOutput;
 RWByteAddressBuffer gBoundaryOutput;
 RWTexture2D<float4> gPhotonRadianceFinal;
+#if HRENDER_CAUSTIC_FOOTPRINT
+static const int kCausticTaps = 5;
+
+float causticRadius(uint2 pixel)
+{
+    float3 p=gReceiverPosition[pixel].xyz;
+    float3 n=gReceiverNormal[pixel].xyz;
+    float3 ray=p-gCameraPosition;
+    float denom=dot(n,ray);
+    if (abs(denom)<1e-9f) return 4.5f;
+    // 针孔像素沿当前轴在接收平面上的微分，掠射轴覆盖更长的世界距离。
+    float3 tangent=gPixelAxis-ray*(dot(n,gPixelAxis)/denom);
+    float pixelLength=abs(dot(ray,gCameraForward))*length(tangent);
+    return clamp(gCausticWorldRadius/max(1e-9f,pixelLength),4.5f,float(kCausticTaps));
+}
+
+float causticWeight(int offset,float radius)
+{
+    float q=float(offset)/radius;
+    return max(0.f,1.f-q*q)/radius;
+}
+#else
+static const int kCausticTaps = 3;
+float causticRadius(uint2 pixel) {return 3.f;}
+float causticWeight(int offset,float radius) {return 1.f;}
+#endif
 #if HRENDER_SURFACE_BOUNDARY >= 2
 StructuredBuffer<BoundaryPrimaryTile> gBoundaryPrimaryTiles;
 groupshared uint continuousPlane;
@@ -143,14 +174,16 @@ void horizontal(uint3 id:SV_DispatchThreadID,uint3 tid:SV_GroupThreadID,uint3 gi
     {
         float3 direct={};
         float area=0.f;
-        [unroll] for(int x=-3;x<=3;++x)
+        float radiusX=causticRadius(id.xy);
+        [unroll] for(int x=-kCausticTaps;x<=kCausticTaps;++x)
         {
             uint q=uint(int(c)+x);
+            float weight=causticWeight(x,radiusX);
 #if HRENDER_SURFACE_BOUNDARY
             if(!same(c,q)) continue;
-            area+=narrowArea[q];
+            area+=weight*narrowArea[q];
 #endif
-            direct+=narrowFlux[q];
+            direct+=weight*narrowFlux[q];
         }
 #if HRENDER_SURFACE_BOUNDARY
         gDirectOutput[id.xy]=float4(direct,area);
@@ -174,10 +207,10 @@ void main(uint3 id:SV_DispatchThreadID,uint3 tid:SV_GroupThreadID,uint3 gid:SV_G
         indirectFlux[i]=inside?gIndirectHorizontal[p]:float4(0.f);
     }
     uint directStride=gFastDensity!=0u?8u:14u;
-    uint directCount=gFastDensity!=0u?112u:196u;
+    uint directCount=gFastDensity!=0u?8u*(8u+2u*uint(kCausticTaps)):196u;
     for(uint i=tid.y*8u+tid.x;i<directCount;i+=64u)
     {
-        int2 p=int2(gid.xy*8u)+int2(i%directStride,i/directStride)-(gFastDensity!=0u?int2(0,3):int2(3,3));
+        int2 p=int2(gid.xy*8u)+int2(i%directStride,i/directStride)-(gFastDensity!=0u?int2(0,kCausticTaps):int2(3,3));
         bool inside=all(p>=0)&&all(p<int2(screenDim));
         narrowFlux[i]=inside?(gFastDensity!=0u?gDirectHorizontal[p].rgb:gPhotonRadiance[p].rgb):float3(0.f);
 #if HRENDER_SURFACE_FLUX
@@ -187,18 +220,20 @@ void main(uint3 id:SV_DispatchThreadID,uint3 tid:SV_GroupThreadID,uint3 gid:SV_G
     GroupMemoryBarrierWithGroupSync();
     if(any(id.xy>=screenDim)) return;
     uint c=(tid.y+kDensityHalo)*8u+tid.x;
-    uint small=(tid.y+3u)*directStride+tid.x+(gFastDensity!=0u?0u:3u);
+    uint small=(tid.y+uint(kCausticTaps))*directStride+tid.x+(gFastDensity!=0u?0u:3u);
     float3 narrow={};float4 wide={};
     if(gFastDensity!=0u)
     {
         float area=0.f;
-        [unroll] for(int y=-3;y<=3;++y)
+        float radiusY=causticRadius(id.xy);
+        [unroll] for(int y=-kCausticTaps;y<=kCausticTaps;++y)
         {
+            float weight=causticWeight(y,radiusY);
 #if HRENDER_SURFACE_BOUNDARY
             if(!same(c,uint(int(c)+y*8))) continue;
-            area+=narrowArea[uint(int(small)+y*8)];
+            area+=weight*narrowArea[uint(int(small)+y*8)];
 #endif
-            narrow+=narrowFlux[uint(int(small)+y*8)];
+            narrow+=weight*narrowFlux[uint(int(small)+y*8)];
         }
 #if HRENDER_SURFACE_BOUNDARY
         narrow=area>0.f?narrow/area:float3(0.f);

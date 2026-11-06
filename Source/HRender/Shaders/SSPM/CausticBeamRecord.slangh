@@ -1,0 +1,12 @@
+struct CausticBeamRecord
+{
+#if HRENDER_WORLD_FOOTPRINT
+    float3 center, major, minor;
+    uint instanceID;
+#else
+    float2 center, major, minor;
+    uint instanceID;
+    float planeDistance;
+#endif
+    float3 normal, flux;
+};

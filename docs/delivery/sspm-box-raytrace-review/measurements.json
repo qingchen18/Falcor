@@ -1,0 +1,829 @@
+{
+  "date": "2026-11-04",
+  "resolution": [
+    1920,
+    1080
+  ],
+  "camera": {
+    "position": [
+      0.9994950890541077,
+      0.7115852236747742,
+      0.7678709626197815
+    ],
+    "target": [
+      0.20168665051460266,
+      0.5403322577476501,
+      0.18979302048683167
+    ],
+    "focalLength": 66.0,
+    "aspectRatio": 1.7777777910232544,
+    "viewProjectionIndexedRows": [
+      [
+        1.8150078058242798,
+        0.0016838887240737677,
+        -2.5054008960723877,
+        0.10853488743305206
+      ],
+      [
+        -0.7644991874694824,
+        5.41874885559082,
+        -0.5501903891563416,
+        -2.6693131923675537
+      ],
+      [
+        -0.7978883385658264,
+        -0.17127010226249695,
+        -0.5781357884407043,
+        1.2632824182510376
+      ],
+      [
+        -0.7978085279464722,
+        -0.17125298082828522,
+        -0.5780779719352722,
+        1.3631560802459717
+      ]
+    ],
+    "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+  },
+  "renderScope": "Same original scene for D/BDPT/SPPM. No-water is a separately labelled material control.",
+  "currentRenderer": "D, 2.6M paths, 10 segments, one frame, no NRD/image denoising/history",
+  "referenceScope": "PBRT-v3 BDPT 128 spp; SPPM 256 iterations, 2M photons each, radius .0125, maxdepth 10",
+  "referenceConverged": false,
+  "referenceLimit": "Finite-sample BDPT and finite-radius SPPM. Interval/checkpoint agreement is not proof of per-pixel convergence.",
+  "display": "Exposure 0, linear RGB -> sRGB and [0,1] clipping, identical for all figures. No fitted exposure.",
+  "materialDiagnostics": {
+    "front": {
+      "instances": [
+        6
+      ],
+      "cameraEvents": [
+        1.0
+      ],
+      "albedoMean": [
+        0.72509765625,
+        0.7099609375,
+        0.68017578125
+      ],
+      "albedoRange": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "normalRange": [
+        2.384185791015625e-07,
+        1.246796159648511e-07,
+        1.1920928955078125e-07
+      ],
+      "throughputMean": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "side": {
+      "instances": [
+        6
+      ],
+      "cameraEvents": [
+        1.0
+      ],
+      "albedoMean": [
+        0.72509765625,
+        0.7099609375,
+        0.68017578125
+      ],
+      "albedoRange": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "normalRange": [
+        0.0,
+        3.5726186453644004e-09,
+        0.0
+      ],
+      "throughputMean": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "wall": {
+      "instances": [
+        2
+      ],
+      "cameraEvents": [
+        1.0
+      ],
+      "albedoMean": [
+        0.72509765625,
+        0.7099609375,
+        0.68017578125
+      ],
+      "albedoRange": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "normalRange": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "throughputMean": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "floor": {
+      "instances": [
+        0
+      ],
+      "cameraEvents": [
+        1.0
+      ],
+      "albedoMean": [
+        0.72509765625,
+        0.7099609375,
+        0.68017578125
+      ],
+      "albedoRange": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "normalRange": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "throughputMean": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  },
+  "components": {
+    "full": {
+      "front": {
+        "meanRGB": [
+          0.7221141280053398,
+          0.6307133320322572,
+          0.46622586062440485
+        ],
+        "meanY": 0.6382691458204877
+      },
+      "side": {
+        "meanRGB": [
+          0.6732432919426968,
+          0.7098314837291028,
+          0.47201553146392977
+        ],
+        "meanY": 0.6848825224017674
+      },
+      "wall": {
+        "meanRGB": [
+          0.6074326779326384,
+          0.42446530641064745,
+          0.3078594022010193
+        ],
+        "meanY": 0.45494522331228754
+      },
+      "floor": {
+        "meanRGB": [
+          0.8898078359178332,
+          0.7372208395271107,
+          0.560321804168959
+        ],
+        "meanY": 0.7568887246069197
+      }
+    },
+    "caustic": {
+      "front": {
+        "meanRGB": [
+          0.12859027116445,
+          0.1259058951376911,
+          0.12062373586723707
+        ],
+        "meanY": 0.12609522158165323
+      },
+      "side": {
+        "meanRGB": [
+          0.04258949308689163,
+          0.04170041949328733,
+          0.03995095210365447
+        ],
+        "meanY": 0.04176312499375609
+      },
+      "wall": {
+        "meanRGB": [
+          0.11745087232637162,
+          0.1149990359334429,
+          0.11017445465699681
+        ],
+        "meanY": 0.11517196158242014
+      },
+      "floor": {
+        "meanRGB": [
+          0.3078957462822477,
+          0.30146829299282196,
+          0.2888207235630212
+        ],
+        "meanY": 0.30192161504932225
+      }
+    },
+    "global": {
+      "front": {
+        "meanRGB": [
+          0.5935238569180499,
+          0.5048074367611045,
+          0.3456021246526791
+        ],
+        "meanY": 0.5121739241522427
+      },
+      "side": {
+        "meanRGB": [
+          0.6306537986847393,
+          0.6681310640600391,
+          0.4320645793042486
+        ],
+        "meanY": 0.6431193972418824
+      },
+      "wall": {
+        "meanRGB": [
+          0.48998180563433297,
+          0.3094662703818026,
+          0.19768494752643184
+        ],
+        "meanY": 0.33977326166633276
+      },
+      "floor": {
+        "meanRGB": [
+          0.5819120902897313,
+          0.43575254622413667,
+          0.2715010805124807
+        ],
+        "meanY": 0.45496710946810054
+      }
+    },
+    "indirect": {
+      "front": {
+        "meanRGB": [
+          0.5935238569180499,
+          0.5048074367611045,
+          0.3456021246526791
+        ],
+        "meanY": 0.5121739241522427
+      },
+      "side": {
+        "meanRGB": [
+          0.6306537986847393,
+          0.6681310640600391,
+          0.43206457927536746
+        ],
+        "meanY": 0.643119397239797
+      },
+      "wall": {
+        "meanRGB": [
+          0.48998180563433297,
+          0.3094662703818026,
+          0.19768494752643184
+        ],
+        "meanY": 0.33977326166633276
+      },
+      "floor": {
+        "meanRGB": [
+          0.5819120902897313,
+          0.43575254622413667,
+          0.2715010805124807
+        ],
+        "meanY": 0.45496710946810054
+      }
+    },
+    "componentSumMaxError": 4.76837158203125e-07
+  },
+  "comparison": {
+    "D": {
+      "front": {
+        "meanRGB": [
+          0.7221141280053398,
+          0.6307133320322572,
+          0.46622586062440485
+        ],
+        "meanY": 0.6382691458204877,
+        "meanYRelativeDifference": -0.0027516180208055907,
+        "relativeRmsY": 0.08788293289101796,
+        "block16RelativeRmsY": 0.06810507770168327,
+        "albedoNormalizedRgRms": 0.03885098281227958,
+        "block16AlbedoNormalizedRgRms": 0.03531025355762181,
+        "displayClippedFraction": 0.010096967196203838
+      },
+      "side": {
+        "meanRGB": [
+          0.6732432919426968,
+          0.7098314837291028,
+          0.47201553146392977
+        ],
+        "meanY": 0.6848825224017674,
+        "meanYRelativeDifference": -0.014895376584060704,
+        "relativeRmsY": 0.05660083975061721,
+        "block16RelativeRmsY": 0.04601952633600991,
+        "albedoNormalizedRgRms": 0.037024918756431574,
+        "block16AlbedoNormalizedRgRms": 0.033248799722896974,
+        "displayClippedFraction": 0.0
+      },
+      "wall": {
+        "meanRGB": [
+          0.6074326779326384,
+          0.42446530641064745,
+          0.3078594022010193
+        ],
+        "meanY": 0.45494522331228754,
+        "meanYRelativeDifference": 0.007010500278497478,
+        "relativeRmsY": 0.1164345372580911,
+        "block16RelativeRmsY": 0.07384437033671636,
+        "albedoNormalizedRgRms": 0.04503394934810924,
+        "block16AlbedoNormalizedRgRms": 0.039182948338199,
+        "displayClippedFraction": 0.017150871568823882
+      },
+      "floor": {
+        "meanRGB": [
+          0.8898078359178332,
+          0.7372208395271107,
+          0.560321804168959
+        ],
+        "meanY": 0.7568887246069197,
+        "meanYRelativeDifference": 0.005392704920508695,
+        "relativeRmsY": 0.09900479701852286,
+        "block16RelativeRmsY": 0.056795291400488127,
+        "albedoNormalizedRgRms": 0.04803669690731584,
+        "block16AlbedoNormalizedRgRms": 0.03861925216304871,
+        "displayClippedFraction": 0.2383139534883721
+      }
+    },
+    "bdpt128": {
+      "front": {
+        "meanRGB": [
+          0.7252094879685566,
+          0.6347573669320262,
+          0.46703261073013913
+        ],
+        "meanY": 0.6418777604666164,
+        "meanYRelativeDifference": 0.002886575742128361,
+        "relativeRmsY": 1.8604131076718369,
+        "block16RelativeRmsY": 0.11508467552869175,
+        "albedoNormalizedRgRms": 0.6099146115092855,
+        "block16AlbedoNormalizedRgRms": 0.04006499189063533,
+        "displayClippedFraction": 0.10191871260573551
+      },
+      "side": {
+        "meanRGB": [
+          0.6782654797801796,
+          0.7179245303607326,
+          0.47371657190665467
+        ],
+        "meanY": 0.6918612016069225,
+        "meanYRelativeDifference": -0.0048575541466790995,
+        "relativeRmsY": 0.8825711117386662,
+        "block16RelativeRmsY": 0.05818162065378942,
+        "albedoNormalizedRgRms": 0.27886765178310174,
+        "block16AlbedoNormalizedRgRms": 0.01849002471209743,
+        "displayClippedFraction": 0.12381787802840434
+      },
+      "wall": {
+        "meanRGB": [
+          0.6058270984777808,
+          0.42163477878345085,
+          0.30420985801786965
+        ],
+        "meanY": 0.45231598667119044,
+        "meanYRelativeDifference": 0.001190747109038881,
+        "relativeRmsY": 1.597416406080372,
+        "block16RelativeRmsY": 0.09118336996268304,
+        "albedoNormalizedRgRms": 0.41752615254450376,
+        "block16AlbedoNormalizedRgRms": 0.029599123097726318,
+        "displayClippedFraction": 0.09394242970680558
+      },
+      "floor": {
+        "meanRGB": [
+          0.8740213864348656,
+          0.7254968226233194,
+          0.5492272292735965
+        ],
+        "meanY": 0.7443464802498041,
+        "meanYRelativeDifference": -0.011267446790065638,
+        "relativeRmsY": 1.1175425275976023,
+        "block16RelativeRmsY": 0.06788962732848552,
+        "albedoNormalizedRgRms": 0.36711035784226087,
+        "block16AlbedoNormalizedRgRms": 0.022298540230512486,
+        "displayClippedFraction": 0.2394186046511628
+      }
+    },
+    "sppm128": {
+      "front": {
+        "meanRGB": [
+          0.7228093045633898,
+          0.6325139200955487,
+          0.4660320061458763
+        ],
+        "meanY": 0.6396907246462453,
+        "meanYRelativeDifference": -0.0005305061385755261,
+        "relativeRmsY": 0.020457007008793136,
+        "block16RelativeRmsY": 0.011484101033856097,
+        "albedoNormalizedRgRms": 0.01869128055711273,
+        "block16AlbedoNormalizedRgRms": 0.011244553049992211,
+        "displayClippedFraction": 0.0026408087476789766
+      },
+      "side": {
+        "meanRGB": [
+          0.6815548759594299,
+          0.7216049400845864,
+          0.47748440722574664
+        ],
+        "meanY": 0.6954647939791699,
+        "meanYRelativeDifference": 0.00032569318507991163,
+        "relativeRmsY": 0.019861179064774016,
+        "block16RelativeRmsY": 0.009366086484879948,
+        "albedoNormalizedRgRms": 0.015628157489903472,
+        "block16AlbedoNormalizedRgRms": 0.007273269520009207,
+        "displayClippedFraction": 0.0
+      },
+      "wall": {
+        "meanRGB": [
+          0.6046590470920574,
+          0.42147611794980966,
+          0.3044717030368204
+        ],
+        "meanY": 0.45197308992873364,
+        "meanYRelativeDifference": 0.00043175327314082246,
+        "relativeRmsY": 0.025744047366025487,
+        "block16RelativeRmsY": 0.010989110216180436,
+        "albedoNormalizedRgRms": 0.02166988123802769,
+        "block16AlbedoNormalizedRgRms": 0.010177759187281315,
+        "displayClippedFraction": 0.013457556935817806
+      },
+      "floor": {
+        "meanRGB": [
+          0.8813531636082849,
+          0.7344319614144259,
+          0.55771240234375
+        ],
+        "meanY": 0.7529082568359375,
+        "meanYRelativeDifference": 0.00010535801070377104,
+        "relativeRmsY": 0.0208731839799324,
+        "block16RelativeRmsY": 0.0066863490250607515,
+        "albedoNormalizedRgRms": 0.02143831595160453,
+        "block16AlbedoNormalizedRgRms": 0.007517875111073417,
+        "displayClippedFraction": 0.21895348837209302
+      }
+    },
+    "sppm256": {
+      "front": {
+        "meanRGB": [
+          0.7230487185211213,
+          0.6329017657104266,
+          0.466187870316046
+        ],
+        "meanY": 0.6400302646305059,
+        "meanYRelativeDifference": 0.0,
+        "relativeRmsY": 0.0,
+        "block16RelativeRmsY": 0.0,
+        "albedoNormalizedRgRms": 0.0,
+        "block16AlbedoNormalizedRgRms": 0.0,
+        "displayClippedFraction": 0.0036971322467505676
+      },
+      "side": {
+        "meanRGB": [
+          0.6815093479140559,
+          0.7213181105432853,
+          0.47732353956179513
+        ],
+        "meanY": 0.6952383595834475,
+        "meanYRelativeDifference": 0.0,
+        "relativeRmsY": 0.0,
+        "block16RelativeRmsY": 0.0,
+        "albedoNormalizedRgRms": 0.0,
+        "block16AlbedoNormalizedRgRms": 0.0,
+        "displayClippedFraction": 0.0
+      },
+      "wall": {
+        "meanRGB": [
+          0.6043338751940994,
+          0.4213123482294171,
+          0.30434986099979966
+        ],
+        "meanY": 0.45177803328413013,
+        "meanYRelativeDifference": 0.0,
+        "relativeRmsY": 0.0,
+        "block16RelativeRmsY": 0.0,
+        "albedoNormalizedRgRms": 0.0,
+        "block16AlbedoNormalizedRgRms": 0.0,
+        "displayClippedFraction": 0.013617845455152608
+      },
+      "floor": {
+        "meanRGB": [
+          0.8824234931413517,
+          0.7340174759265988,
+          0.5575679619367733
+        ],
+        "meanY": 0.7528289402763898,
+        "meanYRelativeDifference": 0.0,
+        "relativeRmsY": 0.0,
+        "block16RelativeRmsY": 0.0,
+        "albedoNormalizedRgRms": 0.0,
+        "block16AlbedoNormalizedRgRms": 0.0,
+        "displayClippedFraction": 0.21645348837209302
+      }
+    },
+    "scope": "No exposure fitting. D is one frame. Independent PBRT BDPT and SPPM use matching camera, runtime materials and light. Check finite-sample convergence separately."
+  },
+  "referenceExecution": {
+    "pbrt-bdpt-128": {
+      "status": "completed",
+      "startedUtc": "2026-11-04T05:39:42.640741+00:00",
+      "command": [
+        "D:\\Project\\pbrt-v3-sspm-reference\\build\\Release\\pbrt.exe",
+        "--nthreads",
+        "16",
+        "--outfile",
+        "E:\\HRenderResults\\SSPM-Box-RT-20261104\\pbrt-bdpt-128\\box.exr",
+        "E:\\HRenderResults\\SSPM-Box-RT-20261104\\pbrt-bdpt-128\\box.pbrt"
+      ],
+      "executableSha256": "ea53d4c71de8ccfdd8624f9069b9847736ff7f46ceedeb9317608985a99e4870",
+      "sceneSha256": "00bcc6c6fbbd068b787a246f5f231a7cee20ff9cbc304549a49355ce55ce5d0a",
+      "seed": 9173,
+      "seedContract": "Independent randomized Halton camera permutations and photon Cranley-Patterson shifts",
+      "performanceScope": "Independent CPU reference wall time; not a GPU or equal-hardware renderer speed comparison",
+      "processExitCode": 0,
+      "elapsedWallSeconds": 1147.8145346000092,
+      "endedUtc": "2026-11-04T05:58:50.464362+00:00",
+      "images": [
+        {
+          "path": "E:\\HRenderResults\\SSPM-Box-RT-20261104\\pbrt-bdpt-128\\box.exr",
+          "bytes": 9810750,
+          "sha256": "1890820413fe102627d186e8aaddc976424d81d29e7d8e266a7840df52fe39fa"
+        }
+      ],
+      "passedExecution": true,
+      "referenceConverged": false
+    },
+    "pbrt-sppm-256": {
+      "status": "completed",
+      "startedUtc": "2026-11-04T05:41:18.067997+00:00",
+      "command": [
+        "D:\\Project\\pbrt-v3-sspm-reference\\build\\Release\\pbrt.exe",
+        "--nthreads",
+        "8",
+        "--outfile",
+        "E:\\HRenderResults\\SSPM-Box-RT-20261104\\pbrt-sppm-256\\box.exr",
+        "E:\\HRenderResults\\SSPM-Box-RT-20261104\\pbrt-sppm-256\\box.pbrt"
+      ],
+      "executableSha256": "ea53d4c71de8ccfdd8624f9069b9847736ff7f46ceedeb9317608985a99e4870",
+      "sceneSha256": "c7b0b7ebaf9ff619758dcb49fe23b3feb43c174247a09aa836e76f79a68b95d9",
+      "seed": 11939,
+      "seedContract": "Independent randomized Halton camera permutations and photon Cranley-Patterson shifts",
+      "performanceScope": "Independent CPU reference wall time; not a GPU or equal-hardware renderer speed comparison",
+      "processExitCode": 0,
+      "elapsedWallSeconds": 887.5918265000219,
+      "endedUtc": "2026-11-04T05:56:05.667064+00:00",
+      "images": [
+        {
+          "path": "E:\\HRenderResults\\SSPM-Box-RT-20261104\\pbrt-sppm-256\\box.exr",
+          "bytes": 5334188,
+          "sha256": "1aa7586fbef6acd2a312538157d259dc2fb3ec9f99091ba1b2310dddb5eb187a"
+        },
+        {
+          "path": "E:\\HRenderResults\\SSPM-Box-RT-20261104\\pbrt-sppm-256\\box.iter-128.exr",
+          "bytes": 5431642,
+          "sha256": "b23695afb3c29ce653c799dbdcf407c17dea8bef4ccc4b822c0662be793d52fd"
+        },
+        {
+          "path": "E:\\HRenderResults\\SSPM-Box-RT-20261104\\pbrt-sppm-256\\box.iter-256.exr",
+          "bytes": 5334188,
+          "sha256": "1aa7586fbef6acd2a312538157d259dc2fb3ec9f99091ba1b2310dddb5eb187a"
+        }
+      ],
+      "passedExecution": true,
+      "referenceConverged": false
+    },
+    "pbrt-no-water-64": {
+      "status": "completed",
+      "startedUtc": "2026-11-04T05:54:29.672144+00:00",
+      "command": [
+        "D:\\Project\\pbrt-v3-sspm-reference\\build\\Release\\pbrt.exe",
+        "--nthreads",
+        "8",
+        "--outfile",
+        "E:\\HRenderResults\\SSPM-Box-RT-20261104\\pbrt-no-water-64\\box.exr",
+        "E:\\HRenderResults\\SSPM-Box-RT-20261104\\pbrt-no-water-64\\box.pbrt"
+      ],
+      "executableSha256": "ea53d4c71de8ccfdd8624f9069b9847736ff7f46ceedeb9317608985a99e4870",
+      "sceneSha256": "5882506964836e640af8613d4db925ab38dec54ef26adb04cc6d0fbadbb4f323",
+      "seed": 32191,
+      "seedContract": "Independent randomized Halton camera permutations and photon Cranley-Patterson shifts",
+      "performanceScope": "Independent CPU reference wall time; not a GPU or equal-hardware renderer speed comparison",
+      "processExitCode": 0,
+      "elapsedWallSeconds": 130.4947247999953,
+      "endedUtc": "2026-11-04T05:56:40.175249+00:00",
+      "images": [
+        {
+          "path": "E:\\HRenderResults\\SSPM-Box-RT-20261104\\pbrt-no-water-64\\box.exr",
+          "bytes": 6963004,
+          "sha256": "ed8092e1be694f4c3dac796b9aedff23918e717fafcfff52b9e2361250c14405"
+        }
+      ],
+      "passedExecution": true,
+      "referenceConverged": false
+    }
+  },
+  "inputProvenance": {
+    "sourceReport": "D:\\Thesis\\HRenderNew\\docs\\delivery\\sspm-caustic-surface-d\\measurements.json",
+    "reportSha256": "36ccf386d04f822c245d3ef3c46b7a74f2371b853a5709a02d49dbdc8847abd3",
+    "executableSha256": "c5b55c07ea7a4d927c1fc1fd524dba45916e000a0c35fa69f114e9c6ee649d08",
+    "sourceHashes": {
+      "Source/HRender/CMakeLists.txt": "d789ec408b64c9f275f57e94361c8599e1a21c06e26136c0b3dd7f05da329c04",
+      "Source/HRender/App/HRenderApp.cpp": "32a7138129a14a2b515317cd901850f634077ad08ba6c8273c66e0363465df85",
+      "Source/HRender/App/HRenderApp.h": "d2ca9fc3d43d30d8a9cc3d733205dcaf495b8e3ea5eeb4bfaa510b38e2360d6e",
+      "Source/HRender/Passes/AdaptiveSSPM.cpp": "2dc88457faba801436bb1b2d815b046734a93e6d0f7c5960d3e089eabf76667b",
+      "Source/HRender/Passes/AdaptiveSSPM.h": "cccb90cb08dd39c11ce8db0226753fa8d70a2e024640c1f9ba0abebc4a83b616",
+      "Source/HRender/Passes/AdaptiveSSPMV6.cpp": "b9614f8d1e015671d6af8f8df79ecb6ef8e542bd22b44004bc124438cfdcacb3",
+      "Source/HRender/Passes/AdaptiveSSPMV6.h": "abd0731fbe4aa8f3204b4e6e2b707980d97fdc5f069bde1b932f9e3c462e5893",
+      "Source/HRender/Passes/DenoiseAndShade.cpp": "774f341ae8e6bc78da9057deb2e21ce602133f73e8767b15bf8bf0b41fa4e5fb",
+      "Source/HRender/Passes/DenoiseAndShade.h": "14df36e0f9d3008eb0ac17e445ce0f18e40ae1d582969f53ff312779150b0d7f",
+      "Source/HRender/Passes/PathSobolDirections.h": "31afb06368ae8bc457c1f4b32ce01acf5efa459034969338297206ee3c271c70",
+      "Source/HRender/Passes/PhotonAccelerationStructure.cpp": "0ae06810324d3a15476f0e99d0b0f081878ad417ac56b5070bee8bf73095a424",
+      "Source/HRender/Passes/PhotonAccelerationStructure.h": "9090b580f1e5546f20fbe3c4a8c2bc8954521a6f48a59148744cddaf7e535996",
+      "Source/HRender/Passes/QualitySSPM.cpp": "50d253fb7d5032cb3fd1eb98297886b543ef45c223f7975376cb279ce0f750d3",
+      "Source/HRender/Passes/QualitySSPM.h": "7a4adff4e3dda416a139e40841a5226af341390ae023d4e76dbec392727fe8e2",
+      "Source/HRender/Passes/RealtimeSSPM.cpp": "ff121b9b819f4240df618bfece0eb8f630b71ec62dc5da580e7461846785b78c",
+      "Source/HRender/Passes/RealtimeSSPM.h": "227758c4967053332738ca2bfb32717e773c7c8a250024d590a45dd4ad033c4c",
+      "Source/HRender/Passes/ReceiverPatches.cpp": "9840d330be4e6d25599c7f45d93ef8f4bf6738cc2ebe11fc542e13fbf18cbf3a",
+      "Source/HRender/Passes/ReceiverPatches.h": "8a8c7b021692df7f18a901120c9f2d59b22e16e206be31293e7ba93dd5e937de",
+      "Source/HRender/Passes/RTPM.cpp": "064abd1ed161e77301f1d1e97a5f184a5db1c82e05e6a5e28d047a293b636893",
+      "Source/HRender/Passes/RTPM.h": "52acceca1242c42103db9280e8df9eddef727ed102ee14ae466c7862ec6c427c",
+      "Source/HRender/Passes/SSPM.cpp": "8bfd670cf98a129633872b7c73f3426b852b77237101bfd0550c6012018eea6e",
+      "Source/HRender/Passes/SSPM.h": "df9290a3f0b501e21f9ee2eb2a8cfb42f7b01af01174b8ef4bca29781fa50d79",
+      "Source/HRender/Passes/VBufferPM.cpp": "4a0cc83f58c19ee0a60066c42ceeee1c33eae343f1a487320b2fdb65add85eb2",
+      "Source/HRender/Passes/VBufferPM.h": "7b202fd9b3d3f2aa6aab865e961f5b7ebc8b487fb6f359ccaf8cbc91a2692485",
+      "Source/HRender/Pipeline/RenderingPipeline.cpp": "8f24017f246d6ca5eb0c2dac69242baef6ed49f06e9b75f5121fbe2fce9f4a32",
+      "Source/HRender/Pipeline/RenderingPipeline.h": "359a296295d9ddc268c114feef3d1566388f19abdae19197ab0f2352a363d330",
+      "Source/HRender/Pipeline/RenderPass.cpp": "af98f2073a74345839bc36c11dec5e6df349e89ebf9bd0f6063f4cb8719d8b1a",
+      "Source/HRender/Pipeline/RenderPass.h": "2eaeaf3b317b6233eb093480f3256a76dcf0391755a109f531f91e92ac130413",
+      "Source/HRender/Pipeline/ResourceManager.cpp": "363603b79ff56a4e6c65072ea4f08be3a000272f876d01264453c2edc9f96316",
+      "Source/HRender/Pipeline/ResourceManager.h": "12b4aec55b987307bdf30aa2988307c7601015332d3ec89b89a49a1c35a17845",
+      "Source/HRender/Shaders/DesktopPreview.3d.slang": "8b5c5149fc56b85d1cd9807ea83ec46f9d3ca63c1b56981f74e5e88dcb241e78",
+      "Source/HRender/Shaders/FinalShading.cs.slang": "0ad7c336a3a11dabe5b2bc2dbae4f6db1f6ae02dcbddff79cd9c4d757039dfbc",
+      "Source/HRender/Shaders/LegacySampling.slang": "dacaaa984208def364d548c4e365910d81f39b180c59936eed31d909bf706d1d",
+      "Source/HRender/Shaders/MaterialProbe.cs.slang": "f9b92234810540be84266d3121f80d2f1aece9c0d5b8062aca7db6ae5bee52f0",
+      "Source/HRender/Shaders/PhotonAsProbe.rt.slang": "0b518eb9ac827237ed3613bcfc06d90f40a51b1948c1059dd3cd3e73afcb9ebd",
+      "Source/HRender/Shaders/PrepareNRD.cs.slang": "7ce8a324264f4a3cfdf15156bd7ca5462d5839c0786728f0f4716f02c2162a86",
+      "Source/HRender/Shaders/ResourceProbe.cs.slang": "dbc959fe70ade1f30791e17aa9f48e7174570f05ef5cb07961efdf2340c9651f",
+      "Source/HRender/Shaders/TransportProbe.cs.slang": "4bde863a1099cb8afb087fbb69a429a4d77b513ee544b06a62ca37b0cdb052e3",
+      "Source/HRender/Shaders/TransportSampling.slang": "4b9637db9f20f9630ce7fdd0ac8f6a04222cd1c757709ea32fd388b5fd5307f1",
+      "Source/HRender/Shaders/RTPM/Collect.rt.slang": "fe09c5a6e1544233d951ec7bbdd068f12205db61b735f593c05d8a3581b9bf11",
+      "Source/HRender/Shaders/RTPM/Generate.rt.slang": "8875796c6e9edba00ae76102fd7b90695de61c02a2f21b6bfbd5090557aa4fc7",
+      "Source/HRender/Shaders/RTPM/PostProcess.cs.slang": "13995915da29f84d30a65ca17f7288e652af78ab5c52424febf79dfc31d00cde",
+      "Source/HRender/Shaders/SSPM/Bilateral.cs.slang": "982fb56dcba5783acc512ce9c73f93ef991d6bb7473957f5d8f10b049eeeceb5",
+      "Source/HRender/Shaders/SSPM/Boundary.slangh": "68873de920265c80a9d77983b9de50d2c3b863d1b0c25e149b4698c692b61b71",
+      "Source/HRender/Shaders/SSPM/BoundaryBuild.rt.slang": "3cf2f6d574d10da5db1a6d45a9040ee2f9f0aab9799b8937981df083f3388437",
+      "Source/HRender/Shaders/SSPM/BoundaryClassify.cs.slang": "1a838315c442e2c73654cfd9ff7a1493e375a57c78f58354f7a2b64020506e4d",
+      "Source/HRender/Shaders/SSPM/BoundaryDensity.cs.slang": "797419eb8c546e48be22c46fcd5bb772f9fbc3b9ea37b80e841b80e6cf78ea89",
+      "Source/HRender/Shaders/SSPM/BoundaryTag.cs.slang": "59f569bfa240ea0703522eac74573b0c9cd2c9f2f5fea79af0ef0735c475f2f0",
+      "Source/HRender/Shaders/SSPM/CausticBeam.slangh": "efad53a08dc9878d1a89266031f5f35302fe1c1b0911de75698f19e1db28dd2d",
+      "Source/HRender/Shaders/SSPM/CausticBeamRecord.slangh": "918713ba51e83e615314b1362bd8c1b43ec4dfbafe819c6286d2d2a4b0a40af2",
+      "Source/HRender/Shaders/SSPM/CausticBeamSplat.slang": "278a3936f69fad1cf9f1aeaf5bdf03c605ced26a20e46f2a4eeb8aa15ca545af",
+      "Source/HRender/Shaders/SSPM/GameCompose.cs.slang": "efebd0d6a3d8eab59cf98824e6d9cae269326723f89e63312707e151aa1589a2",
+      "Source/HRender/Shaders/SSPM/Generate.rt.slang": "1be7511d1ce5e8d7d711c30c607575863063e86cec3123a4243f3c7227d93b77",
+      "Source/HRender/Shaders/SSPM/NearGuide.slangh": "0c1c7673c7239d3630d4ee5c2a3f337f0493ea6c411117b1e941c392e63e784c",
+      "Source/HRender/Shaders/SSPM/NearGuideCDF.cs.slang": "0e22a6ef878537e3a897d665fe47fb77ea2c33f543d1fd1ee9755a9d77d13189",
+      "Source/HRender/Shaders/SSPM/PathSequence.slangh": "040af1e90ae5e3da0327846120e7210521f33cd787d38f3b7162a70a25799255",
+      "Source/HRender/Shaders/SSPM/PhotonKernel.slangh": "2fa416638997f2fbce7ccaf77c75421578da7f0a1044f426291c4a37f3965ba0",
+      "Source/HRender/Shaders/SSPM/PostProcess.cs.slang": "aba283170f14f4cc30c919975430ca33c24a9a529bad7142a234b5f8cce339a5",
+      "Source/HRender/Shaders/SSPM/ReceiverLayer.cs.slang": "6d895184bad09f3641c3c5c4b0e7f0486e81eca9988bdeacd0c29c0b03ee9289",
+      "Source/HRender/Shaders/SSPM/ResolveFlux.cs.slang": "e6db2cc9b24df2f68db68cb0e1884bad2edb9b5e8e1620eca1d2225e02a6e1c8",
+      "Source/HRender/Shaders/SSPM/ResolveReceiverLayer.cs.slang": "3204060cda8a0965c33f0e7e66ff795ae14bf9be11a0aa9c798c52f16d3a4dbe",
+      "Source/HRender/Shaders/SSPM/ResolveSparseReceivers.cs.slang": "c613a1df6cb9d4dcb370b8f1b97f55f5861ae94496e05e57815588462bdb861e",
+      "Source/HRender/Shaders/SSPM/Scatter.slangh": "e909f647d1d0861d93f22ff7afed44554a47c89225dd5ea4f5804131f7b778ba",
+      "Source/HRender/Shaders/SSPM/SparseReceiverTag.cs.slang": "2ac3d4c0044fd8e6e67a60e26e43767d3ca9e9f7032255c4e2632eafc17dfdc5",
+      "Source/HRender/Shaders/SSPM/Splat.cs.slang": "2dc396a95f1620ca32195844d0c5764f1f41e5c5433b2962ef348f390832c40f",
+      "Source/HRender/Shaders/SSPM/SplitSplat.cs.slang": "a9b89d01e7bb393fcec5047ab894f29b610cefc55f0b56f46574dd17d5ae0340",
+      "Source/HRender/Shaders/SSPM/Surface.slangh": "d03b011b8a4f9ca7bee70556059fbd5043207b3e26188e8883142a2abc6ec832",
+      "Source/HRender/Shaders/SSPM/SurfaceGlobal.cs.slang": "b0746441d57ce59e5fdb07d1b969a240c50a2effa17357a3fba66bdc62505fc8",
+      "Source/HRender/Shaders/SSPM/SurfaceSplat.cs.slang": "d7d82d5716f890f81df08764df495e26c25d7d192678eb7f3e53b50e8e972cc8",
+      "Source/HRender/Shaders/SSPMAdaptive/Compose.cs.slang": "64c0c849192a72cb93e330d77841b1c588b5d36757a84a3af0749cfca0b0c85e",
+      "Source/HRender/Shaders/SSPMAdaptive/Generate.rt.slang": "9554c8f52a6337685d09e9aef6b158ffcf25c137c486f6cc4ab5f32d0a8e35e2",
+      "Source/HRender/Shaders/SSPMAdaptive/Resolve.cs.slang": "8b0fc0c6f9505d0f8cd9358c1635bec3710b7bb6404b6d10f5370fe17357c02d",
+      "Source/HRender/Shaders/SSPMAdaptive/SurfaceEstimate.cs.slang": "3dffc2482589bf817972b71ef8b9248059e8cd18ef1e7898fa8f0f47a30bda98",
+      "Source/HRender/Shaders/SSPMAdaptiveV6/AuxBuild.cs.slang": "2a8e7deb41d33d950815d90b46583151bcfaf44c74d557f6afa7c934b0afbec6",
+      "Source/HRender/Shaders/SSPMAdaptiveV6/AuxGroupCells.cs.slang": "6170f027dc62043c8e0a4820be031306fca3e461430a7a478f6c0989f2033805",
+      "Source/HRender/Shaders/SSPMAdaptiveV6/AuxiliaryPower.slangh": "3bacf956f74848303d5d6d51cf8ea09015ccd39c5003c66c745cac8d994478c4",
+      "Source/HRender/Shaders/SSPMAdaptiveV6/AuxiliaryTypes.slangh": "4243630939f38cc9a03bd05a51729e5aaa30c0eb3a620a773c53531d37373041",
+      "Source/HRender/Shaders/SSPMAdaptiveV6/AuxPrecisionProbe.cs.slang": "f264a75d7723a12224b43bc14fc2bd2e6f499907ea472dae18e44dc87cc850d0",
+      "Source/HRender/Shaders/SSPMAdaptiveV6/AuxReceiver.slangh": "4ab946a3f68259d2f03cf9e2c7b34c5e7cbcab30d3240992e109b2ad9ffe854b",
+      "Source/HRender/Shaders/SSPMAdaptiveV6/AuxResolve.cs.slang": "11f2351c6a69ee613cb6ce7c25b24e13e44e3bccb47dc87bf4d30e73f275b2d2",
+      "Source/HRender/Shaders/SSPMAdaptiveV6/Compose.cs.slang": "974625667ad9067c5e74609c73a70b26af0b2b588c8953469dfaeac687c2de6a",
+      "Source/HRender/Shaders/SSPMAdaptiveV6/Generate.rt.slang": "947f1c43c916cda874dfc6b5250ac5f511e639c6278077302813afe55a20f787",
+      "Source/HRender/Shaders/SSPMAdaptiveV6/ReceiverQuery.slangh": "0d057f1c819f78f6278afa9e1511d51af7f45d13b3c574f5d0d1205ef76d4aa5",
+      "Source/HRender/Shaders/SSPMAdaptiveV6/Resolve.cs.slang": "4fc8b561636be908f2f9351ab00714d72e8ae2eed9fd64f17eafaa04b81382ba",
+      "Source/HRender/Shaders/SSPMAdaptiveV6/SurfaceEstimate.cs.slang": "34afc0d322bc24e74f43feb966aec551f26b2350c24bb86aaa3f94ecd2f6e6ee",
+      "Source/HRender/Shaders/SSPMQuality/BuildFast.cs.slang": "8874aeeca4f0220063b69cf61ec68aad42df3f5b665d707fc4cc6baf3084d843",
+      "Source/HRender/Shaders/SSPMQuality/Camera.rt.slang": "53219d1f3d3c43656cf6233e5f94882fe2cc247b3a5037f429dd84cdf1316905",
+      "Source/HRender/Shaders/SSPMQuality/Common.slangh": "7688d2c58d963eadc7d033c4825445e2f76008bc8a08fbe60f6af031f32ab244",
+      "Source/HRender/Shaders/SSPMQuality/Compose.cs.slang": "1f821bd8a81eb2d72c81f834416de3f314bd3e96693f8b116c586ac97d2728db",
+      "Source/HRender/Shaders/SSPMQuality/Counters.slangh": "ab3b982181befd87bb2ab87a5590c9d77c449b9bfb87589ac0dd74c1b3bb86c4",
+      "Source/HRender/Shaders/SSPMQuality/DeformWater.cs.slang": "3311d8b1da07936b0b2ced9aec422457f228f8e942efd9084b2530fa96b463f3",
+      "Source/HRender/Shaders/SSPMQuality/FastBins.slangh": "02129880e85bab5356a9a7f920a6cc53d3704f40c017bf2725f70250e0f0c49d",
+      "Source/HRender/Shaders/SSPMQuality/Filter.cs.slang": "7168fa973dc1a20801ad2c28d5f268e1c70717ca5ea46e9d8f345c6edfe0f15f",
+      "Source/HRender/Shaders/SSPMQuality/Gather.cs.slang": "214a6d3bd57403f36916140f465b09d09f694d912fab24f60747a9fc11b1698e",
+      "Source/HRender/Shaders/SSPMQuality/GatherFast.cs.slang": "d02192ee12641741ff6577852db5cc0443d6c4019bd132bdb98ed0a48681bd84",
+      "Source/HRender/Shaders/SSPMQuality/Generate.rt.slang": "969ed21aa9e705960b656e8a638b84778ef2a33b24d8368fd88afa4bfd30825c",
+      "Source/HRender/Shaders/SSPMQuality/KernelProbe.cs.slang": "d417b3f09dae80960ddad94f44087f70b17ec700edb7fe18d85968f2d8205c7b",
+      "Source/HRender/Shaders/SSPMQuality/ReferenceMean.cs.slang": "937d4d0452246928492024a66d7ed857fe6efc5dcf9a7f2c79b9978533a7910c",
+      "Source/HRender/Shaders/SSPMQuality/SurfaceKernel.slangh": "be5659c17b35baeee1d316e0da8320071f79340b2143ca9f9a16a16154924979",
+      "Source/HRender/Shaders/SSPMQuality/Types.slangh": "4d8df2cafeb61a9e73a8e2efc737f949a0a7c88e4798cf8d286b2bae38f975d3",
+      "Source/HRender/Shaders/SSPMRealtime/BuildFast.cs.slang": "8874aeeca4f0220063b69cf61ec68aad42df3f5b665d707fc4cc6baf3084d843",
+      "Source/HRender/Shaders/SSPMRealtime/BuildFootprints.cs.slang": "7d41e3244d56e51b7bed0e20643681ad236564249b498eb753e22bc84c0ae7dc",
+      "Source/HRender/Shaders/SSPMRealtime/Camera.rt.slang": "86f347b591487e6705a86a4e6b88ff3144e05c57d98b4bc7f707fae2ff115c6e",
+      "Source/HRender/Shaders/SSPMRealtime/Common.slangh": "560bf257d7c4271f47349ffdae814178fda271699aa7893ff37aab5253f6cf63",
+      "Source/HRender/Shaders/SSPMRealtime/Compose.cs.slang": "a6936123e22b73873001dd15f84b54f21fdcae8ba969a006302a6f0cfa3cc3d1",
+      "Source/HRender/Shaders/SSPMRealtime/Counters.slangh": "ab3b982181befd87bb2ab87a5590c9d77c449b9bfb87589ac0dd74c1b3bb86c4",
+      "Source/HRender/Shaders/SSPMRealtime/DeformWater.cs.slang": "3311d8b1da07936b0b2ced9aec422457f228f8e942efd9084b2530fa96b463f3",
+      "Source/HRender/Shaders/SSPMRealtime/FastBins.slangh": "02129880e85bab5356a9a7f920a6cc53d3704f40c017bf2725f70250e0f0c49d",
+      "Source/HRender/Shaders/SSPMRealtime/Filter.cs.slang": "7168fa973dc1a20801ad2c28d5f268e1c70717ca5ea46e9d8f345c6edfe0f15f",
+      "Source/HRender/Shaders/SSPMRealtime/Footprint.slangh": "97861886f2e37e9a6b83378cc8432ca280b54fd5dbb6403f0f7ca131f81db661",
+      "Source/HRender/Shaders/SSPMRealtime/FootprintProbe.cs.slang": "5d4f136a88950a7b60d7344263fbeb757d6b476f36b7d5c2cee0b59914059eb6",
+      "Source/HRender/Shaders/SSPMRealtime/Gather.cs.slang": "214a6d3bd57403f36916140f465b09d09f694d912fab24f60747a9fc11b1698e",
+      "Source/HRender/Shaders/SSPMRealtime/GatherFast.cs.slang": "116ca6d705dce614190c047dfcded19d5fd12751e55f7162a0f20aa0a33e9685",
+      "Source/HRender/Shaders/SSPMRealtime/Generate.rt.slang": "850aeae0e61f1e7944c44d63a5979651a2be943bfca220d201d7e1ced65a3521",
+      "Source/HRender/Shaders/SSPMRealtime/KernelProbe.cs.slang": "d417b3f09dae80960ddad94f44087f70b17ec700edb7fe18d85968f2d8205c7b",
+      "Source/HRender/Shaders/SSPMRealtime/Probe.rt.slang": "f0ad40cdcfac82ee28fe2a7f2498e0c69f9a80b75692055532699ac51723e2e9",
+      "Source/HRender/Shaders/SSPMRealtime/ReferenceMean.cs.slang": "937d4d0452246928492024a66d7ed857fe6efc5dcf9a7f2c79b9978533a7910c",
+      "Source/HRender/Shaders/SSPMRealtime/SurfaceKernel.slangh": "be5659c17b35baeee1d316e0da8320071f79340b2143ca9f9a16a16154924979",
+      "Source/HRender/Shaders/SSPMRealtime/Types.slangh": "df58b024d3fa322227c2a65d9a48fa7b954e8c920b546fe6cedb2064e8622887",
+      "Source/HRender/Shaders/VBufferPM/VBufferPM.rt.slang": "56e94367bf0627d9e57529a4e357df0936a96fa3c9464a414f26967782af8fd0",
+      "Source/HRender/Shaders/VBufferPMV6/VBufferPM.rt.slang": "a06263cb89ab1bba1aedefed98b68941f7c2637ae92b1efd2b4ecbbbd29c35ec"
+    },
+    "regions": {
+      "front": [
+        560,
+        220,
+        930,
+        875
+      ],
+      "side": [
+        1035,
+        220,
+        1215,
+        885
+      ],
+      "wall": [
+        1425,
+        266,
+        1770,
+        700
+      ],
+      "floor": [
+        1400,
+        1025,
+        1800,
+        1068
+      ]
+    }
+  },
+  "images": {
+    "D-full.jpg": {
+      "path": "E:\\HRenderResults\\SSPM-Box-RT-20261104\\D-full.jpg",
+      "sha256": "e1db79eb5ad2e50e7caa04631d3deb4e81bb51e186722403dcb8e5c1c93410a4"
+    },
+    "D-global.jpg": {
+      "path": "E:\\HRenderResults\\SSPM-Box-RT-20261104\\D-global.jpg",
+      "sha256": "2ff161f47146e898cd0b37654c65bfa59d9e31bbadeef3f7b7eabf4b63877b2d"
+    },
+    "D-caustic.jpg": {
+      "path": "E:\\HRenderResults\\SSPM-Box-RT-20261104\\D-caustic.jpg",
+      "sha256": "b681404f5a9583b37fa2558d367bec522006c812a4a619479aafeba5fe0986c5"
+    },
+    "albedo.jpg": {
+      "path": "E:\\HRenderResults\\SSPM-Box-RT-20261104\\albedo.jpg",
+      "sha256": "bb7ec2269a70e9cc842ac9263133c07806c65c8e0d3c6616fae35f2d72bc29c8"
+    },
+    "bdpt128.jpg": {
+      "path": "E:\\HRenderResults\\SSPM-Box-RT-20261104\\bdpt128.jpg",
+      "sha256": "8bcac8b8a2d59b51087d0d9afd7679ccda554f88656e630f2c1ec7c7a715120d"
+    },
+    "sppm256.jpg": {
+      "path": "E:\\HRenderResults\\SSPM-Box-RT-20261104\\sppm256.jpg",
+      "sha256": "6d275c0144ecf7439e0a8efc48ef33541e25b662eb4823564a2b1187992131ec"
+    },
+    "D-no-water.jpg": {
+      "path": "E:\\HRenderResults\\SSPM-Box-RT-20261104\\D-no-water.jpg",
+      "sha256": "2f3ebac78a93196257f3f51fcd8c207e71fe055cf6ef1e27c914967ee59e70ed"
+    },
+    "no-water-path64.jpg": {
+      "path": "E:\\HRenderResults\\SSPM-Box-RT-20261104\\no-water-path64.jpg",
+      "sha256": "293b29da15b4217a85cc46fd3bf590e9c8d9df79d79cf78a8042122b0f0d6b5e"
+    }
+  }
+}

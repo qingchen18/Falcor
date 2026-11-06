@@ -1,0 +1,19 @@
+{
+  "pdfPages": 6,
+  "pdfVisualReview": "All six rendered pages reviewed; no clipping or overlap.",
+  "pythonSyntax": [
+    "tests/hrender/run_reference_alignment_e.py",
+    "tests/hrender/check_caustic_pixel_integral.py",
+    "tests/hrender/run_view_stability_d.py"
+  ],
+  "deployedShaderCount": 27,
+  "sourceMatchesRuntime": true,
+  "finalImages1920x1080": true,
+  "pdfSha256": "5339de10264dccba546352264b0d4aba4252dbd0272b11286c41d20d622a3cb5",
+  "cleanupBytes": 288882579.0,
+  "cleanupFiles": 14,
+  "sourceSnapshot": "E:\\HRenderResults\\SSPM-Reference-E-20261104\\D-source-control.zip",
+  "incrementalDiff": "E:\\HRenderResults\\SSPM-Reference-E-20261104\\E-source-diff.txt",
+  "gitBranch": "main",
+  "gitCommitted": false
+}

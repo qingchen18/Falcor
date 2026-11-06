@@ -209,6 +209,9 @@ void HRenderApp::configurePipeline(RenderContext* context)
             settings.consistentTransport = game && mOptions.gameConsistentTransport;
             settings.adaptiveGuide = game && mOptions.gameAdaptiveGuide;
             settings.surfaceGlobal = game && mOptions.gameSurfaceGlobal;
+            settings.causticFootprint = game && mOptions.gameCausticFootprint;
+            settings.referenceAlignment = game ? mOptions.gameReferenceAlignment : 0u;
+            settings.worldFootprint = game ? mOptions.gameWorldFootprint : 0u;
             settings.profile = mOptions.profileGpu;
             if (game)
             {
@@ -945,6 +948,9 @@ void HRenderApp::saveEvidence(const ref<Fbo>& target, bool snapshot)
                 {"consistentTransport", settings.consistentTransport},
                 {"adaptiveGuide", settings.adaptiveGuide},
                 {"surfaceGlobal", settings.surfaceGlobal},
+                {"causticFootprint", settings.causticFootprint},
+                {"referenceAlignment", settings.referenceAlignment},
+                {"worldFootprint", settings.worldFootprint},
                 {"receiverModel", settings.consistentTransport ? "PBRTDiffuse Lambert; arrival independent of continuation" : "historical roughness-based receiver"},
                 {"photonTransport", settings.consistentTransport ? "native BSDF probabilities; importance/flux weights" : "legacy sampling weights"},
                 {"cameraApproximation", mOptions.gameCameraPolicy == 3u ? "full native BSDF sampling; radiance weights; one camera sample per pixel" :
@@ -953,9 +959,9 @@ void HRenderApp::saveEvidence(const ref<Fbo>& target, bool snapshot)
         else mReport.erase("gameS2");
         if (settings.gameMode)
             mReport["photonNoiseReduction"] = {{"globalRetention", settings.rejectionProbability},
-                {"rouletteMode", settings.rouletteMode}, {"stratifiedEmission", settings.stratifiedEmission},
+                {"rouletteMode", settings.rouletteMode}, {"stratifiedEmission", settings.stratifiedEmission && (settings.referenceAlignment&1u)==0u},
                 {"emissionScope", settings.surfaceFlux ? "original emission PDF; actual per-light photon quotas" : "point and zero-penumbra spot directions; original PDF and flux scale"},
-                {"kernel", settings.splitEstimate ? (settings.densityMode==2u ?
+                {"kernel", settings.worldFootprint ? "World-surface caustic kernel and circle/pixel area integral; geometry-restricted Global" : (settings.referenceAlignment&2u)!=0u ? "Single caustic beam reconstruction; point fallback and geometry-restricted Global" : settings.splitEstimate ? (settings.densityMode==2u ?
                     "7x7 direct/caustic; geometry-selected wide/narrow indirect support" :
                     "7x7 direct/caustic; geometry-restricted indirect Global support") : "unchanged 7x7 photon density estimate"},
                 {"splitEstimate",settings.splitEstimate},{"indirectRadiusPixels",settings.indirectRadius},
@@ -967,7 +973,7 @@ void HRenderApp::saveEvidence(const ref<Fbo>& target, bool snapshot)
                 {"surfaceBoundary",settings.surfaceBoundary},
                 {"radiometricContract",settings.surfaceFlux ? "incoming photon flux / world receiver area; albedo/pi and camera throughput once" : "legacy fixed research scale"},
                 {"photonSeed",settings.randomSeed},
-                {"pathSequence",settings.traceMode==5u ? "Original emission/specular prefix; 32D indirect Sobol and hashed tail" :
+                {"pathSequence",(settings.referenceAlignment&1u)!=0u ? "Full-path digitally shifted 32D Sobol; independent pilot shift and hashed tail" : settings.traceMode==5u ? "Original emission/specular prefix; 32D indirect Sobol and hashed tail" :
                     (settings.traceMode==2u || settings.traceMode==4u ? "digitally shifted 32D Sobol; hashed tail" : "original uniform RNG")},
                 {"imageDenoising", false}, {"radianceHistory", false}};
         else mReport.erase("photonNoiseReduction");
@@ -1373,10 +1379,13 @@ void HRenderApp::onGuiRender(Gui* gui)
         mOptions.regenerateEveryFrame = true;
         mOptions.enableGlobal = mOptions.enableCaustic = true;
         mOptions.photonCount = 2600000;
-        mOptions.photonMaxBounces = 10;
+        mOptions.photonMaxBounces = version >= 12u ? 24u : 10u;
         mOptions.gameConsistentTransport = consistent;
         mOptions.gameAdaptiveGuide = version >= 9u;
-        mOptions.gameSurfaceGlobal = version == 10u;
+        mOptions.gameSurfaceGlobal = version >= 10u;
+        mOptions.gameCausticFootprint = version >= 11u;
+        mOptions.gameReferenceAlignment = version >= 12u ? 3u : 0u;
+        mOptions.gameWorldFootprint = version >= 14u ? 2u : version >= 13u ? 1u : 0u;
         mOptions.samplingMode = consistent ? 0u : 1u;
         mOptions.gameCameraPolicy = consistent ? 1u : 2u;
         mOptions.gameCutawayCamera = false;
@@ -1409,8 +1418,8 @@ void HRenderApp::onGuiRender(Gui* gui)
     {
         if (mOptions.renderer == "sspm-game")
         {
-            uint32_t version = mOptions.gameSurfaceGlobal ? 10u : mOptions.gameAdaptiveGuide ? 9u : mOptions.gameConsistentTransport ? 8u : mOptions.gameSurfaceBoundary;
-            Gui::DropdownList versions = {{10, "C / surface Global"}, {9, "B / adaptive guiding"}, {8, "A / fixed guiding"}, {7, "V3 / thesis comparison"}, {4, "V2 / previous"}};
+            uint32_t version = mOptions.gameWorldFootprint>=2u ? 14u : mOptions.gameWorldFootprint ? 13u : mOptions.gameReferenceAlignment ? 12u : mOptions.gameCausticFootprint ? 11u : mOptions.gameSurfaceGlobal ? 10u : mOptions.gameAdaptiveGuide ? 9u : mOptions.gameConsistentTransport ? 8u : mOptions.gameSurfaceBoundary;
+            Gui::DropdownList versions = {{14, "G / full-capacity caustics"}, {13, "F / previous world caustics"}, {12, "E / reference alignment"}, {11, "D / caustic footprint"}, {10, "C / surface Global"}, {9, "B / adaptive guiding"}, {8, "A / fixed guiding"}, {7, "V3 / thesis comparison"}, {4, "V2 / previous"}};
             if (version < 7u && version != 4u) versions.push_back({version, "Historical / custom"});
             if (comparisons.dropdown("Version", versions, version)) applyGamePreset(version);
             if (comparisons.button("Restore selected defaults")) applyGamePreset(version);
@@ -1419,7 +1428,7 @@ void HRenderApp::onGuiRender(Gui* gui)
         const Gui::DropdownList renderers = {{8, "SSPM game"}, {0, "Material preview"}, {1, "VBuffer photon surface"}, {2, "SSPM legacy"}, {3, "RTPM"}, {4, "SSPM v5"}, {5, "SSPM v6"}, {6, "SSPM quality / Q0-Q6"}, {7, "SSPM realtime / RT0-RT2"}};
         if (comparisons.dropdown("Renderer", renderers, renderer))
         {
-            if (renderer == 8u) applyGamePreset(10u);
+            if (renderer == 8u) applyGamePreset(14u);
             else
             {
                 if (renderer == 2u && (mpAdaptiveSSPM || mpAdaptiveSSPMV6)) mOptions.samplingMode = 1;
@@ -1427,6 +1436,9 @@ void HRenderApp::onGuiRender(Gui* gui)
                 mOptions.gameConsistentTransport = false;
                 mOptions.gameAdaptiveGuide = false;
                 mOptions.gameSurfaceGlobal = false;
+                mOptions.gameCausticFootprint = false;
+                mOptions.gameReferenceAlignment = 0u;
+                mOptions.gameWorldFootprint = 0u;
                 configurePipeline(getDevice()->getRenderContext());
             }
         }
@@ -1479,6 +1491,9 @@ int runMain(int argc, char** argv)
     args::Flag gameTransport(parser, "", "Transport A: Lambert receivers and consistent native BSDF/flux weights. Camera 1 or 3.", {"game-consistent-transport"});
     args::Flag gameAdaptiveGuide(parser, "", "Adaptive current-frame photon guiding on Transport A.", {"game-adaptive-guide"});
     args::Flag gameSurfaceGlobal(parser, "", "Estimate indirect Global on current-frame near-surface patches.", {"game-surface-global"});
+    args::Flag gameCausticFootprint(parser, "", "Use continuous surface-aware primary caustic footprints.", {"game-caustic-footprint"});
+    args::ValueFlag<uint32_t> gameReferenceAlignment(parser, "mode", "Reference alignment: bit 0 full-path sequence, bit 1 single beam reconstruction.", {"game-reference-alignment"}, 0u);
+    args::ValueFlag<uint32_t> gameWorldFootprint(parser, "mode", "World caustics: 0 E, 1 historical F, 2 G, 3 full-capacity diagnostic control.", {"game-world-footprint"}, 0u);
     args::Flag transportProbe(parser, "", "GPU transport contracts; requires TransportProbe.pyscene.", {"transport-probe"});
     args::ValueFlag<uint32_t> photonBounces(parser,"count","SSPM photon segments; camera path limit is independent.",{"photon-max-bounces"},10u);
     args::ValueFlag<uint32_t> photonSequence(parser,"mode","0 legacy reset, 1 continuous, 2 stable light samples with fresh tracing.",{"game-photon-sequence"},0u);
@@ -1606,6 +1621,9 @@ int runMain(int argc, char** argv)
     options.gameConsistentTransport = bool(gameTransport);
     options.gameAdaptiveGuide = bool(gameAdaptiveGuide);
     options.gameSurfaceGlobal = bool(gameSurfaceGlobal);
+    options.gameCausticFootprint = bool(gameCausticFootprint);
+    options.gameReferenceAlignment = args::get(gameReferenceAlignment);
+    options.gameWorldFootprint = args::get(gameWorldFootprint);
     options.transportProbe = bool(transportProbe);
     if (options.gameConsistentTransport && !gameCamera) options.gameCameraPolicy = 1;
     options.photonMaxBounces=args::get(photonBounces);options.gamePhotonSequence=args::get(photonSequence);
@@ -1784,6 +1802,12 @@ int runMain(int argc, char** argv)
         FALCOR_THROW("--game-adaptive-guide requires --game-consistent-transport and --game-surface-boundary 7.");
     if (options.gameSurfaceGlobal && !options.gameAdaptiveGuide)
         FALCOR_THROW("--game-surface-global requires --game-adaptive-guide.");
+    if (options.gameCausticFootprint && !options.gameSurfaceGlobal)
+        FALCOR_THROW("--game-caustic-footprint requires --game-surface-global.");
+    if (options.gameReferenceAlignment > 3u || (options.gameReferenceAlignment && !options.gameCausticFootprint))
+        FALCOR_THROW("--game-reference-alignment requires caustic footprints and mode 0..3.");
+    if (options.gameWorldFootprint > 3u || (options.gameWorldFootprint && options.gameReferenceAlignment != 3u))
+        FALCOR_THROW("--game-world-footprint requires reference alignment 3 and mode 0..3.");
     if (options.gameCameraPolicy == 3u && !options.gameConsistentTransport)
         FALCOR_THROW("Full radiance camera policy 3 requires --game-consistent-transport.");
     if (!std::isfinite(options.gameGlobalRetention) || options.gameGlobalRetention <= 0.f || options.gameGlobalRetention > 1.f ||

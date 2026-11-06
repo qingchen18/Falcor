@@ -150,8 +150,22 @@ RWStructuredBuffer<uint> gScatterRanks;
 RWByteAddressBuffer gDiagnosticMoments;
 #endif
 
+#if HRENDER_CAUSTIC_FOOTPRINT
+#include "CausticBeam.slangh"
+#include "CausticBeamRecord.slangh"
+RWStructuredBuffer<CausticBeamRecord> gBeams;
+RWByteAddressBuffer gBeamDrawArgs;
+#if HRENDER_WORLD_FOOTPRINT == 2
+StructuredBuffer<uint4> gBeamReceiverBounds;
+#endif
+#endif
+
 struct RayData
 {
+#if HRENDER_CAUSTIC_FOOTPRINT
+    uint beamInstance, beamPrimitive, beamBary;
+    float beamEta; // 正数表示折射，负数表示反射，零表示不能延拓。
+#endif
     float3 thp;
     float3 origin;
     bool terminated;
@@ -319,6 +333,94 @@ void accumulatePhoton(uint2 pixel, float3 value, uint layer = 0u, bool indirectG
     atomicAddFloat(address + 8u, value.z);
 }
 
+#if HRENDER_CAUSTIC_FOOTPRINT
+void depositPrimaryCaustic(float2 coordinate, uint2 center, float3 position, float3 normal, uint instanceID, float3 flux)
+{
+    float2 texel = coordinate - .5f;
+    int2 base = int2(floor(texel));
+    float2 f = frac(texel);
+    float4 weights = float4((1.f-f.x)*(1.f-f.y), f.x*(1.f-f.y), (1.f-f.x)*f.y, f.x*f.y);
+    // 中心已在该接收面上。同一连续平面块内，四个落点只需一次几何判定。
+    bool oneTile = all(base >= 0) && all(base+1 < int2(screenDim)) &&
+                   all((uint2(base)/8u) == (uint2(base+1)/8u)) &&
+                   gBoundaryPrimaryTiles[boundaryAddress(center,screenDim)/kBoundaryLanes].valid != 0u;
+    if (!oneTile)
+    {
+        [unroll] for (uint i=0u;i<4u;++i)
+        {
+            int2 p=base+int2(i&1u,i>>1u);
+            if (any(p<0) || any(p>=int2(screenDim)) ||
+                !boundaryPrimaryFast(position,normal,instanceID,0.f,p,screenDim,
+                                     gBoundaryPrimaryTiles,gDiffuseDepth,gReceiverNormal,gReceiverSurface))
+                weights[i]=0.f;
+        }
+        float sum=dot(weights,float4(1.f));
+        if (sum<=0.f) {accumulatePhoton(center,flux);return;}
+        weights/=sum;
+    }
+    [unroll] for (uint i=0u;i<4u;++i)
+        if (weights[i]>0.f) accumulatePhoton(uint2(base+int2(i&1u,i>>1u)),flux*weights[i]);
+}
+#endif
+
+#if HRENDER_CAUSTIC_FOOTPRINT
+#if HRENDER_WORLD_FOOTPRINT
+#include "WorldFootprint.slangh"
+#else
+float2 projectBeamAxis(float3 differential,float4 h)
+{
+    float4 dh=mul(viewProjMat,float4(differential,0.f));
+    return (dh.xy-h.xy*dh.w/h.w)*(float2(.5f,-.5f)*float2(screenDim)/h.w);
+}
+
+// 将本帧连续光束交给光栅化，不在宽光束内离散打点。
+float depositBeam(float2 coordinate,float4 projected,RayData data,CausticBeam beam,float3 flux)
+{
+    if (!beam.active || !all(isfinite(flux)) || any(flux<0.f)) return 0.f;
+    float2 u=projectBeamAxis(beam.originU,projected),v=projectBeamAxis(beam.originV,projected);
+    if (!all(isfinite(float4(u,v))))
+    {
+        return 0.f;
+    }
+    float xx=.5f*(u.x*u.x+v.x*v.x),yy=.5f*(u.y*u.y+v.y*v.y),xy=.5f*(u.x*u.y+v.x*v.y);
+    float gap=sqrt((xx-yy)*(xx-yy)+4.f*xy*xy);
+    float l1=.5f*(xx+yy+gap),l2=max(0.f,.5f*(xx+yy-gap));
+    countEvent(13);
+    if(l1<4.f || !isfinite(l1))
+    {
+        return 0.f;
+    }
+    float beamShare=1.f;
+#if HRENDER_REFERENCE_ALIGNMENT & 2
+    // 从点核连续过渡到光束核；两条路径的通量份额之和始终为一。
+    // 只取决于投影几何，不根据本批亮度或光子计数选择。
+    beamShare=smoothstep(4.f,36.f,l1);
+    if(beamShare<=0.f) return 0.f;
+#endif
+    uint slot,capacity,stride;
+    gBeamDrawArgs.InterlockedAdd(16u,1u,slot);
+    gBeams.GetDimensions(capacity,stride);
+    if(slot>=capacity)
+    {
+        return 0.f;
+    }
+    float2 axis=abs(xy)>1e-7f ? normalize(float2(l1-yy,xy)) : (xx>=yy?float2(1,0):float2(0,1));
+    if(l1+4.f>576.f) countEvent(15);
+    CausticBeamRecord record;
+    record.center=coordinate;
+    record.major=axis*sqrt(min(576.f,l1+4.f));
+    record.minor=float2(-axis.y,axis.x)*sqrt(min(576.f,l2+4.f));
+    record.instanceID=data.diffuseHit-1u;
+    record.planeDistance=dot(data.normal,data.origin);
+    record.normal=data.normal;
+    record.flux=flux*beamShare;
+    gBeams[slot]=record;
+    countEvent(14);
+    return beamShare;
+}
+#endif
+#endif
+
 float3 toWorld(float3 axis, float3 direction)
 {
     float3 tangent = normalize(cross(axis, abs(axis.x) < 0.99f ? float3(1,0,0) : float3(0,1,0)));
@@ -470,6 +572,15 @@ void closestHit(inout RayData data : SV_RayPayload, BuiltInTriangleIntersectionA
     data.origin = sd.computeRayOrigin(!sample.isLobe(LobeType::Transmission));
 #endif
     data.direction = sample.wo;
+#if HRENDER_CAUSTIC_FOOTPRINT
+    if(!independentReceiver && properties.roughness<=.025f)
+    {
+        data.beamEta=sample.isLobe(LobeType::Transmission) ? transportEta(sd) : -1.f;
+        data.beamInstance=instanceID.index;
+        data.beamPrimitive=PrimitiveIndex();
+        data.beamBary=f32tof16(attribs.barycentrics.x)|(f32tof16(attribs.barycentrics.y)<<16u);
+    }
+#endif
     data.thp *= sample.weight;
 #if HRENDER_CONSISTENT_TRANSPORT
     data.diffuseHit = independentReceiver;
@@ -531,6 +642,9 @@ void rayGen()
     if(gGuidePhase==1u) seed=nearGuideHash(seed^0x68bc21ebu^(pilotSample*0x9e3779b9u));
 #endif
     data.sg = HRenderPhotonGenerator(launchIndex, seed + gFrameCount);
+#if HRENDER_REFERENCE_ALIGNMENT & 1
+    if(gGuidePhase==1u) data.sg.ordinal=pilotSample;
+#endif
 
     bool analytic = lightIndex < 0;
     uint lightID = uint(analytic ? -lightIndex - 1 : lightIndex - 1);
@@ -568,7 +682,8 @@ void rayGen()
         lightIntensity = gScene.materials.evalEmissive(triangle.materialID, triangle.getTexCoord(barycentrics)) * gEmissiveScale;
         kind = 1;
     }
-    const bool useEmissionStrata=gStratifiedEmission != 0u && analytic &&
+    // E 直接使用同一高维点集的发射维度，不能再套入相关的二维格编号。
+    const bool useEmissionStrata=(HRENDER_REFERENCE_ALIGNMENT&1)==0 && gStratifiedEmission != 0u && analytic &&
         gPhotonsPerAnalytic > 1u && (kind == 0u || penumbraAngle == 0.f);
     float3 random;
 #if HRENDER_PATH_SEQUENCE == 1
@@ -628,6 +743,12 @@ void rayGen()
     ray.Direction = direction;
     ray.TMin = 0.01f;
     ray.TMax = 1000.f;
+#if HRENDER_CAUSTIC_FOOTPRINT
+    CausticBeam beam=emittedBeam(direction,analytic && gGuidePhase==2u && gEnableCaustic ?
+        1.f/(float(gPhotonsPerAnalytic)*directionPdf*guideDensity) : 0.f);
+    beam.originU=.01f*beam.directionU;
+    beam.originV=.01f*beam.directionV;
+#endif
     bool wasSpecular = false;
     uint diffuseEvents = 0u;
 #if HRENDER_PHOTON_DIAGNOSTICS
@@ -644,6 +765,9 @@ void rayGen()
         data.scatterBounce=bounce;
 #endif
 #endif
+#if HRENDER_CAUSTIC_FOOTPRINT
+        data.beamEta=0.f;
+#endif
         TraceRay(gScene.rtAccel, 0, 0xff, 0, rayTypeCount, 0, ray, data);
 #if HRENDER_PHOTON_DIAGNOSTICS
         bool lostArrival = data.terminated && data.rejectedDiffuseReceiver;
@@ -659,11 +783,29 @@ void rayGen()
         if (data.terminated) break;
 #endif
         bool diffuse = data.diffuseHit;
+#if HRENDER_CAUSTIC_FOOTPRINT
+        if(beam.active)
+        {
+            intersectBeam(beam,ray.Direction,length(data.origin-ray.Origin),data.normal);
+            if(!diffuse && beam.active)
+            {
+                if(data.beamEta==0.f) beam.active=false;
+                else scatterBeam(beam,GeometryInstanceID(data.beamInstance),data.beamPrimitive,
+                    float2(f16tof32(data.beamBary&0xffffu),f16tof32(data.beamBary>>16u)),
+                    ray.Direction,data.direction,abs(data.beamEta),data.beamEta>0.f);
+            }
+        }
+#endif
         if (diffuse) ++diffuseEvents;
 #if HRENDER_SURFACE_BOUNDARY == 7
         if(gGuidePhase==1u && diffuse)
         {
+#if HRENDER_CAUSTIC_FOOTPRINT
+            // 本帧先导统计场景内的真实接收面。相机平移或转头不能重排整批光源路径。
+            if(analytic)
+#else
             if(analytic && nearGuideTarget(data.origin,data.normal,data.diffuseHit-1u))
+#endif
                 InterlockedAdd(gGuideHistogram[lightID*8192u+(wasSpecular?0u:4096u)+guideBin],1u);
             break; // 先导批只建立提议分布，不沉积、不参与最终光照估计。
         }
@@ -708,12 +850,24 @@ void rayGen()
                 depositPosition = data.origin;
 #endif
                 float4 projected = mul(viewProjMat, float4(depositPosition, 1.f));
+#if HRENDER_WORLD_FOOTPRINT
+                float primaryBeamWeight=wasSpecular?depositWorldBeam(data,beam,photonFlux):0.f;
+#endif
                 if (!all(isfinite(projected)) || projected.w <= 0.f)
                 { countEvent(5); }
                 else
                 {
                     float3 ndc = projected.xyz / projected.w;
                     float2 coord = ndc.xy * float2(0.5f, -0.5f) + 0.5f;
+#if HRENDER_CAUSTIC_FOOTPRINT && !HRENDER_WORLD_FOOTPRINT
+                    // 光束中心被相机遮挡或略在屏外时，其截面仍可能覆盖可见接收面。
+                    // 绘制阶段逐像素验证真实表面，中心可见性仅用于窄束的点沉积回退。
+                    float primaryBeamWeight=0.f;
+                    float2 beamPixel=coord*float2(screenDim);
+                    if(wasSpecular && ndc.z>=0.f && ndc.z<=1.f && all(beamPixel>=-24.f) &&
+                        all(beamPixel<float2(screenDim)+24.f))
+                        primaryBeamWeight=depositBeam(beamPixel,projected,data,beam,photonFlux);
+#endif
                     if (any(coord < 0.f) || any(coord >= 1.f) || ndc.z < 0.f || ndc.z > 1.f)
                     { countEvent(5); }
                     else
@@ -790,6 +944,14 @@ void rayGen()
                                 if(boundaryCell!=0xffffffffu) accumulateBoundary(boundaryCell,contribution,broadGlobal);
                                 else
 #endif
+#if HRENDER_CAUSTIC_FOOTPRINT
+                                if (wasSpecular && layer==0u)
+                                {
+                                    if(primaryBeamWeight<1.f) depositPrimaryCaustic(coord*float2(screenDim),pixel,
+                                        data.origin,data.normal,data.diffuseHit-1u,contribution*(1.f-primaryBeamWeight));
+                                }
+                                else
+#endif
                                 accumulatePhoton(pixel, contribution, layer, broadGlobal);
 #if HRENDER_PHOTON_DIAGNOSTICS
                                 recordDiagnostic(wasSpecular ? 5u : (bounce==0u ? 3u : 4u),contribution,
@@ -806,6 +968,9 @@ void rayGen()
                 }
             }
         }
+#if HRENDER_CAUSTIC_FOOTPRINT
+        if (diffuse) beam.active=false;
+#endif
         if (data.terminated) break; // A valid arrival can outlive an invalid next-direction sample.
         float survival = min(1.f, max(0.f, luminance(data.thp)));
         // Keep the light-to-first-diffuse caustic prefix unchanged. Only the

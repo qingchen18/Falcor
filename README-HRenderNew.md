@@ -33,9 +33,47 @@ different scopes; neither should be inferred from capture/encoding speed.
 
 ## Current photon sampling presets
 
-Double-click `启动HRender-最新版.bat` for stage C surface Global on adaptive photon guiding B at 1920x1080,
-2.6M total emitted paths and 10 bounces. Numbered comparison launchers are collected in
-[历史启动入口](历史启动入口/README.md), from 01 (oldest) to 10 (B with adaptive guiding).
+Double-click `启动HRender-最新版.bat` for stage G full-capacity world caustics at 1920x1080,
+2.6M total emitted paths and a 24-segment limit. Numbered comparison launchers are collected in
+[历史启动入口](历史启动入口/README.md), from 01 (oldest) to 14 (historical F, 24 segments).
+G removes the one-million-record overflow that silently mixed point and beam reconstruction.
+It allocates at least one record per actual emitted main path, skips provably invisible primary
+receiver support, batches record reservations, and compacts nonzero fine/wide draws. Projection
+geometry is computed once per beam. Conservative receiver depth rejects occluded fragments;
+the original instance/normal/plane checks remain authoritative. Exactly neutral incident beam
+flux uses FP32 scalar accumulation; any colored beam switches the whole frame back to FP32 RGB.
+Receiver albedo and colored Global illumination are unchanged. Every list is rebuilt each frame.
+The historical F capacity and estimator remain available in entry 14 and `Version comparisons`.
+CLI mode `--game-world-footprint 3` is a diagnostic control: F reconstruction with sufficient
+capacity, without G acceleration. It separates acceleration from the cost of fixing overflow.
+See [G measurements, comparisons and remaining limits](docs/delivery/sspm-beam-performance-g/SSPM-Beam-Performance-G.pdf).
+F defines a normalized kernel in world-space receiver coordinates. Its minimum radius follows the
+photon budget, not the camera distance. It removes the 24-pixel axis cap and the point/beam split.
+For efficiency, broad kernels use a 4x4 evaluation grid with a continuous split at projected minor
+radii of 4-8 pixels. Narrow kernels and geometry boundaries retain full-resolution integration;
+coarse interpolation requires all four samples to match the receiver instance, normal and plane.
+An early stencil test excludes surface interiors from the expensive boundary pass. This is
+current-frame irradiance-kernel evaluation, not final-image denoising or lighting-history reuse.
+E remains available unchanged through entry 13 and `Version comparisons`.
+E uses a digitally shifted 32D Sobol sequence for the complete photon path, with a hashed tail and
+an independent pilot shift. It reconstructs each primary caustic beam once, dividing flux by actual
+receiver area at composition. Four-point pixel quadrature integrates the photon kernel itself,
+without reading neighboring pixel colors. A geometry-only continuous split between point and beam kernels
+preserves their combined flux. The beam pass reuses the consumed indirect scratch texture.
+The deeper path limit recovers truncated indirect energy; exposure and Lambert albedo are unchanged.
+The offline reference validates the fixed primary-Lambert view; this does not certify arbitrary
+specular camera paths. See the [E comparison and limitations](docs/delivery/sspm-reference-alignment-e/SSPM-Reference-Alignment-E.pdf).
+Stage D uses both axes of the projected receiver footprint to select the world-space indirect estimate.
+Its analytic-light specular prefixes carry optical differentials. The final receiver draws each sufficiently
+wide beam as a normalized ellipse onto compatible primary geometry. Narrow, unsupported or overflowing
+arrivals retain a normalized subpixel deposit. The current-frame beam buffer holds at most 1,048,576 records.
+The D pilot covers scene receivers independently of the camera. Its current-frame proposal and mixture
+stay identical across camera-only motion at a fixed seed. Coarse indirect Global integrates ray-validated
+surface area. The report records a per-light CDF fingerprint for motion checks. Residual single-frame
+color patches, bright outliers and secondary-path receiver quality remain acceptance limitations.
+Paired opposite rays exclude near receiver cells inside another closed opaque Lambert instance.
+Beam rasterization tests each covered receiver pixel, including overlap from occluded beam centers.
+See the [fixed-view, moving-camera and timing results](docs/delivery/sspm-caustic-surface-d/measurements.json).
 Stage C pools the current frame's indirect photon flux and receiver area on visible planar patches.
 Only compatible surface support contributes to the wider estimate. Direct photons and caustics
 keep their existing kernel widths. See the [B/C quality and performance measurements](docs/delivery/sspm-surface-global-c/measurements.json).

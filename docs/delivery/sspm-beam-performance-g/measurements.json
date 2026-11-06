@@ -1,0 +1,960 @@
+{
+  "stage": "G full-capacity caustics and current-frame drawing optimization",
+  "adapter": "NVIDIA GeForce RTX 4070 Laptop GPU",
+  "configuration": {
+    "resolution": [
+      1920,
+      1080
+    ],
+    "emittedPaths": 2600000,
+    "maxSegments": 24,
+    "NRD": false,
+    "imageDenoising": false,
+    "lightingHistory": false,
+    "filmAccumulation": false,
+    "VR": false
+  },
+  "windows": {
+    "F-front": {
+      "medianMs": 62.05269997008145,
+      "p95Ms": 65.3029699693434,
+      "fpsFromMedian": 16.115334231744107,
+      "samples": 255,
+      "records": {
+        "beamRecordsRequested": 2072560,
+        "beamRecordsDrawn": 1048576,
+        "beamRecordsOverflow": 1023984
+      }
+    },
+    "capacity-control-front": {
+      "medianMs": 92.56140002980828,
+      "p95Ms": 100.64872002694756,
+      "fpsFromMedian": 10.803639526605712,
+      "samples": 255,
+      "records": {
+        "beamRecordsRequested": 2072560,
+        "beamRecordsDrawn": 2072560,
+        "beamRecordsOverflow": 0
+      }
+    },
+    "G-front": {
+      "medianMs": 83.20500003173947,
+      "p95Ms": 97.07370003452523,
+      "fpsFromMedian": 12.018508498510172,
+      "samples": 255,
+      "records": {
+        "beamRecordsRequested": 2072560,
+        "beamRecordsDrawn": 2072560,
+        "beamRecordsOverflow": 0
+      }
+    },
+    "F-nearbox": {
+      "medianMs": 45.748500037007034,
+      "p95Ms": 49.88888999214395,
+      "fpsFromMedian": 21.85864015631281,
+      "samples": 255,
+      "records": {
+        "beamRecordsRequested": 215171,
+        "beamRecordsDrawn": 215171,
+        "beamRecordsOverflow": 0
+      }
+    },
+    "capacity-control-nearbox": {
+      "medianMs": 43.55179995764047,
+      "p95Ms": 44.63125995825976,
+      "fpsFromMedian": 22.96116351040885,
+      "samples": 255,
+      "records": {
+        "beamRecordsRequested": 215171,
+        "beamRecordsDrawn": 215171,
+        "beamRecordsOverflow": 0
+      }
+    },
+    "G-nearbox": {
+      "medianMs": 40.170000051148236,
+      "p95Ms": 44.62089000735432,
+      "fpsFromMedian": 24.89419961978356,
+      "samples": 255,
+      "records": {
+        "beamRecordsRequested": 186484,
+        "beamRecordsDrawn": 186484,
+        "beamRecordsOverflow": 0
+      }
+    }
+  },
+  "gpuRuns": [
+    {
+      "capacity-control-front": {
+        "clearMs": 0.18534399999999998,
+        "traceDepositMs": 23.229951999999997,
+        "resolveMs": 0.321024,
+        "densityMs": 69.226496,
+        "projectionMs": 0.923136,
+        "composeMs": 0.0,
+        "receiverCoverageMs": 1.6849919999999998,
+        "sumMs": 95.10399999999998,
+        "beam": {
+          "maskMs": 0.167936,
+          "fineMs": 56.864256,
+          "edgeMs": 2.832384,
+          "coarseMs": 6.955007999999999
+        }
+      },
+      "G-front": {
+        "clearMs": 0.18585599999999997,
+        "traceDepositMs": 22.935552,
+        "resolveMs": 0.32255999999999996,
+        "densityMs": 60.49024,
+        "projectionMs": 0.7966719999999999,
+        "composeMs": 0.0,
+        "receiverCoverageMs": 1.974784,
+        "sumMs": 87.37536,
+        "beam": {
+          "maskMs": 1.05216,
+          "fineMs": 47.654911999999996,
+          "edgeMs": 2.416128,
+          "coarseMs": 6.407168
+        }
+      },
+      "capacity-control-nearbox": {
+        "clearMs": 0.18790400000000002,
+        "traceDepositMs": 16.476672,
+        "resolveMs": 0.534016,
+        "densityMs": 21.2608,
+        "projectionMs": 1.430528,
+        "composeMs": 0.0,
+        "receiverCoverageMs": 4.261888,
+        "sumMs": 44.345856,
+        "beam": {
+          "maskMs": 0.333824,
+          "fineMs": 5.184512,
+          "edgeMs": 2.8928,
+          "coarseMs": 10.704384000000001
+        }
+      },
+      "G-nearbox": {
+        "clearMs": 0.17971199999999998,
+        "traceDepositMs": 16.537087999999997,
+        "resolveMs": 0.5391360000000001,
+        "densityMs": 15.985664,
+        "projectionMs": 1.4177279999999999,
+        "composeMs": 0.0,
+        "receiverCoverageMs": 4.346368,
+        "sumMs": 38.943743999999995,
+        "beam": {
+          "maskMs": 0.729088,
+          "fineMs": 2.586624,
+          "edgeMs": 2.826752,
+          "coarseMs": 7.755264
+        }
+      }
+    },
+    {
+      "G-front": {
+        "clearMs": 0.180224,
+        "traceDepositMs": 21.170175999999998,
+        "resolveMs": 0.319488,
+        "densityMs": 56.289792,
+        "projectionMs": 0.941568,
+        "composeMs": 0.0,
+        "receiverCoverageMs": 1.8657279999999998,
+        "sumMs": 80.86937599999999,
+        "beam": {
+          "maskMs": 1.042432,
+          "fineMs": 44.459008,
+          "edgeMs": 2.0823039999999997,
+          "coarseMs": 6.0856319999999995
+        }
+      },
+      "capacity-control-front": {
+        "clearMs": 0.183296,
+        "traceDepositMs": 20.94592,
+        "resolveMs": 0.31846399999999997,
+        "densityMs": 66.595328,
+        "projectionMs": 0.9774079999999999,
+        "composeMs": 0.0,
+        "receiverCoverageMs": 1.6066559999999999,
+        "sumMs": 90.70336,
+        "beam": {
+          "maskMs": 0.16588799999999998,
+          "fineMs": 54.566912,
+          "edgeMs": 2.755584,
+          "coarseMs": 6.46144
+        }
+      },
+      "G-nearbox": {
+        "clearMs": 0.178176,
+        "traceDepositMs": 15.916032,
+        "resolveMs": 0.533504,
+        "densityMs": 15.744512,
+        "projectionMs": 1.4172159999999998,
+        "composeMs": 0.0,
+        "receiverCoverageMs": 4.419072,
+        "sumMs": 38.134783999999996,
+        "beam": {
+          "maskMs": 0.723968,
+          "fineMs": 2.5333759999999996,
+          "edgeMs": 2.7924480000000003,
+          "coarseMs": 7.595008
+        }
+      },
+      "capacity-control-nearbox": {
+        "clearMs": 0.182272,
+        "traceDepositMs": 15.453184,
+        "resolveMs": 0.5314559999999999,
+        "densityMs": 20.077568,
+        "projectionMs": 1.42336,
+        "composeMs": 0.0,
+        "receiverCoverageMs": 4.125696,
+        "sumMs": 41.976832,
+        "beam": {
+          "maskMs": 0.33177599999999996,
+          "fineMs": 4.844544,
+          "edgeMs": 2.699264,
+          "coarseMs": 10.123263999999999
+        }
+      }
+    }
+  ],
+  "qualityParityAgainstCapacityControl": {
+    "front": {
+      "relativeL2": 0.0003208777478686858,
+      "maxAbs": 0.015572726726531982,
+      "meanRGBChange": [
+        -1.434080071321884e-07,
+        -3.387098488783073e-07,
+        -1.7184875531834953e-07
+      ],
+      "relativeMeanChange": 1.2971782897751257e-06,
+      "newZeroPixels": 0
+    },
+    "nearbox": {
+      "relativeL2": 1.8374574950613707e-07,
+      "maxAbs": 2.0384788513183594e-05,
+      "meanRGBChange": [
+        -3.8122424832832663e-11,
+        4.4975029505835273e-10,
+        4.5367324887199996e-10
+      ],
+      "relativeMeanChange": 5.839238503109898e-10,
+      "newZeroPixels": 0
+    },
+    "outside": {
+      "relativeL2": 0.0008623530532128955,
+      "maxAbs": 0.04089590907096863,
+      "meanRGBChange": [
+        -5.277738666426345e-07,
+        -3.3775018447259853e-06,
+        -4.0294966917523805e-07
+      ],
+      "relativeMeanChange": 1.0287070283875096e-05,
+      "newZeroPixels": 0
+    },
+    "water-up": {
+      "relativeL2": 1.7342092549743653e-07,
+      "maxAbs": 3.528594970703125e-05,
+      "meanRGBChange": [
+        -1.4789057550606905e-09,
+        -2.431513874196551e-10,
+        -2.0552561967813318e-10
+      ],
+      "relativeMeanChange": 8.2728526647096e-10,
+      "newZeroPixels": 0
+    },
+    "floor": {
+      "relativeL2": 1.0365152743191651e-07,
+      "maxAbs": 3.933906555175781e-06,
+      "meanRGBChange": [
+        -7.256411337926064e-10,
+        -6.916974441228825e-10,
+        -5.950206275569436e-10
+      ],
+      "relativeMeanChange": 7.699515786238504e-10,
+      "newZeroPixels": 0
+    },
+    "close-wall": {
+      "relativeL2": 9.074068231983883e-07,
+      "maxAbs": 6.175041198730469e-05,
+      "meanRGBChange": [
+        -4.199309954362243e-09,
+        -4.041148152024152e-09,
+        -3.873058822024671e-09
+      ],
+      "relativeMeanChange": 7.358046999696837e-09,
+      "newZeroPixels": 0
+    }
+  },
+  "repeatabilityBefore": {
+    "1": {
+      "relativeL2": 0.0004652794955379162,
+      "maxAbs": 0.016230106353759766,
+      "records": [
+        {
+          "beamRecordsRequested": 2072560,
+          "beamRecordsDrawn": 1048576,
+          "beamRecordsOverflow": 1023984
+        },
+        {
+          "beamRecordsRequested": 2072560,
+          "beamRecordsDrawn": 1048576,
+          "beamRecordsOverflow": 1023984
+        }
+      ]
+    },
+    "2": {
+      "relativeL2": 0.0005361851224871994,
+      "maxAbs": 0.02650776505470276,
+      "records": [
+        {
+          "beamRecordsRequested": 2072560,
+          "beamRecordsDrawn": 1048576,
+          "beamRecordsOverflow": 1023984
+        },
+        {
+          "beamRecordsRequested": 2072560,
+          "beamRecordsDrawn": 1048576,
+          "beamRecordsOverflow": 1023984
+        }
+      ]
+    }
+  },
+  "repeatabilityFullCapacity": {
+    "3": {
+      "relativeL2": 0.00039219083625871787,
+      "maxAbs": 0.01588517427444458,
+      "records": [
+        {
+          "beamRecordsRequested": 2072560,
+          "beamRecordsDrawn": 2072560,
+          "beamRecordsOverflow": 0
+        },
+        {
+          "beamRecordsRequested": 2072560,
+          "beamRecordsDrawn": 2072560,
+          "beamRecordsOverflow": 0
+        }
+      ]
+    },
+    "2": {
+      "relativeL2": 0.0005479358450960264,
+      "maxAbs": 0.022724688053131104,
+      "records": [
+        {
+          "beamRecordsRequested": 2072560,
+          "beamRecordsDrawn": 2072560,
+          "beamRecordsOverflow": 0
+        },
+        {
+          "beamRecordsRequested": 2072560,
+          "beamRecordsDrawn": 2072560,
+          "beamRecordsOverflow": 0
+        }
+      ]
+    }
+  },
+  "motion": {
+    "capacity-control": {
+      "inside-turn": {
+        "regions": {
+          "front": {
+            "points": 30294,
+            "meanY": [
+              0.6386491878578676,
+              0.6386512764701017,
+              0.6386527313749845,
+              0.6386514367016959,
+              0.6386509816686409,
+              0.638652001932888
+            ],
+            "motionRmsY": 0.001016634770314163,
+            "motionRmsRG": 2.661401585533267e-05,
+            "perStepRmsY": [
+              0.0010122830554461814,
+              0.0008925873064726261,
+              0.0005493652997588779,
+              0.0013784980154413554,
+              0.0010696930334840097
+            ],
+            "p95AbsY": 0.0020022666320072217,
+            "p99AbsY": 0.004557146033029768,
+            "heldMaxRGB": null
+          },
+          "side": {
+            "points": 14963,
+            "meanY": [
+              0.7076492913784328,
+              0.7076493783736311,
+              0.7076474211940326,
+              0.7076461361103831,
+              0.7076474718593708,
+              0.7076490920285876
+            ],
+            "motionRmsY": 0.00024400929105647127,
+            "motionRmsRG": 2.992058015578538e-05,
+            "perStepRmsY": [
+              0.00026137585258446857,
+              0.00014830932757023302,
+              0.00026196478741820036,
+              0.00031278241739169846,
+              0.00020231482193442594
+            ],
+            "p95AbsY": 0.0005377978437379428,
+            "p99AbsY": 0.0009799670319464795,
+            "heldMaxRGB": null
+          },
+          "wall": {
+            "points": 14485,
+            "meanY": [
+              0.4345486008563863,
+              0.43454370612607157,
+              0.43454618993311295,
+              0.4345457139503462,
+              0.4345424842799796,
+              0.4345351214787756
+            ],
+            "motionRmsY": 0.0009252892725753767,
+            "motionRmsRG": 0.00034340044819120236,
+            "perStepRmsY": [
+              0.0011661470157039748,
+              0.0010064409420592873,
+              0.000586928435004836,
+              0.0007952528304494143,
+              0.0009649180822597562
+            ],
+            "p95AbsY": 0.001613310190225164,
+            "p99AbsY": 0.0038807347926739563,
+            "heldMaxRGB": null
+          },
+          "floor": {
+            "points": 1591,
+            "meanY": [
+              0.726098729153846,
+              0.7260979054427754,
+              0.7261164877372926,
+              0.7260831864212559,
+              0.7260747746497161,
+              0.7260616533510882
+            ],
+            "motionRmsY": 0.0038793112397158295,
+            "motionRmsRG": 0.00011365391835555948,
+            "perStepRmsY": [
+              0.006850059702198541,
+              0.002476922379124401,
+              0.0026374884836825752,
+              0.0029076699922689878,
+              0.0026030608505250956
+            ],
+            "p95AbsY": 0.004071675407066113,
+            "p99AbsY": 0.015199899848767438,
+            "heldMaxRGB": null
+          }
+        },
+        "scope": "Same visible first-diffuse world points. Refraction is excluded from pinhole registration.",
+        "frames": [
+          1,
+          2,
+          3,
+          9,
+          17,
+          25
+        ]
+      },
+      "inside-translate": {
+        "regions": {
+          "front": {
+            "points": 30294,
+            "meanY": [
+              0.6386491877591874,
+              0.6386527625078441,
+              0.6386520052474405,
+              0.6386529540037941,
+              0.6386529540439756
+            ],
+            "motionRmsY": 0.0014174890022341723,
+            "motionRmsRG": 3.462175570593797e-05,
+            "perStepRmsY": [
+              0.0018453514494122972,
+              0.0011710466268675768,
+              0.0011185495251523252
+            ],
+            "p95AbsY": 0.002769350822037207,
+            "p99AbsY": 0.006448633023030903,
+            "heldMaxRGB": 1.8518205835427182e-07
+          },
+          "side": {
+            "points": 14963,
+            "meanY": [
+              0.7076492913942393,
+              0.707648304707947,
+              0.7076462133928924,
+              0.7076384281579096,
+              0.7076384281485849
+            ],
+            "motionRmsY": 0.00027178873164383446,
+            "motionRmsRG": 3.504405503882049e-05,
+            "perStepRmsY": [
+              0.00030656338696348625,
+              0.00024458802822150305,
+              0.00026038995788986517
+            ],
+            "p95AbsY": 0.0006088778705604479,
+            "p99AbsY": 0.0011144476255702928,
+            "heldMaxRGB": 1.1431291591090798e-07
+          },
+          "wall": {
+            "points": 18717,
+            "meanY": [
+              0.4597829409964967,
+              0.4597827415657701,
+              0.45978224383985333,
+              0.4597761021022312,
+              0.4597761021298274
+            ],
+            "motionRmsY": 0.0010172024565950268,
+            "motionRmsRG": 4.866845431739634e-05,
+            "perStepRmsY": [
+              0.001078752139404636,
+              0.0009950924600410373,
+              0.0009747755284209125
+            ],
+            "p95AbsY": 0.001753963737314459,
+            "p99AbsY": 0.004235872307555434,
+            "heldMaxRGB": 1.31129602731761e-07
+          },
+          "floor": {
+            "points": 2150,
+            "meanY": [
+              0.7548236248660665,
+              0.7548317942254087,
+              0.7547957367208205,
+              0.7548081173410739,
+              0.7548081172893912
+            ],
+            "motionRmsY": 0.001850153576589729,
+            "motionRmsRG": 4.721459329983865e-05,
+            "perStepRmsY": [
+              0.0016951976505087509,
+              0.002004524860412805,
+              0.0018377676078873344
+            ],
+            "p95AbsY": 0.0031583414506496073,
+            "p99AbsY": 0.007941577171939726,
+            "heldMaxRGB": 2.2827466117369966e-07
+          }
+        },
+        "scope": "Same visible first-diffuse world points. Refraction is excluded from pinhole registration.",
+        "frames": [
+          1,
+          2,
+          17,
+          33,
+          41
+        ]
+      },
+      "far-to-near": {
+        "regions": {
+          "wall": {
+            "points": 0,
+            "reason": "Refraction changes visible world points during the dolly. No full-route pinhole error is claimed."
+          }
+        },
+        "scope": "Same visible first-diffuse world points. Refraction is excluded from pinhole registration.",
+        "frames": [
+          1,
+          2,
+          17,
+          33,
+          41
+        ]
+      }
+    },
+    "G": {
+      "inside-turn": {
+        "regions": {
+          "front": {
+            "points": 30294,
+            "meanY": [
+              0.6386491877614712,
+              0.6386512765769334,
+              0.6386527251867684,
+              0.6386514364093584,
+              0.638650982116995,
+              0.6386520019328632
+            ],
+            "motionRmsY": 0.0010166347500383088,
+            "motionRmsRG": 2.6614146652155402e-05,
+            "perStepRmsY": [
+              0.0010122830828684791,
+              0.000892586894777696,
+              0.0005493648720313216,
+              0.0013784980298577533,
+              0.0010696934558054349
+            ],
+            "p95AbsY": 0.002002258037792389,
+            "p99AbsY": 0.004557120864219378,
+            "heldMaxRGB": null
+          },
+          "side": {
+            "points": 14963,
+            "meanY": [
+              0.7076492912593234,
+              0.7076493784163759,
+              0.7076474210928726,
+              0.707646136044839,
+              0.7076474718664998,
+              0.7076490919366348
+            ],
+            "motionRmsY": 0.00024400920892223647,
+            "motionRmsRG": 2.9920530397685728e-05,
+            "perStepRmsY": [
+              0.0002613761744325634,
+              0.0001483092137159589,
+              0.0002619647150929779,
+              0.00031278196245602513,
+              0.0002023147912749907
+            ],
+            "p95AbsY": 0.0005378024229146033,
+            "p99AbsY": 0.0009799670319464795,
+            "heldMaxRGB": null
+          },
+          "wall": {
+            "points": 14485,
+            "meanY": [
+              0.43454860621242514,
+              0.434543700044172,
+              0.4345461895264452,
+              0.4345457138815698,
+              0.4345424843525998,
+              0.43453511059044486
+            ],
+            "motionRmsY": 0.0009252900561776498,
+            "motionRmsRG": 0.0003434004420397111,
+            "perStepRmsY": [
+              0.0011661565474030502,
+              0.001006436650692593,
+              0.0005869282555859252,
+              0.0007952528035550726,
+              0.0009649149271467022
+            ],
+            "p95AbsY": 0.001613302411248185,
+            "p99AbsY": 0.0038807279647231404,
+            "heldMaxRGB": null
+          },
+          "floor": {
+            "points": 1591,
+            "meanY": [
+              0.7260987311324542,
+              0.7260979035284768,
+              0.7261165179376419,
+              0.7260831721562354,
+              0.7260747724899955,
+              0.726061653286615
+            ],
+            "motionRmsY": 0.003879312284153635,
+            "motionRmsRG": 0.0001136532955437823,
+            "perStepRmsY": [
+              0.00685005955037369,
+              0.0024769267526944133,
+              0.002637494507785531,
+              0.002907672048285383,
+              0.002603056470587685
+            ],
+            "p95AbsY": 0.004071610838231844,
+            "p99AbsY": 0.015199941071671797,
+            "heldMaxRGB": null
+          }
+        },
+        "scope": "Same visible first-diffuse world points. Refraction is excluded from pinhole registration.",
+        "frames": [
+          1,
+          2,
+          3,
+          9,
+          17,
+          25
+        ]
+      },
+      "inside-translate": {
+        "regions": {
+          "front": {
+            "points": 30294,
+            "meanY": [
+              0.6386491874520023,
+              0.6386527621761657,
+              0.6386520074330077,
+              0.6386529558756542,
+              0.6386529563012269
+            ],
+            "motionRmsY": 0.0014174888893522264,
+            "motionRmsRG": 3.4621768821333304e-05,
+            "perStepRmsY": [
+              0.0018453513551196306,
+              0.0011710464623700026,
+              0.0011185494237805809
+            ],
+            "p95AbsY": 0.002769351084644,
+            "p99AbsY": 0.006448637905229573,
+            "heldMaxRGB": 2.249272527121704e-07
+          },
+          "side": {
+            "points": 14963,
+            "meanY": [
+              0.7076492912158527,
+              0.7076483046175164,
+              0.7076462132983938,
+              0.7076384281613396,
+              0.7076384282562452
+            ],
+            "motionRmsY": 0.00027178857611136886,
+            "motionRmsRG": 3.504428381327205e-05,
+            "perStepRmsY": [
+              0.000306562956656714,
+              0.00024458803301135684,
+              0.00026038997297796467
+            ],
+            "p95AbsY": 0.0006088778927463975,
+            "p99AbsY": 0.001114447625570333,
+            "heldMaxRGB": 1.3298462397948185e-07
+          },
+          "wall": {
+            "points": 18717,
+            "meanY": [
+              0.4597829433125564,
+              0.4597827415737826,
+              0.45978225268128076,
+              0.4597761021363046,
+              0.45977610212177367
+            ],
+            "motionRmsY": 0.0010172023613245868,
+            "motionRmsRG": 4.86685218576604e-05,
+            "perStepRmsY": [
+              0.0010787514475996448,
+              0.0009950929239269126,
+              0.0009747755222127837
+            ],
+            "p95AbsY": 0.0017539683788142897,
+            "p99AbsY": 0.004235871754861359,
+            "heldMaxRGB": 2.526355886711684e-07
+          },
+          "floor": {
+            "points": 2150,
+            "meanY": [
+              0.7548236242541039,
+              0.7548317872162685,
+              0.754795739759176,
+              0.7548081438260471,
+              0.7548081428330046
+            ],
+            "motionRmsY": 0.0018501646315662377,
+            "motionRmsRG": 4.721408643955523e-05,
+            "perStepRmsY": [
+              0.0016951970999764812,
+              0.002004525204233975,
+              0.0018378011289358711
+            ],
+            "p95AbsY": 0.003158362324371059,
+            "p99AbsY": 0.007941657775072006,
+            "heldMaxRGB": 3.8329721241403547e-07
+          }
+        },
+        "scope": "Same visible first-diffuse world points. Refraction is excluded from pinhole registration.",
+        "frames": [
+          1,
+          2,
+          17,
+          33,
+          41
+        ]
+      },
+      "far-to-near": {
+        "regions": {
+          "wall": {
+            "points": 0,
+            "reason": "Refraction changes visible world points during the dolly. No full-route pinhole error is claimed."
+          }
+        },
+        "scope": "Same visible first-diffuse world points. Refraction is excluded from pinhole registration.",
+        "frames": [
+          1,
+          2,
+          17,
+          33,
+          41
+        ]
+      }
+    }
+  },
+  "contracts": {
+    "lifecycleCompleted": true
+  },
+  "dynamicScene": {
+    "light": {
+      "meanRatio": 1.9999999997355433,
+      "cdfFingerprints": [
+        "8753594682631659652",
+        "8753594682631659652"
+      ],
+      "meanAbsoluteRGBChange": 0.4939577281475067
+    },
+    "water": {
+      "meanRatio": 1.0152782020970657,
+      "cdfFingerprints": [
+        "8753594682631659652",
+        "16809082186944540281"
+      ],
+      "meanAbsoluteRGBChange": 0.06977073848247528
+    }
+  },
+  "coloredFallback": {
+    "states": {
+      "before": {
+        "enabled": false,
+        "scalarRecords": 0,
+        "colorRecords": 192500,
+        "fineDrawRecords": 43150,
+        "wideDrawRecords": 170224,
+        "extraBytes": 60813040
+      },
+      "after": {
+        "enabled": true,
+        "scalarRecords": 0,
+        "colorRecords": 0,
+        "fineDrawRecords": 0,
+        "wideDrawRecords": 0,
+        "extraBytes": 60813040
+      }
+    },
+    "maxAbsRgbPerFrame": [
+      2.5272369384765625e-05,
+      0.0
+    ],
+    "relativeL2PerFrame": [
+      1.0005219036963295e-07,
+      0.0
+    ]
+  },
+  "launcher": {
+    "worldFootprint": 2,
+    "beamRecords": 2072560,
+    "overflow": 0
+  },
+  "GResources": {
+    "enabled": true,
+    "scalarRecords": 2072560,
+    "colorRecords": 0,
+    "fineDrawRecords": 1953772,
+    "wideDrawRecords": 334008,
+    "extraBytes": 60813040
+  },
+  "beamRecordBytes": 166400032,
+  "timingScope": "Window: unprofiled application intervals, 320 frames, first 64 excluded. GPU: two opposing orders, 80 frames, first 16 excluded. Nested beam times are already included in densityMs.",
+  "limits": [
+    "Historical F overflows at the front view, so its FPS does not represent the same reconstruction.",
+    "This is not a 60 FPS acceptance or a new ground-truth quality alignment.",
+    "Existing diffuse color blotches, optical-kernel bias and refracted-camera motion remain open.",
+    "Motion registration covers matching visible first-diffuse world points, not arbitrary refraction."
+  ],
+  "gitHead": "aa11e3b6738fdf871dde530f3548483182d9658a",
+  "workingTreeChangesIncluded": true,
+  "runtimeExecutableSHA256": "90235b25196b6ba4ce753615eeed724894e06e4e041d300a6666e5a3b94acd48",
+  "sourceAndDeployedShaderSHA256": {
+    "Source/HRender/Shaders/DesktopPreview.3d.slang": "8b5c5149fc56b85d1cd9807ea83ec46f9d3ca63c1b56981f74e5e88dcb241e78",
+    "Source/HRender/Shaders/FinalShading.cs.slang": "0ad7c336a3a11dabe5b2bc2dbae4f6db1f6ae02dcbddff79cd9c4d757039dfbc",
+    "Source/HRender/Shaders/LegacySampling.slang": "dacaaa984208def364d548c4e365910d81f39b180c59936eed31d909bf706d1d",
+    "Source/HRender/Shaders/MaterialProbe.cs.slang": "f9b92234810540be84266d3121f80d2f1aece9c0d5b8062aca7db6ae5bee52f0",
+    "Source/HRender/Shaders/PhotonAsProbe.rt.slang": "0b518eb9ac827237ed3613bcfc06d90f40a51b1948c1059dd3cd3e73afcb9ebd",
+    "Source/HRender/Shaders/PrepareNRD.cs.slang": "7ce8a324264f4a3cfdf15156bd7ca5462d5839c0786728f0f4716f02c2162a86",
+    "Source/HRender/Shaders/ResourceProbe.cs.slang": "dbc959fe70ade1f30791e17aa9f48e7174570f05ef5cb07961efdf2340c9651f",
+    "Source/HRender/Shaders/TransportProbe.cs.slang": "4bde863a1099cb8afb087fbb69a429a4d77b513ee544b06a62ca37b0cdb052e3",
+    "Source/HRender/Shaders/TransportSampling.slang": "4b9637db9f20f9630ce7fdd0ac8f6a04222cd1c757709ea32fd388b5fd5307f1",
+    "Source/HRender/Shaders/RTPM/Collect.rt.slang": "fe09c5a6e1544233d951ec7bbdd068f12205db61b735f593c05d8a3581b9bf11",
+    "Source/HRender/Shaders/RTPM/Generate.rt.slang": "8875796c6e9edba00ae76102fd7b90695de61c02a2f21b6bfbd5090557aa4fc7",
+    "Source/HRender/Shaders/RTPM/PostProcess.cs.slang": "13995915da29f84d30a65ca17f7288e652af78ab5c52424febf79dfc31d00cde",
+    "Source/HRender/Shaders/SSPM/Bilateral.cs.slang": "982fb56dcba5783acc512ce9c73f93ef991d6bb7473957f5d8f10b049eeeceb5",
+    "Source/HRender/Shaders/SSPM/Boundary.slangh": "e4094ad499121291f42953510d1f034ad6186c05d69f2427f8da04aca0c1897d",
+    "Source/HRender/Shaders/SSPM/BoundaryBuild.rt.slang": "3cf2f6d574d10da5db1a6d45a9040ee2f9f0aab9799b8937981df083f3388437",
+    "Source/HRender/Shaders/SSPM/BoundaryClassify.cs.slang": "1a838315c442e2c73654cfd9ff7a1493e375a57c78f58354f7a2b64020506e4d",
+    "Source/HRender/Shaders/SSPM/BoundaryDensity.cs.slang": "797419eb8c546e48be22c46fcd5bb772f9fbc3b9ea37b80e841b80e6cf78ea89",
+    "Source/HRender/Shaders/SSPM/BoundaryTag.cs.slang": "59f569bfa240ea0703522eac74573b0c9cd2c9f2f5fea79af0ef0735c475f2f0",
+    "Source/HRender/Shaders/SSPM/CausticBeam.slangh": "efad53a08dc9878d1a89266031f5f35302fe1c1b0911de75698f19e1db28dd2d",
+    "Source/HRender/Shaders/SSPM/CausticBeamRecord.slangh": "d9621e83b3cd196fcf2877188642f2e7d460bd17ef1a9460d840bdfb38b4fe31",
+    "Source/HRender/Shaders/SSPM/CausticBeamSplat.slang": "1930ed6f59c81ec1b87d571435c6f55b42c17c6bb62dfa408b254ee28469c3f7",
+    "Source/HRender/Shaders/SSPM/GameCompose.cs.slang": "efebd0d6a3d8eab59cf98824e6d9cae269326723f89e63312707e151aa1589a2",
+    "Source/HRender/Shaders/SSPM/Generate.rt.slang": "fdd44549e016317778dfe5b2cf32592fd6e3e8658ef91b20cf7ae54e5379c096",
+    "Source/HRender/Shaders/SSPM/NearGuide.slangh": "0c1c7673c7239d3630d4ee5c2a3f337f0493ea6c411117b1e941c392e63e784c",
+    "Source/HRender/Shaders/SSPM/NearGuideCDF.cs.slang": "0e22a6ef878537e3a897d665fe47fb77ea2c33f543d1fd1ee9755a9d77d13189",
+    "Source/HRender/Shaders/SSPM/PathSequence.slangh": "6750bece85fa3b776e3737e5a979376a4337d7564ffb8512fc5645e19f62a655",
+    "Source/HRender/Shaders/SSPM/PhotonKernel.slangh": "2fa416638997f2fbce7ccaf77c75421578da7f0a1044f426291c4a37f3965ba0",
+    "Source/HRender/Shaders/SSPM/PostProcess.cs.slang": "39f6bd6c67b4fcc837cd5ffb22f40b11951d053e752f509b5b38fd46438c1e70",
+    "Source/HRender/Shaders/SSPM/ReceiverLayer.cs.slang": "6d895184bad09f3641c3c5c4b0e7f0486e81eca9988bdeacd0c29c0b03ee9289",
+    "Source/HRender/Shaders/SSPM/ResolveFlux.cs.slang": "e6db2cc9b24df2f68db68cb0e1884bad2edb9b5e8e1620eca1d2225e02a6e1c8",
+    "Source/HRender/Shaders/SSPM/ResolveReceiverLayer.cs.slang": "3204060cda8a0965c33f0e7e66ff795ae14bf9be11a0aa9c798c52f16d3a4dbe",
+    "Source/HRender/Shaders/SSPM/ResolveSparseReceivers.cs.slang": "c613a1df6cb9d4dcb370b8f1b97f55f5861ae94496e05e57815588462bdb861e",
+    "Source/HRender/Shaders/SSPM/Scatter.slangh": "e909f647d1d0861d93f22ff7afed44554a47c89225dd5ea4f5804131f7b778ba",
+    "Source/HRender/Shaders/SSPM/SparseReceiverTag.cs.slang": "2ac3d4c0044fd8e6e67a60e26e43767d3ca9e9f7032255c4e2632eafc17dfdc5",
+    "Source/HRender/Shaders/SSPM/Splat.cs.slang": "2dc396a95f1620ca32195844d0c5764f1f41e5c5433b2962ef348f390832c40f",
+    "Source/HRender/Shaders/SSPM/SplitSplat.cs.slang": "a9b89d01e7bb393fcec5047ab894f29b610cefc55f0b56f46574dd17d5ae0340",
+    "Source/HRender/Shaders/SSPM/Surface.slangh": "d03b011b8a4f9ca7bee70556059fbd5043207b3e26188e8883142a2abc6ec832",
+    "Source/HRender/Shaders/SSPM/SurfaceGlobal.cs.slang": "b0746441d57ce59e5fdb07d1b969a240c50a2effa17357a3fba66bdc62505fc8",
+    "Source/HRender/Shaders/SSPM/SurfaceSplat.cs.slang": "d7d82d5716f890f81df08764df495e26c25d7d192678eb7f3e53b50e8e972cc8",
+    "Source/HRender/Shaders/SSPM/WorldBeamGrid.slang": "46b67318b187a2df24aecbcfcad62d661070ea05821fdc0b7bd01468a97723fe",
+    "Source/HRender/Shaders/SSPM/WorldFootprint.slangh": "ded829f89145ff3a78ead1cb2d161631ae6f2afab49f297381fa42dcc6102091",
+    "Source/HRender/Shaders/SSPMAdaptive/Compose.cs.slang": "64c0c849192a72cb93e330d77841b1c588b5d36757a84a3af0749cfca0b0c85e",
+    "Source/HRender/Shaders/SSPMAdaptive/Generate.rt.slang": "9554c8f52a6337685d09e9aef6b158ffcf25c137c486f6cc4ab5f32d0a8e35e2",
+    "Source/HRender/Shaders/SSPMAdaptive/Resolve.cs.slang": "8b0fc0c6f9505d0f8cd9358c1635bec3710b7bb6404b6d10f5370fe17357c02d",
+    "Source/HRender/Shaders/SSPMAdaptive/SurfaceEstimate.cs.slang": "3dffc2482589bf817972b71ef8b9248059e8cd18ef1e7898fa8f0f47a30bda98",
+    "Source/HRender/Shaders/SSPMAdaptiveV6/AuxBuild.cs.slang": "2a8e7deb41d33d950815d90b46583151bcfaf44c74d557f6afa7c934b0afbec6",
+    "Source/HRender/Shaders/SSPMAdaptiveV6/AuxGroupCells.cs.slang": "6170f027dc62043c8e0a4820be031306fca3e461430a7a478f6c0989f2033805",
+    "Source/HRender/Shaders/SSPMAdaptiveV6/AuxiliaryPower.slangh": "3bacf956f74848303d5d6d51cf8ea09015ccd39c5003c66c745cac8d994478c4",
+    "Source/HRender/Shaders/SSPMAdaptiveV6/AuxiliaryTypes.slangh": "4243630939f38cc9a03bd05a51729e5aaa30c0eb3a620a773c53531d37373041",
+    "Source/HRender/Shaders/SSPMAdaptiveV6/AuxPrecisionProbe.cs.slang": "f264a75d7723a12224b43bc14fc2bd2e6f499907ea472dae18e44dc87cc850d0",
+    "Source/HRender/Shaders/SSPMAdaptiveV6/AuxReceiver.slangh": "4ab946a3f68259d2f03cf9e2c7b34c5e7cbcab30d3240992e109b2ad9ffe854b",
+    "Source/HRender/Shaders/SSPMAdaptiveV6/AuxResolve.cs.slang": "11f2351c6a69ee613cb6ce7c25b24e13e44e3bccb47dc87bf4d30e73f275b2d2",
+    "Source/HRender/Shaders/SSPMAdaptiveV6/Compose.cs.slang": "974625667ad9067c5e74609c73a70b26af0b2b588c8953469dfaeac687c2de6a",
+    "Source/HRender/Shaders/SSPMAdaptiveV6/Generate.rt.slang": "947f1c43c916cda874dfc6b5250ac5f511e639c6278077302813afe55a20f787",
+    "Source/HRender/Shaders/SSPMAdaptiveV6/ReceiverQuery.slangh": "0d057f1c819f78f6278afa9e1511d51af7f45d13b3c574f5d0d1205ef76d4aa5",
+    "Source/HRender/Shaders/SSPMAdaptiveV6/Resolve.cs.slang": "4fc8b561636be908f2f9351ab00714d72e8ae2eed9fd64f17eafaa04b81382ba",
+    "Source/HRender/Shaders/SSPMAdaptiveV6/SurfaceEstimate.cs.slang": "34afc0d322bc24e74f43feb966aec551f26b2350c24bb86aaa3f94ecd2f6e6ee",
+    "Source/HRender/Shaders/SSPMQuality/BuildFast.cs.slang": "8874aeeca4f0220063b69cf61ec68aad42df3f5b665d707fc4cc6baf3084d843",
+    "Source/HRender/Shaders/SSPMQuality/Camera.rt.slang": "53219d1f3d3c43656cf6233e5f94882fe2cc247b3a5037f429dd84cdf1316905",
+    "Source/HRender/Shaders/SSPMQuality/Common.slangh": "7688d2c58d963eadc7d033c4825445e2f76008bc8a08fbe60f6af031f32ab244",
+    "Source/HRender/Shaders/SSPMQuality/Compose.cs.slang": "1f821bd8a81eb2d72c81f834416de3f314bd3e96693f8b116c586ac97d2728db",
+    "Source/HRender/Shaders/SSPMQuality/Counters.slangh": "ab3b982181befd87bb2ab87a5590c9d77c449b9bfb87589ac0dd74c1b3bb86c4",
+    "Source/HRender/Shaders/SSPMQuality/DeformWater.cs.slang": "3311d8b1da07936b0b2ced9aec422457f228f8e942efd9084b2530fa96b463f3",
+    "Source/HRender/Shaders/SSPMQuality/FastBins.slangh": "02129880e85bab5356a9a7f920a6cc53d3704f40c017bf2725f70250e0f0c49d",
+    "Source/HRender/Shaders/SSPMQuality/Filter.cs.slang": "7168fa973dc1a20801ad2c28d5f268e1c70717ca5ea46e9d8f345c6edfe0f15f",
+    "Source/HRender/Shaders/SSPMQuality/Gather.cs.slang": "214a6d3bd57403f36916140f465b09d09f694d912fab24f60747a9fc11b1698e",
+    "Source/HRender/Shaders/SSPMQuality/GatherFast.cs.slang": "d02192ee12641741ff6577852db5cc0443d6c4019bd132bdb98ed0a48681bd84",
+    "Source/HRender/Shaders/SSPMQuality/Generate.rt.slang": "969ed21aa9e705960b656e8a638b84778ef2a33b24d8368fd88afa4bfd30825c",
+    "Source/HRender/Shaders/SSPMQuality/KernelProbe.cs.slang": "d417b3f09dae80960ddad94f44087f70b17ec700edb7fe18d85968f2d8205c7b",
+    "Source/HRender/Shaders/SSPMQuality/ReferenceMean.cs.slang": "937d4d0452246928492024a66d7ed857fe6efc5dcf9a7f2c79b9978533a7910c",
+    "Source/HRender/Shaders/SSPMQuality/SurfaceKernel.slangh": "be5659c17b35baeee1d316e0da8320071f79340b2143ca9f9a16a16154924979",
+    "Source/HRender/Shaders/SSPMQuality/Types.slangh": "4d8df2cafeb61a9e73a8e2efc737f949a0a7c88e4798cf8d286b2bae38f975d3",
+    "Source/HRender/Shaders/SSPMRealtime/BuildFast.cs.slang": "8874aeeca4f0220063b69cf61ec68aad42df3f5b665d707fc4cc6baf3084d843",
+    "Source/HRender/Shaders/SSPMRealtime/BuildFootprints.cs.slang": "7d41e3244d56e51b7bed0e20643681ad236564249b498eb753e22bc84c0ae7dc",
+    "Source/HRender/Shaders/SSPMRealtime/Camera.rt.slang": "86f347b591487e6705a86a4e6b88ff3144e05c57d98b4bc7f707fae2ff115c6e",
+    "Source/HRender/Shaders/SSPMRealtime/Common.slangh": "560bf257d7c4271f47349ffdae814178fda271699aa7893ff37aab5253f6cf63",
+    "Source/HRender/Shaders/SSPMRealtime/Compose.cs.slang": "a6936123e22b73873001dd15f84b54f21fdcae8ba969a006302a6f0cfa3cc3d1",
+    "Source/HRender/Shaders/SSPMRealtime/Counters.slangh": "ab3b982181befd87bb2ab87a5590c9d77c449b9bfb87589ac0dd74c1b3bb86c4",
+    "Source/HRender/Shaders/SSPMRealtime/DeformWater.cs.slang": "3311d8b1da07936b0b2ced9aec422457f228f8e942efd9084b2530fa96b463f3",
+    "Source/HRender/Shaders/SSPMRealtime/FastBins.slangh": "02129880e85bab5356a9a7f920a6cc53d3704f40c017bf2725f70250e0f0c49d",
+    "Source/HRender/Shaders/SSPMRealtime/Filter.cs.slang": "7168fa973dc1a20801ad2c28d5f268e1c70717ca5ea46e9d8f345c6edfe0f15f",
+    "Source/HRender/Shaders/SSPMRealtime/Footprint.slangh": "97861886f2e37e9a6b83378cc8432ca280b54fd5dbb6403f0f7ca131f81db661",
+    "Source/HRender/Shaders/SSPMRealtime/FootprintProbe.cs.slang": "5d4f136a88950a7b60d7344263fbeb757d6b476f36b7d5c2cee0b59914059eb6",
+    "Source/HRender/Shaders/SSPMRealtime/Gather.cs.slang": "214a6d3bd57403f36916140f465b09d09f694d912fab24f60747a9fc11b1698e",
+    "Source/HRender/Shaders/SSPMRealtime/GatherFast.cs.slang": "116ca6d705dce614190c047dfcded19d5fd12751e55f7162a0f20aa0a33e9685",
+    "Source/HRender/Shaders/SSPMRealtime/Generate.rt.slang": "850aeae0e61f1e7944c44d63a5979651a2be943bfca220d201d7e1ced65a3521",
+    "Source/HRender/Shaders/SSPMRealtime/KernelProbe.cs.slang": "d417b3f09dae80960ddad94f44087f70b17ec700edb7fe18d85968f2d8205c7b",
+    "Source/HRender/Shaders/SSPMRealtime/Probe.rt.slang": "f0ad40cdcfac82ee28fe2a7f2498e0c69f9a80b75692055532699ac51723e2e9",
+    "Source/HRender/Shaders/SSPMRealtime/ReferenceMean.cs.slang": "937d4d0452246928492024a66d7ed857fe6efc5dcf9a7f2c79b9978533a7910c",
+    "Source/HRender/Shaders/SSPMRealtime/SurfaceKernel.slangh": "be5659c17b35baeee1d316e0da8320071f79340b2143ca9f9a16a16154924979",
+    "Source/HRender/Shaders/SSPMRealtime/Types.slangh": "df58b024d3fa322227c2a65d9a48fa7b954e8c920b546fe6cedb2064e8622887",
+    "Source/HRender/Shaders/VBufferPM/VBufferPM.rt.slang": "56e94367bf0627d9e57529a4e357df0936a96fa3c9464a414f26967782af8fd0",
+    "Source/HRender/Shaders/VBufferPMV6/VBufferPM.rt.slang": "a06263cb89ab1bba1aedefed98b68941f7c2637ae92b1efd2b4ecbbbd29c35ec",
+    "Source/HRender/Passes/SSPM.cpp": "9bc952f4eaf89ea1cbd2ff9ea0a3b24fa0cd4a85b9f4d75f6e3b285b9fdddc58",
+    "Source/HRender/Passes/SSPM.h": "71ab4a022de9f2babe5cfd7a904ca360e55e6249e841dcdb954aea8367f35c8c",
+    "Source/HRender/App/HRenderApp.cpp": "21561352a995dbb1595e33b323e289f66a0f1d2beb92e1a93332948d48f6cba1",
+    "tools/run-sspm-game.ps1": "1367bbc296749a8888b78edbe02523d1ecc5b55d4cb9fdef887fd41612c916c7",
+    "启动HRender-最新版.bat": "3124c90a98a43c2ce69c5a27a839f3095ed66f3ec7957899e68f2c11cf375ec5"
+  }
+}

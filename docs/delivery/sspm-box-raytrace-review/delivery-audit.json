@@ -1,0 +1,63 @@
+{
+  "shaderAndExecutableUnchanged": true,
+  "pythonSyntax": "passed",
+  "gitDiffCheck": "passed",
+  "pdfPages": 5,
+  "allPagesRenderedAndVisuallyInspected": true,
+  "artifacts": {
+    "SSPM-Box-Raytrace-Comparison.pdf": {
+      "bytes": 5433298,
+      "sha256": "67e11f3c8b1a1a2bc30122028fe5ccfce2e6de7181baafc078714de3525d017b"
+    },
+    "measurements.json": {
+      "bytes": 37164,
+      "sha256": "5e03a210367331012e0655760d9b12f30d884896680559c636e95315f53744c8"
+    }
+  },
+  "referenceProvenance": {
+    "commit": "13d871faae88233b327d04cda24022b8bb0093ee",
+    "localPatch": "reference-sampling.patch",
+    "patchSha256": "63151763aaca93066a374646270fcd819e21411008e113b46c0a484ada0e5c50",
+    "patchScope": "Existing seed randomization and SPPM checkpoint export; not modified in this review",
+    "sourceHashes": {
+      "src/integrators/sppm.cpp": "52ab97def7f6bc3001dd0e124781100dfeede0b5a6b984fa425a92a091a9ff01",
+      "src/integrators/bdpt.cpp": "9da0b0531f056d64872e19712405a502392c68d0c3b4a988c30ba97dd7cbd494",
+      "src/samplers/halton.cpp": "0fd1b06e197ad2a9e0a7e5a934efa721d3b955ca73ce12b3c4e40607b4727cab",
+      "src/core/reflection.cpp": "cb26f4efad16d5d479461f0a520f29a1a698794683c3a8ef6078970747ebc2f2"
+    },
+    "executableSha256": "ea53d4c71de8ccfdd8624f9069b9847736ff7f46ceedeb9317608985a99e4870"
+  },
+  "cleanup": [
+    {
+      "path": "E:\\HRenderResults\\SSPM-Box-RT-20261104\\D.jpg",
+      "bytes": 403372,
+      "sha256": "e1db79eb5ad2e50e7caa04631d3deb4e81bb51e186722403dcb8e5c1c93410a4",
+      "reason": "Exact duplicate of D-full.jpg"
+    },
+    {
+      "path": "E:\\HRenderResults\\SSPM-Box-RT-20261104\\sppm128-preview.jpg",
+      "bytes": 439447,
+      "sha256": "3960a84e7db8a228fe59a465a45e76bfede119e6e7f0635e003517ba550e68b8",
+      "reason": "Exact duplicate of sppm128.jpg"
+    },
+    {
+      "path": "E:\\HRenderResults\\SSPM-Box-RT-20261104\\pbrt-sppm-256\\box.iter-256.exr",
+      "bytes": 5334188,
+      "sha256": "1aa7586fbef6acd2a312538157d259dc2fb3ec9f99091ba1b2310dddb5eb187a",
+      "reason": "Exact duplicate of pbrt-sppm-256/box.exr"
+    },
+    {
+      "path": "E:\\HRenderResults\\SSPM-Box-RT-20261104\\D-indirect.exr",
+      "bytes": 18493737,
+      "sha256": "79fcffa27e32481fa12a2d1c94bc28dc5abd9dfa45c4246eabd44f4fba040bb9",
+      "reason": "Redundant current scene component; max RGB difference to D-global 1.1920928955078125e-07"
+    },
+    {
+      "path": "E:\\HRenderResults\\SSPM-Box-RT-20261104\\D-indirect.jpg",
+      "bytes": 244496,
+      "sha256": "2ff161f47146e898cd0b37654c65bfa59d9e31bbadeef3f7b7eabf4b63877b2d",
+      "reason": "Exact duplicate of D-global.jpg"
+    }
+  ],
+  "retainedEvidenceBytes": 94984924
+}

@@ -38,6 +38,9 @@ struct Options
     bool gameConsistentTransport = false;
     bool gameAdaptiveGuide = false;
     bool gameSurfaceGlobal = false;
+    bool gameCausticFootprint = false;
+    uint32_t gameReferenceAlignment = 0;
+    uint32_t gameWorldFootprint = 0;
     bool transportProbe = false;
     float gameGlobalRetention = .3f;
     uint32_t gameRouletteMode = 0;

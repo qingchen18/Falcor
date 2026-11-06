@@ -19,8 +19,9 @@ cd SSPM
 ```
 
 默认构建位置为 `build/windows-vs2022/bin/Release/HRenderNew.exe`。
-双击根目录 **`启动HRender-最新版.bat`** 查看**阶段 C 的近景间接 Global 光照**。在 B 的可变光子引导基础上，C 在同一个可见表面上汇总本帧的间接光子，减少方块和后墙的红绿颗粒。默认分辨率 1920×1080，每帧 260 万条光路，最多 10 次反弹。
-要在同一镜头对照，展开 `Version comparisons`，在 `C / surface Global` 和 `B / adaptive guiding` 之间切换。独立启动时，10 对应 B，09 对应 A，08 对应 V3，07 对应 V2。见[历史启动入口](历史启动入口/README.md)。
+双击根目录 **`启动HRender-最新版.bat`** 查看**阶段 F 的世界表面焦散版本**。默认 1920×1080，每帧 260 万条光路，最多 24 段；更深的路径补回原 10 段上限截掉的间接光。F 把焦散核固定在真实接收面，取消屏幕轴长上限与点核切换。宽核在 4×4 网格上求值，细核和不适合插值的物体边缘保持完整分辨率；没有调整曝光、降低光子预算或处理最终 RGB 图像。
+阶段 D 的光子引导每帧依据场景和灯光重建，同一种子下的发射分布在相机运动时保持一致。间接 Global 的粗层积分采用射线验证的真实表面面积，降低屏幕分块和遮挡切换造成的跳变。近景残余彩色斑块、局部亮点及折射后的接收表示仍需改进，验收数据分别记录单帧误差与运动波动。
+要在同一镜头对照，展开 `Version comparisons`，切换 `F / world caustics` 和 `E / reference alignment`；预设会恢复各自的路径上限。独立启动时，13 对应 E，12 对应 D，11 对应 C，10 对应 B，09 对应 A。见[历史启动入口](历史启动入口/README.md)。
 主面板保留当前版本、FPS、Global/Caustic与光子预算；版本对照、诊断、场景和相机设置默认折叠。早期V3表面支持实验不再作为普通菜单选项。
 启动脚本也可从项目外目录调用；依赖和场景路径按项目位置解析。
 
@@ -38,10 +39,14 @@ cd SSPM
 | `sspm-v6` | 接收面覆盖、交叉拟合带宽与性能研究 | 不使用 NRD；历史模式与失败边界见对应报告 |
 | `sspm-quality` | Q0–Q6 质量与物理参考实验 | 部分配置含重建、静态累积或历史；不是游戏主线 |
 | `sspm-realtime` | RT0–RT2 单帧与 BSDF 消融 | 无 NRD；足迹实验未通过质量和性能目标 |
-| `sspm-game` | 逐帧光子主线，默认 BAT 启用阶段 C | 逐帧新光子，无 NRD、图像降噪和历史光照 |
+| `sspm-game` | 逐帧光子主线，默认 BAT 启用阶段 F | 逐帧新光子，无 NRD、图像降噪和历史光照 |
 
 ## 文档与验证
 
+- [阶段 F 画质与性能回退修复 PDF](docs/delivery/sspm-world-footprint-f/SSPM-World-Footprint-F.pdf) · [单帧、运动与性能数据](docs/delivery/sspm-world-footprint-f/measurements.json)
+- [阶段 G 容量修正与绘制优化 PDF](docs/delivery/sspm-beam-performance-g/SSPM-Beam-Performance-G.pdf) · [对照与性能数据](docs/delivery/sspm-beam-performance-g/measurements.json)
+- [阶段 E 同机位离线参考对齐 PDF](docs/delivery/sspm-reference-alignment-e/SSPM-Reference-Alignment-E.pdf) · [单帧、运动与性能数据](docs/delivery/sspm-reference-alignment-e/measurements.json)
+- [阶段 D 盒面白点、斜视地面、焦散线宽与性能验收](docs/delivery/sspm-caustic-surface-d/SSPM-Caustic-Surface-D.pdf) · [分区、运动与性能数据](docs/delivery/sspm-caustic-surface-d/measurements.json)
 - [阶段 C 内部表面彩噪验收 PDF](docs/delivery/sspm-surface-global-c/SSPM-Surface-Global-C.pdf) · [实测数据](docs/delivery/sspm-surface-global-c/measurements.json)
 - [盒面白点与移动闪烁诊断](docs/delivery/sspm-box-white-review-c/SSPM-C-Box-White-Spots.pdf) · [分量与运动对照](docs/delivery/sspm-box-white-review-c/analysis.json) · [静止亮点复查](docs/delivery/sspm-box-white-review-c/static-peak-check.json)
 - [阶段 B 单帧对照与推镜验收 PDF](docs/delivery/sspm-adaptive-guiding-b/SSPM-Adaptive-Guiding-B-20261102.pdf) · [实测数据](docs/delivery/sspm-adaptive-guiding-b/measurements.json)
