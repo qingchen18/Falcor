@@ -41,6 +41,11 @@ struct Options
     bool gameCausticFootprint = false;
     uint32_t gameReferenceAlignment = 0;
     uint32_t gameWorldFootprint = 0;
+    uint32_t gameStructuredCaustics = 0;
+    uint32_t gameFluxField = 0;
+    float diagnosticBeamScale = 1.f;
+    bool gameBeamAggregation = false;
+    uint32_t gameBeamAggregationLimit = 1u << 25;
     bool transportProbe = false;
     float gameGlobalRetention = .3f;
     uint32_t gameRouletteMode = 0;

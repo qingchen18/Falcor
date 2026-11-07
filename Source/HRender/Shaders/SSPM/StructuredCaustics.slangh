@@ -1,0 +1,17 @@
+// I 原型：光源参数域的有限单元。只有完整通过连续性检查的单元才替代 G。
+struct StructuredVertex
+{
+    float3 position;
+    uint receiver; // instance + 1；0 表示不支持该光路。
+    float3 normal;
+    uint water;
+    float3 weight; // 确定性透射分量的 importance 权重，包括 Fresnel。
+    uint padding;
+};
+
+uint structuredVertexIndex(uint2 cell, uint corner, uint resolution)
+{
+    const uint2 offsets[5] = {uint2(0,0),uint2(2,0),uint2(2,2),uint2(0,2),uint2(1,1)};
+    uint2 p = cell * 2u + offsets[corner];
+    return p.y * (2u * resolution + 1u) + p.x;
+}

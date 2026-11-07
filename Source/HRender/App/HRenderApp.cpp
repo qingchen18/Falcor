@@ -212,6 +212,11 @@ void HRenderApp::configurePipeline(RenderContext* context)
             settings.causticFootprint = game && mOptions.gameCausticFootprint;
             settings.referenceAlignment = game ? mOptions.gameReferenceAlignment : 0u;
             settings.worldFootprint = game ? mOptions.gameWorldFootprint : 0u;
+            settings.structuredCaustics = game ? mOptions.gameStructuredCaustics : 0u;
+            settings.fluxField = game ? mOptions.gameFluxField : 0u;
+            settings.diagnosticBeamScale = game ? mOptions.diagnosticBeamScale : 1.f;
+            settings.beamAggregation = game && mOptions.gameBeamAggregation;
+            settings.beamAggregationLimit = mOptions.gameBeamAggregationLimit;
             settings.profile = mOptions.profileGpu;
             if (game)
             {
@@ -951,6 +956,10 @@ void HRenderApp::saveEvidence(const ref<Fbo>& target, bool snapshot)
                 {"causticFootprint", settings.causticFootprint},
                 {"referenceAlignment", settings.referenceAlignment},
                 {"worldFootprint", settings.worldFootprint},
+                {"structuredCaustics", settings.structuredCaustics},
+                {"fluxField", settings.fluxField},
+                {"diagnosticBeamScale", settings.diagnosticBeamScale},
+                {"beamAggregation", settings.beamAggregation},
                 {"receiverModel", settings.consistentTransport ? "PBRTDiffuse Lambert; arrival independent of continuation" : "historical roughness-based receiver"},
                 {"photonTransport", settings.consistentTransport ? "native BSDF probabilities; importance/flux weights" : "legacy sampling weights"},
                 {"cameraApproximation", mOptions.gameCameraPolicy == 3u ? "full native BSDF sampling; radiance weights; one camera sample per pixel" :
@@ -1386,6 +1395,10 @@ void HRenderApp::onGuiRender(Gui* gui)
         mOptions.gameCausticFootprint = version >= 11u;
         mOptions.gameReferenceAlignment = version >= 12u ? 3u : 0u;
         mOptions.gameWorldFootprint = version >= 14u ? 2u : version >= 13u ? 1u : 0u;
+        mOptions.gameBeamAggregation = false;
+        mOptions.gameStructuredCaustics = 0u;
+        mOptions.gameFluxField = version == 16u ? 1024u : version == 15u ? 512u : 0u;
+        mOptions.diagnosticBeamScale = 1.f;
         mOptions.samplingMode = consistent ? 0u : 1u;
         mOptions.gameCameraPolicy = consistent ? 1u : 2u;
         mOptions.gameCutawayCamera = false;
@@ -1418,8 +1431,8 @@ void HRenderApp::onGuiRender(Gui* gui)
     {
         if (mOptions.renderer == "sspm-game")
         {
-            uint32_t version = mOptions.gameWorldFootprint>=2u ? 14u : mOptions.gameWorldFootprint ? 13u : mOptions.gameReferenceAlignment ? 12u : mOptions.gameCausticFootprint ? 11u : mOptions.gameSurfaceGlobal ? 10u : mOptions.gameAdaptiveGuide ? 9u : mOptions.gameConsistentTransport ? 8u : mOptions.gameSurfaceBoundary;
-            Gui::DropdownList versions = {{14, "G / full-capacity caustics"}, {13, "F / previous world caustics"}, {12, "E / reference alignment"}, {11, "D / caustic footprint"}, {10, "C / surface Global"}, {9, "B / adaptive guiding"}, {8, "A / fixed guiding"}, {7, "V3 / thesis comparison"}, {4, "V2 / previous"}};
+            uint32_t version = mOptions.gameFluxField == 1024u ? 16u : mOptions.gameFluxField ? 15u : mOptions.gameWorldFootprint>=2u ? 14u : mOptions.gameWorldFootprint ? 13u : mOptions.gameReferenceAlignment ? 12u : mOptions.gameCausticFootprint ? 11u : mOptions.gameSurfaceGlobal ? 10u : mOptions.gameAdaptiveGuide ? 9u : mOptions.gameConsistentTransport ? 8u : mOptions.gameSurfaceBoundary;
+            Gui::DropdownList versions = {{15, "J512 / current default"}, {16, "J1024 / finer field comparison"}, {14, "G / full-capacity comparison"}, {13, "F / previous world caustics"}, {12, "E / reference alignment"}, {11, "D / caustic footprint"}, {10, "C / surface Global"}, {9, "B / adaptive guiding"}, {8, "A / fixed guiding"}, {7, "V3 / thesis comparison"}, {4, "V2 / previous"}};
             if (version < 7u && version != 4u) versions.push_back({version, "Historical / custom"});
             if (comparisons.dropdown("Version", versions, version)) applyGamePreset(version);
             if (comparisons.button("Restore selected defaults")) applyGamePreset(version);
@@ -1494,6 +1507,11 @@ int runMain(int argc, char** argv)
     args::Flag gameCausticFootprint(parser, "", "Use continuous surface-aware primary caustic footprints.", {"game-caustic-footprint"});
     args::ValueFlag<uint32_t> gameReferenceAlignment(parser, "mode", "Reference alignment: bit 0 full-path sequence, bit 1 single beam reconstruction.", {"game-reference-alignment"}, 0u);
     args::ValueFlag<uint32_t> gameWorldFootprint(parser, "mode", "World caustics: 0 E, 1 historical F, 2 G, 3 full-capacity diagnostic control.", {"game-world-footprint"}, 0u);
+    args::ValueFlag<float> diagnosticBeamScale(parser, "scale", "Diagnostic same-record footprint scale (0.5..4), not a rendering preset.", {"diagnostic-beam-scale"}, 1.f);
+    args::ValueFlag<uint32_t> gameFluxField(parser, "resolution", "J experimental surface flux field; 0 disabled, 512 or 1024.", {"game-flux-field"}, 0u);
+    args::ValueFlag<uint32_t> gameStructuredCaustics(parser, "resolution", "I experimental source-domain caustic mesh; 0 disabled, 32..1024 grid.", {"game-structured-caustics"}, 0u);
+    args::Flag gameBeamAggregation(parser, "", "H experimental interior kernel aggregation; retains G boundary evaluation.", {"game-beam-aggregation"});
+    args::ValueFlag<uint32_t> gameBeamAggregationLimit(parser, "capacity", "H diagnostic effective boundary capacity, 1..33554432.", {"game-beam-aggregation-limit"}, 1u<<25);
     args::Flag transportProbe(parser, "", "GPU transport contracts; requires TransportProbe.pyscene.", {"transport-probe"});
     args::ValueFlag<uint32_t> photonBounces(parser,"count","SSPM photon segments; camera path limit is independent.",{"photon-max-bounces"},10u);
     args::ValueFlag<uint32_t> photonSequence(parser,"mode","0 legacy reset, 1 continuous, 2 stable light samples with fresh tracing.",{"game-photon-sequence"},0u);
@@ -1624,6 +1642,11 @@ int runMain(int argc, char** argv)
     options.gameCausticFootprint = bool(gameCausticFootprint);
     options.gameReferenceAlignment = args::get(gameReferenceAlignment);
     options.gameWorldFootprint = args::get(gameWorldFootprint);
+    options.gameStructuredCaustics = args::get(gameStructuredCaustics);
+    options.gameFluxField = args::get(gameFluxField);
+    options.diagnosticBeamScale = args::get(diagnosticBeamScale);
+    options.gameBeamAggregation = bool(gameBeamAggregation);
+    options.gameBeamAggregationLimit = args::get(gameBeamAggregationLimit);
     options.transportProbe = bool(transportProbe);
     if (options.gameConsistentTransport && !gameCamera) options.gameCameraPolicy = 1;
     options.photonMaxBounces=args::get(photonBounces);options.gamePhotonSequence=args::get(photonSequence);

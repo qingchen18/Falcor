@@ -1,5 +1,7 @@
 #pragma once
 #include "Pipeline/RenderPass.h"
+#include "StructuredCaustics.h"
+#include "SurfaceFluxField.h"
 #include "Core/API/GpuTimer.h"
 #include "Core/Pass/RasterPass.h"
 #include <nlohmann/json.hpp>
@@ -37,6 +39,11 @@ public:
         bool causticFootprint = false; // D：在主接收面连续沉积本帧焦散通量。
         uint32_t referenceAlignment = 0; // E：位 0 为整条光路低差异采样，位 1 为光束单次重建。
         uint32_t worldFootprint = 0; // 0 E，1 F 历史对照，2 G，3 为无剔除/专用路径的足量容量验证对照。
+        float diagnosticBeamScale = 1.f; // Same-record footprint scaling benchmark only.
+        uint32_t fluxField = 0; // J experimental surface field resolution; 0 preserves G.
+        uint32_t structuredCaustics = 0; // I 实验：源域网格边长，0 保留 G。
+        bool beamAggregation = false; // H：当前帧共面内部核系数合并；有色/溢出完整回退 G。
+        uint32_t beamAggregationLimit = 1u << 25; // 诊断可降低有效容量以验证完整回退，不增加实际分配。
         uint32_t rouletteMode = 0; // 0 legacy; 1/2/3 max RGB after that many diffuse events.
         bool stratifiedEmission = false; // Equal-area strata for point / hard-spot directions.
         uint32_t statisticsMode = 1; // 0 off, 1 original atomics, 2 wave-aggregated counters.
@@ -126,6 +133,9 @@ private:
     void bindBoundaryChart(const Falcor::ShaderVar& constants) const;
     void bindCausticKernel(const Falcor::ShaderVar& constants, bool horizontal) const;
     void rasterizeBeams(Falcor::RenderContext* context);
+    void buildBeamAggregation(Falcor::RenderContext* context);
+    void resolveBeamAggregation(Falcor::RenderContext* context);
+    void bindBeamAggregation(const Falcor::ShaderVar& root) const;
     Settings mSettings;
     Statistics mStatistics;
     Falcor::ref<Falcor::Program> mpGenerateProgram;
@@ -155,6 +165,9 @@ private:
     Falcor::ref<Falcor::Buffer> mpGlobalPageFluxArea;
     Falcor::ref<Falcor::Buffer> mpBeamRecords, mpBeamDrawArgs;
     Falcor::ref<Falcor::ComputePass> mpPrepareBeamDraw;
+    std::unique_ptr<StructuredCaustics> mpStructuredCaustics;
+    std::unique_ptr<SurfaceFluxField> mpFluxField;
+    Falcor::ref<Falcor::ComputePass> mpScaleReplay;
     Falcor::ref<Falcor::RasterPass> mpBeamSplat;
     Falcor::ref<Falcor::Fbo> mpBeamFbo;
     Falcor::ref<Falcor::RasterPass> mpBeamMask;
@@ -165,6 +178,11 @@ private:
     Falcor::ref<Falcor::Buffer> mpBeamClassArgs;
     Falcor::ref<Falcor::Buffer> mpBeamDrawIndices, mpBeamProjection;
     Falcor::ref<Falcor::Buffer> mpBeamReceiverBounds;
+    Falcor::ref<Falcor::Buffer> mpAggregateTiles, mpAggregateBoundary, mpAggregateArgs;
+    Falcor::ref<Falcor::Texture> mpAggregateC0, mpAggregateC1;
+    Falcor::ref<Falcor::Fbo> mpAggregateFbo;
+    Falcor::ref<Falcor::RasterPass> mpAggregateSplat, mpAggregateBoundarySplat;
+    Falcor::ref<Falcor::ComputePass> mpAggregateBuild, mpAggregatePrepare, mpAggregateResolve;
     Falcor::ref<Falcor::ComputePass> mpClearBeamBounds, mpGatherBeamBounds;
     Falcor::ref<Falcor::ComputePass> mpClassifyBeamFlux, mpPrepareBeamClasses;
     Falcor::ref<Falcor::RasterPass> mpBeamColorSplat;

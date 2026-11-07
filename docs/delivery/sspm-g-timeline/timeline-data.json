@@ -1,0 +1,204 @@
+{
+  "samples": 128,
+  "warmupPerRun": 16,
+  "runs": 2,
+  "metric": "pooled arithmetic mean of warm GPU timer durations, ordered by source; reconstructed schematic, not absolute GPU start timestamps",
+  "stages": {
+    "clearMs": 0.202456,
+    "traceDepositMs": 22.577399999999997,
+    "resolveMs": 0.345888,
+    "densityMs": 59.025952,
+    "projectionMs": 0.9648479999999999,
+    "composeMs": 0.000216,
+    "receiverCoverageMs": 1.9842639999999998
+  },
+  "beams": {
+    "maskMs": 1.072272,
+    "fineMs": 46.552167999999995,
+    "edgeMs": 2.2670239999999997,
+    "coarseMs": 6.287768
+  },
+  "passes": {
+    "VBufferPM": 1.7529519999999998,
+    "SSPM": 85.166024
+  },
+  "sceneMs": 0.715306,
+  "densityOtherMs": 2.846720000000005,
+  "sspmUnassignedMs": 0.06499999999999773,
+  "measuredGpuTotalMs": 87.63428199999998,
+  "sourceReports": [
+    {
+      "path": "E:\\HRenderResults\\SSPM-Receiver-Culling-G-20261106\\final-performance\\0\\G-front\\result.json",
+      "sha256": "3df113440b07bac4c56849a0073dcc09749c36e77808d0ef00e0a07a32a2e31f"
+    },
+    {
+      "path": "E:\\HRenderResults\\SSPM-Receiver-Culling-G-20261106\\final-performance\\1\\G-front\\result.json",
+      "sha256": "06cd41ad369b1f9e3ef16ef6f6a2cf4728f21c6ba2ba0a024d769e44899db63d"
+    }
+  ],
+  "recordCounts": {
+    "mode": 7,
+    "capacityPatches": 16384,
+    "scope": "Current-frame geometry-selected 8x8 receiver patches; real photon packets, no radiance history or image denoising.",
+    "projection": "six orthographic surface charts, sparse geometry only",
+    "matchedWorldBandwidth": true,
+    "matchedWorldIndirectBandwidth": false,
+    "separableWorldGlobalDensity": true,
+    "nearFieldSurfaceSupport": true,
+    "surfaceGlobal": true,
+    "geometryValidatedGlobalSupport": true,
+    "causticFootprint": true,
+    "referenceAlignment": 3,
+    "worldFootprint": 2,
+    "beamReconstruction": "World-surface normalized optical kernel; perspective-correct rasterization; no screen-space axis cap or point/beam blend",
+    "beamStorageBytes": 166400032,
+    "beamRecordsRequested": 2072560,
+    "beamRecordsDrawn": 2072560,
+    "beamRecordsOverflow": 0,
+    "exactMonochromeFlux": {
+      "enabled": true,
+      "scalarRecords": 2072560,
+      "colorRecords": 0,
+      "fineDrawRecords": 1953772,
+      "wideDrawRecords": 334008,
+      "extraBytes": 60813040
+    },
+    "beamVisibility": "Footprint overlap with per-pixel surface validation, independent of center visibility",
+    "surfaceGlobalPageBytes": 262144,
+    "nearDirectionResolution": 1024,
+    "minimumNearNarrowHalfCells": 0.0,
+    "nearNarrowPolicy": "World-space minimum support on compatible primary receivers; screen-space point fallback only on record overflow",
+    "nearFieldCameraPolicy": "first diffuse camera hit only; refracted and reflected paths retain V2",
+    "directionResolution": 512,
+    "planeSlotsPerTile": 8,
+    "chartCenterWorld": [
+      0.0,
+      0.9953830242156982,
+      0.0
+    ],
+    "chartSideWorld": 2.0293262004852295,
+    "chartCellSizeWorld": 0.003963527735322714,
+    "worldBandwidthMetric": "inverse local projection Jacobian diagonal; cell-integrated positive weights; bounded halo, minimum half cell",
+    "worldChartsActive": true,
+    "requestedPatches": 24525,
+    "planeSlotCollisions": 0,
+    "affectedTerminalPixels": 176673,
+    "capacityOverflow": 8141,
+    "validReceiverCells": 974830,
+    "cellsWithPhotonFlux": 439820
+  },
+  "guiding": {
+    "enabled": true,
+    "pilotRays": 162496,
+    "mainRays": 2437504,
+    "requestedTotalRays": 2600000,
+    "actualTotalRays": 2600000,
+    "directionBinsPerLight": 4096,
+    "adaptiveMixture": true,
+    "viewIndependentProposal": true,
+    "guideMixtureWeight": 0.75,
+    "scope": "Independent current-frame pilot, no deposits; main photons divide by complete mixture PDF; no lighting history.",
+    "lights": [
+      {
+        "lightID": 0,
+        "pilotHits": 90083,
+        "occupiedBins": 2447,
+        "validCdf": true,
+        "cdfFingerprint": "8753594682631659652",
+        "specularPrefixHits": 90083,
+        "directHits": 51002,
+        "guideMixtureWeight": 0.75,
+        "model": "specular prefix"
+      }
+    ],
+    "validReceiverSamples": 16129,
+    "weightedNearDemand": 0.0
+  },
+  "camera": {
+    "position": [
+      -1.0326298252039123e-06,
+      0.9909440279006958,
+      6.838789939880371
+    ],
+    "target": [
+      -8.81633809513005e-07,
+      0.9909440279006958,
+      0.0
+    ],
+    "focalLength": 66.0,
+    "aspectRatio": 1.7777777910232544,
+    "viewProjectionIndexedRows": [
+      [
+        3.09375,
+        0.0,
+        6.830798326973309e-08,
+        2.7275546017335728e-06
+      ],
+      [
+        0.0,
+        5.499999523162842,
+        0.0,
+        -5.450191974639893
+      ],
+      [
+        2.2081554362785027e-08,
+        0.0,
+        -1.0000998973846436,
+        6.7394633293151855
+      ],
+      [
+        2.2079346351233653e-08,
+        0.0,
+        -0.9999999403953552,
+        6.838789463043213
+      ]
+    ],
+    "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+  },
+  "windowFront": {
+    "medianMs": 83.20500003173947,
+    "p95Ms": 97.07370003452523,
+    "fpsFromMedian": 12.018508498510172,
+    "samples": 255,
+    "records": {
+      "beamRecordsRequested": 2072560,
+      "beamRecordsDrawn": 2072560,
+      "beamRecordsOverflow": 0
+    }
+  },
+  "windowFFront": {
+    "medianMs": 62.05269997008145,
+    "p95Ms": 65.3029699693434,
+    "fpsFromMedian": 16.115334231744107,
+    "samples": 255,
+    "records": {
+      "beamRecordsRequested": 2072560,
+      "beamRecordsDrawn": 1048576,
+      "beamRecordsOverflow": 1023984
+    }
+  },
+  "windowSource": {
+    "path": "E:\\HRenderResults\\SSPM-Receiver-Culling-G-20261106\\final-windows\\windows.json",
+    "sha256": "262491276b24314eb1fed3b9e874dfd63b2c184f279ae8e7e9712ec53e731649"
+  },
+  "adapter": "NVIDIA GeForce RTX 4070 Laptop GPU",
+  "photonCount": 2600000,
+  "photonMaxBounces": 24,
+  "userScreenshot": {
+    "fps": 13.7,
+    "frameMs": 72.98,
+    "source": "E:/BuildTmp/codex-clipboard-6453c443-7094-4213-bea1-647fcca5ee87.png"
+  },
+  "userHistoricalReference": {
+    "fps": 80,
+    "derivedFrameMs": 12.5,
+    "sameConditionsMeasured": false
+  },
+  "limits": [
+    "User screenshot camera is not a matched benchmark camera.",
+    "Timers exclude display blit, GUI, Present, driver/CPU waits; these are not inferred by subtraction.",
+    "Photon trace/deposit includes pilot, guide building, main tracing and photon deposition; no separate pilot timer.",
+    "Fine raster timing includes vertex, surface tests, kernel integration and blending; individual hardware costs not isolated.",
+    "Nested density/beam stages are never added to parent durations twice."
+  ]
+}

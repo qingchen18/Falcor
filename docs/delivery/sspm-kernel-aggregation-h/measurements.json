@@ -1,0 +1,647 @@
+{
+  "stage": "H experimental 4x4 interior quadratic-kernel aggregation",
+  "verdict": "Quality parity passed in sampled views; performance target failed; default remains G.",
+  "adapter": "NVIDIA GeForce RTX 4070 Laptop GPU",
+  "configuration": {
+    "resolution": [
+      1920,
+      1080
+    ],
+    "emittedPaths": 2600000,
+    "maxSegments": 24,
+    "seed": 1337,
+    "NRD": false,
+    "imageDenoising": false,
+    "lightingHistory": false,
+    "filmAccumulation": false,
+    "VR": false
+  },
+  "qualityParityAgainstG": {
+    "front": {
+      "relativeL2": 0.0004287875778475696,
+      "meanChange": -1.7013426498735384e-06,
+      "maxAbsolute": 0.01956474781036377,
+      "newZeroPixels": 0
+    },
+    "nearbox": {
+      "relativeL2": 1.7434738766773612e-05,
+      "meanChange": -3.290833006097671e-08,
+      "maxAbsolute": 0.0008745193481445312,
+      "newZeroPixels": 0
+    },
+    "floor": {
+      "relativeL2": 4.7761388684124126e-06,
+      "meanChange": 8.054215960839883e-09,
+      "maxAbsolute": 0.0002956390380859375,
+      "newZeroPixels": 0
+    }
+  },
+  "cameras": {
+    "front": {
+      "position": [
+        -1.0326298252039123e-06,
+        0.9909440279006958,
+        6.838789939880371
+      ],
+      "target": [
+        -8.81633809513005e-07,
+        0.9909440279006958,
+        0.0
+      ],
+      "focalLength": 66.0,
+      "aspectRatio": 1.7777777910232544,
+      "viewProjectionIndexedRows": [
+        [
+          3.09375,
+          0.0,
+          6.830798326973309e-08,
+          2.7275546017335728e-06
+        ],
+        [
+          0.0,
+          5.499999523162842,
+          0.0,
+          -5.450191974639893
+        ],
+        [
+          2.2081554362785027e-08,
+          0.0,
+          -1.0000998973846436,
+          6.7394633293151855
+        ],
+        [
+          2.2079346351233653e-08,
+          0.0,
+          -0.9999999403953552,
+          6.838789463043213
+        ]
+      ],
+      "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+    },
+    "nearbox": {
+      "position": [
+        0.9994950890541077,
+        0.7115852236747742,
+        0.7678709626197815
+      ],
+      "target": [
+        0.20168665051460266,
+        0.5403322577476501,
+        0.18979302048683167
+      ],
+      "focalLength": 66.0,
+      "aspectRatio": 1.7777777910232544,
+      "viewProjectionIndexedRows": [
+        [
+          1.8150078058242798,
+          0.0016838887240737677,
+          -2.5054008960723877,
+          0.10853488743305206
+        ],
+        [
+          -0.7644991874694824,
+          5.41874885559082,
+          -0.5501903891563416,
+          -2.6693131923675537
+        ],
+        [
+          -0.7978883385658264,
+          -0.17127010226249695,
+          -0.5781357884407043,
+          1.2632824182510376
+        ],
+        [
+          -0.7978085279464722,
+          -0.17125298082828522,
+          -0.5780779719352722,
+          1.3631560802459717
+        ]
+      ],
+      "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+    },
+    "floor": {
+      "position": [
+        0.6200000047683716,
+        0.4699999988079071,
+        0.7400000095367432
+      ],
+      "target": [
+        -0.18000000715255737,
+        0.009999999776482582,
+        -0.7799999713897705
+      ],
+      "focalLength": 66.0,
+      "aspectRatio": 1.7777777910232544,
+      "viewProjectionIndexedRows": [
+        [
+          2.73771595954895,
+          0.0,
+          -1.4409030675888062,
+          -0.6311154961585999
+        ],
+        [
+          -0.6626575589179993,
+          5.312784671783447,
+          -1.2590492963790894,
+          -1.154464602470398
+        ],
+        [
+          -0.4499378204345703,
+          -0.2587142288684845,
+          -0.8548818230628967,
+          0.9331597685813904
+        ],
+        [
+          -0.4498928189277649,
+          -0.258688360452652,
+          -0.8547963500022888,
+          1.0330663919448853
+        ]
+      ],
+      "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+    }
+  },
+  "aggregationCounts": {
+    "front": {
+      "enabled": true,
+      "boundaryTiles": 12351244,
+      "interiorTiles": 1483315,
+      "visitedTiles": 13834559,
+      "overflowFallback": false,
+      "tileSide": 4,
+      "boundaryCapacity": 33554432,
+      "extraBytes": 276729888,
+      "interiorFractionOfVisitedTiles": 0.10721809058026353
+    },
+    "nearbox": {
+      "enabled": true,
+      "boundaryTiles": 2784554,
+      "interiorTiles": 583294,
+      "visitedTiles": 3367848,
+      "overflowFallback": false,
+      "tileSide": 4,
+      "boundaryCapacity": 33554432,
+      "extraBytes": 276729888,
+      "interiorFractionOfVisitedTiles": 0.17319487102743356
+    },
+    "floor": {
+      "enabled": true,
+      "boundaryTiles": 2566150,
+      "interiorTiles": 444404,
+      "visitedTiles": 3010554,
+      "overflowFallback": false,
+      "tileSide": 4,
+      "boundaryCapacity": 33554432,
+      "extraBytes": 276729888,
+      "interiorFractionOfVisitedTiles": 0.14761535584480465
+    }
+  },
+  "inventory": {
+    "front": {
+      "beamRecordsRequested": 2072560,
+      "beamRecordsDrawn": 2072560,
+      "beamRecordsOverflow": 0,
+      "projectedMinorBins": [
+        785984,
+        543774,
+        408794,
+        215229,
+        92607,
+        26172
+      ],
+      "projectedEllipseAreaBins": [
+        33481251.04099969,
+        68048182.87264149,
+        133976179.6836716,
+        191706954.23932284,
+        225205235.61513698,
+        576998778.017914
+      ],
+      "nearPlaneCrossingBeams": 391
+    },
+    "nearbox": {
+      "beamRecordsRequested": 186484,
+      "beamRecordsDrawn": 186484,
+      "beamRecordsOverflow": 0,
+      "projectedMinorBins": [
+        19711,
+        2054,
+        6218,
+        31601,
+        41445,
+        85445
+      ],
+      "projectedEllipseAreaBins": [
+        796320.54213284,
+        450863.0959178375,
+        9183018.356028033,
+        137986371.91620523,
+        455052454.2543978,
+        1415878214158268.2
+      ],
+      "nearPlaneCrossingBeams": 2160
+    },
+    "floor": {
+      "beamRecordsRequested": 258066,
+      "beamRecordsDrawn": 258066,
+      "beamRecordsOverflow": 0,
+      "projectedMinorBins": [
+        0,
+        812,
+        15380,
+        42669,
+        72016,
+        125092
+      ],
+      "projectedEllipseAreaBins": [
+        0.0,
+        259242.56072197403,
+        14212197.600276353,
+        92537804.54098718,
+        390522960.42322177,
+        1.8766403469179238e+18
+      ],
+      "nearPlaneCrossingBeams": 9025
+    }
+  },
+  "primaryGpuTiming": {
+    "G-front": {
+      "clearMs": 0.18181688888888886,
+      "traceDepositMs": 20.336128,
+      "resolveMs": 0.3730773333333333,
+      "densityMs": 54.605397333333336,
+      "projectionMs": 0.7771875555555555,
+      "composeMs": 8.533333333333334e-05,
+      "receiverCoverageMs": 1.8160355555555556,
+      "beam": {
+        "maskMs": 1.0298311111111111,
+        "fineMs": 43.55973688888888,
+        "edgeMs": 1.8672071111111113,
+        "coarseMs": 5.526016
+      },
+      "aggregation": null
+    },
+    "H-front": {
+      "clearMs": 0.1834666666666667,
+      "traceDepositMs": 21.279829333333332,
+      "resolveMs": 0.36551111111111106,
+      "densityMs": 63.07837155555555,
+      "projectionMs": 0.7881955555555555,
+      "composeMs": 5.688888888888889e-05,
+      "receiverCoverageMs": 1.8406399999999996,
+      "beam": {
+        "maskMs": 4.3225884444444445,
+        "fineMs": 48.65174755555555,
+        "edgeMs": 1.7799964444444447,
+        "coarseMs": 5.546695111111111
+      },
+      "aggregation": {
+        "enabled": true,
+        "boundaryTiles": 12351244,
+        "interiorTiles": 1483315,
+        "visitedTiles": 13834559,
+        "overflowFallback": false,
+        "tileSide": 4,
+        "boundaryCapacity": 33554432,
+        "extraBytes": 276729888
+      }
+    },
+    "G-nearbox": {
+      "clearMs": 0.17928533333333332,
+      "traceDepositMs": 15.336732444444445,
+      "resolveMs": 0.5730986666666666,
+      "densityMs": 15.272248888888889,
+      "projectionMs": 1.4221653333333333,
+      "composeMs": 0.00011377777777777778,
+      "receiverCoverageMs": 4.616049777777777,
+      "beam": {
+        "maskMs": 0.7272959999999998,
+        "fineMs": 2.4655644444444444,
+        "edgeMs": 2.664135111111111,
+        "coarseMs": 7.357838222222223
+      },
+      "aggregation": null
+    },
+    "H-nearbox": {
+      "clearMs": 0.17436444444444443,
+      "traceDepositMs": 15.61921422222222,
+      "resolveMs": 0.583111111111111,
+      "densityMs": 17.49481244444444,
+      "projectionMs": 1.3959395555555556,
+      "composeMs": 2.8444444444444444e-05,
+      "receiverCoverageMs": 4.635221333333333,
+      "beam": {
+        "maskMs": 1.9180373333333334,
+        "fineMs": 3.3947875555555553,
+        "edgeMs": 2.6323057777777774,
+        "coarseMs": 7.436743111111111
+      },
+      "aggregation": {
+        "enabled": true,
+        "boundaryTiles": 2784554,
+        "interiorTiles": 583294,
+        "visitedTiles": 3367848,
+        "overflowFallback": false,
+        "tileSide": 4,
+        "boundaryCapacity": 33554432,
+        "extraBytes": 276729888
+      }
+    },
+    "G-floor": {
+      "clearMs": 0.17925688888888888,
+      "traceDepositMs": 14.782179555555555,
+      "resolveMs": 0.5607253333333333,
+      "densityMs": 16.58166044444444,
+      "projectionMs": 1.351480888888889,
+      "composeMs": 8.533333333333334e-05,
+      "receiverCoverageMs": 3.1482595555555553,
+      "beam": {
+        "maskMs": 0.7360853333333331,
+        "fineMs": 1.7544817777777777,
+        "edgeMs": 3.449685333333333,
+        "coarseMs": 8.757674666666665
+      },
+      "aggregation": null
+    },
+    "H-floor": {
+      "clearMs": 0.1792568888888889,
+      "traceDepositMs": 15.748067555555552,
+      "resolveMs": 0.5631715555555555,
+      "densityMs": 19.616170666666665,
+      "projectionMs": 1.3350684444444445,
+      "composeMs": 5.688888888888889e-05,
+      "receiverCoverageMs": 3.2656497777777775,
+      "beam": {
+        "maskMs": 1.8499982222222222,
+        "fineMs": 2.802176,
+        "edgeMs": 3.653774222222222,
+        "coarseMs": 9.376113777777778
+      },
+      "aggregation": {
+        "enabled": true,
+        "boundaryTiles": 2566150,
+        "interiorTiles": 444404,
+        "visitedTiles": 3010554,
+        "overflowFallback": false,
+        "tileSide": 4,
+        "boundaryCapacity": 33554432,
+        "extraBytes": 276729888
+      }
+    }
+  },
+  "timingScope": "One G-then-H run per pose; 48 frames, first 12 excluded; arithmetic mean of 36 GPU samples. Nested beam substages are already inside densityMs. Not window FPS.",
+  "excludedReverseOrderTiming": {
+    "H-front": {
+      "clearMs": 0.4990008888888889,
+      "traceDepositMs": 37.47490133333333,
+      "resolveMs": 0.46125511111111117,
+      "densityMs": 69.87141688888889,
+      "projectionMs": 2.9975893333333326,
+      "composeMs": 0.0004551111111111112,
+      "receiverCoverageMs": 7.306496,
+      "beam": {
+        "maskMs": 4.815445333333334,
+        "fineMs": 50.72182044444445,
+        "edgeMs": 1.8796657777777774,
+        "coarseMs": 8.200220444444444
+      },
+      "aggregation": {
+        "enabled": true,
+        "boundaryTiles": 12351244,
+        "interiorTiles": 1483315,
+        "visitedTiles": 13834559,
+        "overflowFallback": false,
+        "tileSide": 4,
+        "boundaryCapacity": 33554432,
+        "allocatedBoundaryCapacity": 33554432,
+        "extraBytes": 276729888
+      }
+    },
+    "G-front": {
+      "clearMs": 0.9427057777777779,
+      "traceDepositMs": 41.79763199999999,
+      "resolveMs": 0.4092302222222222,
+      "densityMs": 65.35751111111111,
+      "projectionMs": 2.813127111111111,
+      "composeMs": 0.00048355555555555554,
+      "receiverCoverageMs": 7.884657777777777,
+      "beam": {
+        "maskMs": 1.2551395555555553,
+        "fineMs": 48.22249244444444,
+        "edgeMs": 3.2888604444444445,
+        "coarseMs": 8.940174222222222
+      },
+      "aggregation": null
+    },
+    "H-nearbox": {
+      "clearMs": 0.24948622222222216,
+      "traceDepositMs": 26.772224,
+      "resolveMs": 0.7463822222222221,
+      "densityMs": 22.944312888888888,
+      "projectionMs": 4.918613333333333,
+      "composeMs": 0.0003697777777777778,
+      "receiverCoverageMs": 6.834261333333333,
+      "beam": {
+        "maskMs": 2.3850097777777775,
+        "fineMs": 4.58368,
+        "edgeMs": 2.8999964444444446,
+        "coarseMs": 9.794019555555556
+      },
+      "aggregation": {
+        "enabled": true,
+        "boundaryTiles": 2784554,
+        "interiorTiles": 583294,
+        "visitedTiles": 3367848,
+        "overflowFallback": false,
+        "tileSide": 4,
+        "boundaryCapacity": 33554432,
+        "allocatedBoundaryCapacity": 33554432,
+        "extraBytes": 276729888
+      }
+    },
+    "G-nearbox": {
+      "clearMs": 0.2176853333333333,
+      "traceDepositMs": 24.762794666666665,
+      "resolveMs": 0.8280746666666664,
+      "densityMs": 19.17787022222222,
+      "projectionMs": 4.2374542222222225,
+      "composeMs": 0.0003982222222222222,
+      "receiverCoverageMs": 6.033692444444444,
+      "beam": {
+        "maskMs": 0.7453297777777776,
+        "fineMs": 2.7326577777777783,
+        "edgeMs": 3.2600177777777777,
+        "coarseMs": 9.535203555555556
+      },
+      "aggregation": null
+    },
+    "H-floor": {
+      "clearMs": 0.2669795555555555,
+      "traceDepositMs": 22.956145777777778,
+      "resolveMs": 0.7581013333333334,
+      "densityMs": 24.153343999999997,
+      "projectionMs": 4.726072888888889,
+      "composeMs": 0.00039822222222222223,
+      "receiverCoverageMs": 4.942677333333333,
+      "beam": {
+        "maskMs": 2.4203377777777777,
+        "fineMs": 3.8928782222222216,
+        "edgeMs": 3.7021013333333324,
+        "coarseMs": 11.378688
+      },
+      "aggregation": {
+        "enabled": true,
+        "boundaryTiles": 2566150,
+        "interiorTiles": 444404,
+        "visitedTiles": 3010554,
+        "overflowFallback": false,
+        "tileSide": 4,
+        "boundaryCapacity": 33554432,
+        "allocatedBoundaryCapacity": 33554432,
+        "extraBytes": 276729888
+      }
+    },
+    "G-floor": {
+      "clearMs": 0.2428871111111111,
+      "traceDepositMs": 23.34071466666667,
+      "resolveMs": 0.7539484444444443,
+      "densityMs": 21.599544888888882,
+      "projectionMs": 4.418446222222222,
+      "composeMs": 0.00039822222222222223,
+      "receiverCoverageMs": 4.5571982222222225,
+      "beam": {
+        "maskMs": 0.8840533333333332,
+        "fineMs": 2.1138204444444444,
+        "edgeMs": 4.086641777777777,
+        "coarseMs": 11.256462222222224
+      },
+      "aggregation": null
+    }
+  },
+  "excludedReverseOrderReason": "DeltaForceClient-Win64-Shipping.exe started 2026-11-06 22:10:38 +08:00; reverse run ended 22:21:26. Primary run ended 21:58:11 before this game process. Excluded reverse run is not an independent performance acceptance.",
+  "contracts": {
+    "motion": {
+      "samples": [
+        {
+          "relativeL2": 1.743420675862248e-05,
+          "meanChange": -3.32096772304169e-08,
+          "newZeroPixels": 0
+        },
+        {
+          "relativeL2": 8.440276035641114e-06,
+          "meanChange": -1.1220115281318499e-08,
+          "newZeroPixels": 0
+        },
+        {
+          "relativeL2": 8.439988590722037e-06,
+          "meanChange": -1.1905828323222067e-08,
+          "newZeroPixels": 0
+        }
+      ],
+      "frames": 17,
+      "aggregation": {
+        "enabled": true,
+        "boundaryTiles": 3029739,
+        "interiorTiles": 632059,
+        "visitedTiles": 3661798,
+        "overflowFallback": false,
+        "tileSide": 4,
+        "boundaryCapacity": 33554432,
+        "allocatedBoundaryCapacity": 33554432,
+        "extraBytes": 276729888
+      }
+    },
+    "colored": {
+      "samples": [
+        {
+          "relativeL2": 6.751731074384072e-08,
+          "meanChange": 3.1742164452452926e-11,
+          "newZeroPixels": 0
+        }
+      ],
+      "frames": 1,
+      "aggregation": {
+        "enabled": true,
+        "boundaryTiles": 0,
+        "interiorTiles": 0,
+        "visitedTiles": 0,
+        "overflowFallback": false,
+        "tileSide": 4,
+        "boundaryCapacity": 33554432,
+        "allocatedBoundaryCapacity": 33554432,
+        "extraBytes": 276729888
+      }
+    },
+    "overflow": {
+      "samples": [
+        {
+          "relativeL2": 7.188551630747592e-08,
+          "meanChange": 8.942091511698891e-10,
+          "newZeroPixels": 0
+        }
+      ],
+      "frames": 1,
+      "aggregation": {
+        "enabled": true,
+        "boundaryTiles": 2784554,
+        "interiorTiles": 583294,
+        "visitedTiles": 3367848,
+        "overflowFallback": true,
+        "tileSide": 4,
+        "boundaryCapacity": 1,
+        "allocatedBoundaryCapacity": 33554432,
+        "extraBytes": 276729888
+      }
+    },
+    "upward": {
+      "samples": [
+        {
+          "relativeL2": 2.9376874899075328e-05,
+          "meanChange": 2.8784495942346666e-07,
+          "newZeroPixels": 0
+        }
+      ],
+      "frames": 1,
+      "aggregation": {
+        "enabled": true,
+        "boundaryTiles": 3266451,
+        "interiorTiles": 490717,
+        "visitedTiles": 3757168,
+        "overflowFallback": false,
+        "tileSide": 4,
+        "boundaryCapacity": 33554432,
+        "allocatedBoundaryCapacity": 33554432,
+        "extraBytes": 276729888
+      }
+    },
+    "lifecycleCompleted": true
+  },
+  "defaultLauncherChanged": false,
+  "extraGpuPayloadBytes": 276729888,
+  "limits": [
+    "No new ground-truth render; this phase compares H with current G, retaining existing G bias.",
+    "Motion check samples frames 1, 9 and 17 of one 17-frame translate-and-turn path; no complete flicker or long-video acceptance.",
+    "Eligible subset is neutral-flux, safe-projection, planar primary geometry, fine/coarse transition footprints; remaining work follows G.",
+    "Visited tile counts are recorded after early geometric and UV rejection, not all raster fragments or all scene work.",
+    "Projected ellipse areas are unclipped geometric proxies; near-plane singularities make them unsuitable as actual GPU workload.",
+    "Quality parity uses one fixed seed, not arbitrary-scene mathematical or perceptual equivalence.",
+    "Resource bytes exclude driver alignment, allocator overhead and shader caches."
+  ],
+  "gitHead": "370c2a481d569405eb55ac4ff96af8916099b3ba",
+  "workingTreeChangesIncluded": true,
+  "runtimeExecutableSHA256": "108e99460e248914bf1ee75a8b92098cd555526455861c3ebbbaf7c6855a62ec",
+  "sourceSHA256": {
+    "Source/HRender/App/HRenderApp.cpp": "99054af75abde7ea0bf9e98ff9786b9a4591aaf7f5b7dc9be6e0e7b8b0c3bb04",
+    "Source/HRender/App/HRenderApp.h": "487ae27b9a19e274a5aaa78ff410e46caef85f38b7ad2508cd728fc4852f00dd",
+    "Source/HRender/Passes/SSPM.cpp": "b661a02c3c7965323970c447b16d61c4929f3f237f9d8267134fe4159be395e1",
+    "Source/HRender/Passes/SSPM.h": "aea17fe6fb73f2928c91b709104fc5ccb5479d01fd66e88c573f2cbb566acd6c",
+    "Source/HRender/Shaders/SSPM/CausticBeamSplat.slang": "e14ea5711c1376718d056f95827e62ef8d42432849fdab49acb7215ca7cab22b",
+    "Source/HRender/Shaders/SSPM/BeamAggregation.slangh": "9a5c1ea73b6e918123258d1448e1a20e010cc6a3eccb3afa06b790f92c00f459",
+    "tests/hrender/run_beam_aggregation_h.py": "04b3d72b1843b3af82a3ead1831f110ec76b7f86c58c7ea1f90a7e8415cd2163",
+    "tools/quality/build_beam_aggregation_h_report.py": "377008530c65f7c81a26c524e98e934aac62412fc3e0669c2d0778276a7b4e46",
+    "启动HRender-最新版.bat": "3124c90a98a43c2ce69c5a27a839f3095ed66f3ec7957899e68f2c11cf375ec5",
+    "tools/run-sspm-game.ps1": "1367bbc296749a8888b78edbe02523d1ecc5b55d4cb9fdef887fd41612c916c7"
+  },
+  "allDeployedShaderHashesMatch": true,
+  "evidenceRoot": "E:/HRenderResults/SSPM-Kernel-Aggregation-H-20261106"
+}

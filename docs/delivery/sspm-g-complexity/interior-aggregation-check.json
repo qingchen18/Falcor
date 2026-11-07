@@ -1,0 +1,25 @@
+{
+  "purpose": "CPU FP64 mathematical check, not an implementation or performance benchmark",
+  "seed": 1337,
+  "kernelCount": 512,
+  "pixelCount": 512,
+  "directKernelPixelPairs": 262144,
+  "coefficientCountPerChannel": 6,
+  "maxAbsoluteError": 3.979039320256561e-13,
+  "maxRelativeError": 2.401907293121293e-15,
+  "conditions": [
+    "All kernels fully contain every tested pixel parallelogram",
+    "Shared planar coordinates, arbitrary ellipse centers, axes, orientation and RGB flux",
+    "Uniform pixel parallelogram integral of the unclipped interior quadratic"
+  ],
+  "notValidated": [
+    "Ellipse boundaries",
+    "GPU FP32 cancellation",
+    "Perspective and derivative parity with shaders",
+    "Surface boundaries",
+    "Fine/coarse transition",
+    "Node build and accumulation cost",
+    "Real scene eligible fraction",
+    "GPU speedup"
+  ]
+}

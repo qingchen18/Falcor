@@ -1,0 +1,1540 @@
+{
+  "stage": "I experimental source-domain caustic mesh, continuous P1 density",
+  "verdict": "Not accepted: motion instability and local reference error regress. Default remains G.",
+  "measurementDates": [
+    "2026-11-06",
+    "2026-11-07"
+  ],
+  "adapter": "NVIDIA GeForce RTX 4070 Laptop GPU",
+  "configuration": {
+    "resolution": [
+      1920,
+      1080
+    ],
+    "originalEmittedPaths": 2600000,
+    "maxSegments": 24,
+    "additionalStructuredSamples": 4198401,
+    "structuredMaxSegments": 2,
+    "seed": 1337,
+    "NRD": false,
+    "imageDenoising": false,
+    "lightingHistory": false,
+    "filmAccumulation": false,
+    "VR": false
+  },
+  "cameras": {
+    "front": {
+      "position": [
+        -1.0326298252039123e-06,
+        0.9909440279006958,
+        6.838789939880371
+      ],
+      "target": [
+        -8.81633809513005e-07,
+        0.9909440279006958,
+        0.0
+      ],
+      "focalLength": 66.0,
+      "aspectRatio": 1.7777777910232544,
+      "viewProjectionIndexedRows": [
+        [
+          3.09375,
+          0.0,
+          6.830798326973309e-08,
+          2.7275546017335728e-06
+        ],
+        [
+          0.0,
+          5.499999523162842,
+          0.0,
+          -5.450191974639893
+        ],
+        [
+          2.2081554362785027e-08,
+          0.0,
+          -1.0000998973846436,
+          6.7394633293151855
+        ],
+        [
+          2.2079346351233653e-08,
+          0.0,
+          -0.9999999403953552,
+          6.838789463043213
+        ]
+      ],
+      "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+    },
+    "nearbox": {
+      "position": [
+        0.9994950890541077,
+        0.7115852236747742,
+        0.7678709626197815
+      ],
+      "target": [
+        0.20168665051460266,
+        0.5403322577476501,
+        0.18979302048683167
+      ],
+      "focalLength": 66.0,
+      "aspectRatio": 1.7777777910232544,
+      "viewProjectionIndexedRows": [
+        [
+          1.8150078058242798,
+          0.0016838887240737677,
+          -2.5054008960723877,
+          0.10853488743305206
+        ],
+        [
+          -0.7644991874694824,
+          5.41874885559082,
+          -0.5501903891563416,
+          -2.6693131923675537
+        ],
+        [
+          -0.7978883385658264,
+          -0.17127010226249695,
+          -0.5781357884407043,
+          1.2632824182510376
+        ],
+        [
+          -0.7978085279464722,
+          -0.17125298082828522,
+          -0.5780779719352722,
+          1.3631560802459717
+        ]
+      ],
+      "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+    },
+    "floor": {
+      "position": [
+        0.6200000047683716,
+        0.4699999988079071,
+        0.7400000095367432
+      ],
+      "target": [
+        -0.18000000715255737,
+        0.009999999776482582,
+        -0.7799999713897705
+      ],
+      "focalLength": 66.0,
+      "aspectRatio": 1.7777777910232544,
+      "viewProjectionIndexedRows": [
+        [
+          2.73771595954895,
+          0.0,
+          -1.4409030675888062,
+          -0.6311154961585999
+        ],
+        [
+          -0.6626575589179993,
+          5.312784671783447,
+          -1.2590492963790894,
+          -1.154464602470398
+        ],
+        [
+          -0.4499378204345703,
+          -0.2587142288684845,
+          -0.8548818230628967,
+          0.9331597685813904
+        ],
+        [
+          -0.4498928189277649,
+          -0.258688360452652,
+          -0.8547963500022888,
+          1.0330663919448853
+        ]
+      ],
+      "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+    }
+  },
+  "quality": {
+    "G-front": {
+      "mesh": null,
+      "beamRecords": 2072560
+    },
+    "I1024-front": {
+      "mesh": {
+        "enabled": true,
+        "resolution": 1024,
+        "lightID": 0,
+        "tracedSourceSamples": 4198401,
+        "maxSegmentsPerSample": 2,
+        "acceptedCells": 193761,
+        "rejectedTopologyCells": 564306,
+        "rejectedCurvatureCells": 290509,
+        "triangles": 775044,
+        "storageBytes": 331694204,
+        "meshSourceFlux": [
+          8.408706813221215,
+          8.408706813221215,
+          8.408706813221215
+        ],
+        "meshIntegratedFlux": [
+          8.4087071062022,
+          8.4087071062022,
+          8.4087071062022
+        ],
+        "meshFluxRelativeError": 3.4842573508409506e-08,
+        "scope": "Uniform source grid with nine-point continuity checks; continuous piecewise-linear surface density with conservative nodal integration; single ideal transmission to Lambert primary receiver; G fallback for all other paths. No adaptive subdivision yet."
+      },
+      "beamRecords": 1443582,
+      "versusG": {
+        "relativeL2": 0.03206804680739369,
+        "meanChange": 0.0001815640130045093,
+        "newZeroPixels": 0
+      }
+    },
+    "G-nearbox": {
+      "mesh": null,
+      "beamRecords": 186484,
+      "referenceRegions": {
+        "front": {
+          "meanRGB": [
+            0.7285307093403968,
+            0.6303006074088909,
+            0.45818751598845714
+          ],
+          "referenceMeanRGB": [
+            0.7521618025893646,
+            0.648669931358447,
+            0.47107417848864264
+          ],
+          "meanYRelativeDifference": -0.029022012834944766,
+          "meanRGBRelativeDifference": [
+            -0.031417566230585336,
+            -0.028318445270134385,
+            -0.02735590929974141
+          ],
+          "pixelRelativeRmsRGB": 0.11364426174606447,
+          "pixelRelativeRmsY": 0.11044590695608496,
+          "block8RelativeRmsY": 0.057696495134602434,
+          "block16RelativeRmsY": 0.05191393466133278,
+          "block16AlbedoNormalizedRgRms": 0.03452866893543609,
+          "zeroFraction": 0.0,
+          "displayClippedFraction": 0.0032638745615844855
+        },
+        "side": {
+          "meanRGB": [
+            0.7001302665935124,
+            0.7325844841388831,
+            0.47538355369043034
+          ],
+          "referenceMeanRGB": [
+            0.7087998798123577,
+            0.739371742216268,
+            0.4823684142234929
+          ],
+          "meanYRelativeDifference": -0.010081964277616096,
+          "meanRGBRelativeDifference": [
+            -0.012231397698798219,
+            -0.009179763966959409,
+            -0.014480343917846805
+          ],
+          "pixelRelativeRmsRGB": 0.05658129697780111,
+          "pixelRelativeRmsY": 0.050763924090736545,
+          "block8RelativeRmsY": 0.04485221419229818,
+          "block16RelativeRmsY": 0.04285403571012593,
+          "block16AlbedoNormalizedRgRms": 0.032149475423410394,
+          "zeroFraction": 0.0,
+          "displayClippedFraction": 0.0
+        },
+        "wall": {
+          "meanRGB": [
+            0.6274489077521033,
+            0.4255579482869746,
+            0.3050712420275525
+          ],
+          "referenceMeanRGB": [
+            0.6378273156725762,
+            0.4336816688788675,
+            0.3085240801799427
+          ],
+          "meanYRelativeDifference": -0.017660268071533425,
+          "meanRGBRelativeDifference": [
+            -0.016271501181364667,
+            -0.01873198978618107,
+            -0.011191470534087311
+          ],
+          "pixelRelativeRmsRGB": 0.1255557463708351,
+          "pixelRelativeRmsY": 0.1269652131490025,
+          "block8RelativeRmsY": 0.06700885275814375,
+          "block16RelativeRmsY": 0.053809167403026006,
+          "block16AlbedoNormalizedRgRms": 0.042188693155727965,
+          "zeroFraction": 0.0,
+          "displayClippedFraction": 0.013103586455620117
+        },
+        "floor": {
+          "meanRGB": [
+            0.8929955341996149,
+            0.7361220172654057,
+            0.5542016337586697
+          ],
+          "referenceMeanRGB": [
+            0.9178146441904611,
+            0.7504285725171482,
+            0.5631038148475941
+          ],
+          "meanYRelativeDifference": -0.020908139256430647,
+          "meanRGBRelativeDifference": [
+            -0.02704152755455047,
+            -0.019064512967242542,
+            -0.015809129425510604
+          ],
+          "pixelRelativeRmsRGB": 0.12613693996449077,
+          "pixelRelativeRmsY": 0.12357816446445875,
+          "block8RelativeRmsY": 0.06045492319889847,
+          "block16RelativeRmsY": 0.047648793015305335,
+          "block16AlbedoNormalizedRgRms": 0.038878359696294724,
+          "zeroFraction": 0.0,
+          "displayClippedFraction": 0.2108139534883721
+        }
+      }
+    },
+    "I1024-nearbox": {
+      "mesh": {
+        "enabled": true,
+        "resolution": 1024,
+        "lightID": 0,
+        "tracedSourceSamples": 4198401,
+        "maxSegmentsPerSample": 2,
+        "acceptedCells": 193761,
+        "rejectedTopologyCells": 564306,
+        "rejectedCurvatureCells": 290509,
+        "triangles": 775044,
+        "storageBytes": 331694204,
+        "meshSourceFlux": [
+          8.408706813221215,
+          8.408706813221215,
+          8.408706813221215
+        ],
+        "meshIntegratedFlux": [
+          8.4087071062022,
+          8.4087071062022,
+          8.4087071062022
+        ],
+        "meshFluxRelativeError": 3.4842573508409506e-08,
+        "scope": "Uniform source grid with nine-point continuity checks; continuous piecewise-linear surface density with conservative nodal integration; single ideal transmission to Lambert primary receiver; G fallback for all other paths. No adaptive subdivision yet."
+      },
+      "beamRecords": 132364,
+      "referenceRegions": {
+        "front": {
+          "meanRGB": [
+            0.7296972054691937,
+            0.6314427524720219,
+            0.4592817443577265
+          ],
+          "referenceMeanRGB": [
+            0.7521618025893646,
+            0.648669931358447,
+            0.47107417848864264
+          ],
+          "meanYRelativeDifference": -0.027283223284187086,
+          "meanRGBRelativeDifference": [
+            -0.02986670825723281,
+            -0.026557696069475445,
+            -0.025033072644206622
+          ],
+          "pixelRelativeRmsRGB": 0.116912638480951,
+          "pixelRelativeRmsY": 0.11359985255262255,
+          "block8RelativeRmsY": 0.056216994149245324,
+          "block16RelativeRmsY": 0.051046769783479946,
+          "block16AlbedoNormalizedRgRms": 0.034528668701497484,
+          "zeroFraction": 0.0,
+          "displayClippedFraction": 0.005252733649680215
+        },
+        "side": {
+          "meanRGB": [
+            0.7008381149962034,
+            0.7332775558759097,
+            0.4760475486310303
+          ],
+          "referenceMeanRGB": [
+            0.7087998798123577,
+            0.739371742216268,
+            0.4823684142234929
+          ],
+          "meanYRelativeDifference": -0.009110246715254067,
+          "meanRGBRelativeDifference": [
+            -0.011232740076454362,
+            -0.008242384706360295,
+            -0.013103813197714809
+          ],
+          "pixelRelativeRmsRGB": 0.05658381060519748,
+          "pixelRelativeRmsY": 0.05076043425392785,
+          "block8RelativeRmsY": 0.04464048427176735,
+          "block16RelativeRmsY": 0.0425825353543696,
+          "block16AlbedoNormalizedRgRms": 0.03214947534628333,
+          "zeroFraction": 0.0,
+          "displayClippedFraction": 0.00010025062656641604
+        },
+        "wall": {
+          "meanRGB": [
+            0.6277003000273476,
+            0.4258040927933212,
+            0.3053070599579353
+          ],
+          "referenceMeanRGB": [
+            0.6378273156725762,
+            0.4336816688788675,
+            0.3085240801799427
+          ],
+          "meanYRelativeDifference": -0.01713357997251208,
+          "meanRGBRelativeDifference": [
+            -0.01587736272246343,
+            -0.018164420243795387,
+            -0.010427128476101943
+          ],
+          "pixelRelativeRmsRGB": 0.13954024994759134,
+          "pixelRelativeRmsY": 0.1413704089005207,
+          "block8RelativeRmsY": 0.07294831459615093,
+          "block16RelativeRmsY": 0.058476767666783745,
+          "block16AlbedoNormalizedRgRms": 0.04218869347047433,
+          "zeroFraction": 0.0,
+          "displayClippedFraction": 0.01626260602417685
+        },
+        "floor": {
+          "meanRGB": [
+            0.8915640762379003,
+            0.7347204414443221,
+            0.55285885864219
+          ],
+          "referenceMeanRGB": [
+            0.9178146441904611,
+            0.7504285725171482,
+            0.5631038148475941
+          ],
+          "meanYRelativeDifference": -0.022725228599090763,
+          "meanRGBRelativeDifference": [
+            -0.028601164863428896,
+            -0.020932213468547234,
+            -0.01819372544683784
+          ],
+          "pixelRelativeRmsRGB": 0.14066712266044504,
+          "pixelRelativeRmsY": 0.1380313653469013,
+          "block8RelativeRmsY": 0.06253659427817672,
+          "block16RelativeRmsY": 0.04521376626738567,
+          "block16AlbedoNormalizedRgRms": 0.03887836041546964,
+          "zeroFraction": 0.0,
+          "displayClippedFraction": 0.21290697674418604
+        }
+      },
+      "versusG": {
+        "relativeL2": 0.1010459316813313,
+        "meanChange": 0.0012220052588731711,
+        "newZeroPixels": 0
+      }
+    },
+    "G-floor": {
+      "mesh": null,
+      "beamRecords": 258066
+    },
+    "I1024-floor": {
+      "mesh": {
+        "enabled": true,
+        "resolution": 1024,
+        "lightID": 0,
+        "tracedSourceSamples": 4198401,
+        "maxSegmentsPerSample": 2,
+        "acceptedCells": 193761,
+        "rejectedTopologyCells": 564306,
+        "rejectedCurvatureCells": 290509,
+        "triangles": 775044,
+        "storageBytes": 331694204,
+        "meshSourceFlux": [
+          8.408706813221215,
+          8.408706813221215,
+          8.408706813221215
+        ],
+        "meshIntegratedFlux": [
+          8.4087071062022,
+          8.4087071062022,
+          8.4087071062022
+        ],
+        "meshFluxRelativeError": 3.4842573508409506e-08,
+        "scope": "Uniform source grid with nine-point continuity checks; continuous piecewise-linear surface density with conservative nodal integration; single ideal transmission to Lambert primary receiver; G fallback for all other paths. No adaptive subdivision yet."
+      },
+      "beamRecords": 146120,
+      "versusG": {
+        "relativeL2": 0.14277257920826097,
+        "meanChange": 0.0028713019903525705,
+        "newZeroPixels": 0
+      }
+    }
+  },
+  "gpuRunMeans": {
+    "G-front-0": {
+      "clearMs": 0.17732266666666666,
+      "traceDepositMs": 22.09592888888889,
+      "resolveMs": 0.3515733333333333,
+      "densityMs": 58.35505777777777,
+      "projectionMs": 0.8888319999999998,
+      "composeMs": 0.0002844444444444445,
+      "receiverCoverageMs": 1.992817777777778,
+      "sumSSPMMs": 83.86181688888888,
+      "worldBeamSubstages": {
+        "maskMs": 1.0889386666666667,
+        "fineMs": 46.14772622222221,
+        "edgeMs": 2.2420195555555558,
+        "coarseMs": 6.204387555555554
+      }
+    },
+    "I1024-front-0": {
+      "clearMs": 0.20582400000000003,
+      "traceDepositMs": 24.02961066666667,
+      "resolveMs": 0.35202844444444437,
+      "densityMs": 45.16064711111111,
+      "projectionMs": 0.889912888888889,
+      "composeMs": 0.00022755555555555555,
+      "receiverCoverageMs": 1.924039111111111,
+      "sumSSPMMs": 72.56228977777778,
+      "worldBeamSubstages": {
+        "maskMs": 0.7926897777777778,
+        "fineMs": 33.87502933333334,
+        "edgeMs": 1.9583146666666664,
+        "coarseMs": 5.202744888888889
+      },
+      "structuredCausticsSubstages": {
+        "traceMs": 1.4605368888888888,
+        "classifyMs": 1.6694044444444445,
+        "rasterMs": 0.6200604444444445
+      }
+    },
+    "I1024-front-1": {
+      "clearMs": 0.19461688888888887,
+      "traceDepositMs": 25.346901333333335,
+      "resolveMs": 0.3633493333333333,
+      "densityMs": 47.60672711111111,
+      "projectionMs": 0.959431111111111,
+      "composeMs": 0.00022755555555555555,
+      "receiverCoverageMs": 1.9854506666666663,
+      "sumSSPMMs": 76.456704,
+      "worldBeamSubstages": {
+        "maskMs": 0.8111502222222222,
+        "fineMs": 35.86494577777778,
+        "edgeMs": 2.0390968888888885,
+        "coarseMs": 5.389454222222222
+      },
+      "structuredCausticsSubstages": {
+        "traceMs": 1.597582222222222,
+        "classifyMs": 1.6070826666666667,
+        "rasterMs": 0.6474808888888889
+      }
+    },
+    "G-front-1": {
+      "clearMs": 0.19871288888888888,
+      "traceDepositMs": 21.28756622222222,
+      "resolveMs": 0.34070755555555554,
+      "densityMs": 55.0837191111111,
+      "projectionMs": 0.9423075555555553,
+      "composeMs": 0.0001422222222222222,
+      "receiverCoverageMs": 1.8966471111111107,
+      "sumSSPMMs": 79.74980266666665,
+      "worldBeamSubstages": {
+        "maskMs": 1.0732373333333334,
+        "fineMs": 43.2544711111111,
+        "edgeMs": 2.1678364444444447,
+        "coarseMs": 5.9208533333333335
+      }
+    },
+    "G-nearbox-0": {
+      "clearMs": 0.188672,
+      "traceDepositMs": 18.441984,
+      "resolveMs": 0.5703395555555555,
+      "densityMs": 17.38709333333333,
+      "projectionMs": 1.4728248888888886,
+      "composeMs": 0.00022755555555555555,
+      "receiverCoverageMs": 5.273486222222222,
+      "sumSSPMMs": 43.33462755555555,
+      "worldBeamSubstages": {
+        "maskMs": 0.7466382222222223,
+        "fineMs": 2.821404444444444,
+        "edgeMs": 3.0675626666666664,
+        "coarseMs": 8.49004088888889
+      }
+    },
+    "I1024-nearbox-0": {
+      "clearMs": 0.1893262222222222,
+      "traceDepositMs": 21.64064711111111,
+      "resolveMs": 0.5536426666666666,
+      "densityMs": 16.386446222222226,
+      "projectionMs": 1.5796906666666664,
+      "composeMs": 0.00017066666666666668,
+      "receiverCoverageMs": 4.883569777777779,
+      "sumSSPMMs": 45.233493333333335,
+      "worldBeamSubstages": {
+        "maskMs": 0.7197013333333334,
+        "fineMs": 2.120988444444444,
+        "edgeMs": 2.625820444444444,
+        "coarseMs": 7.4357475555555546
+      },
+      "structuredCausticsSubstages": {
+        "traceMs": 1.5046826666666666,
+        "classifyMs": 1.6919324444444444,
+        "rasterMs": 1.2568746666666666
+      }
+    },
+    "I1024-nearbox-1": {
+      "clearMs": 0.18702222222222223,
+      "traceDepositMs": 22.71914666666667,
+      "resolveMs": 0.5520213333333333,
+      "densityMs": 16.677034666666668,
+      "projectionMs": 1.5465813333333334,
+      "composeMs": 0.00017066666666666668,
+      "receiverCoverageMs": 5.000704,
+      "sumSSPMMs": 46.682680888888896,
+      "worldBeamSubstages": {
+        "maskMs": 0.7191608888888888,
+        "fineMs": 2.1240035555555554,
+        "edgeMs": 2.665102222222222,
+        "coarseMs": 7.618929777777776
+      },
+      "structuredCausticsSubstages": {
+        "traceMs": 1.5627377777777776,
+        "classifyMs": 1.7135217777777776,
+        "rasterMs": 1.2425386666666667
+      }
+    },
+    "G-nearbox-1": {
+      "clearMs": 0.18992355555555554,
+      "traceDepositMs": 18.732913777777778,
+      "resolveMs": 0.5814044444444444,
+      "densityMs": 17.521237333333335,
+      "projectionMs": 1.4667377777777775,
+      "composeMs": 0.0001991111111111111,
+      "receiverCoverageMs": 5.258040888888889,
+      "sumSSPMMs": 43.75045688888889,
+      "worldBeamSubstages": {
+        "maskMs": 0.7344355555555554,
+        "fineMs": 2.8111644444444446,
+        "edgeMs": 3.1280071111111116,
+        "coarseMs": 8.588373333333333
+      }
+    },
+    "G-floor-0": {
+      "clearMs": 0.18375111111111112,
+      "traceDepositMs": 17.29427911111111,
+      "resolveMs": 0.569856,
+      "densityMs": 18.996480000000002,
+      "projectionMs": 1.3499164444444445,
+      "composeMs": 0.00017066666666666665,
+      "receiverCoverageMs": 3.5710008888888893,
+      "sumSSPMMs": 41.96545422222222,
+      "worldBeamSubstages": {
+        "maskMs": 0.7442488888888887,
+        "fineMs": 2.038300444444444,
+        "edgeMs": 4.083370666666666,
+        "coarseMs": 10.131882666666668
+      }
+    },
+    "I1024-floor-0": {
+      "clearMs": 0.18673777777777778,
+      "traceDepositMs": 18.244465777777776,
+      "resolveMs": 0.5634844444444443,
+      "densityMs": 15.241813333333333,
+      "projectionMs": 1.4202026666666665,
+      "composeMs": 0.00011377777777777778,
+      "receiverCoverageMs": 3.2949475555555554,
+      "sumSSPMMs": 38.951765333333334,
+      "worldBeamSubstages": {
+        "maskMs": 0.7191893333333332,
+        "fineMs": 1.223367111111111,
+        "edgeMs": 2.7517439999999995,
+        "coarseMs": 7.001998222222222
+      },
+      "structuredCausticsSubstages": {
+        "traceMs": 1.331512888888889,
+        "classifyMs": 1.6772266666666666,
+        "rasterMs": 1.6400213333333333
+      }
+    },
+    "I1024-floor-1": {
+      "clearMs": 0.17567288888888888,
+      "traceDepositMs": 17.919118222222224,
+      "resolveMs": 0.5336746666666667,
+      "densityMs": 14.721109333333333,
+      "projectionMs": 1.3304604444444443,
+      "composeMs": 8.533333333333334e-05,
+      "receiverCoverageMs": 3.2157866666666663,
+      "sumSSPMMs": 37.89590755555555,
+      "worldBeamSubstages": {
+        "maskMs": 0.6866773333333333,
+        "fineMs": 1.1680711111111115,
+        "edgeMs": 2.6360319999999997,
+        "coarseMs": 6.784910222222222
+      },
+      "structuredCausticsSubstages": {
+        "traceMs": 1.286542222222222,
+        "classifyMs": 1.6200817777777776,
+        "rasterMs": 1.585351111111111
+      }
+    },
+    "G-floor-1": {
+      "clearMs": 0.1759288888888889,
+      "traceDepositMs": 14.844785777777778,
+      "resolveMs": 0.5457635555555557,
+      "densityMs": 16.52448711111111,
+      "projectionMs": 1.3412408888888887,
+      "composeMs": 0.00022755555555555555,
+      "receiverCoverageMs": 3.2301511111111108,
+      "sumSSPMMs": 36.66258488888889,
+      "worldBeamSubstages": {
+        "maskMs": 0.7197013333333333,
+        "fineMs": 1.7553066666666668,
+        "edgeMs": 3.5454008888888886,
+        "coarseMs": 8.635704888888888
+      }
+    }
+  },
+  "gpuSummary": {
+    "front": {
+      "G": {
+        "mean": {
+          "clearMs": 0.18801777777777778,
+          "traceDepositMs": 21.691747555555555,
+          "resolveMs": 0.3461404444444444,
+          "densityMs": 56.719388444444434,
+          "projectionMs": 0.9155697777777776,
+          "composeMs": 0.00021333333333333333,
+          "receiverCoverageMs": 1.9447324444444445,
+          "sumSSPMMs": 81.80580977777777
+        },
+        "runMeanRangeMs": [
+          79.74980266666665,
+          83.86181688888888
+        ]
+      },
+      "I1024": {
+        "mean": {
+          "clearMs": 0.20022044444444445,
+          "traceDepositMs": 24.688256000000003,
+          "resolveMs": 0.35768888888888883,
+          "densityMs": 46.383687111111115,
+          "projectionMs": 0.9246719999999999,
+          "composeMs": 0.00022755555555555555,
+          "receiverCoverageMs": 1.9547448888888885,
+          "sumSSPMMs": 74.50949688888889
+        },
+        "runMeanRangeMs": [
+          72.56228977777778,
+          76.456704
+        ]
+      },
+      "relativeCostChange": -0.08919064438954916
+    },
+    "nearbox": {
+      "G": {
+        "mean": {
+          "clearMs": 0.1892977777777778,
+          "traceDepositMs": 18.58744888888889,
+          "resolveMs": 0.5758719999999999,
+          "densityMs": 17.454165333333332,
+          "projectionMs": 1.4697813333333332,
+          "composeMs": 0.00021333333333333333,
+          "receiverCoverageMs": 5.265763555555555,
+          "sumSSPMMs": 43.542542222222224
+        },
+        "runMeanRangeMs": [
+          43.33462755555555,
+          43.75045688888889
+        ]
+      },
+      "I1024": {
+        "mean": {
+          "clearMs": 0.18817422222222221,
+          "traceDepositMs": 22.17989688888889,
+          "resolveMs": 0.552832,
+          "densityMs": 16.531740444444445,
+          "projectionMs": 1.5631359999999999,
+          "composeMs": 0.00017066666666666668,
+          "receiverCoverageMs": 4.942136888888889,
+          "sumSSPMMs": 45.95808711111111
+        },
+        "runMeanRangeMs": [
+          45.233493333333335,
+          46.682680888888896
+        ]
+      },
+      "relativeCostChange": 0.055475513500360174
+    },
+    "floor": {
+      "G": {
+        "mean": {
+          "clearMs": 0.17984,
+          "traceDepositMs": 16.069532444444445,
+          "resolveMs": 0.5578097777777778,
+          "densityMs": 17.760483555555556,
+          "projectionMs": 1.3455786666666665,
+          "composeMs": 0.00019911111111111111,
+          "receiverCoverageMs": 3.400576,
+          "sumSSPMMs": 39.314019555555554
+        },
+        "runMeanRangeMs": [
+          36.66258488888889,
+          41.96545422222222
+        ]
+      },
+      "I1024": {
+        "mean": {
+          "clearMs": 0.18120533333333333,
+          "traceDepositMs": 18.081792,
+          "resolveMs": 0.5485795555555555,
+          "densityMs": 14.981461333333332,
+          "projectionMs": 1.3753315555555554,
+          "composeMs": 9.955555555555556e-05,
+          "receiverCoverageMs": 3.255367111111111,
+          "sumSSPMMs": 38.42383644444445
+        },
+        "runMeanRangeMs": [
+          37.89590755555555,
+          38.951765333333334
+        ]
+      },
+      "relativeCostChange": -0.022642892311053764
+    }
+  },
+  "timingScope": "Synchronized GPU timers; two reverse-order runs per mode and pose; 48 frames each, first 12 excluded; mean of 36 samples per run. Sum of SSPM timers, not full application frame time or FPS. Structured trace/classify are inside traceDepositMs; mesh raster is inside densityMs. Floor run variation prevents a robust speedup claim.",
+  "motion": {
+    "G": {
+      "front": {
+        "points": 30294,
+        "motionRmsY": 0.0010520550437617899,
+        "heldMaxRGB": 2.296683374591879e-07
+      },
+      "side": {
+        "points": 14963,
+        "motionRmsY": 0.00029142225199260306,
+        "heldMaxRGB": 1.3300036794117176e-07
+      },
+      "wall": {
+        "points": 18717,
+        "motionRmsY": 0.0014882404611371261,
+        "heldMaxRGB": 2.2831202239892434e-07
+      },
+      "floor": {
+        "points": 2150,
+        "motionRmsY": 0.004880329960956708,
+        "heldMaxRGB": 3.5762786887438835e-07
+      }
+    },
+    "I1024": {
+      "front": {
+        "points": 30294,
+        "motionRmsY": 0.05632853752228855,
+        "heldMaxRGB": 2.029750569843003e-07
+      },
+      "side": {
+        "points": 14963,
+        "motionRmsY": 0.007651165545457051,
+        "heldMaxRGB": 9.953805424345319e-08
+      },
+      "wall": {
+        "points": 18717,
+        "motionRmsY": 0.02289632193848481,
+        "heldMaxRGB": 3.276933771001467e-07
+      },
+      "floor": {
+        "points": 2150,
+        "motionRmsY": 0.06233979803836846,
+        "heldMaxRGB": 2.390209863367687e-07
+      }
+    }
+  },
+  "motionRatioToG": {
+    "front": 53.54143574168602,
+    "side": 26.254568733657493,
+    "wall": 15.38482693918315,
+    "floor": 12.773685086273915
+  },
+  "motionScope": "17 frames, yaw 0.003 per moving frame, movement frames 2..9; same primary world points at frames 1,2,9; frames 9,17 held comparison. Two motion differences at one fixed path, not long-video acceptance.",
+  "contracts": {
+    "rough": {
+      "mesh": {
+        "enabled": true,
+        "resolution": 1024,
+        "lightID": 0,
+        "tracedSourceSamples": 4198401,
+        "maxSegmentsPerSample": 2,
+        "acceptedCells": 0,
+        "rejectedTopologyCells": 1048576,
+        "rejectedCurvatureCells": 0,
+        "triangles": 0,
+        "storageBytes": 331694204,
+        "meshSourceFlux": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "meshIntegratedFlux": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "meshFluxRelativeError": 0.0,
+        "scope": "Uniform source grid with nine-point continuity checks; continuous piecewise-linear surface density with conservative nodal integration; single ideal transmission to Lambert primary receiver; G fallback for all other paths. No adaptive subdivision yet."
+      },
+      "relativeL2": 2.718577048566535e-08
+    },
+    "colored": {
+      "mesh": {
+        "enabled": true,
+        "resolution": 1024,
+        "lightID": 0,
+        "tracedSourceSamples": 4198401,
+        "maxSegmentsPerSample": 2,
+        "acceptedCells": 193761,
+        "rejectedTopologyCells": 564306,
+        "rejectedCurvatureCells": 290509,
+        "triangles": 775044,
+        "storageBytes": 331694204,
+        "meshSourceFlux": [
+          8.408706813221215,
+          2.102176703305304,
+          1.051088351652652
+        ],
+        "meshIntegratedFlux": [
+          8.4087071062022,
+          2.10217677655055,
+          1.051088388275275
+        ],
+        "meshFluxRelativeError": 3.4842573508409506e-08,
+        "scope": "Uniform source grid with nine-point continuity checks; continuous piecewise-linear surface density with conservative nodal integration; single ideal transmission to Lambert primary receiver; G fallback for all other paths. No adaptive subdivision yet."
+      },
+      "relativeL2": 0.09795542935144676
+    },
+    "globalOnlyMaxAbs": 1.1920928955078125e-07,
+    "dynamicScene": {
+      "light": {
+        "meanRatio": 2.0000000001005853,
+        "cdfFingerprints": [
+          "8753594682631659652",
+          "8753594682631659652"
+        ],
+        "meanAbsoluteRGBChange": 0.4945613443851471
+      },
+      "water": {
+        "meanRatio": 1.015410623299843,
+        "cdfFingerprints": [
+          "8753594682631659652",
+          "16809082186944540281"
+        ],
+        "meanAbsoluteRGBChange": 0.07395850121974945
+      }
+    },
+    "lifecycleCompleted": true
+  },
+  "reference": {
+    "path": "E:\\HRenderResults\\SSPM-Box-GT-20261104\\gpu-65536-unlimited\\reference-65536.exr",
+    "sha256": "8099ee596c779a62c7d262ab5ca88d5fcb06c531638cb0a5a7b9e16a3ea21b9e",
+    "execution": {
+      "status": "completed",
+      "startedUtc": "2026-11-04T06:37:56.935845+00:00",
+      "renderer": "Mitsuba 3.9.1",
+      "drjit": "1.5.0",
+      "variant": "cuda_ad_rgb",
+      "sourceManifest": "E:\\HRenderResults\\SSPM-Box-GT-20261104\\seed-a\\box.json",
+      "sourceManifestSha256": "ff069bf440306dac582ad40695f22b8c85cfd6a63ba4fd38c83958e46cda3c31",
+      "scriptSha256": "c771f9c583153b6e537c757c410570b12d2cb5921e78e90dfb0e40b73c448d4a",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "camera": {
+        "position": [
+          0.9994950890541077,
+          0.7115852236747742,
+          0.7678709626197815
+        ],
+        "target": [
+          0.20168665051460266,
+          0.5403322577476501,
+          0.18979302048683167
+        ],
+        "focalLength": 66.0,
+        "aspectRatio": 1.7777777910232544,
+        "viewProjectionIndexedRows": [
+          [
+            1.8150078058242798,
+            0.0016838887240737677,
+            -2.5054008960723877,
+            0.10853488743305206
+          ],
+          [
+            -0.7644991874694824,
+            5.41874885559082,
+            -0.5501903891563416,
+            -2.6693131923675537
+          ],
+          [
+            -0.7978883385658264,
+            -0.17127010226249695,
+            -0.5781357884407043,
+            1.2632824182510376
+          ],
+          [
+            -0.7978085279464722,
+            -0.17125298082828522,
+            -0.5780779719352722,
+            1.3631560802459717
+          ]
+        ],
+        "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+      },
+      "runtimeMaterials": [
+        {
+          "name": "Floor",
+          "type": 6,
+          "ior": 1.5,
+          "baseColor": [
+            0.72509765625,
+            0.7099609375,
+            0.68017578125,
+            1.0
+          ]
+        },
+        {
+          "name": "RightWall",
+          "type": 6,
+          "ior": 1.5,
+          "baseColor": [
+            0.1400146484375,
+            0.449951171875,
+            0.09100341796875,
+            1.0
+          ]
+        },
+        {
+          "name": "LeftWall",
+          "type": 6,
+          "ior": 1.5,
+          "baseColor": [
+            0.6298828125,
+            0.06500244140625,
+            0.04998779296875,
+            1.0
+          ]
+        },
+        {
+          "name": "WaterPhysical",
+          "type": 1,
+          "ior": 1.7998046875,
+          "baseColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      ],
+      "runtimeLight": {
+        "name": "Spotlight",
+        "type": 0,
+        "position": [
+          0.0,
+          1.9950000047683716,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "intensity": [
+          8.0,
+          8.0,
+          8.0
+        ],
+        "openingAngle": 1.5707000494003296,
+        "penumbraAngle": 0.0
+      },
+      "integrator": "ptracer",
+      "maxDepth": -1,
+      "rrDepth": 5,
+      "water": true,
+      "targetSpp": 65536,
+      "batchSpp": 256,
+      "completedSpp": 65536,
+      "seedBase": 1000003,
+      "pixelFilter": "box",
+      "imageDenoising": false,
+      "densityKernel": false,
+      "scope": "全部相机首交点为 Lambert 的固定近景；ptracer 不能表示相机端镜面链。",
+      "referenceConverged": false,
+      "cameraRayMaxError": 4.038987855281562e-08,
+      "elapsedSeconds": 1196.0858388000051,
+      "endedUtc": "2026-11-04T06:57:53.022007+00:00",
+      "independentSpp": [
+        32768,
+        32768
+      ],
+      "images": [
+        {
+          "file": "independent-0.exr",
+          "sha256": "6c8543116a390aae97b1b03e0537946176c425832f279cd73ca31df2d54d4487",
+          "bytes": 20156774
+        },
+        {
+          "file": "independent-1.exr",
+          "sha256": "2bf7a0a4c158edeb9bdb454eefbc5bd4947e75d8d3312d46a1911ae9fc299137",
+          "bytes": 20155581
+        },
+        {
+          "file": "reference-32768.exr",
+          "sha256": "5bb35ccdb1440d4e2852fc2990d3a020bd34e21f257c45a5d2ec66c1ef16157c",
+          "bytes": 20156237
+        },
+        {
+          "file": "reference-65536.exr",
+          "sha256": "8099ee596c779a62c7d262ab5ca88d5fcb06c531638cb0a5a7b9e16a3ea21b9e",
+          "bytes": 19946096
+        }
+      ]
+    },
+    "scope": "Reused Mitsuba ptracer 65536 spp, unlimited max depth, finite noisy reference; execution referenceConverged=false. All camera first hits Lambert; not camera-side specular-chain ground truth."
+  },
+  "defaultLauncherChanged": false,
+  "allDeployedShaderHashesMatch": true,
+  "extraGpuPayloadBytes": 331694204,
+  "limitations": [
+    "Uniform 1024x1024 source cells, no adaptive refinement.",
+    "Only first supported hard-edged spot, one ideal transmission to a Lambert primary receiver. Other paths stay G.",
+    "G tracing budget unchanged; extra grid samples are additional work, not a reduction of original photon paths.",
+    "Nodal global flux conservation is not proof of correct projected pixel integration or local image agreement.",
+    "Pixel-center mesh rasterization does not reproduce G finite-area footprint integration; mixed representation boundaries remain.",
+    "Some polygonal caustics also exist in the reference; shape alone is insufficient to label an artifact.",
+    "No new window FPS measurement, no interactive acceptance of I, no complete arbitrary-scene verification.",
+    "Extra GPU payload excludes driver/allocator overhead and shader caches."
+  ],
+  "gitHead": "370c2a481d569405eb55ac4ff96af8916099b3ba",
+  "workingTreeChangesIncluded": true,
+  "runtimeExecutableSHA256": "b54da55ed657aa49c91d5f344ced49e5e66cee4fd5a50b008f319e46a7715d35",
+  "sourceSHA256": {
+    "Source/HRender/CMakeLists.txt": "bf91a15eb0e799651df5400df24483122474037e87b37991d5419669ea040ac0",
+    "Source/HRender/App/HRenderApp.cpp": "c8f76bf9d739eb690325c5846225bd707696ce4273c28a8ba3fbf9bcf1a3ab44",
+    "Source/HRender/App/HRenderApp.h": "ad288958fee9215ea16769cc0346d0316505aac1276b7ced426b3063902ce674",
+    "Source/HRender/Passes/SSPM.cpp": "40ca061adae3057259bdc4949fe8a5289753edfa4c1065b710f0494ab1308964",
+    "Source/HRender/Passes/SSPM.h": "7ccdd8ed958bb864cc864ca4777ee13461b763b9341c48c1ab43aaa6e51673c4",
+    "Source/HRender/Passes/StructuredCaustics.cpp": "cc8132a1cab0701435f9866a06ad7c93936a4a6cb3b35578d0ce31e3ded64528",
+    "Source/HRender/Passes/StructuredCaustics.h": "c0b180d6aa605779d149b1375b12f2bcfe80c2661b10452645c65656c8049ea9",
+    "Source/HRender/Shaders/SSPM/StructuredCaustics.slangh": "75bc6fad2bd91c5ce4b10e2aa7f9f03a7c26dd2a8f3bb38c0e080bc6b812c9ec",
+    "Source/HRender/Shaders/SSPM/StructuredTrace.rt.slang": "8a398a2286090b4c8ed60ff4c303ffc74bc691d0b3cf0a73775d02281bebe338",
+    "Source/HRender/Shaders/SSPM/StructuredMesh.slang": "ceb441305a69870a401efa2187de72b4a16f476a155657514482757d8eace379",
+    "Source/HRender/Shaders/SSPM/Generate.rt.slang": "4fc4a6836402708237ed69017b94de3ca97c955ff760c3c2ca5c6763b11f89ab",
+    "tests/hrender/run_structured_caustics_i.py": "e9f43f21710c808cbb67c34d47746d36a4f191bfbfc2ae26839b690928ea36b8",
+    "tools/quality/build_structured_caustics_i_report.py": "fcfcf86cea5e0237501d8f3f50c7ef8aad2abfac57c8cfc58ea63baaeaf3bf20",
+    "启动HRender-最新版.bat": "3124c90a98a43c2ce69c5a27a839f3095ed66f3ec7957899e68f2c11cf375ec5",
+    "tools/run-sspm-game.ps1": "1367bbc296749a8888b78edbe02523d1ecc5b55d4cb9fdef887fd41612c916c7"
+  },
+  "evidenceRoot": "E:/HRenderResults/SSPM-Structured-I-20261106",
+  "captureCommands": {
+    "G-front": [
+      "D:\\Thesis\\HRenderNew\\build\\windows-vs2022\\bin\\Release\\HRenderNew.exe",
+      "--headless",
+      "--renderer",
+      "sspm-game",
+      "--game-camera-policy",
+      "2",
+      "--sampling-mode",
+      "1",
+      "--no-nrd",
+      "--regenerate-every-frame",
+      "--game-global-retention",
+      "1",
+      "--game-roulette-mode",
+      "1",
+      "--game-emission-strata",
+      "1",
+      "--width",
+      "1920",
+      "--height",
+      "1080",
+      "--photon-count",
+      "2600000",
+      "--seed",
+      "1337",
+      "--frames",
+      "1",
+      "--camera-focal-length",
+      "66",
+      "--report",
+      "E:\\HRenderResults\\SSPM-Structured-I-20261106\\continuous\\G-front\\result.json",
+      "--scene",
+      "D:\\Thesis\\HRenderNew\\data\\HRender\\scenes\\water-caustic\\waterCausticPhysical.pyscene",
+      "--game-split-estimate",
+      "--game-statistics-mode",
+      "0",
+      "--game-surface-flux",
+      "--game-surface-boundary",
+      "7",
+      "--game-photon-sequence",
+      "2",
+      "--game-smooth-global",
+      "--game-roulette-mode",
+      "3",
+      "--photon-max-bounces",
+      "24",
+      "--game-consistent-transport",
+      "--sampling-mode",
+      "0",
+      "--game-camera-policy",
+      "1",
+      "--game-adaptive-guide",
+      "--game-surface-global",
+      "--game-caustic-footprint",
+      "--game-reference-alignment",
+      "3",
+      "--game-world-footprint",
+      "2",
+      "--camera-target-y",
+      ".990944",
+      "--camera-target-z",
+      "0",
+      "--game-statistics-mode",
+      "2",
+      "--capture-no-raw",
+      "--capture-channels",
+      "finalOutput",
+      "--capture-dir",
+      "E:\\HRenderResults\\SSPM-Structured-I-20261106\\continuous\\rolling"
+    ],
+    "I1024-front": [
+      "D:\\Thesis\\HRenderNew\\build\\windows-vs2022\\bin\\Release\\HRenderNew.exe",
+      "--headless",
+      "--renderer",
+      "sspm-game",
+      "--game-camera-policy",
+      "2",
+      "--sampling-mode",
+      "1",
+      "--no-nrd",
+      "--regenerate-every-frame",
+      "--game-global-retention",
+      "1",
+      "--game-roulette-mode",
+      "1",
+      "--game-emission-strata",
+      "1",
+      "--width",
+      "1920",
+      "--height",
+      "1080",
+      "--photon-count",
+      "2600000",
+      "--seed",
+      "1337",
+      "--frames",
+      "1",
+      "--camera-focal-length",
+      "66",
+      "--report",
+      "E:\\HRenderResults\\SSPM-Structured-I-20261106\\continuous\\I1024-front\\result.json",
+      "--scene",
+      "D:\\Thesis\\HRenderNew\\data\\HRender\\scenes\\water-caustic\\waterCausticPhysical.pyscene",
+      "--game-split-estimate",
+      "--game-statistics-mode",
+      "0",
+      "--game-surface-flux",
+      "--game-surface-boundary",
+      "7",
+      "--game-photon-sequence",
+      "2",
+      "--game-smooth-global",
+      "--game-roulette-mode",
+      "3",
+      "--photon-max-bounces",
+      "24",
+      "--game-consistent-transport",
+      "--sampling-mode",
+      "0",
+      "--game-camera-policy",
+      "1",
+      "--game-adaptive-guide",
+      "--game-surface-global",
+      "--game-caustic-footprint",
+      "--game-reference-alignment",
+      "3",
+      "--game-world-footprint",
+      "2",
+      "--game-structured-caustics",
+      "1024",
+      "--camera-target-y",
+      ".990944",
+      "--camera-target-z",
+      "0",
+      "--game-statistics-mode",
+      "2",
+      "--capture-no-raw",
+      "--capture-channels",
+      "finalOutput",
+      "--capture-dir",
+      "E:\\HRenderResults\\SSPM-Structured-I-20261106\\continuous\\rolling"
+    ],
+    "G-nearbox": [
+      "D:\\Thesis\\HRenderNew\\build\\windows-vs2022\\bin\\Release\\HRenderNew.exe",
+      "--headless",
+      "--renderer",
+      "sspm-game",
+      "--game-camera-policy",
+      "2",
+      "--sampling-mode",
+      "1",
+      "--no-nrd",
+      "--regenerate-every-frame",
+      "--game-global-retention",
+      "1",
+      "--game-roulette-mode",
+      "1",
+      "--game-emission-strata",
+      "1",
+      "--width",
+      "1920",
+      "--height",
+      "1080",
+      "--photon-count",
+      "2600000",
+      "--seed",
+      "1337",
+      "--frames",
+      "1",
+      "--camera-focal-length",
+      "66",
+      "--report",
+      "E:\\HRenderResults\\SSPM-Structured-I-20261106\\continuous\\G-nearbox\\result.json",
+      "--scene",
+      "E:\\HRenderResults\\SSPM-Structured-I-20261106\\continuous\\box.pyscene",
+      "--game-split-estimate",
+      "--game-statistics-mode",
+      "0",
+      "--game-surface-flux",
+      "--game-surface-boundary",
+      "7",
+      "--game-photon-sequence",
+      "2",
+      "--game-smooth-global",
+      "--game-roulette-mode",
+      "3",
+      "--photon-max-bounces",
+      "24",
+      "--game-consistent-transport",
+      "--sampling-mode",
+      "0",
+      "--game-camera-policy",
+      "1",
+      "--game-adaptive-guide",
+      "--game-surface-global",
+      "--game-caustic-footprint",
+      "--game-reference-alignment",
+      "3",
+      "--game-world-footprint",
+      "2",
+      "--game-statistics-mode",
+      "2",
+      "--capture-no-raw",
+      "--capture-channels",
+      "finalOutput",
+      "--capture-dir",
+      "E:\\HRenderResults\\SSPM-Structured-I-20261106\\continuous\\rolling"
+    ],
+    "I1024-nearbox": [
+      "D:\\Thesis\\HRenderNew\\build\\windows-vs2022\\bin\\Release\\HRenderNew.exe",
+      "--headless",
+      "--renderer",
+      "sspm-game",
+      "--game-camera-policy",
+      "2",
+      "--sampling-mode",
+      "1",
+      "--no-nrd",
+      "--regenerate-every-frame",
+      "--game-global-retention",
+      "1",
+      "--game-roulette-mode",
+      "1",
+      "--game-emission-strata",
+      "1",
+      "--width",
+      "1920",
+      "--height",
+      "1080",
+      "--photon-count",
+      "2600000",
+      "--seed",
+      "1337",
+      "--frames",
+      "1",
+      "--camera-focal-length",
+      "66",
+      "--report",
+      "E:\\HRenderResults\\SSPM-Structured-I-20261106\\continuous\\I1024-nearbox\\result.json",
+      "--scene",
+      "E:\\HRenderResults\\SSPM-Structured-I-20261106\\continuous\\box.pyscene",
+      "--game-split-estimate",
+      "--game-statistics-mode",
+      "0",
+      "--game-surface-flux",
+      "--game-surface-boundary",
+      "7",
+      "--game-photon-sequence",
+      "2",
+      "--game-smooth-global",
+      "--game-roulette-mode",
+      "3",
+      "--photon-max-bounces",
+      "24",
+      "--game-consistent-transport",
+      "--sampling-mode",
+      "0",
+      "--game-camera-policy",
+      "1",
+      "--game-adaptive-guide",
+      "--game-surface-global",
+      "--game-caustic-footprint",
+      "--game-reference-alignment",
+      "3",
+      "--game-world-footprint",
+      "2",
+      "--game-structured-caustics",
+      "1024",
+      "--game-statistics-mode",
+      "2",
+      "--capture-no-raw",
+      "--capture-channels",
+      "finalOutput",
+      "--capture-dir",
+      "E:\\HRenderResults\\SSPM-Structured-I-20261106\\continuous\\rolling"
+    ],
+    "G-floor": [
+      "D:\\Thesis\\HRenderNew\\build\\windows-vs2022\\bin\\Release\\HRenderNew.exe",
+      "--headless",
+      "--renderer",
+      "sspm-game",
+      "--game-camera-policy",
+      "2",
+      "--sampling-mode",
+      "1",
+      "--no-nrd",
+      "--regenerate-every-frame",
+      "--game-global-retention",
+      "1",
+      "--game-roulette-mode",
+      "1",
+      "--game-emission-strata",
+      "1",
+      "--width",
+      "1920",
+      "--height",
+      "1080",
+      "--photon-count",
+      "2600000",
+      "--seed",
+      "1337",
+      "--frames",
+      "1",
+      "--camera-focal-length",
+      "66",
+      "--report",
+      "E:\\HRenderResults\\SSPM-Structured-I-20261106\\continuous\\G-floor\\result.json",
+      "--scene",
+      "E:\\HRenderResults\\SSPM-Structured-I-20261106\\continuous\\i-floor.pyscene",
+      "--game-split-estimate",
+      "--game-statistics-mode",
+      "0",
+      "--game-surface-flux",
+      "--game-surface-boundary",
+      "7",
+      "--game-photon-sequence",
+      "2",
+      "--game-smooth-global",
+      "--game-roulette-mode",
+      "3",
+      "--photon-max-bounces",
+      "24",
+      "--game-consistent-transport",
+      "--sampling-mode",
+      "0",
+      "--game-camera-policy",
+      "1",
+      "--game-adaptive-guide",
+      "--game-surface-global",
+      "--game-caustic-footprint",
+      "--game-reference-alignment",
+      "3",
+      "--game-world-footprint",
+      "2",
+      "--game-statistics-mode",
+      "2",
+      "--capture-no-raw",
+      "--capture-channels",
+      "finalOutput",
+      "--capture-dir",
+      "E:\\HRenderResults\\SSPM-Structured-I-20261106\\continuous\\rolling"
+    ],
+    "I1024-floor": [
+      "D:\\Thesis\\HRenderNew\\build\\windows-vs2022\\bin\\Release\\HRenderNew.exe",
+      "--headless",
+      "--renderer",
+      "sspm-game",
+      "--game-camera-policy",
+      "2",
+      "--sampling-mode",
+      "1",
+      "--no-nrd",
+      "--regenerate-every-frame",
+      "--game-global-retention",
+      "1",
+      "--game-roulette-mode",
+      "1",
+      "--game-emission-strata",
+      "1",
+      "--width",
+      "1920",
+      "--height",
+      "1080",
+      "--photon-count",
+      "2600000",
+      "--seed",
+      "1337",
+      "--frames",
+      "1",
+      "--camera-focal-length",
+      "66",
+      "--report",
+      "E:\\HRenderResults\\SSPM-Structured-I-20261106\\continuous\\I1024-floor\\result.json",
+      "--scene",
+      "E:\\HRenderResults\\SSPM-Structured-I-20261106\\continuous\\i-floor.pyscene",
+      "--game-split-estimate",
+      "--game-statistics-mode",
+      "0",
+      "--game-surface-flux",
+      "--game-surface-boundary",
+      "7",
+      "--game-photon-sequence",
+      "2",
+      "--game-smooth-global",
+      "--game-roulette-mode",
+      "3",
+      "--photon-max-bounces",
+      "24",
+      "--game-consistent-transport",
+      "--sampling-mode",
+      "0",
+      "--game-camera-policy",
+      "1",
+      "--game-adaptive-guide",
+      "--game-surface-global",
+      "--game-caustic-footprint",
+      "--game-reference-alignment",
+      "3",
+      "--game-world-footprint",
+      "2",
+      "--game-structured-caustics",
+      "1024",
+      "--game-statistics-mode",
+      "2",
+      "--capture-no-raw",
+      "--capture-channels",
+      "finalOutput",
+      "--capture-dir",
+      "E:\\HRenderResults\\SSPM-Structured-I-20261106\\continuous\\rolling"
+    ]
+  }
+}

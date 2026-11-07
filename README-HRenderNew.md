@@ -33,9 +33,17 @@ different scopes; neither should be inferred from capture/encoding speed.
 
 ## Current photon sampling presets
 
-Double-click `启动HRender-最新版.bat` for stage G full-capacity world caustics at 1920x1080,
-2.6M total emitted paths and a 24-segment limit. Numbered comparison launchers are collected in
-[历史启动入口](历史启动入口/README.md), from 01 (oldest) to 14 (historical F, 24 segments).
+Double-click `启动HRender-最新版.bat` for J512 surface flux fields at 1920x1080,
+2.6M total emitted paths and a 24-segment limit. J uses the same traced G beams, but replaces
+per-covered-pixel work on supported planes with up to 20 logical difference-corner updates
+per beam, prefix integration, and eight directional field reads per receiving pixel.
+J512 is the requested default for interaction speed; near-view fine caustics are softer than G.
+Colored and unsupported beams retain G reconstruction. No history or image denoising is used.
+Use `-FieldResolution 1024` for the finer, more expensive field, or select J512, J1024 and G
+under `Version comparisons`. This is not a complete quality or 60 FPS acceptance. See
+[J measurements and limitations](docs/delivery/sspm-surface-flux-field-j/README.md).
+Numbered comparison launchers are collected in [历史启动入口](历史启动入口/README.md),
+from 01 (oldest) to 15 (G full-capacity comparison, 24 segments).
 G removes the one-million-record overflow that silently mixed point and beam reconstruction.
 It allocates at least one record per actual emitted main path, skips provably invisible primary
 receiver support, batches record reservations, and compacts nonzero fine/wide draws. Projection
@@ -47,6 +55,25 @@ The historical F capacity and estimator remain available in entry 14 and `Versio
 CLI mode `--game-world-footprint 3` is a diagnostic control: F reconstruction with sufficient
 capacity, without G acceleration. It separates acceleration from the cost of fixing overflow.
 See [G measurements, comparisons and remaining limits](docs/delivery/sspm-beam-performance-g/SSPM-Beam-Performance-G.pdf).
+The H interior-kernel aggregation experiment is opt-in through `--game-beam-aggregation` on G.
+It combines quadratic coefficients on compatible 4x4 primary receiver interiors and retains G
+integration at kernel boundaries. Colored flux and list overflow fall back to G without truncation.
+Sampled image parity passes, but the extra boundary records make this prototype slower and add
+263.9 MiB of GPU payload at 1080p. It is not enabled by the latest launcher. See the
+[H experiment, screenshots and negative performance result](docs/delivery/sspm-kernel-aggregation-h/SSPM-Kernel-Aggregation-H.pdf)
+and [machine-readable measurements](docs/delivery/sspm-kernel-aggregation-h/measurements.json).
+Reproduce with `python tests/hrender/run_beam_aggregation_h.py --output <new-directory> --phase <inventory|pilot|performance|contracts>`;
+`--performance-order HG` reverses the default G-then-H performance order. This phase does not
+establish a new ground-truth match or a complete dynamic-quality acceptance.
+The I source-domain mesh experiment is opt-in through `--game-structured-caustics 1024`
+on G, with H aggregation disabled. It traces a uniform light-direction lattice and replaces
+validated single-transmission caustics with continuous piecewise-linear receiver triangles;
+unsupported cells and paths retain G. The original 2.6M path budget is unchanged and the grid
+adds 4,198,401 short source samples. At the measured fixed poses, front SSPM GPU time falls
+from 81.81 to 74.51 ms, but near-box time rises from 43.54 to 45.96 ms and turning instability
+regresses substantially. This prototype is not accepted and is not enabled by the latest launcher.
+See the [I experiment and measured limitations](docs/delivery/sspm-structured-caustics-i/README.md)
+and [visual report](docs/delivery/sspm-structured-caustics-i/SSPM-Structured-Caustics-I.pdf).
 F defines a normalized kernel in world-space receiver coordinates. Its minimum radius follows the
 photon budget, not the camera distance. It removes the 24-pixel axis cap and the point/beam split.
 For efficiency, broad kernels use a 4x4 evaluation grid with a continuous split at projected minor

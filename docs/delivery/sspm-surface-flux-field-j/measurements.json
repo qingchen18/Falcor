@@ -1,0 +1,3815 @@
+{
+  "stage": "J bounded-work directional surface flux field",
+  "measurementDate": "2026-11-07",
+  "verdict": "J512 default requested for speed. Reconstruction cost improved; near-view fine detail regresses. Not final game-quality acceptance.",
+  "adapter": "NVIDIA GeForce RTX 4070 Laptop GPU",
+  "configuration": {
+    "resolution": [
+      1920,
+      1080
+    ],
+    "photons": 2600000,
+    "maxSegments": 24,
+    "seed": 1337,
+    "NRD": false,
+    "imageDenoising": false,
+    "lightingHistory": false,
+    "filmAccumulation": false,
+    "VR": false
+  },
+  "complexity": {
+    "G": "O(sum covered sample areas + screen pixels)",
+    "J_supported": "Expected O(q*N + M + K*P), q<=20 logical corner updates, K=8 fields; fixed shader group scan.",
+    "qualifications": "Tracing O(N*B) unchanged. CAS retries depend on contention. Unsupported or colored beams retain G cost. Not a claim of N-squared before, or full-renderer linearity after."
+  },
+  "cameras": {
+    "front": {
+      "position": [
+        -1.0326298252039123e-06,
+        0.9909440279006958,
+        6.838789939880371
+      ],
+      "target": [
+        -8.81633809513005e-07,
+        0.9909440279006958,
+        0.0
+      ],
+      "focalLength": 66.0,
+      "aspectRatio": 1.7777777910232544,
+      "viewProjectionIndexedRows": [
+        [
+          3.09375,
+          0.0,
+          6.830798326973309e-08,
+          2.7275546017335728e-06
+        ],
+        [
+          0.0,
+          5.499999523162842,
+          0.0,
+          -5.450191974639893
+        ],
+        [
+          2.2081554362785027e-08,
+          0.0,
+          -1.0000998973846436,
+          6.7394633293151855
+        ],
+        [
+          2.2079346351233653e-08,
+          0.0,
+          -0.9999999403953552,
+          6.838789463043213
+        ]
+      ],
+      "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+    },
+    "nearbox": {
+      "position": [
+        0.9994950890541077,
+        0.7115852236747742,
+        0.7678709626197815
+      ],
+      "target": [
+        0.20168665051460266,
+        0.5403322577476501,
+        0.18979302048683167
+      ],
+      "focalLength": 66.0,
+      "aspectRatio": 1.7777777910232544,
+      "viewProjectionIndexedRows": [
+        [
+          1.8150078058242798,
+          0.0016838887240737677,
+          -2.5054008960723877,
+          0.10853488743305206
+        ],
+        [
+          -0.7644991874694824,
+          5.41874885559082,
+          -0.5501903891563416,
+          -2.6693131923675537
+        ],
+        [
+          -0.7978883385658264,
+          -0.17127010226249695,
+          -0.5781357884407043,
+          1.2632824182510376
+        ],
+        [
+          -0.7978085279464722,
+          -0.17125298082828522,
+          -0.5780779719352722,
+          1.3631560802459717
+        ]
+      ],
+      "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+    },
+    "floor": {
+      "position": [
+        0.6200000047683716,
+        0.4699999988079071,
+        0.7400000095367432
+      ],
+      "target": [
+        -0.18000000715255737,
+        0.009999999776482582,
+        -0.7799999713897705
+      ],
+      "focalLength": 66.0,
+      "aspectRatio": 1.7777777910232544,
+      "viewProjectionIndexedRows": [
+        [
+          2.73771595954895,
+          0.0,
+          -1.4409030675888062,
+          -0.6311154961585999
+        ],
+        [
+          -0.6626575589179993,
+          5.312784671783447,
+          -1.2590492963790894,
+          -1.154464602470398
+        ],
+        [
+          -0.4499378204345703,
+          -0.2587142288684845,
+          -0.8548818230628967,
+          0.9331597685813904
+        ],
+        [
+          -0.4498928189277649,
+          -0.258688360452652,
+          -0.8547963500022888,
+          1.0330663919448853
+        ]
+      ],
+      "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+    }
+  },
+  "quality": {
+    "G-front": {
+      "field": null,
+      "beams": 2072560
+    },
+    "J512-front": {
+      "field": {
+        "resolution": 512,
+        "planes": 14,
+        "acceptedBeams": 2072560,
+        "fallbackColor": 0,
+        "fallbackPlane": 0,
+        "fallbackSupport": 0,
+        "storageBytes": 561866736,
+        "orientations": 8,
+        "rectanglesPerBeam": 5,
+        "cornerWritesPerAcceptedBeam": 20,
+        "sourceFluxInsideAtlas": 28.62517912336625,
+        "fullAcceptedFlux": 28.86153553496115,
+        "integratedFieldFlux": 28.62519884875139,
+        "negativeFieldFlux": 4.006805371285167e-06,
+        "fluxRelativeError": 6.890921119419582e-07,
+        "scope": "J experimental five-rectangle kernel, eight quantized world directions, per-frame plane field; colored/unsupported beams fully fall back to G; no history or image denoising."
+      },
+      "beams": 2072560,
+      "versusG": {
+        "relativeL2": 0.019291741959786123,
+        "meanChange": -0.00027169612049515734,
+        "newZeroPixels": 0
+      }
+    },
+    "J1024-front": {
+      "field": {
+        "resolution": 1024,
+        "planes": 14,
+        "acceptedBeams": 2072560,
+        "fallbackColor": 0,
+        "fallbackPlane": 0,
+        "fallbackSupport": 0,
+        "storageBytes": 2185062384,
+        "orientations": 8,
+        "rectanglesPerBeam": 5,
+        "cornerWritesPerAcceptedBeam": 20,
+        "sourceFluxInsideAtlas": 28.611986715346575,
+        "fullAcceptedFlux": 28.861535558477044,
+        "integratedFieldFlux": 28.612003479302313,
+        "negativeFieldFlux": 1.4373647722634464e-06,
+        "fluxRelativeError": 5.859067356986384e-07,
+        "scope": "J experimental five-rectangle kernel, eight quantized world directions, per-frame plane field; colored/unsupported beams fully fall back to G; no history or image denoising."
+      },
+      "beams": 2072560,
+      "versusG": {
+        "relativeL2": 0.014881089239018323,
+        "meanChange": -0.0001575575018870623,
+        "newZeroPixels": 0
+      }
+    },
+    "G-nearbox": {
+      "field": null,
+      "beams": 186484,
+      "referenceRegions": {
+        "front": {
+          "meanRGB": [
+            0.7285307092732539,
+            0.6303006073699087,
+            0.4581875159987868
+          ],
+          "referenceMeanRGB": [
+            0.7521618025893646,
+            0.648669931358447,
+            0.47107417848864264
+          ],
+          "meanYRelativeDifference": -0.029022012897890526,
+          "meanRGBRelativeDifference": [
+            -0.03141756631985182,
+            -0.02831844533023009,
+            -0.027355909277813506
+          ],
+          "pixelRelativeRmsRGB": 0.11364426172143871,
+          "pixelRelativeRmsY": 0.1104459069423739,
+          "block8RelativeRmsY": 0.0576964954517531,
+          "block16RelativeRmsY": 0.05191393487306858,
+          "block16AlbedoNormalizedRgRms": 0.03452866889411343,
+          "zeroFraction": 0.0,
+          "displayClippedFraction": 0.0032638745615844855
+        },
+        "side": {
+          "meanRGB": [
+            0.7001302667090369,
+            0.7325844841971433,
+            0.4753835537384825
+          ],
+          "referenceMeanRGB": [
+            0.7087998798123577,
+            0.739371742216268,
+            0.4823684142234929
+          ],
+          "meanYRelativeDifference": -0.010081964180043923,
+          "meanRGBRelativeDifference": [
+            -0.01223139753581215,
+            -0.009179763888162551,
+            -0.014480343818229713
+          ],
+          "pixelRelativeRmsRGB": 0.05658129681356988,
+          "pixelRelativeRmsY": 0.05076392395159433,
+          "block8RelativeRmsY": 0.044852214072359974,
+          "block16RelativeRmsY": 0.04285403555215996,
+          "block16AlbedoNormalizedRgRms": 0.032149475287863036,
+          "zeroFraction": 0.0,
+          "displayClippedFraction": 0.0
+        },
+        "wall": {
+          "meanRGB": [
+            0.6274489078074366,
+            0.4255579483248918,
+            0.30507124211702114
+          ],
+          "referenceMeanRGB": [
+            0.6378273156725762,
+            0.4336816688788675,
+            0.3085240801799427
+          ],
+          "meanYRelativeDifference": -0.017660267974658805,
+          "meanRGBRelativeDifference": [
+            -0.01627150109461184,
+            -0.018731989698750118,
+            -0.011191470244098167
+          ],
+          "pixelRelativeRmsRGB": 0.1255557464363327,
+          "pixelRelativeRmsY": 0.1269652132086545,
+          "block8RelativeRmsY": 0.06700885268314237,
+          "block16RelativeRmsY": 0.053809167268971676,
+          "block16AlbedoNormalizedRgRms": 0.04218869333982868,
+          "zeroFraction": 0.0,
+          "displayClippedFraction": 0.013103586455620117
+        },
+        "floor": {
+          "meanRGB": [
+            0.8929955334892107,
+            0.736122016383465,
+            0.5542016330378693
+          ],
+          "referenceMeanRGB": [
+            0.9178146441904611,
+            0.7504285725171482,
+            0.5631038148475941
+          ],
+          "meanYRelativeDifference": -0.020908140335846426,
+          "meanRGBRelativeDifference": [
+            -0.027041528328567432,
+            -0.019064514142491995,
+            -0.01580913070555956
+          ],
+          "pixelRelativeRmsRGB": 0.12613694058325137,
+          "pixelRelativeRmsY": 0.12357816533307256,
+          "block8RelativeRmsY": 0.06045492459522484,
+          "block16RelativeRmsY": 0.04764879314517799,
+          "block16AlbedoNormalizedRgRms": 0.03887835964319718,
+          "zeroFraction": 0.0,
+          "displayClippedFraction": 0.2108139534883721
+        }
+      }
+    },
+    "J512-nearbox": {
+      "field": {
+        "resolution": 512,
+        "planes": 7,
+        "acceptedBeams": 186484,
+        "fallbackColor": 0,
+        "fallbackPlane": 0,
+        "fallbackSupport": 0,
+        "storageBytes": 561866736,
+        "orientations": 8,
+        "rectanglesPerBeam": 5,
+        "cornerWritesPerAcceptedBeam": 20,
+        "sourceFluxInsideAtlas": 2.5600369728635997,
+        "fullAcceptedFlux": 2.650091980001889,
+        "integratedFieldFlux": 2.5600394825041812,
+        "negativeFieldFlux": 6.889011411949693e-07,
+        "fluxRelativeError": 9.803141939643285e-07,
+        "scope": "J experimental five-rectangle kernel, eight quantized world directions, per-frame plane field; colored/unsupported beams fully fall back to G; no history or image denoising."
+      },
+      "beams": 186484,
+      "referenceRegions": {
+        "front": {
+          "meanRGB": [
+            0.7281642776812527,
+            0.6299418252752027,
+            0.4578437858114101
+          ],
+          "referenceMeanRGB": [
+            0.7521618025893646,
+            0.648669931358447,
+            0.47107417848864264
+          ],
+          "meanYRelativeDifference": -0.029568219009162178,
+          "meanRGBRelativeDifference": [
+            -0.031904737551812556,
+            -0.028871549578417754,
+            -0.028085582444106527
+          ],
+          "pixelRelativeRmsRGB": 0.11941172497364051,
+          "pixelRelativeRmsY": 0.11611034903460885,
+          "block8RelativeRmsY": 0.0642152414095628,
+          "block16RelativeRmsY": 0.05552263211691338,
+          "block16AlbedoNormalizedRgRms": 0.03452866890521834,
+          "zeroFraction": 0.0,
+          "displayClippedFraction": 0.00025582834743140086
+        },
+        "side": {
+          "meanRGB": [
+            0.7001455923987112,
+            0.7325994898960206,
+            0.4753979300384533
+          ],
+          "referenceMeanRGB": [
+            0.7087998798123577,
+            0.739371742216268,
+            0.4823684142234929
+          ],
+          "meanYRelativeDifference": -0.01006092548667048,
+          "meanRGBRelativeDifference": [
+            -0.012209775509467558,
+            -0.009159468686140926,
+            -0.014450540249946853
+          ],
+          "pixelRelativeRmsRGB": 0.05982187633303526,
+          "pixelRelativeRmsY": 0.05393248264728858,
+          "block8RelativeRmsY": 0.04681350880792884,
+          "block16RelativeRmsY": 0.04421529468750374,
+          "block16AlbedoNormalizedRgRms": 0.03214947535807613,
+          "zeroFraction": 0.0,
+          "displayClippedFraction": 0.0
+        },
+        "wall": {
+          "meanRGB": [
+            0.627678164708975,
+            0.42578241952957374,
+            0.30528629596646734
+          ],
+          "referenceMeanRGB": [
+            0.6378273156725762,
+            0.4336816688788675,
+            0.3085240801799427
+          ],
+          "meanYRelativeDifference": -0.017179955364469035,
+          "meanRGBRelativeDifference": [
+            -0.01591206697207559,
+            -0.018214395295319985,
+            -0.010494429516123893
+          ],
+          "pixelRelativeRmsRGB": 0.15318695503598362,
+          "pixelRelativeRmsY": 0.15586758681038057,
+          "block8RelativeRmsY": 0.09033416313539401,
+          "block16RelativeRmsY": 0.06250902876087566,
+          "block16AlbedoNormalizedRgRms": 0.04218869332301082,
+          "zeroFraction": 0.0,
+          "displayClippedFraction": 0.012749615975422427
+        },
+        "floor": {
+          "meanRGB": [
+            0.8937250127314135,
+            0.7368362677131974,
+            0.5548859194648821
+          ],
+          "referenceMeanRGB": [
+            0.9178146441904611,
+            0.7504285725171482,
+            0.5631038148475941
+          ],
+          "meanYRelativeDifference": -0.01998214088681627,
+          "meanRGBRelativeDifference": [
+            -0.02624672815097151,
+            -0.018112722918263047,
+            -0.014593925961833842
+          ],
+          "pixelRelativeRmsRGB": 0.16210291880776323,
+          "pixelRelativeRmsY": 0.1592977480450617,
+          "block8RelativeRmsY": 0.0778605843202987,
+          "block16RelativeRmsY": 0.05569250045067576,
+          "block16AlbedoNormalizedRgRms": 0.03887835998213367,
+          "zeroFraction": 0.0,
+          "displayClippedFraction": 0.20127906976744186
+        }
+      },
+      "versusG": {
+        "relativeL2": 0.04240240259363573,
+        "meanChange": -0.0003491999504419141,
+        "newZeroPixels": 0
+      }
+    },
+    "J1024-nearbox": {
+      "field": {
+        "resolution": 1024,
+        "planes": 7,
+        "acceptedBeams": 186484,
+        "fallbackColor": 0,
+        "fallbackPlane": 0,
+        "fallbackSupport": 0,
+        "storageBytes": 2185062384,
+        "orientations": 8,
+        "rectanglesPerBeam": 5,
+        "cornerWritesPerAcceptedBeam": 20,
+        "sourceFluxInsideAtlas": 2.5577308046631515,
+        "fullAcceptedFlux": 2.650091979186982,
+        "integratedFieldFlux": 2.5577312323669927,
+        "negativeFieldFlux": 1.264433020407254e-06,
+        "fluxRelativeError": 1.672200375633013e-07,
+        "scope": "J experimental five-rectangle kernel, eight quantized world directions, per-frame plane field; colored/unsupported beams fully fall back to G; no history or image denoising."
+      },
+      "beams": 186484,
+      "referenceRegions": {
+        "front": {
+          "meanRGB": [
+            0.7281892045547181,
+            0.6299662317805667,
+            0.45786716841411806
+          ],
+          "referenceMeanRGB": [
+            0.7521618025893646,
+            0.648669931358447,
+            0.47107417848864264
+          ],
+          "meanYRelativeDifference": -0.02953106279734441,
+          "meanRGBRelativeDifference": [
+            -0.03187159724426214,
+            -0.02883392411717156,
+            -0.028035945669739104
+          ],
+          "pixelRelativeRmsRGB": 0.11876841530296472,
+          "pixelRelativeRmsY": 0.11548127429623219,
+          "block8RelativeRmsY": 0.06346672606878721,
+          "block16RelativeRmsY": 0.05514144170933677,
+          "block16AlbedoNormalizedRgRms": 0.034528668836042456,
+          "zeroFraction": 0.0,
+          "displayClippedFraction": 0.001151227563441304
+        },
+        "side": {
+          "meanRGB": [
+            0.7001502735891637,
+            0.7326040735833328,
+            0.47540232101478674
+          ],
+          "referenceMeanRGB": [
+            0.7087998798123577,
+            0.739371742216268,
+            0.4823684142234929
+          ],
+          "meanYRelativeDifference": -0.010054499060019428,
+          "meanRGBRelativeDifference": [
+            -0.012203171120011791,
+            -0.009153269250795404,
+            -0.014441437298335691
+          ],
+          "pixelRelativeRmsRGB": 0.05977395204483161,
+          "pixelRelativeRmsY": 0.05388857625448743,
+          "block8RelativeRmsY": 0.04679316623689322,
+          "block16RelativeRmsY": 0.0442205486302072,
+          "block16AlbedoNormalizedRgRms": 0.03214947520940732,
+          "zeroFraction": 0.0,
+          "displayClippedFraction": 0.0
+        },
+        "wall": {
+          "meanRGB": [
+            0.6276977888551606,
+            0.4258016340449977,
+            0.3053047042955324
+          ],
+          "referenceMeanRGB": [
+            0.6378273156725762,
+            0.4336816688788675,
+            0.3085240801799427
+          ],
+          "meanYRelativeDifference": -0.017138841095104662,
+          "meanRGBRelativeDifference": [
+            -0.015881299794654025,
+            -0.018170089720971783,
+            -0.010434763738806474
+          ],
+          "pixelRelativeRmsRGB": 0.14194253748279426,
+          "pixelRelativeRmsY": 0.14414701584810335,
+          "block8RelativeRmsY": 0.07869031107488494,
+          "block16RelativeRmsY": 0.0578567616825434,
+          "block16AlbedoNormalizedRgRms": 0.042188693414022295,
+          "zeroFraction": 0.0,
+          "displayClippedFraction": 0.012823081546784212
+        },
+        "floor": {
+          "meanRGB": [
+            0.8936009173857611,
+            0.7367147629448147,
+            0.5547695115589818
+          ],
+          "referenceMeanRGB": [
+            0.9178146441904611,
+            0.7504285725171482,
+            0.5631038148475941
+          ],
+          "meanYRelativeDifference": -0.02013966723800842,
+          "meanRGBRelativeDifference": [
+            -0.026381935566148207,
+            -0.018274636753680018,
+            -0.014800651440921242
+          ],
+          "pixelRelativeRmsRGB": 0.14703631361439246,
+          "pixelRelativeRmsY": 0.14438403621727502,
+          "block8RelativeRmsY": 0.0696655047803379,
+          "block16RelativeRmsY": 0.05215165399808767,
+          "block16AlbedoNormalizedRgRms": 0.038878360361005525,
+          "zeroFraction": 0.0,
+          "displayClippedFraction": 0.20802325581395348
+        }
+      },
+      "versusG": {
+        "relativeL2": 0.0339586080778183,
+        "meanChange": -0.0002100692371905799,
+        "newZeroPixels": 0
+      }
+    },
+    "G-floor": {
+      "field": null,
+      "beams": 258066
+    },
+    "J512-floor": {
+      "field": {
+        "resolution": 512,
+        "planes": 11,
+        "acceptedBeams": 258066,
+        "fallbackColor": 0,
+        "fallbackPlane": 0,
+        "fallbackSupport": 0,
+        "storageBytes": 561866736,
+        "orientations": 8,
+        "rectanglesPerBeam": 5,
+        "cornerWritesPerAcceptedBeam": 20,
+        "sourceFluxInsideAtlas": 3.5090624637086876,
+        "fullAcceptedFlux": 3.5848157739965245,
+        "integratedFieldFlux": 3.509058635678916,
+        "negativeFieldFlux": 1.0717923687361706e-07,
+        "fluxRelativeError": 1.0908981561260873e-06,
+        "scope": "J experimental five-rectangle kernel, eight quantized world directions, per-frame plane field; colored/unsupported beams fully fall back to G; no history or image denoising."
+      },
+      "beams": 258066,
+      "versusG": {
+        "relativeL2": 0.04268137563013338,
+        "meanChange": -0.001067511771908336,
+        "newZeroPixels": 0
+      }
+    },
+    "J1024-floor": {
+      "field": {
+        "resolution": 1024,
+        "planes": 11,
+        "acceptedBeams": 258066,
+        "fallbackColor": 0,
+        "fallbackPlane": 0,
+        "fallbackSupport": 0,
+        "storageBytes": 2185062384,
+        "orientations": 8,
+        "rectanglesPerBeam": 5,
+        "cornerWritesPerAcceptedBeam": 20,
+        "sourceFluxInsideAtlas": 3.5076905686291866,
+        "fullAcceptedFlux": 3.5848157657310367,
+        "integratedFieldFlux": 3.5076849888665693,
+        "negativeFieldFlux": 2.4346675851085006e-07,
+        "fluxRelativeError": 1.5907225874433448e-06,
+        "scope": "J experimental five-rectangle kernel, eight quantized world directions, per-frame plane field; colored/unsupported beams fully fall back to G; no history or image denoising."
+      },
+      "beams": 258066,
+      "versusG": {
+        "relativeL2": 0.03290101062890688,
+        "meanChange": -0.0007474961480922193,
+        "newZeroPixels": 0
+      }
+    }
+  },
+  "gpuRunMeans": {
+    "G-front-0": {
+      "clearMs": 0.19683555555555554,
+      "traceDepositMs": 22.134271999999996,
+      "resolveMs": 0.36994844444444447,
+      "densityMs": 59.53100800000001,
+      "projectionMs": 0.8250026666666666,
+      "composeMs": 0.00011377777777777778,
+      "receiverCoverageMs": 1.911722666666667,
+      "sumSSPMMs": 84.96890311111112,
+      "worldBeamSubstages": {
+        "maskMs": 1.0324195555555553,
+        "fineMs": 47.39655111111111,
+        "edgeMs": 2.0988017777777777,
+        "coarseMs": 6.166698666666667
+      },
+      "field": null
+    },
+    "J512-front-0": {
+      "clearMs": 0.18102044444444443,
+      "traceDepositMs": 18.74722133333334,
+      "resolveMs": 0.3515733333333333,
+      "densityMs": 12.928341333333334,
+      "projectionMs": 0.7527537777777777,
+      "composeMs": 2.8444444444444444e-05,
+      "receiverCoverageMs": 1.7235342222222223,
+      "sumSSPMMs": 34.6844728888889,
+      "worldBeamSubstages": {
+        "maskMs": 0.45900799999999997,
+        "fineMs": 0.016782222222222223,
+        "edgeMs": 0.0014791111111111107,
+        "coarseMs": 0.07367111111111109
+      },
+      "fluxFieldSubstages": {
+        "scatterMs": 6.2603946666666666,
+        "prefixMs": 3.231004444444445,
+        "sampleMs": 0.4237653333333333
+      },
+      "field": {
+        "resolution": 512,
+        "planes": 14,
+        "acceptedBeams": 2072560,
+        "fallbackColor": 0,
+        "fallbackPlane": 0,
+        "fallbackSupport": 0,
+        "storageBytes": 561866736,
+        "orientations": 8,
+        "rectanglesPerBeam": 5,
+        "cornerWritesPerAcceptedBeam": 20,
+        "sourceFluxInsideAtlas": 28.625179136404768,
+        "fullAcceptedFlux": 28.861535563133657,
+        "integratedFieldFlux": 28.625203708604765,
+        "negativeFieldFlux": 3.4424888638218418e-06,
+        "fluxRelativeError": 8.584120951808372e-07,
+        "scope": "J experimental five-rectangle kernel, eight quantized world directions, per-frame plane field; colored/unsupported beams fully fall back to G; no history or image denoising."
+      }
+    },
+    "J1024-front-0": {
+      "clearMs": 0.20056177777777776,
+      "traceDepositMs": 17.19145244444444,
+      "resolveMs": 0.3707164444444444,
+      "densityMs": 39.690865777777766,
+      "projectionMs": 0.799431111111111,
+      "composeMs": 5.688888888888889e-05,
+      "receiverCoverageMs": 1.6223857777777777,
+      "sumSSPMMs": 59.875470222222205,
+      "worldBeamSubstages": {
+        "maskMs": 0.42040888888888883,
+        "fineMs": 0.002929777777777778,
+        "edgeMs": 0.0011946666666666664,
+        "coarseMs": 0.05356088888888889
+      },
+      "fluxFieldSubstages": {
+        "scatterMs": 22.312419555555554,
+        "prefixMs": 13.464689777777776,
+        "sampleMs": 1.0806613333333333
+      },
+      "field": {
+        "resolution": 1024,
+        "planes": 14,
+        "acceptedBeams": 2072560,
+        "fallbackColor": 0,
+        "fallbackPlane": 0,
+        "fallbackSupport": 0,
+        "storageBytes": 2185062384,
+        "orientations": 8,
+        "rectanglesPerBeam": 5,
+        "cornerWritesPerAcceptedBeam": 20,
+        "sourceFluxInsideAtlas": 28.61198669602163,
+        "fullAcceptedFlux": 28.86153554241173,
+        "integratedFieldFlux": 28.612002590161648,
+        "negativeFieldFlux": 1.2194792307705206e-06,
+        "fluxRelativeError": 5.555063402423642e-07,
+        "scope": "J experimental five-rectangle kernel, eight quantized world directions, per-frame plane field; colored/unsupported beams fully fall back to G; no history or image denoising."
+      }
+    },
+    "J1024-front-1": {
+      "clearMs": 0.18377955555555556,
+      "traceDepositMs": 16.814933333333332,
+      "resolveMs": 0.37412977777777773,
+      "densityMs": 38.19400533333333,
+      "projectionMs": 0.7817102222222221,
+      "composeMs": 0.00022755555555555555,
+      "receiverCoverageMs": 1.5910400000000002,
+      "sumSSPMMs": 57.93982577777777,
+      "worldBeamSubstages": {
+        "maskMs": 0.42043733333333333,
+        "fineMs": 0.0031288888888888894,
+        "edgeMs": 0.0013368888888888885,
+        "coarseMs": 0.05230933333333333
+      },
+      "fluxFieldSubstages": {
+        "scatterMs": 21.362119111111106,
+        "prefixMs": 12.967793777777779,
+        "sampleMs": 1.029205333333333
+      },
+      "field": {
+        "resolution": 1024,
+        "planes": 14,
+        "acceptedBeams": 2072560,
+        "fallbackColor": 0,
+        "fallbackPlane": 0,
+        "fallbackSupport": 0,
+        "storageBytes": 2185062384,
+        "orientations": 8,
+        "rectanglesPerBeam": 5,
+        "cornerWritesPerAcceptedBeam": 20,
+        "sourceFluxInsideAtlas": 28.61198670323938,
+        "fullAcceptedFlux": 28.861535572214052,
+        "integratedFieldFlux": 28.612003498369038,
+        "negativeFieldFlux": 1.2461196528663681e-06,
+        "fluxRelativeError": 5.869962764556187e-07,
+        "scope": "J experimental five-rectangle kernel, eight quantized world directions, per-frame plane field; colored/unsupported beams fully fall back to G; no history or image denoising."
+      }
+    },
+    "J512-front-1": {
+      "clearMs": 0.21367466666666662,
+      "traceDepositMs": 18.88341333333333,
+      "resolveMs": 0.38135466666666656,
+      "densityMs": 13.314616888888889,
+      "projectionMs": 0.8516835555555554,
+      "composeMs": 0.00011377777777777778,
+      "receiverCoverageMs": 1.8192782222222224,
+      "sumSSPMMs": 35.464135111111105,
+      "worldBeamSubstages": {
+        "maskMs": 0.48201955555555553,
+        "fineMs": 0.007367111111111112,
+        "edgeMs": 0.0015075555555555554,
+        "coarseMs": 0.056803555555555545
+      },
+      "fluxFieldSubstages": {
+        "scatterMs": 6.182912,
+        "prefixMs": 3.4897919999999996,
+        "sampleMs": 0.4534897777777778
+      },
+      "field": {
+        "resolution": 512,
+        "planes": 14,
+        "acceptedBeams": 2072560,
+        "fallbackColor": 0,
+        "fallbackPlane": 0,
+        "fallbackSupport": 0,
+        "storageBytes": 561866736,
+        "orientations": 8,
+        "rectanglesPerBeam": 5,
+        "cornerWritesPerAcceptedBeam": 20,
+        "sourceFluxInsideAtlas": 28.625179143389687,
+        "fullAcceptedFlux": 28.861535558244213,
+        "integratedFieldFlux": 28.625212301370986,
+        "negativeFieldFlux": 2.8356967946561954e-06,
+        "fluxRelativeError": 1.1583501760191608e-06,
+        "scope": "J experimental five-rectangle kernel, eight quantized world directions, per-frame plane field; colored/unsupported beams fully fall back to G; no history or image denoising."
+      }
+    },
+    "G-front-1": {
+      "clearMs": 0.18073599999999998,
+      "traceDepositMs": 22.23786666666667,
+      "resolveMs": 0.3445475555555555,
+      "densityMs": 59.349191111111104,
+      "projectionMs": 0.8476159999999999,
+      "composeMs": 8.533333333333334e-05,
+      "receiverCoverageMs": 2.018702222222222,
+      "sumSSPMMs": 84.97874488888888,
+      "worldBeamSubstages": {
+        "maskMs": 1.057223111111111,
+        "fineMs": 47.10112711111111,
+        "edgeMs": 2.104064,
+        "coarseMs": 6.233941333333333
+      },
+      "field": null
+    },
+    "G-nearbox-0": {
+      "clearMs": 0.19077688888888888,
+      "traceDepositMs": 15.268152888888888,
+      "resolveMs": 0.6095644444444444,
+      "densityMs": 15.519544888888886,
+      "projectionMs": 1.5381902222222221,
+      "composeMs": 8.533333333333334e-05,
+      "receiverCoverageMs": 4.712504888888888,
+      "sumSSPMMs": 37.83881955555555,
+      "worldBeamSubstages": {
+        "maskMs": 0.8034986666666667,
+        "fineMs": 2.486784,
+        "edgeMs": 2.655288888888889,
+        "coarseMs": 7.3511822222222225
+      },
+      "field": null
+    },
+    "J512-nearbox-0": {
+      "clearMs": 0.1877048888888889,
+      "traceDepositMs": 16.65282844444444,
+      "resolveMs": 0.5814613333333332,
+      "densityMs": 5.838193777777778,
+      "projectionMs": 1.4001208888888892,
+      "composeMs": 0.00011377777777777778,
+      "receiverCoverageMs": 4.4790897777777765,
+      "sumSSPMMs": 29.139512888888884,
+      "worldBeamSubstages": {
+        "maskMs": 0.731392,
+        "fineMs": 0.00824888888888889,
+        "edgeMs": 0.001536,
+        "coarseMs": 0.07005866666666666
+      },
+      "fluxFieldSubstages": {
+        "scatterMs": 0.7980657777777779,
+        "prefixMs": 1.6050915555555556,
+        "sampleMs": 0.45567999999999986
+      },
+      "field": {
+        "resolution": 512,
+        "planes": 7,
+        "acceptedBeams": 186484,
+        "fallbackColor": 0,
+        "fallbackPlane": 0,
+        "fallbackSupport": 0,
+        "storageBytes": 561866736,
+        "orientations": 8,
+        "rectanglesPerBeam": 5,
+        "cornerWritesPerAcceptedBeam": 20,
+        "sourceFluxInsideAtlas": 2.560036977403797,
+        "fullAcceptedFlux": 2.650091980351135,
+        "integratedFieldFlux": 2.5600411365639015,
+        "negativeFieldFlux": 6.314706711841846e-07,
+        "fluxRelativeError": 1.6246484488439636e-06,
+        "scope": "J experimental five-rectangle kernel, eight quantized world directions, per-frame plane field; colored/unsupported beams fully fall back to G; no history or image denoising."
+      }
+    },
+    "J1024-nearbox-0": {
+      "clearMs": 0.18306844444444445,
+      "traceDepositMs": 16.22496711111111,
+      "resolveMs": 0.5635982222222222,
+      "densityMs": 12.507904000000002,
+      "projectionMs": 1.4107022222222223,
+      "composeMs": 0.00019911111111111111,
+      "receiverCoverageMs": 4.897678222222222,
+      "sumSSPMMs": 35.78811733333333,
+      "worldBeamSubstages": {
+        "maskMs": 0.7553137777777776,
+        "fineMs": 0.029980444444444438,
+        "edgeMs": 0.0016213333333333331,
+        "coarseMs": 0.0673848888888889
+      },
+      "fluxFieldSubstages": {
+        "scatterMs": 2.1733546666666665,
+        "prefixMs": 6.784824888888888,
+        "sampleMs": 0.5942328888888889
+      },
+      "field": {
+        "resolution": 1024,
+        "planes": 7,
+        "acceptedBeams": 186484,
+        "fallbackColor": 0,
+        "fallbackPlane": 0,
+        "fallbackSupport": 0,
+        "storageBytes": 2185062384,
+        "orientations": 8,
+        "rectanglesPerBeam": 5,
+        "cornerWritesPerAcceptedBeam": 20,
+        "sourceFluxInsideAtlas": 2.557730814674869,
+        "fullAcceptedFlux": 2.650091979652643,
+        "integratedFieldFlux": 2.5577324147960976,
+        "negativeFieldFlux": 1.164648158733964e-06,
+        "fluxRelativeError": 6.256018886843238e-07,
+        "scope": "J experimental five-rectangle kernel, eight quantized world directions, per-frame plane field; colored/unsupported beams fully fall back to G; no history or image denoising."
+      }
+    },
+    "J1024-nearbox-1": {
+      "clearMs": 0.19080533333333333,
+      "traceDepositMs": 16.47547733333333,
+      "resolveMs": 0.5894257777777778,
+      "densityMs": 13.207722666666664,
+      "projectionMs": 1.4698666666666669,
+      "composeMs": 0.00017066666666666665,
+      "receiverCoverageMs": 4.9602844444444445,
+      "sumSSPMMs": 36.89375288888888,
+      "worldBeamSubstages": {
+        "maskMs": 0.8166968888888888,
+        "fineMs": 0.04568177777777778,
+        "edgeMs": 0.0016497777777777776,
+        "coarseMs": 0.06784
+      },
+      "fluxFieldSubstages": {
+        "scatterMs": 2.282040888888889,
+        "prefixMs": 7.09498311111111,
+        "sampleMs": 0.6544782222222223
+      },
+      "field": {
+        "resolution": 1024,
+        "planes": 7,
+        "acceptedBeams": 186484,
+        "fallbackColor": 0,
+        "fallbackPlane": 0,
+        "fallbackSupport": 0,
+        "storageBytes": 2185062384,
+        "orientations": 8,
+        "rectanglesPerBeam": 5,
+        "cornerWritesPerAcceptedBeam": 20,
+        "sourceFluxInsideAtlas": 2.557730805594474,
+        "fullAcceptedFlux": 2.6500919756945223,
+        "integratedFieldFlux": 2.5577325772560284,
+        "negativeFieldFlux": 7.481836278261109e-07,
+        "fluxRelativeError": 6.926692795330457e-07,
+        "scope": "J experimental five-rectangle kernel, eight quantized world directions, per-frame plane field; colored/unsupported beams fully fall back to G; no history or image denoising."
+      }
+    },
+    "J512-nearbox-1": {
+      "clearMs": 0.1895822222222222,
+      "traceDepositMs": 16.675271111111112,
+      "resolveMs": 0.5828551111111111,
+      "densityMs": 5.811370666666666,
+      "projectionMs": 1.400263111111111,
+      "composeMs": 0.00011377777777777778,
+      "receiverCoverageMs": 4.618666666666666,
+      "sumSSPMMs": 29.278122666666665,
+      "worldBeamSubstages": {
+        "maskMs": 0.7385315555555556,
+        "fineMs": 0.030321777777777774,
+        "edgeMs": 0.0016213333333333331,
+        "coarseMs": 0.07062755555555555
+      },
+      "fluxFieldSubstages": {
+        "scatterMs": 0.785464888888889,
+        "prefixMs": 1.5659235555555555,
+        "sampleMs": 0.46421333333333326
+      },
+      "field": {
+        "resolution": 512,
+        "planes": 7,
+        "acceptedBeams": 186484,
+        "fallbackColor": 0,
+        "fallbackPlane": 0,
+        "fallbackSupport": 0,
+        "storageBytes": 561866736,
+        "orientations": 8,
+        "rectanglesPerBeam": 5,
+        "cornerWritesPerAcceptedBeam": 20,
+        "sourceFluxInsideAtlas": 2.56003697484266,
+        "fullAcceptedFlux": 2.650091976276599,
+        "integratedFieldFlux": 2.560037815000928,
+        "negativeFieldFlux": 8.728442747666648e-07,
+        "fluxRelativeError": 3.281820833454415e-07,
+        "scope": "J experimental five-rectangle kernel, eight quantized world directions, per-frame plane field; colored/unsupported beams fully fall back to G; no history or image denoising."
+      }
+    },
+    "G-nearbox-1": {
+      "clearMs": 0.18824533333333332,
+      "traceDepositMs": 16.86547911111111,
+      "resolveMs": 0.5624888888888888,
+      "densityMs": 16.443704888888888,
+      "projectionMs": 1.4178986666666664,
+      "composeMs": 0.00017066666666666665,
+      "receiverCoverageMs": 4.655957333333333,
+      "sumSSPMMs": 40.133944888888884,
+      "worldBeamSubstages": {
+        "maskMs": 0.7329279999999999,
+        "fineMs": 2.6534115555555555,
+        "edgeMs": 2.9079324444444445,
+        "coarseMs": 7.994538666666667
+      },
+      "field": null
+    },
+    "G-floor-0": {
+      "clearMs": 0.1911466666666667,
+      "traceDepositMs": 17.161642666666665,
+      "resolveMs": 0.5359217777777778,
+      "densityMs": 18.6624,
+      "projectionMs": 1.400206222222222,
+      "composeMs": 0.00019911111111111111,
+      "receiverCoverageMs": 3.525888,
+      "sumSSPMMs": 41.477404444444446,
+      "worldBeamSubstages": {
+        "maskMs": 0.7412337777777777,
+        "fineMs": 1.9386879999999995,
+        "edgeMs": 3.936256000000001,
+        "coarseMs": 10.022456888888888
+      },
+      "field": null
+    },
+    "J512-floor-0": {
+      "clearMs": 0.18639644444444442,
+      "traceDepositMs": 14.50885688888889,
+      "resolveMs": 0.5382257777777777,
+      "densityMs": 6.520433777777778,
+      "projectionMs": 1.2806542222222221,
+      "composeMs": 5.688888888888889e-05,
+      "receiverCoverageMs": 3.070606222222222,
+      "sumSSPMMs": 26.10523022222222,
+      "worldBeamSubstages": {
+        "maskMs": 0.7536355555555556,
+        "fineMs": 0.002901333333333334,
+        "edgeMs": 0.0015075555555555554,
+        "coarseMs": 0.06331733333333334
+      },
+      "fluxFieldSubstages": {
+        "scatterMs": 1.0172586666666668,
+        "prefixMs": 2.469233777777778,
+        "sampleMs": 0.4035982222222223
+      },
+      "field": {
+        "resolution": 512,
+        "planes": 11,
+        "acceptedBeams": 258066,
+        "fallbackColor": 0,
+        "fallbackPlane": 0,
+        "fallbackSupport": 0,
+        "storageBytes": 561866736,
+        "orientations": 8,
+        "rectanglesPerBeam": 5,
+        "cornerWritesPerAcceptedBeam": 20,
+        "sourceFluxInsideAtlas": 3.5090624654549174,
+        "fullAcceptedFlux": 3.5848157683212776,
+        "integratedFieldFlux": 3.50905602171041,
+        "negativeFieldFlux": 3.678454672014388e-07,
+        "fluxRelativeError": 1.8363151328160827e-06,
+        "scope": "J experimental five-rectangle kernel, eight quantized world directions, per-frame plane field; colored/unsupported beams fully fall back to G; no history or image denoising."
+      }
+    },
+    "J1024-floor-0": {
+      "clearMs": 0.18614044444444441,
+      "traceDepositMs": 14.863132444444448,
+      "resolveMs": 0.5502008888888889,
+      "densityMs": 16.229176888888887,
+      "projectionMs": 1.3388515555555556,
+      "composeMs": 5.688888888888889e-05,
+      "receiverCoverageMs": 3.1892764444444435,
+      "sumSSPMMs": 36.356835555555556,
+      "worldBeamSubstages": {
+        "maskMs": 0.7199857777777778,
+        "fineMs": 0.028472888888888888,
+        "edgeMs": 0.001536,
+        "coarseMs": 0.06886400000000001
+      },
+      "fluxFieldSubstages": {
+        "scatterMs": 2.532949333333333,
+        "prefixMs": 10.531811555555555,
+        "sampleMs": 0.4932551111111111
+      },
+      "field": {
+        "resolution": 1024,
+        "planes": 11,
+        "acceptedBeams": 258066,
+        "fallbackColor": 0,
+        "fallbackPlane": 0,
+        "fallbackSupport": 0,
+        "storageBytes": 2185062384,
+        "orientations": 8,
+        "rectanglesPerBeam": 5,
+        "cornerWritesPerAcceptedBeam": 20,
+        "sourceFluxInsideAtlas": 3.5076905720343348,
+        "fullAcceptedFlux": 3.5848157684667967,
+        "integratedFieldFlux": 3.507691686562194,
+        "negativeFieldFlux": 2.963426198271499e-07,
+        "fluxRelativeError": 3.177383627341144e-07,
+        "scope": "J experimental five-rectangle kernel, eight quantized world directions, per-frame plane field; colored/unsupported beams fully fall back to G; no history or image denoising."
+      }
+    },
+    "J1024-floor-1": {
+      "clearMs": 0.18238577777777776,
+      "traceDepositMs": 14.724778666666667,
+      "resolveMs": 0.5459626666666666,
+      "densityMs": 16.23059911111111,
+      "projectionMs": 1.337799111111111,
+      "composeMs": 0.00011377777777777778,
+      "receiverCoverageMs": 3.1851520000000004,
+      "sumSSPMMs": 36.20679111111111,
+      "worldBeamSubstages": {
+        "maskMs": 0.7314488888888887,
+        "fineMs": 0.02705066666666666,
+        "edgeMs": 0.0014506666666666663,
+        "coarseMs": 0.076288
+      },
+      "fluxFieldSubstages": {
+        "scatterMs": 2.560312888888889,
+        "prefixMs": 10.463743999999998,
+        "sampleMs": 0.5221546666666668
+      },
+      "field": {
+        "resolution": 1024,
+        "planes": 11,
+        "acceptedBeams": 258066,
+        "fallbackColor": 0,
+        "fallbackPlane": 0,
+        "fallbackSupport": 0,
+        "storageBytes": 2185062384,
+        "orientations": 8,
+        "rectanglesPerBeam": 5,
+        "cornerWritesPerAcceptedBeam": 20,
+        "sourceFluxInsideAtlas": 3.507690569735132,
+        "fullAcceptedFlux": 3.5848157654399984,
+        "integratedFieldFlux": 3.507690478005126,
+        "negativeFieldFlux": 1.6020294540191354e-07,
+        "fluxRelativeError": 2.6151111232263908e-08,
+        "scope": "J experimental five-rectangle kernel, eight quantized world directions, per-frame plane field; colored/unsupported beams fully fall back to G; no history or image denoising."
+      }
+    },
+    "J512-floor-1": {
+      "clearMs": 0.17996800000000002,
+      "traceDepositMs": 15.107783111111111,
+      "resolveMs": 0.5571982222222222,
+      "densityMs": 6.722275555555555,
+      "projectionMs": 1.3678933333333332,
+      "composeMs": 0.00011377777777777778,
+      "receiverCoverageMs": 3.1961031111111113,
+      "sumSSPMMs": 27.13133511111111,
+      "worldBeamSubstages": {
+        "maskMs": 0.7697351111111109,
+        "fineMs": 0.012629333333333334,
+        "edgeMs": 0.0015928888888888887,
+        "coarseMs": 0.06562133333333334
+      },
+      "fluxFieldSubstages": {
+        "scatterMs": 1.0734648888888885,
+        "prefixMs": 2.496967111111111,
+        "sampleMs": 0.41403733333333326
+      },
+      "field": {
+        "resolution": 512,
+        "planes": 11,
+        "acceptedBeams": 258066,
+        "fallbackColor": 0,
+        "fallbackPlane": 0,
+        "fallbackSupport": 0,
+        "storageBytes": 561866736,
+        "orientations": 8,
+        "rectanglesPerBeam": 5,
+        "cornerWritesPerAcceptedBeam": 20,
+        "sourceFluxInsideAtlas": 3.5090624647273216,
+        "fullAcceptedFlux": 3.5848157624714077,
+        "integratedFieldFlux": 3.5090518716474044,
+        "negativeFieldFlux": 6.383728258330408e-07,
+        "fluxRelativeError": 3.0187778142233304e-06,
+        "scope": "J experimental five-rectangle kernel, eight quantized world directions, per-frame plane field; colored/unsupported beams fully fall back to G; no history or image denoising."
+      }
+    },
+    "G-floor-1": {
+      "clearMs": 0.19421866666666668,
+      "traceDepositMs": 17.34052977777778,
+      "resolveMs": 0.5706524444444443,
+      "densityMs": 18.971676444444448,
+      "projectionMs": 1.380295111111111,
+      "composeMs": 0.00011377777777777778,
+      "receiverCoverageMs": 3.504782222222222,
+      "sumSSPMMs": 41.96226844444445,
+      "worldBeamSubstages": {
+        "maskMs": 0.7339519999999999,
+        "fineMs": 2.0138097777777775,
+        "edgeMs": 3.9873137777777767,
+        "coarseMs": 10.227199999999998
+      },
+      "field": null
+    }
+  },
+  "gpuSummary": {
+    "front": {
+      "G": {
+        "mean": {
+          "clearMs": 0.18878577777777777,
+          "traceDepositMs": 22.186069333333332,
+          "resolveMs": 0.357248,
+          "densityMs": 59.440099555555555,
+          "projectionMs": 0.8363093333333332,
+          "composeMs": 9.955555555555556e-05,
+          "receiverCoverageMs": 1.9652124444444445,
+          "sumSSPMMs": 84.97382400000001
+        },
+        "fieldStages": {},
+        "runMeanRangeMs": [
+          84.96890311111112,
+          84.97874488888888
+        ]
+      },
+      "J512": {
+        "mean": {
+          "clearMs": 0.19734755555555553,
+          "traceDepositMs": 18.815317333333333,
+          "resolveMs": 0.3664639999999999,
+          "densityMs": 13.12147911111111,
+          "projectionMs": 0.8022186666666666,
+          "composeMs": 7.11111111111111e-05,
+          "receiverCoverageMs": 1.7714062222222222,
+          "sumSSPMMs": 35.074304
+        },
+        "fieldStages": {
+          "scatterMs": 6.221653333333333,
+          "prefixMs": 3.360398222222222,
+          "sampleMs": 0.43862755555555555
+        },
+        "runMeanRangeMs": [
+          34.6844728888889,
+          35.464135111111105
+        ]
+      },
+      "J1024": {
+        "mean": {
+          "clearMs": 0.19217066666666666,
+          "traceDepositMs": 17.003192888888886,
+          "resolveMs": 0.37242311111111104,
+          "densityMs": 38.94243555555555,
+          "projectionMs": 0.7905706666666665,
+          "composeMs": 0.0001422222222222222,
+          "receiverCoverageMs": 1.606712888888889,
+          "sumSSPMMs": 58.90764799999999
+        },
+        "fieldStages": {
+          "scatterMs": 21.83726933333333,
+          "prefixMs": 13.216241777777778,
+          "sampleMs": 1.054933333333333
+        },
+        "runMeanRangeMs": [
+          57.93982577777777,
+          59.875470222222205
+        ]
+      }
+    },
+    "nearbox": {
+      "G": {
+        "mean": {
+          "clearMs": 0.1895111111111111,
+          "traceDepositMs": 16.066816,
+          "resolveMs": 0.5860266666666666,
+          "densityMs": 15.981624888888888,
+          "projectionMs": 1.4780444444444443,
+          "composeMs": 0.000128,
+          "receiverCoverageMs": 4.68423111111111,
+          "sumSSPMMs": 38.98638222222222
+        },
+        "fieldStages": {},
+        "runMeanRangeMs": [
+          37.83881955555555,
+          40.133944888888884
+        ]
+      },
+      "J512": {
+        "mean": {
+          "clearMs": 0.18864355555555556,
+          "traceDepositMs": 16.664049777777777,
+          "resolveMs": 0.5821582222222221,
+          "densityMs": 5.824782222222222,
+          "projectionMs": 1.400192,
+          "composeMs": 0.00011377777777777778,
+          "receiverCoverageMs": 4.548878222222221,
+          "sumSSPMMs": 29.208817777777774
+        },
+        "fieldStages": {
+          "scatterMs": 0.7917653333333334,
+          "prefixMs": 1.5855075555555556,
+          "sampleMs": 0.45994666666666656
+        },
+        "runMeanRangeMs": [
+          29.139512888888884,
+          29.278122666666665
+        ]
+      },
+      "J1024": {
+        "mean": {
+          "clearMs": 0.18693688888888887,
+          "traceDepositMs": 16.35022222222222,
+          "resolveMs": 0.576512,
+          "densityMs": 12.857813333333333,
+          "projectionMs": 1.4402844444444445,
+          "composeMs": 0.0001848888888888889,
+          "receiverCoverageMs": 4.928981333333333,
+          "sumSSPMMs": 36.34093511111111
+        },
+        "fieldStages": {
+          "scatterMs": 2.2276977777777778,
+          "prefixMs": 6.9399039999999985,
+          "sampleMs": 0.6243555555555556
+        },
+        "runMeanRangeMs": [
+          35.78811733333333,
+          36.89375288888888
+        ]
+      }
+    },
+    "floor": {
+      "G": {
+        "mean": {
+          "clearMs": 0.19268266666666667,
+          "traceDepositMs": 17.25108622222222,
+          "resolveMs": 0.5532871111111111,
+          "densityMs": 18.817038222222223,
+          "projectionMs": 1.3902506666666665,
+          "composeMs": 0.00015644444444444446,
+          "receiverCoverageMs": 3.515335111111111,
+          "sumSSPMMs": 41.71983644444445
+        },
+        "fieldStages": {},
+        "runMeanRangeMs": [
+          41.477404444444446,
+          41.96226844444445
+        ]
+      },
+      "J512": {
+        "mean": {
+          "clearMs": 0.18318222222222222,
+          "traceDepositMs": 14.80832,
+          "resolveMs": 0.547712,
+          "densityMs": 6.621354666666667,
+          "projectionMs": 1.3242737777777775,
+          "composeMs": 8.533333333333334e-05,
+          "receiverCoverageMs": 3.1333546666666665,
+          "sumSSPMMs": 26.618282666666666
+        },
+        "fieldStages": {
+          "scatterMs": 1.0453617777777775,
+          "prefixMs": 2.4831004444444447,
+          "sampleMs": 0.4088177777777778
+        },
+        "runMeanRangeMs": [
+          26.10523022222222,
+          27.13133511111111
+        ]
+      },
+      "J1024": {
+        "mean": {
+          "clearMs": 0.1842631111111111,
+          "traceDepositMs": 14.793955555555558,
+          "resolveMs": 0.5480817777777778,
+          "densityMs": 16.229888,
+          "projectionMs": 1.3383253333333331,
+          "composeMs": 8.533333333333334e-05,
+          "receiverCoverageMs": 3.187214222222222,
+          "sumSSPMMs": 36.28181333333333
+        },
+        "fieldStages": {
+          "scatterMs": 2.546631111111111,
+          "prefixMs": 10.497777777777777,
+          "sampleMs": 0.5077048888888889
+        },
+        "runMeanRangeMs": [
+          36.20679111111111,
+          36.356835555555556
+        ]
+      }
+    }
+  },
+  "gpuScope": "Two reverse-order runs per mode and pose; 48 frames, first 12 excluded. 36 synchronized GPU samples per run. SSPM sum excludes other renderer stages and UI; cannot convert it to application FPS.",
+  "scaling": {
+    "G-N650000-R1": {
+      "photons": 650000,
+      "radiusScale": 1,
+      "beams": 518137,
+      "field": null,
+      "timing": {
+        "clearMs": 0.18632533333333332,
+        "traceDepositMs": 5.3506133333333326,
+        "resolveMs": 0.34935466666666665,
+        "densityMs": 25.981141333333337,
+        "projectionMs": 0.800768,
+        "composeMs": 8.533333333333332e-05,
+        "receiverCoverageMs": 1.861504,
+        "worldBeamSubstages": {
+          "maskMs": 0.4625066666666666,
+          "fineMs": 16.665557333333332,
+          "edgeMs": 1.6206933333333333,
+          "coarseMs": 4.448341333333333
+        }
+      }
+    },
+    "J512-N650000-R1": {
+      "photons": 650000,
+      "radiusScale": 1,
+      "beams": 518137,
+      "field": {
+        "resolution": 512,
+        "planes": 14,
+        "acceptedBeams": 518137,
+        "fallbackColor": 0,
+        "fallbackPlane": 0,
+        "fallbackSupport": 0,
+        "storageBytes": 546266736,
+        "orientations": 8,
+        "rectanglesPerBeam": 5,
+        "cornerWritesPerAcceptedBeam": 20,
+        "sourceFluxInsideAtlas": 28.37126102577895,
+        "fullAcceptedFlux": 28.863328280858696,
+        "integratedFieldFlux": 28.371250316674317,
+        "negativeFieldFlux": 9.614910464786725e-07,
+        "fluxRelativeError": 3.7746311743707405e-07,
+        "scope": "J experimental five-rectangle kernel, eight quantized world directions, per-frame plane field; colored/unsupported beams fully fall back to G; no history or image denoising."
+      },
+      "timing": {
+        "clearMs": 0.237696,
+        "traceDepositMs": 4.905642666666666,
+        "resolveMs": 0.466688,
+        "densityMs": 10.848512,
+        "projectionMs": 1.034112,
+        "composeMs": 8.533333333333332e-05,
+        "receiverCoverageMs": 1.8560853333333334,
+        "worldBeamSubstages": {
+          "maskMs": 0.515072,
+          "fineMs": 0.039552,
+          "edgeMs": 0.0014506666666666667,
+          "coarseMs": 0.05418666666666666
+        },
+        "fluxFieldSubstages": {
+          "scatterMs": 2.817322666666666,
+          "prefixMs": 4.156842666666667,
+          "sampleMs": 0.5214293333333333
+        }
+      }
+    },
+    "G-N1300000-R1": {
+      "photons": 1300000,
+      "radiusScale": 1,
+      "beams": 1036087,
+      "field": null,
+      "timing": {
+        "clearMs": 0.21661866666666665,
+        "traceDepositMs": 12.178005333333331,
+        "resolveMs": 0.32827733333333337,
+        "densityMs": 42.28893866666667,
+        "projectionMs": 0.9859413333333332,
+        "composeMs": 0.0004693333333333333,
+        "receiverCoverageMs": 1.978965333333333,
+        "worldBeamSubstages": {
+          "maskMs": 0.6560853333333333,
+          "fineMs": 30.376874666666662,
+          "edgeMs": 2.1733546666666665,
+          "coarseMs": 5.872426666666666
+        }
+      }
+    },
+    "J512-N1300000-R1": {
+      "photons": 1300000,
+      "radiusScale": 1,
+      "beams": 1036087,
+      "field": {
+        "resolution": 512,
+        "planes": 14,
+        "acceptedBeams": 1036087,
+        "fallbackColor": 0,
+        "fallbackPlane": 0,
+        "fallbackSupport": 0,
+        "storageBytes": 551466736,
+        "orientations": 8,
+        "rectanglesPerBeam": 5,
+        "cornerWritesPerAcceptedBeam": 20,
+        "sourceFluxInsideAtlas": 28.513599125668406,
+        "fullAcceptedFlux": 28.85817395686172,
+        "integratedFieldFlux": 28.513587953582597,
+        "negativeFieldFlux": 2.356058836835483e-06,
+        "fluxRelativeError": 3.9181605100515207e-07,
+        "scope": "J experimental five-rectangle kernel, eight quantized world directions, per-frame plane field; colored/unsupported beams fully fall back to G; no history or image denoising."
+      },
+      "timing": {
+        "clearMs": 0.18897066666666665,
+        "traceDepositMs": 9.947818666666665,
+        "resolveMs": 0.3694933333333333,
+        "densityMs": 10.338730666666665,
+        "projectionMs": 0.780928,
+        "composeMs": 4.266666666666666e-05,
+        "receiverCoverageMs": 1.7827413333333333,
+        "worldBeamSubstages": {
+          "maskMs": 0.4366933333333332,
+          "fineMs": 0.0029866666666666665,
+          "edgeMs": 0.001749333333333333,
+          "coarseMs": 0.058965333333333335
+        },
+        "fluxFieldSubstages": {
+          "scatterMs": 3.5251626666666667,
+          "prefixMs": 3.2743253333333335,
+          "sampleMs": 0.43242666666666657
+        }
+      }
+    },
+    "G-N2600000-R1": {
+      "photons": 2600000,
+      "radiusScale": 1,
+      "beams": 2072560,
+      "field": null,
+      "timing": {
+        "clearMs": 0.19652266666666662,
+        "traceDepositMs": 21.345919999999996,
+        "resolveMs": 0.36834133333333324,
+        "densityMs": 54.97250133333333,
+        "projectionMs": 0.9864106666666667,
+        "composeMs": 0.0002133333333333333,
+        "receiverCoverageMs": 1.8385066666666665,
+        "worldBeamSubstages": {
+          "maskMs": 1.0141866666666666,
+          "fineMs": 43.520384,
+          "edgeMs": 1.9762346666666666,
+          "coarseMs": 5.7144319999999995
+        }
+      }
+    },
+    "J512-N2600000-R1": {
+      "photons": 2600000,
+      "radiusScale": 1,
+      "beams": 2072560,
+      "field": {
+        "resolution": 512,
+        "planes": 14,
+        "acceptedBeams": 2072560,
+        "fallbackColor": 0,
+        "fallbackPlane": 0,
+        "fallbackSupport": 0,
+        "storageBytes": 561866736,
+        "orientations": 8,
+        "rectanglesPerBeam": 5,
+        "cornerWritesPerAcceptedBeam": 20,
+        "sourceFluxInsideAtlas": 28.62517913384363,
+        "fullAcceptedFlux": 28.861535559874028,
+        "integratedFieldFlux": 28.62519447363944,
+        "negativeFieldFlux": 3.5583800667969157e-06,
+        "fluxRelativeError": 5.358847096458353e-07,
+        "scope": "J experimental five-rectangle kernel, eight quantized world directions, per-frame plane field; colored/unsupported beams fully fall back to G; no history or image denoising."
+      },
+      "timing": {
+        "clearMs": 0.17770666666666668,
+        "traceDepositMs": 19.992192,
+        "resolveMs": 0.34606933333333334,
+        "densityMs": 12.534869333333333,
+        "projectionMs": 0.7449599999999998,
+        "composeMs": 8.533333333333332e-05,
+        "receiverCoverageMs": 1.8039466666666666,
+        "worldBeamSubstages": {
+          "maskMs": 0.4574293333333333,
+          "fineMs": 0.003498666666666666,
+          "edgeMs": 0.0015786666666666664,
+          "coarseMs": 0.059178666666666664
+        },
+        "fluxFieldSubstages": {
+          "scatterMs": 5.753215999999999,
+          "prefixMs": 3.2443733333333333,
+          "sampleMs": 0.4119893333333333
+        }
+      }
+    },
+    "G-N1300000-R0.5": {
+      "photons": 1300000,
+      "radiusScale": 0.5,
+      "beams": 1036087,
+      "field": null,
+      "timing": {
+        "clearMs": 0.178944,
+        "traceDepositMs": 10.426666666666668,
+        "resolveMs": 0.3395413333333333,
+        "densityMs": 25.083647999999997,
+        "projectionMs": 0.763392,
+        "composeMs": 0.0,
+        "receiverCoverageMs": 1.8423893333333332,
+        "worldBeamSubstages": {
+          "maskMs": 0.701696,
+          "fineMs": 18.933162666666664,
+          "edgeMs": 0.6068906666666666,
+          "coarseMs": 1.5405653333333333
+        }
+      }
+    },
+    "J512-N1300000-R0.5": {
+      "photons": 1300000,
+      "radiusScale": 0.5,
+      "beams": 1036087,
+      "field": {
+        "resolution": 512,
+        "planes": 14,
+        "acceptedBeams": 1036087,
+        "fallbackColor": 0,
+        "fallbackPlane": 0,
+        "fallbackSupport": 0,
+        "storageBytes": 551466736,
+        "orientations": 8,
+        "rectanglesPerBeam": 5,
+        "cornerWritesPerAcceptedBeam": 20,
+        "sourceFluxInsideAtlas": 28.695529205957428,
+        "fullAcceptedFlux": 28.858173974324018,
+        "integratedFieldFlux": 28.695530440431156,
+        "negativeFieldFlux": 1.4657552617900666e-05,
+        "fluxRelativeError": 4.301972337616644e-08,
+        "scope": "J experimental five-rectangle kernel, eight quantized world directions, per-frame plane field; colored/unsupported beams fully fall back to G; no history or image denoising."
+      },
+      "timing": {
+        "clearMs": 0.23718399999999998,
+        "traceDepositMs": 10.202922666666666,
+        "resolveMs": 0.44996266666666657,
+        "densityMs": 12.672768,
+        "projectionMs": 0.9695573333333333,
+        "composeMs": 0.000128,
+        "receiverCoverageMs": 1.9762346666666666,
+        "worldBeamSubstages": {
+          "maskMs": 0.5522773333333333,
+          "fineMs": 0.014250666666666668,
+          "edgeMs": 0.0015359999999999998,
+          "coarseMs": 0.06242133333333333
+        },
+        "fluxFieldSubstages": {
+          "scatterMs": 3.791061333333333,
+          "prefixMs": 4.089301333333333,
+          "sampleMs": 0.5382826666666666
+        }
+      }
+    },
+    "G-N1300000-R2": {
+      "photons": 1300000,
+      "radiusScale": 2,
+      "beams": 1036087,
+      "field": null,
+      "timing": {
+        "clearMs": 0.19720533333333332,
+        "traceDepositMs": 11.990442666666667,
+        "resolveMs": 0.3882666666666667,
+        "densityMs": 68.656512,
+        "projectionMs": 0.9130240000000001,
+        "composeMs": 0.00017066666666666665,
+        "receiverCoverageMs": 2.1784746666666663,
+        "worldBeamSubstages": {
+          "maskMs": 0.7425280000000001,
+          "fineMs": 40.43464533333333,
+          "edgeMs": 6.338304,
+          "coarseMs": 17.350954666666663
+        }
+      }
+    },
+    "J512-N1300000-R2": {
+      "photons": 1300000,
+      "radiusScale": 2,
+      "beams": 1036087,
+      "field": {
+        "resolution": 512,
+        "planes": 14,
+        "acceptedBeams": 1036087,
+        "fallbackColor": 0,
+        "fallbackPlane": 0,
+        "fallbackSupport": 0,
+        "storageBytes": 551466736,
+        "orientations": 8,
+        "rectanglesPerBeam": 5,
+        "cornerWritesPerAcceptedBeam": 20,
+        "sourceFluxInsideAtlas": 28.14113100641407,
+        "fullAcceptedFlux": 28.858173959655687,
+        "integratedFieldFlux": 28.141130186834978,
+        "negativeFieldFlux": 8.046327517781952e-08,
+        "fluxRelativeError": 2.912388604443957e-08,
+        "scope": "J experimental five-rectangle kernel, eight quantized world directions, per-frame plane field; colored/unsupported beams fully fall back to G; no history or image denoising."
+      },
+      "timing": {
+        "clearMs": 0.18380799999999997,
+        "traceDepositMs": 10.171008,
+        "resolveMs": 0.36394666666666664,
+        "densityMs": 11.826773333333334,
+        "projectionMs": 0.8033706666666666,
+        "composeMs": 0.0002133333333333333,
+        "receiverCoverageMs": 1.840768,
+        "worldBeamSubstages": {
+          "maskMs": 0.4551253333333333,
+          "fineMs": 0.0033706666666666663,
+          "edgeMs": 0.0015359999999999998,
+          "coarseMs": 0.057301333333333336
+        },
+        "fluxFieldSubstages": {
+          "scatterMs": 4.284032,
+          "prefixMs": 3.3455786666666665,
+          "sampleMs": 0.436992
+        }
+      }
+    }
+  },
+  "scalingScope": "Separate 32-frame diagnostic runs, first 8 excluded. Radius changes replay the same already-culled records; not a production quality configuration or worst-case complexity proof.",
+  "motion": {
+    "G": {
+      "front": {
+        "points": 30294,
+        "motionRmsY": 0.001052054933368509,
+        "heldMaxRGB": 1.9613732671341921e-07
+      },
+      "side": {
+        "points": 14963,
+        "motionRmsY": 0.000291422139808776,
+        "heldMaxRGB": 1.3814080601637357e-07
+      },
+      "wall": {
+        "points": 18717,
+        "motionRmsY": 0.0014882403363307005,
+        "heldMaxRGB": 3.048823160600733e-07
+      },
+      "floor": {
+        "points": 2150,
+        "motionRmsY": 0.004880330463505534,
+        "heldMaxRGB": 3.535377910424131e-07
+      }
+    },
+    "J512": {
+      "front": {
+        "points": 30294,
+        "motionRmsY": 0.0001546134731091759,
+        "heldMaxRGB": 1.2406289695565675e-07
+      },
+      "side": {
+        "points": 14963,
+        "motionRmsY": 0.00010816311674524338,
+        "heldMaxRGB": 2.3814976291003376e-07
+      },
+      "wall": {
+        "points": 18717,
+        "motionRmsY": 0.0003562240631758508,
+        "heldMaxRGB": 3.299426734049149e-07
+      },
+      "floor": {
+        "points": 2150,
+        "motionRmsY": 0.002018581027085923,
+        "heldMaxRGB": 2.9645821153501117e-07
+      }
+    },
+    "J1024": {
+      "front": {
+        "points": 30294,
+        "motionRmsY": 0.0002935530122523807,
+        "heldMaxRGB": 1.2063877741219642e-07
+      },
+      "side": {
+        "points": 14963,
+        "motionRmsY": 0.00023396337860323574,
+        "heldMaxRGB": 2.2127445820085967e-07
+      },
+      "wall": {
+        "points": 18717,
+        "motionRmsY": 0.00045730017665716015,
+        "heldMaxRGB": 2.3365506574002382e-07
+      },
+      "floor": {
+        "points": 2150,
+        "motionRmsY": 0.0032628766754212307,
+        "heldMaxRGB": 2.963263490141088e-07
+      }
+    }
+  },
+  "motionScope": "17 frames, yaw .003 for frames 2..9; reproject identical primary world points from frames 1,2,9. Frames 9 vs17 test held view. Only two moving differences, not broad motion acceptance; softness also lowers measured variation.",
+  "contracts": {
+    "global": {
+      "maxAbs": 1.7881393432617188e-07
+    },
+    "coloredMaxAbs": 1.6689300537109375e-06,
+    "dynamicScene": {
+      "light": {
+        "meanRatio": 2.0000002623500395,
+        "cdfFingerprints": [
+          "8753594682631659652",
+          "8753594682631659652"
+        ],
+        "meanAbsoluteRGBChange": 0.4937853515148163
+      },
+      "water": {
+        "meanRatio": 1.0151327211762242,
+        "cdfFingerprints": [
+          "8753594682631659652",
+          "16809082186944540281"
+        ],
+        "meanAbsoluteRGBChange": 0.06523481756448746
+      }
+    },
+    "lifecycleCompleted": true
+  },
+  "window": {
+    "G": {
+      "medianMs": 80.85150003898889,
+      "p95Ms": 83.8324099779129,
+      "fpsFromMedian": 12.368354322650434,
+      "samples": 103,
+      "camera": {
+        "position": [
+          -1.0326298252039123e-06,
+          0.9909440279006958,
+          6.838789939880371
+        ],
+        "target": [
+          -8.81633809513005e-07,
+          0.9909440279006958,
+          0.0
+        ],
+        "focalLength": 66.0,
+        "aspectRatio": 1.7777777910232544,
+        "viewProjectionIndexedRows": [
+          [
+            3.09375,
+            0.0,
+            6.830798326973309e-08,
+            2.7275546017335728e-06
+          ],
+          [
+            0.0,
+            5.499999523162842,
+            0.0,
+            -5.450191974639893
+          ],
+          [
+            2.2081554362785027e-08,
+            0.0,
+            -1.0000998973846436,
+            6.7394633293151855
+          ],
+          [
+            2.2079346351233653e-08,
+            0.0,
+            -0.9999999403953552,
+            6.838789463043213
+          ]
+        ],
+        "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+      },
+      "rawPerformance": {
+        "gpuProfiling": false,
+        "synchronousBenchmarkReadback": false,
+        "warmupFrames": 8,
+        "timingFrames": [],
+        "sceneUpdateTimingFrames": [],
+        "appFrameIntervals": [
+          {
+            "completedFrame": 1,
+            "appFrameMs": 5813.150699948892
+          },
+          {
+            "completedFrame": 2,
+            "appFrameMs": 300.86930003017187
+          },
+          {
+            "completedFrame": 3,
+            "appFrameMs": 105.09570001158863
+          },
+          {
+            "completedFrame": 4,
+            "appFrameMs": 85.15820000320673
+          },
+          {
+            "completedFrame": 5,
+            "appFrameMs": 80.41890000458807
+          },
+          {
+            "completedFrame": 6,
+            "appFrameMs": 86.34269994217902
+          },
+          {
+            "completedFrame": 7,
+            "appFrameMs": 82.81139994505793
+          },
+          {
+            "completedFrame": 8,
+            "appFrameMs": 83.86889996472746
+          },
+          {
+            "completedFrame": 9,
+            "appFrameMs": 83.58510001562536
+          },
+          {
+            "completedFrame": 10,
+            "appFrameMs": 102.17920003924519
+          },
+          {
+            "completedFrame": 11,
+            "appFrameMs": 78.88309995178133
+          },
+          {
+            "completedFrame": 12,
+            "appFrameMs": 80.58479998726398
+          },
+          {
+            "completedFrame": 13,
+            "appFrameMs": 82.17619999777526
+          },
+          {
+            "completedFrame": 14,
+            "appFrameMs": 82.19410001765937
+          },
+          {
+            "completedFrame": 15,
+            "appFrameMs": 79.92159994319081
+          },
+          {
+            "completedFrame": 16,
+            "appFrameMs": 84.15590005461127
+          },
+          {
+            "completedFrame": 17,
+            "appFrameMs": 82.36090000718832
+          },
+          {
+            "completedFrame": 18,
+            "appFrameMs": 83.13010004349053
+          },
+          {
+            "completedFrame": 19,
+            "appFrameMs": 82.09769998211414
+          },
+          {
+            "completedFrame": 20,
+            "appFrameMs": 79.12849995773286
+          },
+          {
+            "completedFrame": 21,
+            "appFrameMs": 80.0976000027731
+          },
+          {
+            "completedFrame": 22,
+            "appFrameMs": 80.57109999936074
+          },
+          {
+            "completedFrame": 23,
+            "appFrameMs": 82.68500003032386
+          },
+          {
+            "completedFrame": 24,
+            "appFrameMs": 79.38849995844066
+          },
+          {
+            "completedFrame": 25,
+            "appFrameMs": 79.39600001554936
+          },
+          {
+            "completedFrame": 26,
+            "appFrameMs": 78.97779997438192
+          },
+          {
+            "completedFrame": 27,
+            "appFrameMs": 79.16119997389615
+          },
+          {
+            "completedFrame": 28,
+            "appFrameMs": 82.3338000336662
+          },
+          {
+            "completedFrame": 29,
+            "appFrameMs": 80.27739997487515
+          },
+          {
+            "completedFrame": 30,
+            "appFrameMs": 79.70650005154312
+          },
+          {
+            "completedFrame": 31,
+            "appFrameMs": 79.2031999444589
+          },
+          {
+            "completedFrame": 32,
+            "appFrameMs": 80.60240000486374
+          },
+          {
+            "completedFrame": 33,
+            "appFrameMs": 80.82749997265637
+          },
+          {
+            "completedFrame": 34,
+            "appFrameMs": 79.72869998775423
+          },
+          {
+            "completedFrame": 35,
+            "appFrameMs": 81.48349996190518
+          },
+          {
+            "completedFrame": 36,
+            "appFrameMs": 80.98890003748238
+          },
+          {
+            "completedFrame": 37,
+            "appFrameMs": 80.13490005396307
+          },
+          {
+            "completedFrame": 38,
+            "appFrameMs": 80.48919995781034
+          },
+          {
+            "completedFrame": 39,
+            "appFrameMs": 79.58699995651841
+          },
+          {
+            "completedFrame": 40,
+            "appFrameMs": 80.16540005337447
+          },
+          {
+            "completedFrame": 41,
+            "appFrameMs": 80.00109996646643
+          },
+          {
+            "completedFrame": 42,
+            "appFrameMs": 80.06119995843619
+          },
+          {
+            "completedFrame": 43,
+            "appFrameMs": 81.18730003479868
+          },
+          {
+            "completedFrame": 44,
+            "appFrameMs": 79.70789994578809
+          },
+          {
+            "completedFrame": 45,
+            "appFrameMs": 79.1606999700889
+          },
+          {
+            "completedFrame": 46,
+            "appFrameMs": 80.84209996741265
+          },
+          {
+            "completedFrame": 47,
+            "appFrameMs": 80.59300004970282
+          },
+          {
+            "completedFrame": 48,
+            "appFrameMs": 81.85049996245652
+          },
+          {
+            "completedFrame": 49,
+            "appFrameMs": 79.92849999573082
+          },
+          {
+            "completedFrame": 50,
+            "appFrameMs": 78.5833999980241
+          },
+          {
+            "completedFrame": 51,
+            "appFrameMs": 80.28720004949719
+          },
+          {
+            "completedFrame": 52,
+            "appFrameMs": 80.0912999548018
+          },
+          {
+            "completedFrame": 53,
+            "appFrameMs": 81.10589999705553
+          },
+          {
+            "completedFrame": 54,
+            "appFrameMs": 80.17089997883886
+          },
+          {
+            "completedFrame": 55,
+            "appFrameMs": 80.91050002258271
+          },
+          {
+            "completedFrame": 56,
+            "appFrameMs": 82.22300000488758
+          },
+          {
+            "completedFrame": 57,
+            "appFrameMs": 81.58889994956553
+          },
+          {
+            "completedFrame": 58,
+            "appFrameMs": 82.30090001598
+          },
+          {
+            "completedFrame": 59,
+            "appFrameMs": 81.32220001425594
+          },
+          {
+            "completedFrame": 60,
+            "appFrameMs": 80.85150003898889
+          },
+          {
+            "completedFrame": 61,
+            "appFrameMs": 82.47499994467944
+          },
+          {
+            "completedFrame": 62,
+            "appFrameMs": 81.74549997784197
+          },
+          {
+            "completedFrame": 63,
+            "appFrameMs": 82.00139994733036
+          },
+          {
+            "completedFrame": 64,
+            "appFrameMs": 82.12529995944351
+          },
+          {
+            "completedFrame": 65,
+            "appFrameMs": 83.17140000872314
+          },
+          {
+            "completedFrame": 66,
+            "appFrameMs": 80.00129996798933
+          },
+          {
+            "completedFrame": 67,
+            "appFrameMs": 81.37080003507435
+          },
+          {
+            "completedFrame": 68,
+            "appFrameMs": 79.7751999925822
+          },
+          {
+            "completedFrame": 69,
+            "appFrameMs": 80.70469996891916
+          },
+          {
+            "completedFrame": 70,
+            "appFrameMs": 81.37569995597005
+          },
+          {
+            "completedFrame": 71,
+            "appFrameMs": 80.67900000605732
+          },
+          {
+            "completedFrame": 72,
+            "appFrameMs": 79.66709998436272
+          },
+          {
+            "completedFrame": 73,
+            "appFrameMs": 80.3287000162527
+          },
+          {
+            "completedFrame": 74,
+            "appFrameMs": 81.74739999230951
+          },
+          {
+            "completedFrame": 75,
+            "appFrameMs": 81.11849997658283
+          },
+          {
+            "completedFrame": 76,
+            "appFrameMs": 79.81469994410872
+          },
+          {
+            "completedFrame": 77,
+            "appFrameMs": 80.20480000413954
+          },
+          {
+            "completedFrame": 78,
+            "appFrameMs": 80.65609994810075
+          },
+          {
+            "completedFrame": 79,
+            "appFrameMs": 80.62320004682988
+          },
+          {
+            "completedFrame": 80,
+            "appFrameMs": 82.55739999003708
+          },
+          {
+            "completedFrame": 81,
+            "appFrameMs": 79.29090003017336
+          },
+          {
+            "completedFrame": 82,
+            "appFrameMs": 79.64390004053712
+          },
+          {
+            "completedFrame": 83,
+            "appFrameMs": 80.23209997918457
+          },
+          {
+            "completedFrame": 84,
+            "appFrameMs": 80.37149999290705
+          },
+          {
+            "completedFrame": 85,
+            "appFrameMs": 82.457400043495
+          },
+          {
+            "completedFrame": 86,
+            "appFrameMs": 79.93450004141778
+          },
+          {
+            "completedFrame": 87,
+            "appFrameMs": 80.79080004245043
+          },
+          {
+            "completedFrame": 88,
+            "appFrameMs": 80.06760000716895
+          },
+          {
+            "completedFrame": 89,
+            "appFrameMs": 80.60690003912896
+          },
+          {
+            "completedFrame": 90,
+            "appFrameMs": 80.352499964647
+          },
+          {
+            "completedFrame": 91,
+            "appFrameMs": 81.32360002491623
+          },
+          {
+            "completedFrame": 92,
+            "appFrameMs": 81.70149999205023
+          },
+          {
+            "completedFrame": 93,
+            "appFrameMs": 84.09689995460212
+          },
+          {
+            "completedFrame": 94,
+            "appFrameMs": 83.96840002387762
+          },
+          {
+            "completedFrame": 95,
+            "appFrameMs": 82.4700000230223
+          },
+          {
+            "completedFrame": 96,
+            "appFrameMs": 82.66830001957715
+          },
+          {
+            "completedFrame": 97,
+            "appFrameMs": 83.76139996107668
+          },
+          {
+            "completedFrame": 98,
+            "appFrameMs": 82.67459995113313
+          },
+          {
+            "completedFrame": 99,
+            "appFrameMs": 82.37129996996373
+          },
+          {
+            "completedFrame": 100,
+            "appFrameMs": 85.49289999064058
+          },
+          {
+            "completedFrame": 101,
+            "appFrameMs": 83.76680000219494
+          },
+          {
+            "completedFrame": 102,
+            "appFrameMs": 84.41280003171414
+          },
+          {
+            "completedFrame": 103,
+            "appFrameMs": 81.31489995867014
+          },
+          {
+            "completedFrame": 104,
+            "appFrameMs": 81.36880001984537
+          },
+          {
+            "completedFrame": 105,
+            "appFrameMs": 83.39110005181283
+          },
+          {
+            "completedFrame": 106,
+            "appFrameMs": 84.27869994193316
+          },
+          {
+            "completedFrame": 107,
+            "appFrameMs": 82.7968999510631
+          },
+          {
+            "completedFrame": 108,
+            "appFrameMs": 82.91310002095997
+          },
+          {
+            "completedFrame": 109,
+            "appFrameMs": 82.35080004669726
+          },
+          {
+            "completedFrame": 110,
+            "appFrameMs": 83.51909997873008
+          },
+          {
+            "completedFrame": 111,
+            "appFrameMs": 82.66309997998178
+          },
+          {
+            "completedFrame": 112,
+            "appFrameMs": 81.8849999923259
+          },
+          {
+            "completedFrame": 113,
+            "appFrameMs": 82.4265000410378
+          },
+          {
+            "completedFrame": 114,
+            "appFrameMs": 83.8396999752149
+          },
+          {
+            "completedFrame": 115,
+            "appFrameMs": 80.85140003822744
+          },
+          {
+            "completedFrame": 116,
+            "appFrameMs": 80.06509998813272
+          },
+          {
+            "completedFrame": 117,
+            "appFrameMs": 79.45650001056492
+          },
+          {
+            "completedFrame": 118,
+            "appFrameMs": 80.15900000464171
+          },
+          {
+            "completedFrame": 119,
+            "appFrameMs": 82.53949997015297
+          },
+          {
+            "completedFrame": 120,
+            "appFrameMs": 79.89319995976985
+          },
+          {
+            "completedFrame": 121,
+            "appFrameMs": 80.86290000937879
+          },
+          {
+            "completedFrame": 122,
+            "appFrameMs": 80.13859996572137
+          },
+          {
+            "completedFrame": 123,
+            "appFrameMs": 81.25569997355342
+          },
+          {
+            "completedFrame": 124,
+            "appFrameMs": 82.13250001426786
+          },
+          {
+            "completedFrame": 125,
+            "appFrameMs": 81.42439997754991
+          },
+          {
+            "completedFrame": 126,
+            "appFrameMs": 79.52080003451556
+          },
+          {
+            "completedFrame": 127,
+            "appFrameMs": 80.70900000166148
+          }
+        ],
+        "appFrameIntervalScope": "wall intervals between application frame starts, attributed to preceding completed frame; windowed includes UI/presentation; includes waits, not isolated CPU compute",
+        "displayFps": 12.26124946172797,
+        "displayFrameMs": 81.55775666430904,
+        "fpsOverlay": true,
+        "cameraStepX": 0.0,
+        "sspmStages": [],
+        "sspmStagesScope": "Nested breakdown of SSPM pass; never add to pipelineGpuMs. One pipeline synchronization, no per-stage waits."
+      }
+    },
+    "J512": {
+      "medianMs": 38.17169996909797,
+      "p95Ms": 40.51936004543677,
+      "fpsFromMedian": 26.19741852758859,
+      "samples": 103,
+      "camera": {
+        "position": [
+          -1.0326298252039123e-06,
+          0.9909440279006958,
+          6.838789939880371
+        ],
+        "target": [
+          -8.81633809513005e-07,
+          0.9909440279006958,
+          0.0
+        ],
+        "focalLength": 66.0,
+        "aspectRatio": 1.7777777910232544,
+        "viewProjectionIndexedRows": [
+          [
+            3.09375,
+            0.0,
+            6.830798326973309e-08,
+            2.7275546017335728e-06
+          ],
+          [
+            0.0,
+            5.499999523162842,
+            0.0,
+            -5.450191974639893
+          ],
+          [
+            2.2081554362785027e-08,
+            0.0,
+            -1.0000998973846436,
+            6.7394633293151855
+          ],
+          [
+            2.2079346351233653e-08,
+            0.0,
+            -0.9999999403953552,
+            6.838789463043213
+          ]
+        ],
+        "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+      },
+      "rawPerformance": {
+        "gpuProfiling": false,
+        "synchronousBenchmarkReadback": false,
+        "warmupFrames": 8,
+        "timingFrames": [],
+        "sceneUpdateTimingFrames": [],
+        "appFrameIntervals": [
+          {
+            "completedFrame": 1,
+            "appFrameMs": 7855.990899959579
+          },
+          {
+            "completedFrame": 2,
+            "appFrameMs": 232.6137999771163
+          },
+          {
+            "completedFrame": 3,
+            "appFrameMs": 51.26760003622621
+          },
+          {
+            "completedFrame": 4,
+            "appFrameMs": 54.48249995242804
+          },
+          {
+            "completedFrame": 5,
+            "appFrameMs": 54.148699971847236
+          },
+          {
+            "completedFrame": 6,
+            "appFrameMs": 44.83969998545945
+          },
+          {
+            "completedFrame": 7,
+            "appFrameMs": 42.21049998886883
+          },
+          {
+            "completedFrame": 8,
+            "appFrameMs": 40.62009998597205
+          },
+          {
+            "completedFrame": 9,
+            "appFrameMs": 39.72140001133084
+          },
+          {
+            "completedFrame": 10,
+            "appFrameMs": 39.879700052551925
+          },
+          {
+            "completedFrame": 11,
+            "appFrameMs": 38.8401000527665
+          },
+          {
+            "completedFrame": 12,
+            "appFrameMs": 37.9145999904722
+          },
+          {
+            "completedFrame": 13,
+            "appFrameMs": 40.47450004145503
+          },
+          {
+            "completedFrame": 14,
+            "appFrameMs": 42.38849994726479
+          },
+          {
+            "completedFrame": 15,
+            "appFrameMs": 38.423300022259355
+          },
+          {
+            "completedFrame": 16,
+            "appFrameMs": 40.005599963478744
+          },
+          {
+            "completedFrame": 17,
+            "appFrameMs": 41.62080003879964
+          },
+          {
+            "completedFrame": 18,
+            "appFrameMs": 42.15059999842197
+          },
+          {
+            "completedFrame": 19,
+            "appFrameMs": 42.46979998424649
+          },
+          {
+            "completedFrame": 20,
+            "appFrameMs": 41.711000027135015
+          },
+          {
+            "completedFrame": 21,
+            "appFrameMs": 38.82400004658848
+          },
+          {
+            "completedFrame": 22,
+            "appFrameMs": 39.29360001347959
+          },
+          {
+            "completedFrame": 23,
+            "appFrameMs": 39.611199987120926
+          },
+          {
+            "completedFrame": 24,
+            "appFrameMs": 38.935699965804815
+          },
+          {
+            "completedFrame": 25,
+            "appFrameMs": 40.009799995459616
+          },
+          {
+            "completedFrame": 26,
+            "appFrameMs": 39.623099961318076
+          },
+          {
+            "completedFrame": 27,
+            "appFrameMs": 41.8303000042215
+          },
+          {
+            "completedFrame": 28,
+            "appFrameMs": 40.05069995764643
+          },
+          {
+            "completedFrame": 29,
+            "appFrameMs": 39.90550001617521
+          },
+          {
+            "completedFrame": 30,
+            "appFrameMs": 39.15740002412349
+          },
+          {
+            "completedFrame": 31,
+            "appFrameMs": 39.75790005642921
+          },
+          {
+            "completedFrame": 32,
+            "appFrameMs": 39.652699953876436
+          },
+          {
+            "completedFrame": 33,
+            "appFrameMs": 38.77930005546659
+          },
+          {
+            "completedFrame": 34,
+            "appFrameMs": 39.900199975818396
+          },
+          {
+            "completedFrame": 35,
+            "appFrameMs": 38.387799984775484
+          },
+          {
+            "completedFrame": 36,
+            "appFrameMs": 38.667900022119284
+          },
+          {
+            "completedFrame": 37,
+            "appFrameMs": 38.70399994775653
+          },
+          {
+            "completedFrame": 38,
+            "appFrameMs": 41.47349996492267
+          },
+          {
+            "completedFrame": 39,
+            "appFrameMs": 40.131299989297986
+          },
+          {
+            "completedFrame": 40,
+            "appFrameMs": 39.41029997076839
+          },
+          {
+            "completedFrame": 41,
+            "appFrameMs": 39.624499971978366
+          },
+          {
+            "completedFrame": 42,
+            "appFrameMs": 39.76429998874664
+          },
+          {
+            "completedFrame": 43,
+            "appFrameMs": 39.18119997251779
+          },
+          {
+            "completedFrame": 44,
+            "appFrameMs": 40.506400051526725
+          },
+          {
+            "completedFrame": 45,
+            "appFrameMs": 40.52080004476011
+          },
+          {
+            "completedFrame": 46,
+            "appFrameMs": 40.45540001243353
+          },
+          {
+            "completedFrame": 47,
+            "appFrameMs": 38.20129996165633
+          },
+          {
+            "completedFrame": 48,
+            "appFrameMs": 40.04760005045682
+          },
+          {
+            "completedFrame": 49,
+            "appFrameMs": 40.305000031366944
+          },
+          {
+            "completedFrame": 50,
+            "appFrameMs": 38.20940002333373
+          },
+          {
+            "completedFrame": 51,
+            "appFrameMs": 36.323499982245266
+          },
+          {
+            "completedFrame": 52,
+            "appFrameMs": 38.534500054083765
+          },
+          {
+            "completedFrame": 53,
+            "appFrameMs": 37.577099981717765
+          },
+          {
+            "completedFrame": 54,
+            "appFrameMs": 38.26249996200204
+          },
+          {
+            "completedFrame": 55,
+            "appFrameMs": 38.21609995793551
+          },
+          {
+            "completedFrame": 56,
+            "appFrameMs": 37.53790003247559
+          },
+          {
+            "completedFrame": 57,
+            "appFrameMs": 38.257400039583445
+          },
+          {
+            "completedFrame": 58,
+            "appFrameMs": 38.76569995190948
+          },
+          {
+            "completedFrame": 59,
+            "appFrameMs": 40.297399973496795
+          },
+          {
+            "completedFrame": 60,
+            "appFrameMs": 41.15629999432713
+          },
+          {
+            "completedFrame": 61,
+            "appFrameMs": 40.78180005308241
+          },
+          {
+            "completedFrame": 62,
+            "appFrameMs": 39.94120005518198
+          },
+          {
+            "completedFrame": 63,
+            "appFrameMs": 39.750700001604855
+          },
+          {
+            "completedFrame": 64,
+            "appFrameMs": 36.81209997739643
+          },
+          {
+            "completedFrame": 65,
+            "appFrameMs": 36.743100034072995
+          },
+          {
+            "completedFrame": 66,
+            "appFrameMs": 36.40740003902465
+          },
+          {
+            "completedFrame": 67,
+            "appFrameMs": 37.34230005647987
+          },
+          {
+            "completedFrame": 68,
+            "appFrameMs": 36.72640002332628
+          },
+          {
+            "completedFrame": 69,
+            "appFrameMs": 37.21640002913773
+          },
+          {
+            "completedFrame": 70,
+            "appFrameMs": 37.19669999554753
+          },
+          {
+            "completedFrame": 71,
+            "appFrameMs": 36.26780002377927
+          },
+          {
+            "completedFrame": 72,
+            "appFrameMs": 36.57790005672723
+          },
+          {
+            "completedFrame": 73,
+            "appFrameMs": 36.51899995747954
+          },
+          {
+            "completedFrame": 74,
+            "appFrameMs": 35.63299996312708
+          },
+          {
+            "completedFrame": 75,
+            "appFrameMs": 36.1276000039652
+          },
+          {
+            "completedFrame": 76,
+            "appFrameMs": 37.18039998784661
+          },
+          {
+            "completedFrame": 77,
+            "appFrameMs": 35.53590003866702
+          },
+          {
+            "completedFrame": 78,
+            "appFrameMs": 37.149099982343614
+          },
+          {
+            "completedFrame": 79,
+            "appFrameMs": 35.769499954767525
+          },
+          {
+            "completedFrame": 80,
+            "appFrameMs": 34.99710001051426
+          },
+          {
+            "completedFrame": 81,
+            "appFrameMs": 38.17169996909797
+          },
+          {
+            "completedFrame": 82,
+            "appFrameMs": 37.29779995046556
+          },
+          {
+            "completedFrame": 83,
+            "appFrameMs": 38.50929997861385
+          },
+          {
+            "completedFrame": 84,
+            "appFrameMs": 37.84510004334152
+          },
+          {
+            "completedFrame": 85,
+            "appFrameMs": 38.26249996200204
+          },
+          {
+            "completedFrame": 86,
+            "appFrameMs": 38.393500028178096
+          },
+          {
+            "completedFrame": 87,
+            "appFrameMs": 39.54290004912764
+          },
+          {
+            "completedFrame": 88,
+            "appFrameMs": 39.14410003926605
+          },
+          {
+            "completedFrame": 89,
+            "appFrameMs": 39.33910001069307
+          },
+          {
+            "completedFrame": 90,
+            "appFrameMs": 39.63140002451837
+          },
+          {
+            "completedFrame": 91,
+            "appFrameMs": 41.747799958102405
+          },
+          {
+            "completedFrame": 92,
+            "appFrameMs": 38.36320003028959
+          },
+          {
+            "completedFrame": 93,
+            "appFrameMs": 38.81209995597601
+          },
+          {
+            "completedFrame": 94,
+            "appFrameMs": 39.32019998319447
+          },
+          {
+            "completedFrame": 95,
+            "appFrameMs": 35.78399994876236
+          },
+          {
+            "completedFrame": 96,
+            "appFrameMs": 36.454300046898425
+          },
+          {
+            "completedFrame": 97,
+            "appFrameMs": 37.488300004042685
+          },
+          {
+            "completedFrame": 98,
+            "appFrameMs": 36.23710002284497
+          },
+          {
+            "completedFrame": 99,
+            "appFrameMs": 36.52550000697374
+          },
+          {
+            "completedFrame": 100,
+            "appFrameMs": 36.305699963122606
+          },
+          {
+            "completedFrame": 101,
+            "appFrameMs": 36.70479997526854
+          },
+          {
+            "completedFrame": 102,
+            "appFrameMs": 36.48350003641099
+          },
+          {
+            "completedFrame": 103,
+            "appFrameMs": 37.94800001196563
+          },
+          {
+            "completedFrame": 104,
+            "appFrameMs": 39.03640003409237
+          },
+          {
+            "completedFrame": 105,
+            "appFrameMs": 38.81059994455427
+          },
+          {
+            "completedFrame": 106,
+            "appFrameMs": 39.227599976584315
+          },
+          {
+            "completedFrame": 107,
+            "appFrameMs": 37.89619996678084
+          },
+          {
+            "completedFrame": 108,
+            "appFrameMs": 36.65499994531274
+          },
+          {
+            "completedFrame": 109,
+            "appFrameMs": 35.049299942329526
+          },
+          {
+            "completedFrame": 110,
+            "appFrameMs": 36.374300019815564
+          },
+          {
+            "completedFrame": 111,
+            "appFrameMs": 36.167999962344766
+          },
+          {
+            "completedFrame": 112,
+            "appFrameMs": 35.59570002835244
+          },
+          {
+            "completedFrame": 113,
+            "appFrameMs": 35.37139995023608
+          },
+          {
+            "completedFrame": 114,
+            "appFrameMs": 35.77910002786666
+          },
+          {
+            "completedFrame": 115,
+            "appFrameMs": 36.242199945263565
+          },
+          {
+            "completedFrame": 116,
+            "appFrameMs": 36.628699977882206
+          },
+          {
+            "completedFrame": 117,
+            "appFrameMs": 36.408300045877695
+          },
+          {
+            "completedFrame": 118,
+            "appFrameMs": 35.623000003397465
+          },
+          {
+            "completedFrame": 119,
+            "appFrameMs": 36.536899977363646
+          },
+          {
+            "completedFrame": 120,
+            "appFrameMs": 36.53080004733056
+          },
+          {
+            "completedFrame": 121,
+            "appFrameMs": 35.68920004181564
+          },
+          {
+            "completedFrame": 122,
+            "appFrameMs": 36.066100001335144
+          },
+          {
+            "completedFrame": 123,
+            "appFrameMs": 35.420099971815944
+          },
+          {
+            "completedFrame": 124,
+            "appFrameMs": 36.22989996802062
+          },
+          {
+            "completedFrame": 125,
+            "appFrameMs": 35.78759997617453
+          },
+          {
+            "completedFrame": 126,
+            "appFrameMs": 36.98860004078597
+          },
+          {
+            "completedFrame": 127,
+            "appFrameMs": 38.30400004517287
+          }
+        ],
+        "appFrameIntervalScope": "wall intervals between application frame starts, attributed to preceding completed frame; windowed includes UI/presentation; includes waits, not isolated CPU compute",
+        "displayFps": 26.95868675771264,
+        "displayFrameMs": 37.093794997781515,
+        "fpsOverlay": true,
+        "cameraStepX": 0.0,
+        "sspmStages": [],
+        "sspmStagesScope": "Nested breakdown of SSPM pass; never add to pipelineGpuMs. One pipeline synchronization, no per-stage waits."
+      }
+    }
+  },
+  "windowScope": "Actual BAT launchers from E:/BuildTmp; 128 windowed frames, exclude first 24, 103 preceding-frame intervals. Profiling off; UI/presentation included. One run each, hardware load dependent.",
+  "reference": {
+    "path": "E:\\HRenderResults\\SSPM-Box-GT-20261104\\gpu-65536-unlimited\\reference-65536.exr",
+    "sha256": "8099ee596c779a62c7d262ab5ca88d5fcb06c531638cb0a5a7b9e16a3ea21b9e",
+    "execution": {
+      "status": "completed",
+      "startedUtc": "2026-11-04T06:37:56.935845+00:00",
+      "renderer": "Mitsuba 3.9.1",
+      "drjit": "1.5.0",
+      "variant": "cuda_ad_rgb",
+      "sourceManifest": "E:\\HRenderResults\\SSPM-Box-GT-20261104\\seed-a\\box.json",
+      "sourceManifestSha256": "ff069bf440306dac582ad40695f22b8c85cfd6a63ba4fd38c83958e46cda3c31",
+      "scriptSha256": "c771f9c583153b6e537c757c410570b12d2cb5921e78e90dfb0e40b73c448d4a",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "camera": {
+        "position": [
+          0.9994950890541077,
+          0.7115852236747742,
+          0.7678709626197815
+        ],
+        "target": [
+          0.20168665051460266,
+          0.5403322577476501,
+          0.18979302048683167
+        ],
+        "focalLength": 66.0,
+        "aspectRatio": 1.7777777910232544,
+        "viewProjectionIndexedRows": [
+          [
+            1.8150078058242798,
+            0.0016838887240737677,
+            -2.5054008960723877,
+            0.10853488743305206
+          ],
+          [
+            -0.7644991874694824,
+            5.41874885559082,
+            -0.5501903891563416,
+            -2.6693131923675537
+          ],
+          [
+            -0.7978883385658264,
+            -0.17127010226249695,
+            -0.5781357884407043,
+            1.2632824182510376
+          ],
+          [
+            -0.7978085279464722,
+            -0.17125298082828522,
+            -0.5780779719352722,
+            1.3631560802459717
+          ]
+        ],
+        "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+      },
+      "runtimeMaterials": [
+        {
+          "name": "Floor",
+          "type": 6,
+          "ior": 1.5,
+          "baseColor": [
+            0.72509765625,
+            0.7099609375,
+            0.68017578125,
+            1.0
+          ]
+        },
+        {
+          "name": "RightWall",
+          "type": 6,
+          "ior": 1.5,
+          "baseColor": [
+            0.1400146484375,
+            0.449951171875,
+            0.09100341796875,
+            1.0
+          ]
+        },
+        {
+          "name": "LeftWall",
+          "type": 6,
+          "ior": 1.5,
+          "baseColor": [
+            0.6298828125,
+            0.06500244140625,
+            0.04998779296875,
+            1.0
+          ]
+        },
+        {
+          "name": "WaterPhysical",
+          "type": 1,
+          "ior": 1.7998046875,
+          "baseColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      ],
+      "runtimeLight": {
+        "name": "Spotlight",
+        "type": 0,
+        "position": [
+          0.0,
+          1.9950000047683716,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "intensity": [
+          8.0,
+          8.0,
+          8.0
+        ],
+        "openingAngle": 1.5707000494003296,
+        "penumbraAngle": 0.0
+      },
+      "integrator": "ptracer",
+      "maxDepth": -1,
+      "rrDepth": 5,
+      "water": true,
+      "targetSpp": 65536,
+      "batchSpp": 256,
+      "completedSpp": 65536,
+      "seedBase": 1000003,
+      "pixelFilter": "box",
+      "imageDenoising": false,
+      "densityKernel": false,
+      "scope": "全部相机首交点为 Lambert 的固定近景；ptracer 不能表示相机端镜面链。",
+      "referenceConverged": false,
+      "cameraRayMaxError": 4.038987855281562e-08,
+      "elapsedSeconds": 1196.0858388000051,
+      "endedUtc": "2026-11-04T06:57:53.022007+00:00",
+      "independentSpp": [
+        32768,
+        32768
+      ],
+      "images": [
+        {
+          "file": "independent-0.exr",
+          "sha256": "6c8543116a390aae97b1b03e0537946176c425832f279cd73ca31df2d54d4487",
+          "bytes": 20156774
+        },
+        {
+          "file": "independent-1.exr",
+          "sha256": "2bf7a0a4c158edeb9bdb454eefbc5bd4947e75d8d3312d46a1911ae9fc299137",
+          "bytes": 20155581
+        },
+        {
+          "file": "reference-32768.exr",
+          "sha256": "5bb35ccdb1440d4e2852fc2990d3a020bd34e21f257c45a5d2ec66c1ef16157c",
+          "bytes": 20156237
+        },
+        {
+          "file": "reference-65536.exr",
+          "sha256": "8099ee596c779a62c7d262ab5ca88d5fcb06c531638cb0a5a7b9e16a3ea21b9e",
+          "bytes": 19946096
+        }
+      ]
+    },
+    "scope": "Finite Mitsuba ptracer 65536 spp, unlimited depth; referenceConverged=false. Same camera and exposure; not a proven noise-free ground truth."
+  },
+  "default": {
+    "mode": "J512",
+    "launcher": "启动HRender-最新版.bat",
+    "comparison": "历史启动入口/15-G-足量焦散对照.bat",
+    "runtimeVerified": true
+  },
+  "userFeedback": [
+    {
+      "source": "E:/BuildTmp/codex-clipboard-c3d0b610-5ab1-4597-a4cb-f2568479d229.png",
+      "file": "user-small-box.jpg",
+      "position": [
+        0.984,
+        0.7378,
+        2.8409
+      ],
+      "target": [
+        0.6788,
+        0.5143,
+        1.9152
+      ],
+      "up": [
+        0.0003,
+        1,
+        0.0009
+      ],
+      "issue": "Small box and walls show coarse colored patches; caustic detail weak."
+    },
+    {
+      "source": "E:/BuildTmp/codex-clipboard-82461f67-7125-4918-a228-2beef3073468.png",
+      "file": "user-large-box.jpg",
+      "position": [
+        1.0279,
+        0.7225,
+        -0.4523
+      ],
+      "target": [
+        0.1831,
+        0.6001,
+        -0.0687
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ],
+      "issue": "Large box and wall fine caustics excessively soft."
+    }
+  ],
+  "limitations": [
+    "Five positive rectangles approximate the elliptical kernel; direction is quantized into eight banks.",
+    "512/1024 fields are fixed resolution, not adaptive multiscale fields. Small footprints are rounded outward to cells.",
+    "Chart domains derive from per-instance AABBs, so loose bounds and large instances waste resolution.",
+    "Neutral incident caustics only; colored incident beams and unsupported receivers retain G.",
+    "Up to32 plane fields per frame. Hash collisions and overflow fall back rather than discard.",
+    "Integrated atlas flux agrees with deposited in-domain flux; cropped support outside the domain is not renormalized.",
+    "The Global estimator is unchanged; colored patches in the new user views require component isolation.",
+    "J512 allocation about536MiB, J1024 about2084MiB, excluding driver overhead. Field-grid work and tracing remain substantial.",
+    "No 60/80 FPS or complete arbitrary-view image-quality acceptance."
+  ],
+  "gitHead": "370c2a481d569405eb55ac4ff96af8916099b3ba",
+  "workingTreeChangesIncluded": true,
+  "runtimeExecutableSHA256": "24785cce8574e528ef1fe2a074cf89af6244f60a8dfc94bb94628b1c98380eb2",
+  "allDeployedShaderHashesMatch": true,
+  "sourceSHA256": {
+    "Source/HRender/Passes/SurfaceFluxField.cpp": "5afe0dfcb0254bbbf02b0c701a876c35db74cfe7d1051287939e273825338ee1",
+    "Source/HRender/Passes/SurfaceFluxField.h": "19c308f43af1184fd341cea98a88a83d52887704ee70bb731a1349877f25c39f",
+    "Source/HRender/Shaders/SSPM/SurfaceFluxField.cs.slang": "5da1c0e3a8c716892838d8c31d347f25f4d0260636fed90af380a3d68e939374",
+    "Source/HRender/Shaders/SSPM/CausticBeamSplat.slang": "5af1f6766919ba18b38430bc743f0e9be203fd67d6a5eab3a747e1b8dcefc5e5",
+    "Source/HRender/Passes/SSPM.cpp": "31d620218b9ffe7b3fe40fba00391fca14b9931685a9bacee9a200301ad99f46",
+    "Source/HRender/Passes/SSPM.h": "d22c92d321c7b543e6ddab0f208cf1751eea8bdb5cc913dd9aae43cc7a1160af",
+    "Source/HRender/App/HRenderApp.cpp": "2516628a79b922bbf19fb127f5d285f0fbdb6194001a70d0b44062d4f5916c8c",
+    "Source/HRender/App/HRenderApp.h": "72f46de13045f86f2ec35cf87b286ac940d1c44db57b74628ce74685c3c669f7",
+    "Source/HRender/CMakeLists.txt": "c01c35ef1b677537e95b3070a922bec2ceda5cd0b5ce19f4bc13622c6251ccfa",
+    "tests/hrender/run_surface_flux_field_j.py": "0bf0831f7a21a17aade17adcea005b48eff94704283193962c10185379fe1dde",
+    "tools/quality/build_surface_flux_field_j_report.py": "517ff027da2b182b76cbe4fcb62861e0e68209124c9ceedb4b96b58196829a3b",
+    "tools/run-sspm-game.ps1": "cec34b5cae4d402475ed06a34b4babe0e33ffc6733acf1703da9770de3a03968",
+    "启动HRender-最新版.bat": "648bf1429f97fe81391a13324046e4c49cfc7a5aa05f72fc669df87c6cc416f7",
+    "历史启动入口/15-G-足量焦散对照.bat": "6209153794773c4cccd6da8ea7ca15bc0124d4f03c1b10b53b36e07c401cf625"
+  },
+  "captureCommands": {
+    "G-front": [
+      "D:\\Thesis\\HRenderNew\\build\\windows-vs2022\\bin\\Release\\HRenderNew.exe",
+      "--headless",
+      "--renderer",
+      "sspm-game",
+      "--game-camera-policy",
+      "2",
+      "--sampling-mode",
+      "1",
+      "--no-nrd",
+      "--regenerate-every-frame",
+      "--game-global-retention",
+      "1",
+      "--game-roulette-mode",
+      "1",
+      "--game-emission-strata",
+      "1",
+      "--width",
+      "1920",
+      "--height",
+      "1080",
+      "--photon-count",
+      "2600000",
+      "--seed",
+      "1337",
+      "--frames",
+      "1",
+      "--camera-focal-length",
+      "66",
+      "--report",
+      "E:\\HRenderResults\\SSPM-Field-J-20261107\\compact-quality\\G-front\\result.json",
+      "--scene",
+      "D:\\Thesis\\HRenderNew\\data\\HRender\\scenes\\water-caustic\\waterCausticPhysical.pyscene",
+      "--game-split-estimate",
+      "--game-statistics-mode",
+      "0",
+      "--game-surface-flux",
+      "--game-surface-boundary",
+      "7",
+      "--game-photon-sequence",
+      "2",
+      "--game-smooth-global",
+      "--game-roulette-mode",
+      "3",
+      "--photon-max-bounces",
+      "24",
+      "--game-consistent-transport",
+      "--sampling-mode",
+      "0",
+      "--game-camera-policy",
+      "1",
+      "--game-adaptive-guide",
+      "--game-surface-global",
+      "--game-caustic-footprint",
+      "--game-reference-alignment",
+      "3",
+      "--game-world-footprint",
+      "2",
+      "--camera-target-y",
+      ".990944",
+      "--camera-target-z",
+      "0",
+      "--game-statistics-mode",
+      "2",
+      "--capture-no-raw",
+      "--capture-channels",
+      "finalOutput",
+      "--capture-dir",
+      "E:\\HRenderResults\\SSPM-Field-J-20261107\\compact-quality\\rolling"
+    ],
+    "J512-front": [
+      "D:\\Thesis\\HRenderNew\\build\\windows-vs2022\\bin\\Release\\HRenderNew.exe",
+      "--headless",
+      "--renderer",
+      "sspm-game",
+      "--game-camera-policy",
+      "2",
+      "--sampling-mode",
+      "1",
+      "--no-nrd",
+      "--regenerate-every-frame",
+      "--game-global-retention",
+      "1",
+      "--game-roulette-mode",
+      "1",
+      "--game-emission-strata",
+      "1",
+      "--width",
+      "1920",
+      "--height",
+      "1080",
+      "--photon-count",
+      "2600000",
+      "--seed",
+      "1337",
+      "--frames",
+      "1",
+      "--camera-focal-length",
+      "66",
+      "--report",
+      "E:\\HRenderResults\\SSPM-Field-J-20261107\\compact-quality\\J512-front\\result.json",
+      "--scene",
+      "D:\\Thesis\\HRenderNew\\data\\HRender\\scenes\\water-caustic\\waterCausticPhysical.pyscene",
+      "--game-split-estimate",
+      "--game-statistics-mode",
+      "0",
+      "--game-surface-flux",
+      "--game-surface-boundary",
+      "7",
+      "--game-photon-sequence",
+      "2",
+      "--game-smooth-global",
+      "--game-roulette-mode",
+      "3",
+      "--photon-max-bounces",
+      "24",
+      "--game-consistent-transport",
+      "--sampling-mode",
+      "0",
+      "--game-camera-policy",
+      "1",
+      "--game-adaptive-guide",
+      "--game-surface-global",
+      "--game-caustic-footprint",
+      "--game-reference-alignment",
+      "3",
+      "--game-world-footprint",
+      "2",
+      "--game-flux-field",
+      "512",
+      "--camera-target-y",
+      ".990944",
+      "--camera-target-z",
+      "0",
+      "--game-statistics-mode",
+      "2",
+      "--capture-no-raw",
+      "--capture-channels",
+      "finalOutput",
+      "--capture-dir",
+      "E:\\HRenderResults\\SSPM-Field-J-20261107\\compact-quality\\rolling"
+    ],
+    "J1024-front": [
+      "D:\\Thesis\\HRenderNew\\build\\windows-vs2022\\bin\\Release\\HRenderNew.exe",
+      "--headless",
+      "--renderer",
+      "sspm-game",
+      "--game-camera-policy",
+      "2",
+      "--sampling-mode",
+      "1",
+      "--no-nrd",
+      "--regenerate-every-frame",
+      "--game-global-retention",
+      "1",
+      "--game-roulette-mode",
+      "1",
+      "--game-emission-strata",
+      "1",
+      "--width",
+      "1920",
+      "--height",
+      "1080",
+      "--photon-count",
+      "2600000",
+      "--seed",
+      "1337",
+      "--frames",
+      "1",
+      "--camera-focal-length",
+      "66",
+      "--report",
+      "E:\\HRenderResults\\SSPM-Field-J-20261107\\compact-quality\\J1024-front\\result.json",
+      "--scene",
+      "D:\\Thesis\\HRenderNew\\data\\HRender\\scenes\\water-caustic\\waterCausticPhysical.pyscene",
+      "--game-split-estimate",
+      "--game-statistics-mode",
+      "0",
+      "--game-surface-flux",
+      "--game-surface-boundary",
+      "7",
+      "--game-photon-sequence",
+      "2",
+      "--game-smooth-global",
+      "--game-roulette-mode",
+      "3",
+      "--photon-max-bounces",
+      "24",
+      "--game-consistent-transport",
+      "--sampling-mode",
+      "0",
+      "--game-camera-policy",
+      "1",
+      "--game-adaptive-guide",
+      "--game-surface-global",
+      "--game-caustic-footprint",
+      "--game-reference-alignment",
+      "3",
+      "--game-world-footprint",
+      "2",
+      "--game-flux-field",
+      "1024",
+      "--camera-target-y",
+      ".990944",
+      "--camera-target-z",
+      "0",
+      "--game-statistics-mode",
+      "2",
+      "--capture-no-raw",
+      "--capture-channels",
+      "finalOutput",
+      "--capture-dir",
+      "E:\\HRenderResults\\SSPM-Field-J-20261107\\compact-quality\\rolling"
+    ],
+    "G-nearbox": [
+      "D:\\Thesis\\HRenderNew\\build\\windows-vs2022\\bin\\Release\\HRenderNew.exe",
+      "--headless",
+      "--renderer",
+      "sspm-game",
+      "--game-camera-policy",
+      "2",
+      "--sampling-mode",
+      "1",
+      "--no-nrd",
+      "--regenerate-every-frame",
+      "--game-global-retention",
+      "1",
+      "--game-roulette-mode",
+      "1",
+      "--game-emission-strata",
+      "1",
+      "--width",
+      "1920",
+      "--height",
+      "1080",
+      "--photon-count",
+      "2600000",
+      "--seed",
+      "1337",
+      "--frames",
+      "1",
+      "--camera-focal-length",
+      "66",
+      "--report",
+      "E:\\HRenderResults\\SSPM-Field-J-20261107\\compact-quality\\G-nearbox\\result.json",
+      "--scene",
+      "E:\\HRenderResults\\SSPM-Field-J-20261107\\compact-quality\\box.pyscene",
+      "--game-split-estimate",
+      "--game-statistics-mode",
+      "0",
+      "--game-surface-flux",
+      "--game-surface-boundary",
+      "7",
+      "--game-photon-sequence",
+      "2",
+      "--game-smooth-global",
+      "--game-roulette-mode",
+      "3",
+      "--photon-max-bounces",
+      "24",
+      "--game-consistent-transport",
+      "--sampling-mode",
+      "0",
+      "--game-camera-policy",
+      "1",
+      "--game-adaptive-guide",
+      "--game-surface-global",
+      "--game-caustic-footprint",
+      "--game-reference-alignment",
+      "3",
+      "--game-world-footprint",
+      "2",
+      "--game-statistics-mode",
+      "2",
+      "--capture-no-raw",
+      "--capture-channels",
+      "finalOutput",
+      "--capture-dir",
+      "E:\\HRenderResults\\SSPM-Field-J-20261107\\compact-quality\\rolling"
+    ],
+    "J512-nearbox": [
+      "D:\\Thesis\\HRenderNew\\build\\windows-vs2022\\bin\\Release\\HRenderNew.exe",
+      "--headless",
+      "--renderer",
+      "sspm-game",
+      "--game-camera-policy",
+      "2",
+      "--sampling-mode",
+      "1",
+      "--no-nrd",
+      "--regenerate-every-frame",
+      "--game-global-retention",
+      "1",
+      "--game-roulette-mode",
+      "1",
+      "--game-emission-strata",
+      "1",
+      "--width",
+      "1920",
+      "--height",
+      "1080",
+      "--photon-count",
+      "2600000",
+      "--seed",
+      "1337",
+      "--frames",
+      "1",
+      "--camera-focal-length",
+      "66",
+      "--report",
+      "E:\\HRenderResults\\SSPM-Field-J-20261107\\compact-quality\\J512-nearbox\\result.json",
+      "--scene",
+      "E:\\HRenderResults\\SSPM-Field-J-20261107\\compact-quality\\box.pyscene",
+      "--game-split-estimate",
+      "--game-statistics-mode",
+      "0",
+      "--game-surface-flux",
+      "--game-surface-boundary",
+      "7",
+      "--game-photon-sequence",
+      "2",
+      "--game-smooth-global",
+      "--game-roulette-mode",
+      "3",
+      "--photon-max-bounces",
+      "24",
+      "--game-consistent-transport",
+      "--sampling-mode",
+      "0",
+      "--game-camera-policy",
+      "1",
+      "--game-adaptive-guide",
+      "--game-surface-global",
+      "--game-caustic-footprint",
+      "--game-reference-alignment",
+      "3",
+      "--game-world-footprint",
+      "2",
+      "--game-flux-field",
+      "512",
+      "--game-statistics-mode",
+      "2",
+      "--capture-no-raw",
+      "--capture-channels",
+      "finalOutput",
+      "--capture-dir",
+      "E:\\HRenderResults\\SSPM-Field-J-20261107\\compact-quality\\rolling"
+    ],
+    "J1024-nearbox": [
+      "D:\\Thesis\\HRenderNew\\build\\windows-vs2022\\bin\\Release\\HRenderNew.exe",
+      "--headless",
+      "--renderer",
+      "sspm-game",
+      "--game-camera-policy",
+      "2",
+      "--sampling-mode",
+      "1",
+      "--no-nrd",
+      "--regenerate-every-frame",
+      "--game-global-retention",
+      "1",
+      "--game-roulette-mode",
+      "1",
+      "--game-emission-strata",
+      "1",
+      "--width",
+      "1920",
+      "--height",
+      "1080",
+      "--photon-count",
+      "2600000",
+      "--seed",
+      "1337",
+      "--frames",
+      "1",
+      "--camera-focal-length",
+      "66",
+      "--report",
+      "E:\\HRenderResults\\SSPM-Field-J-20261107\\compact-quality\\J1024-nearbox\\result.json",
+      "--scene",
+      "E:\\HRenderResults\\SSPM-Field-J-20261107\\compact-quality\\box.pyscene",
+      "--game-split-estimate",
+      "--game-statistics-mode",
+      "0",
+      "--game-surface-flux",
+      "--game-surface-boundary",
+      "7",
+      "--game-photon-sequence",
+      "2",
+      "--game-smooth-global",
+      "--game-roulette-mode",
+      "3",
+      "--photon-max-bounces",
+      "24",
+      "--game-consistent-transport",
+      "--sampling-mode",
+      "0",
+      "--game-camera-policy",
+      "1",
+      "--game-adaptive-guide",
+      "--game-surface-global",
+      "--game-caustic-footprint",
+      "--game-reference-alignment",
+      "3",
+      "--game-world-footprint",
+      "2",
+      "--game-flux-field",
+      "1024",
+      "--game-statistics-mode",
+      "2",
+      "--capture-no-raw",
+      "--capture-channels",
+      "finalOutput",
+      "--capture-dir",
+      "E:\\HRenderResults\\SSPM-Field-J-20261107\\compact-quality\\rolling"
+    ],
+    "G-floor": [
+      "D:\\Thesis\\HRenderNew\\build\\windows-vs2022\\bin\\Release\\HRenderNew.exe",
+      "--headless",
+      "--renderer",
+      "sspm-game",
+      "--game-camera-policy",
+      "2",
+      "--sampling-mode",
+      "1",
+      "--no-nrd",
+      "--regenerate-every-frame",
+      "--game-global-retention",
+      "1",
+      "--game-roulette-mode",
+      "1",
+      "--game-emission-strata",
+      "1",
+      "--width",
+      "1920",
+      "--height",
+      "1080",
+      "--photon-count",
+      "2600000",
+      "--seed",
+      "1337",
+      "--frames",
+      "1",
+      "--camera-focal-length",
+      "66",
+      "--report",
+      "E:\\HRenderResults\\SSPM-Field-J-20261107\\compact-quality\\G-floor\\result.json",
+      "--scene",
+      "E:\\HRenderResults\\SSPM-Field-J-20261107\\compact-quality\\j-floor.pyscene",
+      "--game-split-estimate",
+      "--game-statistics-mode",
+      "0",
+      "--game-surface-flux",
+      "--game-surface-boundary",
+      "7",
+      "--game-photon-sequence",
+      "2",
+      "--game-smooth-global",
+      "--game-roulette-mode",
+      "3",
+      "--photon-max-bounces",
+      "24",
+      "--game-consistent-transport",
+      "--sampling-mode",
+      "0",
+      "--game-camera-policy",
+      "1",
+      "--game-adaptive-guide",
+      "--game-surface-global",
+      "--game-caustic-footprint",
+      "--game-reference-alignment",
+      "3",
+      "--game-world-footprint",
+      "2",
+      "--game-statistics-mode",
+      "2",
+      "--capture-no-raw",
+      "--capture-channels",
+      "finalOutput",
+      "--capture-dir",
+      "E:\\HRenderResults\\SSPM-Field-J-20261107\\compact-quality\\rolling"
+    ],
+    "J512-floor": [
+      "D:\\Thesis\\HRenderNew\\build\\windows-vs2022\\bin\\Release\\HRenderNew.exe",
+      "--headless",
+      "--renderer",
+      "sspm-game",
+      "--game-camera-policy",
+      "2",
+      "--sampling-mode",
+      "1",
+      "--no-nrd",
+      "--regenerate-every-frame",
+      "--game-global-retention",
+      "1",
+      "--game-roulette-mode",
+      "1",
+      "--game-emission-strata",
+      "1",
+      "--width",
+      "1920",
+      "--height",
+      "1080",
+      "--photon-count",
+      "2600000",
+      "--seed",
+      "1337",
+      "--frames",
+      "1",
+      "--camera-focal-length",
+      "66",
+      "--report",
+      "E:\\HRenderResults\\SSPM-Field-J-20261107\\compact-quality\\J512-floor\\result.json",
+      "--scene",
+      "E:\\HRenderResults\\SSPM-Field-J-20261107\\compact-quality\\j-floor.pyscene",
+      "--game-split-estimate",
+      "--game-statistics-mode",
+      "0",
+      "--game-surface-flux",
+      "--game-surface-boundary",
+      "7",
+      "--game-photon-sequence",
+      "2",
+      "--game-smooth-global",
+      "--game-roulette-mode",
+      "3",
+      "--photon-max-bounces",
+      "24",
+      "--game-consistent-transport",
+      "--sampling-mode",
+      "0",
+      "--game-camera-policy",
+      "1",
+      "--game-adaptive-guide",
+      "--game-surface-global",
+      "--game-caustic-footprint",
+      "--game-reference-alignment",
+      "3",
+      "--game-world-footprint",
+      "2",
+      "--game-flux-field",
+      "512",
+      "--game-statistics-mode",
+      "2",
+      "--capture-no-raw",
+      "--capture-channels",
+      "finalOutput",
+      "--capture-dir",
+      "E:\\HRenderResults\\SSPM-Field-J-20261107\\compact-quality\\rolling"
+    ],
+    "J1024-floor": [
+      "D:\\Thesis\\HRenderNew\\build\\windows-vs2022\\bin\\Release\\HRenderNew.exe",
+      "--headless",
+      "--renderer",
+      "sspm-game",
+      "--game-camera-policy",
+      "2",
+      "--sampling-mode",
+      "1",
+      "--no-nrd",
+      "--regenerate-every-frame",
+      "--game-global-retention",
+      "1",
+      "--game-roulette-mode",
+      "1",
+      "--game-emission-strata",
+      "1",
+      "--width",
+      "1920",
+      "--height",
+      "1080",
+      "--photon-count",
+      "2600000",
+      "--seed",
+      "1337",
+      "--frames",
+      "1",
+      "--camera-focal-length",
+      "66",
+      "--report",
+      "E:\\HRenderResults\\SSPM-Field-J-20261107\\compact-quality\\J1024-floor\\result.json",
+      "--scene",
+      "E:\\HRenderResults\\SSPM-Field-J-20261107\\compact-quality\\j-floor.pyscene",
+      "--game-split-estimate",
+      "--game-statistics-mode",
+      "0",
+      "--game-surface-flux",
+      "--game-surface-boundary",
+      "7",
+      "--game-photon-sequence",
+      "2",
+      "--game-smooth-global",
+      "--game-roulette-mode",
+      "3",
+      "--photon-max-bounces",
+      "24",
+      "--game-consistent-transport",
+      "--sampling-mode",
+      "0",
+      "--game-camera-policy",
+      "1",
+      "--game-adaptive-guide",
+      "--game-surface-global",
+      "--game-caustic-footprint",
+      "--game-reference-alignment",
+      "3",
+      "--game-world-footprint",
+      "2",
+      "--game-flux-field",
+      "1024",
+      "--game-statistics-mode",
+      "2",
+      "--capture-no-raw",
+      "--capture-channels",
+      "finalOutput",
+      "--capture-dir",
+      "E:\\HRenderResults\\SSPM-Field-J-20261107\\compact-quality\\rolling"
+    ]
+  },
+  "evidenceRoot": "E:/HRenderResults/SSPM-Field-J-20261107"
+}

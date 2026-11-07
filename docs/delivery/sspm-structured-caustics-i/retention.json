@@ -1,0 +1,156 @@
+{
+  "FinishedAt": "2026-11-07T00:15:56.4993922+08:00",
+  "PdfVisualQA": {
+    "ClippingOrMissingGlyphsObserved": false,
+    "PageCount": 4,
+    "AllPagesInspected": true
+  },
+  "Removed": [
+    {
+      "Path": "E:\\HRenderResults\\SSPM-Structured-I-20261106\\pilot\\G-front.jpg",
+      "Bytes": 323312,
+      "SHA256": "167EF6607E0244A669A425CCD14E3CF16E230B6ABDA7222E601556F4B2850136",
+      "Reason": "Superseded pilot image; numerical results and logs retained."
+    },
+    {
+      "Path": "E:\\HRenderResults\\SSPM-Structured-I-20261106\\pilot2\\G-front.jpg",
+      "Bytes": 323312,
+      "SHA256": "4A2793F69A26C47C21B16F9C955C22F32E2C78B36039E54E4FD50BF3EB3ECAE7",
+      "Reason": "Superseded pilot image; numerical results and logs retained."
+    },
+    {
+      "Path": "E:\\HRenderResults\\SSPM-Structured-I-20261106\\pilot2\\G-nearbox.jpg",
+      "Bytes": 283121,
+      "SHA256": "1D4B9E76217F31D3A7E8F818F8172F9621E8AB6CBFA76AC8CC66FA89589F04E0",
+      "Reason": "Superseded pilot image; numerical results and logs retained."
+    },
+    {
+      "Path": "E:\\HRenderResults\\SSPM-Structured-I-20261106\\pilot2\\I256-front.jpg",
+      "Bytes": 323916,
+      "SHA256": "1C5C27977B7B04032BFDB81B9EB254A336F38428EC6F3859CA772FE67600D274",
+      "Reason": "Superseded pilot image; numerical results and logs retained."
+    },
+    {
+      "Path": "E:\\HRenderResults\\SSPM-Structured-I-20261106\\pilot2\\I256-nearbox.jpg",
+      "Bytes": 286643,
+      "SHA256": "6D965188D73D28AD94367B2BF14AF4B00085FE6476C65EE2BE36A1657395B86E",
+      "Reason": "Superseded pilot image; numerical results and logs retained."
+    },
+    {
+      "Path": "E:\\HRenderResults\\SSPM-Structured-I-20261106\\grid-sweep\\G-front.jpg",
+      "Bytes": 323294,
+      "SHA256": "4D39B1CD401044B02BA08BE675CF45E89C7429F021EE3D7D9C94F39F87B454D9",
+      "Reason": "Superseded pilot image; numerical results and logs retained."
+    },
+    {
+      "Path": "E:\\HRenderResults\\SSPM-Structured-I-20261106\\grid-sweep\\G-nearbox.jpg",
+      "Bytes": 283164,
+      "SHA256": "FE5F58D08D1F90C0B85B28CE9D79ABD05CE586576C3D38CC9AA069ED17B30E4F",
+      "Reason": "Superseded pilot image; numerical results and logs retained."
+    },
+    {
+      "Path": "E:\\HRenderResults\\SSPM-Structured-I-20261106\\grid-sweep\\I512-front.jpg",
+      "Bytes": 330859,
+      "SHA256": "3AD83C89B1A029755708C02B195E45A6667D3A2FB1250676D71205D305FEE805",
+      "Reason": "Superseded pilot image; numerical results and logs retained."
+    },
+    {
+      "Path": "E:\\HRenderResults\\SSPM-Structured-I-20261106\\grid-sweep\\I512-nearbox.jpg",
+      "Bytes": 320010,
+      "SHA256": "D4EF000701A9B928998C9153B123EF6C6C3E1D2885A851E7483E191743476768",
+      "Reason": "Superseded pilot image; numerical results and logs retained."
+    },
+    {
+      "Path": "E:\\HRenderResults\\SSPM-Structured-I-20261106\\grid-sweep\\I1024-front.jpg",
+      "Bytes": 353714,
+      "SHA256": "0B427D05BD804E1ECCBEEF4C2392821133ED02462B645E164AB3B8A50A08168E",
+      "Reason": "Superseded pilot image; numerical results and logs retained."
+    },
+    {
+      "Path": "E:\\HRenderResults\\SSPM-Structured-I-20261106\\grid-sweep\\I1024-nearbox.jpg",
+      "Bytes": 406148,
+      "SHA256": "12FE1456428AD9FBC327CA4C7BD1BCB377D489DCE3F4B786DCB28E160CBDAF22",
+      "Reason": "Superseded pilot image; numerical results and logs retained."
+    },
+    {
+      "Path": "E:\\BuildTmp\\sspm-i-pdf-qa\\page-1.png",
+      "Bytes": 201972,
+      "SHA256": "7ED8FE03229507E16D6A97D8CD1C06CE972E199FE57D9FA421AA67D4609C4D71",
+      "Reason": "PDF page visually verified; final PDF retained."
+    },
+    {
+      "Path": "E:\\BuildTmp\\sspm-i-pdf-qa\\page-2.png",
+      "Bytes": 795063,
+      "SHA256": "D1BC173812354D84BC83C43E38D4CBB9F2E1C0E24E6609B5562343C751853AC0",
+      "Reason": "PDF page visually verified; final PDF retained."
+    },
+    {
+      "Path": "E:\\BuildTmp\\sspm-i-pdf-qa\\page-3.png",
+      "Bytes": 522024,
+      "SHA256": "AEFA8D50C891CEB41A59437B3F173B3C4F4BE222DF120852C71D5B12DE5E1ADE",
+      "Reason": "PDF page visually verified; final PDF retained."
+    },
+    {
+      "Path": "E:\\BuildTmp\\sspm-i-pdf-qa\\page-4.png",
+      "Bytes": 243846,
+      "SHA256": "82342C78E9F5517E7CF51DFE13455C5E24D3C732D47E4993C2766254334F0C0C",
+      "Reason": "PDF page visually verified; final PDF retained."
+    }
+  ],
+  "FreedBytes": 5320398.0,
+  "RetainedFinalAssets": [
+    {
+      "Name": "G-floor.jpg",
+      "Bytes": 226350,
+      "SHA256": "05FFEEB176EF611FDD80A212E5087E9F6F8CD83D325D15C7C171E87C2220324C"
+    },
+    {
+      "Name": "G-front.jpg",
+      "Bytes": 323316,
+      "SHA256": "695C5FD709E6F4C499AB7EFBC55A46E4D0AF24234BB0F98B84B1CB5F692C26C7"
+    },
+    {
+      "Name": "G-nearbox.jpg",
+      "Bytes": 283115,
+      "SHA256": "BFC8FB9A47046999B6C08EF4BF141D87F1C632EB1BA239EC81BE04C87B515E0D"
+    },
+    {
+      "Name": "I1024-floor.jpg",
+      "Bytes": 321436,
+      "SHA256": "F419E4574AFA663F96DAEEA8DBDFAFE8CA64F9A55F31BA0B3D15A894BC06E75B"
+    },
+    {
+      "Name": "I1024-front.jpg",
+      "Bytes": 351826,
+      "SHA256": "BAB75AC7F6ED8BA641BBC9A8F8D56F076648A1C0743AC470FEC895274CECC017"
+    },
+    {
+      "Name": "I1024-nearbox.jpg",
+      "Bytes": 397672,
+      "SHA256": "0DCD354F0CB29CF51C31FC97A75A6F695190168AB0A63BCC3BEF6C196E51E54B"
+    },
+    {
+      "Name": "measurements.json",
+      "Bytes": 49172,
+      "SHA256": "2B7BB8B93B33E2EF710F42783B46756300D4846C4F686E418FD402070B28313C"
+    },
+    {
+      "Name": "README.md",
+      "Bytes": 6070,
+      "SHA256": "AF4BE035EB425040497281FB13D69E218FFA7ABD5061626118A2326E35EA9D2E"
+    },
+    {
+      "Name": "reference-65536.jpg",
+      "Bytes": 460824,
+      "SHA256": "2CAFFA952B95FC915CA826C4472F9BFDB2D2AB06B510DB6227545D038F380017"
+    },
+    {
+      "Name": "SSPM-Structured-Caustics-I.pdf",
+      "Bytes": 1680570,
+      "SHA256": "CAE7ACEEBBD1BA44A2F29019434A8FEEFBFFA9BAE69081DD0C501647CFD28359"
+    }
+  ],
+  "RawEvidenceRoot": "E:\\HRenderResults\\SSPM-Structured-I-20261106",
+  "RawEvidenceBytes": 5833185.0,
+  "Notes": "Final six G/I captures retained in raw evidence for report regeneration; seven final images, PDF, measurements and README retained in delivery. Rolling EXRs had already been removed by test runs."
+}

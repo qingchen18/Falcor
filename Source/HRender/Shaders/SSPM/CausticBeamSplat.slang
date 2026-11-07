@@ -9,6 +9,11 @@ cbuffer PerFrame
 #if HRENDER_WORLD_FOOTPRINT
     float4x4 viewProjMat;
     uint drawMode; // 0 窄核，1 宽核粗网格，2 宽核边缘精确求值。
+#if HRENDER_BEAM_AGGREGATION
+    float4x4 inverseViewProjMat;
+    float3 cameraPosition;
+    uint aggregateCapacity;
+#endif
 #endif
 };
 Texture2D<float4> receiverPosition, receiverNormal;
@@ -18,11 +23,17 @@ StructuredBuffer<BoundaryPrimaryTile> primaryTiles;
 RWByteAddressBuffer splitDrawArgs;
 RWStructuredBuffer<uint> beamDrawIndices;
 RWStructuredBuffer<float3> beamProjection;
+#if HRENDER_FLUX_FIELD
+StructuredBuffer<uint> fieldAccepted;
+#endif
 
 [numthreads(256,1,1)]
 void classifyFlux(uint3 id:SV_DispatchThreadID)
 {
     if(id.x>=min(drawArgs.Load(16),beamCapacity)) return;
+    #if HRENDER_FLUX_FIELD
+    if(fieldAccepted[id.x]!=0u)return;
+    #endif
     CausticBeamRecord beam=beams[id.x];
     float3 flux=beam.flux;
     // 必须完全相等，不用色差阈值、不丢弃有色能量；每帧重新验证。
@@ -79,6 +90,10 @@ struct BeamVertex
     nointerpolation float3 density : TEXCOORD2;
 };
 
+#if HRENDER_BEAM_AGGREGATION
+#include "BeamAggregation.slangh"
+#endif
+
 BeamVertex vsMain(uint vertex : SV_VertexID,uint id : SV_InstanceID)
 {
 #if HRENDER_WORLD_FOOTPRINT == 2
@@ -86,6 +101,12 @@ BeamVertex vsMain(uint vertex : SV_VertexID,uint id : SV_InstanceID)
 #endif
     CausticBeamRecord beam=beams[id];
     float2 uv=float2((vertex&1u)?1.f:-1.f,(vertex&2u)?1.f:-1.f);
+#if HRENDER_BEAM_AGGREGATION
+    if(drawMode==0u && aggregateArgs.Load(28u)==0u && aggregateCandidate(beam,beamProjection[id].x))
+    {
+        BeamVertex skipped=(BeamVertex)0;skipped.position=float4(2,2,0,1);return skipped;
+    }
+#endif
 #if HRENDER_WORLD_FOOTPRINT
     // 只扩张光栅包围盒以涵盖边界像素，不扩张照度核。
 #if HRENDER_WORLD_FOOTPRINT == 2

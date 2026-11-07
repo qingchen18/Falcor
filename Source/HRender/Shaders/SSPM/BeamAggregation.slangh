@@ -1,0 +1,190 @@
+// H：只合并同一当前帧平面块内部的抛物核。边界保留 G 的像素积分。
+// 有色通量、近裁面穿越、缓冲溢出均完整回退；不截断或重新归一化通量。
+static const uint kAggregateSide=4u;
+struct AggregateTile { float3 origin; float scale; float3 normal; uint instanceID; };
+RWStructuredBuffer<AggregateTile> aggregateTiles;
+RWStructuredBuffer<uint2> aggregateBoundary;
+RWByteAddressBuffer aggregateArgs;
+Texture2D<float4> aggregateC0,aggregateC1;
+RWTexture2D<float> aggregateOutput;
+
+bool aggregateCandidate(CausticBeamRecord beam,float share)
+{
+    if(share<=0.f || share>=1.f || splitDrawArgs.Load(64u)!=0u) return false;
+    float4 c=mul(viewProjMat,float4(beam.center,1.f));
+    float4 a=mul(viewProjMat,float4(beam.major,0.f)),b=mul(viewProjMat,float4(beam.minor,0.f));
+    // 投影跨越近裁面或视平面时，保留原光栅路径。
+    if(!(c.w>2.f*(abs(a.w)+abs(b.w))+.001f && c.z>2.f*(abs(a.z)+abs(b.z)))) return false;
+    float2 screen=(c.xy/c.w*float2(.5f,-.5f)+.5f)*float2(screenDim);
+    if(any(screen<0.f)||any(screen>=float2(screenDim))) return false;
+    uint2 dim=(screenDim+3u)/4u,t=uint2(screen)/4u;
+    AggregateTile tile=aggregateTiles[t.y*dim.x+t.x];
+    // 只是选择哪种等价求值方式；中心不兼容时仍完整绘制 G，不剔除光子。
+    return tile.instanceID==beam.instanceID && all(abs(tile.normal-beam.normal)<1e-6f) &&
+        abs(dot(tile.origin-beam.center,beam.normal))<1e-6f;
+}
+
+float3 aggregatePlanePoint(float2 pixel,float3 normal,float3 origin)
+{
+    float2 ndc=(pixel/float2(screenDim))*float2(2.f,-2.f)+float2(-1.f,1.f);
+    float4 h=mul(inverseViewProjMat,float4(ndc,.5f,1.f));
+    float3 d=h.xyz/h.w-cameraPosition;
+    return cameraPosition+d*(dot(origin-cameraPosition,normal)/dot(d,normal));
+}
+
+float3 aggregateAxis(float3 n)
+{
+    return normalize(cross(abs(n.z)<.9f?float3(0,0,1):float3(0,1,0),n));
+}
+
+[numthreads(8,8,1)]
+void buildAggregateTiles(uint3 id:SV_DispatchThreadID)
+{
+    uint2 dim=(screenDim+3u)/4u,t=id.xy;
+    if(any(t>=dim)) return;
+    uint2 p=t*4u;
+    AggregateTile tile=(AggregateTile)0;
+    tile.instanceID=0xffffffffu;
+    if(all(p+3u<screenDim))
+    {
+        float4 n=receiverNormal[p];float3 origin=receiverPosition[p].xyz;
+        uint instance=receiverSurface[p].x;
+        bool valid=n.w>0.f;
+        // 逐像素验证也排除经折射到达的接收面；它们沿用原路径。
+        for(uint y=0u;y<4u;++y) for(uint x=0u;x<4u;++x)
+        {
+            uint2 q=p+uint2(x,y);float4 other=receiverNormal[q];
+            float3 position=receiverPosition[q].xyz;
+            float3 expected=aggregatePlanePoint(float2(q)+.5f,n.xyz,origin);
+            valid=valid && other.w>0.f && receiverSurface[q].x==instance &&
+                all(abs(other.xyz-n.xyz)<1e-6f) && length(position-expected)<2e-5f;
+        }
+        if(valid)
+        {
+            tile.normal=n.xyz;tile.instanceID=instance;
+            tile.origin=aggregatePlanePoint(float2(p)+2.f,n.xyz,origin);
+            tile.scale=max(length(aggregatePlanePoint(float2(p)+4.f,n.xyz,origin)-tile.origin),1e-6f);
+        }
+    }
+    aggregateTiles[t.y*dim.x+t.x]=tile;
+}
+
+struct AggregateVertex { float4 position:SV_Position; nointerpolation uint beamID:TEXCOORD0; };
+AggregateVertex vsAggregate(uint vertex:SV_VertexID,uint instance:SV_InstanceID)
+{
+    uint id=beamDrawIndices[instance];CausticBeamRecord beam=beams[id];
+    AggregateVertex result;result.beamID=id;result.position=float4(2,2,0,1);
+    if(!aggregateCandidate(beam,beamProjection[id].x)) return result;
+    float2 points[4];float2 center=0.f;
+    for(uint i=0u;i<4u;++i)
+    {
+        float2 uv=float2((i&1u)?1.f:-1.f,(i&2u)?1.f:-1.f)*(1.f+beamProjection[id].yz);
+        float4 h=mul(viewProjMat,float4(beam.center+uv.x*beam.major+uv.y*beam.minor,1));
+        float2 p=(h.xy/h.w*float2(.5f,-.5f)+.5f)*float2(screenDim);
+        points[i]=p;center+=p*.25f;
+    }
+    uint2 dim=(screenDim+3u)/4u;
+    // 屏幕凸四边形作保守外扩，避免旋转细光斑的轴对齐包围盒放大工作量。
+    uint prev[4]={2u,0u,3u,1u},next[4]={1u,3u,0u,2u};
+    float2 p=points[vertex],a=normalize(p-points[prev[vertex]]),b=normalize(points[next[vertex]]-p);
+    float2 n0=float2(-a.y,a.x),n1=float2(-b.y,b.x);
+    if(dot(n0,p-center)<0.f) n0=-n0;
+    if(dot(n1,p-center)<0.f) n1=-n1;
+    p+=(n0+n1)*(3.f/max(1e-5f,1.f+dot(n0,n1)));
+    result.position=float4(p/(float2(dim)*4.f)*float2(2,-2)+float2(-1,1),0,1);
+    return result;
+}
+
+struct AggregateCoefficients { float4 c0:SV_Target0; float4 c1:SV_Target1; };
+AggregateCoefficients psAggregate(AggregateVertex input)
+{
+    AggregateCoefficients result=(AggregateCoefficients)0;
+    uint2 t=uint2(input.position.xy);uint2 dim=(screenDim+3u)/4u;
+    uint tileIndex=t.y*dim.x+t.x;
+    CausticBeamRecord beam=beams[input.beamID];
+    AggregateTile tile=aggregateTiles[tileIndex];
+    BoundaryPrimaryTile primary=primaryTiles[boundaryAddress(t*4u,screenDim)/kBoundaryLanes];
+    if(primary.valid!=0u && (primary.instanceID!=beam.instanceID || dot(primary.normal,beam.normal)<.99999f)) discard;
+    if(tile.instanceID!=0xffffffffu && (tile.instanceID!=beam.instanceID || dot(tile.normal,beam.normal)<.99999f ||
+        abs(dot(tile.origin-beam.center,beam.normal))>max(2e-5f,primary.footprint*.15f))) discard;
+    float3 u=beam.major/dot(beam.major,beam.major),v=beam.minor/dot(beam.minor,beam.minor);
+    bool full=tile.instanceID==beam.instanceID && all(abs(tile.normal-beam.normal)<1e-6f) &&
+        abs(dot(tile.origin-beam.center,beam.normal))<1e-6f;
+    // 一像素保护边包括相邻 quad 的有限差分 footprint，避免内外交接漏光。
+    float2 uvMin=1e30f,uvMax=-1e30f;
+    for(uint i=0u;i<4u;++i)
+    {
+        float2 p=float2(t*4u)+float2((i&1u)?5.f:-1.f,(i&2u)?5.f:-1.f);
+        float3 world=aggregatePlanePoint(p,beam.normal,beam.center);
+        float3 d=world-beam.center;float2 uv=float2(dot(d,u),dot(d,v));
+        uvMin=min(uvMin,uv);uvMax=max(uvMax,uv);
+        full=full && all(isfinite(world)) && dot(uv,uv)<.9999f;
+    }
+    if(any(uvMin>1.f) || any(uvMax<-1.f)) discard;
+    uint base=0u,interiorCount=WaveActiveCountBits(full),boundaryCount=WaveActiveCountBits(!full);
+    if(WaveIsFirstLane())
+    {
+        aggregateArgs.InterlockedAdd(24u,interiorCount+boundaryCount);
+        aggregateArgs.InterlockedAdd(20u,interiorCount);
+        aggregateArgs.InterlockedAdd(16u,boundaryCount,base);
+        if(base+boundaryCount>aggregateCapacity) aggregateArgs.InterlockedOr(28u,1u);
+    }
+    uint slot=WaveReadLaneFirst(base)+WavePrefixCountBits(!full);
+    if(!full)
+    {
+        if(slot<aggregateCapacity) aggregateBoundary[slot]=uint2(input.beamID,tileIndex);
+        return result;
+    }
+    float3 x=aggregateAxis(tile.normal)*tile.scale,y=cross(tile.normal,aggregateAxis(tile.normal))*tile.scale;
+    float3 d=tile.origin-beam.center;
+    float2 q=float2(dot(d,u),dot(d,v)),a=float2(dot(x,u),dot(x,v)),b=float2(dot(y,u),dot(y,v));
+    float density=beam.flux.x*((1.f-beamProjection[input.beamID].x)*0.6366197724f/length(cross(beam.major,beam.minor)));
+    result.c0=density*float4(1.f-dot(q,q),-2.f*dot(q,a),-2.f*dot(q,b),-dot(a,a));
+    result.c1=density*float4(-2.f*dot(a,b),-dot(b,b),0,0);
+    return result;
+}
+
+[numthreads(1,1,1)]
+void prepareAggregate()
+{
+    aggregateArgs.Store4(0u,uint4(4u,aggregateArgs.Load(28u)==0u?aggregateArgs.Load(16u):0u,0u,0u));
+}
+
+BeamVertex vsAggregateBoundary(uint vertex:SV_VertexID,uint instance:SV_InstanceID)
+{
+    uint2 item=aggregateBoundary[instance];uint2 dim=(screenDim+3u)/4u;
+    uint2 t=uint2(item.y%dim.x,item.y/dim.x);
+    CausticBeamRecord beam=beams[item.x];
+    float2 p=float2(t*4u)+float2((vertex&1u)?4.f:0.f,(vertex&2u)?4.f:0.f);
+    p=min(p,float2(screenDim));
+    float3 world=aggregatePlanePoint(p,beam.normal,beam.center),d=world-beam.center;
+    BeamVertex result;result.position=mul(viewProjMat,float4(world,1));
+    result.uv=float2(dot(d,beam.major)/dot(beam.major,beam.major),dot(d,beam.minor)/dot(beam.minor,beam.minor));
+    result.beamID=item.x;
+    result.density=beam.flux*((1.f-beamProjection[item.x].x)*0.6366197724f/length(cross(beam.major,beam.minor)));
+    return result;
+}
+
+[numthreads(8,8,1)]
+void resolveAggregate(uint3 id:SV_DispatchThreadID)
+{
+    if(any(id.xy>=screenDim) || aggregateArgs.Load(28u)!=0u || splitDrawArgs.Load(64u)!=0u) return;
+    uint2 t=id.xy/4u,dim=(screenDim+3u)/4u;
+    AggregateTile tile=aggregateTiles[t.y*dim.x+t.x];
+    if(tile.instanceID==0xffffffffu) return;
+    float4 c=aggregateC0[t];float2 e=aggregateC1[t].xy;
+    float3 ax=aggregateAxis(tile.normal),ay=cross(tile.normal,ax);
+    float2 p=float2(id.xy)+.5f;
+    float3 center=aggregatePlanePoint(p,tile.normal,tile.origin)-tile.origin;
+    // 对齐 G 像素 quad 的 ddx/ddy，而不是改变像素积分定义。
+    float2 qx=float2(id.xy&~uint2(1u,0u))+.5f,qy=float2(id.xy&~uint2(0u,1u))+.5f;
+    float3 wx=aggregatePlanePoint(qx+float2(1,0),tile.normal,tile.origin)-aggregatePlanePoint(qx,tile.normal,tile.origin);
+    float3 wy=aggregatePlanePoint(qy+float2(0,1),tile.normal,tile.origin)-aggregatePlanePoint(qy,tile.normal,tile.origin);
+    float2 q=float2(dot(center,ax),dot(center,ay))/tile.scale;
+    float2 dx=float2(dot(wx,ax),dot(wx,ay))/tile.scale,dy=float2(dot(wy,ax),dot(wy,ay))/tile.scale;
+    float xx=q.x*q.x+(dx.x*dx.x+dy.x*dy.x)/12.f;
+    float yy=q.y*q.y+(dx.y*dx.y+dy.y*dy.y)/12.f;
+    float xy=q.x*q.y+(dx.x*dx.y+dy.x*dy.y)/12.f;
+    float value=c.x+c.y*q.x+c.z*q.y+c.w*xx+e.x*xy+e.y*yy;
+    aggregateOutput[id.xy]+=max(0.f,value);
+}

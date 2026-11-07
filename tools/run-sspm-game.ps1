@@ -8,6 +8,8 @@ param(
     [switch]$ReferenceAlignment,
     [switch]$WorldFootprint,
     [switch]$EfficientWorld,
+    [switch]$SurfaceFluxField,
+    [ValidateSet(512, 1024)][int]$FieldResolution = 512,
     [ValidateSet('Balanced', 'Fast', 'Reference')][string]$PhotonSampling = 'Balanced',
     [ValidateSet('Legacy', 'SurfaceB')][string]$Receivers = 'Legacy',
     [ValidateSet('Control', 'Stage1Budget', 'Stage1Quality', 'Stage2Quality', 'SurfaceFlux', 'SurfaceBoundary', 'ViewStability', 'ViewQuality', 'NearField')][string]$Estimate = 'Control',
@@ -34,6 +36,7 @@ if ($CausticFootprint -and !$SurfaceGlobal) { throw 'Caustic footprints require 
 if ($ReferenceAlignment -and !$CausticFootprint) { throw 'Reference alignment requires caustic footprints.' }
 if ($WorldFootprint -and !$ReferenceAlignment) { throw 'World caustics require reference alignment.' }
 if ($EfficientWorld -and !$WorldFootprint) { throw 'G requires world caustic footprints.' }
+if ($SurfaceFluxField -and !$EfficientWorld) { throw 'J requires the full-capacity G base.' }
 if ($ReferenceAlignment -and !$PSBoundParameters.ContainsKey('MaxBounces')) { $MaxBounces = 24 }
 if ($Transport -eq 'Consistent') {
     if ($Estimate -ne 'NearField' -or $Camera -notin @('WeightedTransmission','FullBSDF')) { throw 'Consistent transport requires NearField and WeightedTransmission or FullBSDF.' }
@@ -65,6 +68,7 @@ $applicationOptions = @('--renderer', 'sspm-game', '--game-camera-policy', $came
 if ($Receivers -eq 'SurfaceB') { $applicationOptions += @('--game-surface-mode', '4', '--game-independent-deposit') }
 if ($Transport -eq 'Consistent') { $applicationOptions += '--game-consistent-transport' }
 if ($AdaptiveGuide) { $applicationOptions += '--game-adaptive-guide' }
+if ($SurfaceFluxField) { $applicationOptions += @('--game-flux-field', [string]$FieldResolution) }
 if ($SurfaceGlobal) { $applicationOptions += '--game-surface-global' }
 if ($CausticFootprint) { $applicationOptions += '--game-caustic-footprint' }
 if ($ReferenceAlignment) { $applicationOptions += @('--game-reference-alignment', '3') }

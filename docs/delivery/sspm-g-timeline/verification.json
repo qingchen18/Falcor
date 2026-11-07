@@ -1,0 +1,84 @@
+{
+  "pdf": "D:\\Thesis\\HRenderNew\\docs\\delivery\\sspm-g-timeline\\SSPM-G-Timeline-Explained.pdf",
+  "pages": 7,
+  "sha256": "ebcdeb31b56b531eab8a7987ed8334398e16c26fd126e124e7653ee99ba48ee3",
+  "sizeBytes": 363854,
+  "sourceCommit": "370c2a481d569405eb55ac4ff96af8916099b3ba",
+  "sources": [
+    {
+      "title": "每帧入口与计时",
+      "path": "D:\\Thesis\\HRenderNew\\Source\\HRender\\Pipeline\\RenderingPipeline.cpp",
+      "line": 23,
+      "function": "execute()",
+      "lineText": "void RenderingPipeline::execute(Falcor::RenderContext* context, uint64_t frameIndex)"
+    },
+    {
+      "title": "接收面 → 光子 → 密度 → 合成",
+      "path": "D:\\Thesis\\HRenderNew\\Source\\HRender\\Passes\\SSPM.cpp",
+      "line": 1268,
+      "function": "execute()",
+      "lineText": "void SSPM::execute(RenderContext* context)"
+    },
+    {
+      "title": "光子材质权重与接收面类型",
+      "path": "D:\\Thesis\\HRenderNew\\Source\\HRender\\Shaders\\TransportSampling.slang",
+      "line": 10,
+      "function": "isTransportReceiver() / sampleTransportMaterial()",
+      "lineText": "bool isTransportReceiver(const ShadingData sd)"
+    },
+    {
+      "title": "分类与表面沉积",
+      "path": "D:\\Thesis\\HRenderNew\\Source\\HRender\\Shaders\\SSPM\\Generate.rt.slang",
+      "line": 799,
+      "function": "先导统计；Global / Caustics 分类与通量沉积",
+      "lineText": "        if (diffuse) ++diffuseEvents;"
+    },
+    {
+      "title": "Global 通量 / 面积估计",
+      "path": "D:\\Thesis\\HRenderNew\\Source\\HRender\\Shaders\\SSPM\\BoundaryDensity.cs.slang",
+      "line": 34,
+      "function": "coarseIndirect() / main()",
+      "lineText": "float4 coarseIndirect(uint2 local, float fullPageArea, out float confidence)"
+    },
+    {
+      "title": "世界足迹与像素积分",
+      "path": "D:\\Thesis\\HRenderNew\\Source\\HRender\\Shaders\\SSPM\\CausticBeamSplat.slang",
+      "line": 166,
+      "function": "integratedWorldKernel() / psMain()",
+      "lineText": "float integratedWorldKernel(float2 uv,float2 dx,float2 dy)"
+    },
+    {
+      "title": "最终 Lambert 合成",
+      "path": "D:\\Thesis\\HRenderNew\\Source\\HRender\\Shaders\\SSPM\\PostProcess.cs.slang",
+      "line": 331,
+      "function": "照度 × 反射率 / π × 相机权重 + 自发光",
+      "lineText": "#if HRENDER_SURFACE_FLUX"
+    }
+  ],
+  "stats": {
+    "finePercent": 53.12095556394243,
+    "fineAndTracePercent": 78.88416088124052
+  },
+  "rendererModified": false,
+  "newGpuTestsRun": false,
+  "visualInspection": "All 7 pages rendered and visually reviewed; selected pages exported unchanged.",
+  "imageExports": [
+    {
+      "path": "D:\\Thesis\\HRenderNew\\docs\\delivery\\sspm-g-timeline\\frame-timeline.png",
+      "sizeBytes": 231821,
+      "sha256": "38e82303d7de5fae8405f69586f95848c74b19800f5df3f9f1810147699d1661"
+    },
+    {
+      "path": "D:\\Thesis\\HRenderNew\\docs\\delivery\\sspm-g-timeline\\algorithm-flow.png",
+      "sizeBytes": 292423,
+      "sha256": "db74d53c0e82115b78aba75ccaa070fe29de54c1095e216caff7b4c5df98cdbf"
+    },
+    {
+      "path": "D:\\Thesis\\HRenderNew\\docs\\delivery\\sspm-g-timeline\\caustic-footprint.png",
+      "sizeBytes": 230672,
+      "sha256": "bded1a486e0f4af9a45507e0c8b72b0e864a9a72f0a0e3dfae44546c67009089"
+    }
+  ],
+  "finalSourceFilesModified": false,
+  "dataSha256": "7c4f9312ef5893049455a4ae292116669190028732af820fb532536b1e9fdeb4"
+}

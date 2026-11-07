@@ -37,6 +37,10 @@ cbuffer PerFrame
     uint gRouletteMode;
     uint gStratifiedEmission;
     uint gPhotonsPerAnalytic;
+#if HRENDER_STRUCTURED_CAUSTICS
+    uint gStructuredResolution;
+    uint gStructuredLightID;
+#endif
 #if HRENDER_SURFACE_BOUNDARY == 7
     uint gGuidePhase;
     uint gGuidePilotCount;
@@ -51,6 +55,9 @@ cbuffer PerFrame
 };
 
 Texture2D<int> gLightSample;
+#if HRENDER_STRUCTURED_CAUSTICS
+StructuredBuffer<uint2> gStructuredCells;
+#endif
 #if HRENDER_STATIC_SAMPLING >= 0
 // 仅专用实验路径固定采样策略，消除每个光子命中的动态 BSDF 分支。
 #define gSamplingMode HRENDER_STATIC_SAMPLING
@@ -750,6 +757,15 @@ void rayGen()
     beam.originV=.01f*beam.directionV;
 #endif
     bool wasSpecular = false;
+#if HRENDER_STRUCTURED_CAUSTICS
+    uint2 meshCell=uint2(0u);
+    if(analytic && lightID==gStructuredLightID && kind==2u)
+    {
+        uint2 cell=min(uint2(random.xy*float(gStructuredResolution)),uint2(gStructuredResolution-1u));
+        meshCell=gStructuredCells[cell.y*gStructuredResolution+cell.x];
+    }
+    bool firstTransmission=false;
+#endif
     uint diffuseEvents = 0u;
 #if HRENDER_PHOTON_DIAGNOSTICS
     bool specularAfterDiffuse=false;
@@ -783,6 +799,9 @@ void rayGen()
         if (data.terminated) break;
 #endif
         bool diffuse = data.diffuseHit;
+#if HRENDER_STRUCTURED_CAUSTICS
+        if(bounce==0u) firstTransmission=!diffuse && data.beamEta>0.f && data.beamInstance==meshCell.y;
+#endif
 #if HRENDER_CAUSTIC_FOOTPRINT
         if(beam.active)
         {
@@ -851,7 +870,13 @@ void rayGen()
 #endif
                 float4 projected = mul(viewProjMat, float4(depositPosition, 1.f));
 #if HRENDER_WORLD_FOOTPRINT
+                // 仅替代 L-T-D 主表面的这一份焦散。Global、图表、反射和多次镜面路径仍沉积。
+#if HRENDER_STRUCTURED_CAUSTICS
+                bool meshReplaces=wasSpecular && bounce==1u && firstTransmission && meshCell.x==data.diffuseHit;
+                float primaryBeamWeight=meshReplaces?1.f:(wasSpecular?depositWorldBeam(data,beam,photonFlux):0.f);
+#else
                 float primaryBeamWeight=wasSpecular?depositWorldBeam(data,beam,photonFlux):0.f;
+#endif
 #endif
                 if (!all(isfinite(projected)) || projected.w <= 0.f)
                 { countEvent(5); }

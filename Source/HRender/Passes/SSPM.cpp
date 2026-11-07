@@ -19,6 +19,7 @@ constexpr uint32_t kDispatchHeight = 512;
 constexpr uint32_t kLightBlockSize = 16;
 constexpr uint32_t kCounterCount = 16;
 constexpr uint32_t kMaxBeamRecords = 1u << 20;
+constexpr uint32_t kAggregateCapacity = 1u << 25;
 uint32_t beamRecordSize(uint32_t mode) { return mode ? 64u : 56u; } // CausticBeamRecord.slangh
 constexpr uint32_t kRareReceiverCapacity = 16384;
 constexpr uint32_t kBoundaryPatchCapacity = 4096;
@@ -42,6 +43,19 @@ SSPM::SSPM(const Settings& settings) : RenderPass("SSPM") { setSettings(settings
 
 void SSPM::setSettings(const Settings& settings)
 {
+    if(!std::isfinite(settings.diagnosticBeamScale) || settings.diagnosticBeamScale<.5f || settings.diagnosticBeamScale>4.f ||
+        (settings.diagnosticBeamScale!=1.f && (settings.worldFootprint!=2u || settings.beamAggregation || settings.structuredCaustics)))
+        throw std::invalid_argument("Diagnostic beam scale requires G/J and scale 0.5..4.");
+    if(settings.fluxField && (settings.worldFootprint!=2u || settings.beamAggregation || settings.structuredCaustics ||
+        (settings.fluxField!=512u && settings.fluxField!=1024u)))
+        throw std::invalid_argument("Flux field requires G, resolution 512 or 1024, without H/I.");
+    if(settings.structuredCaustics && (settings.worldFootprint!=2u || settings.beamAggregation ||
+        settings.structuredCaustics<32u || settings.structuredCaustics>1024u))
+        throw std::invalid_argument("Structured caustics requires G, grid 32..1024, and no H aggregation.");
+    if(settings.beamAggregation && settings.worldFootprint!=2u)
+        throw std::invalid_argument("Beam aggregation requires the G world-footprint path.");
+    if(settings.beamAggregationLimit==0u || settings.beamAggregationLimit>kAggregateCapacity)
+        throw std::invalid_argument("Beam aggregation capacity must be 1..33554432.");
     if (settings.referenceAlignment > 3u || (settings.referenceAlignment && !settings.causticFootprint))
         throw std::invalid_argument("Reference alignment requires caustic footprints and mode 0..3.");
     if (settings.worldFootprint > 3u || (settings.worldFootprint && settings.referenceAlignment != 3u))
@@ -99,6 +113,10 @@ void SSPM::setSettings(const Settings& settings)
         mSettings.causticFootprint != settings.causticFootprint ||
         mSettings.referenceAlignment != settings.referenceAlignment ||
         mSettings.worldFootprint != settings.worldFootprint ||
+        mSettings.diagnosticBeamScale != settings.diagnosticBeamScale ||
+        mSettings.fluxField != settings.fluxField ||
+        mSettings.structuredCaustics != settings.structuredCaustics ||
+        mSettings.beamAggregation != settings.beamAggregation ||
         mSettings.samplingMode != settings.samplingMode || mSettings.rejectionProbability != settings.rejectionProbability;
     mSettings = settings;
     if (mSettings.gameMode)
@@ -261,6 +279,18 @@ void SSPM::updateSurfaceResources()
         structured(mpBeamReceiverBounds,16u,std::max(1u,mpScene?mpScene->getGeometryInstanceCount():0u));
     }
     else {mpBeamMonoFlux.reset();mpBeamMonoCoarse.reset();mpBeamClassArgs.reset();mpBeamReceiverBounds.reset();mpBeamDrawIndices.reset();mpBeamProjection.reset();}
+    if(mSettings.beamAggregation)
+    {
+        const auto dim=(size+uint2(3u))/4u;
+        structured(mpAggregateTiles,32u,dim.x*dim.y);
+        structured(mpAggregateBoundary,8u,kAggregateCapacity);
+        if(!mpAggregateArgs) mpAggregateArgs=mpResources->createBuffer(32u,ResourceBindFlags::UnorderedAccess|ResourceBindFlags::IndirectArg);
+        const auto flags=ResourceBindFlags::ShaderResource|ResourceBindFlags::UnorderedAccess|ResourceBindFlags::RenderTarget;
+        for(auto* texture:{&mpAggregateC0,&mpAggregateC1})
+            if(!*texture || (*texture)->getWidth()!=dim.x || (*texture)->getHeight()!=dim.y)
+                *texture=mpResources->getDevice()->createTexture2D(dim.x,dim.y,ResourceFormat::RGBA32Float,1,1,nullptr,flags);
+    }
+    else {mpAggregateTiles.reset();mpAggregateBoundary.reset();mpAggregateArgs.reset();mpAggregateC0.reset();mpAggregateC1.reset();}
     structured(mpBoundaryDemand,8u,tableCount);structured(mpBoundaryPrimaryTiles,32u,mSettings.surfaceBoundary>=2u?primaryTileCount:1u);
     if(mSettings.surfaceBoundary==7u)
     {
@@ -310,7 +340,8 @@ nlohmann::ordered_json SSPM::getSurfaceResourceUsage() const
         if (buffer) bytes += buffer->getSize();
     for(const auto& buffer:{mpBoundaryOwners,mpBoundaryPageIDs,mpBoundaryAllocator,mpBoundaryPatches,mpBoundaryCells,mpBoundaryFinal,
                            mpBoundaryDemand,mpBoundaryPrimaryTiles,mpGlobalPageFluxArea,mpBeamRecords,mpBeamDrawArgs,
-                           mpBeamClassArgs,mpBeamDrawIndices,mpBeamProjection,mpBeamReceiverBounds})
+                           mpBeamClassArgs,mpBeamDrawIndices,mpBeamProjection,mpBeamReceiverBounds,
+                           mpAggregateTiles,mpAggregateBoundary,mpAggregateArgs})
         if(buffer) bytes+=buffer->getSize();
     for(const auto& [name,texture]:std::array<std::pair<const char*,ref<Texture>>,2>{{
         {"beamMonoFine",mpBeamMonoFlux},{"beamMonoCoarse",mpBeamMonoCoarse}}})
@@ -320,6 +351,10 @@ nlohmann::ordered_json SSPM::getSurfaceResourceUsage() const
         bytes+=payload;
         textures.push_back({{"name",name},{"width",texture->getWidth()},{"height",texture->getHeight()},{"bytes",payload}});
     }
+    for(const auto& texture:{mpAggregateC0,mpAggregateC1})
+        if(texture) bytes+=uint64_t(texture->getWidth())*texture->getHeight()*16u;
+    if(mpStructuredCaustics) bytes+=mpStructuredCaustics->storageBytes();
+    if(mpFluxField) bytes+=mpFluxField->storageBytes();
     return {{"payloadBytes",bytes}, {"textures",textures},
         {"scope","Optional surface resources only; excludes driver alignment, deferred release and shader caches."}};
 }
@@ -353,6 +388,7 @@ void SSPM::createPrograms()
     defines.add("HRENDER_CAUSTIC_FOOTPRINT", mSettings.causticFootprint ? "1" : "0");
     defines.add("HRENDER_REFERENCE_ALIGNMENT", std::to_string(mSettings.referenceAlignment));
     defines.add("HRENDER_WORLD_FOOTPRINT", std::to_string(mSettings.worldFootprint));
+    defines.add("HRENDER_STRUCTURED_CAUSTICS",mSettings.structuredCaustics?"1":"0");
     defines.add("HRENDER_DEPOSIT_MODE", std::to_string(mSettings.gameMode ? mSettings.depositMode : 0u));
     defines.add("HRENDER_PREPARED_MATERIAL", mSettings.gameMode && mSettings.traceMode==1u ? "1" : "0");
     const bool alignedSequence=(mSettings.referenceAlignment&1u)!=0u;
@@ -411,6 +447,8 @@ void SSPM::createPrograms()
     densityDefines.add("HRENDER_CAUSTIC_FOOTPRINT",mSettings.causticFootprint?"1":"0");
     densityDefines.add("HRENDER_REFERENCE_ALIGNMENT",std::to_string(mSettings.referenceAlignment));
     densityDefines.add("HRENDER_WORLD_FOOTPRINT",std::to_string(mSettings.worldFootprint));
+    densityDefines.add("HRENDER_BEAM_AGGREGATION",mSettings.beamAggregation?"1":"0");
+    densityDefines.add("HRENDER_FLUX_FIELD",mSettings.fluxField?"1":"0");
     densityDefines.add("HRENDER_MONO_FLUX",mSettings.worldFootprint==2u?"1":"0");
     mpResolve=ComputePass::create(mpResources->getDevice(),std::string(kShaderRoot)+"ResolveFlux.cs.slang","main",densityDefines);
     mpPost=ComputePass::create(mpResources->getDevice(),std::string(kShaderRoot)+"PostProcess.cs.slang","main",densityDefines);
@@ -526,8 +564,40 @@ void SSPM::createPrograms()
         }
     }
     else {mpPrepareBeamDraw.reset();mpBeamSplat.reset();mpBeamFbo.reset();mpBeamColorSplat.reset();mpClassifyBeamFlux.reset();mpPrepareBeamClasses.reset();}
+    if(mSettings.beamAggregation)
+    {
+        auto device=mpResources->getDevice();const auto path=std::string(kShaderRoot)+"CausticBeamSplat.slang";
+        mpAggregateBuild=ComputePass::create(device,path,"buildAggregateTiles",densityDefines);
+        mpAggregatePrepare=ComputePass::create(device,path,"prepareAggregate",densityDefines);
+        mpAggregateResolve=ComputePass::create(device,path,"resolveAggregate",densityDefines);
+        mpAggregateSplat=RasterPass::create(device,path,"vsAggregate","psAggregate",densityDefines);
+        mpAggregateBoundarySplat=RasterPass::create(device,path,"vsAggregateBoundary","psMain",densityDefines);
+        mpAggregateFbo=Fbo::create(device);
+        for(auto pass:{mpAggregateSplat,mpAggregateBoundarySplat})
+        {
+            auto state=pass->getState();state->setVao(Vao::create(Vao::Topology::TriangleStrip,VertexLayout::create()));
+            state->setRasterizerState(RasterizerState::create(RasterizerState::Desc().setCullMode(RasterizerState::CullMode::None)));
+            BlendState::Desc blend;
+            for(uint32_t rt=0;rt<2;++rt)
+            {
+                blend.setRtBlend(rt,true).setRtParams(rt,BlendState::BlendOp::Add,BlendState::BlendOp::Add,
+                    BlendState::BlendFunc::One,BlendState::BlendFunc::One,BlendState::BlendFunc::One,BlendState::BlendFunc::One);
+                blend.setRenderTargetWriteMask(rt,true,true,true,true);
+            }
+            state->setBlendState(BlendState::create(blend));
+            state->setDepthStencilState(pass==mpAggregateSplat?mpBeamNoDepth:mpBeamVisibleDepth);
+        }
+    }
+    else {mpAggregateBuild.reset();mpAggregatePrepare.reset();mpAggregateResolve.reset();mpAggregateSplat.reset();mpAggregateBoundarySplat.reset();mpAggregateFbo.reset();}
     if(!mSettings.worldFootprint) {mpBeamMask.reset();mpBeamUpsample.reset();mpBeamMaskFbo.reset();mpBeamEdgeDepth.reset();}
     if(mSettings.worldFootprint!=2u) {mpBeamVisibilityDepth.reset();mpBeamVisibleDepth.reset();mpClearBeamBounds.reset();mpGatherBeamBounds.reset();}
+    if(mSettings.structuredCaustics)
+        mpStructuredCaustics=std::make_unique<StructuredCaustics>(mpResources,mpScene,mSettings.structuredCaustics);
+    else mpStructuredCaustics.reset();
+    if(mSettings.fluxField) mpFluxField=std::make_unique<SurfaceFluxField>(mpResources,mSettings.fluxField);
+    else mpFluxField.reset();
+    mpScaleReplay=mSettings.diagnosticBeamScale!=1.f ? ComputePass::create(mpResources->getDevice(),
+        std::string(kShaderRoot)+"SurfaceFluxField.cs.slang","scaleReplay",DefineList{{"FIELD_SIDE","512"}}) : nullptr;
     mProgramsDirty = false;
 }
 
@@ -857,7 +927,9 @@ void SSPM::generatePhotons(RenderContext* context)
     if (mpDiagnosticMoments) context->clearUAV(mpDiagnosticMoments->getUAV().get(), uint4(0));
     if (mpScatterRanks) context->clearUAV(mpScatterRanks->getUAV().get(),uint4(0));
     if (mSettings.profile) { mTimers[0]->end(); mTimers[1]->begin(); }
+    if(mpStructuredCaustics) mpStructuredCaustics->generate(context,mSettings.enableCaustic && mSettings.maxBounces>=2u,mSettings.profile);
     auto var = mpGenerateVars->getRootVar();
+    if(mpStructuredCaustics) mpStructuredCaustics->bindGenerator(var);
     auto cb = var["PerFrame"];
     if (mSettings.causticFootprint)
     {
@@ -962,10 +1034,71 @@ void SSPM::generatePhotons(RenderContext* context)
     mGeneratePending = false;
 }
 
+void SSPM::bindBeamAggregation(const ShaderVar& root) const
+{
+    const auto bind=[&](const char* name,const auto& value){if(root.hasMember(name)) root[name]=value;};
+    if(root.hasMember("PerFrame"))
+    {
+        auto cb=root["PerFrame"];
+        const auto constant=[&](const char* name,const auto& value){if(cb.hasMember(name)) cb[name]=value;};
+        constant("screenDim",mpResources->getScreenSize());
+        constant("viewProjMat",mpResources->getFrameState().viewProjection);
+        constant("inverseViewProjMat",inverse(mpResources->getFrameState().viewProjection));
+        constant("cameraPosition",mpScene->getCamera()->getPosition());
+        constant("aggregateCapacity",mSettings.beamAggregationLimit);
+        constant("beamCapacity",uint32_t(mpBeamRecords->getSize()/64u));
+        constant("drawMode",0u);
+    }
+    bind("beams",mpBeamRecords);bind("beamDrawIndices",mpBeamDrawIndices);bind("beamProjection",mpBeamProjection);
+    bind("splitDrawArgs",mpBeamClassArgs);bind("aggregateArgs",mpAggregateArgs);
+    bind("aggregateTiles",mpAggregateTiles);bind("aggregateBoundary",mpAggregateBoundary);
+    bind("aggregateC0",mpAggregateC0);bind("aggregateC1",mpAggregateC1);bind("aggregateOutput",mpBeamMonoFlux);
+    bind("receiverPosition",mpResources->getTexture("gDiffuseDepth"));
+    bind("receiverNormal",mpResources->getTexture("sspmReceiverNormalArea"));
+    bind("receiverSurface",mpResources->getTexture("sspmReceiverSurface"));bind("primaryTiles",mpBoundaryPrimaryTiles);
+}
+
+void SSPM::buildBeamAggregation(RenderContext* context)
+{
+    context->clearUAV(mpAggregateArgs->getUAV().get(),uint4(0));
+    context->clearUAV(mpAggregateC0->getUAV().get(),float4(0));
+    context->clearUAV(mpAggregateC1->getUAV().get(),float4(0));
+    bindBeamAggregation(mpAggregateBuild->getRootVar());
+    mpAggregateBuild->execute(context,uint3((mpResources->getScreenSize()+uint2(3u))/4u,1));
+    context->uavBarrier(mpAggregateTiles.get());context->uavBarrier(mpAggregateArgs.get());
+    mpAggregateFbo->attachColorTarget(mpAggregateC0,0);mpAggregateFbo->attachColorTarget(mpAggregateC1,1);
+    mpAggregateFbo->attachDepthStencilTarget(nullptr);
+    auto state=mpAggregateSplat->getState();state->setFbo(mpAggregateFbo);
+    bindBeamAggregation(mpAggregateSplat->getRootVar());
+    context->drawIndirect(state.get(),mpAggregateSplat->getVars().get(),1,mpBeamClassArgs.get(),0u,nullptr,0);
+    context->uavBarrier(mpAggregateArgs.get());context->uavBarrier(mpAggregateBoundary.get());
+    bindBeamAggregation(mpAggregatePrepare->getRootVar());
+    mpAggregatePrepare->execute(context,uint3(1));context->uavBarrier(mpAggregateArgs.get());
+}
+
+void SSPM::resolveBeamAggregation(RenderContext* context)
+{
+    mpAggregateFbo->attachColorTarget(mpBeamMonoFlux,0);mpAggregateFbo->attachColorTarget(nullptr,1);
+    mpAggregateFbo->attachDepthStencilTarget(mpBeamStencil);
+    auto state=mpAggregateBoundarySplat->getState();state->setFbo(mpAggregateFbo);
+    bindBeamAggregation(mpAggregateBoundarySplat->getRootVar());
+    context->drawIndirect(state.get(),mpAggregateBoundarySplat->getVars().get(),1,mpAggregateArgs.get(),0u,nullptr,0);
+    bindBeamAggregation(mpAggregateResolve->getRootVar());
+    mpAggregateResolve->execute(context,uint3(mpResources->getScreenSize(),1));
+    context->uavBarrier(mpBeamMonoFlux.get());
+}
+
 void SSPM::rasterizeBeams(RenderContext* context)
 {
     context->uavBarrier(mpBeamRecords.get());
     context->uavBarrier(mpBeamDrawArgs.get());
+    if(mpScaleReplay)
+    {
+        auto scale=mpScaleReplay->getRootVar();scale["replayBeams"]=mpBeamRecords;scale["drawArgs"]=mpBeamDrawArgs;
+        const uint32_t capacity=uint32_t(mpBeamRecords->getSize()/64u);
+        scale["ReplayFrame"]["replayCapacity"]=capacity;scale["ReplayFrame"]["replayScale"]=mSettings.diagnosticBeamScale;
+        mpScaleReplay->execute(context,uint3(capacity,1,1));context->uavBarrier(mpBeamRecords.get());
+    }
     auto prepare=mpPrepareBeamDraw->getRootVar();
     prepare["PerFrame"]["beamCapacity"]=uint32_t(mpBeamRecords->getSize()/beamRecordSize(mSettings.worldFootprint));
     prepare["drawArgs"]=mpBeamDrawArgs;
@@ -975,6 +1108,7 @@ void SSPM::rasterizeBeams(RenderContext* context)
     // 密度估计已消费完横向暂存。E 在这里复用它保存光束通量，避免双 MRT 过绘制。
     const auto flux=mpResources->getTexture(resolved?"sspmGameIndirectHorizontal":"gPhotonRadiance");
     if (resolved) context->clearUAV(flux->getUAV().get(),float4(0.f));
+    if(mpFluxField) mpFluxField->build(context,mpBeamRecords,mpBeamDrawArgs,mSettings.profile);
     if(mSettings.worldFootprint)
     {
         // 只有四个粗网格接收点都属于同一平面时才允许插值；其余像素写入模板，完整计算。
@@ -987,6 +1121,7 @@ void SSPM::rasterizeBeams(RenderContext* context)
             context->uavBarrier(mpBeamClassArgs.get());
             const uint32_t capacity=uint32_t(mpBeamRecords->getSize()/beamRecordSize(mSettings.worldFootprint));
             auto classify=mpClassifyBeamFlux->getRootVar();
+            if(mpFluxField) classify["fieldAccepted"]=mpFluxField->accepted();
             classify["PerFrame"]["beamCapacity"]=capacity;classify["beams"]=mpBeamRecords;
             classify["PerFrame"]["screenDim"]=mpResources->getScreenSize();
             classify["PerFrame"]["viewProjMat"]=mpResources->getFrameState().viewProjection;
@@ -999,6 +1134,7 @@ void SSPM::rasterizeBeams(RenderContext* context)
             split["splitDrawArgs"]=mpBeamClassArgs;
             mpPrepareBeamClasses->execute(context,uint3(1));
             context->uavBarrier(mpBeamClassArgs.get());
+            if(mSettings.beamAggregation) buildBeamAggregation(context);
         }
         context->clearUAV(mpBeamSafeMask->getUAV().get(),uint4(1));
         context->clearDsv(mpBeamStencil->getDSV().get(),1.f,0);
@@ -1035,6 +1171,7 @@ void SSPM::rasterizeBeams(RenderContext* context)
     root["PerFrame"]["screenDim"]=mpResources->getScreenSize();
     if(mSettings.worldFootprint) root["PerFrame"]["viewProjMat"]=mpResources->getFrameState().viewProjection;
     root["beams"]=mpBeamRecords;
+    if(mSettings.beamAggregation) bindBeamAggregation(root);
     if(mSettings.worldFootprint==2u)
     {
         root["PerFrame"]["beamCapacity"]=uint32_t(mpBeamRecords->getSize()/64u);
@@ -1051,6 +1188,7 @@ void SSPM::rasterizeBeams(RenderContext* context)
         mpBeamFbo->attachColorTarget(monoTarget,0);
         auto monoState=mpBeamSplat->getState();monoState->setFbo(mpBeamFbo);monoState->setDepthStencilState(depth);
         auto mono=mpBeamSplat->getRootVar();
+        if(mSettings.beamAggregation) bindBeamAggregation(mono);
         mono["PerFrame"]["screenDim"]=mpResources->getScreenSize();
         mono["PerFrame"]["viewProjMat"]=mpResources->getFrameState().viewProjection;mono["PerFrame"]["drawMode"]=mode;
         mono["beams"]=mpBeamRecords;mono["primaryTiles"]=mpBoundaryPrimaryTiles;
@@ -1067,6 +1205,7 @@ void SSPM::rasterizeBeams(RenderContext* context)
     if(mSettings.worldFootprint) root["PerFrame"]["drawMode"]=0u;
     context->drawIndirect(state.get(),colorPass->getVars().get(),1,args.get(),argOffset,nullptr,0);
     drawMono(0u,flux,mpBeamMonoFlux,fineDepth);
+    if(mSettings.beamAggregation) resolveBeamAggregation(context);
     if(mSettings.worldFootprint)
     {
         // 宽核只在物体边缘执行完整分辨率；early stencil 在运行像素着色器前排除平坦内部。
@@ -1089,6 +1228,8 @@ void SSPM::rasterizeBeams(RenderContext* context)
         context->uavBarrier(flux.get());
         if(mSettings.profile) mBeamTimers[3]->end();
     }
+    if(mpStructuredCaustics) mpStructuredCaustics->rasterize(context,flux);
+    if(mpFluxField) mpFluxField->resolve(context,flux);
 }
 
 void SSPM::resolveFlux(RenderContext* context)
@@ -1319,6 +1460,8 @@ void SSPM::execute(RenderContext* context)
         mTimers[5]->end();
         for (auto& timer : mTimers) timer->resolve();
         if(mSettings.worldFootprint) for(auto& timer:mBeamTimers) timer->resolve();
+        if(mpStructuredCaustics) mpStructuredCaustics->resolveTimers();
+        if(mpFluxField) mpFluxField->resolveTimers();
     }
     ++mExecutedFrames;
     ++mStatistics.frameSinceReset;
@@ -1394,6 +1537,8 @@ void SSPM::readbackStats(RenderContext* context)
     mBoundaryStats["causticFootprint"] = mSettings.causticFootprint;
     mBoundaryStats["referenceAlignment"] = mSettings.referenceAlignment;
     mBoundaryStats["worldFootprint"] = mSettings.worldFootprint;
+    if(mpStructuredCaustics) mBoundaryStats["structuredCaustics"]=mpStructuredCaustics->statistics(context);
+    if(mpFluxField) mBoundaryStats["fluxField"]=mpFluxField->statistics(context);
     mBoundaryStats["beamReconstruction"] = !mSettings.causticFootprint ? "Disabled" : mSettings.worldFootprint ?
         "World-surface normalized optical kernel; perspective-correct rasterization; no screen-space axis cap or point/beam blend" : (mSettings.referenceAlignment&2u)!=0u ?
         "Single surface-normalized beam; geometry-only smooth flux split with point kernel" : "D beam followed by point density kernel";
@@ -1404,6 +1549,15 @@ void SSPM::readbackStats(RenderContext* context)
         mBoundaryStats["beamRecordsRequested"]=drawArgs.at(4);
         mBoundaryStats["beamRecordsDrawn"]=drawArgs.at(1);
         mBoundaryStats["beamRecordsOverflow"]=drawArgs.at(4)-drawArgs.at(1);
+        if(mSettings.beamAggregation)
+        {
+            const auto counters=context->readBuffer<uint32_t>(mpAggregateArgs.get());
+            mBoundaryStats["kernelAggregation"]={{"enabled",true},{"boundaryTiles",counters.at(4)},
+                {"interiorTiles",counters.at(5)},{"visitedTiles",counters.at(6)},{"overflowFallback",counters.at(7)!=0u},
+                {"tileSide",4u},{"boundaryCapacity",mSettings.beamAggregationLimit},{"allocatedBoundaryCapacity",kAggregateCapacity},
+                {"extraBytes",mpAggregateTiles->getSize()+mpAggregateBoundary->getSize()+32u+
+                    size_t(mpAggregateC0->getWidth())*mpAggregateC0->getHeight()*32u}};
+        }
         if(mSettings.worldFootprint==2u)
         {
             const auto classes=context->readBuffer<uint32_t>(mpBeamClassArgs.get());
@@ -1576,6 +1730,8 @@ void SSPM::recordTimings()
         const char* beamNames[]={"maskMs","fineMs","edgeMs","coarseMs"};
         for(size_t i=0;i<mBeamTimers.size();++i) row["worldBeamSubstages"][beamNames[i]]=mBeamTimers[i]->getElapsedTime();
     }
+    if(mpStructuredCaustics) row["structuredCausticsSubstages"]=mpStructuredCaustics->timings();
+    if(mpFluxField) row["fluxFieldSubstages"]=mpFluxField->timings();
     mTimings.push_back(std::move(row));
 }
 
@@ -1583,7 +1739,7 @@ void SSPM::renderUI(Gui::Widgets& widget)
 {
     if (mSettings.gameMode)
     {
-        widget.text(mSettings.worldFootprint==3u ? "Capacity control / no G acceleration" : mSettings.worldFootprint==2u ? "SSPM G / full-capacity caustics" : mSettings.worldFootprint ? "SSPM F / world caustics" : mSettings.referenceAlignment == 3u ? "SSPM E / reference alignment" :
+        widget.text(mSettings.fluxField ? (mSettings.fluxField == 1024u ? "SSPM J1024 / finer surface field" : "SSPM J512 / surface flux field") : mSettings.structuredCaustics ? "SSPM I / source mesh (experimental)" : mSettings.beamAggregation ? "SSPM H / interior aggregation (experimental)" : mSettings.worldFootprint==3u ? "Capacity control / no G acceleration" : mSettings.worldFootprint==2u ? "SSPM G / full-capacity caustics" : mSettings.worldFootprint ? "SSPM F / world caustics" : mSettings.referenceAlignment == 3u ? "SSPM E / reference alignment" :
             mSettings.referenceAlignment ? "SSPM E / diagnostic variant" :
             mSettings.causticFootprint ? "SSPM D / caustic footprint" :
             mSettings.surfaceGlobal ? "SSPM C / surface Global" :
