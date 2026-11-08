@@ -2,6 +2,7 @@
 #include "Pipeline/RenderPass.h"
 #include "StructuredCaustics.h"
 #include "SurfaceFluxField.h"
+#include "PlanarGlobalAtlas.h"
 #include "Core/API/GpuTimer.h"
 #include "Core/Pass/RasterPass.h"
 #include <nlohmann/json.hpp>
@@ -41,6 +42,14 @@ public:
         uint32_t worldFootprint = 0; // 0 E，1 F 历史对照，2 G，3 为无剔除/专用路径的足量容量验证对照。
         float diagnosticBeamScale = 1.f; // Same-record footprint scaling benchmark only.
         uint32_t fluxField = 0; // J experimental surface field resolution; 0 preserves G.
+        bool fluxFieldFractional = false; // K：焦散矩形按连续覆盖面积写入网格。
+        uint32_t fluxFieldMode = 0;
+        bool terminalFluxField = false;
+        bool cacheReceiverGeometry = false;
+        uint32_t photonWorkMode = 0;
+        uint32_t photonSplitDepth = 0;
+        bool globalRefractedSupport = false; // K：由透射终点的差分决定 Global 表面支持。
+        bool globalPageHalo = false; // L：按近景接收块扩展 halo。
         uint32_t structuredCaustics = 0; // I 实验：源域网格边长，0 保留 G。
         bool beamAggregation = false; // H：当前帧共面内部核系数合并；有色/溢出完整回退 G。
         uint32_t beamAggregationLimit = 1u << 25; // 诊断可降低有效容量以验证完整回退，不增加实际分配。
@@ -124,6 +133,7 @@ private:
     void updateSurfaceResources();
     void createLightSamples(Falcor::RenderContext* context);
     void generatePhotons(Falcor::RenderContext* context);
+    void bindOpticalGeometry(Falcor::RenderContext* context, const Falcor::ShaderVar& generator);
     void resolveFlux(Falcor::RenderContext* context);
     void splatPhotons(Falcor::RenderContext* context);
     void postProcess(Falcor::RenderContext* context);
@@ -140,6 +150,16 @@ private:
     Statistics mStatistics;
     Falcor::ref<Falcor::Program> mpGenerateProgram;
     Falcor::ref<Falcor::RtProgramVars> mpGenerateVars;
+    Falcor::ref<Falcor::Buffer> mpPhotonContinuations, mpPhotonContinuationCount;
+    Falcor::ref<Falcor::Buffer> mpPhotonEmissionOrder;
+    Falcor::ref<Falcor::Buffer> mpPhotonPrefixHits, mpPhotonPrefixCounters;
+    uint32_t mPhotonPrefixDepth = 0u;
+    bool mPhotonPrefixReady = false;
+    Falcor::ref<Falcor::ComputePass> mpBuildOpticalGeometry;
+    std::unique_ptr<PlanarGlobalAtlas> mpPlanarGlobalAtlas;
+    Falcor::ref<Falcor::Buffer> mpOpticalRanges, mpOpticalBlocks, mpOpticalTriangles;
+    uint32_t mOpticalTriangleCount = 0u, mOpticalBuilds = 0u;
+    bool mOpticalGeometryDirty = true;
     Falcor::ref<Falcor::SampleGenerator> mpSampleGenerator;
     Falcor::ref<Falcor::ComputePass> mpResolve;
     Falcor::ref<Falcor::ComputePass> mpSplat;
@@ -161,10 +181,17 @@ private:
     Falcor::ref<Falcor::Buffer> mpPathDirections;
     Falcor::ref<Falcor::Buffer> mpBoundaryHorizontal;
     Falcor::ref<Falcor::ComputePass> mpBoundaryTag, mpBoundaryAllocate, mpBoundaryDensity, mpBoundaryWorldDensity;
+    Falcor::ref<Falcor::ComputePass> mpPrepareBoundaryGeometryCache;
+    Falcor::ref<Falcor::Buffer> mpBoundaryGeometryCache, mpBoundaryCacheFlags, mpBoundaryCacheCounters;
+    Falcor::ref<Falcor::Buffer> mpBoundaryDepositKeys;
+    Falcor::AABB mBoundaryCacheBounds;
+    uint32_t mBoundaryCacheGeneration = 0u;
+    Falcor::ref<Falcor::ComputePass> mpBoundaryExpandNear;
     Falcor::ref<Falcor::ComputePass> mpPoolGlobal;
     Falcor::ref<Falcor::Buffer> mpGlobalPageFluxArea;
     Falcor::ref<Falcor::Buffer> mpBeamRecords, mpBeamDrawArgs;
     Falcor::ref<Falcor::ComputePass> mpPrepareBeamDraw;
+    Falcor::ref<Falcor::ComputePass> mpReplayTerminalCaustics;
     std::unique_ptr<StructuredCaustics> mpStructuredCaustics;
     std::unique_ptr<SurfaceFluxField> mpFluxField;
     Falcor::ref<Falcor::ComputePass> mpScaleReplay;

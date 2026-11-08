@@ -39,19 +39,44 @@ float3 scatterDifferential(float3 dI,float3 dP,float3 dN1,float3 dN2,float3 grad
     return eta*dI-(eta*c+root)*dN-(eta+eta*eta*c/root)*dc*n;
 }
 
-void scatterBeam(inout CausticBeam b, GeometryInstanceID instance,uint primitive,float2 bary,
-                 float3 incident,float3 outgoing,float eta,bool transmission)
+struct BeamTriangle
+{
+    float3 grad1, grad2;
+    float3 normal0, normalDelta1, normalDelta2;
+    uint valid;
+};
+
+#if HRENDER_OPTICAL_GEOMETRY_CACHE
+StructuredBuffer<uint2> gBeamTriangleRanges;
+StructuredBuffer<BeamTriangle> gBeamTriangles;
+#endif
+
+BeamTriangle prepareBeamTriangle(GeometryInstanceID instance, uint primitive)
 {
     uint3 indices=gScene.getIndices(instance,primitive);
     StaticVertexData a=gScene.getVertex(indices.x), v=gScene.getVertex(indices.y), w=gScene.getVertex(indices.z);
     float3x3 world=(float3x3)gScene.getWorldMatrix(instance);
     float3 e1=mul(world,v.position-a.position),e2=mul(world,w.position-a.position);
     float3 crossE=cross(e1,e2);float determinant=dot(crossE,crossE);
-    if(determinant<1e-20f) {b.active=false;return;}
-    float3 grad1=cross(e2,crossE)/determinant,grad2=cross(crossE,e1)/determinant;
+    if (determinant < 1e-20f) return {};
     float3x3 nt=gScene.getInverseTransposeWorldMatrix(instance);
-    float3 dn1=mul(nt,v.normal-a.normal),dn2=mul(nt,w.normal-a.normal);
-    float3 raw=mul(nt,a.normal)+dn1*bary.x+dn2*bary.y;
+    return {cross(e2,crossE)/determinant, cross(crossE,e1)/determinant,
+        mul(nt,a.normal), mul(nt,v.normal-a.normal), mul(nt,w.normal-a.normal), 1u};
+}
+
+void scatterBeam(inout CausticBeam b, GeometryInstanceID instance,uint primitive,float2 bary,
+                 float3 incident,float3 outgoing,float eta,bool transmission)
+{
+    BeamTriangle triangle;
+#if HRENDER_OPTICAL_GEOMETRY_CACHE
+    uint2 range = gBeamTriangleRanges[instance.index];
+    if (primitive < range.y) triangle = gBeamTriangles[range.x + primitive];
+    else
+#endif
+        triangle = prepareBeamTriangle(instance, primitive);
+    if (!triangle.valid) { b.active = false; return; }
+    float3 dn1 = triangle.normalDelta1, dn2 = triangle.normalDelta2;
+    float3 raw=triangle.normal0+dn1*bary.x+dn2*bary.y;
     float norm=length(raw);
     if(norm<1e-8f) {b.active=false;return;}
     float3 n=raw/norm;
@@ -66,7 +91,7 @@ void scatterBeam(inout CausticBeam b, GeometryInstanceID instance,uint primitive
     float signedScale=sign(dot(raw,n))/norm;
     dn1=(dn1-n*dot(n,dn1))*signedScale;
     dn2=(dn2-n*dot(n,dn2))*signedScale;
-    b.directionU=scatterDifferential(b.directionU,b.originU,dn1,dn2,grad1,grad2,incident,n,eta,root,transmission);
-    b.directionV=scatterDifferential(b.directionV,b.originV,dn1,dn2,grad1,grad2,incident,n,eta,root,transmission);
+    b.directionU=scatterDifferential(b.directionU,b.originU,dn1,dn2,triangle.grad1,triangle.grad2,incident,n,eta,root,transmission);
+    b.directionV=scatterDifferential(b.directionV,b.originV,dn1,dn2,triangle.grad1,triangle.grad2,incident,n,eta,root,transmission);
     b.active=all(isfinite(b.directionU)) && all(isfinite(b.directionV));
 }

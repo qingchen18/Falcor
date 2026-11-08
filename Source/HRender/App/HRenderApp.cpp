@@ -214,6 +214,14 @@ void HRenderApp::configurePipeline(RenderContext* context)
             settings.worldFootprint = game ? mOptions.gameWorldFootprint : 0u;
             settings.structuredCaustics = game ? mOptions.gameStructuredCaustics : 0u;
             settings.fluxField = game ? mOptions.gameFluxField : 0u;
+            settings.fluxFieldFractional = game && mOptions.gameFluxFieldFractional;
+            settings.fluxFieldMode = game ? mOptions.gameFluxFieldMode : 0u;
+            settings.terminalFluxField = game && mOptions.gameTerminalFluxField;
+            settings.cacheReceiverGeometry = game && mOptions.gameCacheReceiverGeometry;
+            settings.photonWorkMode = game ? mOptions.gamePhotonWorkMode : 0u;
+            settings.photonSplitDepth = game ? mOptions.gamePhotonSplitDepth : 0u;
+            settings.globalRefractedSupport = game && mOptions.gameGlobalRefractedSupport;
+            settings.globalPageHalo = game && mOptions.gameGlobalPageHalo;
             settings.diagnosticBeamScale = game ? mOptions.diagnosticBeamScale : 1.f;
             settings.beamAggregation = game && mOptions.gameBeamAggregation;
             settings.beamAggregationLimit = mOptions.gameBeamAggregationLimit;
@@ -958,6 +966,14 @@ void HRenderApp::saveEvidence(const ref<Fbo>& target, bool snapshot)
                 {"worldFootprint", settings.worldFootprint},
                 {"structuredCaustics", settings.structuredCaustics},
                 {"fluxField", settings.fluxField},
+                {"fluxFieldFractional", settings.fluxFieldFractional},
+                {"fluxFieldMode", settings.fluxFieldMode},
+                {"terminalFluxField", settings.terminalFluxField},
+                {"cacheReceiverGeometry", settings.cacheReceiverGeometry},
+                {"photonWorkMode", settings.photonWorkMode},
+                {"photonSplitDepth", settings.photonSplitDepth},
+                {"globalRefractedSupport", settings.globalRefractedSupport},
+                {"globalPageHalo", settings.globalPageHalo},
                 {"diagnosticBeamScale", settings.diagnosticBeamScale},
                 {"beamAggregation", settings.beamAggregation},
                 {"receiverModel", settings.consistentTransport ? "PBRTDiffuse Lambert; arrival independent of continuation" : "historical roughness-based receiver"},
@@ -1371,6 +1387,8 @@ void HRenderApp::onGuiRender(Gui* gui)
     const auto applyGamePreset = [&](uint32_t version)
     {
         const bool consistent = version >= 8u;
+        const bool planar = version == 17u;
+        const bool fractional = planar || version == 18u;
         const auto sceneName = mLoadedScene.filename().string();
         const bool bundledWater = sceneName == "waterCaustic.pyscene" || sceneName == "waterCausticPhysical.pyscene";
         const bool reloadWater = bundledWater && consistent != mOptions.gameConsistentTransport;
@@ -1397,7 +1415,15 @@ void HRenderApp::onGuiRender(Gui* gui)
         mOptions.gameWorldFootprint = version >= 14u ? 2u : version >= 13u ? 1u : 0u;
         mOptions.gameBeamAggregation = false;
         mOptions.gameStructuredCaustics = 0u;
-        mOptions.gameFluxField = version == 16u ? 1024u : version == 15u ? 512u : 0u;
+        mOptions.gameFluxField = planar ? 256u : version == 16u ? 1024u : version >= 15u ? 512u : 0u;
+        mOptions.gameFluxFieldFractional = fractional;
+        mOptions.gameFluxFieldMode = planar ? 8u : 0u;
+        mOptions.gameTerminalFluxField = planar;
+        mOptions.gameCacheReceiverGeometry = planar;
+        mOptions.gamePhotonWorkMode = planar ? (1024u | 256u | 32u | 16u) : 0u;
+        mOptions.gamePhotonSplitDepth = planar ? 6u : 0u;
+        mOptions.gameGlobalRefractedSupport = fractional;
+        mOptions.gameGlobalPageHalo = fractional;
         mOptions.diagnosticBeamScale = 1.f;
         mOptions.samplingMode = consistent ? 0u : 1u;
         mOptions.gameCameraPolicy = consistent ? 1u : 2u;
@@ -1432,7 +1458,10 @@ void HRenderApp::onGuiRender(Gui* gui)
         if (mOptions.renderer == "sspm-game")
         {
             uint32_t version = mOptions.gameFluxField == 1024u ? 16u : mOptions.gameFluxField ? 15u : mOptions.gameWorldFootprint>=2u ? 14u : mOptions.gameWorldFootprint ? 13u : mOptions.gameReferenceAlignment ? 12u : mOptions.gameCausticFootprint ? 11u : mOptions.gameSurfaceGlobal ? 10u : mOptions.gameAdaptiveGuide ? 9u : mOptions.gameConsistentTransport ? 8u : mOptions.gameSurfaceBoundary;
-            Gui::DropdownList versions = {{15, "J512 / current default"}, {16, "J1024 / finer field comparison"}, {14, "G / full-capacity comparison"}, {13, "F / previous world caustics"}, {12, "E / reference alignment"}, {11, "D / caustic footprint"}, {10, "C / surface Global"}, {9, "B / adaptive guiding"}, {8, "A / fixed guiding"}, {7, "V3 / thesis comparison"}, {4, "V2 / previous"}};
+            if (mOptions.gamePhotonWorkMode & 1024u) version = 17u;
+            else if (mOptions.gameGlobalPageHalo && mOptions.gameFluxFieldFractional && mOptions.gameFluxField == 512u &&
+                !mOptions.gameTerminalFluxField) version = 18u;
+            Gui::DropdownList versions = {{17, "O256 / planar Global"}, {18, "L / quality comparison"}, {15, "J512 / surface flux comparison"}, {16, "J1024 / finer field comparison"}, {14, "G / full-capacity comparison"}, {13, "F / previous world caustics"}, {12, "E / reference alignment"}, {11, "D / caustic footprint"}, {10, "C / surface Global"}, {9, "B / adaptive guiding"}, {8, "A / fixed guiding"}, {7, "V3 / thesis comparison"}, {4, "V2 / previous"}};
             if (version < 7u && version != 4u) versions.push_back({version, "Historical / custom"});
             if (comparisons.dropdown("Version", versions, version)) applyGamePreset(version);
             if (comparisons.button("Restore selected defaults")) applyGamePreset(version);
@@ -1508,7 +1537,15 @@ int runMain(int argc, char** argv)
     args::ValueFlag<uint32_t> gameReferenceAlignment(parser, "mode", "Reference alignment: bit 0 full-path sequence, bit 1 single beam reconstruction.", {"game-reference-alignment"}, 0u);
     args::ValueFlag<uint32_t> gameWorldFootprint(parser, "mode", "World caustics: 0 E, 1 historical F, 2 G, 3 full-capacity diagnostic control.", {"game-world-footprint"}, 0u);
     args::ValueFlag<float> diagnosticBeamScale(parser, "scale", "Diagnostic same-record footprint scale (0.5..4), not a rendering preset.", {"diagnostic-beam-scale"}, 1.f);
-    args::ValueFlag<uint32_t> gameFluxField(parser, "resolution", "J experimental surface flux field; 0 disabled, 512 or 1024.", {"game-flux-field"}, 0u);
+    args::ValueFlag<uint32_t> gameFluxField(parser, "resolution", "Surface flux field; 0 disabled, 256, 384, 512 or 1024.", {"game-flux-field"}, 0u);
+    args::Flag gameFluxFieldFractional(parser, "", "K experimental fractional coverage for surface-field beams.", {"game-flux-field-fractional"});
+    args::ValueFlag<uint32_t> gameFluxFieldMode(parser, "mode", "Field reconstruction: 0 reference, 1 native atomic, 2 three rectangles, 3 both, 4 two rectangles, 5 one rectangle, 6 terminal range culling, 7 shared plane transforms, 8 shared transforms and beam slots, 9 hybrid small footprints, 10 hybrid with shared transforms and beam slots.", {"game-flux-field-mode"}, 0u);
+    args::Flag gameTerminalFluxField(parser, "", "Use complete caustic surface fields at the actual camera terminal.", {"game-terminal-flux-field"});
+    args::Flag gameCacheReceiverGeometry(parser, "", "Reuse chart-cell geometry until a surface changes.", {"game-cache-receiver-geometry"});
+    args::ValueFlag<uint32_t> gamePhotonWorkMode(parser, "mode", "Photon work bits: 1 beam bounds, 2 material hit groups, 4 reordering, 8 inline tracing, 16 emission order, 32 indexed deposits, 64 cache first hit, 128 cache first two hits, 256 skip empty density work, 512 share optical triangle data, 1024 planar Global atlas.", {"game-photon-work-mode"}, 0u);
+    args::ValueFlag<uint32_t> gamePhotonSplitDepth(parser, "depth", "Compact diffuse continuations after this depth, 0 disables, 3..12 enables.", {"game-photon-split-depth"}, 0u);
+    args::Flag gameGlobalRefractedSupport(parser, "", "K experimental near-surface Global for coherent transmitted camera paths.", {"game-global-refracted-support"});
+    args::Flag gameGlobalPageHalo(parser, "", "L experimental expansion of near-surface Global halos per chart page.", {"game-global-page-halo"});
     args::ValueFlag<uint32_t> gameStructuredCaustics(parser, "resolution", "I experimental source-domain caustic mesh; 0 disabled, 32..1024 grid.", {"game-structured-caustics"}, 0u);
     args::Flag gameBeamAggregation(parser, "", "H experimental interior kernel aggregation; retains G boundary evaluation.", {"game-beam-aggregation"});
     args::ValueFlag<uint32_t> gameBeamAggregationLimit(parser, "capacity", "H diagnostic effective boundary capacity, 1..33554432.", {"game-beam-aggregation-limit"}, 1u<<25);
@@ -1521,7 +1558,7 @@ int runMain(int argc, char** argv)
     args::ValueFlag<uint32_t> cameraMotionStart(parser,"frame","First frame with controlled camera step; zero is unrestricted.",{"camera-motion-start-frame"},0u);
     args::ValueFlag<uint32_t> cameraMotionEnd(parser,"frame","Last frame with controlled camera step; zero is unrestricted.",{"camera-motion-end-frame"},0u);
     args::ValueFlag<float> gameRetention(parser, "probability", "Game Global deposit retention (0,1].", {"game-global-retention"}, .3f);
-    args::ValueFlag<uint32_t> gameRoulette(parser, "mode", "Game RR: 0 original, 1/2/3 delayed max RGB, 4 RGB L2.", {"game-roulette-mode"}, 0);
+    args::ValueFlag<uint32_t> gameRoulette(parser, "mode", "Game RR: 0 original, 1/2/3 delayed max RGB, 4 RGB L2, 5 quarter diffuse tail.", {"game-roulette-mode"}, 0);
     args::ValueFlag<uint32_t> gameStrata(parser, "mode", "Game analytic emission: 0 original random, 1 equal-area stratified.", {"game-emission-strata"}, 0);
     args::ValueFlag<uint32_t> gameStatistics(parser, "mode", "Game statistics: 0 off, 1 original atomics, 2 wave aggregation.", {"game-statistics-mode"}, 1);
     args::ValueFlag<uint32_t> gameSurface(parser, "mode", "Game receiver checks: 0 legacy, 1 deposits, 2 first layer, 3 two layers, 4 bounded sparse fallback.", {"game-surface-mode"}, 0);
@@ -1644,6 +1681,14 @@ int runMain(int argc, char** argv)
     options.gameWorldFootprint = args::get(gameWorldFootprint);
     options.gameStructuredCaustics = args::get(gameStructuredCaustics);
     options.gameFluxField = args::get(gameFluxField);
+    options.gameFluxFieldFractional = bool(gameFluxFieldFractional);
+    options.gameFluxFieldMode = args::get(gameFluxFieldMode);
+    options.gameTerminalFluxField = bool(gameTerminalFluxField);
+    options.gameCacheReceiverGeometry = bool(gameCacheReceiverGeometry);
+    options.gamePhotonWorkMode = args::get(gamePhotonWorkMode);
+    options.gamePhotonSplitDepth = args::get(gamePhotonSplitDepth);
+    options.gameGlobalRefractedSupport = bool(gameGlobalRefractedSupport);
+    options.gameGlobalPageHalo = bool(gameGlobalPageHalo);
     options.diagnosticBeamScale = args::get(diagnosticBeamScale);
     options.gameBeamAggregation = bool(gameBeamAggregation);
     options.gameBeamAggregationLimit = args::get(gameBeamAggregationLimit);
@@ -1834,9 +1879,9 @@ int runMain(int argc, char** argv)
     if (options.gameCameraPolicy == 3u && !options.gameConsistentTransport)
         FALCOR_THROW("Full radiance camera policy 3 requires --game-consistent-transport.");
     if (!std::isfinite(options.gameGlobalRetention) || options.gameGlobalRetention <= 0.f || options.gameGlobalRetention > 1.f ||
-        options.gameRouletteMode > 4u || options.gameEmissionStrata > 1u || options.gameStatisticsMode > 2u || options.gameSurfaceMode > 4u ||
+        options.gameRouletteMode > 5u || options.gameEmissionStrata > 1u || options.gameStatisticsMode > 2u || options.gameSurfaceMode > 4u ||
         ((bool(gameRetention) || bool(gameRoulette) || bool(gameStrata) || bool(gameStatistics) || bool(gameSurface) || bool(gameIndependent)) && options.renderer != "sspm-game"))
-        FALCOR_THROW("Game photon options require sspm-game, retention in (0,1], RR 0..3 and emission 0..1.");
+        FALCOR_THROW("Game photon options require sspm-game, retention in (0,1], RR 0..5 and emission 0..1.");
     options.asProbe = bool(asProbe);
     options.auxiliaryPrecisionProbe = bool(auxPrecisionProbe);
     if (options.auxiliaryPrecisionProbe && (!config.headless || !options.clearOnly || options.renderer != "preview" ||

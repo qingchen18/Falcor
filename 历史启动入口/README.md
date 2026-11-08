@@ -24,7 +24,7 @@
 
 所有入口保持1920×1080、每帧真实生成光子，不使用VR、NRD、RGB图像降噪或光照历史。原始低层PowerShell接口及其Control默认值保留；移动BAT入口没有改变渲染代码或各历史预设。
 
-水面场景中，08 至 15 与最新 J 均用 162,496 条先导生成本帧方向分布，2,437,504 条主批路径参与光照沉积。在 `Version comparisons` 中选择 `J512 / current default` 或 `G / full-capacity comparison`，可在同一相机位置切换对照；J512 已默认开启。J1024 作为更细网格的额外对照保留。
+水面场景中，08 至 15 与 J 均用 162,496 条先导生成本帧方向分布，2,437,504 条主批路径参与光照沉积。最新版入口默认启动 O256。在 `Version comparisons` 中可以同机位切换 O256、L、J512、J1024 和 G。
 
 F 正面视角存在记录溢出后退回点核的情况，因此它和 G 的速度不能作为完全相同画质的对比。G 的正式报告同时列出原 F，以及只修正容量、不启用优化的对照，详见 [阶段 G PDF](../docs/delivery/sspm-beam-performance-g/SSPM-Beam-Performance-G.pdf)。
 

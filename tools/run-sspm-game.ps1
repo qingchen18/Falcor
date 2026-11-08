@@ -9,7 +9,12 @@ param(
     [switch]$WorldFootprint,
     [switch]$EfficientWorld,
     [switch]$SurfaceFluxField,
-    [ValidateSet(512, 1024)][int]$FieldResolution = 512,
+    [ValidateSet(256, 384, 512, 1024)][int]$FieldResolution = 512,
+    [switch]$FractionalFieldCoverage,
+    [switch]$RefractedGlobalSupport,
+    [switch]$GlobalPageHalo,
+    [switch]$PlanarGlobal,
+    [switch]$DefaultPlanarGlobal,
     [ValidateSet('Balanced', 'Fast', 'Reference')][string]$PhotonSampling = 'Balanced',
     [ValidateSet('Legacy', 'SurfaceB')][string]$Receivers = 'Legacy',
     [ValidateSet('Control', 'Stage1Budget', 'Stage1Quality', 'Stage2Quality', 'SurfaceFlux', 'SurfaceBoundary', 'ViewStability', 'ViewQuality', 'NearField')][string]$Estimate = 'Control',
@@ -37,6 +42,22 @@ if ($ReferenceAlignment -and !$CausticFootprint) { throw 'Reference alignment re
 if ($WorldFootprint -and !$ReferenceAlignment) { throw 'World caustics require reference alignment.' }
 if ($EfficientWorld -and !$WorldFootprint) { throw 'G requires world caustic footprints.' }
 if ($SurfaceFluxField -and !$EfficientWorld) { throw 'J requires the full-capacity G base.' }
+# Keep the explicit field selections used by earlier comparison commands.
+if ($DefaultPlanarGlobal -and !$PSBoundParameters.ContainsKey('PlanarGlobal') -and
+    !$PSBoundParameters.ContainsKey('FieldResolution') -and !$FractionalFieldCoverage -and
+    !$RefractedGlobalSupport -and !$GlobalPageHalo) {
+    $PlanarGlobal = $true
+}
+if ($PlanarGlobal) {
+    if (!$SurfaceFluxField -or $Estimate -ne 'NearField' -or $Transport -ne 'Consistent') {
+        throw 'Planar Global requires NearField, Consistent transport and the surface flux field.'
+    }
+    if (!$PSBoundParameters.ContainsKey('FieldResolution')) { $FieldResolution = 256 }
+    $FractionalFieldCoverage = $RefractedGlobalSupport = $GlobalPageHalo = $true
+}
+if ($FractionalFieldCoverage -and !$SurfaceFluxField) { throw 'Fractional coverage requires the surface flux field.' }
+if ($RefractedGlobalSupport -and (!$SurfaceGlobal -or !$CausticFootprint)) { throw 'Refracted Global requires surface Global and caustic footprints.' }
+if ($GlobalPageHalo -and !$RefractedGlobalSupport) { throw 'Page halo expansion requires refracted Global support.' }
 if ($ReferenceAlignment -and !$PSBoundParameters.ContainsKey('MaxBounces')) { $MaxBounces = 24 }
 if ($Transport -eq 'Consistent') {
     if ($Estimate -ne 'NearField' -or $Camera -notin @('WeightedTransmission','FullBSDF')) { throw 'Consistent transport requires NearField and WeightedTransmission or FullBSDF.' }
@@ -69,6 +90,13 @@ if ($Receivers -eq 'SurfaceB') { $applicationOptions += @('--game-surface-mode',
 if ($Transport -eq 'Consistent') { $applicationOptions += '--game-consistent-transport' }
 if ($AdaptiveGuide) { $applicationOptions += '--game-adaptive-guide' }
 if ($SurfaceFluxField) { $applicationOptions += @('--game-flux-field', [string]$FieldResolution) }
+if ($FractionalFieldCoverage) { $applicationOptions += '--game-flux-field-fractional' }
+if ($RefractedGlobalSupport) { $applicationOptions += '--game-global-refracted-support' }
+if ($GlobalPageHalo) { $applicationOptions += '--game-global-page-halo' }
+if ($PlanarGlobal) {
+    $applicationOptions += @('--game-flux-field-mode', '8', '--game-terminal-flux-field', '--game-photon-split-depth', '6',
+        '--game-photon-work-mode', '1328', '--game-cache-receiver-geometry')
+}
 if ($SurfaceGlobal) { $applicationOptions += '--game-surface-global' }
 if ($CausticFootprint) { $applicationOptions += '--game-caustic-footprint' }
 if ($ReferenceAlignment) { $applicationOptions += @('--game-reference-alignment', '3') }

@@ -1,9 +1,19 @@
+#if HRENDER_HOMOGENEOUS_BEAM_BOUNDS
+bool beamOutsideWindow(float4 center, float4 u, float4 v, float2 lower, float2 upper)
+{
+    // 在 w 为正时，将四角的透视比较化为线性区间的极值。
+    float2 below = center.xy - lower * center.w + abs(u.xy - lower * u.w) + abs(v.xy - lower * v.w);
+    float2 above = center.xy - upper * center.w - abs(u.xy - upper * u.w) - abs(v.xy - upper * v.w);
+    return any(below < 0.f) || any(above > 0.f);
+}
+#endif
+
 // F 的光子密度核定义在真实接收面。相机只裁剪绘制范围，不改变核宽或能量。
 float depositWorldBeam(RayData data,CausticBeam beam,float3 flux)
 {
     if(!all(isfinite(flux)) || any(flux<0.f)) return 0.f;
     countEvent(13);
-#if HRENDER_WORLD_FOOTPRINT == 2
+#if HRENDER_WORLD_FOOTPRINT == 2 && !HRENDER_FULL_TERMINAL_FIELD
     uint boundCount,boundStride;
     gBeamReceiverBounds.GetDimensions(boundCount,boundStride);
     uint4 receiverBounds=uint4(0u,0u,screenDim-1u);
@@ -40,6 +50,36 @@ float depositWorldBeam(RayData data,CausticBeam beam,float3 flux)
     record.normal=n;
     record.flux=flux;
 
+#if !HRENDER_FULL_TERMINAL_FIELD
+#if HRENDER_HOMOGENEOUS_BEAM_BOUNDS
+    float4 center = mul(viewProjMat, float4(record.center, 1.f));
+    float4 hu = mul(viewProjMat, float4(record.major, 0.f));
+    float4 hv = mul(viewProjMat, float4(record.minor, 0.f));
+    float wRadius = abs(hu.w) + abs(hv.w);
+    if (center.w + wRadius <= 0.f) return 1.f;
+    float2 clipLimit = 1.f + 2.f / float2(screenDim);
+    if (center.w - wRadius > 1e-6f && beamOutsideWindow(center, hu, hv, -clipLimit, clipLimit)) return 1.f;
+
+    if (center.w > 1e-6f)
+    {
+        float inverseW = rcp(center.w);
+        float2 pixelScale = float2(.5f, -.5f) * float2(screenDim) * inverseW;
+        float2 projectedCenter = center.xy * inverseW;
+        float2 pu = (hu.xy - projectedCenter * hu.w) * pixelScale;
+        float2 pv = (hv.xy - projectedCenter * hv.w) * pixelScale;
+        float det = pu.x * pv.y - pu.y * pv.x;
+        float2 extra = 2.f * float2(abs(pv.x) + abs(pv.y), abs(pu.x) + abs(pu.y)) / max(abs(det), 1e-8f);
+        float4 wideU = hu * (1.f + extra.x);
+        float4 wideV = hv * (1.f + extra.y);
+        float2 lowPixel = float2(receiverBounds.xy) - 8.f;
+        float2 highPixel = float2(receiverBounds.zw) + 8.f;
+        float2 ndcScale = float2(2.f, -2.f) / float2(screenDim);
+        float2 lower = float2(lowPixel.x, highPixel.y) * ndcScale + float2(-1.f, 1.f);
+        float2 upper = float2(highPixel.x, lowPixel.y) * ndcScale + float2(-1.f, 1.f);
+        if (all(isfinite(center)) && all(isfinite(wideU)) && all(isfinite(wideV)) &&
+            center.w - abs(wideU.w) - abs(wideV.w) > 1e-6f && beamOutsideWindow(center, wideU, wideV, lower, upper)) return 1.f;
+    }
+#else
     // 使用完整世界核的四角作保守视锥裁剪，允许中心在屏外但核覆盖屏内。
     float2 lo=float2(1e30f),hi=float2(-1e30f);
     bool allBehind=true,allInFront=true;
@@ -77,6 +117,8 @@ float depositWorldBeam(RayData data,CausticBeam beam,float3 flux)
         if(bounded && (any(pixelLo>float2(receiverBounds.zw)+8.f) ||
                        any(pixelHi<float2(receiverBounds.xy)-8.f))) return 1.f;
     }
+#endif
+#endif
 #endif
     uint slot,capacity,stride;
 #if HRENDER_WORLD_FOOTPRINT == 2

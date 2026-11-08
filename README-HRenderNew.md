@@ -33,14 +33,12 @@ different scopes; neither should be inferred from capture/encoding speed.
 
 ## Current photon sampling presets
 
-Double-click `启动HRender-最新版.bat` for J512 surface flux fields at 1920x1080,
-2.6M total emitted paths and a 24-segment limit. J uses the same traced G beams, but replaces
-per-covered-pixel work on supported planes with up to 20 logical difference-corner updates
-per beam, prefix integration, and eight directional field reads per receiving pixel.
-J512 is the requested default for interaction speed; near-view fine caustics are softer than G.
-Colored and unsupported beams retain G reconstruction. No history or image denoising is used.
-Use `-FieldResolution 1024` for the finer, more expensive field, or select J512, J1024 and G
-under `Version comparisons`. This is not a complete quality or 60 FPS acceptance. See
+Double-click `启动HRender-最新版.bat` to launch O256 at 1920x1080 with 2.6M emitted paths
+per frame and a 24-segment limit. O256 deposits Global photons directly on supported
+rectangular receivers and uses a 256-cell internal caustic grid per axis. The preset
+disables lighting history and image denoising.
+Select O256, L, J512, J1024 or G under `Version comparisons`. The explicit launch
+argument `-FieldResolution 1024` selects J1024. See
 [J measurements and limitations](docs/delivery/sspm-surface-flux-field-j/README.md).
 Numbered comparison launchers are collected in [历史启动入口](历史启动入口/README.md),
 from 01 (oldest) to 15 (G full-capacity comparison, 24 segments).

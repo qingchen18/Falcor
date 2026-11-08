@@ -20,6 +20,8 @@ target_sources(HRenderNew PRIVATE
     Passes/StructuredCaustics.h
     Passes/SurfaceFluxField.cpp
     Passes/SurfaceFluxField.h
+    Passes/PlanarGlobalAtlas.cpp
+    Passes/PlanarGlobalAtlas.h
     Passes/AdaptiveSSPM.cpp
     Passes/AdaptiveSSPM.h
     Passes/AdaptiveSSPMV6.cpp

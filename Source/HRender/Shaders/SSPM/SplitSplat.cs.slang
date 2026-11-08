@@ -1,15 +1,34 @@
 #include "Surface.slangh"
 #include "Boundary.slangh"
 #include "PhotonKernel.slangh"
+#if HRENDER_PLANAR_GLOBAL
+#include "PlanarGlobalAtlas.slangh"
+#endif
 // Current-frame photon density estimation before camera composition. Indirect
 // support is separable and restricted to the receiver surface on both axes.
 // Bandwidth and normalization never depend on measured photon brightness.
 cbuffer PerFrame {
     uint2 screenDim; uint gIndirectRadius; float3 gCameraPosition;
+#if HRENDER_SKIP_EMPTY_DENSITY
+    uint gBeamCapacity;
+#endif
 #if HRENDER_CAUSTIC_FOOTPRINT
     float3 gCameraForward; float3 gPixelAxis; float gCausticWorldRadius;
 #endif
 };
+#if HRENDER_SKIP_EMPTY_DENSITY
+ByteAddressBuffer gBeamWorkArgs;
+#endif
+
+bool hasNarrowScreenFlux()
+{
+#if HRENDER_SKIP_EMPTY_DENSITY
+    // 完整终点光束先记录全部有效焦散。只有光束缓冲溢出才写入主图窄核。
+    return gBeamWorkArgs.Load(16u) > gBeamCapacity;
+#else
+    return true;
+#endif
+}
 #if HRENDER_SURFACE_BOUNDARY
 #define gFastDensity 1
 #else
@@ -76,6 +95,9 @@ void classifyDensityGroup(uint2 tile,uint thread,bool horizontal)
                 abs(center.planeDistance-other.planeDistance)<=max(2e-5f,min(center.footprint,other.footprint)*.025f);
         }
         continuousPlane=same?1u:0u;
+#if HRENDER_SKIP_EMPTY_DENSITY
+        if (center.occupied == 0u) continuousPlane = 2u;
+#endif
     }
     GroupMemoryBarrierWithGroupSync();
 }
@@ -122,8 +144,23 @@ float receiverArea(uint i)
 [numthreads(8,8,1)]
 void horizontal(uint3 id:SV_DispatchThreadID,uint3 tid:SV_GroupThreadID,uint3 gid:SV_GroupID)
 {
+    bool narrowNeeded = hasNarrowScreenFlux();
+#if HRENDER_PLANAR_GLOBAL
+    if (!narrowNeeded && gGlobalAtlasState[0] == 0u) return;
+#endif
 #if HRENDER_SURFACE_BOUNDARY >= 2
     classifyDensityGroup(gid.xy,tid.y*8u+tid.x,true);
+#endif
+#if HRENDER_SKIP_EMPTY_DENSITY
+    if (continuousPlane == 2u)
+    {
+        if (all(id.xy < screenDim))
+        {
+            gHorizontalOutput[id.xy] = float4(0.f);
+            gDirectOutput[id.xy] = float4(0.f);
+        }
+        return;
+    }
 #endif
     for(uint i=tid.y*8u+tid.x;i<8u*kDensityWidth;i+=64u)
     {
@@ -136,9 +173,9 @@ void horizontal(uint3 id:SV_DispatchThreadID,uint3 tid:SV_GroupThreadID,uint3 gi
         indirectFlux[i].w=inside?gPhotonRadiance[p].w:0.f;
 #endif
         if(gDensityMode==1u) indirectFlux[i].w=inside&&footprints[i]>0.f?receiverArea(i):0.f;
-        if(gFastDensity!=0u) narrowFlux[i]=inside?gPhotonRadiance[p].rgb:float3(0.f);
+        if(gFastDensity!=0u && narrowNeeded) narrowFlux[i]=inside?gPhotonRadiance[p].rgb:float3(0.f);
 #if HRENDER_SURFACE_BOUNDARY
-        narrowArea[i]=inside?gPhotonRadiance[p].w:0.f;
+        if (narrowNeeded) narrowArea[i]=inside?gPhotonRadiance[p].w:0.f;
 #endif
     }
     GroupMemoryBarrierWithGroupSync();
@@ -170,7 +207,7 @@ void horizontal(uint3 id:SV_DispatchThreadID,uint3 tid:SV_GroupThreadID,uint3 gi
         gBoundaryOutput.Store3((id.y*screenDim.x+id.x)*12u,asuint(nearSum.rgb));
     }
     gHorizontalOutput[id.xy]=sum;
-    if(gFastDensity!=0u)
+    if(gFastDensity!=0u && narrowNeeded)
     {
         float3 direct={};
         float area=0.f;
@@ -196,8 +233,31 @@ void horizontal(uint3 id:SV_DispatchThreadID,uint3 tid:SV_GroupThreadID,uint3 gi
 [numthreads(8,8,1)]
 void main(uint3 id:SV_DispatchThreadID,uint3 tid:SV_GroupThreadID,uint3 gid:SV_GroupID)
 {
+    bool narrowNeeded = hasNarrowScreenFlux();
+#if HRENDER_PLANAR_GLOBAL
+    if (!narrowNeeded && gGlobalAtlasState[0] == 0u)
+    {
+        if (all(id.xy < screenDim))
+        {
+            gPhotonRadianceFinal[id.xy] = float4(0.f, 0.f, 0.f, 1.f);
+            gDirectOutput[id.xy] = float4(0.f, 0.f, 0.f, 1.f);
+        }
+        return;
+    }
+#endif
 #if HRENDER_SURFACE_BOUNDARY >= 2
     classifyDensityGroup(gid.xy,tid.y*8u+tid.x,false);
+#endif
+#if HRENDER_SKIP_EMPTY_DENSITY
+    if (continuousPlane == 2u)
+    {
+        if (all(id.xy < screenDim))
+        {
+            gPhotonRadianceFinal[id.xy] = float4(0.f, 0.f, 0.f, 1.f);
+            gDirectOutput[id.xy] = float4(0.f, 0.f, 0.f, 1.f);
+        }
+        return;
+    }
 #endif
     for(uint i=tid.y*8u+tid.x;i<8u*kDensityWidth;i+=64u)
     {
@@ -208,7 +268,7 @@ void main(uint3 id:SV_DispatchThreadID,uint3 tid:SV_GroupThreadID,uint3 gid:SV_G
     }
     uint directStride=gFastDensity!=0u?8u:14u;
     uint directCount=gFastDensity!=0u?8u*(8u+2u*uint(kCausticTaps)):196u;
-    for(uint i=tid.y*8u+tid.x;i<directCount;i+=64u)
+    for(uint i=tid.y*8u+tid.x;narrowNeeded && i<directCount;i+=64u)
     {
         int2 p=int2(gid.xy*8u)+int2(i%directStride,i/directStride)-(gFastDensity!=0u?int2(0,kCausticTaps):int2(3,3));
         bool inside=all(p>=0)&&all(p<int2(screenDim));
@@ -222,7 +282,7 @@ void main(uint3 id:SV_DispatchThreadID,uint3 tid:SV_GroupThreadID,uint3 gid:SV_G
     uint c=(tid.y+kDensityHalo)*8u+tid.x;
     uint small=(tid.y+uint(kCausticTaps))*directStride+tid.x+(gFastDensity!=0u?0u:3u);
     float3 narrow={};float4 wide={};
-    if(gFastDensity!=0u)
+    if(gFastDensity!=0u && narrowNeeded)
     {
         float area=0.f;
         float radiusY=causticRadius(id.xy);
@@ -239,7 +299,7 @@ void main(uint3 id:SV_DispatchThreadID,uint3 tid:SV_GroupThreadID,uint3 gid:SV_G
         narrow=area>0.f?narrow/area:float3(0.f);
 #endif
     }
-    else
+    else if (narrowNeeded)
     {
 #if HRENDER_SURFACE_FLUX
         float area=0.f;

@@ -1,4 +1,7 @@
 #include "Boundary.slangh"
+#if HRENDER_PLANAR_GLOBAL
+#include "PlanarGlobalAtlas.slangh"
+#endif
 #include "PhotonKernel.slangh"
 #ifndef HRENDER_BOUNDARY_DOMAIN
 #define HRENDER_BOUNDARY_DOMAIN 0
@@ -14,6 +17,9 @@ StructuredBuffer<BoundaryCell> gBoundaryCells;
 StructuredBuffer<uint2> gBoundaryDemand;
 StructuredBuffer<BoundaryPrimaryTile> gBoundaryPrimaryTiles;
 RWStructuredBuffer<float4> gBoundaryFinal;
+#if HRENDER_FULL_TERMINAL_FIELD
+ByteAddressBuffer gFieldState;
+#endif
 groupshared float3 narrowFlux[kDensityWidth*kDensityWidth],indirectFlux[kDensityWidth*kDensityWidth];
 groupshared float areas[kDensityWidth*kDensityWidth];
 groupshared uint neighbors[9];
@@ -100,6 +106,9 @@ void main(uint3 tid:SV_GroupThreadID,uint3 gid:SV_GroupID)
     uint page=gid.x;
     if(page>=min(capacity,gBoundaryAllocator[0])) return;
     BoundaryPatch patch=gBoundaryPatches[page];
+#if HRENDER_PLANAR_GLOBAL
+    if (globalAtlasSupports(patch.instanceID) && gFieldState.Load(76u) != 0u) return;
+#endif
     bool world=boundaryWorldPatch(patch,screenDim);
 #if HRENDER_BOUNDARY_DOMAIN == 1
     if(world) return;
@@ -262,6 +271,11 @@ void main(uint3 tid:SV_GroupThreadID,uint3 gid:SV_GroupID)
 #endif
     }
 #endif
+    bool estimateNarrow = true;
+#if HRENDER_FULL_TERMINAL_FIELD
+    // 完整光束场统一在终点求值；稀疏接收面只保留 Global。
+    estimateNarrow = gFieldState.Load(76u) == 0u;
+#endif
     [loop] for(int y=-halo.y;y<=halo.y;++y)
     [loop] for(int x=-halo.x;x<=halo.x;++x)
     {
@@ -275,7 +289,7 @@ void main(uint3 tid:SV_GroupThreadID,uint3 gid:SV_GroupID)
 #endif
             indirect+=indirectFlux[q]*weight;indirectArea+=areas[q]*weight;
         }
-        if(abs(x)<=3 && abs(y)<=3)
+        if(estimateNarrow && abs(x)<=3 && abs(y)<=3)
         {
             float weight=1.f;
 #if HRENDER_SURFACE_BOUNDARY>=4

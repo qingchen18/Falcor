@@ -19,6 +19,16 @@ constexpr uint32_t kDispatchHeight = 512;
 constexpr uint32_t kLightBlockSize = 16;
 constexpr uint32_t kCounterCount = 16;
 constexpr uint32_t kMaxBeamRecords = 1u << 20;
+constexpr uint32_t kMaxPhotonContinuations = 2'600'000u;
+constexpr uint32_t kMaxPhotonPrefixRays = 2'600'000u;
+constexpr uint32_t kPhotonPrefixCounterShards = 256u;
+constexpr uint32_t kOpticalTriangleLimit = 1u << 19;
+constexpr uint32_t kOpticalBlockSize = 64u;
+const auto kReceiverGeometryChanges = IScene::UpdateFlags::GeometryMoved | IScene::UpdateFlags::GeometryChanged |
+    IScene::UpdateFlags::MeshesChanged | IScene::UpdateFlags::MaterialsChanged | IScene::UpdateFlags::DisplacementChanged |
+    IScene::UpdateFlags::CurvesMoved | IScene::UpdateFlags::CustomPrimitivesMoved | IScene::UpdateFlags::SDFGeometryChanged |
+    IScene::UpdateFlags::RenderSettingsChanged | IScene::UpdateFlags::RecompileNeeded;
+constexpr uint32_t kEmissionGroupSize = 4096u;
 constexpr uint32_t kAggregateCapacity = 1u << 25;
 uint32_t beamRecordSize(uint32_t mode) { return mode ? 64u : 56u; } // CausticBeamRecord.slangh
 constexpr uint32_t kRareReceiverCapacity = 16384;
@@ -27,7 +37,11 @@ constexpr uint32_t kBoundaryCubeSide = 512;
 constexpr uint32_t kBoundaryNearCubeSide = 1024;
 constexpr uint32_t kNearGuideBins=4096;
 constexpr uint32_t kNearGuideStride=kNearGuideBins+2u; // CDF 的两个端点以及该灯的混合比例。
-uint32_t boundaryCapacity(uint32_t mode) { return mode>=3u?16384u:kBoundaryPatchCapacity; }
+uint32_t boundaryCapacity(const SSPM::Settings& settings)
+{
+    if (settings.globalRefractedSupport) return 32768u;
+    return settings.surfaceBoundary >= 3u ? 16384u : kBoundaryPatchCapacity;
+}
 constexpr uint32_t kDiagnosticBuckets = 1024;
 constexpr uint32_t kDiagnosticCategories = 10;
 constexpr char kShaderRoot[] = "HRender/Shaders/SSPM/";
@@ -35,6 +49,28 @@ uint32_t pathSequenceHash(uint32_t x)
 {
     x^=x>>16;x*=0x7feb352du;x^=x>>15;x*=0x846ca68bu;x^=x>>16;
     return x;
+}
+
+std::array<uint32_t, kEmissionGroupSize> makeEmissionOrder()
+{
+    std::array<uint32_t, kEmissionGroupSize> order;
+    order.fill(~0u);
+    for (uint32_t ordinal = 0; ordinal < kEmissionGroupSize; ++ordinal)
+    {
+        const uint32_t gray = ordinal ^ (ordinal >> 1u);
+        uint32_t x = 0, y = 0;
+        for (uint32_t bit = 0; bit < 12u; ++bit)
+        {
+            if ((gray & (1u << bit)) == 0u) continue;
+            x ^= kPathSobolDirections[bit];
+            y ^= kPathSobolDirections[32u + bit];
+        }
+        // 发射引导用第一维选择 CDF 区间。排序按第一维的九位、第二维的三位分层。
+        const uint32_t bin = ((x >> 23u) << 3u) | (y >> 29u);
+        if (order[bin] != ~0u) throw std::logic_error("Sobol emission order is not a permutation.");
+        order[bin] = ordinal;
+    }
+    return order;
 }
 }
 
@@ -47,8 +83,37 @@ void SSPM::setSettings(const Settings& settings)
         (settings.diagnosticBeamScale!=1.f && (settings.worldFootprint!=2u || settings.beamAggregation || settings.structuredCaustics)))
         throw std::invalid_argument("Diagnostic beam scale requires G/J and scale 0.5..4.");
     if(settings.fluxField && (settings.worldFootprint!=2u || settings.beamAggregation || settings.structuredCaustics ||
-        (settings.fluxField!=512u && settings.fluxField!=1024u)))
-        throw std::invalid_argument("Flux field requires G, resolution 512 or 1024, without H/I.");
+        (settings.fluxField!=256u && settings.fluxField!=384u && settings.fluxField!=512u && settings.fluxField!=1024u)))
+        throw std::invalid_argument("Flux field requires G, resolution 256, 384, 512 or 1024, without H/I.");
+    if (settings.fluxFieldFractional && !settings.fluxField)
+        throw std::invalid_argument("Fractional beam coverage requires the surface flux field.");
+    if (settings.fluxFieldMode > 10u || (settings.fluxFieldMode && !settings.fluxFieldFractional) ||
+        (settings.fluxFieldMode == 6u && !settings.terminalFluxField))
+        throw std::invalid_argument("Field modes require fractional coverage. Mode 6 requires terminal caustics.");
+    if (settings.fluxFieldMode >= 9u && settings.fluxField != 256u)
+        throw std::invalid_argument("Hybrid scatter is currently bounded to a 256-cell atlas.");
+    if (settings.terminalFluxField && (!settings.fluxFieldFractional || settings.surfaceBoundary != 7u))
+        throw std::invalid_argument("Terminal caustics require the fractional flux field and guided receivers.");
+    if (settings.cacheReceiverGeometry && settings.surfaceBoundary != 7u)
+        throw std::invalid_argument("Receiver geometry caching requires guided receivers.");
+    if (settings.photonWorkMode > 2047u || (settings.photonWorkMode & 12u) == 12u || (settings.photonWorkMode & 192u) == 192u ||
+        (settings.photonWorkMode && (!settings.consistentTransport || settings.worldFootprint != 2u)))
+        throw std::invalid_argument("Photon work mode requires Transport A and G world footprints. Reordering and inline tracing are exclusive.");
+    if ((settings.photonWorkMode & 192u) &&
+        (settings.photonSequence != 2u || settings.surfaceBoundary != 7u || (settings.photonWorkMode & 8u)))
+        throw std::invalid_argument("Photon hit caching requires stable light samples, guided receivers and the DXR hit program.");
+    if ((settings.photonWorkMode & 256u) && !settings.terminalFluxField)
+        throw std::invalid_argument("Empty density skipping requires terminal caustics.");
+    if ((settings.photonWorkMode & 1024u) && (!settings.terminalFluxField || settings.statisticsMode || settings.photonDiagnostics))
+        throw std::invalid_argument("Planar Global requires the deferred terminal caustic path and statistics mode 0.");
+    if (settings.photonSplitDepth && (settings.photonSplitDepth < 3u || settings.photonSplitDepth > 12u ||
+        !settings.consistentTransport || settings.worldFootprint != 2u || settings.photonDiagnostics ||
+        settings.structuredCaustics || settings.rouletteMode == 5u))
+        throw std::invalid_argument("Photon continuation compaction requires G transport, depth 3..12, and no path diagnostics or tail thinning.");
+    if (settings.globalRefractedSupport && (!settings.surfaceGlobal || !settings.causticFootprint || settings.surfaceBoundary != 7u))
+        throw std::invalid_argument("Refracted Global support requires surface Global and caustic footprints.");
+    if (settings.globalPageHalo && !settings.globalRefractedSupport)
+        throw std::invalid_argument("Page halo expansion requires refracted Global support.");
     if(settings.structuredCaustics && (settings.worldFootprint!=2u || settings.beamAggregation ||
         settings.structuredCaustics<32u || settings.structuredCaustics>1024u))
         throw std::invalid_argument("Structured caustics requires G, grid 32..1024, and no H aggregation.");
@@ -91,8 +156,10 @@ void SSPM::setSettings(const Settings& settings)
         throw std::invalid_argument("Split density requires game legacy receivers and radius 3..7.");
     if (settings.scatterSampling>3u || !std::isfinite(settings.scatterCellSize) || settings.scatterCellSize<=0.f)
         throw std::invalid_argument("Scatter sampling requires mode 0..3 and a positive cell size.");
-    if (settings.photonCount == 0 || settings.photonCount > 16000000u || settings.maxBounces == 0 || settings.maxBounces > 64u || settings.samplingMode > 2u || settings.rouletteMode > 4u)
+    if (settings.photonCount == 0 || settings.photonCount > 16000000u || settings.maxBounces == 0 || settings.maxBounces > 64u || settings.samplingMode > 2u || settings.rouletteMode > 5u)
         throw std::invalid_argument("SSPM requires 1..16M photons, 1..64 bounces and sampling mode 0..2.");
+    if (settings.rouletteMode == 5u && (!settings.gameMode || settings.surfaceBoundary != 7u || settings.referenceAlignment != 3u))
+        throw std::invalid_argument("Quarter-tail experiment requires reference alignment 3 and near surface boundary.");
     if (!(settings.rejectionProbability > 0.f && settings.rejectionProbability <= 1.f) ||
         !(settings.globalRadius > 0.f) || !(settings.causticRadius > 0.f) || !(settings.depthTolerance > 0.f) ||
         !(settings.emissiveScale >= 0.f) || !(settings.roughnessCutoff >= 0.f && settings.roughnessCutoff <= 1.f) ||
@@ -115,10 +182,19 @@ void SSPM::setSettings(const Settings& settings)
         mSettings.worldFootprint != settings.worldFootprint ||
         mSettings.diagnosticBeamScale != settings.diagnosticBeamScale ||
         mSettings.fluxField != settings.fluxField ||
+        mSettings.fluxFieldFractional != settings.fluxFieldFractional ||
+        mSettings.fluxFieldMode != settings.fluxFieldMode || mSettings.photonWorkMode != settings.photonWorkMode ||
+        mSettings.terminalFluxField != settings.terminalFluxField ||
+        mSettings.cacheReceiverGeometry != settings.cacheReceiverGeometry ||
+        mSettings.photonSplitDepth != settings.photonSplitDepth ||
+        mSettings.globalRefractedSupport != settings.globalRefractedSupport ||
+        mSettings.globalPageHalo != settings.globalPageHalo ||
         mSettings.structuredCaustics != settings.structuredCaustics ||
         mSettings.beamAggregation != settings.beamAggregation ||
+        ((mSettings.rouletteMode == 5u) != (settings.rouletteMode == 5u)) ||
         mSettings.samplingMode != settings.samplingMode || mSettings.rejectionProbability != settings.rejectionProbability;
     mSettings = settings;
+    mPhotonPrefixReady = false;
     if (mSettings.gameMode)
     {
         mSettings.regenerateEveryFrame = true;
@@ -181,6 +257,8 @@ void SSPM::setScene(const ref<Scene>& scene)
     mLightLayoutBuilds = mLightLayoutReuses = 0;
     mpGenerateProgram.reset();
     mpGenerateVars.reset();
+    mpBoundaryGeometryCache.reset();
+    mPhotonPrefixReady = false;
     const auto generatedFrames = mStatistics.generatedFrames;
     mStatistics = {};
     mStatistics.generatedFrames = generatedFrames;
@@ -224,7 +302,7 @@ void SSPM::updateSurfaceResources()
     const size_t boundaryBytes=mSettings.gameMode && mSettings.splitEstimate && mSettings.densityMode==2u ? size_t(size.x)*size.y*12u : 12u;
     if(!mpBoundaryHorizontal || mpBoundaryHorizontal->getSize()!=boundaryBytes)
         mpBoundaryHorizontal=mpResources->createBuffer(boundaryBytes);
-    const uint32_t patchCount=mSettings.surfaceBoundary>=2u?boundaryCapacity(mSettings.surfaceBoundary):1u;
+    const uint32_t patchCount=mSettings.surfaceBoundary>=2u?boundaryCapacity(mSettings):1u;
     const uint32_t primaryTileCount=((size.x+7u)/8u)*((size.y+7u)/8u);
     const uint32_t worldTileCount=mSettings.surfaceBoundary>=6u ?
         (kBoundaryNearCubeSide/8u)*(6u*(kBoundaryCubeSide+kBoundaryNearCubeSide)/8u) : 6u*(kBoundaryCubeSide/8u)*(kBoundaryCubeSide/8u);
@@ -235,6 +313,8 @@ void SSPM::updateSurfaceResources()
         if(!buffer || buffer->getSize()!=size_t(stride)*count) buffer=mpResources->createStructuredBuffer(stride,count);
     };
     structured(mpBoundaryOwners,4u,tableCount);structured(mpBoundaryPageIDs,4u,tableCount);
+    if (mSettings.photonWorkMode & 32u) structured(mpBoundaryDepositKeys, 4u, (tableCount + 3u) / 4u);
+    else mpBoundaryDepositKeys.reset();
     structured(mpBoundaryAllocator,4u,mSettings.adaptiveGuide?7u:5u);structured(mpBoundaryPatches,48u,patchCount);
     structured(mpBoundaryCells,32u,patchCount*64u);structured(mpBoundaryFinal,16u,patchCount*64u);
     if (mSettings.surfaceGlobal) structured(mpGlobalPageFluxArea, sizeof(float4), patchCount);
@@ -246,7 +326,7 @@ void SSPM::updateSurfaceResources()
         structured(mpBeamRecords,beamRecordSize(mSettings.worldFootprint),mSettings.worldFootprint>=2u ?
             std::max(mSettings.photonCount,mStatistics.allocatedPhotons) : std::min(kMaxBeamRecords,mSettings.photonCount));
         if (!mpBeamDrawArgs)
-            mpBeamDrawArgs=mpResources->createBuffer(32,ResourceBindFlags::UnorderedAccess|ResourceBindFlags::IndirectArg);
+            mpBeamDrawArgs=mpResources->createBuffer(32,ResourceBindFlags::ShaderResource|ResourceBindFlags::UnorderedAccess|ResourceBindFlags::IndirectArg);
     }
     else {mpBeamRecords.reset();mpBeamDrawArgs.reset();}
     if (mSettings.worldFootprint && mSettings.causticFootprint)
@@ -355,23 +435,54 @@ nlohmann::ordered_json SSPM::getSurfaceResourceUsage() const
         if(texture) bytes+=uint64_t(texture->getWidth())*texture->getHeight()*16u;
     if(mpStructuredCaustics) bytes+=mpStructuredCaustics->storageBytes();
     if(mpFluxField) bytes+=mpFluxField->storageBytes();
+    if (mpPlanarGlobalAtlas) bytes += mpPlanarGlobalAtlas->storageBytes();
+    for (const auto& buffer : {mpBoundaryGeometryCache, mpBoundaryCacheFlags, mpBoundaryCacheCounters})
+        if (buffer) bytes += buffer->getSize();
+    if (mpBoundaryDepositKeys) bytes += mpBoundaryDepositKeys->getSize();
+    if (mpPhotonContinuations) bytes += mpPhotonContinuations->getSize() + mpPhotonContinuationCount->getSize();
+    if (mpPhotonPrefixHits) bytes += mpPhotonPrefixHits->getSize() + mpPhotonPrefixCounters->getSize();
+    for (const auto& buffer : {mpOpticalRanges, mpOpticalBlocks, mpOpticalTriangles})
+        if (buffer) bytes += buffer->getSize();
     return {{"payloadBytes",bytes}, {"textures",textures},
         {"scope","Optional surface resources only; excludes driver alignment, deferred release and shader caches."}};
 }
 
 void SSPM::createPrograms()
 {
+    const auto traceDevice = mpResources->getDevice();
+    const bool useSer = (mSettings.photonWorkMode & 4u) &&
+        traceDevice->isFeatureSupported(Device::SupportedFeatures::ShaderExecutionReorderingAPI);
+    const bool useInlineTrace = (mSettings.photonWorkMode & 8u) && !mpScene->hasProceduralGeometry() &&
+        traceDevice->isFeatureSupported(Device::SupportedFeatures::RaytracingTier1_1);
+    mPhotonPrefixDepth = !mpScene->hasProceduralGeometry() &&
+        traceDevice->isFeatureSupported(Device::SupportedFeatures::ShaderExecutionReorderingAPI) ? (mSettings.photonWorkMode & 192u) >> 6u : 0u;
+    const bool materialHitGroups = (mSettings.photonWorkMode & 2u) != 0u && !useInlineTrace;
+    const bool deferTerminal = mSettings.terminalFluxField && !mSettings.photonDiagnostics && mSettings.statisticsMode == 0u;
     ProgramDesc desc;
     desc.addShaderModules(mpScene->getShaderModules());
     desc.addShaderLibrary(std::string(kShaderRoot) + "Generate.rt.slang");
-    desc.addTypeConformances(mpScene->getTypeConformances());
-    desc.setMaxPayloadSize(mSettings.causticFootprint || mSettings.scatterSampling!=0u || mSettings.traceMode==5u ? 112u : 96u);
+    const auto sceneConformances = mpScene->getTypeConformances();
+    if (!materialHitGroups) desc.addTypeConformances(sceneConformances);
+    if ((useSer || mPhotonPrefixDepth) && traceDevice->getType() == Device::Type::D3D12)
+        desc.addCompilerArguments({"-Xdxc", "-disable-payload-qualifiers", "-Xdxc", "-enable-lifetime-markers"});
+    const uint32_t basePayloadSize = mSettings.causticFootprint || mSettings.scatterSampling != 0u || mSettings.traceMode == 5u ? 112u : 96u;
+    desc.setMaxPayloadSize(basePayloadSize + (mPhotonPrefixDepth ? sizeof(uint32_t) : 0u));
     desc.setMaxAttributeSize(mpScene->getRaytracingMaxAttributeSize());
     desc.setMaxTraceRecursionDepth(1);
     auto sbt = RtBindingTable::create(1, 1, mpScene->getGeometryCount());
-    sbt->setRayGen(desc.addRayGen("rayGen"));
+    sbt->setRayGen(materialHitGroups ? desc.addRayGen("rayGen", sceneConformances) : desc.addRayGen("rayGen"));
     sbt->setMiss(0, desc.addMiss("miss"));
-    if (mpScene->hasGeometryType(Scene::GeometryType::TriangleMesh))
+    if (materialHitGroups)
+    {
+        const auto& materials = mpScene->getMaterialSystem();
+        for (auto type : materials.getMaterialTypes())
+        {
+            const auto geometry = mpScene->getGeometryIDs(Scene::GeometryType::TriangleMesh, type);
+            if (!geometry.empty())
+                sbt->setHitGroup(0, geometry, desc.addHitGroup("closestHit", "anyHit", "", materials.getTypeConformances(type), to_string(type)));
+        }
+    }
+    else if (mpScene->hasGeometryType(Scene::GeometryType::TriangleMesh))
         sbt->setHitGroup(0, mpScene->getGeometryIDs(Scene::GeometryType::TriangleMesh), desc.addHitGroup("closestHit", "anyHit"));
     auto defines = mpScene->getSceneDefines();
     defines.add("HRENDER_STATISTICS_MODE", std::to_string(mSettings.gameMode ? mSettings.statisticsMode : 1u));
@@ -388,6 +499,47 @@ void SSPM::createPrograms()
     defines.add("HRENDER_CAUSTIC_FOOTPRINT", mSettings.causticFootprint ? "1" : "0");
     defines.add("HRENDER_REFERENCE_ALIGNMENT", std::to_string(mSettings.referenceAlignment));
     defines.add("HRENDER_WORLD_FOOTPRINT", std::to_string(mSettings.worldFootprint));
+    defines.add("HRENDER_FULL_TERMINAL_FIELD", mSettings.terminalFluxField ? "1" : "0");
+    defines.add("HRENDER_DEFER_TERMINAL_CAUSTIC", deferTerminal ? "1" : "0");
+    defines.add("HRENDER_HOMOGENEOUS_BEAM_BOUNDS", (mSettings.photonWorkMode & 1u) ? "1" : "0");
+    defines.add("HRENDER_PHOTON_SER", useSer ? "1" : "0");
+    defines.add("HRENDER_INLINE_PHOTON_TRACE", useInlineTrace ? "1" : "0");
+    defines.add("HRENDER_COMPACT_PHOTON_TAIL", mSettings.photonSplitDepth ? "1" : "0");
+    defines.add("HRENDER_ORDER_PHOTON_EMISSION", (mSettings.photonWorkMode & 16u) ? "1" : "0");
+    defines.add("HRENDER_INDEXED_BOUNDARY_DEPOSITS", (mSettings.photonWorkMode & 32u) ? "1" : "0");
+    defines.add("HRENDER_PHOTON_PREFIX_DEPTH", std::to_string(mPhotonPrefixDepth));
+    defines.add("HRENDER_PHOTON_PREFIX_SHARDS", std::to_string(kPhotonPrefixCounterShards));
+    const bool cacheOpticalGeometry = (mSettings.photonWorkMode & 512u) != 0u;
+    defines.add("HRENDER_OPTICAL_GEOMETRY_CACHE", cacheOpticalGeometry ? "1" : "0");
+    const bool planarGlobal = (mSettings.photonWorkMode & 1024u) != 0u;
+    defines.add("HRENDER_PLANAR_GLOBAL", planarGlobal ? "1" : "0");
+    mpPlanarGlobalAtlas = planarGlobal ? std::make_unique<PlanarGlobalAtlas>(mpResources, mSettings.smoothGlobal, mSettings.profile) : nullptr;
+    mpBuildOpticalGeometry.reset();
+    mpOpticalRanges.reset();
+    mpOpticalBlocks.reset();
+    mpOpticalTriangles.reset();
+    mOpticalGeometryDirty = true;
+    mOpticalBuilds = 0u;
+    if (cacheOpticalGeometry)
+    {
+        ProgramDesc optical;
+        optical.addShaderModules(mpScene->getShaderModules());
+        optical.addShaderLibrary(std::string(kShaderRoot) + "OpticalGeometry.cs.slang").csEntry("main");
+        optical.addTypeConformances(sceneConformances);
+        mpBuildOpticalGeometry = ComputePass::create(traceDevice, optical, mpScene->getSceneDefines());
+    }
+    mpPhotonPrefixHits.reset();
+    mpPhotonPrefixCounters.reset();
+    mPhotonPrefixReady = false;
+    mpPhotonContinuations.reset();
+    mpPhotonContinuationCount.reset();
+    if ((mSettings.photonWorkMode & 16u) && !mpPhotonEmissionOrder)
+    {
+        const auto order = makeEmissionOrder();
+        mpPhotonEmissionOrder = traceDevice->createStructuredBuffer(sizeof(uint32_t), kEmissionGroupSize,
+            ResourceBindFlags::ShaderResource, MemoryType::DeviceLocal, order.data());
+    }
+    else if ((mSettings.photonWorkMode & 16u) == 0u) mpPhotonEmissionOrder.reset();
     defines.add("HRENDER_STRUCTURED_CAUSTICS",mSettings.structuredCaustics?"1":"0");
     defines.add("HRENDER_DEPOSIT_MODE", std::to_string(mSettings.gameMode ? mSettings.depositMode : 0u));
     defines.add("HRENDER_PREPARED_MATERIAL", mSettings.gameMode && mSettings.traceMode==1u ? "1" : "0");
@@ -395,6 +547,7 @@ void SSPM::createPrograms()
     const bool sequence=mSettings.gameMode && (alignedSequence || mSettings.traceMode==2u || mSettings.traceMode==4u || mSettings.traceMode==5u);
     defines.add("HRENDER_PATH_SEQUENCE", mSettings.gameMode && !alignedSequence && mSettings.traceMode==5u ? "2" : (sequence ? "1" : "0"));
     defines.add("HRENDER_RETENTION_ONE",sequence && mSettings.rejectionProbability==1.f ? "1":"0");
+    defines.add("HRENDER_QUARTER_DIFFUSE_TAIL",mSettings.gameMode && mSettings.rouletteMode == 5u ? "1" : "0");
     defines.add("HRENDER_STATIC_SAMPLING", mSettings.gameMode && (mSettings.traceMode==3u || mSettings.traceMode==4u) ? std::to_string(mSettings.samplingMode) : "-1");
     if(sequence)
     {
@@ -444,11 +597,28 @@ void SSPM::createPrograms()
     densityDefines.add("HRENDER_SMOOTH_GLOBAL",mSettings.smoothGlobal?"1":"0");
     densityDefines.add("HRENDER_ADAPTIVE_GUIDE",mSettings.adaptiveGuide?"1":"0");
     densityDefines.add("HRENDER_SURFACE_GLOBAL",mSettings.surfaceGlobal?"1":"0");
+    densityDefines.add("HRENDER_GLOBAL_REFRACTED_SUPPORT", mSettings.globalRefractedSupport ? "1" : "0");
+    densityDefines.add("HRENDER_GLOBAL_PAGE_HALO", mSettings.globalPageHalo ? "1" : "0");
     densityDefines.add("HRENDER_CAUSTIC_FOOTPRINT",mSettings.causticFootprint?"1":"0");
     densityDefines.add("HRENDER_REFERENCE_ALIGNMENT",std::to_string(mSettings.referenceAlignment));
     densityDefines.add("HRENDER_WORLD_FOOTPRINT",std::to_string(mSettings.worldFootprint));
     densityDefines.add("HRENDER_BEAM_AGGREGATION",mSettings.beamAggregation?"1":"0");
     densityDefines.add("HRENDER_FLUX_FIELD",mSettings.fluxField?"1":"0");
+    densityDefines.add("HRENDER_FULL_TERMINAL_FIELD", mSettings.terminalFluxField ? "1" : "0");
+    densityDefines.add("HRENDER_BOUNDARY_GEOMETRY_CACHE", mSettings.cacheReceiverGeometry ? "1" : "0");
+    densityDefines.add("HRENDER_INDEXED_BOUNDARY_DEPOSITS", (mSettings.photonWorkMode & 32u) ? "1" : "0");
+    densityDefines.add("HRENDER_SKIP_EMPTY_DENSITY", deferTerminal && ((mSettings.photonWorkMode & 256u) || planarGlobal) ? "1" : "0");
+    densityDefines.add("HRENDER_PLANAR_GLOBAL", planarGlobal ? "1" : "0");
+    mpReplayTerminalCaustics = deferTerminal ? ComputePass::create(traceDevice,
+        std::string(kShaderRoot) + "ReplayTerminalCaustics.cs.slang", "main", densityDefines) : nullptr;
+    mpPrepareBoundaryGeometryCache = mSettings.cacheReceiverGeometry ? ComputePass::create(traceDevice,
+        std::string(kShaderRoot) + "BoundaryTag.cs.slang", "prepareGeometryCache", densityDefines) : nullptr;
+    if (!mpPrepareBoundaryGeometryCache)
+    {
+        mpBoundaryGeometryCache.reset();
+        mpBoundaryCacheFlags.reset();
+        mpBoundaryCacheCounters.reset();
+    }
     densityDefines.add("HRENDER_MONO_FLUX",mSettings.worldFootprint==2u?"1":"0");
     mpResolve=ComputePass::create(mpResources->getDevice(),std::string(kShaderRoot)+"ResolveFlux.cs.slang","main",densityDefines);
     mpPost=ComputePass::create(mpResources->getDevice(),std::string(kShaderRoot)+"PostProcess.cs.slang","main",densityDefines);
@@ -488,10 +658,14 @@ void SSPM::createPrograms()
         auto boundaryDefines=mpScene->getSceneDefines();
         boundaryDefines.add("HRENDER_SURFACE_BOUNDARY",std::to_string(mSettings.surfaceBoundary));
         boundaryDefines.add("HRENDER_CAUSTIC_FOOTPRINT",mSettings.causticFootprint?"1":"0");
+        boundaryDefines.add("HRENDER_BOUNDARY_GEOMETRY_CACHE", mSettings.cacheReceiverGeometry ? "1" : "0");
         mpBoundaryBuild=Program::create(mpResources->getDevice(),boundary,boundaryDefines);
         mpBoundaryVars=RtProgramVars::create(mpResources->getDevice(),mpBoundaryBuild,table);
     }
     else {mpBoundaryClassify.reset();mpBoundaryTag.reset();mpBoundaryAllocate.reset();mpBoundaryDensity.reset();mpBoundaryWorldDensity.reset();mpBoundaryBuild.reset();mpBoundaryVars.reset();}
+    mpBoundaryExpandNear = mSettings.globalPageHalo
+        ? ComputePass::create(mpResources->getDevice(), std::string(kShaderRoot) + "BoundaryTag.cs.slang", "expandNear", densityDefines)
+        : nullptr;
     if (mSettings.surfaceGlobal)
         mpPoolGlobal = ComputePass::create(mpResources->getDevice(), std::string(kShaderRoot) + "SurfaceGlobal.cs.slang", "pool", densityDefines);
     else mpPoolGlobal.reset();
@@ -594,7 +768,9 @@ void SSPM::createPrograms()
     if(mSettings.structuredCaustics)
         mpStructuredCaustics=std::make_unique<StructuredCaustics>(mpResources,mpScene,mSettings.structuredCaustics);
     else mpStructuredCaustics.reset();
-    if(mSettings.fluxField) mpFluxField=std::make_unique<SurfaceFluxField>(mpResources,mSettings.fluxField);
+    if (mSettings.fluxField)
+        mpFluxField = std::make_unique<SurfaceFluxField>(mpResources, mSettings.fluxField, mSettings.fluxFieldFractional,
+            mSettings.fluxFieldMode, mSettings.terminalFluxField);
     else mpFluxField.reset();
     mpScaleReplay=mSettings.diagnosticBeamScale!=1.f ? ComputePass::create(mpResources->getDevice(),
         std::string(kShaderRoot)+"SurfaceFluxField.cs.slang","scaleReplay",DefineList{{"FIELD_SIDE","512"}}) : nullptr;
@@ -628,7 +804,7 @@ void SSPM::bindCausticKernel(const ShaderVar& constants, bool horizontal) const
 void SSPM::buildBoundaryReceivers(RenderContext* context)
 {
     const auto size=mpResources->getScreenSize();
-    const uint32_t capacity=boundaryCapacity(mSettings.surfaceBoundary);
+    const uint32_t capacity=boundaryCapacity(mSettings);
     context->clearUAV(mpBoundaryOwners->getUAV().get(),uint4(0xffffffffu));
     context->clearUAV(mpBoundaryPageIDs->getUAV().get(),uint4(0xffffffffu));
     context->clearUAV(mpBoundaryAllocator->getUAV().get(),uint4(0));
@@ -640,6 +816,7 @@ void SSPM::buildBoundaryReceivers(RenderContext* context)
     classify["gBoundaryPrimaryTiles"]=mpBoundaryPrimaryTiles;
     mpBoundaryClassify->execute(context,uint3(size,1));context->uavBarrier(mpBoundaryPrimaryTiles.get());
     auto tag=mpBoundaryTag->getRootVar();
+    if (mpPlanarGlobalAtlas) mpPlanarGlobalAtlas->bind(tag);
     tag["PerFrame"]["screenDim"]=size;
     tag["PerFrame"]["viewProjMat"]=mpResources->getFrameState().viewProjection;
     if(mSettings.surfaceBoundary>=3u) bindBoundaryChart(tag["PerFrame"]);
@@ -650,8 +827,34 @@ void SSPM::buildBoundaryReceivers(RenderContext* context)
     tag["gReceiverNormal"]=mpResources->getTexture("sspmReceiverNormalArea");tag["gReceiverSurface"]=mpResources->getTexture("sspmReceiverSurface");
     tag["gBoundaryOwners"]=mpBoundaryOwners;tag["gBoundaryAllocator"]=mpBoundaryAllocator;
     tag["gBoundaryPrimaryTiles"]=mpBoundaryPrimaryTiles;tag["gBoundaryDemand"]=mpBoundaryDemand;
+    if (mpBoundaryExpandNear)
+    {
+        context->uavBarrier(mpBoundaryPageIDs.get());
+        tag["gBoundaryPageIDs"] = mpBoundaryPageIDs;
+    }
     mpBoundaryTag->execute(context,uint3(size,1));context->uavBarrier(mpBoundaryOwners.get());context->uavBarrier(mpBoundaryAllocator.get());
     context->uavBarrier(mpBoundaryDemand.get());
+    if (mpBoundaryExpandNear)
+    {
+        context->uavBarrier(mpBoundaryPageIDs.get());
+        auto expand = mpBoundaryExpandNear->getRootVar();
+        expand["PerFrame"]["screenDim"] = size;
+        bindBoundaryChart(expand["PerFrame"]);
+        expand["gPosW"] = mpResources->getTexture("gPosW");
+        expand["gTerminalNormal"] = mpResources->getTexture("sspmTerminalNormal");
+        expand["gTerminalSurface"] = mpResources->getTexture("sspmTerminalSurface");
+        expand["gBoundaryOwners"] = mpBoundaryOwners;
+        expand["gBoundaryPageIDs"] = mpBoundaryPageIDs;
+        expand["gBoundaryAllocator"] = mpBoundaryAllocator;
+        constexpr uint32_t across = kBoundaryNearCubeSide / 8u;
+        mpBoundaryExpandNear->execute(context, uint3(6u * across * across * 8u, 1u, 1u));
+        context->uavBarrier(mpBoundaryOwners.get());
+        context->uavBarrier(mpBoundaryAllocator.get());
+        context->uavBarrier(mpBoundaryPageIDs.get());
+        // The buffer held seed owners only until the halo pass finished.
+        context->clearUAV(mpBoundaryPageIDs->getUAV().get(), uint4(0xffffffffu));
+        context->uavBarrier(mpBoundaryPageIDs.get());
+    }
     auto allocate=mpBoundaryAllocate->getRootVar();
     allocate["PerFrame"]["screenDim"]=size;allocate["PerFrame"]["capacity"]=capacity;
     if(mSettings.surfaceBoundary>=3u) bindBoundaryChart(allocate["PerFrame"]);
@@ -659,16 +862,24 @@ void SSPM::buildBoundaryReceivers(RenderContext* context)
     allocate["gBoundaryAllocator"]=mpBoundaryAllocator;allocate["gBoundaryPatches"]=mpBoundaryPatches;
     allocate["gPosW"]=mpResources->getTexture("gPosW");allocate["gTerminalNormal"]=mpResources->getTexture("sspmTerminalNormal");
     allocate["gTerminalSurface"]=mpResources->getTexture("sspmTerminalSurface");
+    if (mpBoundaryDepositKeys)
+    {
+        context->clearUAV(mpBoundaryDepositKeys->getUAV().get(), uint4(0));
+        context->uavBarrier(mpBoundaryDepositKeys.get());
+        allocate["gBoundaryDepositKeys"] = mpBoundaryDepositKeys;
+    }
     if(mSettings.surfaceBoundary>=6u) allocate["PerFrame"]["allocationDomain"]=0u;
     mpBoundaryAllocate->execute(context,uint3(uint32_t(mpBoundaryOwners->getSize()/sizeof(uint32_t)),1,1));
     const uint32_t lastDomain=mSettings.causticFootprint?2u:(mSettings.surfaceBoundary>=6u?1u:0u);
     for(uint32_t domain=1;domain<=lastDomain;++domain)
     {
         context->uavBarrier(mpBoundaryAllocator.get());context->uavBarrier(mpBoundaryPageIDs.get());context->uavBarrier(mpBoundaryPatches.get());
+        if (mpBoundaryDepositKeys) context->uavBarrier(mpBoundaryDepositKeys.get());
         allocate["PerFrame"]["allocationDomain"]=domain;
         mpBoundaryAllocate->execute(context,uint3(uint32_t(mpBoundaryOwners->getSize()/sizeof(uint32_t)),1,1));
     }
     context->uavBarrier(mpBoundaryPageIDs.get());context->uavBarrier(mpBoundaryPatches.get());context->uavBarrier(mpBoundaryAllocator.get());
+    if (mpBoundaryDepositKeys) context->uavBarrier(mpBoundaryDepositKeys.get());
     auto build=mpBoundaryVars->getRootVar();
     const auto projection=mpScene->getCamera()->getProjMatrix();
     build["PerFrame"]["screenDim"]=size;build["PerFrame"]["capacity"]=capacity;
@@ -677,7 +888,49 @@ void SSPM::buildBoundaryReceivers(RenderContext* context)
     if(mSettings.surfaceBoundary>=3u) bindBoundaryChart(build["PerFrame"]);
     build["gBoundaryAllocator"]=mpBoundaryAllocator;build["gBoundaryPatches"]=mpBoundaryPatches;build["gBoundaryCells"]=mpBoundaryCells;
     build["gBoundaryFinal"]=mpBoundaryFinal;
+    if (mpPrepareBoundaryGeometryCache)
+    {
+        const uint32_t worldSlots = mpBoundaryPageIDs->getElementCount() - mpBoundaryPrimaryTiles->getElementCount() * 8u;
+        if (!mpBoundaryGeometryCache || mpBoundaryGeometryCache->getElementCount() != worldSlots)
+        {
+            mpBoundaryGeometryCache = mpResources->createStructuredBuffer(32u, worldSlots);
+            mBoundaryCacheGeneration = 0u;
+        }
+        if (!mpBoundaryCacheFlags || mpBoundaryCacheFlags->getElementCount() != capacity)
+            mpBoundaryCacheFlags = mpResources->createStructuredBuffer(4u, capacity);
+        if (!mpBoundaryCacheCounters) mpBoundaryCacheCounters = mpResources->createStructuredBuffer(4u, 2u);
+
+        const auto bounds = mpScene->getSceneBounds();
+        if (mBoundaryCacheGeneration == 0u || bounds != mBoundaryCacheBounds || is_set(mpScene->getUpdates(), kReceiverGeometryChanges))
+        {
+            const bool clearCache = mBoundaryCacheGeneration == 0u || mBoundaryCacheGeneration == std::numeric_limits<uint32_t>::max();
+            mBoundaryCacheGeneration = clearCache ? 1u : mBoundaryCacheGeneration + 1u;
+            if (clearCache)
+            {
+                context->clearUAV(mpBoundaryGeometryCache->getUAV().get(), uint4(0));
+                context->uavBarrier(mpBoundaryGeometryCache.get());
+            }
+            mBoundaryCacheBounds = bounds;
+        }
+        context->clearUAV(mpBoundaryCacheCounters->getUAV().get(), uint4(0));
+        context->uavBarrier(mpBoundaryCacheCounters.get());
+        auto cache = mpPrepareBoundaryGeometryCache->getRootVar();
+        cache["PerFrame"]["screenDim"] = size;
+        cache["PerFrame"]["capacity"] = capacity;
+        cache["PerFrame"]["cacheGeneration"] = mBoundaryCacheGeneration;
+        cache["gBoundaryAllocator"] = mpBoundaryAllocator;
+        cache["gBoundaryPatches"] = mpBoundaryPatches;
+        cache["gBoundaryGeometryCache"] = mpBoundaryGeometryCache;
+        cache["gBoundaryCacheFlags"] = mpBoundaryCacheFlags;
+        cache["gBoundaryCacheCounters"] = mpBoundaryCacheCounters;
+        mpPrepareBoundaryGeometryCache->execute(context, uint3(capacity, 1u, 1u));
+        context->uavBarrier(mpBoundaryGeometryCache.get());
+        context->uavBarrier(mpBoundaryCacheFlags.get());
+        build["gBoundaryGeometryCache"] = mpBoundaryGeometryCache;
+        build["gBoundaryCacheFlags"] = mpBoundaryCacheFlags;
+    }
     mpScene->raytrace(context,mpBoundaryBuild.get(),mpBoundaryVars,uint3(capacity,64,1));
+    if (mpPrepareBoundaryGeometryCache) context->uavBarrier(mpBoundaryGeometryCache.get());
     context->uavBarrier(mpBoundaryCells.get());
     context->uavBarrier(mpBoundaryFinal.get());
 }
@@ -687,7 +940,7 @@ void SSPM::estimateBoundaryDensity(RenderContext* context)
     if (mpPoolGlobal)
     {
         auto var = mpPoolGlobal->getRootVar();
-        const uint32_t capacity = boundaryCapacity(mSettings.surfaceBoundary);
+        const uint32_t capacity = boundaryCapacity(mSettings);
         var["PerFrame"]["capacity"] = capacity;
         var["PerFrame"]["screenDim"] = mpResources->getScreenSize();
         var["PerFrame"]["viewProjMat"] = mpResources->getFrameState().viewProjection;
@@ -704,7 +957,8 @@ void SSPM::estimateBoundaryDensity(RenderContext* context)
     {
         if(!pass) continue;
         auto var=pass->getRootVar();
-        var["PerFrame"]["screenDim"]=mpResources->getScreenSize();var["PerFrame"]["capacity"]=boundaryCapacity(mSettings.surfaceBoundary);
+        if (mpPlanarGlobalAtlas) mpPlanarGlobalAtlas->bind(var);
+        var["PerFrame"]["screenDim"]=mpResources->getScreenSize();var["PerFrame"]["capacity"]=boundaryCapacity(mSettings);
         var["PerFrame"]["indirectRadius"]=mSettings.indirectRadius;
         if(pass==mpBoundaryWorldDensity || mSettings.surfaceBoundary==5u)
         {
@@ -721,9 +975,10 @@ void SSPM::estimateBoundaryDensity(RenderContext* context)
         var["gBoundaryPageIDs"]=mpBoundaryPageIDs;var["gBoundaryAllocator"]=mpBoundaryAllocator;
         var["gBoundaryPatches"]=mpBoundaryPatches;var["gBoundaryCells"]=mpBoundaryCells;var["gBoundaryFinal"]=mpBoundaryFinal;
         var["gBoundaryDemand"]=mpBoundaryDemand;
+        if (mSettings.terminalFluxField) var["gFieldState"] = mpFluxField->fallbackArgs();
         if (pass == mpBoundaryWorldDensity && mSettings.surfaceGlobal)
             var["gGlobalPageFluxArea"] = mpGlobalPageFluxArea;
-        pass->execute(context,uint3(boundaryCapacity(mSettings.surfaceBoundary)*8u,8,1));
+        pass->execute(context,uint3(boundaryCapacity(mSettings)*8u,8,1));
     }
     context->uavBarrier(mpBoundaryFinal.get());
 }
@@ -912,9 +1167,58 @@ void SSPM::buildReceiverLayer(RenderContext* context)
     }
 }
 
+void SSPM::bindOpticalGeometry(RenderContext* context, const ShaderVar& generator)
+{
+    if (mOpticalGeometryDirty)
+    {
+        const uint32_t instances = mpScene->getGeometryInstanceCount();
+        std::vector<uint2> ranges(std::max(1u, instances), uint2(0u));
+        std::vector<uint2> blocks;
+        uint32_t total = 0u;
+        for (uint32_t id = 0; id < instances; ++id)
+        {
+            const auto& instance = mpScene->getGeometryInstance(id);
+            if (instance.getType() != Scene::GeometryType::TriangleMesh) continue;
+            const uint32_t count = mpScene->getMesh(MeshID{instance.geometryID}).getTriangleCount();
+            if (count > kOpticalTriangleLimit - total || blocks.size() + (count + kOpticalBlockSize - 1u) / kOpticalBlockSize > 65535u)
+                continue;
+            ranges[id] = uint2(total, count);
+            for (uint32_t base = 0; base < count; base += kOpticalBlockSize) blocks.emplace_back(id, base);
+            total += count;
+        }
+        const auto upload = [&](ref<Buffer>& buffer, const std::vector<uint2>& values)
+        {
+            const uint32_t count = uint32_t(values.size());
+            if (!buffer || buffer->getElementCount() != count)
+                buffer = mpResources->createStructuredBuffer(8u, count, ResourceBindFlags::ShaderResource, MemoryType::DeviceLocal, values.data());
+            else context->updateBuffer(buffer.get(), values.data());
+        };
+        upload(mpOpticalRanges, ranges);
+        if (!mpOpticalTriangles || mpOpticalTriangles->getElementCount() != std::max(1u, total))
+            mpOpticalTriangles = mpResources->createStructuredBuffer(64u, std::max(1u, total));
+        if (!blocks.empty())
+        {
+            upload(mpOpticalBlocks, blocks);
+            auto build = mpBuildOpticalGeometry->getRootVar();
+            mpScene->bindShaderData(build["gScene"]);
+            build["gBuildRanges"] = mpOpticalRanges;
+            build["gBuildBlocks"] = mpOpticalBlocks;
+            build["gBuildTriangles"] = mpOpticalTriangles;
+            mpBuildOpticalGeometry->execute(context, uint3(uint32_t(blocks.size()) * kOpticalBlockSize, 1u, 1u));
+            context->uavBarrier(mpOpticalTriangles.get());
+        }
+        mOpticalTriangleCount = total;
+        mOpticalGeometryDirty = false;
+        ++mOpticalBuilds;
+    }
+    generator["gBeamTriangleRanges"] = mpOpticalRanges;
+    generator["gBeamTriangles"] = mpOpticalTriangles;
+}
+
 void SSPM::generatePhotons(RenderContext* context)
 {
     if (mSettings.profile) mTimers[0]->begin();
+    if (mpPlanarGlobalAtlas) mpPlanarGlobalAtlas->clear(context);
     context->clearUAV(mpFluxBits->getUAV().get(), uint4(0));
     if (mSettings.splitEstimate) context->clearUAV(mpIndirectFluxBits->getUAV().get(),uint4(0));
     if (mSettings.gameMode && mSettings.surfaceMode >= 3u) context->clearUAV(mpSecondaryFluxBits->getUAV().get(), uint4(0));
@@ -929,13 +1233,15 @@ void SSPM::generatePhotons(RenderContext* context)
     if (mSettings.profile) { mTimers[0]->end(); mTimers[1]->begin(); }
     if(mpStructuredCaustics) mpStructuredCaustics->generate(context,mSettings.enableCaustic && mSettings.maxBounces>=2u,mSettings.profile);
     auto var = mpGenerateVars->getRootVar();
+    if (mpBuildOpticalGeometry) bindOpticalGeometry(context, var);
+    if (mpPlanarGlobalAtlas) mpPlanarGlobalAtlas->bind(var);
     if(mpStructuredCaustics) mpStructuredCaustics->bindGenerator(var);
     auto cb = var["PerFrame"];
     if (mSettings.causticFootprint)
     {
         var["gBeams"]=mpBeamRecords;
         var["gBeamDrawArgs"]=mpBeamDrawArgs;
-        if(mSettings.worldFootprint==2u) var["gBeamReceiverBounds"]=mpBeamReceiverBounds;
+        if(mSettings.worldFootprint==2u && !mSettings.terminalFluxField) var["gBeamReceiverBounds"]=mpBeamReceiverBounds;
     }
     cb["screenDim"] = mpResources->getScreenSize();
     cb["viewProjMat"] = mpResources->getFrameState().viewProjection;
@@ -973,7 +1279,7 @@ void SSPM::generatePhotons(RenderContext* context)
     cb["gDepthTolerance"] = mSettings.depthTolerance;
     cb["gEnableGlobal"] = mSettings.enableGlobal;
     cb["gEnableCaustic"] = mSettings.enableCaustic;
-    cb["gRouletteMode"] = mSettings.gameMode ? mSettings.rouletteMode : 0u;
+    cb["gRouletteMode"] = mSettings.gameMode ? (mSettings.rouletteMode == 5u ? 3u : mSettings.rouletteMode) : 0u;
     cb["gStratifiedEmission"] = uint32_t(mSettings.gameMode && mSettings.stratifiedEmission);
     cb["gPhotonsPerAnalytic"] = mStatistics.activeAnalyticLights ? mStatistics.analyticPhotons / mStatistics.activeAnalyticLights : 0u;
     if (mSettings.gameMode && (mSettings.surfaceMode || mSettings.surfaceBoundary))
@@ -984,6 +1290,7 @@ void SSPM::generatePhotons(RenderContext* context)
         {
             var["gBoundaryPageIDs"]=mpBoundaryPageIDs;var["gBoundaryPatches"]=mpBoundaryPatches;var["gBoundaryCells"]=mpBoundaryCells;
             var["gBoundaryPrimaryTiles"]=mpBoundaryPrimaryTiles;
+            if (mpBoundaryDepositKeys) var["gBoundaryDepositKeys"] = mpBoundaryDepositKeys;
             if(mSettings.surfaceBoundary>=3u) var["gBoundaryAllocator"]=mpBoundaryAllocator;
         }
         if (mSettings.surfaceMode >= 3u)
@@ -998,11 +1305,48 @@ void SSPM::generatePhotons(RenderContext* context)
         }
     }
     var["gLightSample"] = mpLightSamples;
+    if (mpPhotonEmissionOrder) var["gPhotonEmissionOrder"] = mpPhotonEmissionOrder;
     var["gNumPhotonsPerEmissive"] = mpPhotonsPerTriangle;
     var["gFluxBits"] = mpFluxBits;
     if (mSettings.splitEstimate) var["gIndirectFluxBits"]=mpIndirectFluxBits;
     var["gCounters"] = mpCounters;
     var["gDiffuseDepth"] = mpResources->getTexture("gDiffuseDepth");
+    const bool splitTail = mSettings.photonSplitDepth && mSettings.maxBounces > mSettings.photonSplitDepth;
+    uint32_t continuationCapacity = 0u;
+    if (mPhotonPrefixDepth)
+    {
+        const uint32_t rays = uint32_t(std::min(uint64_t(mDispatch.x) * mDispatch.y, uint64_t(kMaxPhotonPrefixRays)));
+        const uint32_t entries = std::max(1u, rays * mPhotonPrefixDepth);
+        if (!mpPhotonPrefixHits || mpPhotonPrefixHits->getElementCount() != entries)
+        {
+            mpPhotonPrefixHits = mpResources->getDevice()->createStructuredBuffer(var["gPhotonPrefixHits"], entries);
+            mPhotonPrefixReady = false;
+        }
+        if (!mpPhotonPrefixCounters) mpPhotonPrefixCounters = mpResources->createStructuredBuffer(16u, kPhotonPrefixCounterShards);
+        if (mSettings.profile)
+        {
+            context->clearUAV(mpPhotonPrefixCounters->getUAV().get(), uint4(0u));
+            context->uavBarrier(mpPhotonPrefixCounters.get());
+        }
+        var["gPhotonPrefixHits"] = mpPhotonPrefixHits;
+        var["gPhotonPrefixCounters"] = mpPhotonPrefixCounters;
+        cb["gPhotonPrefixRays"] = rays;
+        cb["gPhotonPrefixReady"] = mPhotonPrefixReady;
+        cb["gProfilePhotonPrefix"] = mSettings.profile;
+    }
+    if (mSettings.photonSplitDepth)
+    {
+        continuationCapacity = splitTail ? std::max(1u, std::min(mStatistics.allocatedPhotons, kMaxPhotonContinuations)) : 1u;
+        if (!mpPhotonContinuations || mpPhotonContinuations->getElementCount() != continuationCapacity)
+            mpPhotonContinuations = mpResources->getDevice()->createStructuredBuffer(var["gPhotonContinuations"], continuationCapacity);
+        if (!mpPhotonContinuationCount) mpPhotonContinuationCount = mpResources->createBuffer(sizeof(uint32_t));
+        context->clearUAV(mpPhotonContinuationCount->getUAV().get(), uint4(0));
+        context->uavBarrier(mpPhotonContinuationCount.get());
+        var["gPhotonContinuations"] = mpPhotonContinuations;
+        var["gPhotonContinuationCount"] = mpPhotonContinuationCount;
+        cb["gPhotonSplitDepth"] = mSettings.photonSplitDepth;
+        cb["gPhotonContinuationPhase"] = 0u;
+    }
     if(mSettings.surfaceBoundary==7u)
     {
         context->clearUAV(mpGuideHistogram->getUAV().get(),uint4(0));
@@ -1019,14 +1363,34 @@ void SSPM::generatePhotons(RenderContext* context)
         context->uavBarrier(mpGuideCdf.get());cb["gGuidePhase"]=2u;
     }
     if (mStatistics.allocatedPhotons) mpScene->raytrace(context, mpGenerateProgram.get(), mpGenerateVars, uint3(mDispatch, 1));
-    context->uavBarrier(mpFluxBits.get());
-    if (mSettings.splitEstimate) context->uavBarrier(mpIndirectFluxBits.get());
-    if (mSettings.gameMode && mSettings.surfaceMode >= 3u) context->uavBarrier(mpSecondaryFluxBits.get());
-    if(mSettings.gameMode && mSettings.surfaceMode>=4u) context->uavBarrier(mpRareReceivers.get());
-    if(mSettings.surfaceBoundary>=2u) context->uavBarrier(mpBoundaryCells.get());
-    if (mpDiagnosticMoments) context->uavBarrier(mpDiagnosticMoments.get());
-    if (mpScatterRanks) context->uavBarrier(mpScatterRanks.get());
-    context->uavBarrier(mpCounters.get());
+    if (mpPhotonPrefixHits && mStatistics.allocatedPhotons)
+    {
+        context->uavBarrier(mpPhotonPrefixHits.get());
+        if (mSettings.profile) context->uavBarrier(mpPhotonPrefixCounters.get());
+        mPhotonPrefixReady = true;
+    }
+    const auto synchronizeDeposits = [&]()
+    {
+        if (mpPlanarGlobalAtlas) mpPlanarGlobalAtlas->synchronize(context);
+        context->uavBarrier(mpFluxBits.get());
+        if (mSettings.splitEstimate) context->uavBarrier(mpIndirectFluxBits.get());
+        if (mSettings.gameMode && mSettings.surfaceMode >= 3u) context->uavBarrier(mpSecondaryFluxBits.get());
+        if (mSettings.gameMode && mSettings.surfaceMode >= 4u) context->uavBarrier(mpRareReceivers.get());
+        if (mSettings.surfaceBoundary >= 2u) context->uavBarrier(mpBoundaryCells.get());
+        if (mpDiagnosticMoments) context->uavBarrier(mpDiagnosticMoments.get());
+        if (mpScatterRanks) context->uavBarrier(mpScatterRanks.get());
+        context->uavBarrier(mpCounters.get());
+    };
+    if (splitTail && mStatistics.allocatedPhotons)
+    {
+        synchronizeDeposits();
+        context->uavBarrier(mpPhotonContinuations.get());
+        context->uavBarrier(mpPhotonContinuationCount.get());
+        cb["gPhotonContinuationPhase"] = 1u;
+        const uint32_t rows = (continuationCapacity + mDispatch.x - 1u) / mDispatch.x;
+        mpScene->raytrace(context, mpGenerateProgram.get(), mpGenerateVars, uint3(mDispatch.x, rows, 1u));
+    }
+    synchronizeDeposits();
     if (mSettings.profile) mTimers[1]->end();
     resolveFlux(context);
     ++mStatistics.generatedFrames;
@@ -1107,8 +1471,30 @@ void SSPM::rasterizeBeams(RenderContext* context)
     const bool resolved=(mSettings.referenceAlignment&2u)!=0u;
     // 密度估计已消费完横向暂存。E 在这里复用它保存光束通量，避免双 MRT 过绘制。
     const auto flux=mpResources->getTexture(resolved?"sspmGameIndirectHorizontal":"gPhotonRadiance");
+    const auto fallbackArgs = mSettings.terminalFluxField ? mpFluxField->fallbackArgs() : nullptr;
     if (resolved) context->clearUAV(flux->getUAV().get(),float4(0.f));
     if(mpFluxField) mpFluxField->build(context,mpBeamRecords,mpBeamDrawArgs,mSettings.profile);
+    if (mpReplayTerminalCaustics)
+    {
+        auto replay = mpReplayTerminalCaustics->getRootVar();
+        replay["PerFrame"]["screenDim"] = mpResources->getScreenSize();
+        replay["PerFrame"]["viewProjMat"] = mpResources->getFrameState().viewProjection;
+        replay["PerFrame"]["capacity"] = uint32_t(mpBeamRecords->getSize() / 64u);
+        bindBoundaryChart(replay["PerFrame"]);
+        replay["beams"] = mpBeamRecords;
+        replay["beamArgs"] = mpBeamDrawArgs;
+        replay["gDiffuseDepth"] = mpResources->getTexture("gDiffuseDepth");
+        replay["gReceiverNormal"] = mpResources->getTexture("sspmReceiverNormalArea");
+        replay["gReceiverSurface"] = mpResources->getTexture("sspmReceiverSurface");
+        replay["gBoundaryPageIDs"] = mpBoundaryPageIDs;
+        replay["gBoundaryAllocator"] = mpBoundaryAllocator;
+        replay["gBoundaryPatches"] = mpBoundaryPatches;
+        replay["gBoundaryPrimaryTiles"] = mpBoundaryPrimaryTiles;
+        replay["gBoundaryCells"] = mpBoundaryCells;
+        if (mpBoundaryDepositKeys) replay["gBoundaryDepositKeys"] = mpBoundaryDepositKeys;
+        mpReplayTerminalCaustics->executeIndirect(context, fallbackArgs.get(), SurfaceFluxField::kReplayArgsOffset);
+        context->uavBarrier(mpBoundaryCells.get());
+    }
     if(mSettings.worldFootprint)
     {
         // 只有四个粗网格接收点都属于同一平面时才允许插值；其余像素写入模板，完整计算。
@@ -1127,7 +1513,8 @@ void SSPM::rasterizeBeams(RenderContext* context)
             classify["PerFrame"]["viewProjMat"]=mpResources->getFrameState().viewProjection;
             classify["beamDrawIndices"]=mpBeamDrawIndices;classify["beamProjection"]=mpBeamProjection;
             classify["drawArgs"]=mpBeamDrawArgs;classify["splitDrawArgs"]=mpBeamClassArgs;
-            mpClassifyBeamFlux->execute(context,uint3(capacity,1,1));
+            if (fallbackArgs) mpClassifyBeamFlux->executeIndirect(context, fallbackArgs.get(), SurfaceFluxField::kClassifyArgsOffset);
+            else mpClassifyBeamFlux->execute(context,uint3(capacity,1,1));
             context->uavBarrier(mpBeamClassArgs.get());
             context->uavBarrier(mpBeamDrawIndices.get());context->uavBarrier(mpBeamProjection.get());
             auto split=mpPrepareBeamClasses->getRootVar();
@@ -1149,14 +1536,18 @@ void SSPM::rasterizeBeams(RenderContext* context)
             depth["receiverNormal"]=mpResources->getTexture("sspmReceiverNormalArea");
             depth["primaryTiles"]=mpBoundaryPrimaryTiles;
             auto depthState=mpBeamVisibilityDepth->getState();depthState->setFbo(mpBeamMaskFbo);
-            context->draw(depthState.get(),mpBeamVisibilityDepth->getVars().get(),3,0);
+            if (fallbackArgs) context->drawIndirect(depthState.get(), mpBeamVisibilityDepth->getVars().get(), 1,
+                fallbackArgs.get(), SurfaceFluxField::kMaskArgsOffset, nullptr, 0);
+            else context->draw(depthState.get(),mpBeamVisibilityDepth->getVars().get(),3,0);
         }
         auto maskState=mpBeamMask->getState();maskState->setFbo(mpBeamMaskFbo);
         auto mask=mpBeamMask->getRootVar();mask["GridFrame"]["screenDim"]=mpResources->getScreenSize();
         mask["receiverPosition"]=mpResources->getTexture("gDiffuseDepth");
         mask["receiverNormal"]=mpResources->getTexture("sspmReceiverNormalArea");
         mask["receiverSurface"]=mpResources->getTexture("sspmReceiverSurface");
-        context->draw(maskState.get(),mpBeamMask->getVars().get(),3,0);
+        if (fallbackArgs) context->drawIndirect(maskState.get(), mpBeamMask->getVars().get(), 1,
+            fallbackArgs.get(), SurfaceFluxField::kMaskArgsOffset, nullptr, 0);
+        else context->draw(maskState.get(),mpBeamMask->getVars().get(),3,0);
         if(mSettings.profile) {mBeamTimers[0]->end();mBeamTimers[1]->begin();}
     }
     mpBeamFbo->attachColorTarget(flux,0);
@@ -1224,7 +1615,8 @@ void SSPM::rasterizeBeams(RenderContext* context)
         reconstruct["safeMask"]=mpBeamSafeMask;reconstruct["coarseFlux"]=mpBeamCoarseFlux;reconstruct["outputFlux"]=flux;
         if(mSettings.worldFootprint==2u)
         {reconstruct["monoFine"]=mpBeamMonoFlux;reconstruct["monoCoarse"]=mpBeamMonoCoarse;}
-        mpBeamUpsample->execute(context,uint3(mpResources->getScreenSize(),1));
+        if (fallbackArgs) mpBeamUpsample->executeIndirect(context, fallbackArgs.get(), SurfaceFluxField::kUpsampleArgsOffset);
+        else mpBeamUpsample->execute(context,uint3(mpResources->getScreenSize(),1));
         context->uavBarrier(flux.get());
         if(mSettings.profile) mBeamTimers[3]->end();
     }
@@ -1262,9 +1654,19 @@ void SSPM::resolveFlux(RenderContext* context)
 void SSPM::splatPhotons(RenderContext* context)
 {
     if (mSettings.profile) mTimers[3]->begin();
+    const bool skipEmpty = mpReplayTerminalCaustics && ((mSettings.photonWorkMode & 256u) || mpPlanarGlobalAtlas);
+    if (skipEmpty) context->uavBarrier(mpBeamDrawArgs.get());
+    const auto bindDensityWork = [&](const ShaderVar& root)
+    {
+        if (mpPlanarGlobalAtlas) mpPlanarGlobalAtlas->bind(root);
+        if (!skipEmpty) return;
+        root["gBeamWorkArgs"] = mpBeamDrawArgs;
+        root["PerFrame"]["gBeamCapacity"] = mpBeamRecords->getElementCount();
+    };
     if (mSettings.splitEstimate)
     {
         auto horizontal=mpIndirectHorizontal->getRootVar();
+        bindDensityWork(horizontal);
         horizontal["PerFrame"]["screenDim"]=mpResources->getScreenSize();
         horizontal["PerFrame"]["gIndirectRadius"]=mSettings.indirectRadius;
         if (mSettings.causticFootprint) bindCausticKernel(horizontal["PerFrame"], true);
@@ -1294,6 +1696,7 @@ void SSPM::splatPhotons(RenderContext* context)
         if(mSettings.surfaceBoundary) context->uavBarrier(mpResources->getTexture("gPhotonImage").get());
     }
     auto var = mpSplat->getRootVar();
+    bindDensityWork(var);
     var["PerFrame"]["screenDim"] = mpResources->getScreenSize();
     if (!(mSettings.gameMode && mSettings.surfaceMode>=2u) && !mSettings.surfaceBoundary) var["gPosW"] = mpResources->getTexture("gPosW");
     if(!(mSettings.gameMode && mSettings.splitEstimate && (mSettings.fastDensity || mSettings.surfaceBoundary)))
@@ -1331,9 +1734,11 @@ void SSPM::splatPhotons(RenderContext* context)
     context->uavBarrier(mpResources->getTexture("gPhotonRadianceFinal").get());
     if(mSettings.surfaceBoundary==7u) context->uavBarrier(mpResources->getTexture("sspmGameDirectHorizontal").get());
     if (mSettings.gameMode && mSettings.surfaceMode >= 3u) context->uavBarrier(mpResources->getTexture("sspmGameSecondaryFinal").get());
-    if(mSettings.surfaceBoundary>=2u) estimateBoundaryDensity(context);
+    if(mSettings.surfaceBoundary>=2u && !mSettings.terminalFluxField) estimateBoundaryDensity(context);
     // 光束已经按自己的覆盖核积分；E 直接合成照度，避免再经过点光子密度核。
     if ((mSettings.referenceAlignment&2u)!=0u) rasterizeBeams(context);
+    if (mSettings.terminalFluxField) estimateBoundaryDensity(context);
+    if (mpPlanarGlobalAtlas) mpPlanarGlobalAtlas->resolve(context);
     if (mSettings.profile) mTimers[3]->end();
 }
 
@@ -1341,6 +1746,7 @@ void SSPM::postProcess(RenderContext* context)
 {
     if (mSettings.profile) mTimers[4]->begin();
     auto var = mpPost->getRootVar();
+    if (mpPlanarGlobalAtlas) mpPlanarGlobalAtlas->bind(var);
     var["PerFrame"]["screenDim"] = mpResources->getScreenSize();
     var["PerFrame"]["viewProjMat"] = mpResources->getFrameState().viewProjection;
     var["PerFrame"]["wGlobal"] = 1.f / (3.14159265358979323846f * mSettings.globalRadius * mSettings.globalRadius);
@@ -1362,6 +1768,7 @@ void SSPM::postProcess(RenderContext* context)
     if(mSettings.surfaceBoundary>=6u) var["gCameraPath"]=mpResources->getTexture("gPathInfo");
     if(mSettings.surfaceBoundary==7u) var["gNearNarrowFinal"]=mpResources->getTexture("sspmGameDirectHorizontal");
     if((mSettings.referenceAlignment&2u)!=0u) var["gBeamFlux"]=mpResources->getTexture("sspmGameIndirectHorizontal");
+    if (mSettings.terminalFluxField) var["gTerminalCausticFlux"] = mpFluxField->terminalFlux();
     var["gReceiverOwners"] = mpResources->getTexture("sspmGameReceiverOwners");
     var["gSecondaryFinal"] = mpResources->getTexture("sspmGameSecondaryFinal");
     var["gSecondaryPosition"] = mpResources->getTexture("sspmReceiverPosition");
@@ -1375,6 +1782,7 @@ void SSPM::postProcess(RenderContext* context)
         var["gBoundaryPageIDs"]=mpBoundaryPageIDs;var["gBoundaryPatches"]=mpBoundaryPatches;
         var["gBoundaryFinal"]=mpBoundaryFinal;
         var["gBoundaryPrimaryTiles"]=mpBoundaryPrimaryTiles;
+        if (mSettings.globalRefractedSupport) var["gBoundaryAllocator"] = mpBoundaryAllocator;
         if(mSettings.surfaceBoundary>=3u) bindBoundaryChart(var["PerFrame"]);
     }
     var["PerFrame"]["gWeightedCamera"] = uint32_t(mSettings.weightedCamera);
@@ -1400,6 +1808,12 @@ void SSPM::postProcess(RenderContext* context)
 void SSPM::notifySceneUpdates(IScene::UpdateFlags updates)
 {
     if (!mSettings.gameMode) return;
+    if (is_set(updates, kReceiverGeometryChanges))
+    {
+        mPhotonPrefixReady = false;
+        mOpticalGeometryDirty = true;
+        if (mpPlanarGlobalAtlas) mpPlanarGlobalAtlas->invalidate();
+    }
     if (mSettings.independentDeposit && is_set(updates, IScene::UpdateFlags::MaterialsChanged)) mProgramsDirty=true;
     const auto lightUpdates = IScene::UpdateFlags::LightsMoved | IScene::UpdateFlags::LightIntensityChanged | IScene::UpdateFlags::LightPropertiesChanged |
         IScene::UpdateFlags::LightCollectionChanged | IScene::UpdateFlags::LightCountChanged | IScene::UpdateFlags::EmissiveMaterialsChanged | IScene::UpdateFlags::RenderSettingsChanged;
@@ -1411,6 +1825,12 @@ void SSPM::execute(RenderContext* context)
     if (!mpScene || !mpResources->getWidth() || !mpResources->getHeight()) return;
     updateSurfaceResources();
     const auto updates = mpScene->getUpdates();
+    if (is_set(updates, kReceiverGeometryChanges))
+    {
+        mPhotonPrefixReady = false;
+        mOpticalGeometryDirty = true;
+        if (mpPlanarGlobalAtlas) mpPlanarGlobalAtlas->invalidate();
+    }
     if (is_set(updates, IScene::UpdateFlags::RecompileNeeded)) mProgramsDirty = true;
     if (mSettings.gameMode && mSettings.independentDeposit && is_set(updates, IScene::UpdateFlags::MaterialsChanged)) mProgramsDirty = true;
     const auto lightUpdates = IScene::UpdateFlags::LightsMoved | IScene::UpdateFlags::LightIntensityChanged | IScene::UpdateFlags::LightPropertiesChanged |
@@ -1421,11 +1841,16 @@ void SSPM::execute(RenderContext* context)
     mStatistics.cameraRefresh=is_set(updates,IScene::UpdateFlags::CameraMoved | IScene::UpdateFlags::CameraSwitched);
     if (is_set(updates, imageUpdates) || !mpResources->getFrameState().historyValid) refresh();
     if (mProgramsDirty) { createPrograms(); refresh(); }
-    if (mLightsDirty) createLightSamples(context);
+    if (mLightsDirty)
+    {
+        createLightSamples(context);
+        mPhotonPrefixReady = false;
+    }
     if (mSettings.profile) mTimers[6]->begin();
+    if (mpPlanarGlobalAtlas) mpPlanarGlobalAtlas->prepare(context);
     if (mSettings.gameMode && mSettings.surfaceMode >= 3u) buildReceiverLayer(context);
     if(mSettings.surfaceBoundary>=2u) buildBoundaryReceivers(context);
-    if(mSettings.worldFootprint==2u)
+    if(mSettings.worldFootprint==2u && !mSettings.terminalFluxField)
     {
         const auto size=mpResources->getScreenSize();
         const uint32_t count=uint32_t(mpBeamReceiverBounds->getSize()/16u);
@@ -1525,7 +1950,7 @@ void SSPM::readbackStats(RenderContext* context)
                 {"specularPrefixHits",specularHits},{"directHits",directHits},{"guideMixtureWeight",mixture},{"model",specularHits?"specular prefix":"direct fallback"}});
         }
     }
-    mBoundaryStats={{"mode",mSettings.surfaceBoundary},{"capacityPatches",mSettings.surfaceBoundary>=2u?boundaryCapacity(mSettings.surfaceBoundary):0u},
+    mBoundaryStats={{"mode",mSettings.surfaceBoundary},{"capacityPatches",mSettings.surfaceBoundary>=2u?boundaryCapacity(mSettings):0u},
         {"scope","Current-frame geometry-selected 8x8 receiver patches; real photon packets, no radiance history or image denoising."}};
     mBoundaryStats["projection"]=mSettings.surfaceBoundary>=3u?"six orthographic surface charts, sparse geometry only":"original pinhole";
     mBoundaryStats["matchedWorldBandwidth"]=mSettings.surfaceBoundary>=4u;
@@ -1533,10 +1958,56 @@ void SSPM::readbackStats(RenderContext* context)
     mBoundaryStats["separableWorldGlobalDensity"]=mSettings.surfaceBoundary==4u || mSettings.surfaceBoundary>=6u;
     mBoundaryStats["nearFieldSurfaceSupport"]=mSettings.surfaceBoundary>=6u;
     mBoundaryStats["surfaceGlobal"] = mSettings.surfaceGlobal;
+    mBoundaryStats["globalRefractedSupport"] = mSettings.globalRefractedSupport;
+    mBoundaryStats["globalPageHalo"] = mSettings.globalPageHalo;
     mBoundaryStats["geometryValidatedGlobalSupport"] = mSettings.surfaceGlobal && mSettings.causticFootprint;
     mBoundaryStats["causticFootprint"] = mSettings.causticFootprint;
     mBoundaryStats["referenceAlignment"] = mSettings.referenceAlignment;
     mBoundaryStats["worldFootprint"] = mSettings.worldFootprint;
+    if (mpBoundaryCacheCounters)
+    {
+        const auto counts = context->readBuffer<uint32_t>(mpBoundaryCacheCounters.get());
+        mBoundaryStats["receiverGeometryCache"] = {{"reusedPages", counts.at(0)}, {"rebuiltPages", counts.at(1)},
+            {"generation", mBoundaryCacheGeneration}};
+    }
+    const auto& traceDefines = mpGenerateProgram->getDefines();
+    mBoundaryStats["photonInlineTrace"] = traceDefines.at("HRENDER_INLINE_PHOTON_TRACE") == "1";
+    mBoundaryStats["photonReordering"] = traceDefines.at("HRENDER_PHOTON_SER") == "1";
+    if (mpPhotonPrefixHits)
+    {
+        mBoundaryStats["photonPrefixGeometry"] = {{"depth", mPhotonPrefixDepth}, {"storageBytes", mpPhotonPrefixHits->getSize()}};
+        if (mSettings.profile)
+        {
+            const auto counts = context->readBuffer<uint32_t>(mpPhotonPrefixCounters.get());
+            uint2 reused(0u), traced(0u);
+            for (uint32_t shard = 0; shard < kPhotonPrefixCounterShards; ++shard)
+                for (uint32_t depth = 0; depth < mPhotonPrefixDepth; ++depth)
+                {
+                    traced[depth] += counts[4u * shard + 2u * depth];
+                    reused[depth] += counts[4u * shard + 2u * depth + 1u];
+                }
+            mBoundaryStats["photonPrefixGeometry"]["reused"] = {reused.x, reused.y};
+            mBoundaryStats["photonPrefixGeometry"]["traced"] = {traced.x, traced.y};
+        }
+    }
+    if (mpPhotonContinuationCount)
+    {
+        const auto requested = context->readBuffer<uint32_t>(mpPhotonContinuationCount.get()).at(0);
+        const auto capacity = mpPhotonContinuations->getElementCount();
+        mBoundaryStats["photonContinuation"] = {{"queued", std::min(requested, capacity)},
+            {"continuedInPlace", requested > capacity ? requested - capacity : 0u}, {"capacity", capacity}};
+    }
+    if (mpBuildOpticalGeometry)
+        mBoundaryStats["opticalGeometry"] = {{"triangles", mOpticalTriangleCount}, {"builds", mOpticalBuilds}};
+    if (mpPlanarGlobalAtlas)
+        mBoundaryStats["planarGlobal"] = mpPlanarGlobalAtlas->statistics(context);
+    if (mpReplayTerminalCaustics && (mSettings.photonWorkMode & 256u))
+    {
+        const auto tiles = context->readBuffer<uint32_t>(mpBoundaryPrimaryTiles.get());
+        uint32_t empty = 0u;
+        for (size_t i = 7u; i < tiles.size(); i += 8u) empty += tiles[i] == 0u;
+        mBoundaryStats["densityWork"] = {{"primaryTiles", tiles.size() / 8u}, {"emptyPrimaryTiles", empty}};
+    }
     if(mpStructuredCaustics) mBoundaryStats["structuredCaustics"]=mpStructuredCaustics->statistics(context);
     if(mpFluxField) mBoundaryStats["fluxField"]=mpFluxField->statistics(context);
     mBoundaryStats["beamReconstruction"] = !mSettings.causticFootprint ? "Disabled" : mSettings.worldFootprint ?
@@ -1606,7 +2077,9 @@ void SSPM::readbackStats(RenderContext* context)
         mBoundaryStats["nearNarrowPolicy"]=mSettings.worldFootprint?"World-space minimum support on compatible primary receivers; screen-space point fallback only on record overflow":
             mSettings.causticFootprint?"Projected caustic beam on compatible primary receivers, subpixel deposition for narrow or unsupported arrivals":
             mSettings.surfaceBoundary==7u?"Caustic only: original screen kernel; all Global events use surface support":"world support control";
-        mBoundaryStats["nearFieldCameraPolicy"]="first diffuse camera hit only; refracted and reflected paths retain V2";
+        mBoundaryStats["nearFieldCameraPolicy"] = mSettings.globalRefractedSupport
+            ? "First diffuse hit and coherent transmitted terminals with matching primary receiver support"
+            : "first diffuse camera hit only; refracted and reflected paths retain V2";
     }
     if(mSettings.surfaceBoundary>=3u)
     {
@@ -1632,7 +2105,7 @@ void SSPM::readbackStats(RenderContext* context)
         // 仅保存最后验收报告时读取，不在正常帧内同步或据此改变算法。
         const auto cells=context->readBuffer<uint32_t>(mpBoundaryCells.get());
         uint32_t valid=0,nonzero=0;
-        const uint32_t count=std::min(allocator.at(0),boundaryCapacity(mSettings.surfaceBoundary))*64u;
+        const uint32_t count=std::min(allocator.at(0),boundaryCapacity(mSettings))*64u;
         for(uint32_t cell=0;cell<count;++cell)
         {
             float area;std::memcpy(&area,&cells.at(cell*8u+3u),sizeof(area));
@@ -1739,7 +2212,9 @@ void SSPM::renderUI(Gui::Widgets& widget)
 {
     if (mSettings.gameMode)
     {
-        widget.text(mSettings.fluxField ? (mSettings.fluxField == 1024u ? "SSPM J1024 / finer surface field" : "SSPM J512 / surface flux field") : mSettings.structuredCaustics ? "SSPM I / source mesh (experimental)" : mSettings.beamAggregation ? "SSPM H / interior aggregation (experimental)" : mSettings.worldFootprint==3u ? "Capacity control / no G acceleration" : mSettings.worldFootprint==2u ? "SSPM G / full-capacity caustics" : mSettings.worldFootprint ? "SSPM F / world caustics" : mSettings.referenceAlignment == 3u ? "SSPM E / reference alignment" :
+        if (mSettings.photonWorkMode & 1024u)
+            widget.text("SSPM O" + std::to_string(mSettings.fluxField) + " / planar Global");
+        else widget.text(mSettings.fluxField ? (mSettings.fluxField == 1024u ? "SSPM J1024 / finer surface field" : "SSPM J512 / surface flux field") : mSettings.structuredCaustics ? "SSPM I / source mesh (experimental)" : mSettings.beamAggregation ? "SSPM H / interior aggregation (experimental)" : mSettings.worldFootprint==3u ? "Capacity control / no G acceleration" : mSettings.worldFootprint==2u ? "SSPM G / full-capacity caustics" : mSettings.worldFootprint ? "SSPM F / world caustics" : mSettings.referenceAlignment == 3u ? "SSPM E / reference alignment" :
             mSettings.referenceAlignment ? "SSPM E / diagnostic variant" :
             mSettings.causticFootprint ? "SSPM D / caustic footprint" :
             mSettings.surfaceGlobal ? "SSPM C / surface Global" :
@@ -1770,9 +2245,12 @@ void SSPM::renderUI(Gui::Widgets& widget)
         {
             const Gui::DropdownList components = {{0, "All Global"}, {1, "First bounce only"}, {2, "Indirect only"}};
             changed |= diagnostics.dropdown("Global component", components, settings.globalComponent);
-            const Gui::DropdownList counters = {{0, "Off"}, {1, "Basic counters"}, {2, "Wave counters"}};
-            changed |= diagnostics.dropdown("GPU counters", counters, settings.statisticsMode);
-            changed |= diagnostics.checkbox("Path diagnostics (slow)", settings.photonDiagnostics);
+            if ((settings.photonWorkMode & 1024u) == 0u)
+            {
+                const Gui::DropdownList counters = {{0, "Off"}, {1, "Basic counters"}, {2, "Wave counters"}};
+                changed |= diagnostics.dropdown("GPU counters", counters, settings.statisticsMode);
+                changed |= diagnostics.checkbox("Path diagnostics (slow)", settings.photonDiagnostics);
+            }
         }
     }
     if (changed) setSettings(settings);

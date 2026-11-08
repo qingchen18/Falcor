@@ -1,6 +1,10 @@
 // Same projection and raw flux contract as old SSPM, without an otherwise empty DXR pipeline.
 #include "Surface.slangh"
 #include "Boundary.slangh"
+#if HRENDER_PLANAR_GLOBAL
+#define HRENDER_PLANAR_GLOBAL_READ 1
+#include "PlanarGlobalAtlas.slangh"
+#endif
 cbuffer PerFrame
 {
     uint2 screenDim;
@@ -35,6 +39,9 @@ Texture2D<float4> gSecondaryPosition;
 Texture2D<float4> gPhotonRadiance;
 #if HRENDER_REFERENCE_ALIGNMENT & 2
 Texture2D<float4> gBeamFlux;
+#if HRENDER_FULL_TERMINAL_FIELD
+Texture2D<float> gTerminalCausticFlux;
+#endif
 float3 primaryBeam(int2 pixel)
 {
 #if HRENDER_WORLD_FOOTPRINT
@@ -60,9 +67,12 @@ StructuredBuffer<BoundaryPatch> gBoundaryPatches;
 StructuredBuffer<float4> gBoundaryFinal;
 StructuredBuffer<BoundaryPrimaryTile> gBoundaryPrimaryTiles;
 #endif
+#if HRENDER_GLOBAL_REFRACTED_SUPPORT
+StructuredBuffer<uint> gBoundaryAllocator;
+#endif
 
 #if HRENDER_SURFACE_BOUNDARY
-bool boundarySample(int2 pixel,GameReceiver target,out float4 value,out bool sparse)
+bool boundarySample(int2 pixel,GameReceiver target,bool useTerminalCaustic,out float4 value,out bool sparse)
 {
     value={};sparse=false;
 #if HRENDER_SURFACE_BOUNDARY >= 2
@@ -76,7 +86,7 @@ bool boundarySample(int2 pixel,GameReceiver target,out float4 value,out bool spa
     {
         value=gPhotonRadianceFinal[pixel];
 #if HRENDER_REFERENCE_ALIGNMENT & 2
-        value.rgb+=primaryBeam(pixel);
+        if (!useTerminalCaustic) value.rgb+=primaryBeam(pixel);
 #endif
         return true;
     }
@@ -160,12 +170,27 @@ void main(uint3 id : SV_DispatchThreadID)
     if (any(id.xy >= screenDim)) return;
     float4 flux = float4(0.f);
     float4 position = gPosW[id.xy];
+    float terminalCaustic = -1.f;
+#if HRENDER_FULL_TERMINAL_FIELD
+    terminalCaustic = gTerminalCausticFlux[id.xy];
+#endif
 #if HRENDER_SURFACE_BOUNDARY == 7
     float3 primaryNarrow={};float primaryWeight=0.f;
 #endif
     uint status = position.w > .5f ? 4u : 0u;
-    float4 projected = mul(viewProjMat, float4(position.xyz,1.f));
-    if (position.w > 0.5f && all(isfinite(projected)) && projected.w > 0.f)
+    bool atlasMapped = false;
+    float3 planarFlux = 0.f;
+#if HRENDER_PLANAR_GLOBAL
+    if (position.w > .5f)
+    {
+        float4 normal = gTerminalNormal[id.xy];
+        if (normal.w > 0.f)
+            atlasMapped = samplePlanarGlobal(gTerminalSurface[id.xy].x, position.xyz, normal.xyz, planarFlux);
+    }
+#endif
+    bool needsLegacyFlux = !atlasMapped || terminalCaustic < 0.f;
+    float4 projected = needsLegacyFlux ? mul(viewProjMat, float4(position.xyz, 1.f)) : float4(0.f);
+    if (needsLegacyFlux && position.w > 0.5f && all(isfinite(projected)) && projected.w > 0.f)
     {
         float3 ndc = projected.xyz / projected.w;
         float2 coord = ndc.xy * float2(0.5f,-0.5f) + 0.5f;
@@ -181,7 +206,7 @@ void main(uint3 id : SV_DispatchThreadID)
             {
                 int2 q=clamp(base+int2(x,y),int2(0),int2(screenDim)-1);
                 float4 value;bool sparse;
-                if(boundarySample(q,terminal,value,sparse))
+                if(boundarySample(q,terminal,terminalCaustic >= 0.f,value,sparse))
                 {
                     float w=(x?f.x:1.f-f.x)*(y?f.y:1.f-f.y);
                     flux.rgb+=w*value.rgb;acceptedWeight+=w;usedSparse=usedSparse||(sparse && w>1e-6f);
@@ -190,7 +215,7 @@ void main(uint3 id : SV_DispatchThreadID)
                     {
                         float3 narrow=gNearNarrowFinal[q].rgb;
 #if HRENDER_REFERENCE_ALIGNMENT & 2
-                        narrow+=primaryBeam(q);
+                        if (terminalCaustic < 0.f) narrow+=primaryBeam(q);
 #endif
                         primaryNarrow+=w*narrow;primaryWeight+=w;
                     }
@@ -291,16 +316,26 @@ void main(uint3 id : SV_DispatchThreadID)
 #if HRENDER_SURFACE_BOUNDARY>=3
     float nearWeight=0.f;
 #if HRENDER_SURFACE_BOUNDARY >= 6
-    if(position.w>.5f && gCameraPath[id.xy].x<1.5f)
+    if(!atlasMapped && position.w>.5f && gCameraPath[id.xy].x<1.5f)
     {
         GameReceiver r=boundaryTerminal(id.y*screenDim.x+id.x,screenDim,gPosW,gTerminalNormal,gTerminalSurface);
         nearWeight=boundaryGlobalWeight(r,chartSide,viewProjMat,screenDim,boundaryNearWeight(r,chartSide,viewProjMat));
     }
 #endif
 #if HRENDER_SURFACE_BOUNDARY == 7
+#if HRENDER_GLOBAL_REFRACTED_SUPPORT
+    // 槽位或块容量不足时，一致回退透射增强，避免同一接收面局部切换估计产生条纹。
+    bool completeSurfaceSupport = gBoundaryAllocator[1] == 0u && gBoundaryAllocator[4] == 0u;
+    if (!atlasMapped && completeSurfaceSupport && position.w > .5f && primaryWeight >= .99999f && gCameraPath[id.xy].x >= 1.5f)
+    {
+        GameReceiver r = boundaryTerminal(id.y * screenDim.x + id.x, screenDim, gPosW, gTerminalNormal, gTerminalSurface);
+        nearWeight = boundaryRefractedGlobalWeight(r, id.xy, chartSide, screenDim, gPosW, gTerminalNormal,
+                                                   gTerminalSurface, gCameraPath);
+    }
+#endif
     if(primaryWeight<.99999f) nearWeight=0.f;
 #endif
-    if(position.w>.5f && ((status&1u)==0u || nearWeight>0.f))
+    if(needsLegacyFlux && position.w>.5f && ((status&1u)==0u || nearWeight>0.f))
     {
         float4 screenFlux=flux;uint screenStatus=status;
         GameReceiver terminal=boundaryTerminal(id.y*screenDim.x+id.x,screenDim,gPosW,gTerminalNormal,gTerminalSurface);
@@ -321,6 +356,18 @@ void main(uint3 id : SV_DispatchThreadID)
         else if(nearWeight>0.f && boundaryReadChart(terminal,false,chartFlux,chartStatus,confidence))
         {flux=float4(chartFlux,0.f);status=chartStatus|128u;}
         else {flux={};status=2u;}
+    }
+#endif
+#if HRENDER_FULL_TERMINAL_FIELD
+    if (atlasMapped)
+    {
+        flux.rgb += planarFlux;
+        if ((status & 1u) == 0u) status = 1u | 32u;
+    }
+    if (terminalCaustic >= 0.f)
+    {
+        flux.rgb += terminalCaustic;
+        status |= 256u;
     }
 #endif
     if (gSurfaceMode >= 2u) gSurfaceStatus[id.xy] = status;

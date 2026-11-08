@@ -8,6 +8,19 @@ StructuredBuffer<uint> gBoundaryAllocator;
 StructuredBuffer<BoundaryPatch> gBoundaryPatches;
 RWStructuredBuffer<BoundaryCell> gBoundaryCells;
 RWStructuredBuffer<float4> gBoundaryFinal;
+#if HRENDER_BOUNDARY_GEOMETRY_CACHE
+RWStructuredBuffer<BoundaryGeometryCacheEntry> gBoundaryGeometryCache;
+StructuredBuffer<uint> gBoundaryCacheFlags;
+
+float cachedWorldCellArea(uint2 pixel, float3 normal)
+{
+    uint resolution, face, rowBase;
+    boundaryChartFrame(pixel, resolution, face, rowBase);
+    float3 u, v, forward;
+    boundaryCubeAxes(face, u, v, forward);
+    return chartSide * chartSide / (float(resolution * resolution) * max(abs(dot(normal, forward)), 1e-8f));
+}
+#endif
 struct Payload { uint instanceID; uint valid; float3 normal; float3 position; };
 #if HRENDER_CAUSTIC_FOOTPRINT
 static const uint kOutsideProbe=0x80000000u;
@@ -80,6 +93,19 @@ void rayGen()
     bool world=boundaryWorldPatch(patch,screenDim);
     uint2 pixel=patch.tile*8u+uint2(local%8u,local/8u);
     BoundaryCell cell={};
+#if HRENDER_BOUNDARY_GEOMETRY_CACHE
+    uint cacheMode = gBoundaryCacheFlags[page];
+    uint cacheSlot = world ? patch.tableAddress - boundaryWorldBase(screenDim) : 0u;
+    uint cacheBit = 1u << (local % 32u);
+    if (cacheMode == 2u)
+    {
+        if ((gBoundaryGeometryCache[cacheSlot].coverage[local / 32u] & cacheBit) != 0u)
+            cell.area = cachedWorldCellArea(pixel, patch.normal);
+        gBoundaryCells[page * 64u + local] = cell;
+        gBoundaryFinal[page * 64u + local] = float4(0.f);
+        return;
+    }
+#endif
     if(all(pixel<boundaryGridDimensions(screenDim,world)))
     {
         GameReceiver r=boundaryPatchReceiver(patch);
@@ -127,6 +153,10 @@ void rayGen()
             }
         }
     }
+#if HRENDER_BOUNDARY_GEOMETRY_CACHE
+    if (cacheMode == 1u && cell.area > 0.f)
+        InterlockedOr(gBoundaryGeometryCache[cacheSlot].coverage[local / 32u], cacheBit);
+#endif
     gBoundaryCells[page*64u+local]=cell;
     gBoundaryFinal[page*64u+local]=float4(0.f);
 }

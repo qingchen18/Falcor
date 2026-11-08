@@ -43,6 +43,14 @@ struct Options
     uint32_t gameWorldFootprint = 0;
     uint32_t gameStructuredCaustics = 0;
     uint32_t gameFluxField = 0;
+    bool gameFluxFieldFractional = false;
+    uint32_t gameFluxFieldMode = 0;
+    bool gameTerminalFluxField = false;
+    bool gameCacheReceiverGeometry = false;
+    uint32_t gamePhotonWorkMode = 0;
+    uint32_t gamePhotonSplitDepth = 0;
+    bool gameGlobalRefractedSupport = false;
+    bool gameGlobalPageHalo = false;
     float diagnosticBeamScale = 1.f;
     bool gameBeamAggregation = false;
     uint32_t gameBeamAggregationLimit = 1u << 25;

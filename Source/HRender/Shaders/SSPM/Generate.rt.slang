@@ -3,9 +3,16 @@
 #include "Utils/Math/MathConstants.slangh"
 #include "Surface.slangh"
 #include "Boundary.slangh"
+#if HRENDER_PLANAR_GLOBAL
+#define HRENDER_PLANAR_GLOBAL_DEPOSIT 1
+#include "PlanarGlobalAtlas.slangh"
+#endif
 import HRender.Shaders.LegacySampling;
 import HRender.Shaders.TransportSampling;
 import Scene.Raytracing;
+#if HRENDER_INLINE_PHOTON_TRACE
+import Scene.RaytracingInline;
+#endif
 import Utils.Math.MathHelpers;
 import Utils.Geometry.GeometryHelpers;
 import Utils.Sampling.SampleGenerator;
@@ -13,6 +20,9 @@ import Scene.Material.MaterialFactory;
 import Rendering.Materials.StandardMaterialInstance;
 import Rendering.Lights.LightHelpers;
 import Utils.Color.ColorHelpers;
+#if HRENDER_PHOTON_SER || HRENDER_PHOTON_PREFIX_DEPTH
+import Utils.NVAPI;
+#endif
 #if HRENDER_SCATTER_SAMPLING
 #include "Scatter.slangh"
 #endif
@@ -37,6 +47,15 @@ cbuffer PerFrame
     uint gRouletteMode;
     uint gStratifiedEmission;
     uint gPhotonsPerAnalytic;
+#if HRENDER_PHOTON_PREFIX_DEPTH
+    uint gPhotonPrefixRays;
+    bool gPhotonPrefixReady;
+    bool gProfilePhotonPrefix;
+#endif
+#if HRENDER_COMPACT_PHOTON_TAIL
+    uint gPhotonSplitDepth;
+    uint gPhotonContinuationPhase;
+#endif
 #if HRENDER_STRUCTURED_CAUSTICS
     uint gStructuredResolution;
     uint gStructuredLightID;
@@ -55,6 +74,23 @@ cbuffer PerFrame
 };
 
 Texture2D<int> gLightSample;
+#if HRENDER_ORDER_PHOTON_EMISSION
+StructuredBuffer<uint> gPhotonEmissionOrder;
+
+uint2 orderedEmissionIndex(uint2 index, uint2 dimensions)
+{
+    uint tilesAcross = dimensions.x / 16u;
+    uint logical = ((index.y / 16u) * tilesAcross + index.x / 16u) * 256u +
+        (index.y % 16u) * 16u + index.x % 16u;
+    uint batch = logical & ~4095u;
+    // 不重排最后一个非完整组，确保即使调度尺寸改变也不会遗漏任何配额。
+    if (batch + 4096u > dimensions.x * dimensions.y) return index;
+    uint original = batch + gPhotonEmissionOrder[logical - batch];
+    uint block = original / 256u;
+    uint within = original % 256u;
+    return uint2((block % tilesAcross) * 16u + within % 16u, (block / tilesAcross) * 16u + within / 16u);
+}
+#endif
 #if HRENDER_STRUCTURED_CAUSTICS
 StructuredBuffer<uint2> gStructuredCells;
 #endif
@@ -91,52 +127,7 @@ StructuredBuffer<BoundaryPrimaryTile> gBoundaryPrimaryTiles;
 StructuredBuffer<uint> gBoundaryAllocator;
 #endif
 
-void accumulateBoundary(uint cell,float3 value,bool indirect)
-{
-    [unroll] for(uint channel=0u;channel<3u;++channel)
-    {
-        uint expected=indirect?gBoundaryCells[cell].indirectBits[channel]:gBoundaryCells[cell].narrowBits[channel];
-        [loop] while(true)
-        {
-            uint original;
-            if(indirect) InterlockedCompareExchange(gBoundaryCells[cell].indirectBits[channel],expected,
-                asuint(asfloat(expected)+value[channel]),original);
-            else InterlockedCompareExchange(gBoundaryCells[cell].narrowBits[channel],expected,
-                asuint(asfloat(expected)+value[channel]),original);
-            if(original==expected) break;
-            expected=original;
-        }
-    }
-}
-#if HRENDER_SURFACE_BOUNDARY>=3
-void accumulateChartDomain(float3 position,float3 normal,uint instanceID,float3 flux,bool indirect,bool near)
-{
-    uint2 pixel=uint2(boundaryChartCoordinate(position,normal,chartCenter,chartSide,near));
-    uint address=boundaryPatchAddress(pixel,screenDim,true);
-    [unroll] for(uint lane=0;lane<kBoundaryWorldLanes;++lane)
-    {
-        uint page=gBoundaryPageIDs[address+lane];
-        if(page==0xffffffffu) continue;
-        GameReceiver receiver=boundaryPatchReceiver(gBoundaryPatches[page]);
-        uint cell=page*64u+(pixel.y%8u)*8u+pixel.x%8u;
-        if(gBoundaryCells[cell].area>0.f && gameSameSurface(receiver.position,receiver.normal,receiver.instanceID,
-            position,normal,instanceID,receiver.footprint,32.f))
-        {accumulateBoundary(cell,flux,indirect);return;}
-    }
-}
-
-void accumulateChart(float3 position,float3 normal,uint instanceID,float3 flux,bool indirect,bool firstBounce)
-{
-    uint domains=gBoundaryAllocator[2];
-    if(domains==0u || !all(isfinite(flux)) || any(flux<0.f)) return;
-    if((domains&1u)!=0u) accumulateChartDomain(position,normal,instanceID,flux,indirect,false);
-#if HRENDER_SURFACE_BOUNDARY >= 6
-    // 近景焦散由主屏幕核保留。C 的近景表面另存首跳 Global，粗层只收后续漫反射。
-    if((domains&2u)!=0u && (HRENDER_SURFACE_BOUNDARY!=7 || indirect))
-        accumulateChartDomain(position,normal,instanceID,flux,indirect && !(HRENDER_SURFACE_GLOBAL && firstBounce),true);
-#endif
-}
-#endif
+#include "PhotonChartDeposit.slangh"
 #endif
 #if HRENDER_SURFACE_BOUNDARY == 7
 #include "NearGuide.slangh"
@@ -162,13 +153,16 @@ RWByteAddressBuffer gDiagnosticMoments;
 #include "CausticBeamRecord.slangh"
 RWStructuredBuffer<CausticBeamRecord> gBeams;
 RWByteAddressBuffer gBeamDrawArgs;
-#if HRENDER_WORLD_FOOTPRINT == 2
+#if HRENDER_WORLD_FOOTPRINT == 2 && !HRENDER_FULL_TERMINAL_FIELD
 StructuredBuffer<uint4> gBeamReceiverBounds;
 #endif
 #endif
 
 struct RayData
 {
+#if HRENDER_PHOTON_PREFIX_DEPTH
+    uint photonPrefixSlot;
+#endif
 #if HRENDER_CAUSTIC_FOOTPRINT
     uint beamInstance, beamPrimitive, beamBary;
     float beamEta; // 正数表示折射，负数表示反射，零表示不能延拓。
@@ -199,6 +193,51 @@ struct RayData
     bool rejectedDiffuseReceiver;
 #endif
 };
+
+#if HRENDER_PHOTON_PREFIX_DEPTH
+static const uint kEmptyPrefix = ~0u;
+static const uint kMissPrefix = ~1u;
+struct PhotonPrefixHit
+{
+    uint4 geometry; // TLAS 实例下标、几何体下标、三角形下标、正背面。
+    float3 origin;
+    float3 direction;
+    float2 barycentrics;
+    float distance;
+};
+RWStructuredBuffer<PhotonPrefixHit> gPhotonPrefixHits;
+RWStructuredBuffer<uint4> gPhotonPrefixCounters;
+
+void countPhotonPrefix(uint slot, uint bounce, bool reused)
+{
+    if (!gProfilePhotonPrefix) return;
+    uint shard = WaveReadLaneFirst(slot / 32u) & (HRENDER_PHOTON_PREFIX_SHARDS - 1u);
+    [unroll] for (uint depth = 0u; depth < HRENDER_PHOTON_PREFIX_DEPTH; ++depth)
+    {
+        uint tracedCount = WaveActiveCountBits(bounce == depth && !reused);
+        uint reusedCount = WaveActiveCountBits(bounce == depth && reused);
+        if (WaveIsFirstLane())
+        {
+            if (tracedCount) InterlockedAdd(gPhotonPrefixCounters[shard][depth * 2u], tracedCount);
+            if (reusedCount) InterlockedAdd(gPhotonPrefixCounters[shard][depth * 2u + 1u], reusedCount);
+        }
+    }
+}
+#endif
+
+#if HRENDER_COMPACT_PHOTON_TAIL
+struct PhotonContinuation
+{
+    float3 origin;
+    float3 direction;
+    float3 throughput;
+    float3 lightFlux;
+    HRenderPhotonGenerator generator;
+    uint diffuseEvents;
+};
+RWStructuredBuffer<PhotonContinuation> gPhotonContinuations;
+RWByteAddressBuffer gPhotonContinuationCount;
+#endif
 
 void countEvent(uint index)
 {
@@ -447,8 +486,7 @@ float2 stratifyEmission(uint index, uint count, float2 jitter)
     return min(u, float2(asfloat(0x3f7fffffu)));
 }
 
-[shader("miss")]
-void miss(inout RayData data : SV_RayPayload)
+void terminateMiss(inout RayData data)
 {
     data.terminated = true;
 #if HRENDER_PHOTON_DIAGNOSTICS
@@ -460,13 +498,28 @@ void miss(inout RayData data : SV_RayPayload)
 #endif
 }
 
-[shader("closesthit")]
-void closestHit(inout RayData data : SV_RayPayload, BuiltInTriangleIntersectionAttributes attribs : SV_IntersectionAttributes)
+[shader("miss")]
+void miss(inout RayData data : SV_RayPayload)
 {
-    GeometryInstanceID instanceID = getGeometryInstanceID();
-    VertexData vertex = getVertexData(instanceID, PrimitiveIndex(), attribs);
+#if HRENDER_PHOTON_PREFIX_DEPTH
+    if (data.photonPrefixSlot != kEmptyPrefix)
+    {
+        PhotonPrefixHit hit = {uint4(kMissPrefix, 0u, 0u, 0u), WorldRayOrigin(), WorldRayDirection(), float2(0.f), 0.f};
+        gPhotonPrefixHits[data.photonPrefixSlot] = hit;
+    }
+#endif
+    terminateMiss(data);
+}
+
+void shadePhotonHit(inout RayData data, GeometryInstanceID instanceID, uint primitive, BuiltInTriangleIntersectionAttributes attribs, float3 direction)
+{
+#if HRENDER_PLANAR_GLOBAL
+    // Diffuse arrivals reuse the primitive slot after the optical prefix ends.
+    data.beamPrimitive = primitive;
+#endif
+    VertexData vertex = getVertexData(instanceID, primitive, attribs);
     uint materialID = gScene.getMaterialID(instanceID);
-    ShadingData sd = gScene.materials.prepareShadingData(vertex, materialID, -WorldRayDirection());
+    ShadingData sd = gScene.materials.prepareShadingData(vertex, materialID, -direction);
     uint hints = (uint)MaterialInstanceHints::AdjustShadingNormal;
     let material = gScene.materials.getMaterialInstance(sd, ExplicitLodTextureSampler(0.f), hints);
 #if HRENDER_PREPARED_MATERIAL
@@ -584,7 +637,7 @@ void closestHit(inout RayData data : SV_RayPayload, BuiltInTriangleIntersectionA
     {
         data.beamEta=sample.isLobe(LobeType::Transmission) ? transportEta(sd) : -1.f;
         data.beamInstance=instanceID.index;
-        data.beamPrimitive=PrimitiveIndex();
+        data.beamPrimitive=primitive;
         data.beamBary=f32tof16(attribs.barycentrics.x)|(f32tof16(attribs.barycentrics.y)<<16u);
     }
 #endif
@@ -608,6 +661,20 @@ void closestHit(inout RayData data : SV_RayPayload, BuiltInTriangleIntersectionA
     }
 }
 
+[shader("closesthit")]
+void closestHit(inout RayData data : SV_RayPayload, BuiltInTriangleIntersectionAttributes attribs : SV_IntersectionAttributes)
+{
+#if HRENDER_PHOTON_PREFIX_DEPTH
+    if (data.photonPrefixSlot != kEmptyPrefix)
+    {
+        PhotonPrefixHit hit = {uint4(InstanceIndex(), GeometryIndex(), PrimitiveIndex(), HitKind()),
+            WorldRayOrigin(), WorldRayDirection(), attribs.barycentrics, RayTCurrent()};
+        gPhotonPrefixHits[data.photonPrefixSlot] = hit;
+    }
+#endif
+    shadePhotonHit(data, getGeometryInstanceID(), PrimitiveIndex(), attribs, WorldRayDirection());
+}
+
 [shader("anyhit")]
 void anyHit(inout RayData data : SV_RayPayload, BuiltInTriangleIntersectionAttributes attribs : SV_IntersectionAttributes)
 {
@@ -621,6 +688,23 @@ void rayGen()
 {
     uint2 launchIndex = DispatchRaysIndex().xy;
     uint2 launchDim = DispatchRaysDimensions().xy;
+#if HRENDER_PHOTON_PREFIX_DEPTH
+    uint prefixBase = kEmptyPrefix;
+    uint physicalRay = launchIndex.y * launchDim.x + launchIndex.x;
+    bool mainDispatch = gGuidePhase == 2u;
+#if HRENDER_COMPACT_PHOTON_TAIL
+    mainDispatch = mainDispatch && gPhotonContinuationPhase == 0u;
+#endif
+    if (mainDispatch && physicalRay < gPhotonPrefixRays)
+    {
+        prefixBase = physicalRay * HRENDER_PHOTON_PREFIX_DEPTH;
+        if (!gPhotonPrefixReady)
+        {
+            [unroll] for (uint depth = 0u; depth < HRENDER_PHOTON_PREFIX_DEPTH; ++depth)
+                gPhotonPrefixHits[prefixBase + depth].geometry.x = kEmptyPrefix;
+        }
+    }
+#endif
 #if HRENDER_SURFACE_BOUNDARY == 7
     uint pilotSample=0u;
     if(gGuidePhase==1u)
@@ -634,146 +718,189 @@ void rayGen()
         launchIndex=uint2((block*16u)%launchDim.x+within%16u,(block*16u/launchDim.x)*16u+within/16u);
     }
 #endif
-    int lightIndex = gLightSample[launchIndex];
-    if (lightIndex == 0) return;
-    countEvent(0);
     RayData data;
-    data.thp = float3(1.f);
-    data.origin = float3(0.f);
-    data.terminated = false;
-    data.direction = float3(0.f);
-    data.diffuseHit = false;
-    data.normal = float3(0.f);
-    uint seed = makeSeed(launchIndex.y * launchDim.x + launchIndex.x + gRandomSeed);
-#if HRENDER_SURFACE_BOUNDARY == 7
-    if(gGuidePhase==1u) seed=nearGuideHash(seed^0x68bc21ebu^(pilotSample*0x9e3779b9u));
+    RayDesc ray;
+    float3 lightFlux;
+    uint seed = 0u;
+    bool analytic = false;
+    uint lightID = 0u;
+    uint guideBin = 0u;
+    uint diffuseEvents = 0u;
+    uint startBounce = 0u;
+#if HRENDER_CAUSTIC_FOOTPRINT
+    CausticBeam beam = {};
 #endif
-    data.sg = HRenderPhotonGenerator(launchIndex, seed + gFrameCount);
+#if HRENDER_STRUCTURED_CAUSTICS
+    uint2 meshCell = uint2(0u);
+#endif
+#if HRENDER_COMPACT_PHOTON_TAIL
+    if (gPhotonContinuationPhase != 0u)
+    {
+        uint slot = launchIndex.y * launchDim.x + launchIndex.x;
+        uint capacity, stride;
+        gPhotonContinuations.GetDimensions(capacity, stride);
+        if (slot >= min(gPhotonContinuationCount.Load(0u), capacity)) return;
+        PhotonContinuation continuation = gPhotonContinuations[slot];
+        data.terminated = false;
+        data.sg = continuation.generator;
+        data.thp = continuation.throughput;
+        ray.Origin = continuation.origin;
+        ray.Direction = continuation.direction;
+        lightFlux = continuation.lightFlux;
+        diffuseEvents = continuation.diffuseEvents;
+        startBounce = gPhotonSplitDepth;
+    }
+    else
+#endif
+    {
+#if HRENDER_ORDER_PHOTON_EMISSION
+        if (gGuidePhase != 1u) launchIndex = orderedEmissionIndex(launchIndex, launchDim);
+#endif
+        int lightIndex = gLightSample[launchIndex];
+        if (lightIndex == 0) return;
+        countEvent(0);
+        data.thp = float3(1.f);
+        data.origin = float3(0.f);
+        data.terminated = false;
+        data.direction = float3(0.f);
+        data.diffuseHit = false;
+        data.normal = float3(0.f);
+        seed = makeSeed(launchIndex.y * launchDim.x + launchIndex.x + gRandomSeed);
+#if HRENDER_SURFACE_BOUNDARY == 7
+        if(gGuidePhase==1u) seed=nearGuideHash(seed^0x68bc21ebu^(pilotSample*0x9e3779b9u));
+#endif
+        data.sg = HRenderPhotonGenerator(launchIndex, seed + gFrameCount);
 #if HRENDER_REFERENCE_ALIGNMENT & 1
-    if(gGuidePhase==1u) data.sg.ordinal=pilotSample;
+        if(gGuidePhase==1u) data.sg.ordinal=pilotSample;
 #endif
 
-    bool analytic = lightIndex < 0;
-    uint lightID = uint(analytic ? -lightIndex - 1 : lightIndex - 1);
-    float inversePdf = gAnalyticInvPdf;
-    float3 lightPos = float3(0.f);
-    float3 lightDir = float3(0,1,0);
-    float3 lightIntensity = float3(0.f);
-    float lightArea = 1.f;
-    float openingAngle = M_PI;
-    float penumbraAngle = 0.f;
-    uint kind = 0;
-    if (analytic)
-    {
-        if (lightID >= gScene.getLightCount()) return;
-        LightData light = gScene.getLight(lightID);
-        if (light.type != uint(LightType::Point)) return;
-        lightPos = light.posW;
-        lightDir = light.dirW;
-        lightIntensity = light.intensity;
-        openingAngle = light.openingAngle;
-        penumbraAngle = light.penumbraAngle;
-        kind = openingAngle < M_PI * 0.5f ? 2u : 0u;
-    }
-    else
-    {
-        LightCollection collection = gScene.lightCollection;
-        uint photonCount = gNumPhotonsPerEmissive[lightID];
-        if (photonCount == 0) return;
-        inversePdf = 1.f / float(photonCount);
-        EmissiveTriangle triangle = collection.getTriangle(lightID);
-        float3 barycentrics = sample_triangle(sampleNext2D(data.sg));
-        lightPos = triangle.getPosition(barycentrics);
-        lightDir = triangle.normal;
-        lightArea = triangle.area;
-        lightIntensity = gScene.materials.evalEmissive(triangle.materialID, triangle.getTexCoord(barycentrics)) * gEmissiveScale;
-        kind = 1;
-    }
-    // E 直接使用同一高维点集的发射维度，不能再套入相关的二维格编号。
-    const bool useEmissionStrata=(HRENDER_REFERENCE_ALIGNMENT&1)==0 && gStratifiedEmission != 0u && analytic &&
-        gPhotonsPerAnalytic > 1u && (kind == 0u || penumbraAngle == 0.f);
-    float3 random;
+        analytic = lightIndex < 0;
+        lightID = uint(analytic ? -lightIndex - 1 : lightIndex - 1);
+        float inversePdf = gAnalyticInvPdf;
+        float3 lightPos = float3(0.f);
+        float3 lightDir = float3(0,1,0);
+        float3 lightIntensity = float3(0.f);
+        float lightArea = 1.f;
+        float openingAngle = M_PI;
+        float penumbraAngle = 0.f;
+        uint kind = 0;
+        if (analytic)
+        {
+            if (lightID >= gScene.getLightCount()) return;
+            LightData light = gScene.getLight(lightID);
+            if (light.type != uint(LightType::Point)) return;
+            lightPos = light.posW;
+            lightDir = light.dirW;
+            lightIntensity = light.intensity;
+            openingAngle = light.openingAngle;
+            penumbraAngle = light.penumbraAngle;
+            kind = openingAngle < M_PI * 0.5f ? 2u : 0u;
+        }
+        else
+        {
+            LightCollection collection = gScene.lightCollection;
+            uint photonCount = gNumPhotonsPerEmissive[lightID];
+            if (photonCount == 0) return;
+            inversePdf = 1.f / float(photonCount);
+            EmissiveTriangle triangle = collection.getTriangle(lightID);
+            float3 barycentrics = sample_triangle(sampleNext2D(data.sg));
+            lightPos = triangle.getPosition(barycentrics);
+            lightDir = triangle.normal;
+            lightArea = triangle.area;
+            lightIntensity = gScene.materials.evalEmissive(triangle.materialID, triangle.getTexCoord(barycentrics)) * gEmissiveScale;
+            kind = 1;
+        }
+        // E 直接使用同一高维点集的发射维度，不能再套入相关的二维格编号。
+        const bool useEmissionStrata=(HRENDER_REFERENCE_ALIGNMENT&1)==0 && gStratifiedEmission != 0u && analytic &&
+            gPhotonsPerAnalytic > 1u && (kind == 0u || penumbraAngle == 0.f);
+        float3 random;
 #if HRENDER_PATH_SEQUENCE == 1
-    if(useEmissionStrata)
-    {
-        // 分层编号已由调度布局决定，不能再用相关的 Sobol 坐标作层内抖动。
-        // 保留原发射点集，只对后续路径使用低差异序列；维度仍推进三次。
-        SampleGenerator emission=SampleGenerator(launchIndex,seed+gFrameCount);
-        random=sampleNext3D(emission);
-        data.sg.skip();data.sg.skip();data.sg.skip();
-    }
-    else
+        if(useEmissionStrata)
+        {
+            // 分层编号已由调度布局决定，不能再用相关的 Sobol 坐标作层内抖动。
+            // 保留原发射点集，只对后续路径使用低差异序列；维度仍推进三次。
+            SampleGenerator emission=SampleGenerator(launchIndex,seed+gFrameCount);
+            random=sampleNext3D(emission);
+            data.sg.skip();data.sg.skip();data.sg.skip();
+        }
+        else
 #endif
-        random=sampleNext3D(data.sg);
-    if (useEmissionStrata)
-    {
-        // Inverse of createLightSamples()'s 16x16 tile mapping. Analytic sources
-        // occupy equal contiguous logical quotas even when scene light IDs skip.
-        uint logical = ((launchIndex.y / 16u) * (launchDim.x / 16u) + launchIndex.x / 16u) * 256u
-                     + (launchIndex.y % 16u) * 16u + launchIndex.x % 16u;
-        random.xy = stratifyEmission(logical % gPhotonsPerAnalytic, gPhotonsPerAnalytic, random.xy);
-    }
-    float guideDensity=1.f;
+            random=sampleNext3D(data.sg);
+        if (useEmissionStrata)
+        {
+            // Inverse of createLightSamples()'s 16x16 tile mapping. Analytic sources
+            // occupy equal contiguous logical quotas even when scene light IDs skip.
+            uint logical = ((launchIndex.y / 16u) * (launchDim.x / 16u) + launchIndex.x / 16u) * 256u
+                         + (launchIndex.y % 16u) * 16u + launchIndex.x % 16u;
+            random.xy = stratifyEmission(logical % gPhotonsPerAnalytic, gPhotonsPerAnalytic, random.xy);
+        }
+        float guideDensity=1.f;
 #if HRENDER_SURFACE_BOUNDARY == 7
-    uint2 guideCell=min(uint2(random.xy*64.f),uint2(63u));
-    uint guideBin=guideCell.y*64u+guideCell.x;
-    if(analytic && gGuidePhase==2u) random.xy=nearGuideSample(random.xy,lightID,guideDensity);
+        uint2 guideCell=min(uint2(random.xy*64.f),uint2(63u));
+        guideBin=guideCell.y*64u+guideCell.x;
+        if(analytic && gGuidePhase==2u) random.xy=nearGuideSample(random.xy,lightID,guideDensity);
 #endif
-    float directionPdf = 0.f;
-    float3 direction;
-    if (kind == 0)
-    {
-        direction = sample_sphere(random.xy);
-        directionPdf = M_1_4PI;
-    }
-    else if (kind == 1) direction = sample_cosine_hemisphere_polar(random.xy, directionPdf);
-    else
-    {
-        float cosine = cos(openingAngle - penumbraAngle * random.z);
-        direction = sample_cone(random.xy, cosine);
-        directionPdf = 1.f / max(1e-20f, M_2PI * (1.f - cosine));
-    }
-    direction = toWorld(lightDir, direction);
-    float3 lightFlux = lightIntensity * inversePdf;
-    if (!analytic) lightFlux *= abs(dot(lightDir, direction)) * lightArea;
+        float directionPdf = 0.f;
+        float3 direction;
+        if (kind == 0)
+        {
+            direction = sample_sphere(random.xy);
+            directionPdf = M_1_4PI;
+        }
+        else if (kind == 1) direction = sample_cosine_hemisphere_polar(random.xy, directionPdf);
+        else
+        {
+            float cosine = cos(openingAngle - penumbraAngle * random.z);
+            direction = sample_cone(random.xy, cosine);
+            directionPdf = 1.f / max(1e-20f, M_2PI * (1.f - cosine));
+        }
+        direction = toWorld(lightDir, direction);
+        lightFlux = lightIntensity * inversePdf;
+        if (!analytic) lightFlux *= abs(dot(lightDir, direction)) * lightArea;
 #if HRENDER_SURFACE_FLUX
-    // 解析光源每个包只除本光源的实际配额，不把调度中的空线程算成发射光子。
-    if (analytic) lightFlux = lightIntensity / (float(gPhotonsPerAnalytic) * directionPdf);
-    else lightFlux /= directionPdf;
+        // 解析光源每个包只除本光源的实际配额，不把调度中的空线程算成发射光子。
+        if (analytic) lightFlux = lightIntensity / (float(gPhotonsPerAnalytic) * directionPdf);
+        else lightFlux /= directionPdf;
 #else
-    lightFlux /= analytic ? float(launchDim.x * launchDim.y) * directionPdf : directionPdf;
+        lightFlux /= analytic ? float(launchDim.x * launchDim.y) * directionPdf : directionPdf;
 #endif
-    lightFlux/=guideDensity;
-    if (!all(isfinite(lightFlux))) { countEvent(6); return; }
-    RayDesc ray;
-    ray.Origin = lightPos + 0.01f * direction;
-    ray.Direction = direction;
+        lightFlux/=guideDensity;
+        if (!all(isfinite(lightFlux))) { countEvent(6); return; }
+        ray.Origin = lightPos + 0.01f * direction;
+        ray.Direction = direction;
+#if HRENDER_CAUSTIC_FOOTPRINT
+        beam=emittedBeam(direction,analytic && gGuidePhase==2u && gEnableCaustic ?
+            1.f/(float(gPhotonsPerAnalytic)*directionPdf*guideDensity) : 0.f);
+        beam.originU=.01f*beam.directionU;
+        beam.originV=.01f*beam.directionV;
+#endif
+#if HRENDER_STRUCTURED_CAUSTICS
+        if(analytic && lightID==gStructuredLightID && kind==2u)
+        {
+            uint2 cell=min(uint2(random.xy*float(gStructuredResolution)),uint2(gStructuredResolution-1u));
+            meshCell=gStructuredCells[cell.y*gStructuredResolution+cell.x];
+        }
+#endif
+    }
     ray.TMin = 0.01f;
     ray.TMax = 1000.f;
-#if HRENDER_CAUSTIC_FOOTPRINT
-    CausticBeam beam=emittedBeam(direction,analytic && gGuidePhase==2u && gEnableCaustic ?
-        1.f/(float(gPhotonsPerAnalytic)*directionPdf*guideDensity) : 0.f);
-    beam.originU=.01f*beam.directionU;
-    beam.originV=.01f*beam.directionV;
-#endif
     bool wasSpecular = false;
 #if HRENDER_STRUCTURED_CAUSTICS
-    uint2 meshCell=uint2(0u);
-    if(analytic && lightID==gStructuredLightID && kind==2u)
-    {
-        uint2 cell=min(uint2(random.xy*float(gStructuredResolution)),uint2(gStructuredResolution-1u));
-        meshCell=gStructuredCells[cell.y*gStructuredResolution+cell.x];
-    }
     bool firstTransmission=false;
 #endif
-    uint diffuseEvents = 0u;
+#if HRENDER_QUARTER_DIFFUSE_TAIL
+    float tailWeight = 1.f;
+#endif
 #if HRENDER_PHOTON_DIAGNOSTICS
     bool specularAfterDiffuse=false;
 #endif
     [loop]
-    for (uint bounce = 0; bounce < gMaxRecursion && !data.terminated; ++bounce)
+    for (uint bounce = startBounce; bounce < gMaxRecursion && !data.terminated; ++bounce)
     {
         float3 photonFlux = lightFlux * data.thp;
+#if HRENDER_QUARTER_DIFFUSE_TAIL
+        photonFlux *= tailWeight;
+#endif
 #if HRENDER_SCATTER_SAMPLING
 #if HRENDER_SCATTER_SAMPLING == 3
         data.scatterBounce=diffuseEvents;
@@ -784,7 +911,58 @@ void rayGen()
 #if HRENDER_CAUSTIC_FOOTPRINT
         data.beamEta=0.f;
 #endif
+#if HRENDER_PHOTON_PREFIX_DEPTH
+        bool reusedPrefix = false;
+        data.photonPrefixSlot = kEmptyPrefix;
+        if (analytic && prefixBase != kEmptyPrefix && bounce < HRENDER_PHOTON_PREFIX_DEPTH)
+        {
+            uint slot = prefixBase + bounce;
+            if (gPhotonPrefixReady)
+            {
+                PhotonPrefixHit cached = gPhotonPrefixHits[slot];
+                // 发射和 BSDF 仍在本帧求值。只在原点和方向逐位一致时复用几何命中。
+                reusedPrefix = cached.geometry.x != kEmptyPrefix && all(asuint(cached.origin) == asuint(ray.Origin)) &&
+                    all(asuint(cached.direction) == asuint(ray.Direction));
+                if (reusedPrefix)
+                {
+                    if (cached.geometry.x == kMissPrefix) terminateMiss(data);
+                    else
+                    {
+                        BuiltInTriangleIntersectionAttributes attributes = {cached.barycentrics};
+                        RayDesc hitRay = ray;
+                        hitRay.TMax = cached.distance;
+                        HitObject hit = HitObject::MakeHit(gScene.rtAccel, cached.geometry.x, cached.geometry.y,
+                            cached.geometry.z, cached.geometry.w, 0u, rayTypeCount, hitRay, attributes);
+                        HitObject::Invoke(gScene.rtAccel, hit, data);
+                    }
+                }
+            }
+            if (!reusedPrefix) data.photonPrefixSlot = slot;
+            countPhotonPrefix(slot, bounce, reusedPrefix);
+        }
+        if (!reusedPrefix)
+        {
+#endif
+#if HRENDER_INLINE_PHOTON_TRACE
+        float hitT;
+        HitInfo hit = traceSceneRay<1>(Ray(ray.Origin, ray.Direction, ray.TMin, ray.TMax), hitT, RAY_FLAG_NONE, 0xffu, false);
+        if (hit.isValid())
+        {
+            TriangleHit triangle = hit.getTriangleHit();
+            BuiltInTriangleIntersectionAttributes attributes = {triangle.barycentrics};
+            shadePhotonHit(data, triangle.instanceID, triangle.primitiveIndex, attributes, ray.Direction);
+        }
+        else terminateMiss(data);
+#elif HRENDER_PHOTON_SER
+        HitObject hit = HitObject::TraceRay(gScene.rtAccel, 0, 0xff, 0, rayTypeCount, 0, ray, data);
+        ReorderThread(hit, uint(diffuseEvents != 0u), 1u);
+        HitObject::Invoke(gScene.rtAccel, hit, data);
+#else
         TraceRay(gScene.rtAccel, 0, 0xff, 0, rayTypeCount, 0, ray, data);
+#endif
+#if HRENDER_PHOTON_PREFIX_DEPTH
+        }
+#endif
 #if HRENDER_PHOTON_DIAGNOSTICS
         bool lostArrival = data.terminated && data.rejectedDiffuseReceiver;
 #if HRENDER_INDEPENDENT_DEPOSIT
@@ -853,7 +1031,17 @@ void rayGen()
 #elif HRENDER_GLOBAL_COMPONENT == 2
             globalSelected = bounce != 0u;
 #endif
-            if ((wasSpecular && gEnableCaustic) || (!wasSpecular && gEnableGlobal && globalSelected))
+            bool storedTerminalBeam = false;
+#if HRENDER_DEFER_TERMINAL_CAUSTIC
+            if (wasSpecular && gEnableCaustic) storedTerminalBeam = depositWorldBeam(data, beam, photonFlux) >= 1.f;
+#endif
+            bool storedPlanarGlobal = false;
+#if HRENDER_PLANAR_GLOBAL
+            if (!wasSpecular && gEnableGlobal && globalSelected)
+                storedPlanarGlobal = depositPlanarGlobal(data.diffuseHit - 1u, data.beamPrimitive, data.origin, data.normal,
+                    photonFlux / gGlobalRejection);
+#endif
+            if (!storedTerminalBeam && !storedPlanarGlobal && ((wasSpecular && gEnableCaustic) || (!wasSpecular && gEnableGlobal && globalSelected)))
             {
                 if (!wasSpecular) photonFlux /= gGlobalRejection;
                 // V3让全部Global使用表面支持；首跳D不再和焦散共用稀疏窄核。
@@ -871,7 +1059,9 @@ void rayGen()
                 float4 projected = mul(viewProjMat, float4(depositPosition, 1.f));
 #if HRENDER_WORLD_FOOTPRINT
                 // 仅替代 L-T-D 主表面的这一份焦散。Global、图表、反射和多次镜面路径仍沉积。
-#if HRENDER_STRUCTURED_CAUSTICS
+#if HRENDER_DEFER_TERMINAL_CAUSTIC
+                float primaryBeamWeight = 0.f; // 包容量不足才在这里执行点光子回退。
+#elif HRENDER_STRUCTURED_CAUSTICS
                 bool meshReplaces=wasSpecular && bounce==1u && firstTransmission && meshCell.x==data.diffuseHit;
                 float primaryBeamWeight=meshReplaces?1.f:(wasSpecular?depositWorldBeam(data,beam,photonFlux):0.f);
 #else
@@ -912,17 +1102,8 @@ void rayGen()
                         uint boundaryCell=0xffffffffu;
                         if(!accepted)
                         {
-                            uint address=boundaryAddress(pixel,screenDim);
-                            [unroll] for(uint lane=0;lane<kBoundaryLanes;++lane)
-                            {
-                                uint page=gBoundaryPageIDs[address+lane];
-                                if(page==0xffffffffu) continue;
-                                GameReceiver r=boundaryPatchReceiver(gBoundaryPatches[page]);
-                                uint cell=page*64u+(pixel.y%8u)*8u+pixel.x%8u;
-                                if(gBoundaryCells[cell].area>0.f && gameSameSurface(r.position,r.normal,r.instanceID,
-                                    data.origin,data.normal,arrivalInstance,r.footprint,32.f))
-                                {boundaryCell=cell;accepted=true;break;}
-                            }
+                            boundaryCell = boundaryDepositCell(pixel, data.origin, data.normal, arrivalInstance);
+                            accepted = boundaryCell != ~0u;
                         }
 #endif
 #if HRENDER_GAME_SURFACE
@@ -997,6 +1178,15 @@ void rayGen()
         if (diffuse) beam.active=false;
 #endif
         if (data.terminated) break; // A valid arrival can outlive an invalid next-direction sample.
+#if HRENDER_QUARTER_DIFFUSE_TAIL
+        if (diffuse && diffuseEvents == 1u)
+        {
+            // The first diffuse deposit is already written. Select its tail
+            // independently without shifting BSDF or roulette dimensions.
+            if ((nearGuideHash(seed ^ 0x3c79ac49u) & 3u) != 0u) break;
+            tailWeight = 4.f; // Correct later deposits without changing their base roulette.
+        }
+#endif
         float survival = min(1.f, max(0.f, luminance(data.thp)));
         // Keep the light-to-first-diffuse caustic prefix unchanged. Only the
         // continuation after a diffuse event uses the alternative RR policy.
@@ -1022,5 +1212,24 @@ void rayGen()
         ray.Origin = data.origin;
 #endif
         ray.Direction = data.direction;
+#if HRENDER_COMPACT_PHOTON_TAIL
+        // 保留原路径的光通量、随机序列和剩余深度。纯镜面前缀留在首批。
+        if (gPhotonContinuationPhase == 0u && gGuidePhase != 1u && diffuseEvents != 0u &&
+            bounce + 1u == gPhotonSplitDepth && gPhotonSplitDepth < gMaxRecursion)
+        {
+            uint first = 0u;
+            uint count = WaveActiveCountBits(true);
+            if (WaveIsFirstLane()) gPhotonContinuationCount.InterlockedAdd(0u, count, first);
+            uint slot = WaveReadLaneFirst(first) + WavePrefixCountBits(true);
+            uint capacity, stride;
+            gPhotonContinuations.GetDimensions(capacity, stride);
+            if (slot < capacity)
+            {
+                PhotonContinuation continuation = {ray.Origin, ray.Direction, data.thp, lightFlux, data.sg, diffuseEvents};
+                gPhotonContinuations[slot] = continuation;
+                return;
+            }
+        }
+#endif
     }
 }

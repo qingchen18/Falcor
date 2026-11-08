@@ -1,5 +1,8 @@
 #include "Boundary.slangh"
-cbuffer PerFrame { uint2 screenDim; uint capacity; float4x4 viewProjMat; float3 chartCenter; float chartSide; uint allocationDomain; };
+#if HRENDER_PLANAR_GLOBAL
+#include "PlanarGlobalAtlas.slangh"
+#endif
+cbuffer PerFrame { uint2 screenDim; uint capacity; float4x4 viewProjMat; float3 chartCenter; float chartSide; uint allocationDomain; uint cacheGeneration; };
 Texture2D<float4> gPosW,gTerminalNormal,gReceiverPosition,gReceiverNormal;
 Texture2D<uint2> gTerminalSurface,gReceiverSurface;
 #if HRENDER_SURFACE_BOUNDARY >= 6
@@ -9,6 +12,49 @@ RWStructuredBuffer<uint> gBoundaryOwners,gBoundaryPageIDs,gBoundaryAllocator;
 RWStructuredBuffer<BoundaryPatch> gBoundaryPatches;
 StructuredBuffer<BoundaryPrimaryTile> gBoundaryPrimaryTiles;
 RWStructuredBuffer<uint2> gBoundaryDemand;
+#if HRENDER_INDEXED_BOUNDARY_DEPOSITS
+RWStructuredBuffer<uint> gBoundaryDepositKeys;
+#endif
+
+uint claimBoundaryPage(uint address, uint slots, uint owner, GameReceiver receiver)
+{
+    [unroll] for (uint lane = 0; lane < (HRENDER_SURFACE_BOUNDARY >= 3 ? kBoundaryWorldLanes : kBoundaryLanes); ++lane)
+    {
+        if (lane >= slots) break;
+        uint slot = address + lane;
+        uint previous;
+#if HRENDER_GLOBAL_PAGE_HALO
+        // Once installed, owners only decrease. A populated slot doesn't
+        // need another compare-exchange, and a higher owner can't replace it.
+        previous = gBoundaryOwners[slot];
+        if (previous == 0xffffffffu)
+#endif
+            InterlockedCompareExchange(gBoundaryOwners[slot], 0xffffffffu, owner, previous);
+        if (previous == 0xffffffffu) return slot;
+        GameReceiver other = boundaryTerminal(previous & ~kGrazingReceiverBit, screenDim, gPosW, gTerminalNormal, gTerminalSurface);
+        if (!boundarySamePlane(receiver, other)) continue;
+#if HRENDER_GLOBAL_PAGE_HALO
+        if (owner < previous)
+#endif
+            InterlockedMin(gBoundaryOwners[slot], owner);
+        return slot;
+    }
+    return 0xffffffffu;
+}
+
+void markBoundaryDemand(uint slot, int2 tile, int2 base, int2 center, bool world)
+{
+    [unroll] for (int y = 0; y < 2; ++y)
+    [unroll] for (int x = 0; x < 2; ++x)
+    {
+        int2 pixel = boundaryClampPatchPixel(base + int2(x, y), center, screenDim, world);
+        if (all(pixel / 8 == tile))
+        {
+            uint bit = (uint(pixel.y) % 8u) * 8u + uint(pixel.x) % 8u;
+            InterlockedOr(gBoundaryDemand[slot][bit / 32u], 1u << (bit % 32u));
+        }
+    }
+}
 
 void registerReceiver(uint owner,GameReceiver r,bool world,float2 gridCoordinate,bool near,uint multiplicity=1u)
 {
@@ -29,33 +75,79 @@ void registerReceiver(uint owner,GameReceiver r,bool world,float2 gridCoordinate
                 abs(dot(r.position,primary.normal)-primary.planeDistance)<=max(2e-5f,r.footprint*.05f)) continue;
         }
         uint address=boundaryPatchAddress(uint2(t*8),screenDim,world);
-        uint stored=0xffffffffu;
         uint slots=world?kBoundaryWorldLanes:kBoundaryLanes;
-        [unroll] for(uint lane=0;lane<(HRENDER_SURFACE_BOUNDARY>=3?kBoundaryWorldLanes:kBoundaryLanes);++lane)
-        {
-            if(lane>=slots) break;
-            uint previous;
-            InterlockedCompareExchange(gBoundaryOwners[address+lane],0xffffffffu,owner,previous);
-            if(previous==0xffffffffu) {stored=address+lane;break;}
-            GameReceiver other=boundaryTerminal(previous & ~kGrazingReceiverBit,screenDim,gPosW,gTerminalNormal,gTerminalSurface);
-            if(boundarySamePlane(r,other)) {InterlockedMin(gBoundaryOwners[address+lane],owner);stored=address+lane;break;}
-        }
+        uint stored = claimBoundaryPage(address, slots, owner, r);
         if(stored==0xffffffffu) InterlockedAdd(gBoundaryAllocator[1],multiplicity);
-        else
-        {
-            [unroll] for(int qy=0;qy<2;++qy)
-            [unroll] for(int qx=0;qx<2;++qx)
-            {
-                int2 q=boundaryClampPatchPixel(base+int2(qx,qy),center,screenDim,world);
-                if(all(q/8==t))
-                {
-                    uint bit=(uint(q.y)%8u)*8u+uint(q.x)%8u;
-                    InterlockedOr(gBoundaryDemand[stored][bit/32u],1u<<(bit%32u));
-                }
-            }
-        }
+        else markBoundaryDemand(stored, t, base, center, world);
     }
 }
+
+#if HRENDER_GLOBAL_PAGE_HALO
+bool registerNearSeed(uint owner, GameReceiver receiver, float2 coordinate, uint multiplicity)
+{
+    int2 center = int2(coordinate);
+    if (any(center < 0) || any(center >= int2(boundaryGridDimensions(screenDim, true)))) return false;
+    int2 tile = center / 8;
+    receiver.footprint = boundaryChartFootprint(receiver.normal, chartSide, true);
+    uint address = boundaryPatchAddress(uint2(center), screenDim, true);
+    uint slot = claimBoundaryPage(address, kBoundaryWorldLanes, owner, receiver);
+    if (slot == 0xffffffffu) return false;
+
+    // Before allocation the page-ID buffer is a read-only seed list for
+    // expandNear. Only exactly coplanar centers may share an expansion.
+    uint seed = gBoundaryPageIDs[slot];
+    if (seed == 0xffffffffu)
+        InterlockedCompareExchange(gBoundaryPageIDs[slot], 0xffffffffu, owner, seed);
+    if (seed != 0xffffffffu)
+    {
+        GameReceiver other = boundaryTerminal(seed & ~kGrazingReceiverBit, screenDim, gPosW, gTerminalNormal, gTerminalSurface);
+        if (other.instanceID != receiver.instanceID || any(other.normal != receiver.normal) ||
+            dot(other.position - receiver.position, receiver.normal) != 0.f) return false;
+        if (owner < seed) InterlockedMin(gBoundaryPageIDs[slot], owner);
+    }
+
+    int2 base = int2(floor(coordinate - .5f));
+    int2 first = boundaryClampPatchPixel(base, center, screenDim, true) / 8;
+    int2 last = boundaryClampPatchPixel(base + 1, center, screenDim, true) / 8;
+    for (int y = first.y; y <= last.y; ++y)
+    for (int x = first.x; x <= last.x; ++x)
+    {
+        int2 target = int2(x, y);
+        uint targetSlot = slot;
+        if (any(target != tile))
+            targetSlot = claimBoundaryPage(boundaryPatchAddress(uint2(target * 8), screenDim, true),
+                                           kBoundaryWorldLanes, owner, receiver);
+        if (targetSlot == 0xffffffffu) InterlockedAdd(gBoundaryAllocator[1], multiplicity);
+        else markBoundaryDemand(targetSlot, target, base, center, true);
+    }
+    return true;
+}
+
+[numthreads(64, 1, 1)]
+void expandNear(uint3 id : SV_DispatchThreadID)
+{
+    const uint across = kBoundaryNearCubeSide / 8u;
+    const uint rowBase = 6u * kBoundaryCubeSide;
+    if (id.x >= 6u * across * across * kBoundaryWorldLanes) return;
+    uint firstNear = boundaryPatchAddress(uint2(0u, rowBase), screenDim, true);
+    uint owner = gBoundaryPageIDs[firstNear + id.x];
+    if (owner == 0xffffffffu) return;
+
+    uint index = id.x / kBoundaryWorldLanes;
+    int2 tile = int2(index % across, index / across + rowBase / 8u);
+    GameReceiver receiver = boundaryTerminal(owner & ~kGrazingReceiverBit, screenDim, gPosW, gTerminalNormal, gTerminalSurface);
+    receiver.footprint = boundaryChartFootprint(receiver.normal, chartSide, true);
+    [loop] for (int y = -1; y <= 1; ++y)
+    [loop] for (int x = -1; x <= 1; ++x)
+    {
+        int2 target = tile + int2(x, y);
+        if ((x == 0 && y == 0) || !boundaryPatchPixelValid(target * 8, tile * 8, screenDim, true)) continue;
+        uint slot = claimBoundaryPage(boundaryPatchAddress(uint2(target * 8), screenDim, true),
+                                      kBoundaryWorldLanes, owner, receiver);
+        if (slot == 0xffffffffu) InterlockedAdd(gBoundaryAllocator[1], 1u);
+    }
+}
+#endif
 
 #if HRENDER_SURFACE_BOUNDARY == 7
 void registerNearWave(uint owner,GameReceiver r,float2 coordinate,uint2 local,uint ownerFlag)
@@ -80,6 +172,9 @@ void registerNearWave(uint owner,GameReceiver r,float2 coordinate,uint2 local,ui
     uint representative=groupBase+(minimum/8u)*screenDim.x+minimum%8u;
     GameReceiver selected=boundaryTerminal(representative,screenDim,gPosW,gTerminalNormal,gTerminalSurface);
     uint multiplicity=countbits(mask.x)+countbits(mask.y)+countbits(mask.z)+countbits(mask.w);
+#if HRENDER_GLOBAL_PAGE_HALO
+    if (registerNearSeed(representative | ownerFlag, selected, coordinate, multiplicity)) return;
+#endif
     registerReceiver(representative|ownerFlag,selected,true,coordinate,true,multiplicity);
 }
 #endif
@@ -131,8 +226,20 @@ void tag(uint3 id:SV_DispatchThreadID)
         ownerFlag=near ? 0u : kGrazingReceiverBit;
         near=boundaryGlobalWeight(r,chartSide,viewProjMat,screenDim,nearWeight)>0.f;
     }
+#if HRENDER_GLOBAL_REFRACTED_SUPPORT
+    else if (primary)
+    {
+        // 新增块只用于后续 Global 的密度估计，优先级与掠射补充块相同。
+        ownerFlag = kGrazingReceiverBit;
+        near = boundaryRefractedGlobalWeight(r, id.xy, chartSide, screenDim, gPosW, gTerminalNormal,
+                                             gTerminalSurface, gCameraPath) > 0.f;
+    }
 #endif
 #endif
+#endif
+#endif
+#if HRENDER_PLANAR_GLOBAL
+    if (globalAtlasSupports(r.instanceID)) near = false;
 #endif
     if(primary && !near) return;
     if(world) gridCoordinate=boundaryChartCoordinate(r.position,r.normal,chartCenter,chartSide);
@@ -197,6 +304,9 @@ void allocate(uint3 id:SV_DispatchThreadID)
     gBoundaryPageIDs[id.x]=page;
     if(world) InterlockedOr(gBoundaryAllocator[2],near?2u:1u);
     GameReceiver r=boundaryTerminal(owner & ~kGrazingReceiverBit,screenDim,gPosW,gTerminalNormal,gTerminalSurface);
+#if HRENDER_INDEXED_BOUNDARY_DEPOSITS
+    InterlockedOr(gBoundaryDepositKeys[id.x / 4u], boundaryInstanceKey(r.instanceID) << ((id.x % 4u) * 8u));
+#endif
 #if HRENDER_SURFACE_BOUNDARY>=3
     if(world) r.footprint=boundaryChartFootprint(r.normal,chartSide,near);
 #endif
@@ -204,3 +314,40 @@ void allocate(uint3 id:SV_DispatchThreadID)
     patch.position=r.position;patch.normal=r.normal;patch.instanceID=r.instanceID;patch.footprint=r.footprint;
     gBoundaryPatches[page]=patch;
 }
+
+#if HRENDER_BOUNDARY_GEOMETRY_CACHE
+RWStructuredBuffer<BoundaryGeometryCacheEntry> gBoundaryGeometryCache;
+RWStructuredBuffer<uint> gBoundaryCacheFlags, gBoundaryCacheCounters;
+
+[numthreads(64, 1, 1)]
+void prepareGeometryCache(uint3 id : SV_DispatchThreadID)
+{
+    uint page = id.x;
+    if (page >= min(capacity, gBoundaryAllocator[0])) return;
+    BoundaryPatch patch = gBoundaryPatches[page];
+    if (!boundaryWorldPatch(patch, screenDim))
+    {
+        gBoundaryCacheFlags[page] = 0u;
+        return;
+    }
+
+    uint slot = patch.tableAddress - boundaryWorldBase(screenDim);
+    uint4 geometry = uint4(asuint(patch.normal), patch.instanceID);
+    uint plane = asuint(dot(patch.normal, patch.position));
+    BoundaryGeometryCacheEntry entry = gBoundaryGeometryCache[slot];
+    bool reused = entry.generation == cacheGeneration && entry.plane == plane && all(entry.geometry == geometry);
+    gBoundaryCacheFlags[page] = reused ? 2u : 1u;
+    if (!reused)
+    {
+        BoundaryGeometryCacheEntry reset = {geometry, plane, cacheGeneration, uint2(0u)};
+        gBoundaryGeometryCache[slot] = reset;
+    }
+    uint reuseCount = WaveActiveCountBits(reused);
+    uint rebuildCount = WaveActiveCountBits(!reused);
+    if (WaveIsFirstLane())
+    {
+        if (reuseCount) InterlockedAdd(gBoundaryCacheCounters[0], reuseCount);
+        if (rebuildCount) InterlockedAdd(gBoundaryCacheCounters[1], rebuildCount);
+    }
+}
+#endif

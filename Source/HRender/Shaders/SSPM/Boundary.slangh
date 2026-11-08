@@ -13,10 +13,17 @@
 #ifndef HRENDER_REFERENCE_ALIGNMENT
 #define HRENDER_REFERENCE_ALIGNMENT 0
 #endif
+#ifndef HRENDER_GLOBAL_REFRACTED_SUPPORT
+#define HRENDER_GLOBAL_REFRACTED_SUPPORT 0
+#endif
 
 // 只保存本帧缺失表面的有界 8x8 接收块；不缓存光照或重建邻域颜色。
 static const uint kBoundaryLanes = HRENDER_SURFACE_BOUNDARY>=3 ? 8u : 4u;
 static const uint kBoundaryWorldLanes = 8u;
+#if HRENDER_INDEXED_BOUNDARY_DEPOSITS
+// 0 代表空槽。碰撞只会多做一次后续几何校验。
+uint boundaryInstanceKey(uint instanceID) { return 1u + instanceID % 255u; }
+#endif
 static const uint kBoundaryCubeSide = 512u;
 static const uint kBoundaryNearCubeSide = 1024u;
 // 高位标记只服务于掠射面的块，避免扩展接收范围时改变已有灯光引导。
@@ -30,13 +37,23 @@ struct BoundaryPatch
 struct BoundaryPrimaryTile
 {
     float3 normal; uint instanceID;
-    float planeDistance; float footprint; uint valid; uint padding;
+    float planeDistance; float footprint; uint valid; uint occupied;
 };
 struct BoundaryCell
 {
     uint3 narrowBits; float area;
     uint3 indirectBits; uint padding;
 };
+
+#if HRENDER_BOUNDARY_GEOMETRY_CACHE
+struct BoundaryGeometryCacheEntry
+{
+    uint4 geometry; // 位级世界法线、实例 ID
+    uint plane;
+    uint generation;
+    uint2 coverage; // 64 个格点是否属于可达接收面
+};
+#endif
 
 GameReceiver boundaryTerminal(uint owner, uint2 dimensions, Texture2D<float4> positions,
     Texture2D<float4> normals, Texture2D<uint2> surfaces)
@@ -229,5 +246,46 @@ float boundaryGlobalWeight(GameReceiver receiver,float chartSide,float4x4 viewPr
     return original;
 #endif
 }
+
+#if HRENDER_GLOBAL_REFRACTED_SUPPORT && HRENDER_SURFACE_BOUNDARY == 7
+bool boundaryTerminalStep(GameReceiver receiver, int2 pixel, int2 axis, float2 path, uint2 dimensions,
+    Texture2D<float4> positions, Texture2D<float4> normals, Texture2D<uint2> surfaces,
+    Texture2D<float4> cameraPaths, out float3 delta)
+{
+    delta = {};
+    [unroll] for (int sign = 1; sign >= -1; sign -= 2)
+    {
+        int2 q = pixel + sign * axis;
+        if (any(q < 0) || any(q >= int2(dimensions))) continue;
+        if (any(cameraPaths[q].xz != path)) continue;
+        GameReceiver neighbor = boundaryTerminal(uint(q.y) * dimensions.x + uint(q.x), dimensions, positions, normals, surfaces);
+        if (!boundarySamePlane(receiver, neighbor)) continue;
+        delta = (neighbor.position - receiver.position) * float(sign);
+        return true;
+    }
+    return false;
+}
+
+float boundaryRefractedGlobalWeight(GameReceiver receiver, uint2 pixel, float chartSide, uint2 dimensions,
+    Texture2D<float4> positions, Texture2D<float4> normals, Texture2D<uint2> surfaces, Texture2D<float4> cameraPaths)
+{
+    float2 path = cameraPaths[pixel].xz;
+    if (path.y < 1.f || path.x != path.y + 1.f) return 0.f;
+
+    // 透射会改变终点与屏幕坐标的映射。用同接收面、同透射次数的真实终点差分估计像素足迹。
+    float3 dx, dy;
+    if (!boundaryTerminalStep(receiver, int2(pixel), int2(1, 0), path, dimensions, positions, normals, surfaces, cameraPaths, dx) ||
+        !boundaryTerminalStep(receiver, int2(pixel), int2(0, 1), path, dimensions, positions, normals, surfaces, cameraPaths, dy))
+        return 0.f;
+
+    float xx = dot(dx, dx), yy = dot(dy, dy), xy = dot(dx, dy);
+    float longest = sqrt(.5f * (xx + yy + sqrt((xx - yy) * (xx - yy) + 4.f * xy * xy)));
+    float area = length(cross(dx, dy));
+    if (!(longest > 0.f) || !(area > 0.f) || !isfinite(longest) || !isfinite(area)) return 0.f;
+    float cell = boundaryChartFootprint(receiver.normal, chartSide) / 1.41421356f;
+    float shortAxis = area / (longest * cell), longAxis = longest / cell;
+    return (1.f - smoothstep(.25f, .65f, shortAxis)) * (1.f - smoothstep(2.f, 6.f, longAxis));
+}
+#endif
 #endif
 #endif

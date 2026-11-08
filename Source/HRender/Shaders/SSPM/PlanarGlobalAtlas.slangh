@@ -1,0 +1,113 @@
+#ifndef HRENDER_PLANAR_GLOBAL_ATLAS_HEADER
+#define HRENDER_PLANAR_GLOBAL_ATLAS_HEADER
+
+static const uint kGlobalAtlasSide = 256u;
+
+struct GlobalAtlasFace
+{
+    float3 corner;
+    float cellArea;
+    float3 u;
+    uint width;
+    float3 v;
+    uint height;
+    float3 normal;
+    float planeTolerance;
+};
+
+uint globalAtlasCell(uint slice, uint2 cell)
+{
+    return (slice * kGlobalAtlasSide + cell.y) * kGlobalAtlasSide + cell.x;
+}
+
+float2 globalAtlasUV(GlobalAtlasFace face, float3 position)
+{
+    float3 delta = position - face.corner;
+    return float2(dot(delta, face.u), dot(delta, face.v));
+}
+
+#if HRENDER_PLANAR_GLOBAL
+cbuffer GlobalAtlasFrame
+{
+    uint gGlobalAtlasInstanceCount;
+    bool gProfileGlobalAtlas;
+};
+StructuredBuffer<uint2> gGlobalAtlasRanges;
+StructuredBuffer<uint> gGlobalAtlasReady;
+StructuredBuffer<uint> gGlobalAtlasState;
+StructuredBuffer<GlobalAtlasFace> gGlobalAtlasFaces;
+RWStructuredBuffer<uint> gGlobalAtlasCounts;
+
+bool globalAtlasSupports(uint instance)
+{
+    return instance < gGlobalAtlasInstanceCount && gGlobalAtlasReady[instance] != 0u;
+}
+
+void countGlobalAtlas(uint index)
+{
+    if (!gProfileGlobalAtlas) return;
+    uint count = WaveActiveCountBits(true);
+    if (WaveIsFirstLane()) InterlockedAdd(gGlobalAtlasCounts[index], count);
+}
+
+#if HRENDER_PLANAR_GLOBAL_DEPOSIT
+RWByteAddressBuffer gGlobalAtlasFlux;
+
+bool depositPlanarGlobal(uint instance, uint primitive, float3 position, float3 normal, float3 flux)
+{
+    if (!globalAtlasSupports(instance)) return false;
+    uint2 range = gGlobalAtlasRanges[instance];
+    uint faceIndex = range.x + primitive / 2u;
+    GlobalAtlasFace face = gGlobalAtlasFaces[faceIndex];
+    uint2 size = uint2(face.width, face.height);
+    float2 uv = globalAtlasUV(face, position);
+    if (all(isfinite(uv)) && all(isfinite(flux)) && all(flux >= 0.f))
+    {
+        uint2 cell = min(uint2(saturate(uv) * float2(size)), size - 1u);
+        uint slice = faceIndex * 2u + uint(dot(normal, face.normal) < 0.f);
+        uint address = globalAtlasCell(slice, cell) * 12u;
+        [unroll] for (uint channel = 0u; channel < 3u; ++channel)
+        {
+            uint a = address + channel * 4u;
+            uint old = gGlobalAtlasFlux.Load(a), expected;
+            do
+            {
+                expected = old;
+                gGlobalAtlasFlux.InterlockedCompareExchange(a, expected, asuint(asfloat(expected) + flux[channel]), old);
+            } while (old != expected);
+        }
+        countGlobalAtlas(0u);
+    }
+    return true;
+}
+#endif
+
+#if HRENDER_PLANAR_GLOBAL_READ
+Texture2DArray<float4> gGlobalAtlasDensity;
+SamplerState gGlobalAtlasSampler;
+
+bool samplePlanarGlobal(uint instance, float3 position, float3 normal, out float3 flux)
+{
+    flux = 0.f;
+    if (!globalAtlasSupports(instance)) return false;
+    uint2 range = gGlobalAtlasRanges[instance];
+    [loop] for (uint i = 0u; i < range.y; ++i)
+    {
+        GlobalAtlasFace face = gGlobalAtlasFaces[range.x + i];
+        float alignment = dot(normal, face.normal);
+        if (abs(alignment) < .999f || abs(dot(position - face.corner, face.normal)) > face.planeTolerance) continue;
+        float2 uv = globalAtlasUV(face, position);
+        if (any(uv < -.001f) || any(uv > 1.001f)) continue;
+        float2 size = float2(face.width, face.height);
+        float2 coordinate = clamp(uv * size, .5f, size - .5f) / float(kGlobalAtlasSide);
+        uint slice = (range.x + i) * 2u + uint(alignment < 0.f);
+        flux = gGlobalAtlasDensity.SampleLevel(gGlobalAtlasSampler, float3(coordinate, float(slice)), 0.f).rgb;
+        countGlobalAtlas(1u);
+        return true;
+    }
+    countGlobalAtlas(2u);
+    return false;
+}
+#endif
+#endif
+#endif

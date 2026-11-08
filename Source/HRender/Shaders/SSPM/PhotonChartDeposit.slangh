@@ -1,0 +1,93 @@
+#if HRENDER_INDEXED_BOUNDARY_DEPOSITS
+StructuredBuffer<uint> gBoundaryDepositKeys;
+
+uint matchingBoundaryBytes(uint difference)
+{
+    // 限制为低七位后逐字节相加，最高位只会在非零字节置位。
+    const uint lowerBits = 0x7f7f7f7fu;
+    return ~(((difference & lowerBits) + lowerBits) | difference | lowerBits);
+}
+#endif
+
+uint checkBoundaryDepositLane(uint slot, uint2 pixel, float3 position, float3 normal, uint instanceID)
+{
+    uint page = gBoundaryPageIDs[slot];
+    if (page == ~0u) return ~0u;
+    GameReceiver receiver = boundaryPatchReceiver(gBoundaryPatches[page]);
+    uint cell = page * 64u + (pixel.y % 8u) * 8u + pixel.x % 8u;
+    if (gBoundaryCells[cell].area > 0.f && gameSameSurface(receiver.position, receiver.normal, receiver.instanceID,
+        position, normal, instanceID, receiver.footprint, 32.f)) return cell;
+    return ~0u;
+}
+
+uint findBoundaryDepositCell(uint address, uint slots, uint2 pixel, float3 position, float3 normal, uint instanceID)
+{
+#if HRENDER_INDEXED_BOUNDARY_DEPOSITS
+    uint key = boundaryInstanceKey(instanceID) * 0x01010101u;
+    [unroll] for (uint word = 0u; word < 2u; ++word)
+    {
+        if (word * 4u >= slots) break;
+        uint matching = matchingBoundaryBytes(gBoundaryDepositKeys[address / 4u + word] ^ key);
+        [loop] while (matching != 0u)
+        {
+            uint lane = word * 4u + uint(firstbitlow(matching)) / 8u;
+            uint cell = checkBoundaryDepositLane(address + lane, pixel, position, normal, instanceID);
+            if (cell != ~0u) return cell;
+            matching &= matching - 1u;
+        }
+    }
+#else
+    [unroll] for (uint lane = 0u; lane < kBoundaryWorldLanes; ++lane)
+    {
+        if (lane >= slots) break;
+        uint cell = checkBoundaryDepositLane(address + lane, pixel, position, normal, instanceID);
+        if (cell != ~0u) return cell;
+    }
+#endif
+    return ~0u;
+}
+
+void accumulateBoundary(uint cell,float3 value,bool indirect)
+{
+    [unroll] for(uint channel=0u;channel<3u;++channel)
+    {
+        uint expected=indirect?gBoundaryCells[cell].indirectBits[channel]:gBoundaryCells[cell].narrowBits[channel];
+        [loop] while(true)
+        {
+            uint original;
+            if(indirect) InterlockedCompareExchange(gBoundaryCells[cell].indirectBits[channel],expected,
+                asuint(asfloat(expected)+value[channel]),original);
+            else InterlockedCompareExchange(gBoundaryCells[cell].narrowBits[channel],expected,
+                asuint(asfloat(expected)+value[channel]),original);
+            if(original==expected) break;
+            expected=original;
+        }
+    }
+}
+#if HRENDER_SURFACE_BOUNDARY>=3
+void accumulateChartDomain(float3 position,float3 normal,uint instanceID,float3 flux,bool indirect,bool near)
+{
+    uint2 pixel=uint2(boundaryChartCoordinate(position,normal,chartCenter,chartSide,near));
+    uint address=boundaryPatchAddress(pixel,screenDim,true);
+    uint cell = findBoundaryDepositCell(address, kBoundaryWorldLanes, pixel, position, normal, instanceID);
+    if (cell != ~0u) accumulateBoundary(cell, flux, indirect);
+}
+
+void accumulateChart(float3 position,float3 normal,uint instanceID,float3 flux,bool indirect,bool firstBounce)
+{
+    uint domains=gBoundaryAllocator[2];
+    if(domains==0u || !all(isfinite(flux)) || any(flux<0.f)) return;
+    if((domains&1u)!=0u) accumulateChartDomain(position,normal,instanceID,flux,indirect,false);
+#if HRENDER_SURFACE_BOUNDARY >= 6
+    // 近景焦散由主屏幕核保留。C 的近景表面另存首跳 Global，粗层只收后续漫反射。
+    if((domains&2u)!=0u && (HRENDER_SURFACE_BOUNDARY!=7 || indirect))
+        accumulateChartDomain(position,normal,instanceID,flux,indirect && !(HRENDER_SURFACE_GLOBAL && firstBounce),true);
+#endif
+}
+#endif
+
+// 查询顺序与屏幕补充接收块的沉积一致。
+uint boundaryDepositCell(uint2 pixel, float3 position, float3 normal, uint instanceID)
+{
+    return findBoundaryDepositCell(boundaryAddress(pixel, screenDim), kBoundaryLanes, pixel, position, normal, instanceID);
+}
