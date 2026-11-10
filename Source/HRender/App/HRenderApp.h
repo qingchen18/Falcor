@@ -135,7 +135,7 @@ public:
     void onShutdown() override;
 
 private:
-    void loadScene(const std::filesystem::path& path);
+    void loadScene(const std::filesystem::path& path, bool fromPicker = false);
     void configurePipeline(Falcor::RenderContext* context);
     void validateResources(Falcor::RenderContext* context);
     void validateMaterials(Falcor::RenderContext* context);
@@ -173,6 +173,10 @@ private:
     bool mCompleted = false;
     Falcor::float4x4 mPreviousViewProjection = Falcor::float4x4::identity();
     std::filesystem::path mLoadedScene;
+    std::filesystem::path mPaperScenePath;
+    std::optional<Options> mOptionsBeforePaperScene;
+    uint32_t mScenePreset = 0;
+    bool mSceneLoadFailed = false;
     std::ofstream mVideoStream;
     bool mVideoActive=false;
     std::chrono::steady_clock::time_point mVideoStart;

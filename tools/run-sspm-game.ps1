@@ -23,6 +23,7 @@ param(
     [ValidateRange(1, 64)][int]$MaxBounces = 10,
     [ValidateRange(0, 2)][int]$StatisticsMode = 1,
     [ValidateRange(1, 16000000)][int]$PhotonCount = 3000000,
+    [ValidateSet('Default', 'Lens', 'Ring', 'RingMixed', 'Pool')][string]$Scene = 'Default',
     [ValidateRange(0, 100000000)][int]$FrameLimit = 0,
     [string]$Report = ''
 )
@@ -78,14 +79,19 @@ if ($Estimate -in @('ViewQuality', 'NearField')) { $photonSettings = @('1', '3',
 if ($Estimate -in @('SurfaceFlux', 'SurfaceBoundary', 'ViewStability', 'ViewQuality', 'NearField') -and !$PSBoundParameters.ContainsKey('StatisticsMode')) { $StatisticsMode = 0 }
 if ($Estimate -in @('ViewStability', 'ViewQuality', 'NearField') -and !$PSBoundParameters.ContainsKey('SmoothGlobal')) { $SmoothGlobal = $true }
 if ($SmoothGlobal -and $Estimate -notin @('SurfaceFlux', 'SurfaceBoundary', 'ViewStability', 'ViewQuality', 'NearField')) { throw 'Smooth Global requires a surface-flux estimate.' }
+$scenePath = Join-Path $projectRoot ('data/HRender/scenes/water-caustic/' + $sceneName)
+if ($Scene -ne 'Default') {
+    $benchmarkScenes = @{ Lens = 'lens-focus.pyscene'; Ring = 'glass-ring.pyscene'; RingMixed = 'glass-ring-mixed.pyscene'; Pool = 'courtyard-pool.pyscene' }
+    $scenePath = Join-Path $projectRoot ('data/HRender/scenes/caustic-benchmarks/' + $benchmarkScenes[$Scene])
+}
 $applicationOptions = @('--renderer', 'sspm-game', '--game-camera-policy', $cameraPolicy,
     '--game-global-retention', $photonSettings[0], '--game-roulette-mode', $photonSettings[1], '--game-emission-strata', $photonSettings[2],
     '--game-statistics-mode', [string]$StatisticsMode,
     '--sampling-mode', $samplingMode, '--no-nrd', '--regenerate-every-frame', '--capture-no-raw',
     '--width', '1920', '--height', '1080', '--photon-count', [string]$PhotonCount, '--seed', '1337',
     '--photon-max-bounces', [string]$MaxBounces,
-    '--scene', (Join-Path $projectRoot ('data/HRender/scenes/water-caustic/' + $sceneName)),
-    '--camera-focal-length', '66', '--camera-target-y', '0.990944', '--camera-target-z', '0')
+    '--scene', $scenePath)
+if ($Scene -eq 'Default') { $applicationOptions += @('--camera-focal-length', '66', '--camera-target-y', '0.990944', '--camera-target-z', '0') }
 if ($Receivers -eq 'SurfaceB') { $applicationOptions += @('--game-surface-mode', '4', '--game-independent-deposit') }
 if ($Transport -eq 'Consistent') { $applicationOptions += '--game-consistent-transport' }
 if ($AdaptiveGuide) { $applicationOptions += '--game-adaptive-guide' }

@@ -37,6 +37,11 @@ Double-click `启动HRender-最新版.bat` to launch O256 at 1920x1080 with 2.6M
 per frame and a 24-segment limit. O256 deposits Global photons directly on supported
 rectangular receivers and uses a 256-cell internal caustic grid per axis. The preset
 disables lighting history and image denoising.
+Use the `Scene` dropdown below the FPS display to switch between Cornell and the
+caustic benchmarks. The local SMS double-refraction scene uses classic SSPM while
+selected. Switching away restores the previous renderer settings.
+Pass `-Scene Lens`, `-Scene Ring`, `-Scene RingMixed` or `-Scene Pool` to the latest BAT
+to load a procedural [caustic benchmark](data/HRender/scenes/caustic-benchmarks/README.md).
 Select O256, L, J512, J1024 or G under `Version comparisons`. The explicit launch
 argument `-FieldResolution 1024` selects J1024. See
 [J measurements and limitations](docs/delivery/sspm-surface-flux-field-j/README.md).

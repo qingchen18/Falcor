@@ -1,0 +1,39 @@
+# Falcor 9 port of ReflectivePlane from Hong et al., SIGGRAPH Asia 2025.
+# Asset hashes and the upstream scene and license are in the fetched scene folder.
+from falcor import Animation, Camera, MaterialTextureSlot, StandardMaterial, Transform, TriangleMesh, float3, float4
+
+camera = Camera()
+camera.position = float3(-3.000000, 40.000000, 40.000000)
+camera.target = float3(-2.999999, 32.928932, 32.928932)
+camera.up = float3(0, 1, 0)
+camera.focalLength = 50
+sceneBuilder.addCamera(camera)
+
+mirror = StandardMaterial('plane')
+mirror.roughness = 0
+mirror.metallic = 1
+mirror.baseColor = float4(1.0, 0.766, 0.336, 1.0)
+mirror.loadTexture(MaterialTextureSlot.Normal, 'textures/normalmap_gaussian.exr', False)
+
+floor = StandardMaterial('floor')
+floor.roughness = 1
+floor.loadTexture(MaterialTextureSlot.BaseColor, 'textures/[2K]Tiles71/Tiles71_col.jpg')
+texture_transform = Transform()
+texture_transform.scaling = float3(0.25)
+floor.textureTransform = texture_transform
+
+light = StandardMaterial('light')
+light.baseColor = float4(0, 0, 0, 1)
+light.emissiveColor = float3(100000, 100000, 100000)
+
+for name, material in (('plane', mirror), ('floor', floor), ('light', light)):
+    mesh = TriangleMesh.createFromFile(f'models/{name}.obj')
+    node = sceneBuilder.addNode(name, Transform())
+    sceneBuilder.addMeshInstance(sceneBuilder.addTriangleMesh(mesh, material), node)
+
+light_motion = Animation('light animation', node, 8)
+offset = Transform()
+offset.translation = float3(10, 0, 0)
+for seconds, transform in ((0, Transform()), (2, offset), (4, offset), (6, Transform()), (8, Transform())):
+    light_motion.addKeyframe(seconds, transform)
+sceneBuilder.addAnimation(light_motion)

@@ -24,6 +24,55 @@ namespace hrender
 namespace
 {
 constexpr char kDefaultScene[] = "data/HRender/MaterialProbe.pyscene";
+constexpr char kCornellLegacy[] = "data/HRender/scenes/water-caustic/waterCaustic.pyscene";
+constexpr char kCornellPhysical[] = "data/HRender/scenes/water-caustic/waterCausticPhysical.pyscene";
+struct ScenePreset
+{
+    const char* label;
+    const char* path;
+};
+constexpr std::array<ScenePreset, 6> kScenePresets = {{
+    {"Cornell box / water", kCornellPhysical},
+    {"Glass sphere", "data/HRender/scenes/caustic-benchmarks/lens-focus.pyscene"},
+    {"Glass ring", "data/HRender/scenes/caustic-benchmarks/glass-ring.pyscene"},
+    {"Glass ring / colored light", "data/HRender/scenes/caustic-benchmarks/glass-ring-mixed.pyscene"},
+    {"Stepped pool", "data/HRender/scenes/caustic-benchmarks/courtyard-pool.pyscene"},
+    {"Double refraction (paper)", "output/SSPM-Paper-Scenes/SMS-2020-Fig18/slab_falcor9.xml"},
+}};
+constexpr uint32_t kCornellPreset = 1;
+constexpr uint32_t kPaperPreset = uint32_t(kScenePresets.size());
+
+const char* cornellScene(const Options& options)
+{
+    return options.gameConsistentTransport || options.renderer == "sspm-quality" || options.renderer == "sspm-realtime" ?
+        kCornellPhysical : kCornellLegacy;
+}
+
+std::filesystem::path findPaperScene()
+{
+    for (auto folder = getRuntimeDirectory(); !folder.empty(); folder = folder.parent_path())
+    {
+        auto path = folder / kScenePresets.back().path;
+        std::error_code error;
+        if (std::filesystem::is_regular_file(path, error)) return path;
+        if (folder == folder.root_path()) break;
+    }
+    return {};
+}
+
+uint32_t scenePreset(const std::filesystem::path& path)
+{
+    // Match both the source asset tree used by the launcher and the deployed copy.
+    const auto localName = path.parent_path().filename() / path.filename();
+    if (localName == "water-caustic/waterCaustic.pyscene") return kCornellPreset;
+    for (uint32_t i = 0; i < kScenePresets.size(); ++i)
+    {
+        const std::filesystem::path preset = kScenePresets[i].path;
+        if (localName == preset.parent_path().filename() / preset.filename()) return i + 1;
+    }
+    return 0;
+}
+
 struct ProbeResult
 {
     float4 guideNormalRoughness;
@@ -97,6 +146,7 @@ void HRenderApp::onLoad(RenderContext* context)
     auto& resolver = AssetResolver::getDefaultResolver();
     resolver.addSearchPath(getRuntimeDirectory());
     resolver.addSearchPath(getRuntimeDirectory() / "data");
+    mPaperScenePath = findPaperScene();
     mpResources = std::make_shared<ResourceManager>(getDevice(), getTargetFbo()->getWidth(), getTargetFbo()->getHeight());
     mpResources->registerLegacyDesktopResources();
     mpResources->initializeResources();
@@ -105,9 +155,7 @@ void HRenderApp::onLoad(RenderContext* context)
     if (mOptions.auxiliaryPrecisionProbe) validateAuxiliaryPrecision(context);
     if (!mOptions.clearOnly)
     {
-        const char* defaultScene = mOptions.renderer == "preview" || mOptions.selfTest ? kDefaultScene :
-            ((mOptions.renderer == "sspm-quality" || mOptions.renderer == "sspm-realtime" || mOptions.gameConsistentTransport) ? "data/HRender/scenes/water-caustic/waterCausticPhysical.pyscene" :
-            "data/HRender/scenes/water-caustic/waterCaustic.pyscene");
+        const char* defaultScene = mOptions.renderer == "preview" || mOptions.selfTest ? kDefaultScene : cornellScene(mOptions);
         loadScene(mOptions.scene.empty() ? std::filesystem::path(defaultScene) : mOptions.scene);
     }
     if (mOptions.selfTest) validateResources(context);
@@ -327,26 +375,50 @@ void HRenderApp::configurePipeline(RenderContext* context)
     mReport["photonCount"] = mOptions.photonCount;
 }
 
-void HRenderApp::loadScene(const std::filesystem::path& path)
+void HRenderApp::loadScene(const std::filesystem::path& path, bool fromPicker)
 {
-    // Scene creation is transactional: retain the last working scene if loading fails.
+    const uint32_t preset = scenePreset(path);
+    const bool enterPaper = fromPicker && preset == kPaperPreset && !mOptionsBeforePaperScene;
+    const bool leavePaper = fromPicker && preset != kPaperPreset && mOptionsBeforePaperScene.has_value();
+    std::optional<Options> replacement;
+    if (enterPaper)
+    {
+        replacement = mOptions;
+        replacement->renderer = "sspm";
+        replacement->display = "finalOutput";
+        replacement->gameConsistentTransport = false;
+        replacement->samplingMode = 0;
+        replacement->gamePhotonSequence = 0;
+        replacement->denoise = false;
+        replacement->bilateral = false;
+        replacement->referenceFilmMean = false;
+        replacement->regenerateEveryFrame = true;
+    }
+    else if (leavePaper) replacement = mOptionsBeforePaperScene;
+
+    const auto& options = replacement ? *replacement : mOptions;
+    // Import and validate before replacing the displayed scene or renderer.
     auto scene = Scene::create(getDevice(), path);
-    if (mOptions.gameConsistentTransport) validateTransportMaterials(scene);
+    if (options.gameConsistentTransport) validateTransportMaterials(scene);
     auto camera = scene->getCamera();
     camera->setAspectRatio(float(getTargetFbo()->getWidth()) / getTargetFbo()->getHeight());
     camera->setIsAnimated(false);
-    if (mOptions.renderer != "preview") camera->setFocalLength(mOptions.cameraFocalLength);
-    if (mOptions.cameraTargetY || mOptions.cameraTargetZ)
+    if (!fromPicker || preset <= kCornellPreset)
     {
-        auto aim = camera->getTarget();
-        if (mOptions.cameraTargetY) aim.y = *mOptions.cameraTargetY;
-        if (mOptions.cameraTargetZ) aim.z = *mOptions.cameraTargetZ;
-        camera->setTarget(aim);
-    }
-    if (mOptions.cameraOffsetX != 0.f || mOptions.cameraOffsetZ != 0.f)
-    {
-        camera->setPosition(camera->getPosition() + float3(mOptions.cameraOffsetX, 0, mOptions.cameraOffsetZ));
-        camera->setTarget(camera->getTarget() + float3(mOptions.cameraOffsetX, 0, mOptions.cameraOffsetZ));
+        if (options.renderer != "preview") camera->setFocalLength(options.cameraFocalLength);
+        if (options.cameraTargetY || options.cameraTargetZ)
+        {
+            auto aim = camera->getTarget();
+            if (options.cameraTargetY) aim.y = *options.cameraTargetY;
+            if (options.cameraTargetZ) aim.z = *options.cameraTargetZ;
+            camera->setTarget(aim);
+        }
+        if (options.cameraOffsetX != 0.f || options.cameraOffsetZ != 0.f)
+        {
+            const float3 offset(options.cameraOffsetX, 0, options.cameraOffsetZ);
+            camera->setPosition(camera->getPosition() + offset);
+            camera->setTarget(camera->getTarget() + offset);
+        }
     }
     scene->setCameraController(Scene::CameraControllerType::FirstPerson);
     scene->setCameraSpeed(std::max(0.1f, scene->getSceneBounds().radius() * 0.25f));
@@ -355,10 +427,35 @@ void HRenderApp::loadScene(const std::filesystem::path& path)
     desc.addShaderLibrary("HRender/Shaders/DesktopPreview.3d.slang").vsEntry("vsMain").psEntry("psMain");
     desc.addTypeConformances(scene->getTypeConformances());
     auto preview = RasterPass::create(getDevice(), desc, scene->getSceneDefines());
+    const auto previousScene = mpScene;
+    if (replacement) std::swap(mOptions, *replacement);
+    const auto setPipelineScene = [&](const ref<Scene>& target)
+    {
+        if (replacement)
+        {
+            mpScene = target;
+            mpResources->setScene(nullptr);
+            configurePipeline(getDevice()->getRenderContext());
+        }
+        else mpPipeline->setScene(target);
+    };
+    try
+    {
+        setPipelineScene(scene);
+    }
+    catch (...)
+    {
+        if (replacement) std::swap(mOptions, *replacement);
+        setPipelineScene(previousScene);
+        throw;
+    }
+
+    if (enterPaper) mOptionsBeforePaperScene = std::move(replacement);
+    if (leavePaper) mOptionsBeforePaperScene.reset();
     mpScene = scene;
     mWaterMeshes.clear(); mpWaterDeform.reset();
     mpPreview = preview;
-    mpPipeline->setScene(scene);
+    mScenePreset = preset;
     mLoadedScene = path;
     mReport["scene"] = path.generic_string();
     mReport["materialCount"] = scene->getMaterialCount();
@@ -1332,6 +1429,40 @@ void HRenderApp::onGuiRender(Gui* gui)
     Gui::Window window(gui, "HRenderNew", {390, 460}, {10, 10});
     const double seconds = getFrameRate().getFrameCount() ? getFrameRate().getAverageFrameTime() : 0.;
     window.text(seconds > 0. && std::isfinite(seconds) ? fmt::format("FPS: {:.1f} | Frame: {:.2f} ms", 1. / seconds, seconds * 1000.) : "FPS: warming up");
+    const auto tryLoadScene = [&](const std::filesystem::path& path)
+    {
+        try
+        {
+            loadScene(path, true);
+            mSceneLoadFailed = false;
+            logInfo("Scene picker loaded '{}' with {}.", path.generic_string(), mOptions.renderer);
+        }
+        catch (const std::exception& e)
+        {
+            logWarning("Could not load scene '{}': {}", path.generic_string(), e.what());
+            mSceneLoadFailed = true;
+        }
+    };
+    Gui::DropdownList scenes;
+    if (mScenePreset == 0) scenes.push_back({0, "Custom scene"});
+    for (uint32_t i = 0; i < kScenePresets.size(); ++i)
+        if (i + 1 != kPaperPreset || !mPaperScenePath.empty() || mScenePreset == kPaperPreset)
+            scenes.push_back({i + 1, kScenePresets[i].label});
+    uint32_t selectedScene = mScenePreset;
+    if (window.dropdown("Scene", scenes, selectedScene) && selectedScene != 0)
+    {
+        const Options& options = mOptionsBeforePaperScene ? *mOptionsBeforePaperScene : mOptions;
+        const auto path = selectedScene == kPaperPreset ? mPaperScenePath : getRuntimeDirectory() /
+            (selectedScene == kCornellPreset ? cornellScene(options) : kScenePresets[selectedScene - 1].path);
+        tryLoadScene(path);
+    }
+    if (window.button("Load scene..."))
+    {
+        std::filesystem::path path;
+        if (openFileDialog(Scene::getFileExtensionFilters(), path)) tryLoadScene(path);
+    }
+    if (mSceneLoadFailed) window.text("Scene could not be loaded. See the log.");
+    if (mOptionsBeforePaperScene) window.text("Paper scene uses classic SSPM.");
     if (mOptions.profileGpu) window.text("GPU benchmark enabled (synchronized)");
     if (mpSSPM)
     {
@@ -1453,7 +1584,7 @@ void HRenderApp::onGuiRender(Gui* gui)
             camera->setPosition(position);camera->setTarget(target);camera->setUpVector(up);camera->setFocalLength(focal);
         }
     };
-    if (auto comparisons = window.group("Version comparisons"))
+    if (auto comparisons = mOptionsBeforePaperScene ? Gui::Group{} : window.group("Version comparisons"))
     {
         if (mOptions.renderer == "sspm-game")
         {
@@ -1504,11 +1635,6 @@ void HRenderApp::onGuiRender(Gui* gui)
             uint32_t selected = uint32_t(mpResources->getTextureIndex(mOptions.display));
             if (debug.dropdown("Display", channels, selected)) mOptions.display = mpResources->getTextureName(selected);
         }
-    }
-    if (window.button("Load scene"))
-    {
-        std::filesystem::path path;
-        if (openFileDialog(Scene::getFileExtensionFilters(), path)) loadScene(path);
     }
     if (mpScene)
         if (auto scene = window.group("Scene and camera")) mpScene->renderUI(scene);
