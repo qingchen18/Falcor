@@ -51,6 +51,9 @@ void countGlobalAtlas(uint index)
 }
 
 #if HRENDER_PLANAR_GLOBAL_DEPOSIT
+#if HRENDER_PLANAR_GLOBAL_NATIVE_ATOMIC
+#include "Utils/NVAPI.slangh"
+#endif
 RWByteAddressBuffer gGlobalAtlasFlux;
 
 bool depositPlanarGlobal(uint instance, uint primitive, float3 position, float3 normal, float3 flux)
@@ -69,12 +72,16 @@ bool depositPlanarGlobal(uint instance, uint primitive, float3 position, float3 
         [unroll] for (uint channel = 0u; channel < 3u; ++channel)
         {
             uint a = address + channel * 4u;
+#if HRENDER_PLANAR_GLOBAL_NATIVE_ATOMIC
+            gGlobalAtlasFlux.InterlockedAddF32(a, flux[channel]);
+#else
             uint old = gGlobalAtlasFlux.Load(a), expected;
             do
             {
                 expected = old;
                 gGlobalAtlasFlux.InterlockedCompareExchange(a, expected, asuint(asfloat(expected) + flux[channel]), old);
             } while (old != expected);
+#endif
         }
         countGlobalAtlas(0u);
     }

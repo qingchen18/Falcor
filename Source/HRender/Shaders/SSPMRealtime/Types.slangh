@@ -25,6 +25,12 @@ struct Photon
     float3 incoming; uint primitive;
     uint2 surface; uint2 padding;
 }; // 80 bytes
+struct CompactPhoton
+{
+    float3 position; uint kind;
+    float3 normal; uint instance;
+    float3 power; uint material;
+}; // 48 bytes, current-frame density only
 struct BinStat
 {
     float4 sum;       // position relative to cell center, count

@@ -1,9 +1,11 @@
 #pragma once
 #include "Pipeline/RenderPass.h"
+#include "FixedBudgetDensity.h"
 #include "Core/API/GpuTimer.h"
 #include "Utils/Sampling/SampleGenerator.h"
 #include <nlohmann/json.hpp>
 #include <array>
+#include <filesystem>
 
 namespace hrender
 {
@@ -41,6 +43,8 @@ public:
         bool profile = false;
         bool caustic = true;
         bool global = true;
+        bool densityInputsOnly = false;
+        FixedBudgetDensity::Settings density;
     };
     explicit RealtimeSSPM(const Settings& settings);
     bool initialize(Falcor::RenderContext*, const ResourceManager::SharedPtr&) override;
@@ -50,6 +54,9 @@ public:
     void refresh() override;
     void notifySceneUpdates(Falcor::IScene::UpdateFlags flags) { mPendingUpdates |= flags; }
     nlohmann::ordered_json readReport(Falcor::RenderContext*);
+    nlohmann::ordered_json writeDensityInputs(Falcor::RenderContext*, const std::filesystem::path& directory) const;
+    void writeDensityProbe(Falcor::RenderContext* context, const std::filesystem::path& directory) const
+    { mpFixedBudget->writeProbe(context, directory); }
     void recordTimings(); // Call after the pipeline's single benchmark fence.
     void renderUI(Falcor::Gui::Widgets&);
 private:
@@ -58,6 +65,7 @@ private:
     void lights(Falcor::RenderContext*);
     void bindCommon(const Falcor::ShaderVar&);
     Settings mSettings;
+    std::unique_ptr<FixedBudgetDensity> mpFixedBudget;
     Falcor::ref<Falcor::SampleGenerator> mpSamples;
     Falcor::ref<Falcor::Program> mpCameraProgram, mpPhotonProgram;
     Falcor::ref<Falcor::RtProgramVars> mpCameraVars, mpPhotonVars;
@@ -90,6 +98,7 @@ private:
     uint32_t mRequestedBudget = 0;
     uint32_t mSourceRebuilds = 0;
     uint32_t mQueryMode = 0;
+    float mDensityRadiusScale = 1.f;
     Falcor::IScene::UpdateFlags mPendingUpdates = Falcor::IScene::UpdateFlags::None;
     uint32_t mHistorySamples = 0, mEpoch = 0, mPhotonEpoch = 0, mHistoryEpoch = 0;
     uint64_t mTotalEmitted = 0;

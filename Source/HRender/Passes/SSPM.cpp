@@ -87,16 +87,16 @@ void SSPM::setSettings(const Settings& settings)
         throw std::invalid_argument("Flux field requires G, resolution 256, 384, 512 or 1024, without H/I.");
     if (settings.fluxFieldFractional && !settings.fluxField)
         throw std::invalid_argument("Fractional beam coverage requires the surface flux field.");
-    if (settings.fluxFieldMode > 10u || (settings.fluxFieldMode && !settings.fluxFieldFractional) ||
-        (settings.fluxFieldMode == 6u && !settings.terminalFluxField))
-        throw std::invalid_argument("Field modes require fractional coverage. Mode 6 requires terminal caustics.");
-    if (settings.fluxFieldMode >= 9u && settings.fluxField != 256u)
+    if (settings.fluxFieldMode > 15u || (settings.fluxFieldMode && !settings.fluxFieldFractional) ||
+        ((settings.fluxFieldMode == 6u || settings.fluxFieldMode == 14u) && !settings.terminalFluxField))
+        throw std::invalid_argument("Field modes require fractional coverage. Receiver range culling requires terminal caustics.");
+    if ((settings.fluxFieldMode == 9u || settings.fluxFieldMode == 10u || settings.fluxFieldMode == 15u) && settings.fluxField != 256u)
         throw std::invalid_argument("Hybrid scatter is currently bounded to a 256-cell atlas.");
     if (settings.terminalFluxField && (!settings.fluxFieldFractional || settings.surfaceBoundary != 7u))
         throw std::invalid_argument("Terminal caustics require the fractional flux field and guided receivers.");
     if (settings.cacheReceiverGeometry && settings.surfaceBoundary != 7u)
         throw std::invalid_argument("Receiver geometry caching requires guided receivers.");
-    if (settings.photonWorkMode > 2047u || (settings.photonWorkMode & 12u) == 12u || (settings.photonWorkMode & 192u) == 192u ||
+    if (settings.photonWorkMode > 4095u || (settings.photonWorkMode & 12u) == 12u || (settings.photonWorkMode & 192u) == 192u ||
         (settings.photonWorkMode && (!settings.consistentTransport || settings.worldFootprint != 2u)))
         throw std::invalid_argument("Photon work mode requires Transport A and G world footprints. Reordering and inline tracing are exclusive.");
     if ((settings.photonWorkMode & 192u) &&
@@ -106,6 +106,8 @@ void SSPM::setSettings(const Settings& settings)
         throw std::invalid_argument("Empty density skipping requires terminal caustics.");
     if ((settings.photonWorkMode & 1024u) && (!settings.terminalFluxField || settings.statisticsMode || settings.photonDiagnostics))
         throw std::invalid_argument("Planar Global requires the deferred terminal caustic path and statistics mode 0.");
+    if ((settings.photonWorkMode & 2048u) && !(settings.photonWorkMode & 1024u))
+        throw std::invalid_argument("Native Global atomics require Planar Global.");
     if (settings.photonSplitDepth && (settings.photonSplitDepth < 3u || settings.photonSplitDepth > 12u ||
         !settings.consistentTransport || settings.worldFootprint != 2u || settings.photonDiagnostics ||
         settings.structuredCaustics || settings.rouletteMode == 5u))
@@ -513,6 +515,12 @@ void SSPM::createPrograms()
     defines.add("HRENDER_OPTICAL_GEOMETRY_CACHE", cacheOpticalGeometry ? "1" : "0");
     const bool planarGlobal = (mSettings.photonWorkMode & 1024u) != 0u;
     defines.add("HRENDER_PLANAR_GLOBAL", planarGlobal ? "1" : "0");
+    bool nativeGlobalAtomic = false;
+#if FALCOR_NVAPI_AVAILABLE
+    nativeGlobalAtomic = planarGlobal && (mSettings.photonWorkMode & 2048u) && traceDevice->getType() == Device::Type::D3D12 &&
+        traceDevice->getInfo().adapterName.find("NVIDIA") != std::string::npos;
+#endif
+    defines.add("HRENDER_PLANAR_GLOBAL_NATIVE_ATOMIC", nativeGlobalAtomic ? "1" : "0");
     mpPlanarGlobalAtlas = planarGlobal ? std::make_unique<PlanarGlobalAtlas>(mpResources, mSettings.smoothGlobal, mSettings.profile) : nullptr;
     mpBuildOpticalGeometry.reset();
     mpOpticalRanges.reset();
@@ -1973,6 +1981,7 @@ void SSPM::readbackStats(RenderContext* context)
     const auto& traceDefines = mpGenerateProgram->getDefines();
     mBoundaryStats["photonInlineTrace"] = traceDefines.at("HRENDER_INLINE_PHOTON_TRACE") == "1";
     mBoundaryStats["photonReordering"] = traceDefines.at("HRENDER_PHOTON_SER") == "1";
+    mBoundaryStats["planarGlobalNativeAtomic"] = traceDefines.at("HRENDER_PLANAR_GLOBAL_NATIVE_ATOMIC") == "1";
     if (mpPhotonPrefixHits)
     {
         mBoundaryStats["photonPrefixGeometry"] = {{"depth", mPhotonPrefixDepth}, {"storageBytes", mpPhotonPrefixHits->getSize()}};

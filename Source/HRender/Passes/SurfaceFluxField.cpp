@@ -7,11 +7,13 @@ namespace hrender
 {
 SurfaceFluxField::SurfaceFluxField(ResourceManager::SharedPtr resources, uint32_t resolution, bool fractionalCoverage, uint32_t mode, bool terminal)
     : mpResources(resources), mResolution(resolution), mFractionalCoverage(fractionalCoverage),
-      mKernelBoxes(mode >= 5u ? 1u : mode == 4u ? 2u : mode >= 2u ? 3u : 5u), mIndexedBeams(mode == 8u || mode == 10u)
+      mWaveMerge(mode == 12u || mode == 13u), mKernelBoxes(mode >= 5u ? 1u : mode == 4u ? 2u : mode >= 2u ? 3u : 5u),
+      mIndexedBeams(mode == 8u || mode >= 10u)
 {
+    const bool cullReceivers = mode == 6u || mode == 14u;
 #if FALCOR_NVAPI_AVAILABLE
     const auto device = resources->getDevice();
-    mNativeAtomic = (mode == 1u || mode == 3u) && device->getType() == Device::Type::D3D12 &&
+    mNativeAtomic = (mode == 1u || mode == 3u || mode == 11u || mode >= 13u) && device->getType() == Device::Type::D3D12 &&
         device->getInfo().adapterName.find("NVIDIA") != std::string::npos;
 #endif
     mpOwners=resources->createStructuredBuffer(4u,128u);
@@ -21,7 +23,8 @@ SurfaceFluxField::SurfaceFluxField(ResourceManager::SharedPtr resources, uint32_
     mpFieldArgs=resources->createBuffer(terminal ? kFallbackArgsBytes : 36u,
         ResourceBindFlags::ShaderResource|ResourceBindFlags::UnorderedAccess|ResourceBindFlags::IndirectArg);
     const uint32_t cells=32u*8u*resolution*resolution;
-    if (mode >= 9u) mpLocalDensity = resources->createStructuredBuffer(4u, cells);
+    if (mode == 9u || mode == 10u || mode == 15u)
+        mpLocalDensity = mNativeAtomic ? resources->createBuffer(size_t(cells)*4u) : resources->createStructuredBuffer(4u, cells);
     mpDifference=mNativeAtomic ? resources->createBuffer(size_t(cells)*4u) : resources->createStructuredBuffer(4u,cells);
     mpScratch=resources->createStructuredBuffer(4u,cells);
     mpVerification=resources->createStructuredBuffer(16u,(cells+255u)/256u);
@@ -29,9 +32,10 @@ SurfaceFluxField::SurfaceFluxField(ResourceManager::SharedPtr resources, uint32_
     DefineList defines;defines.add("FIELD_SIDE",std::to_string(resolution));
     defines.add("FIELD_FRACTIONAL_COVERAGE", fractionalCoverage ? "1" : "0");
     defines.add("FIELD_NATIVE_ATOMIC", mNativeAtomic ? "1" : "0");
+    defines.add("FIELD_WAVE_MERGE", mWaveMerge ? "1" : "0");
     defines.add("FIELD_KERNEL_BOXES", std::to_string(mKernelBoxes));
     defines.add("FIELD_TERMINAL", terminal ? "1" : "0");
-    defines.add("FIELD_CULL_TERMINAL_RANGE", mode == 6u ? "1" : "0");
+    defines.add("FIELD_CULL_TERMINAL_RANGE", cullReceivers ? "1" : "0");
     defines.add("FIELD_SHARED_TRANSFORMS", mpPlaneTransforms ? "1" : "0");
     defines.add("FIELD_INDEX_BEAMS", mIndexedBeams ? "1" : "0");
     defines.add("FIELD_LOCAL_DENSITY", mpLocalDensity ? "1" : "0");
@@ -42,7 +46,7 @@ SurfaceFluxField::SurfaceFluxField(ResourceManager::SharedPtr resources, uint32_
         mpResolveTerminal = ComputePass::create(resources->getDevice(), "HRender/Shaders/SSPM/SurfaceFluxField.cs.slang", "resolveTerminal", defines);
         mpPrepareFallback = ComputePass::create(resources->getDevice(), "HRender/Shaders/SSPM/SurfaceFluxField.cs.slang", "prepareFallback", defines);
     }
-    if (mode == 6u)
+    if (cullReceivers)
         mpGatherReceiverRange = ComputePass::create(resources->getDevice(), "HRender/Shaders/SSPM/SurfaceFluxField.cs.slang",
             "gatherReceiverRange", defines);
     for(auto& timer:mTimers) timer=GpuTimer::create(resources->getDevice());
@@ -220,7 +224,7 @@ nlohmann::ordered_json SurfaceFluxField::statistics(RenderContext* context) cons
         {"fallbackPlane",c[3]},{"fallbackSupport",c[4]},{"storageBytes",storageBytes()},
         {"orientations",8},{"rectanglesPerBeam",mKernelBoxes},
         {"cornerWritesPerAcceptedBeam",mKernelBoxes*(mFractionalCoverage ? 16u : 4u)},
-        {"nativeAtomic",mNativeAtomic},
+        {"nativeAtomic",mNativeAtomic}, {"waveMerge",mWaveMerge}, {"visibleReceiverCulling",bool(mpGatherReceiverRange)},
         {"sharedPlaneTransforms", bool(mpPlaneTransforms)}, {"indexedBeams", mIndexedBeams},
         {"localScatterBeams", c[6]},
         {"rangeCulledBeams", c[5]},

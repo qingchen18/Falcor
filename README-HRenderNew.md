@@ -42,6 +42,12 @@ caustic benchmarks. The local SMS double-refraction scene uses classic SSPM whil
 selected. Switching away restores the previous renderer settings.
 Pass `-Scene Lens`, `-Scene Ring`, `-Scene RingMixed` or `-Scene Pool` to the latest BAT
 to load a procedural [caustic benchmark](data/HRender/scenes/caustic-benchmarks/README.md).
+
+`Start-HRender-SSPM-Scatter.bat` launches the optional fast accumulation path on NVIDIA D3D12.
+See the [surface scatter review](docs/review/SSPM-Surface-Scatter-Review.md) for the window
+measurements, image comparisons and motion checks. `Start-HRender-SSPM-Paper.bat` opens the
+[fixed-budget research prototype](docs/review/SSPM-Paper-GPU-Prototype.md) for comparison.
+
 Select O256, L, J512, J1024 or G under `Version comparisons`. The explicit launch
 argument `-FieldResolution 1024` selects J1024. See
 [J measurements and limitations](docs/delivery/sspm-surface-flux-field-j/README.md).

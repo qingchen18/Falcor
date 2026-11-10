@@ -12,7 +12,11 @@ RWStructuredBuffer<uint2> gFirstReceivers;
 RWStructuredBuffer<PhotonProbe> gProbeHits;
 StructuredBuffer<uint2> gAnalyticQuotas;
 StructuredBuffer<uint2> gEmissiveQuotas;
+#if REALTIME_COMPACT_RECORDS
+RWStructuredBuffer<CompactPhoton> gPhotons;
+#else
 RWStructuredBuffer<Photon> gPhotons;
+#endif
 RWStructuredBuffer<uint> gScreenHeads;
 RWStructuredBuffer<uint> gWorldHeads;
 RWStructuredBuffer<uint> gCounters;
@@ -56,13 +60,30 @@ void storePhoton(inout PhotonPath path, VertexData vertex, ShadingData sd, uint2
     if ((caustic && !enableCaustic) || (!caustic && !enableGlobal)) return;
     event(caustic ? 3u : 4u);
     uint index;
+#if REALTIME_DENSITY_RECORDS
+    uint first = 0u;
+    uint waveCount = WaveActiveCountBits(true);
+    if (WaveIsFirstLane()) InterlockedAdd(gCounters[1], waveCount, first);
+    index = WaveReadLaneFirst(first) + WavePrefixCountBits(true);
+#else
     InterlockedAdd(gCounters[1],1u,index);
+#endif
     if (index>=capacity) { event(2); return; }
+#if REALTIME_COMPACT_RECORDS
+    CompactPhoton p;
+    p.position = vertex.posW;
+    p.normal = sd.getOrientedFaceNormal();
+    p.power = path.power;
+    p.instance = surface.x;
+    p.material = surface.y;
+    p.kind = path.fold | (caustic ? 2u : 0u) | (sd.frontFacing ? 4u : 0u);
+#else
     Photon p = {};
     p.position=vertex.posW; p.normal=sd.getOrientedFaceNormal(); p.power=path.power;
     p.incoming=-WorldRayDirection(); p.primitive=primitive; p.surface=surface;
     p.kind=path.fold | (caustic ? 2u : 0u) | (sd.frontFacing ? 4u : 0u);
     p.nextWorld=kInvalid; p.nextScreen=kInvalid;
+#if !REALTIME_DENSITY_RECORDS
     float2 pixel;
     if (projectPoint(p.position,pixel) && all(pixel>=0.f) && all(pixel<float2(screenDim)))
     {
@@ -117,9 +138,11 @@ void storePhoton(inout PhotonPath path, VertexData vertex, ShadingData sd, uint2
     }
     if (!inserted) { event(24u);event(28u);InterlockedOr(gCounters[30],1u); }
 #endif
-    gPhotons[index]=p;
     gFootprints[index]=(PhotonFootprint)0;
     if (path.firstIndex==kInvalid) { path.firstIndex=index;path.firstSignature=path.signature; }
+#endif
+#endif
+    gPhotons[index]=p;
 }
 [shader("miss")]
 void miss(inout PhotonPath path) { path.terminated=1u; }
@@ -176,9 +199,11 @@ void closestHit(inout PhotonPath path, BuiltInTriangleIntersectionAttributes a)
     path.power*=weight;
     if (!all(isfinite(path.power)) || any(path.power<0.f)) { path.terminated=1u; if (path.probe==0u) event(20); return; }
     if (!any(path.power>0.f)) { path.terminated=1u; return; }
-    if (path.bounce>=2u)
+    bool earlyDiffuse = REALTIME_DENSITY_EARLY_ROULETTE != 0 && diffuse && path.bounce < 2u;
+    if (path.bounce>=2u || earlyDiffuse)
     {
         float survival=clamp(max(weight.x,max(weight.y,weight.z)),.05f,.95f);
+        if (earlyDiffuse) survival=max(.65f,survival);
         if (sampleNext1D(path.sg)>=survival) { path.terminated=1u; if (path.probe==0u) event(12); return; }
         path.power/=survival;
     }
@@ -238,7 +263,9 @@ void rayGen()
     gProbeHits[flat*2u+probeAxis]=(PhotonProbe)0;
     if (encoded>=0 || gFirstReceivers[flat].x==kInvalid) return;
 #else
+#if !REALTIME_DENSITY_RECORDS
     gFirstReceivers[flat]=uint2(kInvalid,0u);
+#endif
     if (encoded==0) return;
 #endif
     uint packed=uint(abs(encoded)),fold=packed&1u;
@@ -295,6 +322,8 @@ void rayGen()
     }
 #else
     tracePath(path,position,direction);
+#if !REALTIME_DENSITY_RECORDS
     if (source<0) gFirstReceivers[flat]=uint2(path.firstIndex,path.firstSignature);
+#endif
 #endif
 }

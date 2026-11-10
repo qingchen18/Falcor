@@ -15,6 +15,7 @@ param(
     [switch]$GlobalPageHalo,
     [switch]$PlanarGlobal,
     [switch]$DefaultPlanarGlobal,
+    [switch]$NativeScatter,
     [ValidateSet('Balanced', 'Fast', 'Reference')][string]$PhotonSampling = 'Balanced',
     [ValidateSet('Legacy', 'SurfaceB')][string]$Receivers = 'Legacy',
     [ValidateSet('Control', 'Stage1Budget', 'Stage1Quality', 'Stage2Quality', 'SurfaceFlux', 'SurfaceBoundary', 'ViewStability', 'ViewQuality', 'NearField')][string]$Estimate = 'Control',
@@ -56,6 +57,7 @@ if ($PlanarGlobal) {
     if (!$PSBoundParameters.ContainsKey('FieldResolution')) { $FieldResolution = 256 }
     $FractionalFieldCoverage = $RefractedGlobalSupport = $GlobalPageHalo = $true
 }
+if ($NativeScatter -and !$PlanarGlobal) { throw 'Native scatter requires Planar Global.' }
 if ($FractionalFieldCoverage -and !$SurfaceFluxField) { throw 'Fractional coverage requires the surface flux field.' }
 if ($RefractedGlobalSupport -and (!$SurfaceGlobal -or !$CausticFootprint)) { throw 'Refracted Global requires surface Global and caustic footprints.' }
 if ($GlobalPageHalo -and !$RefractedGlobalSupport) { throw 'Page halo expansion requires refracted Global support.' }
@@ -100,8 +102,10 @@ if ($FractionalFieldCoverage) { $applicationOptions += '--game-flux-field-fracti
 if ($RefractedGlobalSupport) { $applicationOptions += '--game-global-refracted-support' }
 if ($GlobalPageHalo) { $applicationOptions += '--game-global-page-halo' }
 if ($PlanarGlobal) {
-    $applicationOptions += @('--game-flux-field-mode', '8', '--game-terminal-flux-field', '--game-photon-split-depth', '6',
-        '--game-photon-work-mode', '1328', '--game-cache-receiver-geometry')
+    $fieldMode = if ($NativeScatter) { '11' } else { '8' }
+    $workMode = if ($NativeScatter) { '3376' } else { '1328' }
+    $applicationOptions += @('--game-flux-field-mode', $fieldMode, '--game-terminal-flux-field', '--game-photon-split-depth', '6',
+        '--game-photon-work-mode', $workMode, '--game-cache-receiver-geometry')
 }
 if ($SurfaceGlobal) { $applicationOptions += '--game-surface-global' }
 if ($CausticFootprint) { $applicationOptions += '--game-caustic-footprint' }

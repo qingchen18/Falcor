@@ -30,6 +30,8 @@ target_sources(HRenderNew PRIVATE
     Passes/QualitySSPM.h
     Passes/RealtimeSSPM.cpp
     Passes/RealtimeSSPM.h
+    Passes/FixedBudgetDensity.cpp
+    Passes/FixedBudgetDensity.h
     Passes/ReceiverPatches.cpp
     Passes/ReceiverPatches.h
     Passes/RTPM.cpp

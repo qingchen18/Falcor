@@ -1,0 +1,141 @@
+#pragma once
+#include "Common.slangh"
+#if REALTIME_COMPACT_RECORDS
+#define DensityPhoton CompactPhoton
+#else
+#define DensityPhoton Photon
+#endif
+
+static const uint kDensityBinSlots = 524288u;
+static const uint kDensityBinRow = 16384u;
+static const uint kDensityTileSide = 4u;
+static const float kDensityNormalMin = .995f;
+static const float3 kDensityLuma = float3(.2126f, .7152f, .0722f);
+static const uint kDensityMomentCount = 9u;
+
+cbuffer DensityCB
+{
+    uint densityMode;
+    uint densitySamples;
+    uint densityGroupCapacity;
+    uint densityChoiceCapacity;
+    uint2 densityTileOrigin;
+    uint4 densityRoi; // x, y, width, height. Only the paired probe uses it.
+    float densityCellScale;
+};
+
+struct DensityBin
+{
+    float3 minimum; uint instance;
+    float3 maximum; uint material;
+    float3 normalMin; uint side;
+    float3 normalMax; uint totalWeight;
+    float3 flux; uint mixedSurface;
+    float3 planeAnchor; float planeDepth;
+    float3 planeNormal; float planeReach;
+}; // 112 bytes
+
+struct DensityChoice
+{
+    uint slot;
+    float lower;
+    float directCdf;
+    float residualCdf;
+};
+
+struct DensityGroup
+{
+    uint begin;
+    uint count;
+    uint photons;
+    uint padding;
+    float3 base;
+    float padding2;
+};
+
+struct ReceiverBounds
+{
+    float3 minimum;
+    float3 maximum;
+    float3 center;
+    float3 normal;
+    float normalSpread;
+    float planeSpread;
+    uint3 surface;
+};
+
+float densityRadius(uint component) { return component == 0u ? radiusC : radiusG; }
+float densityStep(uint component) { return densityRadius(component) * densityCellScale; }
+uint densitySide(Terminal t) { return uint(t.albedo.w) & 1u; }
+uint densitySide(DensityPhoton p) { return (p.kind >> 2u) & 1u; }
+uint2 densitySurface(DensityPhoton p)
+{
+#if REALTIME_COMPACT_RECORDS
+    return uint2(p.instance, p.material);
+#else
+    return p.surface;
+#endif
+}
+
+uint64_t densityKey(int3 cell, uint component)
+{
+    // Exact coordinates and component. Zero is reserved for the empty slot.
+    if (any(cell < -1048575) || any(cell > 1048575)) return uint64_t(0);
+    uint3 c = uint3(cell + 1048576);
+    return uint64_t(c.x) | (uint64_t(c.y) << 21u) | (uint64_t(c.z) << 42u) | (uint64_t(component) << 63u);
+}
+
+uint densityHash(uint64_t key)
+{
+    return qualitySeedHash(uint(key) ^ qualitySeedHash(uint(key >> 32u))) & (kDensityBinSlots - 1u);
+}
+
+uint densityChild(int3 cell)
+{
+    return (uint(cell.x) & 1u) | ((uint(cell.y) & 1u) << 1u) | ((uint(cell.z) & 1u) << 2u);
+}
+
+float densityKernel(float distanceSquared, float radius)
+{
+    float r2 = radius * radius;
+    float q = max(0.f, 1.f - distanceSquared / r2);
+    return (3.f * M_1_PI / r2) * q * q;
+}
+
+float densityWeight(DensityPhoton p, Terminal terminal, float3 normal, float radius)
+{
+    if (any(densitySurface(p) != terminal.key.xy) || densitySide(p) != densitySide(terminal)) return 0.f;
+    float3 delta = p.position - terminal.position.xyz;
+    float gap = dot(delta, normal);
+    if (abs(gap) > radius * .01f || dot(normalize(p.normal), normal) < kDensityNormalMin) return 0.f;
+    return densityKernel(max(0.f, dot(delta, delta) - gap * gap), radius);
+}
+
+float2 contributionBounds(ReceiverBounds receiver, DensityBin bin, float radius)
+{
+    bool oneSurface = bin.mixedSurface == 0u;
+    if (oneSurface && any(uint3(bin.instance, bin.material, bin.side) != receiver.surface)) return float2(0.f);
+    float3 near = max(0.f, max(receiver.minimum - bin.maximum, bin.minimum - receiver.maximum));
+    float3 far = max(abs(receiver.minimum - bin.maximum), abs(receiver.maximum - bin.minimum));
+    float farLength = length(far);
+    float planeLimit = radius * .01f;
+    // Local differences keep the conservatism guard independent of scene position.
+    float3 lo = bin.minimum - receiver.center, hi = bin.maximum - receiver.center;
+    float3 n = receiver.normal;
+    float plane = abs(dot(.5f * (lo + hi), n));
+    float receiverSpread = receiver.planeSpread + receiver.normalSpread * farLength + 2e-6f * max(1.f, farLength);
+    float planeSpread = dot(.5f * (hi - lo), abs(n)) + receiverSpread;
+    // A second slab bound uses real photon positions, preserving thin oblique faces.
+    float anchorPlane = abs(dot(bin.planeAnchor - receiver.center, n));
+    float anchorSpread = bin.planeDepth + bin.planeReach * length(n - bin.planeNormal) + receiverSpread;
+    float minimumPlane = max(plane - planeSpread, anchorPlane - anchorSpread);
+    float maximumPlane = min(plane + planeSpread, anchorPlane + anchorSpread);
+    float alignment = dot(.5f * (bin.normalMin + bin.normalMax), n);
+    float normalSpread = dot(.5f * (bin.normalMax - bin.normalMin), abs(n)) + receiver.normalSpread + 2e-6f;
+    if (minimumPlane > planeLimit || alignment + normalSpread < kDensityNormalMin) return float2(0.f);
+    float upper = densityKernel(max(0.f, dot(near, near) - planeLimit * planeLimit) * .999998f, radius);
+    float lower = 0.f;
+    if (oneSurface && maximumPlane <= planeLimit && alignment - normalSpread >= kDensityNormalMin)
+        lower = densityKernel(dot(far, far) * 1.000002f, radius);
+    return float2(min(lower, upper), upper);
+}

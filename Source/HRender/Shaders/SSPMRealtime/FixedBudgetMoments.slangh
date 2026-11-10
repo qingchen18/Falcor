@@ -1,0 +1,62 @@
+#pragma once
+#include "FixedBudget.slangh"
+
+struct DensityMoments
+{
+    // Flux times (1, x, y, xx, xy, yy, xq, yq, qq), with q = xx + yy.
+    float3 value[kDensityMomentCount];
+};
+
+float2 densityTangent(float3 delta, float3 normal)
+{
+    float3 axis = abs(normal.z) < .99f ? float3(0.f, 0.f, 1.f) : float3(0.f, 1.f, 0.f);
+    float3 u = normalize(cross(axis, normal));
+    return float2(dot(delta, u), dot(delta, cross(normal, u)));
+}
+
+DensityMoments densityPhotonMoments(float3 flux, float2 p)
+{
+    DensityMoments m;
+    float q = dot(p, p);
+    m.value[0] = flux;
+    m.value[1] = flux * p.x;
+    m.value[2] = flux * p.y;
+    m.value[3] = flux * (p.x * p.x);
+    m.value[4] = flux * (p.x * p.y);
+    m.value[5] = flux * (p.y * p.y);
+    m.value[6] = flux * (p.x * q);
+    m.value[7] = flux * (p.y * q);
+    m.value[8] = flux * (q * q);
+    return m;
+}
+
+DensityMoments shiftDensityMoments(DensityMoments m, float2 d)
+{
+    DensityMoments shifted;
+    float c = dot(d, d);
+    float3 q = m.value[3] + m.value[5];
+    float3 linear = d.x * m.value[1] + d.y * m.value[2];
+    float3 quadratic = d.x * (d.x * m.value[3] + 2.f * d.y * m.value[4]) + (d.y * d.y) * m.value[5];
+    shifted.value[0] = m.value[0];
+    shifted.value[1] = m.value[1] + d.x * m.value[0];
+    shifted.value[2] = m.value[2] + d.y * m.value[0];
+    shifted.value[3] = m.value[3] + (2.f * d.x) * m.value[1] + (d.x * d.x) * m.value[0];
+    shifted.value[4] = m.value[4] + d.x * m.value[2] + d.y * m.value[1] + (d.x * d.y) * m.value[0];
+    shifted.value[5] = m.value[5] + (2.f * d.y) * m.value[2] + (d.y * d.y) * m.value[0];
+    shifted.value[6] = m.value[6] + d.x * (q + 2.f * linear + c * m.value[0])
+        + 2.f * (d.x * m.value[3] + d.y * m.value[4]) + c * m.value[1];
+    shifted.value[7] = m.value[7] + d.y * (q + 2.f * linear + c * m.value[0])
+        + 2.f * (d.x * m.value[4] + d.y * m.value[5]) + c * m.value[2];
+    shifted.value[8] = m.value[8] + 4.f * (d.x * m.value[6] + d.y * m.value[7] + quadratic)
+        + c * (2.f * q + 4.f * linear + c * m.value[0]);
+    return shifted;
+}
+
+float3 evaluateDensityMoments(DensityMoments m, float2 t, float radius)
+{
+    float a = 1.f - dot(t, t);
+    float3 sum = (a * a) * m.value[0] - (2.f * a) * (m.value[3] + m.value[5]) + m.value[8];
+    sum += 4.f * (t.x * (a * m.value[1] - m.value[6]) + t.y * (a * m.value[2] - m.value[7]));
+    sum += 4.f * (t.x * (t.x * m.value[3] + 2.f * t.y * m.value[4]) + (t.y * t.y) * m.value[5]);
+    return max(0.f, sum * (3.f * M_1_PI / (radius * radius)));
+}

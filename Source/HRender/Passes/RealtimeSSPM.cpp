@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstring>
+#include <fstream>
 #include <numeric>
 #include <stdexcept>
 
@@ -19,7 +20,10 @@ RealtimeSSPM::RealtimeSSPM(const Settings& settings) : RenderPass("RealtimeSSPM"
     mSettings.accumulate = mSettings.progressive = mSettings.spatial = mSettings.temporal = false;
     mSettings.adaptiveBudget = mSettings.previewReuse = false;
     mSettings.stage = 6;
-    if (settings.cameraPolicy > 3) throw std::invalid_argument("Realtime camera policy must be in [0,3]");
+    if (mSettings.densityInputsOnly || mSettings.density.mode)
+        mSettings.fastQueries = mSettings.worldFallback = false;
+    mSettings.density.compactRecords = mSettings.density.index != 0 && !mSettings.densityInputsOnly;
+    if (settings.cameraPolicy > 4) throw std::invalid_argument("Realtime camera policy must be in [0,4]");
     if (settings.mode > 2 || !(settings.footprintScale > 0.f) || !std::isfinite(settings.footprintScale) ||
         !(settings.footprintMaxRadius > 0.f) || !std::isfinite(settings.footprintMaxRadius))
         throw std::invalid_argument("Invalid realtime footprint settings");
@@ -39,6 +43,7 @@ bool RealtimeSSPM::initialize(RenderContext* context, const ResourceManager::Sha
     mpCounters = resources->createStructuredBuffer(4, kCounterCount);
     mpFailure = resources->createStructuredBuffer(4, 1);
     context->clearUAV(mpFailure->getUAV().get(), uint4(0));
+    if (mSettings.density.mode) mpFixedBudget = std::make_unique<FixedBudgetDensity>(resources, mSettings.density);
     for (auto& timer : mTimers) timer = GpuTimer::create(resources->getDevice());
     allocate();
     return true;
@@ -51,13 +56,17 @@ void RealtimeSSPM::allocate()
     mCapacity = uint32_t(std::min<uint64_t>(16000000, uint64_t(mSettings.photonCount) * mSettings.maxBounces));
     mpFastKeys.reset(); mpFastHeads.reset(); mpFastStats.reset();
     mpPilotKeys.reset(); mpPilotHeads.reset();
-    mpPhotons = mpResources->createStructuredBuffer(80, mCapacity);
-    mpFootprints = mpResources->createStructuredBuffer(48, mCapacity);
-    mpFootprintHeads = mpResources->createStructuredBuffer(4, kHashSize);
+    mpPhotons = mpResources->createStructuredBuffer(mSettings.density.compactRecords ? 48 : 80, mCapacity);
     mpTerminals = mpResources->createStructuredBuffer(128, d.x * d.y * 2);
     mpQueryStatus = mpResources->createStructuredBuffer(4, d.x * d.y * 2);
-    mpScreenHeads = mpResources->createStructuredBuffer(4, std::max(kHashSize, ((d.x + 3) / 4) * ((d.y + 3) / 4)));
-    mpWorldHeads = mpResources->createStructuredBuffer(4, kHashSize);
+    if (mpFixedBudget) mpFixedBudget->allocate(mCapacity);
+    else
+    {
+        mpFootprints = mpResources->createStructuredBuffer(48, mCapacity);
+        mpFootprintHeads = mpResources->createStructuredBuffer(4, kHashSize);
+        mpScreenHeads = mpResources->createStructuredBuffer(4, std::max(kHashSize, ((d.x + 3) / 4) * ((d.y + 3) / 4)));
+        mpWorldHeads = mpResources->createStructuredBuffer(4, kHashSize);
+    }
     if (mSettings.stage >= 6 && mSettings.fastQueries)
     {
         mpFastKeys = mpResources->createStructuredBuffer(8, kFastSize);
@@ -73,6 +82,8 @@ void RealtimeSSPM::allocate()
 void RealtimeSSPM::setScene(const ref<Scene>& scene)
 {
     RenderPass::setScene(scene);
+    mDensityRadiusScale = scene && mpFixedBudget ?
+        mpFixedBudget->sceneRadiusScale(scene->getSceneBounds().extent(), mSettings.causticRadius, mSettings.globalRadius) : 1.f;
     mProgramsDirty = mLightsDirty = mReset = true;
     mPendingUpdates = IScene::UpdateFlags::None;
 }
@@ -93,6 +104,9 @@ void RealtimeSSPM::programs()
     defines.add("QUALITY_ENABLE_REUSE", "0");
     defines.add("REALTIME_MODE", std::to_string(mSettings.mode));
     defines.add("REALTIME_CAMERA_POLICY", std::to_string(mSettings.cameraPolicy));
+    defines.add("REALTIME_DENSITY_RECORDS", mpFixedBudget ? "1" : "0");
+    defines.add("REALTIME_COMPACT_RECORDS", mSettings.density.compactRecords ? "1" : "0");
+    defines.add("REALTIME_DENSITY_EARLY_ROULETTE", mSettings.density.earlyRoulette ? "1" : "0");
     const bool fast = mSettings.stage >= 6 && mSettings.fastQueries;
     defines.add("QUALITY_FAST_BINS", fast ? "1" : "0");
     auto makeRay = [&](const char* file, ref<Program>& program, ref<RtProgramVars>& vars, bool probePass=false)
@@ -121,12 +135,15 @@ void RealtimeSSPM::programs()
         makeRay("Probe.rt.slang",mpProbeProgram,mpProbeVars,true);
         mpBuildFootprints=ComputePass::create(device,std::string(kRoot)+"BuildFootprints.cs.slang");
     }
-    ProgramDesc gather;
-    gather.addShaderModules(mpScene->getShaderModules());
-    gather.addShaderLibrary(std::string(kRoot) + (fast ? "GatherFast.cs.slang" : "Gather.cs.slang")).csEntry("main");
-    gather.addTypeConformances(mpScene->getTypeConformances());
-    mpGather = ComputePass::create(device, gather, defines);
-    mpSamples->bindShaderData(mpGather->getRootVar());
+    if (!mpFixedBudget)
+    {
+        ProgramDesc gather;
+        gather.addShaderModules(mpScene->getShaderModules());
+        gather.addShaderLibrary(std::string(kRoot) + (fast ? "GatherFast.cs.slang" : "Gather.cs.slang")).csEntry("main");
+        gather.addTypeConformances(mpScene->getTypeConformances());
+        mpGather = ComputePass::create(device, gather, defines);
+        mpSamples->bindShaderData(mpGather->getRootVar());
+    }
     mpBuildFast = fast ? ComputePass::create(device, std::string(kRoot) + "BuildFast.cs.slang") : nullptr;
     mpCompose = ComputePass::create(device, std::string(kRoot) + "Compose.cs.slang");
     mProgramsDirty = false;
@@ -183,8 +200,11 @@ void RealtimeSSPM::lights(RenderContext* context)
         if (s.id < 0) aq[-s.id - 1] = q; else eq[s.id - 1] = q;
         mSources.push_back({{"source", s.id}, {"fold0", q.x}, {"fold1", q.y}});
     }
-    mpFirstReceivers=mpResources->createStructuredBuffer(8,uint32_t(samples.size()));
-    mpProbeHits=mpResources->createStructuredBuffer(48,uint32_t(samples.size())*2);
+    if (!mpFixedBudget)
+    {
+        mpFirstReceivers=mpResources->createStructuredBuffer(8,uint32_t(samples.size()));
+        mpProbeHits=mpResources->createStructuredBuffer(48,uint32_t(samples.size())*2);
+    }
     mpEmissionOrdinals = mpResources->getDevice()->createTexture2D(mDispatch.x, mDispatch.y, ResourceFormat::R32Uint, 1, 1, ordinals.data());
     mpLightSamples = mpResources->getDevice()->createTexture2D(mDispatch.x, mDispatch.y, ResourceFormat::R32Int, 1, 1, samples.data());
     mpAnalyticQuotas = mpResources->createStructuredBuffer(8, uint32_t(aq.size()), ResourceBindFlags::ShaderResource, MemoryType::DeviceLocal, aq.data());
@@ -208,8 +228,8 @@ void RealtimeSSPM::bindCommon(const ShaderVar& var)
     cb["stage"] = mSettings.stage;
     cb["queryMode"] = mQueryMode;
     float scale = mSettings.progressive && mSettings.stage >= 3 && !mCameraMoved ? std::pow(float(mHistorySamples + 1), -1.f / 6.f) : 1.f;
-    cb["radiusC"] = mSettings.causticRadius * scale;
-    cb["radiusG"] = mSettings.globalRadius * scale;
+    cb["radiusC"] = mSettings.causticRadius * scale * mDensityRadiusScale;
+    cb["radiusG"] = mSettings.globalRadius * scale * mDensityRadiusScale;
     cb["cellSize"] = mSettings.globalRadius;
     cb["fastCellSize"] = std::clamp(mSettings.causticRadius * scale * .5f, .0075f, .0125f);
     cb["pilotCellSize"] = std::max(.015f, mSettings.causticRadius);
@@ -271,9 +291,12 @@ void RealtimeSSPM::execute(RenderContext* context)
     const bool generate = mSettings.stage >= 2 || !mEpoch || mSceneChanged || mCameraMoved;
     if (generate)
     {
-        context->clearUAV(mpFootprintHeads->getUAV().get(), uint4(0xffffffffu));
-        context->clearUAV(mpScreenHeads->getUAV().get(), uint4(0xffffffffu));
-        context->clearUAV(mpWorldHeads->getUAV().get(), uint4(0xffffffffu));
+        if (!mpFixedBudget)
+        {
+            context->clearUAV(mpFootprintHeads->getUAV().get(), uint4(0xffffffffu));
+            context->clearUAV(mpScreenHeads->getUAV().get(), uint4(0xffffffffu));
+            context->clearUAV(mpWorldHeads->getUAV().get(), uint4(0xffffffffu));
+        }
         if (mpFastKeys)
         {
             context->clearUAV(mpFastKeys->getUAV().get(), uint4(0));
@@ -321,40 +344,59 @@ void RealtimeSSPM::execute(RenderContext* context)
         ++mPhotonEpoch;
     }
     mTimers[1]->end();
-    mTimers[2]->begin();
-    mQueryMode = 0u;
-    auto gather = mpGather->getRootVar(); bindCommon(gather);
-    gather["gTerminals"] = mpTerminals; gather["gPhotons"] = mpPhotons;
-    if (gather.hasMember("gFootprints")) gather["gFootprints"] = mpFootprints;
-    if (gather.hasMember("gFootprintHeads")) gather["gFootprintHeads"] = mpFootprintHeads;
-    gather["gScreenHeads"] = mpScreenHeads; gather["gWorldHeads"] = mpWorldHeads;
-    gather["gCounters"] = mpCounters;
-    gather["gQueryStatus"] = mpQueryStatus;
-    gather["gFailure"] = mpFailure;
-    if (mpFastKeys)
+    if (mSettings.densityInputsOnly && !mpFixedBudget)
     {
-        gather["gFastKeys"] = mpFastKeys; gather["gFastHeads"] = mpFastHeads; gather["gFastStats"] = mpFastStats;
-        gather["gPilotKeys"] = mpPilotKeys; gather["gPilotHeads"] = mpPilotHeads;
+        mpResources->clearTexture(context, mpResources->getTexture("finalOutput"), float4(0));
+        ++mEpoch;
+        return;
     }
-    gather["gCaustic"] = mCaustic[0]; gather["gGlobal"] = mGlobal[0];
-    gather["gDiagnostic"] = mpResources->getTexture("qualityDiagnostic");
-    mpGather->execute(context, uint3(mpResources->getScreenSize(), 2));
+    if (mpFixedBudget)
+        mpFixedBudget->build(context, mpPhotons, mpTerminals, mpCounters, mpFailure,
+            mSettings.causticRadius * mDensityRadiusScale, mSettings.globalRadius * mDensityRadiusScale);
+    mTimers[2]->begin();
+    if (mpFixedBudget)
+        mpFixedBudget->gather(context, mSettings.seed, mEpoch + mSettings.sampleOffset, mpQueryStatus, mCaustic[0], mGlobal[0]);
+    else
+    {
+        mQueryMode = 0u;
+        auto gather = mpGather->getRootVar(); bindCommon(gather);
+        gather["gTerminals"] = mpTerminals; gather["gPhotons"] = mpPhotons;
+        if (gather.hasMember("gFootprints")) gather["gFootprints"] = mpFootprints;
+        if (gather.hasMember("gFootprintHeads")) gather["gFootprintHeads"] = mpFootprintHeads;
+        gather["gScreenHeads"] = mpScreenHeads; gather["gWorldHeads"] = mpWorldHeads;
+        gather["gCounters"] = mpCounters;
+        gather["gQueryStatus"] = mpQueryStatus;
+        gather["gFailure"] = mpFailure;
+        if (mpFastKeys)
+        {
+            gather["gFastKeys"] = mpFastKeys; gather["gFastHeads"] = mpFastHeads; gather["gFastStats"] = mpFastStats;
+            gather["gPilotKeys"] = mpPilotKeys; gather["gPilotHeads"] = mpPilotHeads;
+        }
+        gather["gCaustic"] = mCaustic[0]; gather["gGlobal"] = mGlobal[0];
+        gather["gDiagnostic"] = mpResources->getTexture("qualityDiagnostic");
+        mpGather->execute(context, uint3(mpResources->getScreenSize(), 2));
+    }
     mTimers[2]->end();
     // Deliberately no reconstruction dispatch or radiance history resources.
     mTimers[3]->begin();mTimers[3]->end();
     mTimers[4]->begin();
-    auto var = mpCompose->getRootVar(); bindCommon(var);
-    var["gTerminals"] = mpTerminals;
-    var["gQueryStatus"] = mpQueryStatus;
-    var["gDiagnostic"] = mpResources->getTexture("qualityDiagnostic");
-    var["gCaustic"] = mCaustic[0];var["gGlobal"] = mGlobal[0];
-    var["gBatchCaustic"] = mpResources->getTexture("qualityBatchCaustic");
-    var["gBatchGlobal"] = mpResources->getTexture("qualityBatchGlobal");
-    var["gRaw"] = mpResources->getTexture("qualityRaw");
-    var["gOutput"] = mpResources->getTexture("finalOutput");
-    var["gOutputCaustic"] = mpResources->getTexture("qualityCaustic");
-    var["gOutputGlobal"] = mpResources->getTexture("qualityGlobal");
-    mpCompose->execute(context, uint3(mpResources->getScreenSize(), 1));
+    if (mSettings.density.roi.z)
+        mpResources->clearTexture(context, mpResources->getTexture("finalOutput"), float4(0));
+    else
+    {
+        auto var = mpCompose->getRootVar(); bindCommon(var);
+        var["gTerminals"] = mpTerminals;
+        var["gQueryStatus"] = mpQueryStatus;
+        var["gDiagnostic"] = mpResources->getTexture("qualityDiagnostic");
+        var["gCaustic"] = mCaustic[0];var["gGlobal"] = mGlobal[0];
+        var["gBatchCaustic"] = mpResources->getTexture("qualityBatchCaustic");
+        var["gBatchGlobal"] = mpResources->getTexture("qualityBatchGlobal");
+        var["gRaw"] = mpResources->getTexture("qualityRaw");
+        var["gOutput"] = mpResources->getTexture("finalOutput");
+        var["gOutputCaustic"] = mpResources->getTexture("qualityCaustic");
+        var["gOutputGlobal"] = mpResources->getTexture("qualityGlobal");
+        mpCompose->execute(context, uint3(mpResources->getScreenSize(), 1));
+    }
     mTimers[4]->end();
     for (auto& timer : mTimers) timer->resolve();
     ++mEpoch;
@@ -362,15 +404,80 @@ void RealtimeSSPM::execute(RenderContext* context)
     mReset = false; mLastView = view;
     acknowledgeRefresh();
 }
+nlohmann::ordered_json RealtimeSSPM::writeDensityInputs(RenderContext* context, const std::filesystem::path& directory) const
+{
+    const auto counters = context->readBuffer<uint32_t>(mpCounters.get());
+    const auto failures = context->readBuffer<uint32_t>(mpFailure.get());
+    const uint32_t stored = counters[1];
+    const bool valid = mEpoch == 1 && counters[0] == mSettings.photonCount && stored <= mCapacity &&
+        counters[2] == 0 && counters[20] == 0 && failures[0] == 0;
+    if (valid)
+    {
+        std::filesystem::create_directories(directory);
+        const auto photons = directory / "photons.bin";
+        const auto terminals = directory / "terminals.bin";
+        if (std::filesystem::exists(photons) || std::filesystem::exists(terminals))
+            FALCOR_THROW("Density input captures require new output files");
+        auto writeRecords = [&](const ref<Buffer>& buffer, size_t count, const std::filesystem::path& path)
+        {
+            std::ofstream output(path, std::ios::binary);
+            constexpr size_t kChunkBytes = 16 * 1024 * 1024;
+            const size_t size = count * buffer->getStructSize();
+            for (size_t offset = 0; offset < size; offset += kChunkBytes)
+            {
+                const auto bytes = mpResources->readBuffer(context, buffer, offset, std::min(kChunkBytes, size - offset));
+                output.write(reinterpret_cast<const char*>(bytes.data()), bytes.size());
+                if (!output) FALCOR_THROW("Failed to write density input capture");
+            }
+            output.close();
+            if (!output) FALCOR_THROW("Failed to close density input capture");
+        };
+        writeRecords(mpPhotons, stored, photons);
+        writeRecords(mpTerminals, mpTerminals->getElementCount(), terminals);
+    }
+    return {{"valid", valid}, {"densityInputSchema", 1}, {"emitted", counters[0]}, {"stored", stored},
+        {"causticRecords", counters[3]}, {"globalRecords", counters[4]}, {"recordOverflow", counters[2]},
+        {"nonfinite", counters[20]}, {"stickyFailureBits", failures[0]}, {"validTerminalEvents", counters[18]},
+        {"maxBounces", mSettings.maxBounces}, {"radiusC", mSettings.causticRadius * mDensityRadiusScale},
+        {"radiusG", mSettings.globalRadius * mDensityRadiusScale},
+        {"seed", mSettings.seed}, {"sampleOffset", mSettings.sampleOffset}, {"cameraPolicy", mSettings.cameraPolicy},
+        {"photonStride", mpPhotons->getStructSize()}, {"terminalStride", mpTerminals->getStructSize()},
+        {"terminalLayers", 2}, {"sourceAllocations", mSources}, {"imageDenoisingExecuted", false}, {"radianceHistoryRead", false}};
+}
 void RealtimeSSPM::recordTimings()
 {
     nlohmann::ordered_json timing = {{"frame", mEpoch}, {"cameraMs", mTimers[0]->getElapsedTime()},
         {"generationMs", mTimers[1]->getElapsedTime()}, {"gatherMs", mTimers[2]->getElapsedTime()},
         {"reconstructionMs", mTimers[3]->getElapsedTime()}, {"composeMs", mTimers[4]->getElapsedTime()}};
+    if (mpFixedBudget) mpFixedBudget->appendTimings(timing);
     if (mTimings.size() < 10000) mTimings.push_back(timing);
 }
 nlohmann::ordered_json RealtimeSSPM::readReport(RenderContext* context)
 {
+    if (mpFixedBudget)
+    {
+        const auto counters = context->readBuffer<uint32_t>(mpCounters.get());
+        const uint32_t failure = context->readBuffer<uint32_t>(mpFailure.get()).front();
+        auto report = mpFixedBudget->readReport(context);
+        report["sceneRadiusScale"] = mDensityRadiusScale;
+        report["valid"] = failure == 0 && counters[0] == mSettings.photonCount && report["indexedPhotons"] == counters[1];
+        report["stickyFailureBits"] = failure;
+        report["failureMask"] = {{"photonCapacity", 1}, {"nonfiniteTrace", 4}, {"binHashOrCoordinates", 8},
+            {"unsupportedWaveSize", 16}, {"nonfiniteBin", 32}, {"choiceCapacity", 64}, {"groupCapacity", 128}, {"nonfiniteEstimate", 256},
+            {"parentHash", 512}, {"localRangeCapacity", 1024}, {"cohortExtent", 2048}};
+        report["recordOverflow"] = counters[2];
+        report["emitted"] = counters[0];
+        report["stored"] = counters[1];
+        report["maxBounces"] = mSettings.maxBounces;
+        report["cameraPolicy"] = mSettings.cameraPolicy;
+        report["cameraTraceSegments"] = counters[47];
+        report["photonRecordStride"] = mpPhotons->getStructSize();
+        report["photonRecordAllocationBytes"] = mpPhotons->getSize();
+        report["imageDenoisingExecuted"] = false;
+        report["radianceHistoryRead"] = false;
+        report["stageGpuTimingFrames"] = mTimings;
+        return report;
+    }
     if (mFootprintProbe.is_null())
     {
         auto probe=ComputePass::create(mpResources->getDevice(),std::string(kRoot)+"FootprintProbe.cs.slang");
@@ -440,8 +547,8 @@ nlohmann::ordered_json RealtimeSSPM::readReport(RenderContext* context)
         (mpFastKeys ? uint64_t(kFastSize) * 12 + uint64_t(kHashSize) * (12 + 48 * 8) : 0);
     return {{"realtimeMode",mSettings.mode},{"sampleOffset",mSettings.sampleOffset},
         {"cameraPolicy",mSettings.cameraPolicy},
-        {"cameraPolicyName",mSettings.cameraPolicy==3 ? "ideal-transmission-single" : mSettings.cameraPolicy==1 ? "legacy-bsdf-single" : mSettings.cameraPolicy==2 ? "native-bsdf-single" : "original-two-path"},
-        {"cameraPathBudget",mSettings.cameraPolicy==0 ? 2 : 1},
+        {"cameraPolicyName",mSettings.cameraPolicy==4 ? "preferred-transmission-fresnel-tail" : mSettings.cameraPolicy==3 ? "ideal-transmission-single" : mSettings.cameraPolicy==1 ? "legacy-bsdf-single" : mSettings.cameraPolicy==2 ? "native-bsdf-single" : "original-two-path"},
+        {"cameraPathBudget",mSettings.cameraPolicy==0 || mSettings.cameraPolicy==4 ? 2 : 1},
         {"cameraApproximation",mSettings.cameraPolicy==3 ? "pure Standard non-thin delta dielectric: retain weighted transmission and TIR reflection; omit non-TIR camera reflection; all other materials native" : mSettings.cameraPolicy==1 ? "legacy fixed lobe choices and legacy throughput conventions" : "none added"},
         {"photonSamplingPolicy","native; unchanged by camera policy"},
         {"footprintScale",mSettings.footprintScale},{"footprintMaxRadius",mSettings.footprintMaxRadius},
@@ -479,9 +586,14 @@ void RealtimeSSPM::renderUI(Gui::Widgets& widget)
 {
     widget.text(fmt::format("Realtime SSPM | mode {} | {} photons/frame",mSettings.mode,mAllocated));
     widget.text("Single frame | no NRD | no image filtering | no radiance history");
-    const Gui::DropdownList modes={{0,"RT1 / R20 raw control"},{1,"RT2 / stratified control"},{2,"RT2 / photon footprints"}};
-    if (widget.dropdown("Estimator",modes,mSettings.mode)) { mProgramsDirty=true;refresh(); }
-    const Gui::DropdownList cameras={{0,"Original two-path control"},{1,"Legacy BSDF / single path"},{2,"Native BSDF / single path"},{3,"Ideal transmission / single path"}};
+    if (mpFixedBudget)
+        widget.text(mSettings.density.index ? "Fixed budget / local photon ranges" : "Fixed budget / S1");
+    else
+    {
+        const Gui::DropdownList modes={{0,"RT1 / R20 raw control"},{1,"RT2 / stratified control"},{2,"RT2 / photon footprints"}};
+        if (widget.dropdown("Estimator",modes,mSettings.mode)) { mProgramsDirty=true;refresh(); }
+    }
+    const Gui::DropdownList cameras={{0,"Original two-path control"},{1,"Legacy BSDF / single path"},{2,"Native BSDF / single path"},{3,"Ideal transmission / single path"},{4,"Transmission + weighted Fresnel path"}};
     if (widget.dropdown("Camera sampling",cameras,mSettings.cameraPolicy)) { mProgramsDirty=true;refresh(); }
     if (mSettings.cameraPolicy==1) widget.text("Legacy camera approximation; photon sampling remains native");
     if (mSettings.cameraPolicy==3) widget.text("Transparent camera approximation; transmission + TIR, other reflection omitted");

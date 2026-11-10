@@ -35,7 +35,15 @@ RWStructuredBuffer<PlaneTransform> planeTransforms;
 RWStructuredBuffer<uint> beamSlots;
 #endif
 #if FIELD_LOCAL_DENSITY
+#if FIELD_NATIVE_ATOMIC
+RWByteAddressBuffer localDensity;
+uint readLocalDensityBits(uint index) { return localDensity.Load(index * 4u); }
+void clearLocalDensity(uint index) { localDensity.Store(index * 4u, 0u); }
+#else
 RWStructuredBuffer<uint> localDensity;
+uint readLocalDensityBits(uint index) { return localDensity[index]; }
+void clearLocalDensity(uint index) { localDensity[index] = 0u; }
+#endif
 #endif
 cbuffer FieldFrame
 {
@@ -52,6 +60,7 @@ Texture2D<uint2> receiverSurface;
 RWTexture2D<float4> outputFlux;
 #if FIELD_CULL_TERMINAL_RANGE
 RWStructuredBuffer<uint3> receiverMin, receiverMax;
+static const uint kCulledBeamSlot = 0xfffffffeu;
 
 uint orderedCoordinate(float value)
 {
@@ -101,6 +110,18 @@ bool missesReceiverRange(CausticBeamRecord beam, float2 radius)
     float extent = max(length(instanceBounds[beam.instanceID].extent.xyz), worldSide * 1e-5f);
     float reach = radius.x + radius.y + 3.f * extent / float(FIELD_SIDE - 4) + worldSide * 1e-6f;
     return any(beam.center + reach < lower) || any(beam.center - reach > upper);
+}
+
+void acceptCulledBeam(uint id)
+{
+    expectedFlux[id] = 0.f;
+    accepted[id] = 1u;
+    uint count = WaveActiveCountBits(true);
+    if (WaveIsFirstLane())
+    {
+        InterlockedAdd(counters[1], count);
+        InterlockedAdd(counters[5], count);
+    }
 }
 #endif
 #if FIELD_TERMINAL
@@ -152,8 +173,22 @@ void discover(uint3 id:SV_DispatchThreadID)
 {
     if(id.x>=min(drawArgs.Load(16),capacity))return;
     CausticBeamRecord b=beams[id.x];
-    if(b.flux.x!=b.flux.y || b.flux.x!=b.flux.z)return;
-    if(instanceBounds[b.instanceID].center.w==0.f)return;
+    if (b.flux.x != b.flux.y || b.flux.x != b.flux.z || instanceBounds[b.instanceID].center.w == 0.f)
+    {
+#if FIELD_CULL_TERMINAL_RANGE && FIELD_INDEX_BEAMS
+        beamSlots[id.x] = ~0u;
+#endif
+        return;
+    }
+#if FIELD_CULL_TERMINAL_RANGE && FIELD_INDEX_BEAMS
+    // Both direct and refracted screen receivers have already expanded this instance range.
+    float2 lengths = float2(length(b.major), length(b.minor));
+    if (all(isfinite(b.center)) && all(isfinite(lengths)) && missesReceiverRange(b, lengths))
+    {
+        beamSlots[id.x] = kCulledBeamSlot;
+        return;
+    }
+#endif
     uint start=hashPlane(b.instanceID,b.normal);
     for(uint i=0;i<16u;++i)
     {
@@ -201,11 +236,20 @@ void clearField(uint3 id:SV_DispatchThreadID)
     uint address = id.z * FIELD_SIDE * FIELD_SIDE + id.x;
     writeDifference(address, 0u);
 #if FIELD_LOCAL_DENSITY
-    localDensity[address] = 0u;
+    clearLocalDensity(address);
 #endif
 }
 void add(uint address,float value)
 {
+#if FIELD_WAVE_MERGE
+    // The key includes the receiver plane, direction and corner cell.
+    uint4 peers = WaveMatch(address);
+    float merged = WaveMultiPrefixSum(value, peers) + value;
+    uint last = peers.w != 0u ? 96u + firstbithigh(peers.w) : peers.z != 0u ? 64u + firstbithigh(peers.z) :
+        peers.y != 0u ? 32u + firstbithigh(peers.y) : firstbithigh(peers.x);
+    if (WaveGetLaneIndex() != last) return;
+    value = merged;
+#endif
 #if FIELD_NATIVE_ATOMIC
     difference.InterlockedAddF32(address * 4u, value);
 #else
@@ -294,12 +338,16 @@ void addLocalDensity(uint base, int2 cell, float value)
     if (value <= 0.f || any(cell >= FIELD_SIDE)) return;
     // 与纵向扫描的输出使用同一转置布局，合成时保持连续读取。
     uint address = base + cell.x * FIELD_SIDE + cell.y;
+#if FIELD_NATIVE_ATOMIC
+    localDensity.InterlockedAddF32(address * 4u, value);
+#else
     uint old = localDensity[address], expected;
     do
     {
         expected = old;
         InterlockedCompareExchange(localDensity[address], expected, asuint(asfloat(expected) + value), old);
     } while (old != expected);
+#endif
 }
 #endif
 
@@ -341,6 +389,13 @@ float scatterFractional(uint base, float2 center, float2 halfWidth, float flux, 
 void scatter(uint3 id:SV_DispatchThreadID)
 {
     if(id.x>=min(drawArgs.Load(16),capacity))return;
+#if FIELD_CULL_TERMINAL_RANGE && FIELD_INDEX_BEAMS
+    if (beamSlots[id.x] == kCulledBeamSlot)
+    {
+        acceptCulledBeam(id.x);
+        return;
+    }
+#endif
     CausticBeamRecord b=beams[id.x];
     if(b.flux.x!=b.flux.y || b.flux.x!=b.flux.z){InterlockedAdd(counters[2],1u);return;}
     if(instanceBounds[b.instanceID].center.w==0.f){InterlockedAdd(counters[3],1u);return;}
@@ -351,17 +406,10 @@ void scatter(uint3 id:SV_DispatchThreadID)
 #endif
     if(slot==~0u || planeIDs[slot]>=32u){InterlockedAdd(counters[3],1u);return;}
     float2 lengths = float2(length(b.major), length(b.minor));
-#if FIELD_CULL_TERMINAL_RANGE
+#if FIELD_CULL_TERMINAL_RANGE && !FIELD_INDEX_BEAMS
     if (all(isfinite(lengths)) && missesReceiverRange(b, lengths))
     {
-        expectedFlux[id.x] = 0.f;
-        accepted[id.x] = 1u;
-        uint culled = WaveActiveCountBits(true);
-        if (WaveIsFirstLane())
-        {
-            InterlockedAdd(counters[1], culled);
-            InterlockedAdd(counters[5], culled);
-        }
+        acceptCulledBeam(id.x);
         return;
     }
 #endif
@@ -461,7 +509,7 @@ void scanRows(uint3 g:SV_GroupID,uint lane:SV_GroupIndex)
     uint address=(g.z*FIELD_SIDE+g.y)*FIELD_SIDE+lane;
     float value = prefix(asfloat(readDifference(address)), lane);
 #if FIELD_LOCAL_DENSITY
-    if (readLocalDensity) value += asfloat(localDensity[address]);
+    if (readLocalDensity) value += asfloat(readLocalDensityBits(address));
 #endif
     scratch[address] = value;
 }

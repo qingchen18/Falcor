@@ -213,6 +213,7 @@ void HRenderApp::configurePipeline(RenderContext* context)
         settings.jitter = mOptions.quality.jitter;
         settings.nativeReceivers = mOptions.quality.nativeReceivers;
         settings.anisotropic = mOptions.quality.anisotropic;
+        if (settings.densityInputsOnly || settings.density.mode) settings.maxBounces = mOptions.photonMaxBounces;
         mpRealtime = std::make_shared<RealtimeSSPM>(settings);
         mpPipeline->addPass(mpRealtime, context);
     }
@@ -378,7 +379,8 @@ void HRenderApp::configurePipeline(RenderContext* context)
 void HRenderApp::loadScene(const std::filesystem::path& path, bool fromPicker)
 {
     const uint32_t preset = scenePreset(path);
-    const bool enterPaper = fromPicker && preset == kPaperPreset && !mOptionsBeforePaperScene;
+    const bool fixedBudget = mOptions.renderer == "sspm-realtime" && mOptions.realtime.density.mode != 0;
+    const bool enterPaper = fromPicker && preset == kPaperPreset && !fixedBudget && !mOptionsBeforePaperScene;
     const bool leavePaper = fromPicker && preset != kPaperPreset && mOptionsBeforePaperScene.has_value();
     std::optional<Options> replacement;
     if (enterPaper)
@@ -1286,8 +1288,16 @@ void HRenderApp::saveEvidence(const ref<Fbo>& target, bool snapshot)
     }
     if (mpRealtime)
     {
-        mReport["realtimeSspm"] = mpRealtime->readReport(context);
-        mReport["composition"] = {{"mode", "current-frame-photon-footprints"}, {"nrdExecuted", false},
+        const bool densityInputsOnly = mOptions.realtime.densityInputsOnly;
+        const uint32_t densityMode = mOptions.realtime.density.mode;
+        mReport["realtimeSspm"] = densityInputsOnly && !densityMode ? mpRealtime->writeDensityInputs(context, captureDirectory) : mpRealtime->readReport(context);
+        if (densityMode == 3 && mReport["realtimeSspm"]["valid"].get<bool>())
+        {
+            mpRealtime->writeDensityProbe(context, captureDirectory);
+            if (densityInputsOnly) mReport["densityInputs"] = mpRealtime->writeDensityInputs(context, captureDirectory);
+        }
+        const char* mode = densityMode ? "fixed-budget-density" : densityInputsOnly ? "density-inputs-only" : "current-frame-photon-footprints";
+        mReport["composition"] = {{"mode", mode}, {"nrdExecuted", false},
             {"imageDenoisingExecuted", false}, {"radianceHistoryRead", false}};
     }
     mReport["referenceFilmMean"] = {{"enabled", bool(mpReferenceMean)},
@@ -1313,7 +1323,7 @@ void HRenderApp::saveEvidence(const ref<Fbo>& target, bool snapshot)
         mReport["performance"]["sspmStages"] = mpSSPM->getTimings();
         mReport["performance"]["sspmStagesScope"] = "Nested breakdown of SSPM pass; never add to pipelineGpuMs. One pipeline synchronization, no per-stage waits.";
     }
-    if (!captureDirectory.empty())
+    if (!captureDirectory.empty() && !mOptions.realtime.densityInputsOnly && mOptions.realtime.density.mode != 3)
     {
         std::filesystem::create_directories(captureDirectory);
         target->getColorTexture(0)->captureToFile(0, 0, captureDirectory / "desktop-preview.png", Bitmap::FileFormat::PngFile,
@@ -1665,10 +1675,10 @@ int runMain(int argc, char** argv)
     args::ValueFlag<float> diagnosticBeamScale(parser, "scale", "Diagnostic same-record footprint scale (0.5..4), not a rendering preset.", {"diagnostic-beam-scale"}, 1.f);
     args::ValueFlag<uint32_t> gameFluxField(parser, "resolution", "Surface flux field; 0 disabled, 256, 384, 512 or 1024.", {"game-flux-field"}, 0u);
     args::Flag gameFluxFieldFractional(parser, "", "K experimental fractional coverage for surface-field beams.", {"game-flux-field-fractional"});
-    args::ValueFlag<uint32_t> gameFluxFieldMode(parser, "mode", "Field reconstruction: 0 reference, 1 native atomic, 2 three rectangles, 3 both, 4 two rectangles, 5 one rectangle, 6 terminal range culling, 7 shared plane transforms, 8 shared transforms and beam slots, 9 hybrid small footprints, 10 hybrid with shared transforms and beam slots.", {"game-flux-field-mode"}, 0u);
+    args::ValueFlag<uint32_t> gameFluxFieldMode(parser, "mode", "Field reconstruction: 0 reference, 1 native atomic, 2 three rectangles, 3 both, 4 two rectangles, 5 one rectangle, 6 terminal range culling, 7 shared plane transforms, 8 shared transforms and beam slots, 9 hybrid small footprints, 10 indexed hybrid, 11 indexed native atomics, 12 indexed wave merge, 13 wave merge with native atomics, 14 visible indexed native atomics, 15 native hybrid small footprints.", {"game-flux-field-mode"}, 0u);
     args::Flag gameTerminalFluxField(parser, "", "Use complete caustic surface fields at the actual camera terminal.", {"game-terminal-flux-field"});
     args::Flag gameCacheReceiverGeometry(parser, "", "Reuse chart-cell geometry until a surface changes.", {"game-cache-receiver-geometry"});
-    args::ValueFlag<uint32_t> gamePhotonWorkMode(parser, "mode", "Photon work bits: 1 beam bounds, 2 material hit groups, 4 reordering, 8 inline tracing, 16 emission order, 32 indexed deposits, 64 cache first hit, 128 cache first two hits, 256 skip empty density work, 512 share optical triangle data, 1024 planar Global atlas.", {"game-photon-work-mode"}, 0u);
+    args::ValueFlag<uint32_t> gamePhotonWorkMode(parser, "mode", "Photon work bits: 1 beam bounds, 2 material hit groups, 4 reordering, 8 inline tracing, 16 emission order, 32 indexed deposits, 64 cache first hit, 128 cache first two hits, 256 skip empty density work, 512 share optical triangle data, 1024 planar Global atlas, 2048 native Global atomics.", {"game-photon-work-mode"}, 0u);
     args::ValueFlag<uint32_t> gamePhotonSplitDepth(parser, "depth", "Compact diffuse continuations after this depth, 0 disables, 3..12 enables.", {"game-photon-split-depth"}, 0u);
     args::Flag gameGlobalRefractedSupport(parser, "", "K experimental near-surface Global for coherent transmitted camera paths.", {"game-global-refracted-support"});
     args::Flag gameGlobalPageHalo(parser, "", "L experimental expansion of near-surface Global halos per chart page.", {"game-global-page-halo"});
@@ -1721,7 +1731,17 @@ int runMain(int argc, char** argv)
     args::Flag legacyCameraSampling(parser, "", "V6 camera only: reproduce original fixed lobe choices (biased compatibility); photons retain native sampling.", {"legacy-camera-sampling"});
     args::Flag auxCellBins(parser, "", "V6 opt-in: share auxiliary cell deposits only when every original plane predicate accepts.", {"v6-aux-cell-bins"});
     args::ValueFlag<uint32_t> realtimeMode(parser, "mode", "Realtime: 0 raw control, 1 stratified emission, 2 experimental photon footprints.", {"realtime-mode"}, 0);
-    args::ValueFlag<uint32_t> realtimeCamera(parser, "policy", "Realtime camera: 0 original two paths, 1 legacy single, 2 native single, 3 weighted ideal transmission single (approximation).", {"realtime-camera-policy"}, 0);
+    args::Flag realtimeDensityInputs(parser, "", "Capture one frame of raw photons and camera terminals for offline density experiments.", {"realtime-density-inputs"});
+    args::ValueFlag<uint32_t> densityGpu(parser, "mode", "Fixed-budget density: 1 importance, 2 shared residual, 3 paired exact ROI probe.", {"realtime-density-gpu"}, 0);
+    args::ValueFlag<uint32_t> densityIndex(parser, "index", "Density index: 0 S1 lists, 1 local sparse grid, 2 Morton-ordered children.", {"realtime-density-index"}, 0);
+    args::ValueFlag<uint32_t> densitySamples(parser, "count", "Fixed-budget density samples per receiver and component.", {"realtime-density-samples"}, 32);
+    args::ValueFlag<float> densityCellScale(parser, "scale", "Photon range cell size as a fraction of the kernel radius (0.5 or 1).", {"realtime-density-cell-scale"}, .5f);
+    args::Flag densityCooperative(parser, "", "Share sample draws among compatible tile receivers in a GPU wave.", {"realtime-density-cooperative"});
+    args::Flag densityPool(parser, "", "Reuse weighted photon proposals in a tile with independent per-receiver stratified selection.", {"realtime-density-pool"});
+    args::Flag densityAdaptive(parser, "", "Use normalized density-dependent bandwidth for caustic photon ranges.", {"realtime-density-adaptive"});
+    args::Flag densityEarlyRoulette(parser, "", "Use compensated roulette after the first diffuse events.", {"realtime-density-early-roulette"});
+    args::ValueFlag<std::string> densityProbe(parser, "x,y,width,height", "Paired exact density probe rectangle.", {"realtime-density-probe"});
+    args::ValueFlag<uint32_t> realtimeCamera(parser, "policy", "Realtime camera: 0 original two paths, 1 legacy single, 2 native single, 3 weighted transmission, 4 transmission and a weighted Fresnel alternative.", {"realtime-camera-policy"}, 0);
     args::ValueFlag<uint32_t> sampleOffset(parser, "index", "Realtime deterministic initial camera/photon sample index.", {"realtime-sample-offset"}, 0);
     args::ValueFlag<float> footprintScale(parser, "scale", "Realtime light-domain cell footprint scale.", {"realtime-footprint-scale"}, 1.f);
     args::ValueFlag<float> footprintMaxRadius(parser, "world", "Realtime footprint maximum support bound.", {"realtime-max-radius"}, .06f);
@@ -1871,8 +1891,10 @@ int runMain(int argc, char** argv)
     if (videoPipe)
     {
         const auto pipe=args::get(videoPipe);
-        if(pipe.rfind("\\\\.\\pipe\\",0)!=0u || options.renderer!="sspm-game" || config.windowDesc.width!=1920u || config.windowDesc.height!=1080u)
-            throw std::invalid_argument("Dolly recording requires sspm-game, 1920x1080 and a Windows named pipe.");
+        const bool fixedBudget = options.renderer == "sspm-realtime" && args::get(densityGpu) >= 1u && args::get(densityGpu) <= 2u;
+        if(pipe.rfind("\\\\.\\pipe\\",0)!=0u || (!fixedBudget && options.renderer!="sspm-game") ||
+            config.windowDesc.width!=1920u || config.windowDesc.height!=1080u)
+            throw std::invalid_argument("Dolly recording requires sspm-game or fixed-budget SSPM, 1920x1080 and a Windows named pipe.");
         options.videoPipe=pipe;
     }
     options.dollyMotion=args::get(dollyMotion);
@@ -1906,9 +1928,18 @@ int runMain(int argc, char** argv)
     options.legacyCameraSampling = bool(legacyCameraSampling);
     options.v6AuxCellBins = bool(auxCellBins);
     options.realtime.mode = args::get(realtimeMode);
+    options.realtime.densityInputsOnly = bool(realtimeDensityInputs);
+    options.realtime.density.mode = args::get(densityGpu);
+    options.realtime.density.index = args::get(densityIndex);
+    options.realtime.density.samples = args::get(densitySamples);
+    options.realtime.density.cellScale = args::get(densityCellScale);
+    options.realtime.density.cooperative = bool(densityCooperative);
+    options.realtime.density.pool = bool(densityPool);
+    options.realtime.density.adaptiveCaustic = bool(densityAdaptive);
+    options.realtime.density.earlyRoulette = bool(densityEarlyRoulette);
     options.realtime.cameraPolicy = args::get(realtimeCamera);
-    if (options.realtime.cameraPolicy > 3 || (realtimeCamera && options.renderer != "sspm-realtime"))
-        FALCOR_THROW("--realtime-camera-policy requires sspm-realtime and a value in [0,3].");
+    if (options.realtime.cameraPolicy > 4 || (realtimeCamera && options.renderer != "sspm-realtime"))
+        FALCOR_THROW("--realtime-camera-policy requires sspm-realtime and a value in [0,4].");
     options.realtime.sampleOffset = args::get(sampleOffset);
     options.realtime.footprintScale = args::get(footprintScale);
     options.realtime.footprintMaxRadius = args::get(footprintMaxRadius);
@@ -2027,6 +2058,34 @@ int runMain(int argc, char** argv)
     if (scene) options.scene = args::get(scene);
     if (report) options.report = std::filesystem::absolute(args::get(report));
     if (capture) options.captureDirectory = std::filesystem::absolute(args::get(capture));
+    auto& density = options.realtime.density;
+    if (densityProbe)
+    {
+        std::istringstream input(args::get(densityProbe));
+        char a, b, c;
+        if (!(input >> density.roi.x >> a >> density.roi.y >> b >> density.roi.z >> c >> density.roi.w) ||
+            a != ',' || b != ',' || c != ',' || !(input >> std::ws).eof() ||
+            density.roi.z == 0 || density.roi.w == 0 || density.roi.z > 64 || density.roi.w > 64 ||
+            uint64_t(density.roi.x) + density.roi.z > config.windowDesc.width ||
+            uint64_t(density.roi.y) + density.roi.w > config.windowDesc.height)
+            FALCOR_THROW("Density probe must be a rectangle within the frame, up to 64x64 pixels.");
+    }
+    if ((densityGpu || densityIndex || densitySamples || densityCellScale || densityProbe || densityCooperative || densityPool ||
+        densityAdaptive || densityEarlyRoulette) &&
+        (options.renderer != "sspm-realtime" || density.mode < 1 || density.mode > 3 || density.index > 2 ||
+        (density.index && density.cooperative) || ((density.pool || density.adaptiveCaustic || density.earlyRoulette) && !density.index) ||
+        options.realtime.mode > 1 || options.quality.nativeReceivers || options.clearOnly || options.exerciseLifecycle ||
+        density.samples < 1 || density.samples > 128 || (density.cellScale != .5f && density.cellScale != 1.f) ||
+        (density.mode == 3 && (!densityProbe ||
+        !config.headless || options.frames != 1 || options.captureDirectory.empty() || options.report.empty() || !options.captureFrames.empty()))))
+        FALCOR_THROW("Fixed-budget density requires sspm-realtime mode 0/1 and Lambert receivers. A paired probe requires one headless frame, --capture-dir and --report.");
+    if (densityProbe && density.mode != 3 && (!density.index || !config.headless || !options.profileGpu ||
+        !options.captureDirectory.empty() || options.report.empty() || videoPipe))
+        FALCOR_THROW("A gather timing crop requires the local index, --headless --profile-gpu and --report.");
+    if (realtimeDensityInputs && (!config.headless || options.renderer != "sspm-realtime" || options.frames != 1 ||
+        options.realtime.mode > 1 || options.clearOnly || options.profileGpu || !options.captureFrames.empty() || (density.mode && density.mode != 3) ||
+        options.quality.nativeReceivers || options.captureDirectory.empty() || options.report.empty()))
+        FALCOR_THROW("Density inputs require headless sspm-realtime mode 0/1, one frame, Lambert receivers, --capture-dir and --report.");
     if (!config.windowDesc.width || !config.windowDesc.height || (config.headless && !options.frames))
         FALCOR_THROW("Positive frame dimensions and a bounded headless frame count are required.");
     if (options.exerciseLifecycle && (!config.headless || options.frames < 5))

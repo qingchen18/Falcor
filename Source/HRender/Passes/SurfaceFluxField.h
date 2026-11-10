@@ -43,6 +43,7 @@ private:
     uint32_t mResolution;
     bool mFractionalCoverage;
     bool mNativeAtomic = false;
+    bool mWaveMerge = false;
     uint32_t mKernelBoxes;
     bool mIndexedBeams;
     bool mProfile = false;
