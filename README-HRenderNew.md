@@ -47,6 +47,9 @@ to load a procedural [caustic benchmark](data/HRender/scenes/caustic-benchmarks/
 See the [surface scatter review](docs/review/SSPM-Surface-Scatter-Review.md) for the window
 measurements, image comparisons and motion checks. `Start-HRender-SSPM-Paper.bat` opens the
 [fixed-budget research prototype](docs/review/SSPM-Paper-GPU-Prototype.md) for comparison.
+`Start-HRender-SSPM-RGB-Caustics.bat` opens RingMixed with the experimental RGB caustic field.
+Use the `Scene` dropdown or pass `-Scene Lens`, `-Scene Ring`, `-Scene Pool` or `-Scene Default`
+to compare another scene. See the [fixed-budget transport review](docs/review/SSPM-Transport-Budget-Review.md).
 
 Select O256, L, J512, J1024 or G under `Version comparisons`. The explicit launch
 argument `-FieldResolution 1024` selects J1024. See

@@ -49,6 +49,10 @@ struct Options
     bool gameCacheReceiverGeometry = false;
     uint32_t gamePhotonWorkMode = 0;
     uint32_t gamePhotonSplitDepth = 0;
+    uint32_t gamePhotonTailPolicy = 0;
+    float gamePhotonTailRetention = .5f;
+    bool gamePhotonPathStats = false;
+    bool gamePhotonTraceOnly = false;
     bool gameGlobalRefractedSupport = false;
     bool gameGlobalPageHalo = false;
     float diagnosticBeamScale = 1.f;

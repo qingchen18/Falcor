@@ -45,6 +45,7 @@ cbuffer PerFrame
     bool gEnableGlobal;
     bool gEnableCaustic;
     uint gRouletteMode;
+    bool gSkipPhotonDeposits;
     uint gStratifiedEmission;
     uint gPhotonsPerAnalytic;
 #if HRENDER_PHOTON_PREFIX_DEPTH
@@ -55,6 +56,12 @@ cbuffer PerFrame
 #if HRENDER_COMPACT_PHOTON_TAIL
     uint gPhotonSplitDepth;
     uint gPhotonContinuationPhase;
+#endif
+#if HRENDER_PHOTON_TAIL_POLICY
+    float gPhotonTailRetention;
+#endif
+#if HRENDER_PHOTON_TAIL_POLICY == 2
+    uint gTailDemandSamples;
 #endif
 #if HRENDER_STRUCTURED_CAUSTICS
     uint gStructuredResolution;
@@ -179,6 +186,9 @@ struct RayData
     bool diffuseHit;
 #endif
     HRenderPhotonGenerator sg;
+#if HRENDER_PHOTON_PATH_STATS
+    uint pathStatBounce;
+#endif
     float3 normal;
 #if HRENDER_SCATTER_SAMPLING
     uint scatterBounce;
@@ -234,9 +244,60 @@ struct PhotonContinuation
     float3 lightFlux;
     HRenderPhotonGenerator generator;
     uint diffuseEvents;
+#if HRENDER_SPLIT_AT_FIRST_DIFFUSE
+    uint nextBounce;
+#endif
+#if HRENDER_PHOTON_TAIL_POLICY
+    float tailWeight;
+#endif
 };
 RWStructuredBuffer<PhotonContinuation> gPhotonContinuations;
 RWByteAddressBuffer gPhotonContinuationCount;
+#endif
+
+#if HRENDER_PHOTON_TAIL_POLICY == 2
+StructuredBuffer<uint> gTailReceiverDemand;
+#endif
+
+#if HRENDER_PHOTON_PATH_STATS
+RWStructuredBuffer<uint> gPhotonPathCounts;
+
+uint pathStatAddress(uint key)
+{
+    uint2 launch = DispatchRaysIndex().xy;
+    uint shard = ((launch.x / WaveGetLaneCount()) ^ launch.y) % PHOTON_PATH_STAT_SHARDS;
+    return key * PHOTON_PATH_STAT_SHARDS + shard;
+}
+
+void countPathEvent(uint bounce, uint event)
+{
+    uint key = bounce * PHOTON_PATH_STAT_VALUES + event;
+    uint4 lanes = WaveMatch(key);
+    uint leader = lanes.x ? firstbitlow(lanes.x) : lanes.y ? 32u + firstbitlow(lanes.y) :
+        lanes.z ? 64u + firstbitlow(lanes.z) : 96u + firstbitlow(lanes.w);
+    uint4 counts = countbits(lanes);
+    if (WaveGetLaneIndex() == leader) InterlockedAdd(gPhotonPathCounts[pathStatAddress(key)], counts.x + counts.y + counts.z + counts.w);
+}
+
+void recordPathArrival(uint bounce, uint component, float3 flux)
+{
+    countPathEvent(bounce, 4u + component);
+    float energy = luminance(flux);
+    if (!(energy > 0.f) || !isfinite(energy)) return;
+    uint key = bounce * PHOTON_PATH_STAT_VALUES + 9u + component;
+    uint4 lanes = WaveMatch(key);
+    float total = WaveMultiPrefixSum(energy, lanes) + energy;
+    uint last = lanes.w ? 96u + firstbithigh(lanes.w) : lanes.z ? 64u + firstbithigh(lanes.z) :
+        lanes.y ? 32u + firstbithigh(lanes.y) : firstbithigh(lanes.x);
+    if (WaveGetLaneIndex() != last) return;
+    uint address = pathStatAddress(key);
+    uint value = gPhotonPathCounts[address], previous;
+    do
+    {
+        previous = value;
+        InterlockedCompareExchange(gPhotonPathCounts[address], previous, asuint(asfloat(previous) + total), value);
+    } while (value != previous);
+}
 #endif
 
 void countEvent(uint index)
@@ -513,6 +574,9 @@ void miss(inout RayData data : SV_RayPayload)
 
 void shadePhotonHit(inout RayData data, GeometryInstanceID instanceID, uint primitive, BuiltInTriangleIntersectionAttributes attribs, float3 direction)
 {
+#if HRENDER_PHOTON_PATH_STATS
+    countPathEvent(data.pathStatBounce, 3u);
+#endif
 #if HRENDER_PLANAR_GLOBAL
     // Diffuse arrivals reuse the primitive slot after the optical prefix ends.
     data.beamPrimitive = primitive;
@@ -727,6 +791,9 @@ void rayGen()
     uint guideBin = 0u;
     uint diffuseEvents = 0u;
     uint startBounce = 0u;
+#if HRENDER_QUARTER_DIFFUSE_TAIL || HRENDER_PHOTON_TAIL_POLICY
+    float tailWeight = 1.f;
+#endif
 #if HRENDER_CAUSTIC_FOOTPRINT
     CausticBeam beam = {};
 #endif
@@ -748,7 +815,14 @@ void rayGen()
         ray.Direction = continuation.direction;
         lightFlux = continuation.lightFlux;
         diffuseEvents = continuation.diffuseEvents;
+#if HRENDER_SPLIT_AT_FIRST_DIFFUSE
+        startBounce = continuation.nextBounce;
+#else
         startBounce = gPhotonSplitDepth;
+#endif
+#if HRENDER_PHOTON_TAIL_POLICY
+        tailWeight = continuation.tailWeight;
+#endif
     }
     else
 #endif
@@ -888,17 +962,17 @@ void rayGen()
 #if HRENDER_STRUCTURED_CAUSTICS
     bool firstTransmission=false;
 #endif
-#if HRENDER_QUARTER_DIFFUSE_TAIL
-    float tailWeight = 1.f;
-#endif
 #if HRENDER_PHOTON_DIAGNOSTICS
     bool specularAfterDiffuse=false;
 #endif
     [loop]
     for (uint bounce = startBounce; bounce < gMaxRecursion && !data.terminated; ++bounce)
     {
+#if HRENDER_PHOTON_PATH_STATS
+        data.pathStatBounce = bounce;
+#endif
         float3 photonFlux = lightFlux * data.thp;
-#if HRENDER_QUARTER_DIFFUSE_TAIL
+#if HRENDER_QUARTER_DIFFUSE_TAIL || HRENDER_PHOTON_TAIL_POLICY
         photonFlux *= tailWeight;
 #endif
 #if HRENDER_SCATTER_SAMPLING
@@ -942,6 +1016,13 @@ void rayGen()
         }
         if (!reusedPrefix)
         {
+#endif
+#if HRENDER_PHOTON_PATH_STATS
+        uint segmentType = diffuseEvents == 0u ? 1u : 2u;
+#if HRENDER_SURFACE_BOUNDARY == 7
+        if (gGuidePhase == 1u) segmentType = 0u;
+#endif
+        countPathEvent(bounce, segmentType);
 #endif
 #if HRENDER_INLINE_PHOTON_TRACE
         float hitT;
@@ -1014,6 +1095,9 @@ void rayGen()
         if(diffuse && !wasSpecular && bounce!=0u)
             recordDiagnostic(specularAfterDiffuse?9u:8u,photonFlux,launchIndex.y*launchDim.x+launchIndex.x,bounce);
 #endif
+#if HRENDER_PHOTON_PATH_STATS
+        if (diffuse) recordPathArrival(bounce, wasSpecular ? 1u : bounce == 0u ? 0u : 2u, photonFlux);
+#endif
 #if HRENDER_RETENTION_ONE
         // 必定沉积时只推进维度，省去没有用途的随机点计算。
         data.sg.skip();
@@ -1021,7 +1105,7 @@ void rayGen()
 #else
         float roulette = sampleNext1D(data.sg);
 #endif
-        if (diffuse && (roulette <= gGlobalRejection || wasSpecular))
+        if (!gSkipPhotonDeposits && diffuse && (roulette <= gGlobalRejection || wasSpecular))
         {
             countEvent(1);
             countEvent(wasSpecular ? 2u : 3u);
@@ -1204,6 +1288,34 @@ void rayGen()
         if (sampleNext1D(data.sg) < 1.f - survival || survival <= 0.f) break;
 #endif
         data.thp /= survival;
+#if HRENDER_PHOTON_TAIL_POLICY || HRENDER_PHOTON_PATH_STATS
+        if (diffuse && diffuseEvents == 1u && bounce + 1u < gMaxRecursion)
+        {
+#if HRENDER_PHOTON_PATH_STATS
+            countPathEvent(bounce, 7u);
+#endif
+#if HRENDER_PHOTON_TAIL_POLICY
+            float probability = gPhotonTailRetention;
+#if HRENDER_PHOTON_TAIL_POLICY == 2
+            uint samples = gTailReceiverDemand[data.diffuseHit - 1u];
+            float demand = saturate(4.f * sqrt(float(samples) / float(gTailDemandSamples)));
+            float throughput = saturate(max(data.thp.x, max(data.thp.y, data.thp.z)));
+            // Remaining depth bounds the cost of continuing short-budget paths.
+            float cost = min(1.f, float(gMaxRecursion - bounce - 1u) / 8.f);
+            float importance = saturate(sqrt(throughput * lerp(.2f, 1.f, demand) / cost));
+            probability = clamp(probability + .5f * (importance - .5f), .125f, 1.f);
+#endif
+            // Use a separate draw and keep the original BSDF and roulette stream unchanged.
+            uint scramble = pathSequenceHash(gPathShift ^ 0xb9f51763u);
+            float draw = float(pathSequenceHash(data.sg.ordinal ^ scramble) >> 8u) * (1.f / 16777216.f);
+            if (draw >= probability) break;
+            tailWeight = 1.f / probability;
+#endif
+#if HRENDER_PHOTON_PATH_STATS
+            countPathEvent(bounce, 8u);
+#endif
+        }
+#endif
         if (bounce == 0) wasSpecular = !diffuse;
         wasSpecular = wasSpecular && !diffuse;
 #if HRENDER_GAME_SURFACE || HRENDER_SURFACE_FLUX
@@ -1214,8 +1326,13 @@ void rayGen()
         ray.Direction = data.direction;
 #if HRENDER_COMPACT_PHOTON_TAIL
         // 保留原路径的光通量、随机序列和剩余深度。纯镜面前缀留在首批。
+#if HRENDER_SPLIT_AT_FIRST_DIFFUSE
+        bool splitHere = diffuse && diffuseEvents == 1u;
+#else
+        bool splitHere = bounce + 1u == gPhotonSplitDepth;
+#endif
         if (gPhotonContinuationPhase == 0u && gGuidePhase != 1u && diffuseEvents != 0u &&
-            bounce + 1u == gPhotonSplitDepth && gPhotonSplitDepth < gMaxRecursion)
+            splitHere && bounce + 1u < gMaxRecursion)
         {
             uint first = 0u;
             uint count = WaveActiveCountBits(true);
@@ -1225,7 +1342,19 @@ void rayGen()
             gPhotonContinuations.GetDimensions(capacity, stride);
             if (slot < capacity)
             {
-                PhotonContinuation continuation = {ray.Origin, ray.Direction, data.thp, lightFlux, data.sg, diffuseEvents};
+                PhotonContinuation continuation;
+                continuation.origin = ray.Origin;
+                continuation.direction = ray.Direction;
+                continuation.throughput = data.thp;
+                continuation.lightFlux = lightFlux;
+                continuation.generator = data.sg;
+                continuation.diffuseEvents = diffuseEvents;
+#if HRENDER_SPLIT_AT_FIRST_DIFFUSE
+                continuation.nextBounce = bounce + 1u;
+#endif
+#if HRENDER_PHOTON_TAIL_POLICY
+                continuation.tailWeight = tailWeight;
+#endif
                 gPhotonContinuations[slot] = continuation;
                 return;
             }

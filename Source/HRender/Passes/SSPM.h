@@ -48,6 +48,10 @@ public:
         bool cacheReceiverGeometry = false;
         uint32_t photonWorkMode = 0;
         uint32_t photonSplitDepth = 0;
+        uint32_t photonTailPolicy = 0;
+        float photonTailRetention = .5f;
+        bool photonPathStats = false;
+        bool photonTraceOnly = false;
         bool globalRefractedSupport = false; // K：由透射终点的差分决定 Global 表面支持。
         bool globalPageHalo = false; // L：按近景接收块扩展 halo。
         uint32_t structuredCaustics = 0; // I 实验：源域网格边长，0 保留 G。
@@ -224,6 +228,8 @@ private:
     Falcor::ref<Falcor::Buffer> mpBoundaryDemand, mpBoundaryPrimaryTiles;
     Falcor::ref<Falcor::ComputePass> mpGuideBuild;
     Falcor::ref<Falcor::Buffer> mpGuideHistogram, mpGuideCdf;
+    Falcor::ref<Falcor::ComputePass> mpCountTailReceivers;
+    Falcor::ref<Falcor::Buffer> mpTailReceiverDemand, mpPhotonPathCounts;
     uint32_t mGuideLightCount=1u, mGuidePilotCount=0u;
     nlohmann::ordered_json mGuideStats;
     nlohmann::ordered_json mBoundaryStats;
@@ -240,7 +246,8 @@ private:
     uint64_t mLightLayoutBuilds = 0, mLightLayoutReuses = 0;
     bool mGeneratePending = true;
     std::array<Falcor::ref<Falcor::GpuTimer>, 7> mTimers;
-    std::array<Falcor::ref<Falcor::GpuTimer>, 4> mBeamTimers;
+    std::array<Falcor::ref<Falcor::GpuTimer>, 5> mPhotonTimers;
+    std::array<Falcor::ref<Falcor::GpuTimer>, 5> mBeamTimers;
     nlohmann::ordered_json mTimings = nlohmann::ordered_json::array();
     uint64_t mExecutedFrames = 0;
     bool mGeneratedThisFrame = false;

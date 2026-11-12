@@ -23,18 +23,27 @@ StructuredBuffer<BoundaryPrimaryTile> primaryTiles;
 RWByteAddressBuffer splitDrawArgs;
 RWStructuredBuffer<uint> beamDrawIndices;
 RWStructuredBuffer<float3> beamProjection;
-#if HRENDER_FLUX_FIELD
+#if HRENDER_PARTIAL_TERMINAL_FIELD
+StructuredBuffer<uint> rejectedBeamIndices;
+StructuredBuffer<uint> fieldCounters;
+#elif HRENDER_FLUX_FIELD
 StructuredBuffer<uint> fieldAccepted;
 #endif
 
 [numthreads(256,1,1)]
 void classifyFlux(uint3 id:SV_DispatchThreadID)
 {
-    if(id.x>=min(drawArgs.Load(16),beamCapacity)) return;
+    uint beamIndex = id.x;
+#if HRENDER_PARTIAL_TERMINAL_FIELD
+    if (id.x >= fieldCounters[7]) return;
+    beamIndex = rejectedBeamIndices[id.x];
+#else
+    if(beamIndex>=min(drawArgs.Load(16),beamCapacity)) return;
     #if HRENDER_FLUX_FIELD
-    if(fieldAccepted[id.x]!=0u)return;
+    if(fieldAccepted[beamIndex]!=0u)return;
     #endif
-    CausticBeamRecord beam=beams[id.x];
+#endif
+    CausticBeamRecord beam=beams[beamIndex];
     float3 flux=beam.flux;
     // 必须完全相等，不用色差阈值、不丢弃有色能量；每帧重新验证。
     bool anyColor=WaveActiveAnyTrue(flux.x!=flux.y || flux.x!=flux.z);
@@ -49,18 +58,18 @@ void classifyFlux(uint3 id:SV_DispatchThreadID)
     float largest=sqrt(.5f*(trace+sqrt(max(0.f,trace*trace-4.f*det*det))));
     float share=smoothstep(4.f,8.f,abs(det)/max(largest,1e-12f));
     float2 extra=.5f*float2(abs(v.x)+abs(v.y),abs(u.x)+abs(u.y))/max(abs(det),1e-8f);
-    beamProjection[id.x]=float3(share,extra);
+    beamProjection[beamIndex]=float3(share,extra);
     if(share<1.f)
     {
         uint baseSlot=0u,count=WaveActiveCountBits(true);
         if(WaveIsFirstLane()) splitDrawArgs.InterlockedAdd(68u,count,baseSlot);
-        beamDrawIndices[WaveReadLaneFirst(baseSlot)+WavePrefixCountBits(true)]=id.x;
+        beamDrawIndices[WaveReadLaneFirst(baseSlot)+WavePrefixCountBits(true)]=beamIndex;
     }
     if(share>0.f)
     {
         uint baseSlot=0u,count=WaveActiveCountBits(true);
         if(WaveIsFirstLane()) splitDrawArgs.InterlockedAdd(72u,count,baseSlot);
-        beamDrawIndices[beamCapacity+WaveReadLaneFirst(baseSlot)+WavePrefixCountBits(true)]=id.x;
+        beamDrawIndices[beamCapacity+WaveReadLaneFirst(baseSlot)+WavePrefixCountBits(true)]=beamIndex;
     }
 }
 

@@ -40,7 +40,14 @@ Texture2D<float4> gPhotonRadiance;
 #if HRENDER_REFERENCE_ALIGNMENT & 2
 Texture2D<float4> gBeamFlux;
 #if HRENDER_FULL_TERMINAL_FIELD
+#if HRENDER_RGB_TERMINAL_FIELD
+Texture2D<float4> gTerminalCausticFlux;
+#else
 Texture2D<float> gTerminalCausticFlux;
+#endif
+#endif
+#if HRENDER_PARTIAL_TERMINAL_FIELD
+ByteAddressBuffer gCausticFieldArgs;
 #endif
 float3 primaryBeam(int2 pixel)
 {
@@ -170,9 +177,22 @@ void main(uint3 id : SV_DispatchThreadID)
     if (any(id.xy >= screenDim)) return;
     float4 flux = float4(0.f);
     float4 position = gPosW[id.xy];
-    float terminalCaustic = -1.f;
+    float3 terminalCaustic = 0.f;
+    bool terminalCausticValid = false;
 #if HRENDER_FULL_TERMINAL_FIELD
-    terminalCaustic = gTerminalCausticFlux[id.xy];
+#if HRENDER_RGB_TERMINAL_FIELD
+    float4 fieldValue = gTerminalCausticFlux[id.xy];
+    terminalCaustic = fieldValue.rgb;
+    terminalCausticValid = fieldValue.a > 0.f;
+#else
+    float fieldValue = gTerminalCausticFlux[id.xy];
+    terminalCaustic = fieldValue.xxx;
+    terminalCausticValid = fieldValue >= 0.f;
+#endif
+#endif
+    bool completeTerminalCaustic = terminalCausticValid;
+#if HRENDER_PARTIAL_TERMINAL_FIELD
+    completeTerminalCaustic = completeTerminalCaustic && gCausticFieldArgs.Load(76u) != 0u;
 #endif
 #if HRENDER_SURFACE_BOUNDARY == 7
     float3 primaryNarrow={};float primaryWeight=0.f;
@@ -188,7 +208,7 @@ void main(uint3 id : SV_DispatchThreadID)
             atlasMapped = samplePlanarGlobal(gTerminalSurface[id.xy].x, position.xyz, normal.xyz, planarFlux);
     }
 #endif
-    bool needsLegacyFlux = !atlasMapped || terminalCaustic < 0.f;
+    bool needsLegacyFlux = !atlasMapped || !completeTerminalCaustic;
     float4 projected = needsLegacyFlux ? mul(viewProjMat, float4(position.xyz, 1.f)) : float4(0.f);
     if (needsLegacyFlux && position.w > 0.5f && all(isfinite(projected)) && projected.w > 0.f)
     {
@@ -206,7 +226,7 @@ void main(uint3 id : SV_DispatchThreadID)
             {
                 int2 q=clamp(base+int2(x,y),int2(0),int2(screenDim)-1);
                 float4 value;bool sparse;
-                if(boundarySample(q,terminal,terminalCaustic >= 0.f,value,sparse))
+                if(boundarySample(q,terminal,completeTerminalCaustic,value,sparse))
                 {
                     float w=(x?f.x:1.f-f.x)*(y?f.y:1.f-f.y);
                     flux.rgb+=w*value.rgb;acceptedWeight+=w;usedSparse=usedSparse||(sparse && w>1e-6f);
@@ -215,7 +235,7 @@ void main(uint3 id : SV_DispatchThreadID)
                     {
                         float3 narrow=gNearNarrowFinal[q].rgb;
 #if HRENDER_REFERENCE_ALIGNMENT & 2
-                        if (terminalCaustic < 0.f) narrow+=primaryBeam(q);
+                        if (!completeTerminalCaustic) narrow+=primaryBeam(q);
 #endif
                         primaryNarrow+=w*narrow;primaryWeight+=w;
                     }
@@ -364,7 +384,7 @@ void main(uint3 id : SV_DispatchThreadID)
         flux.rgb += planarFlux;
         if ((status & 1u) == 0u) status = 1u | 32u;
     }
-    if (terminalCaustic >= 0.f)
+    if (terminalCausticValid)
     {
         flux.rgb += terminalCaustic;
         status |= 256u;

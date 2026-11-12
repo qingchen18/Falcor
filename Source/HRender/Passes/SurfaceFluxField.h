@@ -15,6 +15,8 @@ public:
                const Falcor::ref<Falcor::Buffer>& args, bool profile);
     void resolve(Falcor::RenderContext* context, const Falcor::ref<Falcor::Texture>& flux);
     const Falcor::ref<Falcor::Buffer>& accepted() const { return mpAccepted; }
+    const Falcor::ref<Falcor::Buffer>& rejected() const { return mpRejected; }
+    const Falcor::ref<Falcor::Buffer>& counters() const { return mpCounters; }
     const Falcor::ref<Falcor::Texture>& terminalFlux() const { return mpTerminalFlux; }
     const Falcor::ref<Falcor::Buffer>& fallbackArgs() const { return mpFieldArgs; }
     static constexpr uint32_t kClassifyArgsOffset = 36u;
@@ -22,6 +24,8 @@ public:
     static constexpr uint32_t kUpsampleArgsOffset = 64u;
     static constexpr uint32_t kReplayArgsOffset = 80u;
     static constexpr uint32_t kFallbackArgsBytes = 92u;
+    static constexpr uint32_t kPartialTerminalMode = 16u;
+    static constexpr uint32_t kRgbTerminalMode = 17u;
     void resolveTimers();
     nlohmann::ordered_json timings() const;
     nlohmann::ordered_json statistics(Falcor::RenderContext* context) const;
@@ -34,7 +38,8 @@ private:
     Falcor::ref<Falcor::Buffer> mpInstanceBounds;
     Falcor::ref<Falcor::Buffer> mpPlaneTransforms, mpBeamSlots;
     Falcor::ref<Falcor::Buffer> mpLocalDensity;
-    Falcor::ref<Falcor::ComputePass> mpResolveTerminal, mpPrepareFallback;
+    Falcor::ref<Falcor::Buffer> mpRejected;
+    Falcor::ref<Falcor::ComputePass> mpResolveTerminal, mpPrepareFallback, mpCompactRejected;
     Falcor::ref<Falcor::ComputePass> mpGatherReceiverRange;
     Falcor::ref<Falcor::Buffer> mpReceiverMin, mpReceiverMax;
     Falcor::ref<Falcor::Texture> mpTerminalFlux;
@@ -46,6 +51,7 @@ private:
     bool mWaveMerge = false;
     uint32_t mKernelBoxes;
     bool mIndexedBeams;
+    bool mRgbTerminal;
     bool mProfile = false;
 };
 }

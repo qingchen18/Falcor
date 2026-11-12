@@ -13,7 +13,7 @@ from capture_sspm_paper import NEAR_REGIONS, crop, match_camera
 from run_fixed_budget_density import ROOT, RUNTIME, read_json, save_json, sha256
 from run_surface_flux_c1 import read, rgba
 from run_surface_global_c import reproject
-from run_surface_scatter import CASES, FIELD_MODES, render_args, scene_for, verify_game_settings
+from run_surface_scatter import CASES, FIELD_MODES, SEED, render_args, scene_for, verify_game_settings
 
 
 LUMA = np.asarray((.2126, .7152, .0722))
@@ -22,12 +22,15 @@ LAST_MOVING_FRAME = 33
 CHANNELS = ('finalOutput', 'gPosW')
 
 
-def capture(output, scratch, case, scene, focal, mode, path, component):
-    args = render_args(case, scene, focal, mode)
+def capture(output, scratch, case, scene, focal, mode, path, component, max_bounces=24, seed=SEED):
+    args = render_args(case, scene, focal, mode, max_bounces)
+    args[args.index('--seed')+1] = str(seed)
     cmd = [str(RUNTIME/'HRenderNew.exe'), *args, '--headless', '--capture-no-raw', '--capture-dir', str(scratch),
            '--report', str(output/'result.json')]
     if component == 'caustic':
         cmd += ['--caustic-only']
+    if component in ('direct', 'indirect'):
+        cmd += ['--global-only', '--game-global-component', '1' if component == 'direct' else '2']
     if path == 'static':
         cmd += ['--frames', '1', '--capture-channels', 'finalOutput']
     else:
@@ -43,9 +46,13 @@ def capture(output, scratch, case, scene, focal, mode, path, component):
         subprocess.run(cmd, cwd=RUNTIME, stdout=log, stderr=subprocess.STDOUT, check=True, timeout=180)
     report = read_json(output/'result.json')
     assert report['success'] and (report['width'], report['height']) == (1920, 1080)
-    assert report['photonCount'] == 2600000 and report['photonMaxBounces'] == 24
+    assert report['photonCount'] == 2600000 and report['photonMaxBounces'] == max_bounces
     assert not report['denoise'] and not report['vrEnabled']
     assert not report['photonNoiseReduction']['radianceHistory'] and not report['photonNoiseReduction']['imageDenoising']
+    assert report['photonNoiseReduction']['photonSeed'] == seed
+    if component in ('direct', 'indirect'):
+        assert report['enableGlobal'] and not report['enableCaustic']
+        assert report['globalComponent'] == (1 if component == 'direct' else 2)
     verify_game_settings(report, mode)
     return report
 

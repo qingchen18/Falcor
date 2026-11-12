@@ -20,6 +20,9 @@ constexpr uint32_t kLightBlockSize = 16;
 constexpr uint32_t kCounterCount = 16;
 constexpr uint32_t kMaxBeamRecords = 1u << 20;
 constexpr uint32_t kMaxPhotonContinuations = 2'600'000u;
+constexpr uint32_t kPhotonPathStatBounces = 64u;
+constexpr uint32_t kPhotonPathStatShards = 64u;
+constexpr uint32_t kPhotonPathStatValues = 12u;
 constexpr uint32_t kMaxPhotonPrefixRays = 2'600'000u;
 constexpr uint32_t kPhotonPrefixCounterShards = 256u;
 constexpr uint32_t kOpticalTriangleLimit = 1u << 19;
@@ -87,9 +90,10 @@ void SSPM::setSettings(const Settings& settings)
         throw std::invalid_argument("Flux field requires G, resolution 256, 384, 512 or 1024, without H/I.");
     if (settings.fluxFieldFractional && !settings.fluxField)
         throw std::invalid_argument("Fractional beam coverage requires the surface flux field.");
-    if (settings.fluxFieldMode > 15u || (settings.fluxFieldMode && !settings.fluxFieldFractional) ||
-        ((settings.fluxFieldMode == 6u || settings.fluxFieldMode == 14u) && !settings.terminalFluxField))
-        throw std::invalid_argument("Field modes require fractional coverage. Receiver range culling requires terminal caustics.");
+    if (settings.fluxFieldMode > SurfaceFluxField::kRgbTerminalMode || (settings.fluxFieldMode && !settings.fluxFieldFractional) ||
+        ((settings.fluxFieldMode == 6u || settings.fluxFieldMode == 14u || settings.fluxFieldMode >= SurfaceFluxField::kPartialTerminalMode) &&
+            !settings.terminalFluxField))
+        throw std::invalid_argument("Field modes require fractional coverage. Range culling and partial replay require terminal caustics.");
     if ((settings.fluxFieldMode == 9u || settings.fluxFieldMode == 10u || settings.fluxFieldMode == 15u) && settings.fluxField != 256u)
         throw std::invalid_argument("Hybrid scatter is currently bounded to a 256-cell atlas.");
     if (settings.terminalFluxField && (!settings.fluxFieldFractional || settings.surfaceBoundary != 7u))
@@ -108,7 +112,7 @@ void SSPM::setSettings(const Settings& settings)
         throw std::invalid_argument("Planar Global requires the deferred terminal caustic path and statistics mode 0.");
     if ((settings.photonWorkMode & 2048u) && !(settings.photonWorkMode & 1024u))
         throw std::invalid_argument("Native Global atomics require Planar Global.");
-    if (settings.photonSplitDepth && (settings.photonSplitDepth < 3u || settings.photonSplitDepth > 12u ||
+    if (settings.photonSplitDepth && (settings.photonSplitDepth == 2u || settings.photonSplitDepth > 12u ||
         !settings.consistentTransport || settings.worldFootprint != 2u || settings.photonDiagnostics ||
         settings.structuredCaustics || settings.rouletteMode == 5u))
         throw std::invalid_argument("Photon continuation compaction requires G transport, depth 3..12, and no path diagnostics or tail thinning.");
@@ -170,6 +174,12 @@ void SSPM::setSettings(const Settings& settings)
     for (float value : {settings.rejectionProbability, settings.roughnessCutoff, settings.depthTolerance, settings.emissiveScale,
                        settings.globalRadius, settings.causticRadius, settings.bilateralSigma, settings.bilateralRangeSigma})
         if (!std::isfinite(value)) throw std::invalid_argument("SSPM settings must be finite.");
+    if (settings.photonTailPolicy > 2u ||
+        (settings.photonTailPolicy && (!settings.consistentTransport || settings.surfaceBoundary != 7u ||
+            !(settings.referenceAlignment & 1u) || settings.rouletteMode == 5u)))
+        throw std::invalid_argument("Tail sampling requires guided consistent transport and a path sequence.");
+    if (!std::isfinite(settings.photonTailRetention) || settings.photonTailRetention < .125f || settings.photonTailRetention > 1.f)
+        throw std::invalid_argument("Tail retention must be in [0.125, 1].");
     mProgramsDirty = mProgramsDirty || mSettings.statisticsMode != settings.statisticsMode ||
         mSettings.surfaceMode != settings.surfaceMode || mSettings.independentDeposit != settings.independentDeposit ||
         mSettings.globalComponent != settings.globalComponent || mSettings.photonDiagnostics != settings.photonDiagnostics ||
@@ -189,6 +199,7 @@ void SSPM::setSettings(const Settings& settings)
         mSettings.terminalFluxField != settings.terminalFluxField ||
         mSettings.cacheReceiverGeometry != settings.cacheReceiverGeometry ||
         mSettings.photonSplitDepth != settings.photonSplitDepth ||
+        mSettings.photonTailPolicy != settings.photonTailPolicy || mSettings.photonPathStats != settings.photonPathStats ||
         mSettings.globalRefractedSupport != settings.globalRefractedSupport ||
         mSettings.globalPageHalo != settings.globalPageHalo ||
         mSettings.structuredCaustics != settings.structuredCaustics ||
@@ -230,6 +241,7 @@ bool SSPM::initialize(RenderContext* context, const ResourceManager::SharedPtr& 
     resources->requestTextureResource("sspmGameDirectHorizontal", ResourceFormat::RGBA32Float, ResourceManager::kDefaultFlags, 1, 1);
     resources->initializeResources();
     for (auto& timer : mTimers) timer = GpuTimer::create(resources->getDevice());
+    for (auto& timer : mPhotonTimers) timer = GpuTimer::create(resources->getDevice());
     for (auto& timer : mBeamTimers) timer = GpuTimer::create(resources->getDevice());
     context->clearUAV(mpCounters->getUAV().get(), uint4(0));
     Sampler::Desc sampler;
@@ -507,6 +519,11 @@ void SSPM::createPrograms()
     defines.add("HRENDER_PHOTON_SER", useSer ? "1" : "0");
     defines.add("HRENDER_INLINE_PHOTON_TRACE", useInlineTrace ? "1" : "0");
     defines.add("HRENDER_COMPACT_PHOTON_TAIL", mSettings.photonSplitDepth ? "1" : "0");
+    defines.add("HRENDER_SPLIT_AT_FIRST_DIFFUSE", mSettings.photonSplitDepth == 1u ? "1" : "0");
+    defines.add("HRENDER_PHOTON_TAIL_POLICY", std::to_string(mSettings.photonTailPolicy));
+    defines.add("HRENDER_PHOTON_PATH_STATS", mSettings.photonPathStats ? "1" : "0");
+    defines.add("PHOTON_PATH_STAT_SHARDS", std::to_string(kPhotonPathStatShards));
+    defines.add("PHOTON_PATH_STAT_VALUES", std::to_string(kPhotonPathStatValues));
     defines.add("HRENDER_ORDER_PHOTON_EMISSION", (mSettings.photonWorkMode & 16u) ? "1" : "0");
     defines.add("HRENDER_INDEXED_BOUNDARY_DEPOSITS", (mSettings.photonWorkMode & 32u) ? "1" : "0");
     defines.add("HRENDER_PHOTON_PREFIX_DEPTH", std::to_string(mPhotonPrefixDepth));
@@ -541,6 +558,12 @@ void SSPM::createPrograms()
     mPhotonPrefixReady = false;
     mpPhotonContinuations.reset();
     mpPhotonContinuationCount.reset();
+    mpPhotonPathCounts.reset();
+    if (mSettings.photonPathStats)
+        mpPhotonPathCounts = mpResources->createStructuredBuffer(4u, kPhotonPathStatBounces * kPhotonPathStatValues * kPhotonPathStatShards);
+    mpTailReceiverDemand.reset();
+    mpCountTailReceivers = mSettings.photonTailPolicy == 2u ? ComputePass::create(traceDevice,
+        std::string(kShaderRoot) + "PhotonTailReceivers.cs.slang", "main") : nullptr;
     if ((mSettings.photonWorkMode & 16u) && !mpPhotonEmissionOrder)
     {
         const auto order = makeEmissionOrder();
@@ -613,6 +636,8 @@ void SSPM::createPrograms()
     densityDefines.add("HRENDER_BEAM_AGGREGATION",mSettings.beamAggregation?"1":"0");
     densityDefines.add("HRENDER_FLUX_FIELD",mSettings.fluxField?"1":"0");
     densityDefines.add("HRENDER_FULL_TERMINAL_FIELD", mSettings.terminalFluxField ? "1" : "0");
+    densityDefines.add("HRENDER_PARTIAL_TERMINAL_FIELD", mSettings.fluxFieldMode >= SurfaceFluxField::kPartialTerminalMode ? "1" : "0");
+    densityDefines.add("HRENDER_RGB_TERMINAL_FIELD", mSettings.fluxFieldMode == SurfaceFluxField::kRgbTerminalMode ? "1" : "0");
     densityDefines.add("HRENDER_BOUNDARY_GEOMETRY_CACHE", mSettings.cacheReceiverGeometry ? "1" : "0");
     densityDefines.add("HRENDER_INDEXED_BOUNDARY_DEPOSITS", (mSettings.photonWorkMode & 32u) ? "1" : "0");
     densityDefines.add("HRENDER_SKIP_EMPTY_DENSITY", deferTerminal && ((mSettings.photonWorkMode & 256u) || planarGlobal) ? "1" : "0");
@@ -1288,6 +1313,14 @@ void SSPM::generatePhotons(RenderContext* context)
     cb["gEnableGlobal"] = mSettings.enableGlobal;
     cb["gEnableCaustic"] = mSettings.enableCaustic;
     cb["gRouletteMode"] = mSettings.gameMode ? (mSettings.rouletteMode == 5u ? 3u : mSettings.rouletteMode) : 0u;
+    cb["gSkipPhotonDeposits"] = mSettings.photonTraceOnly;
+    if (mSettings.photonTailPolicy) cb["gPhotonTailRetention"] = mSettings.photonTailRetention;
+    if (mpPhotonPathCounts)
+    {
+        context->clearUAV(mpPhotonPathCounts->getUAV().get(), uint4(0));
+        context->uavBarrier(mpPhotonPathCounts.get());
+        var["gPhotonPathCounts"] = mpPhotonPathCounts;
+    }
     cb["gStratifiedEmission"] = uint32_t(mSettings.gameMode && mSettings.stratifiedEmission);
     cb["gPhotonsPerAnalytic"] = mStatistics.activeAnalyticLights ? mStatistics.analyticPhotons / mStatistics.activeAnalyticLights : 0u;
     if (mSettings.gameMode && (mSettings.surfaceMode || mSettings.surfaceBoundary))
@@ -1355,6 +1388,29 @@ void SSPM::generatePhotons(RenderContext* context)
         cb["gPhotonSplitDepth"] = mSettings.photonSplitDepth;
         cb["gPhotonContinuationPhase"] = 0u;
     }
+    if (mpCountTailReceivers)
+    {
+        if (mSettings.profile) mPhotonTimers[0]->begin();
+        const uint32_t instanceCount = std::max(1u, mpScene->getGeometryInstanceCount());
+        if (!mpTailReceiverDemand || mpTailReceiverDemand->getElementCount() != instanceCount)
+            mpTailReceiverDemand = mpResources->createStructuredBuffer(4u, instanceCount);
+        context->clearUAV(mpTailReceiverDemand->getUAV().get(), uint4(0));
+        context->uavBarrier(mpTailReceiverDemand.get());
+        const auto screenSize = mpResources->getScreenSize();
+        const uint2 samples = (screenSize + 7u) / 8u;
+        auto demand = mpCountTailReceivers->getRootVar();
+        demand["PerFrame"]["screenDim"] = screenSize;
+        demand["primaryNormal"] = mpResources->getTexture("sspmReceiverNormalArea");
+        demand["primarySurface"] = mpResources->getTexture("sspmReceiverSurface");
+        demand["terminalNormal"] = mpResources->getTexture("sspmTerminalNormal");
+        demand["terminalSurface"] = mpResources->getTexture("sspmTerminalSurface");
+        demand["receiverDemand"] = mpTailReceiverDemand;
+        mpCountTailReceivers->execute(context, uint3(samples, 1u));
+        context->uavBarrier(mpTailReceiverDemand.get());
+        var["gTailReceiverDemand"] = mpTailReceiverDemand;
+        cb["gTailDemandSamples"] = samples.x * samples.y;
+        if (mSettings.profile) mPhotonTimers[0]->end();
+    }
     if(mSettings.surfaceBoundary==7u)
     {
         context->clearUAV(mpGuideHistogram->getUAV().get(),uint4(0));
@@ -1362,15 +1418,21 @@ void SSPM::generatePhotons(RenderContext* context)
         var["gGuideHistogram"]=mpGuideHistogram;var["gGuideCdf"]=mpGuideCdf;
         cb["gGuidePilotCount"]=mGuidePilotCount;cb["gGuideLogicalCount"]=mStatistics.analyticPhotons;
         cb["gGuideMainDispatch"]=mDispatch;cb["gGuidePhase"]=1u;
+        if (mSettings.profile) mPhotonTimers[1]->begin();
         if(mGuidePilotCount) mpScene->raytrace(context,mpGenerateProgram.get(),mpGenerateVars,uint3((mGuidePilotCount+511u)/512u,512u,1u));
+        if (mSettings.profile) { mPhotonTimers[1]->end(); mPhotonTimers[2]->begin(); }
+        if (mpPhotonPathCounts) context->uavBarrier(mpPhotonPathCounts.get());
         context->uavBarrier(mpGuideHistogram.get());
         auto guide=mpGuideBuild->getRootVar();guide["PerFrame"]["lightCount"]=mGuideLightCount;
         guide["gHistogram"]=mpGuideHistogram;guide["gCdf"]=mpGuideCdf;
         if(mSettings.adaptiveGuide && !mSettings.causticFootprint) guide["gBoundaryAllocator"]=mpBoundaryAllocator;
         mpGuideBuild->execute(context,uint3(mGuideLightCount*256u,1u,1u));
         context->uavBarrier(mpGuideCdf.get());cb["gGuidePhase"]=2u;
+        if (mSettings.profile) mPhotonTimers[2]->end();
     }
+    if (mSettings.profile) mPhotonTimers[3]->begin();
     if (mStatistics.allocatedPhotons) mpScene->raytrace(context, mpGenerateProgram.get(), mpGenerateVars, uint3(mDispatch, 1));
+    if (mSettings.profile) mPhotonTimers[3]->end();
     if (mpPhotonPrefixHits && mStatistics.allocatedPhotons)
     {
         context->uavBarrier(mpPhotonPrefixHits.get());
@@ -1391,12 +1453,15 @@ void SSPM::generatePhotons(RenderContext* context)
     };
     if (splitTail && mStatistics.allocatedPhotons)
     {
+        if (mSettings.profile) mPhotonTimers[4]->begin();
         synchronizeDeposits();
+        if (mpPhotonPathCounts) context->uavBarrier(mpPhotonPathCounts.get());
         context->uavBarrier(mpPhotonContinuations.get());
         context->uavBarrier(mpPhotonContinuationCount.get());
         cb["gPhotonContinuationPhase"] = 1u;
         const uint32_t rows = (continuationCapacity + mDispatch.x - 1u) / mDispatch.x;
         mpScene->raytrace(context, mpGenerateProgram.get(), mpGenerateVars, uint3(mDispatch.x, rows, 1u));
+        if (mSettings.profile) mPhotonTimers[4]->end();
     }
     synchronizeDeposits();
     if (mSettings.profile) mTimers[1]->end();
@@ -1484,13 +1549,19 @@ void SSPM::rasterizeBeams(RenderContext* context)
     if(mpFluxField) mpFluxField->build(context,mpBeamRecords,mpBeamDrawArgs,mSettings.profile);
     if (mpReplayTerminalCaustics)
     {
+        if (mSettings.profile) mBeamTimers[4]->begin();
         auto replay = mpReplayTerminalCaustics->getRootVar();
         replay["PerFrame"]["screenDim"] = mpResources->getScreenSize();
         replay["PerFrame"]["viewProjMat"] = mpResources->getFrameState().viewProjection;
         replay["PerFrame"]["capacity"] = uint32_t(mpBeamRecords->getSize() / 64u);
         bindBoundaryChart(replay["PerFrame"]);
         replay["beams"] = mpBeamRecords;
-        replay["beamArgs"] = mpBeamDrawArgs;
+        if (mpFluxField->rejected())
+        {
+            replay["rejectedBeamIndices"] = mpFluxField->rejected();
+            replay["fieldCounters"] = mpFluxField->counters();
+        }
+        else replay["beamArgs"] = mpBeamDrawArgs;
         replay["gDiffuseDepth"] = mpResources->getTexture("gDiffuseDepth");
         replay["gReceiverNormal"] = mpResources->getTexture("sspmReceiverNormalArea");
         replay["gReceiverSurface"] = mpResources->getTexture("sspmReceiverSurface");
@@ -1502,6 +1573,7 @@ void SSPM::rasterizeBeams(RenderContext* context)
         if (mpBoundaryDepositKeys) replay["gBoundaryDepositKeys"] = mpBoundaryDepositKeys;
         mpReplayTerminalCaustics->executeIndirect(context, fallbackArgs.get(), SurfaceFluxField::kReplayArgsOffset);
         context->uavBarrier(mpBoundaryCells.get());
+        if (mSettings.profile) mBeamTimers[4]->end();
     }
     if(mSettings.worldFootprint)
     {
@@ -1515,12 +1587,21 @@ void SSPM::rasterizeBeams(RenderContext* context)
             context->uavBarrier(mpBeamClassArgs.get());
             const uint32_t capacity=uint32_t(mpBeamRecords->getSize()/beamRecordSize(mSettings.worldFootprint));
             auto classify=mpClassifyBeamFlux->getRootVar();
-            if(mpFluxField) classify["fieldAccepted"]=mpFluxField->accepted();
+            if (mpFluxField && mpFluxField->rejected())
+            {
+                classify["rejectedBeamIndices"] = mpFluxField->rejected();
+                classify["fieldCounters"] = mpFluxField->counters();
+            }
+            else
+            {
+                if (mpFluxField) classify["fieldAccepted"] = mpFluxField->accepted();
+                classify["drawArgs"] = mpBeamDrawArgs;
+            }
             classify["PerFrame"]["beamCapacity"]=capacity;classify["beams"]=mpBeamRecords;
             classify["PerFrame"]["screenDim"]=mpResources->getScreenSize();
             classify["PerFrame"]["viewProjMat"]=mpResources->getFrameState().viewProjection;
             classify["beamDrawIndices"]=mpBeamDrawIndices;classify["beamProjection"]=mpBeamProjection;
-            classify["drawArgs"]=mpBeamDrawArgs;classify["splitDrawArgs"]=mpBeamClassArgs;
+            classify["splitDrawArgs"]=mpBeamClassArgs;
             if (fallbackArgs) mpClassifyBeamFlux->executeIndirect(context, fallbackArgs.get(), SurfaceFluxField::kClassifyArgsOffset);
             else mpClassifyBeamFlux->execute(context,uint3(capacity,1,1));
             context->uavBarrier(mpBeamClassArgs.get());
@@ -1777,6 +1858,8 @@ void SSPM::postProcess(RenderContext* context)
     if(mSettings.surfaceBoundary==7u) var["gNearNarrowFinal"]=mpResources->getTexture("sspmGameDirectHorizontal");
     if((mSettings.referenceAlignment&2u)!=0u) var["gBeamFlux"]=mpResources->getTexture("sspmGameIndirectHorizontal");
     if (mSettings.terminalFluxField) var["gTerminalCausticFlux"] = mpFluxField->terminalFlux();
+    if (mSettings.fluxFieldMode >= SurfaceFluxField::kPartialTerminalMode)
+        var["gCausticFieldArgs"] = mpFluxField->fallbackArgs();
     var["gReceiverOwners"] = mpResources->getTexture("sspmGameReceiverOwners");
     var["gSecondaryFinal"] = mpResources->getTexture("sspmGameSecondaryFinal");
     var["gSecondaryPosition"] = mpResources->getTexture("sspmReceiverPosition");
@@ -1892,6 +1975,7 @@ void SSPM::execute(RenderContext* context)
     {
         mTimers[5]->end();
         for (auto& timer : mTimers) timer->resolve();
+        for (auto& timer : mPhotonTimers) timer->resolve();
         if(mSettings.worldFootprint) for(auto& timer:mBeamTimers) timer->resolve();
         if(mpStructuredCaustics) mpStructuredCaustics->resolveTimers();
         if(mpFluxField) mpFluxField->resolveTimers();
@@ -2005,6 +2089,41 @@ void SSPM::readbackStats(RenderContext* context)
         const auto capacity = mpPhotonContinuations->getElementCount();
         mBoundaryStats["photonContinuation"] = {{"queued", std::min(requested, capacity)},
             {"continuedInPlace", requested > capacity ? requested - capacity : 0u}, {"capacity", capacity}};
+    }
+    if (mpPhotonPathCounts)
+    {
+        const auto counts = context->readBuffer<uint32_t>(mpPhotonPathCounts.get());
+        const char* countNames[] = {"pilotSegments", "prefixSegments", "suffixSegments", "shadingHits",
+            "directArrivals", "causticArrivals", "indirectArrivals", "tailCandidates", "retainedTails"};
+        const char* fluxNames[] = {"directIncidentY", "causticIncidentY", "indirectIncidentY"};
+        auto rows = nlohmann::ordered_json::array();
+        for (uint32_t bounce = 0; bounce < mSettings.maxBounces; ++bounce)
+        {
+            nlohmann::ordered_json row = {{"bounce", bounce + 1u}};
+            for (uint32_t event = 0; event < kPhotonPathStatValues; ++event)
+            {
+                const size_t start = (bounce * kPhotonPathStatValues + event) * kPhotonPathStatShards;
+                if (event < std::size(countNames))
+                {
+                    uint64_t sum = 0;
+                    for (uint32_t shard = 0; shard < kPhotonPathStatShards; ++shard) sum += counts.at(start + shard);
+                    row[countNames[event]] = sum;
+                }
+                else
+                {
+                    double sum = 0.;
+                    for (uint32_t shard = 0; shard < kPhotonPathStatShards; ++shard)
+                    {
+                        float value;
+                        std::memcpy(&value, &counts.at(start + shard), sizeof(value));
+                        sum += value;
+                    }
+                    row[fluxNames[event - std::size(countNames)]] = sum;
+                }
+            }
+            rows.push_back(std::move(row));
+        }
+        mBoundaryStats["photonPathStats"] = std::move(rows);
     }
     if (mpBuildOpticalGeometry)
         mBoundaryStats["opticalGeometry"] = {{"triangles", mOpticalTriangleCount}, {"builds", mOpticalBuilds}};
@@ -2207,10 +2326,21 @@ void SSPM::recordTimings()
     const char* names[] = {"clearMs", "traceDepositMs", "resolveMs", "densityMs", "projectionMs", "composeMs", "receiverCoverageMs"};
     for (size_t i = 0; i < mTimers.size(); ++i)
         row[names[i]] = i < 3 && !mGeneratedThisFrame ? 0. : mTimers[i]->getElapsedTime();
+    if (mGeneratedThisFrame)
+    {
+        auto& stages = row["photonSubstages"];
+        stages["receiverDemandMs"] = mpCountTailReceivers ? mPhotonTimers[0]->getElapsedTime() : 0.;
+        stages["pilotTraceMs"] = mSettings.surfaceBoundary == 7u ? mPhotonTimers[1]->getElapsedTime() : 0.;
+        stages["guideBuildMs"] = mSettings.surfaceBoundary == 7u ? mPhotonTimers[2]->getElapsedTime() : 0.;
+        stages["mainTraceDepositMs"] = mPhotonTimers[3]->getElapsedTime();
+        stages["continuationTraceDepositMs"] = mSettings.photonSplitDepth &&
+            mSettings.maxBounces > mSettings.photonSplitDepth && mStatistics.allocatedPhotons ? mPhotonTimers[4]->getElapsedTime() : 0.;
+    }
     if(mSettings.worldFootprint)
     {
         const char* beamNames[]={"maskMs","fineMs","edgeMs","coarseMs"};
-        for(size_t i=0;i<mBeamTimers.size();++i) row["worldBeamSubstages"][beamNames[i]]=mBeamTimers[i]->getElapsedTime();
+        for(size_t i=0;i<std::size(beamNames);++i) row["worldBeamSubstages"][beamNames[i]]=mBeamTimers[i]->getElapsedTime();
+        if (mpReplayTerminalCaustics) row["worldBeamSubstages"]["terminalReplayMs"] = mBeamTimers[4]->getElapsedTime();
     }
     if(mpStructuredCaustics) row["structuredCausticsSubstages"]=mpStructuredCaustics->timings();
     if(mpFluxField) row["fluxFieldSubstages"]=mpFluxField->timings();
@@ -2221,7 +2351,9 @@ void SSPM::renderUI(Gui::Widgets& widget)
 {
     if (mSettings.gameMode)
     {
-        if (mSettings.photonWorkMode & 1024u)
+        if (mSettings.fluxFieldMode == SurfaceFluxField::kRgbTerminalMode)
+            widget.text("SSPM / RGB caustic field (experimental)");
+        else if (mSettings.photonWorkMode & 1024u)
             widget.text("SSPM O" + std::to_string(mSettings.fluxField) + " / planar Global");
         else widget.text(mSettings.fluxField ? (mSettings.fluxField == 1024u ? "SSPM J1024 / finer surface field" : "SSPM J512 / surface flux field") : mSettings.structuredCaustics ? "SSPM I / source mesh (experimental)" : mSettings.beamAggregation ? "SSPM H / interior aggregation (experimental)" : mSettings.worldFootprint==3u ? "Capacity control / no G acceleration" : mSettings.worldFootprint==2u ? "SSPM G / full-capacity caustics" : mSettings.worldFootprint ? "SSPM F / world caustics" : mSettings.referenceAlignment == 3u ? "SSPM E / reference alignment" :
             mSettings.referenceAlignment ? "SSPM E / diagnostic variant" :

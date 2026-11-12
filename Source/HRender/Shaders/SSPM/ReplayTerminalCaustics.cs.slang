@@ -11,7 +11,12 @@ cbuffer PerFrame
 };
 
 StructuredBuffer<CausticBeamRecord> beams;
+#if HRENDER_PARTIAL_TERMINAL_FIELD
+StructuredBuffer<uint> rejectedBeamIndices;
+StructuredBuffer<uint> fieldCounters;
+#else
 RWByteAddressBuffer beamArgs;
+#endif
 Texture2D<float4> gDiffuseDepth, gReceiverNormal;
 Texture2D<uint2> gReceiverSurface;
 StructuredBuffer<uint> gBoundaryPageIDs, gBoundaryAllocator;
@@ -24,8 +29,13 @@ RWStructuredBuffer<BoundaryCell> gBoundaryCells;
 [numthreads(256, 1, 1)]
 void main(uint3 id : SV_DispatchThreadID)
 {
+#if HRENDER_PARTIAL_TERMINAL_FIELD
+    if (id.x >= fieldCounters[7]) return;
+    CausticBeamRecord beam = beams[rejectedBeamIndices[id.x]];
+#else
     if (id.x >= min(beamArgs.Load(16u), capacity)) return;
     CausticBeamRecord beam = beams[id.x];
+#endif
     accumulateChart(beam.center, beam.normal, beam.instanceID, beam.flux, false, false);
 
     float4 projected = mul(viewProjMat, float4(beam.center, 1.f));
