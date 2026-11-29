@@ -1,0 +1,5802 @@
+{
+  "mirror": {
+    "methods": {
+      "full": {
+        "relL2": 0.10370023019749665,
+        "relL2At4pxAnd16px": [
+          0.05144408102437697,
+          0.024011891405958823
+        ],
+        "fluxRatio": 0.9950842736894102,
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.031601176626889604,
+          0.03680740104370271
+        ],
+        "profiles": [
+          {
+            "peakX": 998,
+            "fwhmPx": 2.2010408384406297
+          }
+        ],
+        "conditionalL2": 0.1034589611930041,
+        "l2VsHalves": [
+          0.10770037658197817,
+          0.10787026169424362
+        ],
+        "splitReferenceRelativeSquaredError": 0.00988828086459969,
+        "facetL2": [],
+        "facetL2VsHalves": [],
+        "integration": {
+          "16": {
+            "relL2": 0.11859216553061441,
+            "conditionalL2": 0.11835137343877852,
+            "fluxRatio": 0.995069630692175,
+            "l2VsHalves": [
+              0.1220813659120287,
+              0.12225567543926515
+            ],
+            "profiles": [
+              {
+                "peakX": 998,
+                "fwhmPx": 2.1948520477540363
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.01320154096823514,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          },
+          "32": {
+            "relL2": 0.10500050467053963,
+            "conditionalL2": 0.10474197086811862,
+            "fluxRatio": 0.9950827832552893,
+            "l2VsHalves": [
+              0.10895498851605316,
+              0.1091166233406512
+            ],
+            "profiles": [
+              {
+                "peakX": 998,
+                "fwhmPx": 2.2017176966032714
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.010159886513213031,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          },
+          "128": {
+            "relL2": 0.10363313763670531,
+            "conditionalL2": 0.10339207888910895,
+            "fluxRatio": 0.9950843078860648,
+            "l2VsHalves": [
+              0.1076361954174644,
+              0.10780545978745429
+            ],
+            "profiles": [
+              {
+                "peakX": 998,
+                "fwhmPx": 2.2010835703858014
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.009874358168182107,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          }
+        },
+        "q64ToQ128": 0.004657635756063089
+      },
+      "uniform": {
+        "relL2": 0.1170597895875582,
+        "relL2At4pxAnd16px": [
+          0.05894218386888605,
+          0.027056284354915104
+        ],
+        "fluxRatio": 0.9944240917538975,
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.03416017594158668,
+          0.04111365427347974
+        ],
+        "profiles": [
+          {
+            "peakX": 998,
+            "fwhmPx": 2.389896196588982
+          }
+        ],
+        "conditionalL2": 0.11696151142321368,
+        "l2VsHalves": [
+          0.1206374720987545,
+          0.1207283196848536
+        ],
+        "splitReferenceRelativeSquaredError": 0.012840117661083091,
+        "facetL2": [],
+        "facetL2VsHalves": [],
+        "integration": {
+          "16": {
+            "relL2": 0.13534880296138052,
+            "conditionalL2": 0.13529821600759753,
+            "fluxRatio": 0.9944359267768452,
+            "l2VsHalves": [
+              0.1384785427343776,
+              0.13848092270097784
+            ],
+            "profiles": [
+              {
+                "peakX": 998,
+                "fwhmPx": 2.3980438887666153
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.017460460428539982,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          },
+          "32": {
+            "relL2": 0.11874079015251154,
+            "conditionalL2": 0.11865171449548464,
+            "fluxRatio": 0.9944281732491366,
+            "l2VsHalves": [
+              0.12227223250533827,
+              0.12235316733480857
+            ],
+            "profiles": [
+              {
+                "peakX": 998,
+                "fwhmPx": 2.3897729281208804
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.013236845348604136,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          },
+          "128": {
+            "relL2": 0.1169675857850199,
+            "conditionalL2": 0.1168704004156785,
+            "fluxRatio": 0.9944239599289911,
+            "l2VsHalves": [
+              0.12054841088975023,
+              0.12063867020449441
+            ],
+            "profiles": [
+              {
+                "peakX": 998,
+                "fwhmPx": 2.3893203861207652
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.012818520569152702,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          }
+        },
+        "q64ToQ128": 0.005793104001354627,
+        "alternativeSeeds": {
+          "19739": {
+            "relL2": 0.11707939799818645,
+            "conditionalL2": 0.11698527660999831,
+            "fluxRatio": 0.994426935712705,
+            "l2VsHalves": [
+              0.12065278106901897,
+              0.12075101396887268
+            ],
+            "profiles": [
+              {
+                "peakX": 998,
+                "fwhmPx": 2.3877131335904167
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.01284471277500748,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          },
+          "104729": {
+            "relL2": 0.11700624211594354,
+            "conditionalL2": 0.11690971628440447,
+            "fluxRatio": 0.9944187132186187,
+            "l2VsHalves": [
+              0.12058372490013243,
+              0.12067827769258488
+            ],
+            "profiles": [
+              {
+                "peakX": 998,
+                "fwhmPx": 2.37533544158304
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.012827573051648531,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          }
+        }
+      },
+      "boundary": {
+        "relL2": 0.09959448171213582,
+        "relL2At4pxAnd16px": [
+          0.04871814340172852,
+          0.020948553493226763
+        ],
+        "fluxRatio": 0.9962995235674702,
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.030965269953230738,
+          0.03904632461439529
+        ],
+        "profiles": [
+          {
+            "peakX": 998,
+            "fwhmPx": 2.4032676356976417
+          }
+        ],
+        "conditionalL2": 0.09951696401397352,
+        "l2VsHalves": [
+          0.10378694326156121,
+          0.10390254747203524
+        ],
+        "splitReferenceRelativeSquaredError": 0.009052873679484765,
+        "facetL2": [],
+        "facetL2VsHalves": [],
+        "integration": {
+          "16": {
+            "relL2": 0.12199060526489428,
+            "conditionalL2": 0.12197324301476598,
+            "fluxRatio": 0.9963989070964475,
+            "l2VsHalves": [
+              0.1254640275950677,
+              0.1254706079515875
+            ],
+            "profiles": [
+              {
+                "peakX": 998,
+                "fwhmPx": 2.4118719685151433
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.014019862310760987,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          },
+          "32": {
+            "relL2": 0.10191908821722055,
+            "conditionalL2": 0.10185308968975823,
+            "fluxRatio": 0.9963190475304698,
+            "l2VsHalves": [
+              0.10602086946927546,
+              0.10612777935669856
+            ],
+            "profiles": [
+              {
+                "peakX": 998,
+                "fwhmPx": 2.4025602571208253
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.00952172325652711,
+            "facetL2": [],
+            "facetL2VsHalves": [],
+            "relL2At4pxAnd16px": [
+              0.04897087607959072,
+              0.02093975938496511
+            ],
+            "negativeFraction": 0.0,
+            "yawAndTranslation": [
+              0.032864355806582396,
+              0.04122759919087318
+            ]
+          },
+          "128": {
+            "relL2": 0.0994091471651665,
+            "conditionalL2": 0.0993299135443036,
+            "fluxRatio": 0.9962955893693718,
+            "l2VsHalves": [
+              0.10360876472661297,
+              0.10372556460663243
+            ],
+            "profiles": [
+              {
+                "peakX": 998,
+                "fwhmPx": 2.403205433573124
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.009015959165096109,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          },
+          "20": {
+            "relL2": 0.11123642178702234,
+            "conditionalL2": 0.1111745263171833,
+            "fluxRatio": 0.9963509775538123,
+            "l2VsHalves": [
+              0.11499779084320838,
+              0.1150984422531162
+            ],
+            "profiles": [
+              {
+                "peakX": 998,
+                "fwhmPx": 2.4008060497467625
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.01150950176312156,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          },
+          "24": {
+            "relL2": 0.106155666260924,
+            "conditionalL2": 0.10606455308761625,
+            "fluxRatio": 0.9963401174891561,
+            "l2VsHalves": [
+              0.11010538837295054,
+              0.1101900361139252
+            ],
+            "profiles": [
+              {
+                "peakX": 998,
+                "fwhmPx": 2.4032534972748962
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.010404019408064468,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          },
+          "28": {
+            "relL2": 0.10334596093182422,
+            "conditionalL2": 0.10325853369609957,
+            "fluxRatio": 0.9963252809773733,
+            "l2VsHalves": [
+              0.10737190135805952,
+              0.10751775385002663
+            ],
+            "profiles": [
+              {
+                "peakX": 998,
+                "fwhmPx": 2.4031612794699093
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.009814866591074866,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          },
+          "36": {
+            "relL2": 0.10105008461519302,
+            "conditionalL2": 0.10099235910079069,
+            "fluxRatio": 0.9963094891704101,
+            "l2VsHalves": [
+              0.1051880105211869,
+              0.10529272993463432
+            ],
+            "profiles": [
+              {
+                "peakX": 998,
+                "fwhmPx": 2.4029436338115353
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.009345188004731426,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          },
+          "40": {
+            "relL2": 0.10053853740298418,
+            "conditionalL2": 0.10046678676853432,
+            "fluxRatio": 0.9963089450606553,
+            "l2VsHalves": [
+              0.10469163159063419,
+              0.10480779859033328
+            ],
+            "profiles": [
+              {
+                "peakX": 998,
+                "fwhmPx": 2.40239577527635
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.009241975689216692,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          },
+          "48": {
+            "relL2": 0.09998261157044366,
+            "conditionalL2": 0.09990004351395548,
+            "fluxRatio": 0.9963035016208459,
+            "l2VsHalves": [
+              0.10415556217972222,
+              0.10427787938594034
+            ],
+            "profiles": [
+              {
+                "peakX": 998,
+                "fwhmPx": 2.4029675860203312
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.009130403277060876,
+            "facetL2": [],
+            "facetL2VsHalves": [],
+            "relL2At4pxAnd16px": [
+              0.04874237539181586,
+              0.02092501128288242
+            ],
+            "negativeFraction": 0.0,
+            "yawAndTranslation": [
+              0.03131373377404493,
+              0.03930949082784539
+            ]
+          },
+          "56": {
+            "relL2": 0.09973669415392351,
+            "conditionalL2": 0.09965439944849237,
+            "fluxRatio": 0.9963006536184904,
+            "l2VsHalves": [
+              0.10391883396933922,
+              0.10404321251160736
+            ],
+            "profiles": [
+              {
+                "peakX": 998,
+                "fwhmPx": 2.402559275672701
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.00908124585285227,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          }
+        },
+        "q64ToQ128": 0.005838416633354508,
+        "alternativeSeeds": {
+          "19739": {
+            "relL2": 0.09962239163953945,
+            "conditionalL2": 0.0995444350902335,
+            "fluxRatio": 0.9962937777784384,
+            "l2VsHalves": [
+              0.10381345002490619,
+              0.10392952947940082
+            ],
+            "profiles": [
+              {
+                "peakX": 998,
+                "fwhmPx": 2.4034127887770254
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.009058438672319067,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          },
+          "104729": {
+            "relL2": 0.0995839604334057,
+            "conditionalL2": 0.09950640922204645,
+            "fluxRatio": 0.9962994768299941,
+            "l2VsHalves": [
+              0.10377715627641416,
+              0.10389217121292171
+            ],
+            "profiles": [
+              {
+                "peakX": 998,
+                "fwhmPx": 2.4033091984635604
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.009050776234200524,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          }
+        }
+      },
+      "predicted": {
+        "relL2": 0.11885137126634535,
+        "relL2At4pxAnd16px": [
+          0.05813136979929754,
+          0.026965045620886183
+        ],
+        "fluxRatio": 0.9941291383871964,
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.03352997983565447,
+          0.04132584668993445
+        ],
+        "profiles": [
+          {
+            "peakX": 998,
+            "fwhmPx": 2.400541238450309
+          }
+        ],
+        "conditionalL2": 0.11874518036278392,
+        "l2VsHalves": [
+          0.12236963983870101,
+          0.12247027384941707
+        ],
+        "splitReferenceRelativeSquaredError": 0.013263141539958834,
+        "facetL2": [],
+        "facetL2VsHalves": [],
+        "integration": {
+          "16": {
+            "relL2": 0.13720896509268599,
+            "conditionalL2": 0.13714336083630982,
+            "fluxRatio": 0.9941230166867386,
+            "l2VsHalves": [
+              0.14029077302073906,
+              0.1403028487232135
+            ],
+            "profiles": [
+              {
+                "peakX": 998,
+                "fwhmPx": 2.4104275336872156
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.017967905625228847,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          },
+          "32": {
+            "relL2": 0.12056552592299488,
+            "conditionalL2": 0.12046778183914172,
+            "fluxRatio": 0.9941293849172489,
+            "l2VsHalves": [
+              0.12403863828293636,
+              0.12412812488080485
+            ],
+            "profiles": [
+              {
+                "peakX": 998,
+                "fwhmPx": 2.400157732708127
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.013673898171621545,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          },
+          "128": {
+            "relL2": 0.11875440394528342,
+            "conditionalL2": 0.11864785058624788,
+            "fluxRatio": 0.9941296947727593,
+            "l2VsHalves": [
+              0.12227595625443965,
+              0.12237584530159708
+            ],
+            "profiles": [
+              {
+                "peakX": 998,
+                "fwhmPx": 2.4005270144830178
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.013240081387583315,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          }
+        },
+        "q64ToQ128": 0.0056881868653081225
+      },
+      "pilot": {
+        "relL2": 0.09393751836610548,
+        "relL2At4pxAnd16px": [
+          0.04544847182427915,
+          0.019562348204292413
+        ],
+        "fluxRatio": 0.9960870104072209,
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.028163972746811185,
+          0.03508392409866591
+        ],
+        "profiles": [
+          {
+            "peakX": 998,
+            "fwhmPx": 2.3520492309656156
+          }
+        ],
+        "conditionalL2": 0.09382912251009856,
+        "l2VsHalves": [
+          0.09838082895315599,
+          0.09849358827203741
+        ],
+        "splitReferenceRelativeSquaredError": 0.007957112443613237,
+        "facetL2": [],
+        "facetL2VsHalves": [],
+        "integration": {
+          "16": {
+            "relL2": 0.11718455775056773,
+            "conditionalL2": 0.1171367169908436,
+            "fluxRatio": 0.9961717744690268,
+            "l2VsHalves": [
+              0.12081546030582074,
+              0.12079219303551944
+            ],
+            "profiles": [
+              {
+                "peakX": 998,
+                "fwhmPx": 2.355662211355668
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.012869369467005953,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          },
+          "32": {
+            "relL2": 0.09631334697874779,
+            "conditionalL2": 0.09622572749879922,
+            "fluxRatio": 0.9961031876328565,
+            "l2VsHalves": [
+              0.1006544856159049,
+              0.10075547841407934
+            ],
+            "profiles": [
+              {
+                "peakX": 998,
+                "fwhmPx": 2.350787244148222
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.008409511335053198,
+            "facetL2": [],
+            "facetL2VsHalves": [],
+            "relL2At4pxAnd16px": [
+              0.045683017284580636,
+              0.019552062032963387
+            ],
+            "negativeFraction": 0.0,
+            "yawAndTranslation": [
+              0.03019622662655721,
+              0.037486184300137684
+            ]
+          },
+          "128": {
+            "relL2": 0.0937656879549518,
+            "conditionalL2": 0.09365562455234977,
+            "fluxRatio": 0.9960834171900518,
+            "l2VsHalves": [
+              0.09821745521146781,
+              0.09832932438339491
+            ],
+            "profiles": [
+              {
+                "peakX": 998,
+                "fwhmPx": 2.352576431438589
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.007924831107372864,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          },
+          "20": {
+            "relL2": 0.10590887399250119,
+            "conditionalL2": 0.10580962080307589,
+            "fluxRatio": 0.9961316275653916,
+            "l2VsHalves": [
+              0.1098640463606552,
+              0.10995613442853554
+            ],
+            "profiles": [
+              {
+                "peakX": 998,
+                "fwhmPx": 2.3455645700436243
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.010351637732288577,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          },
+          "24": {
+            "relL2": 0.10071008674365638,
+            "conditionalL2": 0.10059149960428275,
+            "fluxRatio": 0.9961258144992238,
+            "l2VsHalves": [
+              0.10487665015943308,
+              0.10495184033988035
+            ],
+            "profiles": [
+              {
+                "peakX": 998,
+                "fwhmPx": 2.3498857506545257
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.009276529961897774,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          },
+          "28": {
+            "relL2": 0.09781113805980492,
+            "conditionalL2": 0.09769354810670346,
+            "fluxRatio": 0.9961092615222505,
+            "l2VsHalves": [
+              0.10206628868689811,
+              0.10220798534736474
+            ],
+            "profiles": [
+              {
+                "peakX": 998,
+                "fwhmPx": 2.3523758878076144
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.008700523631272898,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          },
+          "36": {
+            "relL2": 0.09542990271870726,
+            "conditionalL2": 0.09534083720480493,
+            "fluxRatio": 0.9960965771646364,
+            "l2VsHalves": [
+              0.09981184143254619,
+              0.09991043574315696
+            ],
+            "profiles": [
+              {
+                "peakX": 998,
+                "fwhmPx": 2.3520563546866704
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.008239968664419544,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          },
+          "40": {
+            "relL2": 0.09486574701716323,
+            "conditionalL2": 0.09476150568908542,
+            "fluxRatio": 0.9960945415487409,
+            "l2VsHalves": [
+              0.09926657576292526,
+              0.0993786720652087
+            ],
+            "profiles": [
+              {
+                "peakX": 998,
+                "fwhmPx": 2.350478317234394
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.008132518366312073,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          },
+          "48": {
+            "relL2": 0.09431623366207795,
+            "conditionalL2": 0.09420546564894478,
+            "fluxRatio": 0.9960908463567525,
+            "l2VsHalves": [
+              0.0987388330686203,
+              0.09885788714755325
+            ],
+            "profiles": [
+              {
+                "peakX": 998,
+                "fwhmPx": 2.35214420013428
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.00802846939215545,
+            "facetL2": [],
+            "facetL2VsHalves": [],
+            "relL2At4pxAnd16px": [
+              0.04545864620248785,
+              0.01953562027182741
+            ],
+            "negativeFraction": 0.0,
+            "yawAndTranslation": [
+              0.02853917559168148,
+              0.0353802114208046
+            ]
+          },
+          "56": {
+            "relL2": 0.09406697473917283,
+            "conditionalL2": 0.09395650892980444,
+            "fluxRatio": 0.996087842998612,
+            "l2VsHalves": [
+              0.09850096569948773,
+              0.09862032442188202
+            ],
+            "profiles": [
+              {
+                "peakX": 998,
+                "fwhmPx": 2.351704341347805
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.007981472116206338,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          }
+        },
+        "q64ToQ128": 0.005877203950802515,
+        "alternativeSeeds": {
+          "19739": {
+            "relL2": 0.09444309576497967,
+            "conditionalL2": 0.09432823515382102,
+            "fluxRatio": 0.9960769188459204,
+            "l2VsHalves": [
+              0.09884941987147143,
+              0.09898930255717421
+            ],
+            "profiles": [
+              {
+                "peakX": 998,
+                "fwhmPx": 2.353771050249655
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.008052436747499628,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          },
+          "104729": {
+            "relL2": 0.0947268482030083,
+            "conditionalL2": 0.094608873276636,
+            "fluxRatio": 0.996034465932665,
+            "l2VsHalves": [
+              0.09912737155024624,
+              0.09925278462995811
+            ],
+            "profiles": [
+              {
+                "peakX": 998,
+                "fwhmPx": 2.35314074783712
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.008106161140806634,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          }
+        }
+      },
+      "shuffled": {
+        "relL2": 0.11933378865418834,
+        "relL2At4pxAnd16px": [
+          0.05984687179852821,
+          0.0272291483651078
+        ],
+        "fluxRatio": 0.9944130003152217,
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.034847643331320115,
+          0.042350956981057425
+        ],
+        "profiles": [
+          {
+            "peakX": 998,
+            "fwhmPx": 2.374761557873992
+          }
+        ],
+        "conditionalL2": 0.11924377098455911,
+        "l2VsHalves": [
+          0.12283593155139916,
+          0.12293998226327664
+        ],
+        "splitReferenceRelativeSquaredError": 0.013378146728692317,
+        "facetL2": [],
+        "facetL2VsHalves": [],
+        "integration": {
+          "16": {
+            "relL2": 0.13759259415294908,
+            "conditionalL2": 0.1375475467121462,
+            "fluxRatio": 0.9944222336732619,
+            "l2VsHalves": [
+              0.1406651913220138,
+              0.14067819264090692
+            ],
+            "profiles": [
+              {
+                "peakX": 998,
+                "fwhmPx": 2.3814776381612326
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.018073419719054393,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          },
+          "32": {
+            "relL2": 0.12101563692673352,
+            "conditionalL2": 0.12093321788725038,
+            "fluxRatio": 0.994418092579908,
+            "l2VsHalves": [
+              0.12447691226399855,
+              0.12456388022666647
+            ],
+            "profiles": [
+              {
+                "peakX": 998,
+                "fwhmPx": 2.373378800010631
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.013782731642677938,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          },
+          "128": {
+            "relL2": 0.11923752603075767,
+            "conditionalL2": 0.11914763927654373,
+            "fluxRatio": 0.9944129604084315,
+            "l2VsHalves": [
+              0.12274262379740168,
+              0.12284650071014411
+            ],
+            "profiles": [
+              {
+                "peakX": 998,
+                "fwhmPx": 2.3753168114565995
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.013355161136353919,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          }
+        },
+        "q64ToQ128": 0.005740605468536338,
+        "alternativeSeeds": {
+          "19739": {
+            "relL2": 0.11914197180882531,
+            "conditionalL2": 0.1190549423965999,
+            "fluxRatio": 0.994424609438349,
+            "l2VsHalves": [
+              0.12264955330466608,
+              0.12275416470504441
+            ],
+            "profiles": [
+              {
+                "peakX": 998,
+                "fwhmPx": 2.367016945677726
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.013332363041092995,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          },
+          "104729": {
+            "relL2": 0.11911633176936141,
+            "conditionalL2": 0.1190316506151962,
+            "fluxRatio": 0.9944205749512872,
+            "l2VsHalves": [
+              0.12262418509842413,
+              0.12272978393082849
+            ],
+            "profiles": [
+              {
+                "peakX": 998,
+                "fwhmPx": 2.366969136739126
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.013326248744278416,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          }
+        }
+      },
+      "oracle": {
+        "relL2": 0.0889229266154389,
+        "relL2At4pxAnd16px": [
+          0.04333090677535668,
+          0.018695483780622055
+        ],
+        "fluxRatio": 0.996326435337827,
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.026442915197690695,
+          0.03350609342705461
+        ],
+        "profiles": [
+          {
+            "peakX": 998,
+            "fwhmPx": 2.287202933836962
+          }
+        ],
+        "conditionalL2": 0.0887995564604423,
+        "l2VsHalves": [
+          0.09361130543005315,
+          0.09372490948513894
+        ],
+        "splitReferenceRelativeSquaredError": 0.007039339739356464,
+        "facetL2": [],
+        "facetL2VsHalves": [],
+        "integration": {
+          "16": {
+            "relL2": 0.11335117906952553,
+            "conditionalL2": 0.11329683993178015,
+            "fluxRatio": 0.9964197855914817,
+            "l2VsHalves": [
+              0.11710149942259197,
+              0.11708309084126442
+            ],
+            "profiles": [
+              {
+                "peakX": 998,
+                "fwhmPx": 2.289005480441208
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.011984865543180952,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          },
+          "32": {
+            "relL2": 0.09148296881102828,
+            "conditionalL2": 0.09137547102066458,
+            "fluxRatio": 0.9963442892975678,
+            "l2VsHalves": [
+              0.0960463588968833,
+              0.09615310108676804
+            ],
+            "profiles": [
+              {
+                "peakX": 998,
+                "fwhmPx": 2.2863533803552016
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.007501590497473906,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          },
+          "128": {
+            "relL2": 0.08872467193530126,
+            "conditionalL2": 0.08859888177918544,
+            "fluxRatio": 0.9963222135360346,
+            "l2VsHalves": [
+              0.09342445312664366,
+              0.09353571147067173
+            ],
+            "profiles": [
+              {
+                "peakX": 998,
+                "fwhmPx": 2.287511970724786
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.007004089459250708,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          }
+        },
+        "q64ToQ128": 0.005869134185192892
+      }
+    },
+    "timingMs": {
+      "16": {
+        "full": {
+          "baseTraceWall": 3.5693999379873276,
+          "selectGPU": 0.0,
+          "pilotTraceWall": 0.0,
+          "interiorTraceWall": 0.0,
+          "scatterGPU": 0.0,
+          "prepareGPU": 5.115903854370117,
+          "filmGPU": 19.257343292236328,
+          "endToEndWall": 28.18790008313954,
+          "endToEndP95": 28.561659855768085
+        },
+        "boundary": {
+          "baseTraceWall": 2.8858999721705914,
+          "selectGPU": 0.30502399802207947,
+          "pilotTraceWall": 0.0,
+          "interiorTraceWall": 1.653200015425682,
+          "scatterGPU": 0.596992015838623,
+          "prepareGPU": 4.250400066375732,
+          "filmGPU": 14.898176193237305,
+          "endToEndWall": 25.085899978876114,
+          "endToEndP95": 25.678080040961504
+        },
+        "pilot": {
+          "baseTraceWall": 2.9532001353800297,
+          "selectGPU": 0.7127040028572083,
+          "pilotTraceWall": 1.3902001082897186,
+          "interiorTraceWall": 1.4633000828325748,
+          "scatterGPU": 0.707584023475647,
+          "prepareGPU": 4.3673601150512695,
+          "filmGPU": 15.149056434631348,
+          "endToEndWall": 27.416400145739317,
+          "endToEndP95": 29.15377989411354
+        }
+      },
+      "20": {
+        "boundary": {
+          "baseTraceWall": 3.123899921774864,
+          "selectGPU": 0.30720001459121704,
+          "pilotTraceWall": 0.0,
+          "interiorTraceWall": 1.8215000163763762,
+          "scatterGPU": 0.6164479851722717,
+          "prepareGPU": 4.232192039489746,
+          "filmGPU": 27.546464920043945,
+          "endToEndWall": 39.227599976584315,
+          "endToEndP95": 40.5273400247097
+        },
+        "pilot": {
+          "baseTraceWall": 3.2410998828709126,
+          "selectGPU": 0.8468480110168457,
+          "pilotTraceWall": 1.5765000134706497,
+          "interiorTraceWall": 1.5702000819146633,
+          "scatterGPU": 0.7187520265579224,
+          "prepareGPU": 4.260863780975342,
+          "filmGPU": 27.232927322387695,
+          "endToEndWall": 41.056100046262145,
+          "endToEndP95": 44.85648004338145
+        }
+      },
+      "24": {
+        "boundary": {
+          "baseTraceWall": 3.0904999002814293,
+          "selectGPU": 0.3154880106449127,
+          "pilotTraceWall": 0.0,
+          "interiorTraceWall": 1.7391000874340534,
+          "scatterGPU": 0.6070719957351685,
+          "prepareGPU": 4.345632076263428,
+          "filmGPU": 30.38515281677246,
+          "endToEndWall": 41.31030011922121,
+          "endToEndP95": 43.315340019762516
+        },
+        "pilot": {
+          "baseTraceWall": 3.2409001141786575,
+          "selectGPU": 0.8488960266113281,
+          "pilotTraceWall": 1.5221000649034977,
+          "interiorTraceWall": 1.5763998962938786,
+          "scatterGPU": 0.7127040028572083,
+          "prepareGPU": 4.696703910827637,
+          "filmGPU": 29.878143310546875,
+          "endToEndWall": 43.5542999766767,
+          "endToEndP95": 45.0815599411726
+        }
+      },
+      "28": {
+        "boundary": {
+          "baseTraceWall": 3.1804998870939016,
+          "selectGPU": 0.3338240087032318,
+          "pilotTraceWall": 0.0,
+          "interiorTraceWall": 1.810200046747923,
+          "scatterGPU": 0.6113280057907104,
+          "prepareGPU": 4.575232028961182,
+          "filmGPU": 33.76310348510742,
+          "endToEndWall": 44.579300098121166,
+          "endToEndP95": 45.86516013368964
+        },
+        "pilot": {
+          "baseTraceWall": 3.2709999941289425,
+          "selectGPU": 0.7648959755897522,
+          "pilotTraceWall": 1.50270015001297,
+          "interiorTraceWall": 1.6087000258266926,
+          "scatterGPU": 0.7065600156784058,
+          "prepareGPU": 4.660223960876465,
+          "filmGPU": 33.34860610961914,
+          "endToEndWall": 46.633899910375476,
+          "endToEndP95": 48.247099947184324
+        }
+      },
+      "32": {
+        "full": {
+          "baseTraceWall": 3.8012999575585127,
+          "selectGPU": 0.0,
+          "pilotTraceWall": 0.0,
+          "interiorTraceWall": 0.0,
+          "scatterGPU": 0.0,
+          "prepareGPU": 5.753856182098389,
+          "filmGPU": 46.96166229248047,
+          "endToEndWall": 56.86070001684129,
+          "endToEndP95": 57.788699958473444
+        },
+        "boundary": {
+          "baseTraceWall": 3.1182998791337013,
+          "selectGPU": 0.34489598870277405,
+          "pilotTraceWall": 0.0,
+          "interiorTraceWall": 1.700500026345253,
+          "scatterGPU": 0.5917119979858398,
+          "prepareGPU": 4.759232044219971,
+          "filmGPU": 37.08415985107422,
+          "endToEndWall": 47.960099996998906,
+          "endToEndP95": 48.939500004053116
+        },
+        "pilot": {
+          "baseTraceWall": 3.116199979558587,
+          "selectGPU": 0.7577599883079529,
+          "pilotTraceWall": 1.4091001357883215,
+          "interiorTraceWall": 1.537499949336052,
+          "scatterGPU": 0.6850559711456299,
+          "prepareGPU": 4.772863864898682,
+          "filmGPU": 36.6110725402832,
+          "endToEndWall": 49.45549997501075,
+          "endToEndP95": 51.19143989868462
+        }
+      },
+      "36": {
+        "boundary": {
+          "baseTraceWall": 3.4479000605642796,
+          "selectGPU": 0.3614720106124878,
+          "pilotTraceWall": 0.0,
+          "interiorTraceWall": 1.8710000440478325,
+          "scatterGPU": 0.605184018611908,
+          "prepareGPU": 5.223423957824707,
+          "filmGPU": 46.39846420288086,
+          "endToEndWall": 58.44629998318851,
+          "endToEndP95": 60.583520075306296
+        },
+        "pilot": {
+          "baseTraceWall": 3.2824999652802944,
+          "selectGPU": 0.8499199748039246,
+          "pilotTraceWall": 1.6884999349713326,
+          "interiorTraceWall": 1.743400003761053,
+          "scatterGPU": 0.7301120162010193,
+          "prepareGPU": 4.960256099700928,
+          "filmGPU": 45.111297607421875,
+          "endToEndWall": 60.33989996649325,
+          "endToEndP95": 62.01961995102465
+        }
+      },
+      "40": {
+        "boundary": {
+          "baseTraceWall": 3.7710999604314566,
+          "selectGPU": 0.3819519877433777,
+          "pilotTraceWall": 0.0,
+          "interiorTraceWall": 2.039399929344654,
+          "scatterGPU": 0.6133760213851929,
+          "prepareGPU": 4.919295787811279,
+          "filmGPU": 56.28927993774414,
+          "endToEndWall": 68.6037999112159,
+          "endToEndP95": 71.67941988445818
+        },
+        "pilot": {
+          "baseTraceWall": 3.711200086399913,
+          "selectGPU": 1.243008017539978,
+          "pilotTraceWall": 1.6326999757438898,
+          "interiorTraceWall": 1.838000025600195,
+          "scatterGPU": 0.7188479900360107,
+          "prepareGPU": 5.485568046569824,
+          "filmGPU": 54.75737762451172,
+          "endToEndWall": 69.92090004496276,
+          "endToEndP95": 74.4983599986881
+        }
+      },
+      "48": {
+        "boundary": {
+          "baseTraceWall": 3.2373000867664814,
+          "selectGPU": 0.3461120128631592,
+          "pilotTraceWall": 0.0,
+          "interiorTraceWall": 1.8341001123189926,
+          "scatterGPU": 0.6072319746017456,
+          "prepareGPU": 4.907008171081543,
+          "filmGPU": 74.6803207397461,
+          "endToEndWall": 86.13040018826723,
+          "endToEndP95": 89.07208004966378
+        },
+        "pilot": {
+          "baseTraceWall": 3.1931998673826456,
+          "selectGPU": 0.7864320278167725,
+          "pilotTraceWall": 1.5074999537318945,
+          "interiorTraceWall": 1.5626000240445137,
+          "scatterGPU": 0.7106559872627258,
+          "prepareGPU": 4.950079917907715,
+          "filmGPU": 74.08537292480469,
+          "endToEndWall": 87.085000006482,
+          "endToEndP95": 88.75969997607172
+        }
+      },
+      "56": {
+        "boundary": {
+          "baseTraceWall": 3.230300033465028,
+          "selectGPU": 0.35225600004196167,
+          "pilotTraceWall": 0.0,
+          "interiorTraceWall": 1.7770000267773867,
+          "scatterGPU": 0.5908480286598206,
+          "prepareGPU": 4.932608127593994,
+          "filmGPU": 101.42105865478516,
+          "endToEndWall": 112.7381999976933,
+          "endToEndP95": 115.33910003490746
+        },
+        "pilot": {
+          "baseTraceWall": 3.1924000941216946,
+          "selectGPU": 0.7741439938545227,
+          "pilotTraceWall": 1.4440999366343021,
+          "interiorTraceWall": 1.5644999220967293,
+          "scatterGPU": 0.7137280106544495,
+          "prepareGPU": 4.95308780670166,
+          "filmGPU": 100.77900695800781,
+          "endToEndWall": 114.03229995630682,
+          "endToEndP95": 116.73646001145244
+        }
+      },
+      "64": {
+        "full": {
+          "baseTraceWall": 3.9401999674737453,
+          "selectGPU": 0.0,
+          "pilotTraceWall": 0.0,
+          "interiorTraceWall": 0.0,
+          "scatterGPU": 0.0,
+          "prepareGPU": 5.784575939178467,
+          "filmGPU": 160.66867065429688,
+          "endToEndWall": 171.45080002956092,
+          "endToEndP95": 174.7551400680095
+        },
+        "uniform": {
+          "baseTraceWall": 3.1582999508827925,
+          "selectGPU": 0.0010239999974146485,
+          "pilotTraceWall": 0.0,
+          "interiorTraceWall": 1.7681000754237175,
+          "scatterGPU": 0.8066239953041077,
+          "prepareGPU": 4.841472148895264,
+          "filmGPU": 129.33734130859375,
+          "endToEndWall": 140.05020004697144,
+          "endToEndP95": 143.22860008105636
+        },
+        "boundary": {
+          "baseTraceWall": 3.1865001656115055,
+          "selectGPU": 0.3500800132751465,
+          "pilotTraceWall": 0.0,
+          "interiorTraceWall": 1.7738000024110079,
+          "scatterGPU": 0.5867519974708557,
+          "prepareGPU": 4.768767833709717,
+          "filmGPU": 129.29434204101562,
+          "endToEndWall": 140.21490002050996,
+          "endToEndP95": 143.30920008942485
+        },
+        "predicted": {
+          "baseTraceWall": 3.240100108087063,
+          "selectGPU": 16.307199478149414,
+          "pilotTraceWall": 0.0,
+          "interiorTraceWall": 1.8483998719602823,
+          "scatterGPU": 0.6533120274543762,
+          "prepareGPU": 4.750336170196533,
+          "filmGPU": 126.04303741455078,
+          "endToEndWall": 153.1693001743406,
+          "endToEndP95": 156.48774006403983
+        },
+        "pilot": {
+          "baseTraceWall": 3.253099974244833,
+          "selectGPU": 0.7720959782600403,
+          "pilotTraceWall": 1.4766999520361423,
+          "interiorTraceWall": 1.555300084874034,
+          "scatterGPU": 0.7055360078811646,
+          "prepareGPU": 4.835296154022217,
+          "filmGPU": 128.63795471191406,
+          "endToEndWall": 141.89339987933636,
+          "endToEndP95": 144.79930009692907
+        },
+        "shuffled": {
+          "baseTraceWall": 3.2057000789791346,
+          "selectGPU": 0.7854080200195312,
+          "pilotTraceWall": 1.4291999395936728,
+          "interiorTraceWall": 1.5533000696450472,
+          "scatterGPU": 0.8079360127449036,
+          "prepareGPU": 4.817920207977295,
+          "filmGPU": 127.48799896240234,
+          "endToEndWall": 140.65600000321865,
+          "endToEndP95": 142.30783991515636
+        }
+      }
+    },
+    "matchedStaticQuality": {
+      "32": {
+        "targetRelL2": 0.10191908821722055,
+        "fastestTested": {
+          "boundary": {
+            "order": 32,
+            "ms": 47.960099996998906,
+            "relL2": 0.10191908821722055
+          },
+          "pilot": {
+            "order": 24,
+            "ms": 43.5542999766767,
+            "relL2": 0.10071008674365638
+          }
+        }
+      },
+      "64": {
+        "targetRelL2": 0.09959448171213582,
+        "fastestTested": {
+          "boundary": {
+            "order": 64,
+            "ms": 140.21490002050996,
+            "relL2": 0.09959448171213582
+          },
+          "pilot": {
+            "order": 28,
+            "ms": 46.633899910375476,
+            "relL2": 0.09781113805980492
+          }
+        }
+      }
+    },
+    "independentProbes": {
+      "randomIndependentRays": 4111360,
+      "centerOracleRays": 4111360,
+      "randomSeed": 73191,
+      "fractionOfChildrenSelected": 0.12612079701120796,
+      "metrics": {
+        "reducedGridWithoutRefinement": {
+          "meanDiscrepancy": 44.815740659223195,
+          "commonVisible": 1747350,
+          "trueVisible": 1747363,
+          "pixelErrorP50P90P99": [
+            0.4503982961177826,
+            3.177105069160462,
+            25.4860181427002
+          ],
+          "weightedPixelError": 2.0871996183802066,
+          "hitDisagreement": 0.04042044481631382
+        },
+        "uniform": {
+          "meanDiscrepancy": 43.621710864498105,
+          "commonVisible": 1747350,
+          "trueVisible": 1747363,
+          "pixelErrorP50P90P99": [
+            0.41466373205184937,
+            3.014711093902588,
+            24.041918067932137
+          ],
+          "weightedPixelError": 1.9774863237291596,
+          "hitDisagreement": 0.039441206802615196,
+          "selectedIndependentDiscrepancyFraction": 0.12629987846174123,
+          "selectedVisibleFacetDiscrepancyFraction": []
+        },
+        "boundary": {
+          "meanDiscrepancy": 43.031060114146364,
+          "commonVisible": 1747352,
+          "trueVisible": 1747363,
+          "pixelErrorP50P90P99": [
+            0.4431173950433731,
+            3.059759950637822,
+            22.00021497726436
+          ],
+          "weightedPixelError": 1.8833163947757732,
+          "hitDisagreement": 0.03261621458592777,
+          "selectedIndependentDiscrepancyFraction": 0.5088586035436912,
+          "selectedVisibleFacetDiscrepancyFraction": []
+        },
+        "predicted": {
+          "meanDiscrepancy": 41.28088335532961,
+          "commonVisible": 1747350,
+          "trueVisible": 1747363,
+          "pixelErrorP50P90P99": [
+            0.4044805318117142,
+            2.912285518646241,
+            23.0796026802063
+          ],
+          "weightedPixelError": 1.928346282220334,
+          "hitDisagreement": 0.04033166640722292,
+          "selectedIndependentDiscrepancyFraction": 0.30482818271568596,
+          "selectedVisibleFacetDiscrepancyFraction": []
+        },
+        "pilot": {
+          "meanDiscrepancy": 41.81076674727524,
+          "commonVisible": 1747362,
+          "trueVisible": 1747363,
+          "pixelErrorP50P90P99": [
+            0.4223743826150894,
+            2.9448585271835372,
+            20.65557806015003
+          ],
+          "weightedPixelError": 1.7547700676727354,
+          "hitDisagreement": 0.039957094489414695,
+          "selectedIndependentDiscrepancyFraction": 0.5845906825543705,
+          "selectedVisibleFacetDiscrepancyFraction": []
+        },
+        "shuffled": {
+          "meanDiscrepancy": 43.61670404184068,
+          "commonVisible": 1747356,
+          "trueVisible": 1747363,
+          "pixelErrorP50P90P99": [
+            0.4149022847414017,
+            3.013616919517517,
+            24.008349895477238
+          ],
+          "weightedPixelError": 1.9784279019719306,
+          "hitDisagreement": 0.03942150529265255,
+          "selectedIndependentDiscrepancyFraction": 0.12716083721376006,
+          "selectedVisibleFacetDiscrepancyFraction": []
+        },
+        "oracle": {
+          "meanDiscrepancy": 40.760885521248696,
+          "commonVisible": 1747363,
+          "trueVisible": 1747363,
+          "pixelErrorP50P90P99": [
+            0.4217049181461334,
+            2.917748212814332,
+            20.03873874664304
+          ],
+          "weightedPixelError": 1.7312474482402667,
+          "hitDisagreement": 0.03854053160024907,
+          "selectedIndependentDiscrepancyFraction": 0.6651008568793043,
+          "selectedVisibleFacetDiscrepancyFraction": []
+        }
+      },
+      "allPairsTransfer": {
+        "distanceUnit": "fraction of physical emitter diagonal; ordered pairs within the same source chart",
+        "spatialFraction": 0.12612079701120796,
+        "ownCenterLossCapture": 0.6579664899460995,
+        "ownIndependentInteriorLossCapture": 0.6651008568793042,
+        "bins": [
+          {
+            "lower": 0.0,
+            "upper": 0.25,
+            "orderedPairs": 532,
+            "centerLossCapture": 0.6457767581405849,
+            "ownCenterCaptureRatio": 0.9814710645058972,
+            "independentInteriorLossCapture": 0.6525922406673145,
+            "ownCenterRankingOnIndependentRatio": 0.9813766933689735
+          },
+          {
+            "lower": 0.25,
+            "upper": 0.5,
+            "orderedPairs": 932,
+            "centerLossCapture": 0.6423501951734173,
+            "ownCenterCaptureRatio": 0.9762646427264444,
+            "independentInteriorLossCapture": 0.6493920886509627,
+            "ownCenterRankingOnIndependentRatio": 0.9764780177426207
+          },
+          {
+            "lower": 0.5,
+            "upper": 0.75,
+            "orderedPairs": 484,
+            "centerLossCapture": 0.6380864735123516,
+            "ownCenterCaptureRatio": 0.9697912234460295,
+            "independentInteriorLossCapture": 0.6455872766953279,
+            "ownCenterRankingOnIndependentRatio": 0.9703330363901048
+          },
+          {
+            "lower": 0.75,
+            "upper": 1.0,
+            "orderedPairs": 36,
+            "centerLossCapture": 0.6328173267767297,
+            "ownCenterCaptureRatio": 0.9617705566688576,
+            "independentInteriorLossCapture": 0.6409137636745851,
+            "ownCenterRankingOnIndependentRatio": 0.9628749267047457
+          }
+        ]
+      },
+      "scope": "One held-out uniform interior point per reduced-grid child. Oracle consumes all true centers only for ranking."
+    },
+    "reference": {
+      "raysPerHalf": 268435456,
+      "seeds": [
+        173021,
+        390411
+      ],
+      "asset": "7a1927c52c58d214f22e10dfd0a6863a0c1a7f1bdfcab98589897054b0685b03",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "continuousAreaLight": true,
+      "scope": "Incident luminance flux, one reflection or two transmissions onto the directly visible floor."
+    },
+    "referenceHalf": {
+      "relL2": 0.029565186063376575,
+      "relL2At4pxAnd16px": [
+        0.0060516948734377525,
+        0.0009641931395584136
+      ],
+      "fluxRatio": 1.0000000059821246,
+      "negativeFraction": 0.0,
+      "yawAndTranslation": [
+        0.015516491806863823,
+        0.014846388678147549
+      ],
+      "profiles": [
+        {
+          "peakX": 998,
+          "fwhmPx": 2.159687685255161
+        }
+      ]
+    },
+    "referenceProfiles": [
+      {
+        "peakX": 998,
+        "fwhmPx": 2.1606286444045004
+      }
+    ],
+    "profileCenters": [
+      [
+        998,
+        516
+      ]
+    ],
+    "visiblePixels": 1256303,
+    "motionPixels": [
+      88853,
+      87888,
+      87806,
+      87724,
+      87491,
+      87597,
+      87704,
+      87667
+    ],
+    "facetInteriorPixels": [],
+    "facetFluxFractions": [],
+    "referenceConditionalToContinuous": 0.04118448044893364,
+    "archivedFullRepeat": {
+      "32": 0.00030495393958295355,
+      "64": 0.00015359077687895429,
+      "128": 7.788897726329059e-05
+    }
+  },
+  "slab": {
+    "methods": {
+      "full": {
+        "relL2": 0.07181454302374997,
+        "relL2At4pxAnd16px": [
+          0.029348770567977054,
+          0.011590813897956511
+        ],
+        "fluxRatio": 1.0002983459629344,
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.024076896280013926,
+          0.029100490429294835
+        ],
+        "profiles": [
+          {
+            "peakX": 971,
+            "fwhmPx": 7.956382748088933
+          },
+          {
+            "peakX": 690,
+            "fwhmPx": 23.27655635424343
+          }
+        ],
+        "conditionalL2": 0.06394421771343431,
+        "l2VsHalves": [
+          0.07997962962946772,
+          0.07970408066883188
+        ],
+        "splitReferenceRelativeSquaredError": 0.003936933687285761,
+        "facetL2": [],
+        "facetL2VsHalves": [],
+        "integration": {
+          "16": {
+            "relL2": 0.07905551981398856,
+            "conditionalL2": 0.07200723188870652,
+            "fluxRatio": 1.0002986467896582,
+            "l2VsHalves": [
+              0.0864770702020519,
+              0.08633315637497199
+            ],
+            "profiles": [
+              {
+                "peakX": 971,
+                "fwhmPx": 7.9256654422870305
+              },
+              {
+                "peakX": 690,
+                "fwhmPx": 23.20285148244069
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.0050307204384052034,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          },
+          "32": {
+            "relL2": 0.07292609468341171,
+            "conditionalL2": 0.0652103826109551,
+            "fluxRatio": 1.000299136902938,
+            "l2VsHalves": [
+              0.08097282680170638,
+              0.08071097984464559
+            ],
+            "profiles": [
+              {
+                "peakX": 971,
+                "fwhmPx": 7.953558332278456
+              },
+              {
+                "peakX": 690,
+                "fwhmPx": 23.2383114260564
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.004098017746520099,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          },
+          "128": {
+            "relL2": 0.0716471838919443,
+            "conditionalL2": 0.06375683679694434,
+            "fluxRatio": 1.0002985228683874,
+            "l2VsHalves": [
+              0.07982594125120755,
+              0.07955714937516485
+            ],
+            "profiles": [
+              {
+                "peakX": 971,
+                "fwhmPx": 7.956017276661745
+              },
+              {
+                "peakX": 690,
+                "fwhmPx": 23.27204825716988
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.003912894604092192,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          }
+        },
+        "q64ToQ128": 0.004857163441876534
+      },
+      "uniform": {
+        "relL2": 0.07681334416746503,
+        "relL2At4pxAnd16px": [
+          0.035206455703806226,
+          0.015345549851955107
+        ],
+        "fluxRatio": 1.0014021568201226,
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.02415382615009218,
+          0.029421599543672246
+        ],
+        "profiles": [
+          {
+            "peakX": 971,
+            "fwhmPx": 7.9377550492096915
+          },
+          {
+            "peakX": 690,
+            "fwhmPx": 23.866517770933047
+          }
+        ],
+        "conditionalL2": 0.06944785843614065,
+        "l2VsHalves": [
+          0.08448314572302883,
+          0.08423884701315656
+        ],
+        "splitReferenceRelativeSquaredError": 0.0046808063463134215,
+        "facetL2": [],
+        "facetL2VsHalves": [],
+        "integration": {
+          "16": {
+            "relL2": 0.08484252308583967,
+            "conditionalL2": 0.07827340361005218,
+            "fluxRatio": 1.0013942279712942,
+            "l2VsHalves": [
+              0.09188240103584462,
+              0.091563988379958
+            ],
+            "profiles": [
+              {
+                "peakX": 971,
+                "fwhmPx": 7.921210572052933
+              },
+              {
+                "peakX": 690,
+                "fwhmPx": 23.77213533138192
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.005980362467905545,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          },
+          "32": {
+            "relL2": 0.078174484562899,
+            "conditionalL2": 0.07098574486592353,
+            "fluxRatio": 1.0014023562880359,
+            "l2VsHalves": [
+              0.0857369237524129,
+              0.0854644386155185
+            ],
+            "profiles": [
+              {
+                "peakX": 971,
+                "fwhmPx": 7.931659183155729
+              },
+              {
+                "peakX": 690,
+                "fwhmPx": 23.832767646444793
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.0048920253302068934,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          },
+          "128": {
+            "relL2": 0.07662252645632231,
+            "conditionalL2": 0.06921950048455455,
+            "fluxRatio": 1.0014022509072773,
+            "l2VsHalves": [
+              0.08430114662637711,
+              0.08407387507185392
+            ],
+            "profiles": [
+              {
+                "peakX": 971,
+                "fwhmPx": 7.93750407707673
+              },
+              {
+                "peakX": 690,
+                "fwhmPx": 23.85576412194498
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.004651492148375985,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          }
+        },
+        "q64ToQ128": 0.0055890823031249535,
+        "alternativeSeeds": {
+          "19739": {
+            "relL2": 0.07695972462822229,
+            "conditionalL2": 0.06959370683017889,
+            "fluxRatio": 1.0014010287230024,
+            "l2VsHalves": [
+              0.08463076780805429,
+              0.08435747146833919
+            ],
+            "profiles": [
+              {
+                "peakX": 971,
+                "fwhmPx": 7.935566934283621
+              },
+              {
+                "peakX": 690,
+                "fwhmPx": 23.88560982391322
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.004703343331707376,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          },
+          "104729": {
+            "relL2": 0.0769685308813874,
+            "conditionalL2": 0.06958977474074343,
+            "fluxRatio": 1.0013948318021708,
+            "l2VsHalves": [
+              0.084622981463319,
+              0.0843813225426333
+            ],
+            "profiles": [
+              {
+                "peakX": 971,
+                "fwhmPx": 7.94240029071757
+              },
+              {
+                "peakX": 690,
+                "fwhmPx": 23.929581951156592
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.004704700525753898,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          }
+        }
+      },
+      "boundary": {
+        "relL2": 0.0597401788125456,
+        "relL2At4pxAnd16px": [
+          0.02738359783474306,
+          0.01231895321295997
+        ],
+        "fluxRatio": 1.0009305696426702,
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.02249039059628126,
+          0.026449097787555966
+        ],
+        "profiles": [
+          {
+            "peakX": 971,
+            "fwhmPx": 7.946479179884491
+          },
+          {
+            "peakX": 690,
+            "fwhmPx": 23.887358444818446
+          }
+        ],
+        "conditionalL2": 0.049900546756999765,
+        "l2VsHalves": [
+          0.0692766188762077,
+          0.06911755134359289
+        ],
+        "splitReferenceRelativeSquaredError": 0.0023465454890777737,
+        "facetL2": [],
+        "facetL2VsHalves": [],
+        "integration": {
+          "16": {
+            "relL2": 0.06989130956340107,
+            "conditionalL2": 0.06174345112517296,
+            "fluxRatio": 1.0009053054779085,
+            "l2VsHalves": [
+              0.07824866496352648,
+              0.07798863736391337
+            ],
+            "profiles": [
+              {
+                "peakX": 971,
+                "fwhmPx": 7.933998910127963
+              },
+              {
+                "peakX": 690,
+                "fwhmPx": 23.77451235750585
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.003664065927433676,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          },
+          "32": {
+            "relL2": 0.06151130274053317,
+            "conditionalL2": 0.05205211762836729,
+            "fluxRatio": 1.0009278491066393,
+            "l2VsHalves": [
+              0.07082642154212072,
+              0.07063343435341785
+            ],
+            "profiles": [
+              {
+                "peakX": 971,
+                "fwhmPx": 7.940994110096723
+              },
+              {
+                "peakX": 690,
+                "fwhmPx": 23.84969240348682
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.0025615603295220733,
+            "facetL2": [],
+            "facetL2VsHalves": [],
+            "relL2At4pxAnd16px": [
+              0.027443631904935373,
+              0.012309010469153205
+            ],
+            "negativeFraction": 0.0,
+            "yawAndTranslation": [
+              0.025467934639082215,
+              0.02975736434552983
+            ]
+          },
+          "128": {
+            "relL2": 0.05949062880550536,
+            "conditionalL2": 0.049576499442564356,
+            "fluxRatio": 1.0009315087791082,
+            "l2VsHalves": [
+              0.06905116848094513,
+              0.06891288795048446
+            ],
+            "profiles": [
+              {
+                "peakX": 971,
+                "fwhmPx": 7.946156959511242
+              },
+              {
+                "peakX": 690,
+                "fwhmPx": 23.87607323243347
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.0023167549402655615,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          },
+          "20": {
+            "relL2": 0.06637019008336423,
+            "conditionalL2": 0.057686540724157964,
+            "fluxRatio": 1.0009263270619135,
+            "l2VsHalves": [
+              0.07506309585097769,
+              0.07491460148320407
+            ],
+            "profiles": [
+              {
+                "peakX": 971,
+                "fwhmPx": 7.972867954635117
+              },
+              {
+                "peakX": 690,
+                "fwhmPx": 23.957123689775905
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.003183684334230294,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          },
+          "24": {
+            "relL2": 0.06464580684944973,
+            "conditionalL2": 0.05572377914872188,
+            "fluxRatio": 1.000923110692255,
+            "l2VsHalves": [
+              0.07354673387267276,
+              0.07339109807500044
+            ],
+            "profiles": [
+              {
+                "peakX": 971,
+                "fwhmPx": 7.948408887594354
+              },
+              {
+                "peakX": 690,
+                "fwhmPx": 23.925432601871623
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.002957485402627634,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          },
+          "28": {
+            "relL2": 0.06254287896807892,
+            "conditionalL2": 0.053176751249946495,
+            "fluxRatio": 1.0009265749195817,
+            "l2VsHalves": [
+              0.0717183095859458,
+              0.0715372444047949
+            ],
+            "profiles": [
+              {
+                "peakX": 971,
+                "fwhmPx": 7.95623509992631
+              },
+              {
+                "peakX": 690,
+                "fwhmPx": 23.909062182471498
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.00268968865950138,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          },
+          "36": {
+            "relL2": 0.06097914734995135,
+            "conditionalL2": 0.05136702196161143,
+            "fluxRatio": 1.0009292095779363,
+            "l2VsHalves": [
+              0.07034109346456727,
+              0.07019533420505975
+            ],
+            "profiles": [
+              {
+                "peakX": 971,
+                "fwhmPx": 7.953610837460076
+              },
+              {
+                "peakX": 690,
+                "fwhmPx": 23.85655100243354
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.002496296413654071,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          },
+          "40": {
+            "relL2": 0.0605926798543385,
+            "conditionalL2": 0.05089697375508502,
+            "fluxRatio": 1.0009300044021825,
+            "l2VsHalves": [
+              0.07000935015925423,
+              0.06985766438156069
+            ],
+            "profiles": [
+              {
+                "peakX": 971,
+                "fwhmPx": 7.941922674462781
+              },
+              {
+                "peakX": 690,
+                "fwhmPx": 23.874167639449247
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.002449255218314272,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          },
+          "48": {
+            "relL2": 0.06016047004473122,
+            "conditionalL2": 0.05039041557287714,
+            "fluxRatio": 1.0009305175383776,
+            "l2VsHalves": [
+              0.06962345162120867,
+              0.06949620884194865
+            ],
+            "profiles": [
+              {
+                "peakX": 971,
+                "fwhmPx": 7.940637508810767
+              },
+              {
+                "peakX": 690,
+                "fwhmPx": 23.868683369338775
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.0023970004989377043,
+            "facetL2": [],
+            "facetL2VsHalves": [],
+            "relL2At4pxAnd16px": [
+              0.027395455596918705,
+              0.012321595912056648
+            ],
+            "negativeFraction": 0.0,
+            "yawAndTranslation": [
+              0.02317848619029072,
+              0.027053525579102802
+            ]
+          },
+          "56": {
+            "relL2": 0.059889965554965494,
+            "conditionalL2": 0.05006821867574254,
+            "fluxRatio": 1.000930787697564,
+            "l2VsHalves": [
+              0.06939879233678223,
+              0.0692537887127282
+            ],
+            "profiles": [
+              {
+                "peakX": 971,
+                "fwhmPx": 7.937740473295085
+              },
+              {
+                "peakX": 690,
+                "fwhmPx": 23.850765992152624
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.0023644864803323232,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          }
+        },
+        "q64ToQ128": 0.00560736560033572,
+        "alternativeSeeds": {
+          "19739": {
+            "relL2": 0.05974634554502533,
+            "conditionalL2": 0.04986970503225966,
+            "fluxRatio": 1.0009305109991342,
+            "l2VsHalves": [
+              0.06929392346644762,
+              0.06911085664252993
+            ],
+            "profiles": [
+              {
+                "peakX": 971,
+                "fwhmPx": 7.937604740212635
+              },
+              {
+                "peakX": 690,
+                "fwhmPx": 23.89180862042548
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.002347283234407667,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          },
+          "104729": {
+            "relL2": 0.05974682881038401,
+            "conditionalL2": 0.04987682999384428,
+            "fluxRatio": 1.000931207376881,
+            "l2VsHalves": [
+              0.0692760312711023,
+              0.06912961896854401
+            ],
+            "profiles": [
+              {
+                "peakX": 971,
+                "fwhmPx": 7.943570423581614
+              },
+              {
+                "peakX": 690,
+                "fwhmPx": 23.889418780272752
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.002347341052158804,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          }
+        }
+      },
+      "predicted": {
+        "relL2": 0.061903687942034054,
+        "relL2At4pxAnd16px": [
+          0.02839678804859602,
+          0.012327392782090498
+        ],
+        "fluxRatio": 1.001335509841479,
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.02270721084505317,
+          0.02679169252689845
+        ],
+        "profiles": [
+          {
+            "peakX": 971,
+            "fwhmPx": 7.909405453455792
+          },
+          {
+            "peakX": 691,
+            "fwhmPx": 23.76646956408633
+          }
+        ],
+        "conditionalL2": 0.05169877954110223,
+        "l2VsHalves": [
+          0.07115865223545587,
+          0.07098340445802852
+        ],
+        "splitReferenceRelativeSquaredError": 0.0026100459509899756,
+        "facetL2": [],
+        "facetL2VsHalves": [],
+        "integration": {
+          "16": {
+            "relL2": 0.07154616034116296,
+            "conditionalL2": 0.06296089375619611,
+            "fluxRatio": 1.001324385054973,
+            "l2VsHalves": [
+              0.0796831964157613,
+              0.07951861151243518
+            ],
+            "profiles": [
+              {
+                "peakX": 971,
+                "fwhmPx": 7.908572639265413
+              },
+              {
+                "peakX": 691,
+                "fwhmPx": 23.695811969825495
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.0038984109583787346,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          },
+          "32": {
+            "relL2": 0.06355048618016496,
+            "conditionalL2": 0.053702084703204346,
+            "fluxRatio": 1.0013355096610617,
+            "l2VsHalves": [
+              0.07260630431681868,
+              0.0724100306108738
+            ],
+            "profiles": [
+              {
+                "peakX": 971,
+                "fwhmPx": 7.91130665852527
+              },
+              {
+                "peakX": 690,
+                "fwhmPx": 23.733893371973124
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.0028168971017585795,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          },
+          "128": {
+            "relL2": 0.061667673614334256,
+            "conditionalL2": 0.051409927884932226,
+            "fluxRatio": 1.0013361391834676,
+            "l2VsHalves": [
+              0.07094688297988253,
+              0.07078473763218268
+            ],
+            "profiles": [
+              {
+                "peakX": 971,
+                "fwhmPx": 7.9080839395697975
+              },
+              {
+                "peakX": 691,
+                "fwhmPx": 23.773137715913997
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.002580845562312696,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          }
+        },
+        "q64ToQ128": 0.005538630497500082
+      },
+      "pilot": {
+        "relL2": 0.057558266278016426,
+        "relL2At4pxAnd16px": [
+          0.02496173749136147,
+          0.010438227588966386
+        ],
+        "fluxRatio": 1.000998143228707,
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.022552601646809407,
+          0.026533047316540246
+        ],
+        "profiles": [
+          {
+            "peakX": 971,
+            "fwhmPx": 7.878165517924716
+          },
+          {
+            "peakX": 690,
+            "fwhmPx": 23.803843337955545
+          }
+        ],
+        "conditionalL2": 0.04646107536909233,
+        "l2VsHalves": [
+          0.06739525133077366,
+          0.06725415855960214
+        ],
+        "splitReferenceRelativeSquaredError": 0.0020902965805489303,
+        "facetL2": [],
+        "facetL2VsHalves": [],
+        "integration": {
+          "16": {
+            "relL2": 0.0679324982711125,
+            "conditionalL2": 0.058811443393465924,
+            "fluxRatio": 1.0009764260037768,
+            "l2VsHalves": [
+              0.07646026099239435,
+              0.07628647340589575
+            ],
+            "profiles": [
+              {
+                "peakX": 971,
+                "fwhmPx": 7.859047424844247
+              },
+              {
+                "peakX": 691,
+                "fwhmPx": 23.703237833178484
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.0033937639172760647,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          },
+          "32": {
+            "relL2": 0.059356471940746836,
+            "conditionalL2": 0.04871999409167185,
+            "fluxRatio": 1.0009963421482013,
+            "l2VsHalves": [
+              0.06894841318219742,
+              0.06878457448970651
+            ],
+            "profiles": [
+              {
+                "peakX": 971,
+                "fwhmPx": 7.874751604959565
+              },
+              {
+                "peakX": 690,
+                "fwhmPx": 23.75650355680928
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.0023007912268066624,
+            "facetL2": [],
+            "facetL2VsHalves": [],
+            "relL2At4pxAnd16px": [
+              0.025009550176709656,
+              0.010414582772147742
+            ],
+            "negativeFraction": 0.0,
+            "yawAndTranslation": [
+              0.025544550873064894,
+              0.029880899024353116
+            ]
+          },
+          "128": {
+            "relL2": 0.057296982402575025,
+            "conditionalL2": 0.04612747304783867,
+            "fluxRatio": 1.0009988205956069,
+            "l2VsHalves": [
+              0.0671635929890946,
+              0.06703989011638126
+            ],
+            "profiles": [
+              {
+                "peakX": 971,
+                "fwhmPx": 7.87505318055284
+              },
+              {
+                "peakX": 690,
+                "fwhmPx": 23.809131512586042
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.0020602499423616936,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          },
+          "20": {
+            "relL2": 0.0643686507570626,
+            "conditionalL2": 0.0546780778936242,
+            "fluxRatio": 1.0009963598104228,
+            "l2VsHalves": [
+              0.07329457096224036,
+              0.07315636634910343
+            ],
+            "profiles": [
+              {
+                "peakX": 971,
+                "fwhmPx": 7.86882968671142
+              },
+              {
+                "peakX": 689,
+                "fwhmPx": 23.92827875216954
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.002921684395639643,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          },
+          "24": {
+            "relL2": 0.06259336385068727,
+            "conditionalL2": 0.052587171255104495,
+            "fluxRatio": 1.0009915244149177,
+            "l2VsHalves": [
+              0.07175227187030077,
+              0.07159136623738555
+            ],
+            "profiles": [
+              {
+                "peakX": 971,
+                "fwhmPx": 7.89806745363054
+              },
+              {
+                "peakX": 690,
+                "fwhmPx": 23.81100461109285
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.0026960138978292005,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          },
+          "28": {
+            "relL2": 0.0604024856636076,
+            "conditionalL2": 0.049913824000096293,
+            "fluxRatio": 1.0009956089491374,
+            "l2VsHalves": [
+              0.06984426970404381,
+              0.06969369770573093
+            ],
+            "profiles": [
+              {
+                "peakX": 971,
+                "fwhmPx": 7.866063549648128
+              },
+              {
+                "peakX": 690,
+                "fwhmPx": 23.856954969357908
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.0024262144107023422,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          },
+          "36": {
+            "relL2": 0.05879251979181406,
+            "conditionalL2": 0.04799785912884468,
+            "fluxRatio": 1.0009974998570288,
+            "l2VsHalves": [
+              0.06844593489354688,
+              0.0683173238696586
+            ],
+            "profiles": [
+              {
+                "peakX": 971,
+                "fwhmPx": 7.878038924129639
+              },
+              {
+                "peakX": 691,
+                "fwhmPx": 23.75875264977376
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.0022340791121072813,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          },
+          "40": {
+            "relL2": 0.05842530683175715,
+            "conditionalL2": 0.04750439282507507,
+            "fluxRatio": 1.0009980530804186,
+            "l2VsHalves": [
+              0.06812688601870755,
+              0.06800623105512334
+            ],
+            "profiles": [
+              {
+                "peakX": 971,
+                "fwhmPx": 7.86440356484804
+              },
+              {
+                "peakX": 690,
+                "fwhmPx": 23.771297450613467
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.0021909824041372395,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          },
+          "48": {
+            "relL2": 0.05798771205766939,
+            "conditionalL2": 0.04698149944859306,
+            "fluxRatio": 1.0009980982167832,
+            "l2VsHalves": [
+              0.0677581560239613,
+              0.06762539364519145
+            ],
+            "profiles": [
+              {
+                "peakX": 971,
+                "fwhmPx": 7.886858140527831
+              },
+              {
+                "peakX": 690,
+                "fwhmPx": 23.798120065411055
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.0021399781841211977,
+            "facetL2": [],
+            "facetL2VsHalves": [],
+            "relL2At4pxAnd16px": [
+              0.024976390189062576,
+              0.010434240746977106
+            ],
+            "negativeFraction": 0.0,
+            "yawAndTranslation": [
+              0.023247826389393118,
+              0.027133443615937242
+            ]
+          },
+          "56": {
+            "relL2": 0.057713927637991415,
+            "conditionalL2": 0.0466392189179852,
+            "fluxRatio": 1.000998422487441,
+            "l2VsHalves": [
+              0.06751906034880678,
+              0.0673962959785995
+            ],
+            "profiles": [
+              {
+                "peakX": 971,
+                "fwhmPx": 7.869894397982883
+              },
+              {
+                "peakX": 690,
+                "fwhmPx": 23.811181549980812
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.0021082620186083753,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          }
+        },
+        "q64ToQ128": 0.005534651824073655,
+        "alternativeSeeds": {
+          "19739": {
+            "relL2": 0.057431549416757224,
+            "conditionalL2": 0.046246574020331686,
+            "fluxRatio": 1.0009917004083182,
+            "l2VsHalves": [
+              0.06729216338733228,
+              0.06714089744860402
+            ],
+            "profiles": [
+              {
+                "peakX": 971,
+                "fwhmPx": 7.884720365980991
+              },
+              {
+                "peakX": 690,
+                "fwhmPx": 23.835505890502247
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.0020757075572860073,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          },
+          "104729": {
+            "relL2": 0.05731892645340125,
+            "conditionalL2": 0.04620769986783607,
+            "fluxRatio": 1.0009840124030673,
+            "l2VsHalves": [
+              0.06719330669742889,
+              0.06704758984772675
+            ],
+            "profiles": [
+              {
+                "peakX": 971,
+                "fwhmPx": 7.912236367262567
+              },
+              {
+                "peakX": 690,
+                "fwhmPx": 23.816510316149202
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.0020627681650641863,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          }
+        }
+      },
+      "shuffled": {
+        "relL2": 0.07709051243381775,
+        "relL2At4pxAnd16px": [
+          0.03514199743715113,
+          0.01536699418005361
+        ],
+        "fluxRatio": 1.0013873561988074,
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.024202289763113713,
+          0.029448810199088838
+        ],
+        "profiles": [
+          {
+            "peakX": 971,
+            "fwhmPx": 7.9457881562828145
+          },
+          {
+            "peakX": 690,
+            "fwhmPx": 23.991829062248677
+          }
+        ],
+        "conditionalL2": 0.0697527315876073,
+        "l2VsHalves": [
+          0.08473098048235114,
+          0.08449530211940272
+        ],
+        "splitReferenceRelativeSquaredError": 0.004723515940017194,
+        "facetL2": [],
+        "facetL2VsHalves": [],
+        "integration": {
+          "16": {
+            "relL2": 0.0851203500556622,
+            "conditionalL2": 0.0785851879574605,
+            "fluxRatio": 1.0013808009758542,
+            "l2VsHalves": [
+              0.09214360503138508,
+              0.09181623469853044
+            ],
+            "profiles": [
+              {
+                "peakX": 971,
+                "fwhmPx": 7.942218001924239
+              },
+              {
+                "peakX": 691,
+                "fwhmPx": 23.924364026082486
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.0060276406640536245,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          },
+          "32": {
+            "relL2": 0.07843784587443704,
+            "conditionalL2": 0.07126989460962646,
+            "fluxRatio": 1.0013879049654137,
+            "l2VsHalves": [
+              0.08597672040449059,
+              0.08570521696562515
+            ],
+            "profiles": [
+              {
+                "peakX": 971,
+                "fwhmPx": 7.9402397540002045
+              },
+              {
+                "peakX": 690,
+                "fwhmPx": 23.933816043893916
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.004933321555853836,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          },
+          "128": {
+            "relL2": 0.07689987637964925,
+            "conditionalL2": 0.06952233448344716,
+            "fluxRatio": 1.0013875551164972,
+            "l2VsHalves": [
+              0.0845526236851024,
+              0.08432679430921963
+            ],
+            "profiles": [
+              {
+                "peakX": 971,
+                "fwhmPx": 7.9447589866423645
+              },
+              {
+                "peakX": 690,
+                "fwhmPx": 23.990478358651707
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.004694123808130001,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          }
+        },
+        "q64ToQ128": 0.005584099318731776,
+        "alternativeSeeds": {
+          "19739": {
+            "relL2": 0.07715552052813568,
+            "conditionalL2": 0.06985333657255659,
+            "fluxRatio": 1.0013874749449343,
+            "l2VsHalves": [
+              0.08479545341204293,
+              0.08454913660689771
+            ],
+            "profiles": [
+              {
+                "peakX": 971,
+                "fwhmPx": 7.9383842941418745
+              },
+              {
+                "peakX": 690,
+                "fwhmPx": 23.973387691578615
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.004733555481307951,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          },
+          "104729": {
+            "relL2": 0.077421295147628,
+            "conditionalL2": 0.07012199257275228,
+            "fluxRatio": 1.0013849996082531,
+            "l2VsHalves": [
+              0.08504406306092313,
+              0.08478441986013088
+            ],
+            "profiles": [
+              {
+                "peakX": 971,
+                "fwhmPx": 7.945365337635877
+              },
+              {
+                "peakX": 690,
+                "fwhmPx": 23.961022762009613
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.004774688472578626,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          }
+        }
+      },
+      "oracle": {
+        "relL2": 0.05649683735745016,
+        "relL2At4pxAnd16px": [
+          0.024141044292493506,
+          0.009964009316268804
+        ],
+        "fluxRatio": 1.0009493843902706,
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.022533947886617844,
+          0.026494342502759047
+        ],
+        "profiles": [
+          {
+            "peakX": 971,
+            "fwhmPx": 7.881247952989625
+          },
+          {
+            "peakX": 690,
+            "fwhmPx": 23.791995356468323
+          }
+        ],
+        "conditionalL2": 0.04509010161196541,
+        "l2VsHalves": [
+          0.06648898923293364,
+          0.0663523128167967
+        ],
+        "splitReferenceRelativeSquaredError": 0.0019690866864065892,
+        "facetL2": [],
+        "facetL2VsHalves": [],
+        "integration": {
+          "16": {
+            "relL2": 0.06704861025771873,
+            "conditionalL2": 0.05776903472497687,
+            "fluxRatio": 1.0009238215838754,
+            "l2VsHalves": [
+              0.07568435667686631,
+              0.07549405104350651
+            ],
+            "profiles": [
+              {
+                "peakX": 971,
+                "fwhmPx": 7.846980208927693
+              },
+              {
+                "peakX": 691,
+                "fwhmPx": 23.74918365936592
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.0032743093754975566,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          },
+          "32": {
+            "relL2": 0.05833131401106667,
+            "conditionalL2": 0.04741010030984512,
+            "fluxRatio": 1.0009468000542892,
+            "l2VsHalves": [
+              0.06807197707627799,
+              0.06789996764824484
+            ],
+            "profiles": [
+              {
+                "peakX": 971,
+                "fwhmPx": 7.881815267045424
+              },
+              {
+                "peakX": 690,
+                "fwhmPx": 23.769406913197688
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.0021799946576195575,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          },
+          "128": {
+            "relL2": 0.05623876071515407,
+            "conditionalL2": 0.044757175230731215,
+            "fluxRatio": 1.000950307417687,
+            "l2VsHalves": [
+              0.06626233351249988,
+              0.06614076073434273
+            ],
+            "profiles": [
+              {
+                "peakX": 971,
+                "fwhmPx": 7.875787552575748
+              },
+              {
+                "peakX": 690,
+                "fwhmPx": 23.79933660086546
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.001939956571032313,
+            "facetL2": [],
+            "facetL2VsHalves": []
+          }
+        },
+        "q64ToQ128": 0.005506136380055945
+      }
+    },
+    "timingMs": {
+      "16": {
+        "full": {
+          "baseTraceWall": 4.577199928462505,
+          "selectGPU": 0.0,
+          "pilotTraceWall": 0.0,
+          "interiorTraceWall": 0.0,
+          "scatterGPU": 0.0,
+          "prepareGPU": 5.471231937408447,
+          "filmGPU": 13.007871627807617,
+          "endToEndWall": 23.303499910980463,
+          "endToEndP95": 25.009899958968163
+        },
+        "boundary": {
+          "baseTraceWall": 3.8938000798225403,
+          "selectGPU": 0.3049600124359131,
+          "pilotTraceWall": 0.0,
+          "interiorTraceWall": 2.0751000847667456,
+          "scatterGPU": 0.8079360127449036,
+          "prepareGPU": 4.471807956695557,
+          "filmGPU": 10.050559997558594,
+          "endToEndWall": 21.713099908083677,
+          "endToEndP95": 23.489340022206306
+        },
+        "pilot": {
+          "baseTraceWall": 3.8241001311689615,
+          "selectGPU": 0.7759680151939392,
+          "pilotTraceWall": 1.6973000019788742,
+          "interiorTraceWall": 1.8273999448865652,
+          "scatterGPU": 0.7066239714622498,
+          "prepareGPU": 4.378496170043945,
+          "filmGPU": 10.129216194152832,
+          "endToEndWall": 23.788199992850423,
+          "endToEndP95": 26.31291998550296
+        }
+      },
+      "20": {
+        "boundary": {
+          "baseTraceWall": 4.061599960550666,
+          "selectGPU": 0.3051519989967346,
+          "pilotTraceWall": 0.0,
+          "interiorTraceWall": 2.4349000304937363,
+          "scatterGPU": 0.8089600205421448,
+          "prepareGPU": 4.2485761642456055,
+          "filmGPU": 14.845760345458984,
+          "endToEndWall": 26.786600006744266,
+          "endToEndP95": 27.984540024772286
+        },
+        "pilot": {
+          "baseTraceWall": 3.946600016206503,
+          "selectGPU": 0.7997440099716187,
+          "pilotTraceWall": 1.9465999212116003,
+          "interiorTraceWall": 2.0254000555723906,
+          "scatterGPU": 0.6991999745368958,
+          "prepareGPU": 4.242432117462158,
+          "filmGPU": 14.657343864440918,
+          "endToEndWall": 28.955399990081787,
+          "endToEndP95": 30.91421998105943
+        }
+      },
+      "24": {
+        "boundary": {
+          "baseTraceWall": 4.074899945408106,
+          "selectGPU": 0.31219199299812317,
+          "pilotTraceWall": 0.0,
+          "interiorTraceWall": 2.341300016269088,
+          "scatterGPU": 0.7616639733314514,
+          "prepareGPU": 4.428800106048584,
+          "filmGPU": 16.336896896362305,
+          "endToEndWall": 29.012300074100494,
+          "endToEndP95": 31.44322009757161
+        },
+        "pilot": {
+          "baseTraceWall": 3.970300080254674,
+          "selectGPU": 0.8417279720306396,
+          "pilotTraceWall": 1.8019999843090773,
+          "interiorTraceWall": 2.0486998837441206,
+          "scatterGPU": 0.6440960168838501,
+          "prepareGPU": 4.500256061553955,
+          "filmGPU": 16.3953914642334,
+          "endToEndWall": 31.14009997807443,
+          "endToEndP95": 34.70056001096964
+        }
+      },
+      "28": {
+        "boundary": {
+          "baseTraceWall": 3.777399891987443,
+          "selectGPU": 0.30720001459121704,
+          "pilotTraceWall": 0.0,
+          "interiorTraceWall": 2.1772999316453934,
+          "scatterGPU": 0.7383040189743042,
+          "prepareGPU": 4.601856231689453,
+          "filmGPU": 18.778976440429688,
+          "endToEndWall": 30.793400015681982,
+          "endToEndP95": 31.38925996609032
+        },
+        "pilot": {
+          "baseTraceWall": 3.852499881759286,
+          "selectGPU": 0.7464960217475891,
+          "pilotTraceWall": 1.7085000872612,
+          "interiorTraceWall": 1.9066999666392803,
+          "scatterGPU": 0.6304640173912048,
+          "prepareGPU": 4.600831985473633,
+          "filmGPU": 18.717695236206055,
+          "endToEndWall": 32.58250001817942,
+          "endToEndP95": 33.571740007027984
+        }
+      },
+      "32": {
+        "full": {
+          "baseTraceWall": 5.122999893501401,
+          "selectGPU": 0.0,
+          "pilotTraceWall": 0.0,
+          "interiorTraceWall": 0.0,
+          "scatterGPU": 0.0,
+          "prepareGPU": 6.065152168273926,
+          "filmGPU": 27.75014305114746,
+          "endToEndWall": 39.38700002618134,
+          "endToEndP95": 41.828939924016595
+        },
+        "boundary": {
+          "baseTraceWall": 4.108499968424439,
+          "selectGPU": 0.3184640109539032,
+          "pilotTraceWall": 0.0,
+          "interiorTraceWall": 2.154999878257513,
+          "scatterGPU": 0.7608320116996765,
+          "prepareGPU": 4.761600017547607,
+          "filmGPU": 21.537792205810547,
+          "endToEndWall": 33.79349992610514,
+          "endToEndP95": 36.000420013442636
+        },
+        "pilot": {
+          "baseTraceWall": 3.9176999125629663,
+          "selectGPU": 0.762719988822937,
+          "pilotTraceWall": 1.6610999591648579,
+          "interiorTraceWall": 1.8715998157858849,
+          "scatterGPU": 0.6349120140075684,
+          "prepareGPU": 4.966047763824463,
+          "filmGPU": 21.561279296875,
+          "endToEndWall": 35.56269989348948,
+          "endToEndP95": 37.88086003623903
+        }
+      },
+      "36": {
+        "boundary": {
+          "baseTraceWall": 3.94829991273582,
+          "selectGPU": 0.32153600454330444,
+          "pilotTraceWall": 0.0,
+          "interiorTraceWall": 2.235200023278594,
+          "scatterGPU": 0.7321599721908569,
+          "prepareGPU": 4.870143890380859,
+          "filmGPU": 24.73472023010254,
+          "endToEndWall": 37.16660011559725,
+          "endToEndP95": 38.74870012514293
+        },
+        "pilot": {
+          "baseTraceWall": 3.928299993276596,
+          "selectGPU": 0.7954239845275879,
+          "pilotTraceWall": 1.6800998710095882,
+          "interiorTraceWall": 2.038600156083703,
+          "scatterGPU": 0.6379520297050476,
+          "prepareGPU": 4.783103942871094,
+          "filmGPU": 24.585216522216797,
+          "endToEndWall": 39.248600136488676,
+          "endToEndP95": 40.658919885754585
+        }
+      },
+      "40": {
+        "boundary": {
+          "baseTraceWall": 3.9471001364290714,
+          "selectGPU": 0.32767999172210693,
+          "pilotTraceWall": 0.0,
+          "interiorTraceWall": 2.2369998041540384,
+          "scatterGPU": 0.7485439777374268,
+          "prepareGPU": 4.85865592956543,
+          "filmGPU": 28.82035255432129,
+          "endToEndWall": 41.56220005825162,
+          "endToEndP95": 42.680920055136085
+        },
+        "pilot": {
+          "baseTraceWall": 3.9411999750882387,
+          "selectGPU": 0.7720959782600403,
+          "pilotTraceWall": 1.6824998892843723,
+          "interiorTraceWall": 1.8696999177336693,
+          "scatterGPU": 0.6256639957427979,
+          "prepareGPU": 4.865024089813232,
+          "filmGPU": 28.12620735168457,
+          "endToEndWall": 42.24639991298318,
+          "endToEndP95": 44.35330000706017
+        }
+      },
+      "48": {
+        "boundary": {
+          "baseTraceWall": 3.964100033044815,
+          "selectGPU": 0.3266560137271881,
+          "pilotTraceWall": 0.0,
+          "interiorTraceWall": 2.2221000399440527,
+          "scatterGPU": 0.7525119781494141,
+          "prepareGPU": 4.995840072631836,
+          "filmGPU": 37.939937591552734,
+          "endToEndWall": 50.79869995824993,
+          "endToEndP95": 52.001839922741055
+        },
+        "pilot": {
+          "baseTraceWall": 3.974399995058775,
+          "selectGPU": 0.763808012008667,
+          "pilotTraceWall": 1.6923998482525349,
+          "interiorTraceWall": 1.8571000546216965,
+          "scatterGPU": 0.6366720199584961,
+          "prepareGPU": 5.063680171966553,
+          "filmGPU": 37.67295837402344,
+          "endToEndWall": 52.147299982607365,
+          "endToEndP95": 53.98397999815643
+        }
+      },
+      "56": {
+        "boundary": {
+          "baseTraceWall": 4.1247999761253595,
+          "selectGPU": 0.35206401348114014,
+          "pilotTraceWall": 0.0,
+          "interiorTraceWall": 2.296500140801072,
+          "scatterGPU": 0.7475200295448303,
+          "prepareGPU": 5.080031871795654,
+          "filmGPU": 49.40070343017578,
+          "endToEndWall": 62.940899981185794,
+          "endToEndP95": 64.74985992535949
+        },
+        "pilot": {
+          "baseTraceWall": 4.218199988827109,
+          "selectGPU": 0.863968014717102,
+          "pilotTraceWall": 1.7398002091795206,
+          "interiorTraceWall": 1.9851999823004007,
+          "scatterGPU": 0.6359040141105652,
+          "prepareGPU": 5.287936210632324,
+          "filmGPU": 49.06700897216797,
+          "endToEndWall": 64.2933000344783,
+          "endToEndP95": 68.02255990915
+        }
+      },
+      "64": {
+        "full": {
+          "baseTraceWall": 5.086199846118689,
+          "selectGPU": 0.0,
+          "pilotTraceWall": 0.0,
+          "interiorTraceWall": 0.0,
+          "scatterGPU": 0.0,
+          "prepareGPU": 6.568960189819336,
+          "filmGPU": 84.57727813720703,
+          "endToEndWall": 96.3903998490423,
+          "endToEndP95": 102.23200009204447
+        },
+        "uniform": {
+          "baseTraceWall": 4.27180016413331,
+          "selectGPU": 0.002047999994829297,
+          "pilotTraceWall": 0.0,
+          "interiorTraceWall": 2.2656999062746763,
+          "scatterGPU": 0.78438401222229,
+          "prepareGPU": 5.370528221130371,
+          "filmGPU": 65.3854751586914,
+          "endToEndWall": 79.41530016250908,
+          "endToEndP95": 82.49608003534377
+        },
+        "boundary": {
+          "baseTraceWall": 4.229200072586536,
+          "selectGPU": 0.34406399726867676,
+          "pilotTraceWall": 0.0,
+          "interiorTraceWall": 2.2372000385075808,
+          "scatterGPU": 0.7380480170249939,
+          "prepareGPU": 5.628928184509277,
+          "filmGPU": 65.66297912597656,
+          "endToEndWall": 78.83409992791712,
+          "endToEndP95": 85.20560008473694
+        },
+        "predicted": {
+          "baseTraceWall": 4.14010020904243,
+          "selectGPU": 16.520191192626953,
+          "pilotTraceWall": 0.0,
+          "interiorTraceWall": 2.348399953916669,
+          "scatterGPU": 0.5908480286598206,
+          "prepareGPU": 5.293056011199951,
+          "filmGPU": 63.38969421386719,
+          "endToEndWall": 92.84040005877614,
+          "endToEndP95": 97.29155981913209
+        },
+        "pilot": {
+          "baseTraceWall": 4.107300192117691,
+          "selectGPU": 0.7895039916038513,
+          "pilotTraceWall": 1.733900047838688,
+          "interiorTraceWall": 2.0291998516768217,
+          "scatterGPU": 0.6359040141105652,
+          "prepareGPU": 5.145599842071533,
+          "filmGPU": 63.834110260009766,
+          "endToEndWall": 79.0289998985827,
+          "endToEndP95": 83.43866001814604
+        },
+        "shuffled": {
+          "baseTraceWall": 4.271799931302667,
+          "selectGPU": 0.796671986579895,
+          "pilotTraceWall": 1.7371999565511942,
+          "interiorTraceWall": 1.9961998332291842,
+          "scatterGPU": 0.8294399976730347,
+          "prepareGPU": 5.379968166351318,
+          "filmGPU": 64.75852966308594,
+          "endToEndWall": 80.0057000014931,
+          "endToEndP95": 87.85948008298874
+        }
+      }
+    },
+    "matchedStaticQuality": {
+      "32": {
+        "targetRelL2": 0.06151130274053317,
+        "fastestTested": {
+          "boundary": {
+            "order": 32,
+            "ms": 33.79349992610514,
+            "relL2": 0.06151130274053317
+          },
+          "pilot": {
+            "order": 28,
+            "ms": 32.58250001817942,
+            "relL2": 0.0604024856636076
+          }
+        }
+      },
+      "64": {
+        "targetRelL2": 0.0597401788125456,
+        "fastestTested": {
+          "boundary": {
+            "order": 64,
+            "ms": 78.83409992791712,
+            "relL2": 0.0597401788125456
+          },
+          "pilot": {
+            "order": 32,
+            "ms": 35.56269989348948,
+            "relL2": 0.059356471940746836
+          }
+        }
+      }
+    },
+    "independentProbes": {
+      "randomIndependentRays": 4111360,
+      "centerOracleRays": 4111360,
+      "randomSeed": 73191,
+      "fractionOfChildrenSelected": 0.12612079701120796,
+      "metrics": {
+        "reducedGridWithoutRefinement": {
+          "meanDiscrepancy": 7.299698991971234,
+          "commonVisible": 904734,
+          "trueVisible": 904734,
+          "pixelErrorP50P90P99": [
+            0.07495968416333199,
+            0.7068096578121192,
+            4.890545105934156
+          ],
+          "weightedPixelError": 0.382393483075754,
+          "hitDisagreement": 0.008912865815691158
+        },
+        "uniform": {
+          "meanDiscrepancy": 7.08859854312476,
+          "commonVisible": 904734,
+          "trueVisible": 904734,
+          "pixelErrorP50P90P99": [
+            0.07047372311353683,
+            0.6688029229640966,
+            4.668904843330388
+          ],
+          "weightedPixelError": 0.36392214354154906,
+          "hitDisagreement": 0.008703689290161893,
+          "selectedIndependentDiscrepancyFraction": 0.12716419438021478,
+          "selectedVisibleFacetDiscrepancyFraction": []
+        },
+        "boundary": {
+          "meanDiscrepancy": 6.948248116931079,
+          "commonVisible": 904734,
+          "trueVisible": 904734,
+          "pixelErrorP50P90P99": [
+            0.0692371279001236,
+            0.6496796011924747,
+            4.3592704391479495
+          ],
+          "weightedPixelError": 0.3570808284638988,
+          "hitDisagreement": 0.00723458904109589,
+          "selectedIndependentDiscrepancyFraction": 0.3895161878737749,
+          "selectedVisibleFacetDiscrepancyFraction": []
+        },
+        "predicted": {
+          "meanDiscrepancy": 5.984367800042133,
+          "commonVisible": 904734,
+          "trueVisible": 904734,
+          "pixelErrorP50P90P99": [
+            0.06564553081989288,
+            0.536919295787813,
+            3.9704772019386314
+          ],
+          "weightedPixelError": 0.31343498039818135,
+          "hitDisagreement": 0.007879387842465753,
+          "selectedIndependentDiscrepancyFraction": 0.8317334909421418,
+          "selectedVisibleFacetDiscrepancyFraction": []
+        },
+        "pilot": {
+          "meanDiscrepancy": 6.001012482334595,
+          "commonVisible": 904734,
+          "trueVisible": 904734,
+          "pixelErrorP50P90P99": [
+            0.0673726536333561,
+            0.5448404550552377,
+            3.466196858882904
+          ],
+          "weightedPixelError": 0.2963577862379737,
+          "hitDisagreement": 0.007655617605853051,
+          "selectedIndependentDiscrepancyFraction": 0.7713341714129895,
+          "selectedVisibleFacetDiscrepancyFraction": []
+        },
+        "shuffled": {
+          "meanDiscrepancy": 7.091036019070934,
+          "commonVisible": 904734,
+          "trueVisible": 904734,
+          "pixelErrorP50P90P99": [
+            0.07061952352523804,
+            0.6684153795242322,
+            4.68331289768219
+          ],
+          "weightedPixelError": 0.36449319709873407,
+          "hitDisagreement": 0.008692014321295143,
+          "selectedIndependentDiscrepancyFraction": 0.12935592715112404,
+          "selectedVisibleFacetDiscrepancyFraction": []
+        },
+        "oracle": {
+          "meanDiscrepancy": 5.799388053890977,
+          "commonVisible": 904734,
+          "trueVisible": 904734,
+          "pixelErrorP50P90P99": [
+            0.06534659489989281,
+            0.5025168836116792,
+            3.2023861861229017
+          ],
+          "weightedPixelError": 0.2757851424331277,
+          "hitDisagreement": 0.007242615582191781,
+          "selectedIndependentDiscrepancyFraction": 0.9023430639325615,
+          "selectedVisibleFacetDiscrepancyFraction": []
+        }
+      },
+      "allPairsTransfer": {
+        "distanceUnit": "fraction of physical emitter diagonal; ordered pairs within the same source chart",
+        "spatialFraction": 0.12612079701120796,
+        "ownCenterLossCapture": 0.91591451332444,
+        "ownIndependentInteriorLossCapture": 0.9023430639325613,
+        "bins": [
+          {
+            "lower": 0.0,
+            "upper": 0.25,
+            "orderedPairs": 508,
+            "centerLossCapture": 0.8729468924470011,
+            "ownCenterCaptureRatio": 0.9531867640119327,
+            "independentInteriorLossCapture": 0.8625610526431573,
+            "ownCenterRankingOnIndependentRatio": 0.9560008542389116
+          },
+          {
+            "lower": 0.25,
+            "upper": 0.5,
+            "orderedPairs": 956,
+            "centerLossCapture": 0.8238783548899854,
+            "ownCenterCaptureRatio": 0.8995611200779101,
+            "independentInteriorLossCapture": 0.8163159737626589,
+            "ownCenterRankingOnIndependentRatio": 0.9047173339331072
+          },
+          {
+            "lower": 0.5,
+            "upper": 0.75,
+            "orderedPairs": 492,
+            "centerLossCapture": 0.7788031313196014,
+            "ownCenterCaptureRatio": 0.8501455568821202,
+            "independentInteriorLossCapture": 0.7719087793868282,
+            "ownCenterRankingOnIndependentRatio": 0.8553006072471663
+          },
+          {
+            "lower": 0.75,
+            "upper": 1.0,
+            "orderedPairs": 28,
+            "centerLossCapture": 0.7320723038888929,
+            "ownCenterCaptureRatio": 0.7989364660257613,
+            "independentInteriorLossCapture": 0.7247898727333968,
+            "ownCenterRankingOnIndependentRatio": 0.8026850374762635
+          }
+        ]
+      },
+      "scope": "One held-out uniform interior point per reduced-grid child. Oracle consumes all true centers only for ranking."
+    },
+    "reference": {
+      "raysPerHalf": 268435456,
+      "seeds": [
+        173021,
+        390411
+      ],
+      "asset": "1f0e40342a8760450d5aa6202ea096feaa70256a",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "continuousAreaLight": true,
+      "scope": "Incident luminance flux, one reflection or two transmissions onto the directly visible floor."
+    },
+    "referenceHalf": {
+      "relL2": 0.035003121381335885,
+      "relL2At4pxAnd16px": [
+        0.008496354805101131,
+        0.0019821619008517275
+      ],
+      "fluxRatio": 1.0000219466090832,
+      "negativeFraction": 0.0,
+      "yawAndTranslation": [
+        0.020220311802061696,
+        0.02281533879112985
+      ],
+      "profiles": [
+        {
+          "peakX": 971,
+          "fwhmPx": 7.392309644287437
+        },
+        {
+          "peakX": 688,
+          "fwhmPx": 23.12229296923226
+        }
+      ]
+    },
+    "referenceProfiles": [
+      {
+        "peakX": 971,
+        "fwhmPx": 7.517329460726625
+      },
+      {
+        "peakX": 690,
+        "fwhmPx": 23.331904691708516
+      }
+    ],
+    "profileCenters": [
+      [
+        971,
+        638
+      ],
+      [
+        692,
+        605
+      ]
+    ],
+    "visiblePixels": 1754572,
+    "motionPixels": [
+      167932,
+      167043,
+      167286,
+      167527,
+      167258,
+      167445,
+      166606,
+      166303
+    ],
+    "facetInteriorPixels": [],
+    "facetFluxFractions": [],
+    "referenceConditionalToContinuous": 0.05143399428810639,
+    "archivedFullRepeat": {
+      "32": 0.0002999089529633655,
+      "64": 0.00016696791369501092,
+      "128": 0.00010625112940944241
+    }
+  },
+  "fold": {
+    "methods": {
+      "full": {
+        "relL2": 0.08618674108825139,
+        "relL2At4pxAnd16px": [
+          0.04239966866419762,
+          0.016020340991514004
+        ],
+        "fluxRatio": 0.9987193022669028,
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.01999549037494904,
+          0.03951352840143006
+        ],
+        "profiles": [
+          {
+            "peakX": 684,
+            "fwhmPx": 18.470579687614126
+          },
+          {
+            "peakX": 1078,
+            "fwhmPx": 16.095259018214882
+          }
+        ],
+        "conditionalL2": 0.08040259602870647,
+        "l2VsHalves": [
+          0.09571646579946357,
+          0.09540165249831395
+        ],
+        "splitReferenceRelativeSquaredError": 0.005718886033689867,
+        "facetL2": [
+          0.0770150345884086,
+          0.12553421807025206
+        ],
+        "facetL2VsHalves": [
+          [
+            0.08542196738442515,
+            0.08526760554245276
+          ],
+          [
+            0.1396641548407062,
+            0.13886171505569217
+          ]
+        ],
+        "integration": {
+          "16": {
+            "relL2": 0.09481066870916524,
+            "conditionalL2": 0.08960916689372417,
+            "fluxRatio": 0.9987207120456552,
+            "l2VsHalves": [
+              0.10358839983447243,
+              0.10319409884221407
+            ],
+            "profiles": [
+              {
+                "peakX": 684,
+                "fwhmPx": 18.431450814068292
+              },
+              {
+                "peakX": 1078,
+                "fwhmPx": 16.148576988905937
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.007282482573605563,
+            "facetL2": [
+              0.08479932684215385,
+              0.13760269575900336
+            ],
+            "facetL2VsHalves": [
+              [
+                0.09256603301151824,
+                0.09227568396459965
+              ],
+              [
+                0.1505667694267223,
+                0.1498204398046301
+              ]
+            ]
+          },
+          "32": {
+            "relL2": 0.08760218400181875,
+            "conditionalL2": 0.08191512205342565,
+            "fluxRatio": 0.9987196123266182,
+            "l2VsHalves": [
+              0.09700707967640834,
+              0.0966637288316977
+            ],
+            "profiles": [
+              {
+                "peakX": 684,
+                "fwhmPx": 18.44689558710811
+              },
+              {
+                "peakX": 1078,
+                "fwhmPx": 16.098409311041486
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.005965297942789492,
+            "facetL2": [
+              0.07841941826220694,
+              0.12707062492683924
+            ],
+            "facetL2VsHalves": [
+              [
+                0.08670478635830861,
+                0.08652018706228937
+              ],
+              [
+                0.14104834057895074,
+                0.14024035960944428
+              ]
+            ]
+          },
+          "128": {
+            "relL2": 0.08599265932848488,
+            "conditionalL2": 0.08019747169652244,
+            "fluxRatio": 0.9987194560137249,
+            "l2VsHalves": [
+              0.09554059358156215,
+              0.09522811028628196
+            ],
+            "profiles": [
+              {
+                "peakX": 684,
+                "fwhmPx": 18.483027335263202
+              },
+              {
+                "peakX": 1078,
+                "fwhmPx": 16.094732225294027
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.005685411606786218,
+            "facetL2": [
+              0.07679571185809247,
+              0.12539777269717528
+            ],
+            "facetL2VsHalves": [
+              [
+                0.08522625029936698,
+                0.08506813019561175
+              ],
+              [
+                0.13953449906809673,
+                0.13874635593328763
+              ]
+            ]
+          }
+        },
+        "q64ToQ128": 0.005848574780450232
+      },
+      "uniform": {
+        "relL2": 0.09402173702029984,
+        "relL2At4pxAnd16px": [
+          0.04616612682807705,
+          0.017567558574202682
+        ],
+        "fluxRatio": 0.9988268961866685,
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.020354409196564355,
+          0.04122091684673427
+        ],
+        "profiles": [
+          {
+            "peakX": 684,
+            "fwhmPx": 18.359521291368658
+          },
+          {
+            "peakX": 1079,
+            "fwhmPx": 13.089898147815418
+          }
+        ],
+        "conditionalL2": 0.08903314293430553,
+        "l2VsHalves": [
+          0.10277976292027882,
+          0.10255952105895395
+        ],
+        "splitReferenceRelativeSquaredError": 0.007133250159451361,
+        "facetL2": [
+          0.08513171504206969,
+          0.13281602384080166
+        ],
+        "facetL2VsHalves": [
+          [
+            0.09283656832506133,
+            0.09261455290869958
+          ],
+          [
+            0.14591355179577087,
+            0.14576176290240336
+          ]
+        ],
+        "integration": {
+          "16": {
+            "relL2": 0.10420984621069912,
+            "conditionalL2": 0.09965345550949732,
+            "fluxRatio": 0.9988335800249339,
+            "l2VsHalves": [
+              0.11219707659355639,
+              0.1119206443775733
+            ],
+            "profiles": [
+              {
+                "peakX": 685,
+                "fwhmPx": 18.501821279873596
+              },
+              {
+                "peakX": 1079,
+                "fwhmPx": 12.914064691259405
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.00915633305547405,
+            "facetL2": [
+              0.09410745891737543,
+              0.14821056437334126
+            ],
+            "facetL2VsHalves": [
+              [
+                0.10114859735802784,
+                0.10088745345221364
+              ],
+              [
+                0.16011912712699242,
+                0.15974891664630647
+              ]
+            ]
+          },
+          "32": {
+            "relL2": 0.0957190102668481,
+            "conditionalL2": 0.09086571059183957,
+            "fluxRatio": 0.998828388456277,
+            "l2VsHalves": [
+              0.10434454958507774,
+              0.10410249228775746
+            ],
+            "profiles": [
+              {
+                "peakX": 685,
+                "fwhmPx": 18.401341281436615
+              },
+              {
+                "peakX": 1079,
+                "fwhmPx": 13.083350027568233
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.007455846629076914,
+            "facetL2": [
+              0.08682152133707045,
+              0.13471593881718458
+            ],
+            "facetL2VsHalves": [
+              [
+                0.09441032260855282,
+                0.09414414580654158
+              ],
+              [
+                0.14761301624022985,
+                0.1475143168785637
+              ]
+            ]
+          },
+          "128": {
+            "relL2": 0.09378487606650676,
+            "conditionalL2": 0.08877971213611825,
+            "fluxRatio": 0.9988267780925345,
+            "l2VsHalves": [
+              0.10255986083939554,
+              0.10234644309908378
+            ],
+            "profiles": [
+              {
+                "peakX": 684,
+                "fwhmPx": 18.380447679298396
+              },
+              {
+                "peakX": 1079,
+                "fwhmPx": 13.129932144224053
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.007088689501736319,
+            "facetL2": [
+              0.08487911949424627,
+              0.13260466354917258
+            ],
+            "facetL2VsHalves": [
+              [
+                0.09259756095014646,
+                0.09239049847080438
+              ],
+              [
+                0.14573392243312497,
+                0.1455578786668995
+              ]
+            ]
+          }
+        },
+        "q64ToQ128": 0.00683264151172671,
+        "alternativeSeeds": {
+          "19739": {
+            "relL2": 0.09404050921462959,
+            "conditionalL2": 0.08902192736213659,
+            "fluxRatio": 0.9988107655694772,
+            "l2VsHalves": [
+              0.10280884034773849,
+              0.1025647423197073
+            ],
+            "profiles": [
+              {
+                "peakX": 685,
+                "fwhmPx": 18.53632908917649
+              },
+              {
+                "peakX": 1079,
+                "fwhmPx": 13.254403878023417
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.007136786579942973,
+            "facetL2": [
+              0.08530763749617382,
+              0.13234723513467297
+            ],
+            "facetL2VsHalves": [
+              [
+                0.093010365703286,
+                0.09276336933108538
+              ],
+              [
+                0.1454910992026407,
+                0.1453337657772872
+              ]
+            ]
+          },
+          "104729": {
+            "relL2": 0.09408307810368559,
+            "conditionalL2": 0.08908586169020095,
+            "fluxRatio": 0.9988190950368545,
+            "l2VsHalves": [
+              0.10284764252721636,
+              0.10260377859736113
+            ],
+            "profiles": [
+              {
+                "peakX": 684,
+                "fwhmPx": 18.3544551568868
+              },
+              {
+                "peakX": 1079,
+                "fwhmPx": 12.04028029922273
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.007144808582682377,
+            "facetL2": [
+              0.085261748670266,
+              0.13265353554030027
+            ],
+            "facetL2VsHalves": [
+              [
+                0.09297406638484505,
+                0.09271548306086128
+              ],
+              [
+                0.14576171375777433,
+                0.14561876949330535
+              ]
+            ]
+          }
+        }
+      },
+      "boundary": {
+        "relL2": 0.07243453553250094,
+        "relL2At4pxAnd16px": [
+          0.031192040845148115,
+          0.012164285853629489
+        ],
+        "fluxRatio": 0.9993781397023841,
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.019724478982443554,
+          0.037921144456428496
+        ],
+        "profiles": [
+          {
+            "peakX": 684,
+            "fwhmPx": 18.361834604402155
+          },
+          {
+            "peakX": 1079,
+            "fwhmPx": 21.12053798060844
+          }
+        ],
+        "conditionalL2": 0.06585270483650268,
+        "l2VsHalves": [
+          0.08341101304185457,
+          0.08336916548406811
+        ],
+        "splitReferenceRelativeSquaredError": 0.0035337371434136966,
+        "facetL2": [
+          0.06669802551075674,
+          0.09848153051635065
+        ],
+        "facetL2VsHalves": [
+          [
+            0.07624125903162926,
+            0.07611441017494276
+          ],
+          [
+            0.1154339288551177,
+            0.11570633383293112
+          ]
+        ],
+        "integration": {
+          "16": {
+            "relL2": 0.08495868706444339,
+            "conditionalL2": 0.0793280121333252,
+            "fluxRatio": 0.9994096254824734,
+            "l2VsHalves": [
+              0.09451155995540383,
+              0.09439835000269645
+            ],
+            "profiles": [
+              {
+                "peakX": 684,
+                "fwhmPx": 18.478957799300197
+              },
+              {
+                "peakX": 1079,
+                "fwhmPx": 21.285434264045463
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.005508348266590826,
+            "facetL2": [
+              0.07760628021159871,
+              0.11789274981754232
+            ],
+            "facetL2VsHalves": [
+              [
+                0.08595732907590412,
+                0.08579862653378326
+              ],
+              [
+                0.13246917947558023,
+                0.13241608059411014
+              ]
+            ]
+          },
+          "32": {
+            "relL2": 0.07459230582636152,
+            "conditionalL2": 0.06827748890649178,
+            "fluxRatio": 0.9993841064183114,
+            "l2VsHalves": [
+              0.08530003577861942,
+              0.0852357348755902
+            ],
+            "profiles": [
+              {
+                "peakX": 685,
+                "fwhmPx": 18.39366048653921
+              },
+              {
+                "peakX": 1079,
+                "fwhmPx": 21.162558735509865
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.003851533617903096,
+            "facetL2": [
+              0.06881652928198193,
+              0.10096712073094787
+            ],
+            "facetL2VsHalves": [
+              [
+                0.07812319672426674,
+                0.07795059175026232
+              ],
+              [
+                0.1175225285570431,
+                0.11785259844295663
+              ]
+            ],
+            "relL2At4pxAnd16px": [
+              0.03126075499942545,
+              0.01212307923359993
+            ],
+            "negativeFraction": 0.0,
+            "yawAndTranslation": [
+              0.022525247194446322,
+              0.04057392585691614
+            ]
+          },
+          "128": {
+            "relL2": 0.07213584298270054,
+            "conditionalL2": 0.06551960624424062,
+            "fluxRatio": 0.9993769743307532,
+            "l2VsHalves": [
+              0.08314565366201286,
+              0.08311677905352673
+            ],
+            "profiles": [
+              {
+                "peakX": 684,
+                "fwhmPx": 18.378801974649434
+              },
+              {
+                "peakX": 1079,
+                "fwhmPx": 21.161936178467933
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.0034904806862694512,
+            "facetL2": [
+              0.06637951676326853,
+              0.09822521009356566
+            ],
+            "facetL2VsHalves": [
+              [
+                0.0759513502298358,
+                0.07584766147722079
+              ],
+              [
+                0.11522994218451674,
+                0.11547528304455984
+              ]
+            ]
+          },
+          "20": {
+            "relL2": 0.07995785568230777,
+            "conditionalL2": 0.07403125411933681,
+            "fluxRatio": 0.9993988878061605,
+            "l2VsHalves": [
+              0.08996410024259052,
+              0.09001851155864607
+            ],
+            "profiles": [
+              {
+                "peakX": 685,
+                "fwhmPx": 18.33364336124186
+              },
+              {
+                "peakX": 1079,
+                "fwhmPx": 21.160875391070945
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.004682208227144648,
+            "facetL2": [
+              0.07362536862384224,
+              0.1087102115934996
+            ],
+            "facetL2VsHalves": [
+              [
+                0.08231466258087888,
+                0.08229167501348514
+              ],
+              [
+                0.12424925867276207,
+                0.12449100355055566
+              ]
+            ]
+          },
+          "24": {
+            "relL2": 0.07700213534246615,
+            "conditionalL2": 0.07077706847973661,
+            "fluxRatio": 0.9993905310443723,
+            "l2VsHalves": [
+              0.08737638414743751,
+              0.08738405266236575
+            ],
+            "profiles": [
+              {
+                "peakX": 684,
+                "fwhmPx": 18.500668707826662
+              },
+              {
+                "peakX": 1079,
+                "fwhmPx": 21.229770302086962
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.004217479474099007,
+            "facetL2": [
+              0.07099774370915903,
+              0.10439514588981816
+            ],
+            "facetL2VsHalves": [
+              [
+                0.08000472787411594,
+                0.07992415835204637
+              ],
+              [
+                0.1204561338803715,
+                0.12080510133537194
+              ]
+            ]
+          },
+          "28": {
+            "relL2": 0.07532279877515527,
+            "conditionalL2": 0.06897965820339874,
+            "fluxRatio": 0.9993880065942631,
+            "l2VsHalves": [
+              0.08594164754145425,
+              0.08587146146014386
+            ],
+            "profiles": [
+              {
+                "peakX": 684,
+                "fwhmPx": 18.339967486396784
+              },
+              {
+                "peakX": 1079,
+                "fwhmPx": 21.05005374752136
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.003961234130844565,
+            "facetL2": [
+              0.06943449156382567,
+              0.10214233446369422
+            ],
+            "facetL2VsHalves": [
+              [
+                0.0786517277839956,
+                0.07851158725543834
+              ],
+              [
+                0.11858980468165069,
+                0.11879760239380276
+              ]
+            ]
+          },
+          "36": {
+            "relL2": 0.0739346039082873,
+            "conditionalL2": 0.06748629173999048,
+            "fluxRatio": 0.999382786305998,
+            "l2VsHalves": [
+              0.08470823826920788,
+              0.08468000267611714
+            ],
+            "profiles": [
+              {
+                "peakX": 685,
+                "fwhmPx": 18.38226620234705
+              },
+              {
+                "peakX": 1079,
+                "fwhmPx": 21.238597877894453
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.0037536789625821814,
+            "facetL2": [
+              0.06810886167700066,
+              0.10036868116717527
+            ],
+            "facetL2VsHalves": [
+              [
+                0.07746925724216465,
+                0.0773596172312774
+              ],
+              [
+                0.11706414697956014,
+                0.11728888338326798
+              ]
+            ]
+          },
+          "40": {
+            "relL2": 0.07354025789830908,
+            "conditionalL2": 0.0670225946427349,
+            "fluxRatio": 0.999383482244887,
+            "l2VsHalves": [
+              0.0843704598505199,
+              0.08433090487315786
+            ],
+            "profiles": [
+              {
+                "peakX": 684,
+                "fwhmPx": 18.399905689154494
+              },
+              {
+                "peakX": 1079,
+                "fwhmPx": 21.088777762802483
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.0036954226909209817,
+            "facetL2": [
+              0.06772872226504013,
+              0.09991687642073796
+            ],
+            "facetL2VsHalves": [
+              [
+                0.07713538897266406,
+                0.07702593083904274
+              ],
+              [
+                0.11669780990434364,
+                0.11688458812637255
+              ]
+            ]
+          },
+          "48": {
+            "relL2": 0.07278853448862409,
+            "conditionalL2": 0.06623766065532384,
+            "fluxRatio": 0.9993796168801907,
+            "l2VsHalves": [
+              0.08371324482114591,
+              0.08368123164502658
+            ],
+            "profiles": [
+              {
+                "peakX": 684,
+                "fwhmPx": 18.372605697007522
+              },
+              {
+                "peakX": 1079,
+                "fwhmPx": 21.179016597633954
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.003585234487672182,
+            "facetL2": [
+              0.06701412712082991,
+              0.09899053959629481
+            ],
+            "facetL2VsHalves": [
+              [
+                0.07651805630735356,
+                0.0763906953227487
+              ],
+              [
+                0.11584359393095231,
+                0.11616150961650422
+              ]
+            ],
+            "relL2At4pxAnd16px": [
+              0.031196680376791252,
+              0.01215934173472259
+            ],
+            "negativeFraction": 0.0,
+            "yawAndTranslation": [
+              0.02047163464172481,
+              0.03838853665054734
+            ]
+          },
+          "56": {
+            "relL2": 0.07256939228751642,
+            "conditionalL2": 0.06597811569457591,
+            "fluxRatio": 0.9993785744054838,
+            "l2VsHalves": [
+              0.08353802136344263,
+              0.08347608359505808
+            ],
+            "profiles": [
+              {
+                "peakX": 684,
+                "fwhmPx": 18.402332178780405
+              },
+              {
+                "peakX": 1079,
+                "fwhmPx": 21.149552456711113
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.003553325577053229,
+            "facetL2": [
+              0.06681780981820179,
+              0.09868322358349854
+            ],
+            "facetL2VsHalves": [
+              [
+                0.07634756792933405,
+                0.07621761352183667
+              ],
+              [
+                0.11564453934524839,
+                0.11583837447634446
+              ]
+            ]
+          }
+        },
+        "q64ToQ128": 0.006828210145866928,
+        "alternativeSeeds": {
+          "19739": {
+            "relL2": 0.07246540449752807,
+            "conditionalL2": 0.06585299002967238,
+            "fluxRatio": 0.9993745228980407,
+            "l2VsHalves": [
+              0.08344253824744802,
+              0.0833911762137854
+            ],
+            "profiles": [
+              {
+                "peakX": 684,
+                "fwhmPx": 18.51576208519017
+              },
+              {
+                "peakX": 1079,
+                "fwhmPx": 21.18484048073902
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.0035382177572165145,
+            "facetL2": [
+              0.066745235058997,
+              0.0984661891504435
+            ],
+            "facetL2VsHalves": [
+              [
+                0.07628352565253439,
+                0.07615470571827289
+              ],
+              [
+                0.11541818350641316,
+                0.1156960236405539
+              ]
+            ]
+          },
+          "104729": {
+            "relL2": 0.07246496106342712,
+            "conditionalL2": 0.06585885451997711,
+            "fluxRatio": 0.9993782860109004,
+            "l2VsHalves": [
+              0.08343786072439272,
+              0.08339508629474353
+            ],
+            "profiles": [
+              {
+                "peakX": 684,
+                "fwhmPx": 18.380426967072175
+              },
+              {
+                "peakX": 1079,
+                "fwhmPx": 21.121176329316896
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.003538153379478411,
+            "facetL2": [
+              0.06674855154693993,
+              0.09844463320236371
+            ],
+            "facetL2VsHalves": [
+              [
+                0.07628734993693737,
+                0.07615668064217537
+              ],
+              [
+                0.11539846408575807,
+                0.11567914062135053
+              ]
+            ]
+          }
+        }
+      },
+      "predicted": {
+        "relL2": 0.07201879274497448,
+        "relL2At4pxAnd16px": [
+          0.03047466264244159,
+          0.01125895365616827
+        ],
+        "fluxRatio": 0.9993727218238158,
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.019746154738379984,
+          0.03779190345461015
+        ],
+        "profiles": [
+          {
+            "peakX": 685,
+            "fwhmPx": 18.41631061652714
+          },
+          {
+            "peakX": 1079,
+            "fwhmPx": 21.117413011603794
+          }
+        ],
+        "conditionalL2": 0.06466889111338649,
+        "l2VsHalves": [
+          0.08307908705398452,
+          0.08298057746219835
+        ],
+        "splitReferenceRelativeSquaredError": 0.0034735782949934526,
+        "facetL2": [
+          0.06507848398330908,
+          0.10245596658781711
+        ],
+        "facetL2VsHalves": [
+          [
+            0.07485776939453857,
+            0.07467391540135665
+          ],
+          [
+            0.11885272606223063,
+            0.11907268618304259
+          ]
+        ],
+        "integration": {
+          "16": {
+            "relL2": 0.08453586714155394,
+            "conditionalL2": 0.07824647025254465,
+            "fluxRatio": 0.9994011874047013,
+            "l2VsHalves": [
+              0.0941273020468008,
+              0.09402366149973443
+            ],
+            "profiles": [
+              {
+                "peakX": 685,
+                "fwhmPx": 18.460041394390217
+              },
+              {
+                "peakX": 1079,
+                "fwhmPx": 21.37258610300338
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.005436559179657741,
+            "facetL2": [
+              0.0761079374284477,
+              0.12128981641465313
+            ],
+            "facetL2VsHalves": [
+              [
+                0.08460278522921774,
+                0.08445370816530032
+              ],
+              [
+                0.135477839175739,
+                0.1354507010770052
+              ]
+            ]
+          },
+          "32": {
+            "relL2": 0.07409253117573086,
+            "conditionalL2": 0.06705140013380231,
+            "fluxRatio": 0.9993791234543835,
+            "l2VsHalves": [
+              0.08489768059468632,
+              0.08476584605880917
+            ],
+            "profiles": [
+              {
+                "peakX": 685,
+                "fwhmPx": 18.3869317228564
+              },
+              {
+                "peakX": 1079,
+                "fwhmPx": 21.123401314929765
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.0037770967410280113,
+            "facetL2": [
+              0.06711934034784625,
+              0.10484444092495102
+            ],
+            "facetL2VsHalves": [
+              [
+                0.07666755063891892,
+                0.07642529761710312
+              ],
+              [
+                0.12087530397437857,
+                0.12116121751146322
+              ]
+            ]
+          },
+          "128": {
+            "relL2": 0.07173289111526283,
+            "conditionalL2": 0.06432786742102219,
+            "fluxRatio": 0.9993706986878665,
+            "l2VsHalves": [
+              0.08282007925976186,
+              0.08274471859290468
+            ],
+            "profiles": [
+              {
+                "peakX": 685,
+                "fwhmPx": 18.419957360966848
+              },
+              {
+                "peakX": 1079,
+                "fwhmPx": 21.149913870097976
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.0034324086796330366,
+            "facetL2": [
+              0.06477124502098015,
+              0.10221082669351718
+            ],
+            "facetL2VsHalves": [
+              [
+                0.0745722567529156,
+                0.07442564165983347
+              ],
+              [
+                0.11865436049488765,
+                0.11885051460215358
+              ]
+            ]
+          }
+        },
+        "q64ToQ128": 0.0068587552405479715
+      },
+      "pilot": {
+        "relL2": 0.07136065224160602,
+        "relL2At4pxAnd16px": [
+          0.028958983849409925,
+          0.010576316759478774
+        ],
+        "fluxRatio": 0.9993550318775456,
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.01976651346448272,
+          0.03824229329520035
+        ],
+        "profiles": [
+          {
+            "peakX": 685,
+            "fwhmPx": 18.423249005403633
+          },
+          {
+            "peakX": 1079,
+            "fwhmPx": 21.195099077091896
+          }
+        ],
+        "conditionalL2": 0.06391377444247791,
+        "l2VsHalves": [
+          0.08250337323726195,
+          0.08241784026160032
+        ],
+        "splitReferenceRelativeSquaredError": 0.0033790519747341004,
+        "facetL2": [
+          0.06486081000858514,
+          0.10014012713951019
+        ],
+        "facetL2VsHalves": [
+          [
+            0.0746841619780357,
+            0.07446921331642316
+          ],
+          [
+            0.11679242865464301,
+            0.11717042052924038
+          ]
+        ],
+        "integration": {
+          "16": {
+            "relL2": 0.08406122391874549,
+            "conditionalL2": 0.07772152492547586,
+            "fluxRatio": 0.9993835948411136,
+            "l2VsHalves": [
+              0.0936947326397079,
+              0.09360514131588941
+            ],
+            "profiles": [
+              {
+                "peakX": 685,
+                "fwhmPx": 18.445264998885968
+              },
+              {
+                "peakX": 1079,
+                "fwhmPx": 21.45063757416646
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.005356397907787076,
+            "facetL2": [
+              0.07603929327476878,
+              0.11932466491599512
+            ],
+            "facetL2VsHalves": [
+              [
+                0.08455844917134993,
+                0.08437457905795659
+              ],
+              [
+                0.13363844266604472,
+                0.13378978401691075
+              ]
+            ]
+          },
+          "32": {
+            "relL2": 0.07349832495628039,
+            "conditionalL2": 0.06636509608725367,
+            "fluxRatio": 0.999361079136733,
+            "l2VsHalves": [
+              0.0843712269049865,
+              0.08425712329658565
+            ],
+            "profiles": [
+              {
+                "peakX": 685,
+                "fwhmPx": 18.36163300435025
+              },
+              {
+                "peakX": 1079,
+                "fwhmPx": 21.225011403452
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.0036892463127406504,
+            "facetL2": [
+              0.06697698647235721,
+              0.10256917139781277
+            ],
+            "facetL2VsHalves": [
+              [
+                0.07655722824344018,
+                0.07628633065734547
+              ],
+              [
+                0.11882634521995915,
+                0.1192929980361318
+              ]
+            ],
+            "relL2At4pxAnd16px": [
+              0.02901778937309849,
+              0.010527922985619305
+            ],
+            "negativeFraction": 0.0,
+            "yawAndTranslation": [
+              0.022594725608647653,
+              0.04091211581507209
+            ]
+          },
+          "128": {
+            "relL2": 0.07105408827128726,
+            "conditionalL2": 0.06356423721700374,
+            "fluxRatio": 0.9993532129676963,
+            "l2VsHalves": [
+              0.08222383212854271,
+              0.08216799487708647
+            ],
+            "profiles": [
+              {
+                "peakX": 685,
+                "fwhmPx": 18.43079461361536
+              },
+              {
+                "peakX": 1079,
+                "fwhmPx": 21.227232180210216
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.0033353175626384232,
+            "facetL2": [
+              0.06453218787500473,
+              0.09987940526822006
+            ],
+            "facetL2VsHalves": [
+              [
+                0.07437698881503715,
+                0.0742059546635664
+              ],
+              [
+                0.11657968263488826,
+                0.11693862933584911
+              ]
+            ]
+          },
+          "20": {
+            "relL2": 0.07903338947678921,
+            "conditionalL2": 0.07235919286102611,
+            "fluxRatio": 0.9993761685071023,
+            "l2VsHalves": [
+              0.08911670810931206,
+              0.08922793077973067
+            ],
+            "profiles": [
+              {
+                "peakX": 685,
+                "fwhmPx": 18.3869553870894
+              },
+              {
+                "peakX": 1079,
+                "fwhmPx": 21.200314376070544
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.004534973082136875,
+            "facetL2": [
+              0.07202560852009206,
+              0.11021236581545231
+            ],
+            "facetL2VsHalves": [
+              [
+                0.08087842271960463,
+                0.08087598343399485
+              ],
+              [
+                0.12544556636957038,
+                0.12591495605231592
+              ]
+            ]
+          },
+          "24": {
+            "relL2": 0.07593169391263403,
+            "conditionalL2": 0.06888494132568884,
+            "fluxRatio": 0.9993688222457242,
+            "l2VsHalves": [
+              0.08644968966831727,
+              0.08643034889305261
+            ],
+            "profiles": [
+              {
+                "peakX": 685,
+                "fwhmPx": 18.454047405993848
+              },
+              {
+                "peakX": 1079,
+                "fwhmPx": 21.20327857239401
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.004053490854464393,
+            "facetL2": [
+              0.06920709152480091,
+              0.10593209439148288
+            ],
+            "facetL2VsHalves": [
+              [
+                0.07845983269503293,
+                0.07830229916430866
+              ],
+              [
+                0.1217153533857946,
+                0.12220089840424526
+              ]
+            ]
+          },
+          "28": {
+            "relL2": 0.074347896962698,
+            "conditionalL2": 0.0671780353399049,
+            "fluxRatio": 0.9993629722831178,
+            "l2VsHalves": [
+              0.08509338572937385,
+              0.08501566231350154
+            ],
+            "profiles": [
+              {
+                "peakX": 685,
+                "fwhmPx": 18.39886017036561
+              },
+              {
+                "peakX": 1079,
+                "fwhmPx": 21.183497294559654
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.0038150686252298007,
+            "facetL2": [
+              0.0677492675143095,
+              0.10371491667193283
+            ],
+            "facetL2VsHalves": [
+              [
+                0.07718866201743407,
+                0.0770086541783828
+              ],
+              [
+                0.11988812465420619,
+                0.12020112937496027
+              ]
+            ]
+          },
+          "36": {
+            "relL2": 0.07289576405134193,
+            "conditionalL2": 0.06558414878169083,
+            "fluxRatio": 0.9993580325648183,
+            "l2VsHalves": [
+              0.0838048358996388,
+              0.08377586187481856
+            ],
+            "profiles": [
+              {
+                "peakX": 685,
+                "fwhmPx": 18.403701827089517
+              },
+              {
+                "peakX": 1079,
+                "fwhmPx": 21.30965590405426
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.0036008830527420603,
+            "facetL2": [
+              0.0663381413894684,
+              0.10198548755537074
+            ],
+            "facetL2VsHalves": [
+              [
+                0.07593943193538631,
+                0.07578727494284876
+              ],
+              [
+                0.11837181081290224,
+                0.11874648198523777
+              ]
+            ]
+          },
+          "40": {
+            "relL2": 0.0724878808251373,
+            "conditionalL2": 0.06513615659708491,
+            "fluxRatio": 0.9993585772005885,
+            "l2VsHalves": [
+              0.08344568378082405,
+              0.08342702015740286
+            ],
+            "profiles": [
+              {
+                "peakX": 685,
+                "fwhmPx": 18.421187586762365
+              },
+              {
+                "peakX": 1079,
+                "fwhmPx": 21.1346088826324
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.0035414813852472204,
+            "facetL2": [
+              0.0659350063873799,
+              0.10154497847632256
+            ],
+            "facetL2VsHalves": [
+              [
+                0.07557209759926559,
+                0.07545106552139909
+              ],
+              [
+                0.11801407486453787,
+                0.11834964971883534
+              ]
+            ]
+          },
+          "48": {
+            "relL2": 0.07171696561922154,
+            "conditionalL2": 0.0643048179122369,
+            "fluxRatio": 0.9993562722020124,
+            "l2VsHalves": [
+              0.08279430541350147,
+              0.08274294802056975
+            ],
+            "profiles": [
+              {
+                "peakX": 685,
+                "fwhmPx": 18.418777259318343
+              },
+              {
+                "peakX": 1079,
+                "fwhmPx": 21.240268620783162
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.0034301202354439044,
+            "facetL2": [
+              0.06518431309838904,
+              0.10063848286253078
+            ],
+            "facetL2VsHalves": [
+              [
+                0.07495042615101168,
+                0.07476527669876952
+              ],
+              [
+                0.11719727716800685,
+                0.11761613673505436
+              ]
+            ],
+            "relL2At4pxAnd16px": [
+              0.02896035493959973,
+              0.010565759123338526
+            ],
+            "negativeFraction": 0.0,
+            "yawAndTranslation": [
+              0.020520508706633637,
+              0.03870950879452803
+            ]
+          },
+          "56": {
+            "relL2": 0.07150988083272176,
+            "conditionalL2": 0.06404110802106548,
+            "fluxRatio": 0.9993553805956611,
+            "l2VsHalves": [
+              0.0826206849140316,
+              0.08255844376455579
+            ],
+            "profiles": [
+              {
+                "peakX": 685,
+                "fwhmPx": 18.410055757903702
+              },
+              {
+                "peakX": 1079,
+                "fwhmPx": 21.237366026794284
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.003400409058050998,
+            "facetL2": [
+              0.06499823048680202,
+              0.10033948996003918
+            ],
+            "facetL2VsHalves": [
+              [
+                0.07477773877077001,
+                0.07461446918584205
+              ],
+              [
+                0.11700045103299736,
+                0.11730266611270872
+              ]
+            ]
+          }
+        },
+        "q64ToQ128": 0.006914895983640075,
+        "alternativeSeeds": {
+          "19739": {
+            "relL2": 0.07117715438619908,
+            "conditionalL2": 0.06368807225503582,
+            "fluxRatio": 0.9993363975266462,
+            "l2VsHalves": [
+              0.08232262951299206,
+              0.08228165058651385
+            ],
+            "profiles": [
+              {
+                "peakX": 685,
+                "fwhmPx": 18.438869316926347
+              },
+              {
+                "peakX": 1079,
+                "fwhmPx": 21.273174915425454
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.003352851551765766,
+            "facetL2": [
+              0.06457324310960347,
+              0.10035397948705684
+            ],
+            "facetL2VsHalves": [
+              [
+                0.07440924726654191,
+                0.07424493588280061
+              ],
+              [
+                0.11695934510862692,
+                0.11736833263782999
+              ]
+            ]
+          },
+          "104729": {
+            "relL2": 0.07099454629283193,
+            "conditionalL2": 0.06350357328535014,
+            "fluxRatio": 0.9993803361921993,
+            "l2VsHalves": [
+              0.08218185015377269,
+              0.08210721675890117
+            ],
+            "profiles": [
+              {
+                "peakX": 685,
+                "fwhmPx": 18.448511776263295
+              },
+              {
+                "peakX": 1079,
+                "fwhmPx": 21.21279096858442
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.003326845140962546,
+            "facetL2": [
+              0.06468583611899685,
+              0.09917249482582048
+            ],
+            "facetL2VsHalves": [
+              [
+                0.07451794251715584,
+                0.07433162727745446
+              ],
+              [
+                0.11599181661950089,
+                0.11632274108511668
+              ]
+            ]
+          }
+        }
+      },
+      "shuffled": {
+        "relL2": 0.09453942452571944,
+        "relL2At4pxAnd16px": [
+          0.04598044301121921,
+          0.017357618864253445
+        ],
+        "fluxRatio": 0.9988052086060684,
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.0204121603559702,
+          0.04146378296559207
+        ],
+        "profiles": [
+          {
+            "peakX": 685,
+            "fwhmPx": 18.4264757443959
+          },
+          {
+            "peakX": 1079,
+            "fwhmPx": 10.944239312796288
+          }
+        ],
+        "conditionalL2": 0.08958714049787905,
+        "l2VsHalves": [
+          0.10327468094139658,
+          0.10301151666105503
+        ],
+        "splitReferenceRelativeSquaredError": 0.00723103401698549,
+        "facetL2": [
+          0.08557507696762326,
+          0.13386648821705582
+        ],
+        "facetL2VsHalves": [
+          [
+            0.09327511046167654,
+            0.09298925937060538
+          ],
+          [
+            0.1468610244226349,
+            0.1467218691035454
+          ]
+        ],
+        "integration": {
+          "16": {
+            "relL2": 0.10465040178389472,
+            "conditionalL2": 0.10014711888368127,
+            "fluxRatio": 0.9988110139446293,
+            "l2VsHalves": [
+              0.11262015167374831,
+              0.11231575986116195
+            ],
+            "profiles": [
+              {
+                "peakX": 685,
+                "fwhmPx": 18.498248936616093
+              },
+              {
+                "peakX": 1079,
+                "fwhmPx": 10.715481963055684
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.009248506056319739,
+            "facetL2": [
+              0.09448860693009091,
+              0.1491277476646422
+            ],
+            "facetL2VsHalves": [
+              [
+                0.10151501401521965,
+                0.10123037960414737
+              ],
+              [
+                0.1609807843096103,
+                0.1605816046655054
+              ]
+            ]
+          },
+          "32": {
+            "relL2": 0.09621738745934248,
+            "conditionalL2": 0.09141375061318681,
+            "fluxRatio": 0.9988065216525004,
+            "l2VsHalves": [
+              0.10482476509043052,
+              0.10453644600943918
+            ],
+            "profiles": [
+              {
+                "peakX": 685,
+                "fwhmPx": 18.413893960902154
+              },
+              {
+                "peakX": 1079,
+                "fwhmPx": 10.885204105354077
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.00755166807873287,
+            "facetL2": [
+              0.08724107806294876,
+              0.1357624404867585
+            ],
+            "facetL2VsHalves": [
+              [
+                0.09482884495429808,
+                0.09449751254337321
+              ],
+              [
+                0.14856365080022096,
+                0.14846864639606527
+              ]
+            ]
+          },
+          "128": {
+            "relL2": 0.09430818262506277,
+            "conditionalL2": 0.08933419523138224,
+            "fluxRatio": 0.9988051454072893,
+            "l2VsHalves": [
+              0.10305515379234143,
+              0.1028079675638883
+            ],
+            "profiles": [
+              {
+                "peakX": 685,
+                "fwhmPx": 18.4426252650886
+              },
+              {
+                "peakX": 1079,
+                "fwhmPx": 10.992464485316386
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.007187289335907965,
+            "facetL2": [
+              0.08532871194724062,
+              0.13365713858172953
+            ],
+            "facetL2VsHalves": [
+              [
+                0.0930353682311759,
+                0.09277701001111177
+              ],
+              [
+                0.1466831911480306,
+                0.14651931965328635
+              ]
+            ]
+          }
+        },
+        "q64ToQ128": 0.006833905277288741,
+        "alternativeSeeds": {
+          "19739": {
+            "relL2": 0.09413194390539724,
+            "conditionalL2": 0.08916321694037928,
+            "fluxRatio": 0.9988323395461032,
+            "l2VsHalves": [
+              0.10288964116223934,
+              0.1026511451015441
+            ],
+            "profiles": [
+              {
+                "peakX": 684,
+                "fwhmPx": 18.369400372189247
+              },
+              {
+                "peakX": 1079,
+                "fwhmPx": 10.97835301431569
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.007154021698891769,
+            "facetL2": [
+              0.0848857614740597,
+              0.1343586512829758
+            ],
+            "facetL2VsHalves": [
+              [
+                0.09262383770138902,
+                0.092376348918378
+              ],
+              [
+                0.14731339817351569,
+                0.14716411274179475
+              ]
+            ]
+          },
+          "104729": {
+            "relL2": 0.09405055336865595,
+            "conditionalL2": 0.089078221888847,
+            "fluxRatio": 0.9988213380113995,
+            "l2VsHalves": [
+              0.10281261284880794,
+              0.10257934690864197
+            ],
+            "profiles": [
+              {
+                "peakX": 685,
+                "fwhmPx": 18.42316561191241
+              },
+              {
+                "peakX": 1079,
+                "fwhmPx": 10.831381026942847
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.007138679048889236,
+            "facetL2": [
+              0.08503662098851948,
+              0.13349225242777304
+            ],
+            "facetL2VsHalves": [
+              [
+                0.0927600514412698,
+                0.09251668508655214
+              ],
+              [
+                0.14652453274488014,
+                0.14637847354066028
+              ]
+            ]
+          }
+        }
+      },
+      "oracle": {
+        "relL2": 0.06974373498771237,
+        "relL2At4pxAnd16px": [
+          0.028370487572784472,
+          0.010442432793743652
+        ],
+        "fluxRatio": 0.9993055430253637,
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.019675311712168336,
+          0.03764849549737769
+        ],
+        "profiles": [
+          {
+            "peakX": 685,
+            "fwhmPx": 18.452616955741174
+          },
+          {
+            "peakX": 1079,
+            "fwhmPx": 21.27303950969182
+          }
+        ],
+        "conditionalL2": 0.06206344484713818,
+        "l2VsHalves": [
+          0.08110502705622669,
+          0.08103058837913586
+        ],
+        "splitReferenceRelativeSquaredError": 0.0031505049613343005,
+        "facetL2": [
+          0.0637207213849658,
+          0.09675702799286132
+        ],
+        "facetL2VsHalves": [
+          [
+            0.07367703585177235,
+            0.07350028510696367
+          ],
+          [
+            0.11395315707888257,
+            0.1142660648338308
+          ]
+        ],
+        "integration": {
+          "16": {
+            "relL2": 0.08268085741187178,
+            "conditionalL2": 0.0762364206981072,
+            "fluxRatio": 0.9993302928386879,
+            "l2VsHalves": [
+              0.09245986568308737,
+              0.092370223835735
+            ],
+            "profiles": [
+              {
+                "peakX": 685,
+                "fwhmPx": 18.429483602813537
+              },
+              {
+                "peakX": 1079,
+                "fwhmPx": 21.54489566525514
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.005125836365166824,
+            "facetL2": [
+              0.07507280106025685,
+              0.11643278953869579
+            ],
+            "facetL2VsHalves": [
+              [
+                0.08368062262131012,
+                0.08351678937660341
+              ],
+              [
+                0.13109983450603693,
+                0.1311992688836146
+              ]
+            ]
+          },
+          "32": {
+            "relL2": 0.0719047598936819,
+            "conditionalL2": 0.06458382589582405,
+            "fluxRatio": 0.9993104342154261,
+            "l2VsHalves": [
+              0.08298042002234114,
+              0.08288180222008669
+            ],
+            "profiles": [
+              {
+                "peakX": 685,
+                "fwhmPx": 18.39240857284782
+              },
+              {
+                "peakX": 1079,
+                "fwhmPx": 21.29752656015033
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.00345713801944611,
+            "facetL2": [
+              0.06583698915550662,
+              0.09927800200278714
+            ],
+            "facetL2VsHalves": [
+              [
+                0.07554222128190516,
+                0.07530991029875994
+              ],
+              [
+                0.11604005072869268,
+                0.11645388910793826
+              ]
+            ]
+          },
+          "128": {
+            "relL2": 0.06943678781208756,
+            "conditionalL2": 0.061709483830031324,
+            "fluxRatio": 0.9993037694162803,
+            "l2VsHalves": [
+              0.08083124389894346,
+              0.08077744657710523
+            ],
+            "profiles": [
+              {
+                "peakX": 685,
+                "fwhmPx": 18.458141503889422
+              },
+              {
+                "peakX": 1079,
+                "fwhmPx": 21.30936641713611
+              }
+            ],
+            "splitReferenceRelativeSquaredError": 0.0031077103247144867,
+            "facetL2": [
+              0.06339561060261231,
+              0.0964838105490843
+            ],
+            "facetL2VsHalves": [
+              [
+                0.07338011200657416,
+                0.07323533977127004
+              ],
+              [
+                0.11373359701526353,
+                0.11402421367212012
+              ]
+            ]
+          }
+        },
+        "q64ToQ128": 0.006900083327009093
+      }
+    },
+    "timingMs": {
+      "16": {
+        "full": {
+          "baseTraceWall": 4.703200189396739,
+          "selectGPU": 0.0,
+          "pilotTraceWall": 0.0,
+          "interiorTraceWall": 0.0,
+          "scatterGPU": 0.0,
+          "prepareGPU": 5.213183879852295,
+          "filmGPU": 12.103679656982422,
+          "endToEndWall": 22.46839995495975,
+          "endToEndP95": 24.728279886767268
+        },
+        "boundary": {
+          "baseTraceWall": 3.965000156313181,
+          "selectGPU": 0.29900801181793213,
+          "pilotTraceWall": 0.0,
+          "interiorTraceWall": 2.1934001706540585,
+          "scatterGPU": 0.836575984954834,
+          "prepareGPU": 4.2639360427856445,
+          "filmGPU": 9.249792098999023,
+          "endToEndWall": 21.17670001462102,
+          "endToEndP95": 23.584300139918923
+        },
+        "pilot": {
+          "baseTraceWall": 3.7128999829292297,
+          "selectGPU": 0.7505919933319092,
+          "pilotTraceWall": 1.6672001220285892,
+          "interiorTraceWall": 1.8750999588519335,
+          "scatterGPU": 0.7219200134277344,
+          "prepareGPU": 4.2626237869262695,
+          "filmGPU": 9.455615997314453,
+          "endToEndWall": 22.87880005314946,
+          "endToEndP95": 24.907660158351064
+        }
+      },
+      "20": {
+        "boundary": {
+          "baseTraceWall": 3.590299980714917,
+          "selectGPU": 0.28569599986076355,
+          "pilotTraceWall": 0.0,
+          "interiorTraceWall": 1.9800001755356789,
+          "scatterGPU": 0.7933440208435059,
+          "prepareGPU": 4.261888027191162,
+          "filmGPU": 12.301312446594238,
+          "endToEndWall": 23.78699998371303,
+          "endToEndP95": 24.31259984150529
+        },
+        "pilot": {
+          "baseTraceWall": 3.551200032234192,
+          "selectGPU": 0.7014399766921997,
+          "pilotTraceWall": 1.539899967610836,
+          "interiorTraceWall": 1.7782999202609062,
+          "scatterGPU": 0.681984007358551,
+          "prepareGPU": 4.320256233215332,
+          "filmGPU": 12.241600036621094,
+          "endToEndWall": 25.35599982365966,
+          "endToEndP95": 25.960579980164766
+        }
+      },
+      "24": {
+        "boundary": {
+          "baseTraceWall": 3.5814999137073755,
+          "selectGPU": 0.2949120104312897,
+          "pilotTraceWall": 0.0,
+          "interiorTraceWall": 2.063699997961521,
+          "scatterGPU": 0.7147840261459351,
+          "prepareGPU": 4.426752090454102,
+          "filmGPU": 13.102751731872559,
+          "endToEndWall": 25.088700000196695,
+          "endToEndP95": 25.4535598680377
+        },
+        "pilot": {
+          "baseTraceWall": 3.5832999274134636,
+          "selectGPU": 0.7752640247344971,
+          "pilotTraceWall": 1.5938000287860632,
+          "interiorTraceWall": 1.8289999570697546,
+          "scatterGPU": 0.6144000291824341,
+          "prepareGPU": 4.45849609375,
+          "filmGPU": 13.446144104003906,
+          "endToEndWall": 26.62150003015995,
+          "endToEndP95": 28.554159961640835
+        }
+      },
+      "28": {
+        "boundary": {
+          "baseTraceWall": 3.6511002108454704,
+          "selectGPU": 0.29577600955963135,
+          "pilotTraceWall": 0.0,
+          "interiorTraceWall": 2.023999812081456,
+          "scatterGPU": 0.7300480008125305,
+          "prepareGPU": 4.426752090454102,
+          "filmGPU": 14.8920316696167,
+          "endToEndWall": 26.2364000082016,
+          "endToEndP95": 27.04026000574231
+        },
+        "pilot": {
+          "baseTraceWall": 3.7614000029861927,
+          "selectGPU": 0.7403519749641418,
+          "pilotTraceWall": 1.5565999783575535,
+          "interiorTraceWall": 1.869100145995617,
+          "scatterGPU": 0.6376320123672485,
+          "prepareGPU": 4.576255798339844,
+          "filmGPU": 14.59712028503418,
+          "endToEndWall": 28.339700074866414,
+          "endToEndP95": 29.3576599098742
+        }
+      },
+      "32": {
+        "full": {
+          "baseTraceWall": 4.7293000388890505,
+          "selectGPU": 0.0,
+          "pilotTraceWall": 0.0,
+          "interiorTraceWall": 0.0,
+          "scatterGPU": 0.0,
+          "prepareGPU": 5.749760150909424,
+          "filmGPU": 20.510719299316406,
+          "endToEndWall": 31.216599978506565,
+          "endToEndP95": 32.489020051434636
+        },
+        "boundary": {
+          "baseTraceWall": 3.9301998913288116,
+          "selectGPU": 0.3102720081806183,
+          "pilotTraceWall": 0.0,
+          "interiorTraceWall": 2.237800043076277,
+          "scatterGPU": 0.7331839799880981,
+          "prepareGPU": 4.741119861602783,
+          "filmGPU": 16.500736236572266,
+          "endToEndWall": 28.61259994097054,
+          "endToEndP95": 29.373960103839636
+        },
+        "pilot": {
+          "baseTraceWall": 3.918499918654561,
+          "selectGPU": 0.7413759827613831,
+          "pilotTraceWall": 1.639900030568242,
+          "interiorTraceWall": 1.9177000503987074,
+          "scatterGPU": 0.6297600269317627,
+          "prepareGPU": 4.748288154602051,
+          "filmGPU": 16.33673667907715,
+          "endToEndWall": 30.34489997662604,
+          "endToEndP95": 31.56639998778701
+        }
+      },
+      "36": {
+        "boundary": {
+          "baseTraceWall": 3.742899978533387,
+          "selectGPU": 0.3164159953594208,
+          "pilotTraceWall": 0.0,
+          "interiorTraceWall": 2.0981000270694494,
+          "scatterGPU": 0.7024639844894409,
+          "prepareGPU": 4.895455837249756,
+          "filmGPU": 18.630592346191406,
+          "endToEndWall": 30.976299894973636,
+          "endToEndP95": 32.350839860737324
+        },
+        "pilot": {
+          "baseTraceWall": 3.7463000044226646,
+          "selectGPU": 0.7178239822387695,
+          "pilotTraceWall": 1.588399987667799,
+          "interiorTraceWall": 1.785599859431386,
+          "scatterGPU": 0.6266880035400391,
+          "prepareGPU": 4.816736221313477,
+          "filmGPU": 18.294784545898438,
+          "endToEndWall": 32.22599998116493,
+          "endToEndP95": 33.8862000964582
+        }
+      },
+      "40": {
+        "boundary": {
+          "baseTraceWall": 3.866999875754118,
+          "selectGPU": 0.3163839876651764,
+          "pilotTraceWall": 0.0,
+          "interiorTraceWall": 2.127199899405241,
+          "scatterGPU": 0.7321599721908569,
+          "prepareGPU": 4.8660478591918945,
+          "filmGPU": 21.43846321105957,
+          "endToEndWall": 33.861299976706505,
+          "endToEndP95": 35.13531992211938
+        },
+        "pilot": {
+          "baseTraceWall": 3.8073998875916004,
+          "selectGPU": 0.7454720139503479,
+          "pilotTraceWall": 1.6008999664336443,
+          "interiorTraceWall": 1.8384000286459923,
+          "scatterGPU": 0.6205440163612366,
+          "prepareGPU": 4.931583881378174,
+          "filmGPU": 21.784576416015625,
+          "endToEndWall": 35.74070008471608,
+          "endToEndP95": 36.26056001521647
+        }
+      },
+      "48": {
+        "boundary": {
+          "baseTraceWall": 3.930300008505583,
+          "selectGPU": 0.3213120102882385,
+          "pilotTraceWall": 0.0,
+          "interiorTraceWall": 2.221799921244383,
+          "scatterGPU": 0.719871997833252,
+          "prepareGPU": 4.962975978851318,
+          "filmGPU": 27.030527114868164,
+          "endToEndWall": 39.705799892544746,
+          "endToEndP95": 40.89432009495795
+        },
+        "pilot": {
+          "baseTraceWall": 3.88879980891943,
+          "selectGPU": 0.7772160172462463,
+          "pilotTraceWall": 1.576300011947751,
+          "interiorTraceWall": 1.8494001124054193,
+          "scatterGPU": 0.6236159801483154,
+          "prepareGPU": 4.932608127593994,
+          "filmGPU": 26.984447479248047,
+          "endToEndWall": 41.20159987360239,
+          "endToEndP95": 42.77601996436715
+        }
+      },
+      "56": {
+        "boundary": {
+          "baseTraceWall": 3.8326000794768333,
+          "selectGPU": 0.31836798787117004,
+          "pilotTraceWall": 0.0,
+          "interiorTraceWall": 2.0800998900085688,
+          "scatterGPU": 0.7219200134277344,
+          "prepareGPU": 5.033984184265137,
+          "filmGPU": 34.479103088378906,
+          "endToEndWall": 46.55249998904765,
+          "endToEndP95": 48.68846004828811
+        },
+        "pilot": {
+          "baseTraceWall": 3.9383000694215298,
+          "selectGPU": 0.7823359966278076,
+          "pilotTraceWall": 1.5736999921500683,
+          "interiorTraceWall": 1.8607999663800001,
+          "scatterGPU": 0.6225919723510742,
+          "prepareGPU": 5.072735786437988,
+          "filmGPU": 34.22617721557617,
+          "endToEndWall": 48.28290012665093,
+          "endToEndP95": 50.28925999067724
+        }
+      },
+      "64": {
+        "full": {
+          "baseTraceWall": 5.1559999119490385,
+          "selectGPU": 0.0,
+          "pilotTraceWall": 0.0,
+          "interiorTraceWall": 0.0,
+          "scatterGPU": 0.0,
+          "prepareGPU": 6.595327854156494,
+          "filmGPU": 58.668033599853516,
+          "endToEndWall": 70.96579996868968,
+          "endToEndP95": 72.92279987595975
+        },
+        "uniform": {
+          "baseTraceWall": 4.055700032040477,
+          "selectGPU": 0.002047999994829297,
+          "pilotTraceWall": 0.0,
+          "interiorTraceWall": 2.3162001743912697,
+          "scatterGPU": 0.77920001745224,
+          "prepareGPU": 5.263360023498535,
+          "filmGPU": 45.49814224243164,
+          "endToEndWall": 58.45430004410446,
+          "endToEndP95": 60.62689987011254
+        },
+        "boundary": {
+          "baseTraceWall": 4.504400072619319,
+          "selectGPU": 0.3491840064525604,
+          "pilotTraceWall": 0.0,
+          "interiorTraceWall": 2.2461998742073774,
+          "scatterGPU": 0.7311360239982605,
+          "prepareGPU": 5.561344146728516,
+          "filmGPU": 45.50630569458008,
+          "endToEndWall": 58.943700045347214,
+          "endToEndP95": 60.53379997611046
+        },
+        "predicted": {
+          "baseTraceWall": 4.150900058448315,
+          "selectGPU": 16.305152893066406,
+          "pilotTraceWall": 0.0,
+          "interiorTraceWall": 2.2778999991714954,
+          "scatterGPU": 0.5734400153160095,
+          "prepareGPU": 5.62278413772583,
+          "filmGPU": 43.48720169067383,
+          "endToEndWall": 72.55559996701777,
+          "endToEndP95": 74.59011995233595
+        },
+        "pilot": {
+          "baseTraceWall": 4.146400140598416,
+          "selectGPU": 0.7761920094490051,
+          "pilotTraceWall": 1.6210000030696392,
+          "interiorTraceWall": 1.8573999404907227,
+          "scatterGPU": 0.6284480094909668,
+          "prepareGPU": 5.305344104766846,
+          "filmGPU": 44.56857681274414,
+          "endToEndWall": 59.2695998493582,
+          "endToEndP95": 61.661240085959435
+        },
+        "shuffled": {
+          "baseTraceWall": 4.180700052529573,
+          "selectGPU": 0.8047360181808472,
+          "pilotTraceWall": 1.6193999908864498,
+          "interiorTraceWall": 1.9863999914377928,
+          "scatterGPU": 0.814079999923706,
+          "prepareGPU": 5.296127796173096,
+          "filmGPU": 44.99353790283203,
+          "endToEndWall": 60.12689997442067,
+          "endToEndP95": 65.41728000156581
+        }
+      }
+    },
+    "matchedStaticQuality": {
+      "32": {
+        "targetRelL2": 0.07459230582636152,
+        "fastestTested": {
+          "boundary": {
+            "order": 32,
+            "ms": 28.61259994097054,
+            "relL2": 0.07459230582636152
+          },
+          "pilot": {
+            "order": 28,
+            "ms": 28.339700074866414,
+            "relL2": 0.074347896962698
+          }
+        }
+      },
+      "64": {
+        "targetRelL2": 0.07243453553250094,
+        "fastestTested": {
+          "boundary": {
+            "order": 64,
+            "ms": 58.943700045347214,
+            "relL2": 0.07243453553250094
+          },
+          "pilot": {
+            "order": 48,
+            "ms": 41.20159987360239,
+            "relL2": 0.07171696561922154
+          }
+        }
+      }
+    },
+    "independentProbes": {
+      "randomIndependentRays": 4111360,
+      "centerOracleRays": 4111360,
+      "randomSeed": 73191,
+      "fractionOfChildrenSelected": 0.12612079701120796,
+      "metrics": {
+        "reducedGridWithoutRefinement": {
+          "meanDiscrepancy": 6.84612072705493,
+          "commonVisible": 586250,
+          "trueVisible": 586263,
+          "pixelErrorP50P90P99": [
+            0.15899325162172318,
+            1.5296536326408374,
+            9.67145920753479
+          ],
+          "weightedPixelError": 0.7121291934064087,
+          "hitDisagreement": 0.011107516734122042
+        },
+        "uniform": {
+          "meanDiscrepancy": 6.6675738721295925,
+          "commonVisible": 586250,
+          "trueVisible": 586263,
+          "pixelErrorP50P90P99": [
+            0.14936695247888565,
+            1.4437902092933645,
+            9.237229290008546
+          ],
+          "weightedPixelError": 0.6757978178190214,
+          "hitDisagreement": 0.010841424735367372,
+          "selectedIndependentDiscrepancyFraction": 0.12733177491910272,
+          "selectedVisibleFacetDiscrepancyFraction": [
+            0.12801465158319422,
+            0.12521831348921483
+          ]
+        },
+        "boundary": {
+          "meanDiscrepancy": 6.422098325758507,
+          "commonVisible": 586250,
+          "trueVisible": 586263,
+          "pixelErrorP50P90P99": [
+            0.1460052654147148,
+            1.3675726532936092,
+            7.799390349388129
+          ],
+          "weightedPixelError": 0.6478558672991934,
+          "hitDisagreement": 0.008968808374844334,
+          "selectedIndependentDiscrepancyFraction": 0.5247590660681923,
+          "selectedVisibleFacetDiscrepancyFraction": [
+            0.24018125672069265,
+            0.48900671186760797
+          ]
+        },
+        "predicted": {
+          "meanDiscrepancy": 5.6427050816998,
+          "commonVisible": 586250,
+          "trueVisible": 586263,
+          "pixelErrorP50P90P99": [
+            0.13071716576814651,
+            1.1032020449638367,
+            6.848685836791994
+          ],
+          "weightedPixelError": 0.5363234396060155,
+          "hitDisagreement": 0.009382783312577834,
+          "selectedIndependentDiscrepancyFraction": 0.8936112864721888,
+          "selectedVisibleFacetDiscrepancyFraction": [
+            0.8311184187508028,
+            0.7091876118855758
+          ]
+        },
+        "pilot": {
+          "meanDiscrepancy": 5.719576564811916,
+          "commonVisible": 586255,
+          "trueVisible": 586263,
+          "pixelErrorP50P90P99": [
+            0.1340099722146988,
+            1.1178653717041007,
+            6.421455049514771
+          ],
+          "weightedPixelError": 0.5139680391290428,
+          "hitDisagreement": 0.009610201976961394,
+          "selectedIndependentDiscrepancyFraction": 0.7833674138196867,
+          "selectedVisibleFacetDiscrepancyFraction": [
+            0.830572999952266,
+            0.7278080234006331
+          ]
+        },
+        "shuffled": {
+          "meanDiscrepancy": 6.673685547596116,
+          "commonVisible": 586250,
+          "trueVisible": 586263,
+          "pixelErrorP50P90P99": [
+            0.14898361265659332,
+            1.4422477841377253,
+            9.28055798530579
+          ],
+          "weightedPixelError": 0.6760552434673944,
+          "hitDisagreement": 0.010817831569115815,
+          "selectedIndependentDiscrepancyFraction": 0.12340555482236988,
+          "selectedVisibleFacetDiscrepancyFraction": [
+            0.12042809600109682,
+            0.13307992860334858
+          ]
+        },
+        "oracle": {
+          "meanDiscrepancy": 5.525005836103569,
+          "commonVisible": 586255,
+          "trueVisible": 586263,
+          "pixelErrorP50P90P99": [
+            0.12693119049072266,
+            1.0350028991699205,
+            6.092892417907708
+          ],
+          "weightedPixelError": 0.48343403485027964,
+          "hitDisagreement": 0.008968565146326277,
+          "selectedIndependentDiscrepancyFraction": 0.9425653304241722,
+          "selectedVisibleFacetDiscrepancyFraction": [
+            0.9031269563839132,
+            0.8180538589811958
+          ]
+        }
+      },
+      "allPairsTransfer": {
+        "distanceUnit": "fraction of physical emitter diagonal; ordered pairs within the same source chart",
+        "spatialFraction": 0.12612079701120796,
+        "ownCenterLossCapture": 0.9513063970939799,
+        "ownIndependentInteriorLossCapture": 0.9425653304241719,
+        "bins": [
+          {
+            "lower": 0.0,
+            "upper": 0.25,
+            "orderedPairs": 508,
+            "centerLossCapture": 0.8973062834094369,
+            "ownCenterCaptureRatio": 0.9431981385684344,
+            "independentInteriorLossCapture": 0.8873680340972897,
+            "ownCenterRankingOnIndependentRatio": 0.9413132577031678
+          },
+          {
+            "lower": 0.25,
+            "upper": 0.5,
+            "orderedPairs": 956,
+            "centerLossCapture": 0.8331911492353189,
+            "ownCenterCaptureRatio": 0.8758019898553,
+            "independentInteriorLossCapture": 0.8232408578928219,
+            "ownCenterRankingOnIndependentRatio": 0.8733261009679547
+          },
+          {
+            "lower": 0.5,
+            "upper": 0.75,
+            "orderedPairs": 492,
+            "centerLossCapture": 0.7766105734049313,
+            "ownCenterCaptureRatio": 0.8164496101057377,
+            "independentInteriorLossCapture": 0.7665105179982953,
+            "ownCenterRankingOnIndependentRatio": 0.8134494995007718
+          },
+          {
+            "lower": 0.75,
+            "upper": 1.0,
+            "orderedPairs": 28,
+            "centerLossCapture": 0.7331399158198345,
+            "ownCenterCaptureRatio": 0.7708879099765656,
+            "independentInteriorLossCapture": 0.7236843259230159,
+            "ownCenterRankingOnIndependentRatio": 0.7681689716243485
+          }
+        ]
+      },
+      "scope": "One held-out uniform interior point per reduced-grid child. Oracle consumes all true centers only for ranking."
+    },
+    "reference": {
+      "raysPerHalf": 268435456,
+      "seeds": [
+        173021,
+        390411
+      ],
+      "asset": "1f0e40342a8760450d5aa6202ea096feaa70256a/two-facet-receiver-slope-0.4",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "continuousAreaLight": true,
+      "scope": "Incident luminance from two transmissions onto the visible two-facet replacement receiver.",
+      "surface": "y=-0.4*abs(x), original x/z bounds; physical intersections in the Mitsuba scene"
+    },
+    "referenceHalf": {
+      "relL2": 0.04146202648989596,
+      "relL2At4pxAnd16px": [
+        0.010378156231987814,
+        0.002485358647553311
+      ],
+      "fluxRatio": 0.9999701784977162,
+      "negativeFraction": 0.0,
+      "yawAndTranslation": [
+        0.01804031180950584,
+        0.033336868378190554
+      ],
+      "profiles": [
+        {
+          "peakX": 684,
+          "fwhmPx": 18.3982378995688
+        },
+        {
+          "peakX": 1080,
+          "fwhmPx": 27.646371561412273
+        }
+      ]
+    },
+    "referenceProfiles": [
+      {
+        "peakX": 683,
+        "fwhmPx": 18.412897400585695
+      },
+      {
+        "peakX": 1080,
+        "fwhmPx": 27.216913007798045
+      }
+    ],
+    "profileCenters": [
+      [
+        684,
+        676
+      ],
+      [
+        1071,
+        666
+      ]
+    ],
+    "visiblePixels": 1420241,
+    "motionPixels": [
+      165977,
+      164407,
+      163976,
+      163527,
+      163858,
+      163407,
+      162943,
+      162471
+    ],
+    "facetInteriorPixels": [
+      753054,
+      665101
+    ],
+    "facetFluxFractions": [
+      0.6632588056412354,
+      0.3311871959065542
+    ],
+    "referenceConditionalToContinuous": 0.05841950058873288,
+    "archivedFullRepeat": {}
+  }
+}

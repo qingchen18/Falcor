@@ -1,0 +1,42 @@
+{
+  "bins": [
+    {
+      "lower": 0.0,
+      "upper": 0.25,
+      "orderedPairs": 532,
+      "raw": 0.568499686868191,
+      "aligned": 0.6529687682698829
+    },
+    {
+      "lower": 0.25,
+      "upper": 0.5,
+      "orderedPairs": 932,
+      "raw": 0.4589948347956412,
+      "aligned": 0.6078497637056708
+    },
+    {
+      "lower": 0.5,
+      "upper": 0.75,
+      "orderedPairs": 492,
+      "raw": 0.35530195643024765,
+      "aligned": 0.5395793983781473
+    },
+    {
+      "lower": 0.75,
+      "upper": 1.0,
+      "orderedPairs": 28,
+      "raw": 0.24653596497094957,
+      "aligned": 0.46513683439882486
+    }
+  ],
+  "firstHits": {
+    "glass": 1125585,
+    "blocker": 1017413,
+    "other": 1968362
+  },
+  "quota": 8102,
+  "perLight": 64240,
+  "centerFirstHitExtraRays": 4111360,
+  "independentInteriorRays": 4111360,
+  "scope": "Exact first hit at target; nearest child at donor. A miss keeps its unshifted coordinates."
+}

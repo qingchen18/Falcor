@@ -1,0 +1,59 @@
+{
+  "polynomial": {
+    "childrenWithIndependentCoordinates": 7680,
+    "maxPredictedLoss": 3.159748303005472e-06,
+    "maxFilmErrorPxWithoutAndWithTrueCenters": [
+      3.4119690099032596e-05,
+      3.4119690099032596e-05
+    ]
+  },
+  "receiver": [
+    {
+      "visiblePointsPerFace": [
+        15375,
+        13753
+      ],
+      "maxHeightDeviation": 4.76837158203125e-07
+    },
+    {
+      "visiblePointsPerFace": [
+        2668,
+        735
+      ],
+      "maxHeightDeviation": 1.1920928955078125e-07
+    },
+    {
+      "visiblePointsPerFace": [
+        2600,
+        764
+      ],
+      "maxHeightDeviation": 1.1920928955078125e-07
+    }
+  ],
+  "selection": {
+    "False": {
+      "pilot": 128480,
+      "allocated": 390048,
+      "perEmitter": 8102
+    },
+    "True": {
+      "pilot": 128480,
+      "allocated": 390048,
+      "perEmitter": 8102
+    }
+  },
+  "fastVsSortedIDs": {
+    "fold": {
+      "uniform": 518528,
+      "boundary": 518528
+    },
+    "mirror": {
+      "uniform": 518528,
+      "boundary": 518528
+    },
+    "slab": {
+      "uniform": 518528,
+      "boundary": 518528
+    }
+  }
+}

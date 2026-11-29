@@ -1,0 +1,76 @@
+{
+  "independent": {
+    "raysPerEstimator": 8388608,
+    "chartOutsideHits": 0,
+    "hemisphereAndChartPower": [
+      3.418536898233704,
+      3.4320571316392803
+    ],
+    "standardErrors": [
+      0.011965526398408706,
+      0.0024504178050482432
+    ],
+    "differenceInStandardErrors": -1.1069583005459265,
+    "countsByTransmissionDepth": [
+      8306120,
+      0,
+      82136,
+      0,
+      323,
+      0,
+      29,
+      0,
+      0
+    ],
+    "powerByDepth": [
+      0.0,
+      0.0,
+      3.414115903998372,
+      0.0,
+      0.004420994235331932,
+      0.0,
+      0.00041553370687097413,
+      0.0,
+      0.0
+    ],
+    "sixOrEightFractionAmongThroughEight": 0.00012153831184925844
+  },
+  "routeOverlap": {
+    "rays": 4194304,
+    "depthCounts": {
+      "0": 3380908,
+      "2": 810502,
+      "4": 2894
+    },
+    "bins": [
+      {
+        "lower": 0.0,
+        "upper": 0.25,
+        "pairs": 532,
+        "commonReachableOverUnion": 0.38082350511484925,
+        "sameDepthOverUnion": 0.3789931457803975
+      },
+      {
+        "lower": 0.25,
+        "upper": 0.5,
+        "pairs": 932,
+        "commonReachableOverUnion": 0.33837720570121615,
+        "sameDepthOverUnion": 0.3365626290230055
+      },
+      {
+        "lower": 0.5,
+        "upper": 0.75,
+        "pairs": 492,
+        "commonReachableOverUnion": 0.3860691727464915,
+        "sameDepthOverUnion": 0.3843918237219947
+      },
+      {
+        "lower": 0.75,
+        "upper": 1.0,
+        "pairs": 28,
+        "commonReachableOverUnion": 0.3633896789503551,
+        "sameDepthOverUnion": 0.3619933623372827
+      }
+    ]
+  }
+}

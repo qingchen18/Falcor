@@ -1,0 +1,149 @@
+{
+  "randomIndependentRays": 4111360,
+  "centerOracleRays": 4111360,
+  "randomSeed": 73191,
+  "fractionOfChildrenSelected": 0.12612079701120796,
+  "metrics": {
+    "reducedGridWithoutRefinement": {
+      "meanDiscrepancy": 7.299698991971234,
+      "commonVisible": 904734,
+      "trueVisible": 904734,
+      "pixelErrorP50P90P99": [
+        0.07495968416333199,
+        0.7068096578121192,
+        4.890545105934156
+      ],
+      "weightedPixelError": 0.382393483075754,
+      "hitDisagreement": 0.008912865815691158
+    },
+    "uniform": {
+      "meanDiscrepancy": 7.08859854312476,
+      "commonVisible": 904734,
+      "trueVisible": 904734,
+      "pixelErrorP50P90P99": [
+        0.07047372311353683,
+        0.6688029229640966,
+        4.668904843330388
+      ],
+      "weightedPixelError": 0.36392214354154906,
+      "hitDisagreement": 0.008703689290161893,
+      "selectedIndependentDiscrepancyFraction": 0.12716419438021478,
+      "selectedVisibleFacetDiscrepancyFraction": []
+    },
+    "boundary": {
+      "meanDiscrepancy": 6.948248116931079,
+      "commonVisible": 904734,
+      "trueVisible": 904734,
+      "pixelErrorP50P90P99": [
+        0.0692371279001236,
+        0.6496796011924747,
+        4.3592704391479495
+      ],
+      "weightedPixelError": 0.3570808284638988,
+      "hitDisagreement": 0.00723458904109589,
+      "selectedIndependentDiscrepancyFraction": 0.3895161878737749,
+      "selectedVisibleFacetDiscrepancyFraction": []
+    },
+    "predicted": {
+      "meanDiscrepancy": 5.984367800042133,
+      "commonVisible": 904734,
+      "trueVisible": 904734,
+      "pixelErrorP50P90P99": [
+        0.06564553081989288,
+        0.536919295787813,
+        3.9704772019386314
+      ],
+      "weightedPixelError": 0.31343498039818135,
+      "hitDisagreement": 0.007879387842465753,
+      "selectedIndependentDiscrepancyFraction": 0.8317334909421418,
+      "selectedVisibleFacetDiscrepancyFraction": []
+    },
+    "pilot": {
+      "meanDiscrepancy": 6.001012482334595,
+      "commonVisible": 904734,
+      "trueVisible": 904734,
+      "pixelErrorP50P90P99": [
+        0.0673726536333561,
+        0.5448404550552377,
+        3.466196858882904
+      ],
+      "weightedPixelError": 0.2963577862379737,
+      "hitDisagreement": 0.007655617605853051,
+      "selectedIndependentDiscrepancyFraction": 0.7713341714129895,
+      "selectedVisibleFacetDiscrepancyFraction": []
+    },
+    "shuffled": {
+      "meanDiscrepancy": 7.091036019070934,
+      "commonVisible": 904734,
+      "trueVisible": 904734,
+      "pixelErrorP50P90P99": [
+        0.07061952352523804,
+        0.6684153795242322,
+        4.68331289768219
+      ],
+      "weightedPixelError": 0.36449319709873407,
+      "hitDisagreement": 0.008692014321295143,
+      "selectedIndependentDiscrepancyFraction": 0.12935592715112404,
+      "selectedVisibleFacetDiscrepancyFraction": []
+    },
+    "oracle": {
+      "meanDiscrepancy": 5.799388053890977,
+      "commonVisible": 904734,
+      "trueVisible": 904734,
+      "pixelErrorP50P90P99": [
+        0.06534659489989281,
+        0.5025168836116792,
+        3.2023861861229017
+      ],
+      "weightedPixelError": 0.2757851424331277,
+      "hitDisagreement": 0.007242615582191781,
+      "selectedIndependentDiscrepancyFraction": 0.9023430639325615,
+      "selectedVisibleFacetDiscrepancyFraction": []
+    }
+  },
+  "allPairsTransfer": {
+    "distanceUnit": "fraction of physical emitter diagonal; ordered pairs within the same source chart",
+    "spatialFraction": 0.12612079701120796,
+    "ownCenterLossCapture": 0.91591451332444,
+    "ownIndependentInteriorLossCapture": 0.9023430639325613,
+    "bins": [
+      {
+        "lower": 0.0,
+        "upper": 0.25,
+        "orderedPairs": 508,
+        "centerLossCapture": 0.8729468924470011,
+        "ownCenterCaptureRatio": 0.9531867640119327,
+        "independentInteriorLossCapture": 0.8625610526431573,
+        "ownCenterRankingOnIndependentRatio": 0.9560008542389116
+      },
+      {
+        "lower": 0.25,
+        "upper": 0.5,
+        "orderedPairs": 956,
+        "centerLossCapture": 0.8238783548899854,
+        "ownCenterCaptureRatio": 0.8995611200779101,
+        "independentInteriorLossCapture": 0.8163159737626589,
+        "ownCenterRankingOnIndependentRatio": 0.9047173339331072
+      },
+      {
+        "lower": 0.5,
+        "upper": 0.75,
+        "orderedPairs": 492,
+        "centerLossCapture": 0.7788031313196014,
+        "ownCenterCaptureRatio": 0.8501455568821202,
+        "independentInteriorLossCapture": 0.7719087793868282,
+        "ownCenterRankingOnIndependentRatio": 0.8553006072471663
+      },
+      {
+        "lower": 0.75,
+        "upper": 1.0,
+        "orderedPairs": 28,
+        "centerLossCapture": 0.7320723038888929,
+        "ownCenterCaptureRatio": 0.7989364660257613,
+        "independentInteriorLossCapture": 0.7247898727333968,
+        "ownCenterRankingOnIndependentRatio": 0.8026850374762635
+      }
+    ]
+  },
+  "scope": "One held-out uniform interior point per reduced-grid child. Oracle consumes all true centers only for ranking."
+}

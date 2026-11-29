@@ -1,0 +1,1108 @@
+{
+  "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU",
+  "repeats": 17,
+  "warmupCycles": 3,
+  "shuffleSeed": 14791,
+  "samples": {
+    "full": [
+      {
+        "baseTraceWall": 5.002100020647049,
+        "selectGPU": 0.0,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 0.0,
+        "scatterGPU": 0.0,
+        "prepareGPU": 5.662720203399658,
+        "filmGPU": 160.66867065429688,
+        "endToEndWall": 171.45080002956092
+      },
+      {
+        "baseTraceWall": 3.8169000763446093,
+        "selectGPU": 0.0,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 0.0,
+        "scatterGPU": 0.0,
+        "prepareGPU": 5.742591857910156,
+        "filmGPU": 160.13209533691406,
+        "endToEndWall": 169.779600109905
+      },
+      {
+        "baseTraceWall": 3.778900019824505,
+        "selectGPU": 0.0,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 0.0,
+        "scatterGPU": 0.0,
+        "prepareGPU": 5.612448215484619,
+        "filmGPU": 157.84825134277344,
+        "endToEndWall": 167.3779000993818
+      },
+      {
+        "baseTraceWall": 4.065999994054437,
+        "selectGPU": 0.0,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 0.0,
+        "scatterGPU": 0.0,
+        "prepareGPU": 5.784575939178467,
+        "filmGPU": 156.32054138183594,
+        "endToEndWall": 166.26739990897477
+      },
+      {
+        "baseTraceWall": 3.804400097578764,
+        "selectGPU": 0.0,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 0.0,
+        "scatterGPU": 0.0,
+        "prepareGPU": 5.9852800369262695,
+        "filmGPU": 158.15878295898438,
+        "endToEndWall": 168.034499976784
+      },
+      {
+        "baseTraceWall": 4.218700109049678,
+        "selectGPU": 0.0,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 0.0,
+        "scatterGPU": 0.0,
+        "prepareGPU": 5.538815975189209,
+        "filmGPU": 154.4068145751953,
+        "endToEndWall": 164.26160000264645
+      },
+      {
+        "baseTraceWall": 3.832499962300062,
+        "selectGPU": 0.0,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 0.0,
+        "scatterGPU": 0.0,
+        "prepareGPU": 6.250495910644531,
+        "filmGPU": 163.8828125,
+        "endToEndWall": 174.06219989061356
+      },
+      {
+        "baseTraceWall": 3.8487999700009823,
+        "selectGPU": 0.0,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 0.0,
+        "scatterGPU": 0.0,
+        "prepareGPU": 5.784575939178467,
+        "filmGPU": 162.7115478515625,
+        "endToEndWall": 172.4390999879688
+      },
+      {
+        "baseTraceWall": 4.051199881359935,
+        "selectGPU": 0.0,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 0.0,
+        "scatterGPU": 0.0,
+        "prepareGPU": 5.87059211730957,
+        "filmGPU": 165.01759338378906,
+        "endToEndWall": 175.04170001484454
+      },
+      {
+        "baseTraceWall": 3.9401999674737453,
+        "selectGPU": 0.0,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 0.0,
+        "scatterGPU": 0.0,
+        "prepareGPU": 5.720831871032715,
+        "filmGPU": 160.11672973632812,
+        "endToEndWall": 169.90639991126955
+      },
+      {
+        "baseTraceWall": 3.9400001987814903,
+        "selectGPU": 0.0,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 0.0,
+        "scatterGPU": 0.0,
+        "prepareGPU": 5.785600185394287,
+        "filmGPU": 164.5834197998047,
+        "endToEndWall": 174.68350008130074
+      },
+      {
+        "baseTraceWall": 3.9355000481009483,
+        "selectGPU": 0.0,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 0.0,
+        "scatterGPU": 0.0,
+        "prepareGPU": 5.760000228881836,
+        "filmGPU": 164.4257354736328,
+        "endToEndWall": 174.22430007718503
+      },
+      {
+        "baseTraceWall": 4.487200174480677,
+        "selectGPU": 0.0,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 0.0,
+        "scatterGPU": 0.0,
+        "prepareGPU": 5.814271926879883,
+        "filmGPU": 164.19737243652344,
+        "endToEndWall": 174.6519000735134
+      },
+      {
+        "baseTraceWall": 3.788999980315566,
+        "selectGPU": 0.0,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 0.0,
+        "scatterGPU": 0.0,
+        "prepareGPU": 5.786303997039795,
+        "filmGPU": 163.2532501220703,
+        "endToEndWall": 173.0131001677364
+      },
+      {
+        "baseTraceWall": 4.794199950993061,
+        "selectGPU": 0.0,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 0.0,
+        "scatterGPU": 0.0,
+        "prepareGPU": 5.772287845611572,
+        "filmGPU": 161.6904296875,
+        "endToEndWall": 172.38419991917908
+      },
+      {
+        "baseTraceWall": 4.3675999622792006,
+        "selectGPU": 0.0,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 0.0,
+        "scatterGPU": 0.0,
+        "prepareGPU": 6.144896030426025,
+        "filmGPU": 155.50770568847656,
+        "endToEndWall": 166.1280000116676
+      },
+      {
+        "baseTraceWall": 4.255700157955289,
+        "selectGPU": 0.0,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 0.0,
+        "scatterGPU": 0.0,
+        "prepareGPU": 5.4917120933532715,
+        "filmGPU": 156.0780792236328,
+        "endToEndWall": 165.9533001948148
+      }
+    ],
+    "uniform": [
+      {
+        "baseTraceWall": 3.1957998871803284,
+        "selectGPU": 0.0010239999974146485,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 1.7858999781310558,
+        "scatterGPU": 0.7444480061531067,
+        "prepareGPU": 4.7308478355407715,
+        "filmGPU": 126.62783813476562,
+        "endToEndWall": 137.22410006448627
+      },
+      {
+        "baseTraceWall": 3.080899827182293,
+        "selectGPU": 0.0010239999974146485,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 1.5659998171031475,
+        "scatterGPU": 0.7710719704627991,
+        "prepareGPU": 4.9364800453186035,
+        "filmGPU": 130.10841369628906,
+        "endToEndWall": 140.61530004255474
+      },
+      {
+        "baseTraceWall": 3.041899995878339,
+        "selectGPU": 0.0010239999974146485,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 1.7564999870955944,
+        "scatterGPU": 0.8466560244560242,
+        "prepareGPU": 4.831071853637695,
+        "filmGPU": 128.679931640625,
+        "endToEndWall": 139.29719990119338
+      },
+      {
+        "baseTraceWall": 3.192900214344263,
+        "selectGPU": 0.0010239999974146485,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 1.9189000595360994,
+        "scatterGPU": 0.8242239952087402,
+        "prepareGPU": 4.811615943908691,
+        "filmGPU": 126.7435531616211,
+        "endToEndWall": 137.66629993915558
+      },
+      {
+        "baseTraceWall": 2.9972000047564507,
+        "selectGPU": 0.0010239999974146485,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 1.6608000732958317,
+        "scatterGPU": 0.7443519830703735,
+        "prepareGPU": 4.661248207092285,
+        "filmGPU": 126.98828887939453,
+        "endToEndWall": 137.1937000658363
+      },
+      {
+        "baseTraceWall": 3.1582999508827925,
+        "selectGPU": 0.0019519999623298645,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 2.0426001865416765,
+        "scatterGPU": 0.7946239709854126,
+        "prepareGPU": 5.09830379486084,
+        "filmGPU": 122.2652816772461,
+        "endToEndWall": 133.51249997504056
+      },
+      {
+        "baseTraceWall": 3.1246000435203314,
+        "selectGPU": 0.0010239999974146485,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 1.7058998346328735,
+        "scatterGPU": 0.7772160172462463,
+        "prepareGPU": 4.899648189544678,
+        "filmGPU": 131.0259246826172,
+        "endToEndWall": 141.67509996332228
+      },
+      {
+        "baseTraceWall": 3.1111999414861202,
+        "selectGPU": 0.008383999578654766,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 1.6726001631468534,
+        "scatterGPU": 0.8151040077209473,
+        "prepareGPU": 5.336063861846924,
+        "filmGPU": 132.586181640625,
+        "endToEndWall": 144.03819991275668
+      },
+      {
+        "baseTraceWall": 3.2761001493781805,
+        "selectGPU": 0.0010239999974146485,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 1.7320001497864723,
+        "scatterGPU": 0.74617600440979,
+        "prepareGPU": 4.843296051025391,
+        "filmGPU": 130.16883850097656,
+        "endToEndWall": 140.90449991635978
+      },
+      {
+        "baseTraceWall": 3.0722999945282936,
+        "selectGPU": 0.0010239999974146485,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 1.8711001612246037,
+        "scatterGPU": 0.7782400250434875,
+        "prepareGPU": 4.817920207977295,
+        "filmGPU": 132.3335723876953,
+        "endToEndWall": 143.02620012313128
+      },
+      {
+        "baseTraceWall": 3.151899902150035,
+        "selectGPU": 0.002047999994829297,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 1.8627999816089869,
+        "scatterGPU": 1.1489280462265015,
+        "prepareGPU": 5.370880126953125,
+        "filmGPU": 127.96825408935547,
+        "endToEndWall": 139.7582001518458
+      },
+      {
+        "baseTraceWall": 3.213499905541539,
+        "selectGPU": 0.0019199999514967203,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 1.7721999902278185,
+        "scatterGPU": 0.8066239953041077,
+        "prepareGPU": 4.769792079925537,
+        "filmGPU": 129.33734130859375,
+        "endToEndWall": 140.05020004697144
+      },
+      {
+        "baseTraceWall": 3.6645999643951654,
+        "selectGPU": 0.002047999994829297,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 1.7681000754237175,
+        "scatterGPU": 0.8161280155181885,
+        "prepareGPU": 4.929215908050537,
+        "filmGPU": 128.4615936279297,
+        "endToEndWall": 139.78170021437109
+      },
+      {
+        "baseTraceWall": 4.304200178012252,
+        "selectGPU": 0.0010239999974146485,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 2.1799998357892036,
+        "scatterGPU": 0.754688024520874,
+        "prepareGPU": 4.841472148895264,
+        "filmGPU": 130.06541442871094,
+        "endToEndWall": 142.30789989233017
+      },
+      {
+        "baseTraceWall": 3.210800001397729,
+        "selectGPU": 0.0019839999731630087,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 1.6865001525729895,
+        "scatterGPU": 0.8509439826011658,
+        "prepareGPU": 4.810751914978027,
+        "filmGPU": 129.43545532226562,
+        "endToEndWall": 140.19419997930527
+      },
+      {
+        "baseTraceWall": 3.181499894708395,
+        "selectGPU": 0.0019839999731630087,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 2.349899848923087,
+        "scatterGPU": 1.0893440246582031,
+        "prepareGPU": 5.4179840087890625,
+        "filmGPU": 130.02035522460938,
+        "endToEndWall": 142.2814999241382
+      },
+      {
+        "baseTraceWall": 3.044599900022149,
+        "selectGPU": 0.002047999994829297,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 1.7142000142484903,
+        "scatterGPU": 0.8499199748039246,
+        "prepareGPU": 4.636352062225342,
+        "filmGPU": 124.19583892822266,
+        "endToEndWall": 134.57100000232458
+      }
+    ],
+    "boundary": [
+      {
+        "baseTraceWall": 3.1977000180631876,
+        "selectGPU": 0.3604480028152466,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 1.7663000617176294,
+        "scatterGPU": 0.6296640038490295,
+        "prepareGPU": 4.8363518714904785,
+        "filmGPU": 133.0882568359375,
+        "endToEndWall": 144.01599997654557
+      },
+      {
+        "baseTraceWall": 3.090400015935302,
+        "selectGPU": 0.34406399726867676,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 1.7407999839633703,
+        "scatterGPU": 0.5857279896736145,
+        "prepareGPU": 4.71449613571167,
+        "filmGPU": 126.28173065185547,
+        "endToEndWall": 136.89399999566376
+      },
+      {
+        "baseTraceWall": 3.073599888011813,
+        "selectGPU": 0.39612799882888794,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 1.883799908682704,
+        "scatterGPU": 0.6062080264091492,
+        "prepareGPU": 4.768576145172119,
+        "filmGPU": 129.8329620361328,
+        "endToEndWall": 140.72789996862411
+      },
+      {
+        "baseTraceWall": 3.391699865460396,
+        "selectGPU": 0.34508800506591797,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 1.8726000562310219,
+        "scatterGPU": 0.5752000212669373,
+        "prepareGPU": 5.27836799621582,
+        "filmGPU": 128.5253143310547,
+        "endToEndWall": 140.13019995763898
+      },
+      {
+        "baseTraceWall": 3.1865001656115055,
+        "selectGPU": 0.34406399726867676,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 1.7625999171286821,
+        "scatterGPU": 0.5844799876213074,
+        "prepareGPU": 4.56166410446167,
+        "filmGPU": 124.34124755859375,
+        "endToEndWall": 134.92260011844337
+      },
+      {
+        "baseTraceWall": 3.059400012716651,
+        "selectGPU": 0.3461120128631592,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 1.7114998772740364,
+        "scatterGPU": 0.5857279896736145,
+        "prepareGPU": 4.753215789794922,
+        "filmGPU": 128.76698303222656,
+        "endToEndWall": 139.35910002328455
+      },
+      {
+        "baseTraceWall": 3.136900020763278,
+        "selectGPU": 0.34508800506591797,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 1.7274001147598028,
+        "scatterGPU": 0.6563839912414551,
+        "prepareGPU": 4.7626237869262695,
+        "filmGPU": 129.29434204101562,
+        "endToEndWall": 140.06390003487468
+      },
+      {
+        "baseTraceWall": 3.224699990823865,
+        "selectGPU": 0.3510400056838989,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 1.7738000024110079,
+        "scatterGPU": 0.6010879874229431,
+        "prepareGPU": 4.768767833709717,
+        "filmGPU": 131.39865112304688,
+        "endToEndWall": 142.2536000609398
+      },
+      {
+        "baseTraceWall": 3.172599943354726,
+        "selectGPU": 0.3543039858341217,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 1.9233999773859978,
+        "scatterGPU": 0.6368319988250732,
+        "prepareGPU": 5.387263774871826,
+        "filmGPU": 129.7981414794922,
+        "endToEndWall": 141.45349990576506
+      },
+      {
+        "baseTraceWall": 3.2516000792384148,
+        "selectGPU": 0.33484798669815063,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 1.709700096398592,
+        "scatterGPU": 0.5949440002441406,
+        "prepareGPU": 4.677504062652588,
+        "filmGPU": 127.88838195800781,
+        "endToEndWall": 138.58959986828268
+      },
+      {
+        "baseTraceWall": 3.276499919593334,
+        "selectGPU": 0.3665919899940491,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 1.8086000345647335,
+        "scatterGPU": 0.579584002494812,
+        "prepareGPU": 4.749311923980713,
+        "filmGPU": 127.97235107421875,
+        "endToEndWall": 138.92220007255673
+      },
+      {
+        "baseTraceWall": 3.17469984292984,
+        "selectGPU": 0.3500800132751465,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 1.9771000370383263,
+        "scatterGPU": 0.5867519974708557,
+        "prepareGPU": 4.867904186248779,
+        "filmGPU": 130.22207641601562,
+        "endToEndWall": 141.32749987766147
+      },
+      {
+        "baseTraceWall": 3.232999937608838,
+        "selectGPU": 0.34512001276016235,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 1.8458999693393707,
+        "scatterGPU": 0.6318079829216003,
+        "prepareGPU": 5.187583923339844,
+        "filmGPU": 130.1920623779297,
+        "endToEndWall": 141.59140014089644
+      },
+      {
+        "baseTraceWall": 3.1532999128103256,
+        "selectGPU": 0.4259839951992035,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 1.6518998891115189,
+        "scatterGPU": 0.5847039818763733,
+        "prepareGPU": 4.766784191131592,
+        "filmGPU": 129.44691467285156,
+        "endToEndWall": 140.21490002050996
+      },
+      {
+        "baseTraceWall": 3.1896999571472406,
+        "selectGPU": 0.36454400420188904,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 1.6973998863250017,
+        "scatterGPU": 0.5775359869003296,
+        "prepareGPU": 4.777919769287109,
+        "filmGPU": 132.35609436035156,
+        "endToEndWall": 143.13250011764467
+      },
+      {
+        "baseTraceWall": 3.147199982777238,
+        "selectGPU": 0.3437120020389557,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 2.0767999812960625,
+        "scatterGPU": 0.5847039818763733,
+        "prepareGPU": 5.315584182739258,
+        "filmGPU": 128.67173767089844,
+        "endToEndWall": 140.303400112316
+      },
+      {
+        "baseTraceWall": 3.1878999434411526,
+        "selectGPU": 0.35020801424980164,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 1.8001999706029892,
+        "scatterGPU": 0.6000639796257019,
+        "prepareGPU": 4.9049601554870605,
+        "filmGPU": 121.05625915527344,
+        "endToEndWall": 132.60950008407235
+      }
+    ],
+    "predicted": [
+      {
+        "baseTraceWall": 3.867599880322814,
+        "selectGPU": 15.788288116455078,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 1.8483998719602823,
+        "scatterGPU": 0.6327679753303528,
+        "prepareGPU": 4.7329277992248535,
+        "filmGPU": 131.99256896972656,
+        "endToEndWall": 159.23950006254017
+      },
+      {
+        "baseTraceWall": 3.2538000959903,
+        "selectGPU": 16.874271392822266,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 1.8323000986129045,
+        "scatterGPU": 0.6306560039520264,
+        "prepareGPU": 4.5946879386901855,
+        "filmGPU": 126.79475402832031,
+        "endToEndWall": 154.14829994551837
+      },
+      {
+        "baseTraceWall": 3.333200002089143,
+        "selectGPU": 16.234495162963867,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 1.8327999860048294,
+        "scatterGPU": 0.6215680241584778,
+        "prepareGPU": 4.766719818115234,
+        "filmGPU": 128.2775115966797,
+        "endToEndWall": 155.21560003980994
+      },
+      {
+        "baseTraceWall": 3.240100108087063,
+        "selectGPU": 15.531071662902832,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 1.761299790814519,
+        "scatterGPU": 0.6816319823265076,
+        "prepareGPU": 4.529983997344971,
+        "filmGPU": 129.68630981445312,
+        "endToEndWall": 155.59939993545413
+      },
+      {
+        "baseTraceWall": 2.8913000132888556,
+        "selectGPU": 15.295488357543945,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 2.1340001840144396,
+        "scatterGPU": 0.7177600264549255,
+        "prepareGPU": 5.654399871826172,
+        "filmGPU": 121.0960922241211,
+        "endToEndWall": 147.98319991678
+      },
+      {
+        "baseTraceWall": 3.0217000748962164,
+        "selectGPU": 15.938240051269531,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 2.155400114133954,
+        "scatterGPU": 0.6430720090866089,
+        "prepareGPU": 4.578303813934326,
+        "filmGPU": 125.76834869384766,
+        "endToEndWall": 152.25679986178875
+      },
+      {
+        "baseTraceWall": 3.034299938008189,
+        "selectGPU": 15.55782413482666,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 1.8505000043660402,
+        "scatterGPU": 0.6593599915504456,
+        "prepareGPU": 5.823328018188477,
+        "filmGPU": 126.04303741455078,
+        "endToEndWall": 153.1693001743406
+      },
+      {
+        "baseTraceWall": 3.163600107654929,
+        "selectGPU": 16.509855270385742,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 1.8767998553812504,
+        "scatterGPU": 0.6531839966773987,
+        "prepareGPU": 4.71347188949585,
+        "filmGPU": 125.68473815917969,
+        "endToEndWall": 152.8534998651594
+      },
+      {
+        "baseTraceWall": 3.341000061482191,
+        "selectGPU": 16.558975219726562,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 1.700500026345253,
+        "scatterGPU": 0.6758400201797485,
+        "prepareGPU": 4.85478401184082,
+        "filmGPU": 126.34508514404297,
+        "endToEndWall": 153.63389998674393
+      },
+      {
+        "baseTraceWall": 3.237999975681305,
+        "selectGPU": 16.65430450439453,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 1.701100030913949,
+        "scatterGPU": 0.6533120274543762,
+        "prepareGPU": 4.534272193908691,
+        "filmGPU": 122.79702758789062,
+        "endToEndWall": 149.72829981707036
+      },
+      {
+        "baseTraceWall": 3.212299896404147,
+        "selectGPU": 15.545280456542969,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 1.9084999803453684,
+        "scatterGPU": 0.7004160284996033,
+        "prepareGPU": 4.560863971710205,
+        "filmGPU": 129.73056030273438,
+        "endToEndWall": 155.79980006441474
+      },
+      {
+        "baseTraceWall": 4.190600011497736,
+        "selectGPU": 16.307199478149414,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 1.9364000763744116,
+        "scatterGPU": 0.6696959733963013,
+        "prepareGPU": 4.964352130889893,
+        "filmGPU": 127.37843322753906,
+        "endToEndWall": 155.641800025478
+      },
+      {
+        "baseTraceWall": 3.216400044038892,
+        "selectGPU": 16.845792770385742,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 1.7113001085817814,
+        "scatterGPU": 0.6264960169792175,
+        "prepareGPU": 4.750336170196533,
+        "filmGPU": 125.84534454345703,
+        "endToEndWall": 153.15050003118813
+      },
+      {
+        "baseTraceWall": 3.029800020158291,
+        "selectGPU": 16.79360008239746,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 1.7210999503731728,
+        "scatterGPU": 0.657151997089386,
+        "prepareGPU": 4.720640182495117,
+        "filmGPU": 127.40812683105469,
+        "endToEndWall": 154.48189992457628
+      },
+      {
+        "baseTraceWall": 3.3232998102903366,
+        "selectGPU": 16.36774444580078,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 1.8358000088483095,
+        "scatterGPU": 0.6451200246810913,
+        "prepareGPU": 4.766719818115234,
+        "filmGPU": 125.4461441040039,
+        "endToEndWall": 152.55130012519658
+      },
+      {
+        "baseTraceWall": 3.5526000428944826,
+        "selectGPU": 16.344064712524414,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 1.9614000339061022,
+        "scatterGPU": 0.6615039706230164,
+        "prepareGPU": 4.828159809112549,
+        "filmGPU": 123.42681884765625,
+        "endToEndWall": 150.9540998376906
+      },
+      {
+        "baseTraceWall": 3.447800176218152,
+        "selectGPU": 15.836159706115723,
+        "pilotTraceWall": 0.0,
+        "interiorTraceWall": 2.1456999238580465,
+        "scatterGPU": 0.6357439756393433,
+        "prepareGPU": 5.390336036682129,
+        "filmGPU": 124.03094482421875,
+        "endToEndWall": 151.68070001527667
+      }
+    ],
+    "pilot": [
+      {
+        "baseTraceWall": 3.3042998984456062,
+        "selectGPU": 0.8110079765319824,
+        "pilotTraceWall": 1.6077000182121992,
+        "interiorTraceWall": 1.6678001265972853,
+        "scatterGPU": 0.7114560008049011,
+        "prepareGPU": 4.814847946166992,
+        "filmGPU": 124.82559967041016,
+        "endToEndWall": 137.93030008673668
+      },
+      {
+        "baseTraceWall": 3.455099882557988,
+        "selectGPU": 0.7649279832839966,
+        "pilotTraceWall": 1.5059001743793488,
+        "interiorTraceWall": 1.5487999189645052,
+        "scatterGPU": 0.6932479739189148,
+        "prepareGPU": 5.196703910827637,
+        "filmGPU": 128.63795471191406,
+        "endToEndWall": 141.99599996209145
+      },
+      {
+        "baseTraceWall": 4.04500006698072,
+        "selectGPU": 1.022976040840149,
+        "pilotTraceWall": 1.6818000003695488,
+        "interiorTraceWall": 1.7762999050319195,
+        "scatterGPU": 0.7175359725952148,
+        "prepareGPU": 4.811776161193848,
+        "filmGPU": 132.4574737548828,
+        "endToEndWall": 146.80169988423586
+      },
+      {
+        "baseTraceWall": 3.0984999611973763,
+        "selectGPU": 0.7362560033798218,
+        "pilotTraceWall": 1.5398000832647085,
+        "interiorTraceWall": 1.514200121164322,
+        "scatterGPU": 0.7423999905586243,
+        "prepareGPU": 4.892735958099365,
+        "filmGPU": 125.04678344726562,
+        "endToEndWall": 137.77010003104806
+      },
+      {
+        "baseTraceWall": 3.130099968984723,
+        "selectGPU": 0.7587839961051941,
+        "pilotTraceWall": 1.4211998786777258,
+        "interiorTraceWall": 1.495799981057644,
+        "scatterGPU": 0.7516160011291504,
+        "prepareGPU": 5.715968132019043,
+        "filmGPU": 124.75084686279297,
+        "endToEndWall": 138.22840014472604
+      },
+      {
+        "baseTraceWall": 2.9493002220988274,
+        "selectGPU": 0.7741439938545227,
+        "pilotTraceWall": 1.3182000257074833,
+        "interiorTraceWall": 1.5962000470608473,
+        "scatterGPU": 1.0206400156021118,
+        "prepareGPU": 4.593664169311523,
+        "filmGPU": 124.9454116821289,
+        "endToEndWall": 137.41590012796223
+      },
+      {
+        "baseTraceWall": 2.9690000228583813,
+        "selectGPU": 0.7400959730148315,
+        "pilotTraceWall": 1.400599954649806,
+        "interiorTraceWall": 1.7500000540167093,
+        "scatterGPU": 1.0670080184936523,
+        "prepareGPU": 4.783103942871094,
+        "filmGPU": 129.0055694580078,
+        "endToEndWall": 141.89339987933636
+      },
+      {
+        "baseTraceWall": 3.0212998390197754,
+        "selectGPU": 0.7495359778404236,
+        "pilotTraceWall": 1.3476000167429447,
+        "interiorTraceWall": 1.49639998562634,
+        "scatterGPU": 0.7605119943618774,
+        "prepareGPU": 4.826111793518066,
+        "filmGPU": 128.9459228515625,
+        "endToEndWall": 141.33639982901514
+      },
+      {
+        "baseTraceWall": 3.276300150901079,
+        "selectGPU": 0.8632320165634155,
+        "pilotTraceWall": 1.4766999520361423,
+        "interiorTraceWall": 1.7093000933527946,
+        "scatterGPU": 0.7207679748535156,
+        "prepareGPU": 5.2182722091674805,
+        "filmGPU": 127.13164520263672,
+        "endToEndWall": 141.20660000480711
+      },
+      {
+        "baseTraceWall": 3.7775998935103416,
+        "selectGPU": 0.7618560194969177,
+        "pilotTraceWall": 1.3898999895900488,
+        "interiorTraceWall": 1.4981001149863005,
+        "scatterGPU": 0.6778879761695862,
+        "prepareGPU": 4.659200191497803,
+        "filmGPU": 131.31773376464844,
+        "endToEndWall": 144.29870015010238
+      },
+      {
+        "baseTraceWall": 3.581500146538019,
+        "selectGPU": 1.035264015197754,
+        "pilotTraceWall": 1.886600162833929,
+        "interiorTraceWall": 2.0137999672442675,
+        "scatterGPU": 0.6953279972076416,
+        "prepareGPU": 4.79641580581665,
+        "filmGPU": 127.13983917236328,
+        "endToEndWall": 141.4204000029713
+      },
+      {
+        "baseTraceWall": 3.9669000543653965,
+        "selectGPU": 0.7894719839096069,
+        "pilotTraceWall": 1.9035001751035452,
+        "interiorTraceWall": 1.5426999889314175,
+        "scatterGPU": 0.6922240257263184,
+        "prepareGPU": 4.835296154022217,
+        "filmGPU": 128.07884216308594,
+        "endToEndWall": 141.99649984948337
+      },
+      {
+        "baseTraceWall": 3.1694001518189907,
+        "selectGPU": 0.7720959782600403,
+        "pilotTraceWall": 1.4259000308811665,
+        "interiorTraceWall": 1.5668999403715134,
+        "scatterGPU": 0.7004160284996033,
+        "prepareGPU": 4.897791862487793,
+        "filmGPU": 130.25177001953125,
+        "endToEndWall": 142.960200086236
+      },
+      {
+        "baseTraceWall": 3.098699962720275,
+        "selectGPU": 0.7454720139503479,
+        "pilotTraceWall": 1.3850999530404806,
+        "interiorTraceWall": 1.5283001121133566,
+        "scatterGPU": 0.6788480281829834,
+        "prepareGPU": 5.450751781463623,
+        "filmGPU": 129.5810546875,
+        "endToEndWall": 142.64869992621243
+      },
+      {
+        "baseTraceWall": 3.253099974244833,
+        "selectGPU": 0.9031680226325989,
+        "pilotTraceWall": 2.4914999958127737,
+        "interiorTraceWall": 1.4947999734431505,
+        "scatterGPU": 0.694271981716156,
+        "prepareGPU": 4.807680130004883,
+        "filmGPU": 129.56661987304688,
+        "endToEndWall": 143.39189999736845
+      },
+      {
+        "baseTraceWall": 3.1151999719440937,
+        "selectGPU": 0.7659519910812378,
+        "pilotTraceWall": 1.2843001168221235,
+        "interiorTraceWall": 1.555300084874034,
+        "scatterGPU": 0.7045120000839233,
+        "prepareGPU": 5.215231895446777,
+        "filmGPU": 131.42938232421875,
+        "endToEndWall": 144.24799988046288
+      },
+      {
+        "baseTraceWall": 3.255200106650591,
+        "selectGPU": 1.001471996307373,
+        "pilotTraceWall": 1.6279001720249653,
+        "interiorTraceWall": 1.946000149473548,
+        "scatterGPU": 0.7055360078811646,
+        "prepareGPU": 4.912928104400635,
+        "filmGPU": 121.27212524414062,
+        "endToEndWall": 134.901599958539
+      }
+    ],
+    "shuffled": [
+      {
+        "baseTraceWall": 3.2915999181568623,
+        "selectGPU": 0.78438401222229,
+        "pilotTraceWall": 1.716500148177147,
+        "interiorTraceWall": 1.5579001046717167,
+        "scatterGPU": 0.78438401222229,
+        "prepareGPU": 4.734975814819336,
+        "filmGPU": 127.7286376953125,
+        "endToEndWall": 140.77360020019114
+      },
+      {
+        "baseTraceWall": 3.4318999387323856,
+        "selectGPU": 1.3946880102157593,
+        "pilotTraceWall": 1.4285999350249767,
+        "interiorTraceWall": 1.577399903908372,
+        "scatterGPU": 0.8509439826011658,
+        "prepareGPU": 4.772863864898682,
+        "filmGPU": 128.5792694091797,
+        "endToEndWall": 142.22029992379248
+      },
+      {
+        "baseTraceWall": 3.624900011345744,
+        "selectGPU": 0.7833600044250488,
+        "pilotTraceWall": 1.5428001061081886,
+        "interiorTraceWall": 1.973200123757124,
+        "scatterGPU": 0.8293439745903015,
+        "prepareGPU": 5.149375915527344,
+        "filmGPU": 127.45318603515625,
+        "endToEndWall": 141.53239992447197
+      },
+      {
+        "baseTraceWall": 3.512199968099594,
+        "selectGPU": 0.7577599883079529,
+        "pilotTraceWall": 1.546399900689721,
+        "interiorTraceWall": 1.543200109153986,
+        "scatterGPU": 1.2984319925308228,
+        "prepareGPU": 4.667295932769775,
+        "filmGPU": 125.7891845703125,
+        "endToEndWall": 139.33910010382533
+      },
+      {
+        "baseTraceWall": 3.0771999154239893,
+        "selectGPU": 0.7687360048294067,
+        "pilotTraceWall": 1.4291999395936728,
+        "interiorTraceWall": 1.5610000118613243,
+        "scatterGPU": 0.8785920143127441,
+        "prepareGPU": 4.602880001068115,
+        "filmGPU": 124.82867431640625,
+        "endToEndWall": 137.3510998673737
+      },
+      {
+        "baseTraceWall": 3.222299972549081,
+        "selectGPU": 0.7628800272941589,
+        "pilotTraceWall": 1.3491001445800066,
+        "interiorTraceWall": 1.4044998679310083,
+        "scatterGPU": 0.7782400250434875,
+        "prepareGPU": 5.223167896270752,
+        "filmGPU": 124.48358154296875,
+        "endToEndWall": 137.42619985714555
+      },
+      {
+        "baseTraceWall": 3.0749000143259764,
+        "selectGPU": 0.7802879810333252,
+        "pilotTraceWall": 1.5141000039875507,
+        "interiorTraceWall": 1.5170997940003872,
+        "scatterGPU": 0.7884799838066101,
+        "prepareGPU": 4.7421441078186035,
+        "filmGPU": 127.14803314208984,
+        "endToEndWall": 139.76439996622503
+      },
+      {
+        "baseTraceWall": 4.080699989572167,
+        "selectGPU": 0.8537920117378235,
+        "pilotTraceWall": 1.463400200009346,
+        "interiorTraceWall": 1.727099996060133,
+        "scatterGPU": 0.8673279881477356,
+        "prepareGPU": 4.828159809112549,
+        "filmGPU": 127.48799896240234,
+        "endToEndWall": 141.53240015730262
+      },
+      {
+        "baseTraceWall": 3.1907998491078615,
+        "selectGPU": 0.7874559760093689,
+        "pilotTraceWall": 1.3101000804454088,
+        "interiorTraceWall": 1.5216998290270567,
+        "scatterGPU": 0.8079360127449036,
+        "prepareGPU": 4.8066558837890625,
+        "filmGPU": 128.04086303710938,
+        "endToEndWall": 140.65600000321865
+      },
+      {
+        "baseTraceWall": 3.0230002012103796,
+        "selectGPU": 0.8704000115394592,
+        "pilotTraceWall": 1.367500051856041,
+        "interiorTraceWall": 1.424900023266673,
+        "scatterGPU": 0.796671986579895,
+        "prepareGPU": 4.722496032714844,
+        "filmGPU": 126.24384307861328,
+        "endToEndWall": 138.62550002522767
+      },
+      {
+        "baseTraceWall": 3.126399824395776,
+        "selectGPU": 0.8028159737586975,
+        "pilotTraceWall": 1.4218001160770655,
+        "interiorTraceWall": 1.628299942240119,
+        "scatterGPU": 1.5605759620666504,
+        "prepareGPU": 4.958208084106445,
+        "filmGPU": 128.86732482910156,
+        "endToEndWall": 142.6579998806119
+      },
+      {
+        "baseTraceWall": 3.2057000789791346,
+        "selectGPU": 0.7823359966278076,
+        "pilotTraceWall": 1.4204001054167747,
+        "interiorTraceWall": 1.5624999068677425,
+        "scatterGPU": 0.8007680177688599,
+        "prepareGPU": 4.887551784515381,
+        "filmGPU": 129.259521484375,
+        "endToEndWall": 142.11480016820133
+      },
+      {
+        "baseTraceWall": 3.2409001141786575,
+        "selectGPU": 0.7864320278167725,
+        "pilotTraceWall": 1.42659991979599,
+        "interiorTraceWall": 1.5533000696450472,
+        "scatterGPU": 0.7976959943771362,
+        "prepareGPU": 5.444608211517334,
+        "filmGPU": 125.844482421875,
+        "endToEndWall": 139.2661000136286
+      },
+      {
+        "baseTraceWall": 3.152600023895502,
+        "selectGPU": 0.8048639893531799,
+        "pilotTraceWall": 1.4675999991595745,
+        "interiorTraceWall": 1.6365000046789646,
+        "scatterGPU": 0.8919039964675903,
+        "prepareGPU": 4.817920207977295,
+        "filmGPU": 127.53715515136719,
+        "endToEndWall": 140.481699956581
+      },
+      {
+        "baseTraceWall": 3.2997000962495804,
+        "selectGPU": 0.8407040238380432,
+        "pilotTraceWall": 1.9767999183386564,
+        "interiorTraceWall": 1.491399947553873,
+        "scatterGPU": 0.7894399762153625,
+        "prepareGPU": 5.5654401779174805,
+        "filmGPU": 127.8023681640625,
+        "endToEndWall": 141.96280017495155
+      },
+      {
+        "baseTraceWall": 3.0048000626266003,
+        "selectGPU": 0.7854080200195312,
+        "pilotTraceWall": 1.2991002295166254,
+        "interiorTraceWall": 1.423700014129281,
+        "scatterGPU": 0.7925440073013306,
+        "prepareGPU": 4.752255916595459,
+        "filmGPU": 128.45458984375,
+        "endToEndWall": 140.74219996109605
+      },
+      {
+        "baseTraceWall": 3.138200147077441,
+        "selectGPU": 0.7710719704627991,
+        "pilotTraceWall": 1.4384000096470118,
+        "interiorTraceWall": 1.4112000353634357,
+        "scatterGPU": 0.8202239871025085,
+        "prepareGPU": 5.067776203155518,
+        "filmGPU": 122.98649597167969,
+        "endToEndWall": 135.80529997125268
+      }
+    ]
+  },
+  "optixAudit": {
+    "full": [
+      {
+        "lanes": 2600000,
+        "ms": 1.4099199771881104
+      }
+    ],
+    "uniform": [
+      {
+        "lanes": 2081472,
+        "ms": 1.2175359725952148
+      },
+      {
+        "lanes": 518528,
+        "ms": 0.3758080005645752
+      }
+    ],
+    "boundary": [
+      {
+        "lanes": 2081472,
+        "ms": 1.1242239475250244
+      },
+      {
+        "lanes": 518528,
+        "ms": 0.4352000057697296
+      }
+    ],
+    "predicted": [
+      {
+        "lanes": 2081472,
+        "ms": 1.1182080507278442
+      },
+      {
+        "lanes": 518528,
+        "ms": 0.6686720252037048
+      }
+    ],
+    "pilot": [
+      {
+        "lanes": 2081472,
+        "ms": 1.2595200538635254
+      },
+      {
+        "lanes": 128480,
+        "ms": 0.2734079957008362
+      },
+      {
+        "lanes": 390048,
+        "ms": 0.34406399726867676
+      }
+    ],
+    "shuffled": [
+      {
+        "lanes": 2081472,
+        "ms": 1.1601920127868652
+      },
+      {
+        "lanes": 128480,
+        "ms": 0.1658879965543747
+      },
+      {
+        "lanes": 390048,
+        "ms": 0.32153600454330444
+      }
+    ]
+  },
+  "boundarySelection": "exact three-class GPU histogram and prefix scan, fixed tie order",
+  "scope": "Fresh physical rays to synchronized 1080p flux film, including selection. No swapchain or RGB shading."
+}
