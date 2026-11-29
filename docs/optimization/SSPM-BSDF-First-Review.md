@@ -40,4 +40,4 @@ PDF 方案与实测（历史归档：`SSPM-BSDF-Optimization-Plan-and-First-Revi
 
 8 秒相机消融视频（历史归档：`SSPM-BSDF-Comparison-8s.mp4`，未随源码分发）。中间仅改变相机 BSDF，不代表完整论文算法；录制帧率包含读回与磁盘开销。
 
-完整证据：`C:/Users/qingc/Documents/Codex/outputs/SSPM-BSDF-Restart-20261025`。
+本地归档：[实验记录与视频](../../output/CodexArchive/SSPM-BSDF-Restart-20261025)。

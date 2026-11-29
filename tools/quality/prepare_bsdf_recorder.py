@@ -1,12 +1,11 @@
 """Reuse the verified 8-second capture frontend without changing renderer code."""
 import hashlib
 import json
-from pathlib import Path
 import shutil
 
-from run_bsdf_restart import ROOT, DEFAULT_OUT
+from run_bsdf_restart import ARCHIVE_ROOT, DEFAULT_OUT, ROOT
 
-source = Path('C:/Users/qingc/Documents/Codex/outputs/SSPM-RT0-RT2-20261025/recorder')
+source = ARCHIVE_ROOT / 'SSPM-RT0-RT2-20261025/recorder'
 dest = DEFAULT_OUT / 'recorder'
 dest.mkdir(exist_ok=False)
 text = (source / 'HRenderApp.cpp').read_text(encoding='utf-8')

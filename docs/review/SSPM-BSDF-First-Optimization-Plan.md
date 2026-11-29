@@ -89,4 +89,4 @@ S3 还应优先比较稳定的光源采样索引：光子每帧按当前场景�
 - 相机消融：`Source/HRender/Shaders/SSPMRealtime/Camera.rt.slang`。
 - 现有失败记录：`docs/optimization/SSPM-Realtime-RT0-RT2-Review.md`。
 - 旧工程快照与迁移边界：`docs/migration/baseline/parameters.json`、`engine-customizations.json`。
-- 新测量输出：`C:/Users/qingc/Documents/Codex/outputs/SSPM-BSDF-Restart-20261025`。
+- 新测量输出：`output/CodexArchive/SSPM-BSDF-Restart-20261025`。

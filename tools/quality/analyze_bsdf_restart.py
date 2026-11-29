@@ -1,13 +1,12 @@
 """Fixed-exposure BSDF comparisons; retain unsuccessful modes and raw timing rows."""
 import csv
 import json
-from pathlib import Path
 import sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 from analyze_images import read, metrics, srgb, ROIS
-from run_bsdf_restart import DEFAULT_OUT, ROOT
+from run_bsdf_restart import ARCHIVE_ROOT, DEFAULT_OUT, ROOT
 
 MODES = ['original', 'native-single', 'legacy-single', 'transmission-single']
 OUT = DEFAULT_OUT
@@ -103,7 +102,7 @@ def main():
         if len(rows) == len(MODES):
             for k in ['emitted', 'stored', 'causticHits', 'globalHits', 'mainRaySegments']:
                 assert len({q['counters'][k] for q in rows}) == 1, f'Photon workload differs: {seed} {k}'
-    old = Path('C:/Users/qingc/Documents/Codex/outputs/SSPM-RT0-RT2-20261025/quality/rt1-quality-s1337/finalOutput.bin')
+    old = ARCHIVE_ROOT / 'SSPM-RT0-RT2-20261025/quality/rt1-quality-s1337/finalOutput.bin'
     new = OUT / 'quality/original-s1337/finalOutput.bin'
     if new.exists():
         delta = read(new) - read(old)

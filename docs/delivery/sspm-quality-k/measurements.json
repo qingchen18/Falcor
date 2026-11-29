@@ -1,0 +1,994 @@
+{
+  "publishedBaselineCommit": "b331aaf50b458b356e49d48977129722f4dd6ac4",
+  "configuration": {
+    "resolution": [
+      1920,
+      1080
+    ],
+    "photonPaths": 2600000,
+    "maxSegments": 24,
+    "NRD": false,
+    "lightingHistory": false,
+    "imageDenoising": false
+  },
+  "evidenceRoot": "E:/HRenderResults/SSPM-Quality-K-20261107",
+  "adapter": "NVIDIA GeForce RTX 4070 Laptop GPU",
+  "smallCamera": {
+    "position": [
+      0.984000027179718,
+      0.7378000020980835,
+      2.84089994430542
+    ],
+    "target": [
+      0.6787999868392944,
+      0.5142999887466431,
+      1.9151999950408936
+    ],
+    "focalLength": 66.0,
+    "aspectRatio": 1.7777777910232544,
+    "viewProjectionIndexedRows": [
+      [
+        2.9381792545318604,
+        -9.619153388484847e-06,
+        -0.9687051773071289,
+        -0.13916698098182678
+      ],
+      [
+        -0.3848792314529419,
+        5.360873699188232,
+        -1.1674304008483887,
+        -0.25997844338417053
+      ],
+      [
+        -0.3052275478839874,
+        -0.2235201597213745,
+        -0.9257833361625671,
+        2.995305061340332
+      ],
+      [
+        -0.3051970303058624,
+        -0.22349780797958374,
+        -0.925690770149231,
+        3.095005512237549
+      ]
+    ],
+    "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+  },
+  "largeCamera": {
+    "position": [
+      1.027899980545044,
+      0.7225000262260437,
+      0.4523000121116638
+    ],
+    "target": [
+      0.18310000002384186,
+      0.6000999808311462,
+      -0.06870000064373016
+    ],
+    "focalLength": 66.0,
+    "aspectRatio": 1.7777777910232544,
+    "viewProjectionIndexedRows": [
+      [
+        1.623964786529541,
+        0.0,
+        -2.633254051208496,
+        -0.4782525300979614
+      ],
+      [
+        -0.5729649066925049,
+        5.458649635314941,
+        -0.3533554971218109,
+        -3.195100784301758
+      ],
+      [
+        -0.8448381423950195,
+        -0.12240557372570038,
+        -0.5210235714912415,
+        1.0924960374832153
+      ],
+      [
+        -0.8447536826133728,
+        -0.12239333242177963,
+        -0.5209714770317078,
+        1.1923868656158447
+      ]
+    ],
+    "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+  },
+  "smallCameraVBuffer": {
+    "terminalHits": 1828463,
+    "misses": 245137,
+    "transmissionEvents": 1828463,
+    "reflectionEvents": 0,
+    "rejectedSamples": 0,
+    "maxDepth": 0,
+    "depthHits": 1828463,
+    "nonfinite": 0
+  },
+  "globalBaselineMaxAbsGJ": 4.470348358154297e-08,
+  "globalSeeds": [
+    1337,
+    2112,
+    4099,
+    7301
+  ],
+  "globalRegions": {
+    "boxFront": [
+      1000,
+      505,
+      1280,
+      792
+    ],
+    "boxSide": [
+      1365,
+      510,
+      1505,
+      800
+    ],
+    "wall": [
+      1070,
+      140,
+      1620,
+      370
+    ],
+    "floor": [
+      625,
+      640,
+      777,
+      843
+    ]
+  },
+  "global": {
+    "J512": {
+      "regions": {
+        "boxFront": {
+          "meanRGB": [
+            0.17882707134060025,
+            0.11915976510863222,
+            0.08370492420907491
+          ],
+          "seedSigmaChroma": 0.029686391353607178,
+          "nearChartFraction": 0.0
+        },
+        "boxSide": {
+          "meanRGB": [
+            0.06384644752708975,
+            0.09501402032288626,
+            0.03374424573766949
+          ],
+          "seedSigmaChroma": 0.02094929665327072,
+          "nearChartFraction": 0.0
+        },
+        "wall": {
+          "meanRGB": [
+            0.16760604080007127,
+            0.15444731006127868,
+            0.09825526618104972
+          ],
+          "seedSigmaChroma": 0.02076554112136364,
+          "nearChartFraction": 0.0
+        },
+        "floor": {
+          "meanRGB": [
+            0.19763931126152917,
+            0.15013486784847832,
+            0.09050077558378598
+          ],
+          "seedSigmaChroma": 0.01696888916194439,
+          "nearChartFraction": 0.0
+        }
+      },
+      "surfaceBoundary": {
+        "mode": 7,
+        "capacityPatches": 16384,
+        "scope": "Current-frame geometry-selected 8x8 receiver patches; real photon packets, no radiance history or image denoising.",
+        "projection": "six orthographic surface charts, sparse geometry only",
+        "matchedWorldBandwidth": true,
+        "matchedWorldIndirectBandwidth": false,
+        "separableWorldGlobalDensity": true,
+        "nearFieldSurfaceSupport": true,
+        "surfaceGlobal": true,
+        "globalSupportScale": 1.0,
+        "geometryValidatedGlobalSupport": true,
+        "causticFootprint": true,
+        "referenceAlignment": 3,
+        "worldFootprint": 2,
+        "fluxField": {
+          "resolution": 512,
+          "planes": 0,
+          "acceptedBeams": 0,
+          "fallbackColor": 0,
+          "fallbackPlane": 0,
+          "fallbackSupport": 0,
+          "storageBytes": 561866736,
+          "orientations": 8,
+          "rectanglesPerBeam": 5,
+          "cornerWritesPerAcceptedBeam": 20,
+          "fractionalCoverage": false,
+          "sourceFluxInsideAtlas": 0.0,
+          "fullAcceptedFlux": 0.0,
+          "integratedFieldFlux": 0.0,
+          "negativeFieldFlux": 0.0,
+          "fluxRelativeError": 0.0,
+          "scope": "J experimental five-rectangle kernel, eight quantized world directions, per-frame plane field; colored/unsupported beams fully fall back to G; no history or image denoising."
+        },
+        "beamReconstruction": "World-surface normalized optical kernel; perspective-correct rasterization; no screen-space axis cap or point/beam blend",
+        "beamStorageBytes": 166400032,
+        "beamRecordsRequested": 0,
+        "beamRecordsDrawn": 0,
+        "beamRecordsOverflow": 0,
+        "exactMonochromeFlux": {
+          "enabled": true,
+          "scalarRecords": 0,
+          "colorRecords": 0,
+          "fineDrawRecords": 0,
+          "wideDrawRecords": 0,
+          "extraBytes": 60813040
+        },
+        "beamVisibility": "Footprint overlap with per-pixel surface validation, independent of center visibility",
+        "surfaceGlobalPageBytes": 262144,
+        "nearDirectionResolution": 1024,
+        "minimumNearNarrowHalfCells": 0.0,
+        "nearNarrowPolicy": "World-space minimum support on compatible primary receivers; screen-space point fallback only on record overflow",
+        "nearFieldCameraPolicy": "first diffuse camera hit only; refracted and reflected paths retain V2",
+        "directionResolution": 512,
+        "planeSlotsPerTile": 8,
+        "chartCenterWorld": [
+          0.0,
+          0.9953830242156982,
+          0.0
+        ],
+        "chartSideWorld": 2.0293262004852295,
+        "chartCellSizeWorld": 0.003963527735322714,
+        "worldBandwidthMetric": "inverse local projection Jacobian diagonal; cell-integrated positive weights; bounded halo, minimum half cell",
+        "worldChartsActive": true,
+        "requestedPatches": 4149,
+        "planeSlotCollisions": 0,
+        "affectedTerminalPixels": 177717,
+        "capacityOverflow": 0,
+        "validReceiverCells": 175058,
+        "cellsWithPhotonFlux": 103220
+      }
+    },
+    "K": {
+      "regions": {
+        "boxFront": {
+          "meanRGB": [
+            0.17903186151129227,
+            0.11927648934286743,
+            0.0838166414516908
+          ],
+          "seedSigmaChroma": 0.008674286305904388,
+          "nearChartFraction": 1.0
+        },
+        "boxSide": {
+          "meanRGB": [
+            0.06380612356296919,
+            0.09511341026901575,
+            0.03378817149054883
+          ],
+          "seedSigmaChroma": 0.00792468711733818,
+          "nearChartFraction": 1.0
+        },
+        "wall": {
+          "meanRGB": [
+            0.16774706762019,
+            0.1546121440457968,
+            0.09834895653391014
+          ],
+          "seedSigmaChroma": 0.008771142922341824,
+          "nearChartFraction": 1.0
+        },
+        "floor": {
+          "meanRGB": [
+            0.19760175106036681,
+            0.1500127572786123,
+            0.0904738998407822
+          ],
+          "seedSigmaChroma": 0.010733531787991524,
+          "nearChartFraction": 1.0
+        }
+      },
+      "surfaceBoundary": {
+        "mode": 7,
+        "capacityPatches": 32768,
+        "scope": "Current-frame geometry-selected 8x8 receiver patches; real photon packets, no radiance history or image denoising.",
+        "projection": "six orthographic surface charts, sparse geometry only",
+        "matchedWorldBandwidth": true,
+        "matchedWorldIndirectBandwidth": false,
+        "separableWorldGlobalDensity": true,
+        "nearFieldSurfaceSupport": true,
+        "surfaceGlobal": true,
+        "globalRefractedSupport": true,
+        "geometryValidatedGlobalSupport": true,
+        "causticFootprint": true,
+        "referenceAlignment": 3,
+        "worldFootprint": 2,
+        "fluxField": {
+          "resolution": 512,
+          "planes": 0,
+          "acceptedBeams": 0,
+          "fallbackColor": 0,
+          "fallbackPlane": 0,
+          "fallbackSupport": 0,
+          "storageBytes": 561866736,
+          "orientations": 8,
+          "rectanglesPerBeam": 5,
+          "cornerWritesPerAcceptedBeam": 20,
+          "fractionalCoverage": false,
+          "sourceFluxInsideAtlas": 0.0,
+          "fullAcceptedFlux": 0.0,
+          "integratedFieldFlux": 0.0,
+          "negativeFieldFlux": 0.0,
+          "fluxRelativeError": 0.0,
+          "scope": "J experimental five-rectangle kernel, eight quantized world directions, per-frame plane field; colored/unsupported beams fully fall back to G; no history or image denoising."
+        },
+        "beamReconstruction": "World-surface normalized optical kernel; perspective-correct rasterization; no screen-space axis cap or point/beam blend",
+        "beamStorageBytes": 166400032,
+        "beamRecordsRequested": 0,
+        "beamRecordsDrawn": 0,
+        "beamRecordsOverflow": 0,
+        "exactMonochromeFlux": {
+          "enabled": true,
+          "scalarRecords": 0,
+          "colorRecords": 0,
+          "fineDrawRecords": 0,
+          "wideDrawRecords": 0,
+          "extraBytes": 60813040
+        },
+        "beamVisibility": "Footprint overlap with per-pixel surface validation, independent of center visibility",
+        "surfaceGlobalPageBytes": 524288,
+        "nearDirectionResolution": 1024,
+        "minimumNearNarrowHalfCells": 0.0,
+        "nearNarrowPolicy": "World-space minimum support on compatible primary receivers; screen-space point fallback only on record overflow",
+        "nearFieldCameraPolicy": "First diffuse hit and coherent transmitted terminals with matching primary receiver support",
+        "directionResolution": 512,
+        "planeSlotsPerTile": 8,
+        "chartCenterWorld": [
+          0.0,
+          0.9953830242156982,
+          0.0
+        ],
+        "chartSideWorld": 2.0293262004852295,
+        "chartCellSizeWorld": 0.003963527735322714,
+        "worldBandwidthMetric": "inverse local projection Jacobian diagonal; cell-integrated positive weights; bounded halo, minimum half cell",
+        "worldChartsActive": true,
+        "requestedPatches": 19243,
+        "planeSlotCollisions": 0,
+        "affectedTerminalPixels": 1827893,
+        "capacityOverflow": 0,
+        "validReceiverCells": 1081809,
+        "cellsWithPhotonFlux": 714796
+      }
+    },
+    "summary": {
+      "boxFront": {
+        "label": "小盒正面",
+        "sigmaReductionPct": 70.78026021222557,
+        "nearCoveragePct": 100.0,
+        "meanRGBChangePct": [
+          0.11451855088651097,
+          0.0979560794944545,
+          0.13346555614439648
+        ]
+      },
+      "boxSide": {
+        "label": "小盒侧面",
+        "sigmaReductionPct": 62.17206119852747,
+        "nearCoveragePct": 100.0,
+        "meanRGBChangePct": [
+          -0.06315772557814459,
+          0.10460555799209903,
+          0.13017257289087425
+        ]
+      },
+      "wall": {
+        "label": "后墙",
+        "sigmaReductionPct": 57.76106738043032,
+        "nearCoveragePct": 100.0,
+        "meanRGBChangePct": [
+          0.08414184801786018,
+          0.10672506012097127,
+          0.09535402681397631
+        ]
+      },
+      "floor": {
+        "label": "地面",
+        "sigmaReductionPct": 36.7458194490227,
+        "nearCoveragePct": 100.0,
+        "meanRGBChangePct": [
+          -0.019004418160850634,
+          -0.08133391770741571,
+          -0.02969669909502759
+        ]
+      }
+    }
+  },
+  "capacityPilot": {
+    "capacityPatches": 16384,
+    "requestedPatches": 19243,
+    "capacityOverflow": 2859
+  },
+  "caustic": {
+    "small": {
+      "G": {
+        "relativeL2RGB": 0.0,
+        "regions": {
+          "boxFront": {
+            "relativeL2Y": 0.0,
+            "relativeGradientL2Y": 0.0,
+            "meanY": 0.05352095887064934
+          },
+          "boxSide": {
+            "relativeL2Y": 0.0,
+            "relativeGradientL2Y": 0.0,
+            "meanY": 0.0007600551471114159
+          },
+          "wall": {
+            "relativeL2Y": 0.0,
+            "relativeGradientL2Y": 0.0,
+            "meanY": 0.11514870077371597
+          },
+          "floor": {
+            "relativeL2Y": 0.0,
+            "relativeGradientL2Y": 0.0,
+            "meanY": 0.3309711515903473
+          }
+        },
+        "surfaceBoundary": {
+          "mode": 7,
+          "capacityPatches": 16384,
+          "scope": "Current-frame geometry-selected 8x8 receiver patches; real photon packets, no radiance history or image denoising.",
+          "projection": "six orthographic surface charts, sparse geometry only",
+          "matchedWorldBandwidth": true,
+          "matchedWorldIndirectBandwidth": false,
+          "separableWorldGlobalDensity": true,
+          "nearFieldSurfaceSupport": true,
+          "surfaceGlobal": true,
+          "globalSupportScale": 1.0,
+          "geometryValidatedGlobalSupport": true,
+          "causticFootprint": true,
+          "referenceAlignment": 3,
+          "worldFootprint": 2,
+          "beamReconstruction": "World-surface normalized optical kernel; perspective-correct rasterization; no screen-space axis cap or point/beam blend",
+          "beamStorageBytes": 166400032,
+          "beamRecordsRequested": 1063428,
+          "beamRecordsDrawn": 1063428,
+          "beamRecordsOverflow": 0,
+          "exactMonochromeFlux": {
+            "enabled": true,
+            "scalarRecords": 1063428,
+            "colorRecords": 0,
+            "fineDrawRecords": 709826,
+            "wideDrawRecords": 670933,
+            "extraBytes": 60813040
+          },
+          "beamVisibility": "Footprint overlap with per-pixel surface validation, independent of center visibility",
+          "surfaceGlobalPageBytes": 262144,
+          "nearDirectionResolution": 1024,
+          "minimumNearNarrowHalfCells": 0.0,
+          "nearNarrowPolicy": "World-space minimum support on compatible primary receivers; screen-space point fallback only on record overflow",
+          "nearFieldCameraPolicy": "first diffuse camera hit only; refracted and reflected paths retain V2",
+          "directionResolution": 512,
+          "planeSlotsPerTile": 8,
+          "chartCenterWorld": [
+            0.0,
+            0.9953830242156982,
+            0.0
+          ],
+          "chartSideWorld": 2.0293262004852295,
+          "chartCellSizeWorld": 0.003963527735322714,
+          "worldBandwidthMetric": "inverse local projection Jacobian diagonal; cell-integrated positive weights; bounded halo, minimum half cell",
+          "worldChartsActive": true,
+          "requestedPatches": 4149,
+          "planeSlotCollisions": 0,
+          "affectedTerminalPixels": 177717,
+          "capacityOverflow": 0,
+          "validReceiverCells": 175058,
+          "cellsWithPhotonFlux": 56350
+        }
+      },
+      "J512": {
+        "relativeL2RGB": 0.07758526504039764,
+        "regions": {
+          "boxFront": {
+            "relativeL2Y": 0.08948838710784912,
+            "relativeGradientL2Y": 0.6481640902963028,
+            "meanY": 0.053438954055309296
+          },
+          "boxSide": {
+            "relativeL2Y": 0.3550126850605011,
+            "relativeGradientL2Y": 1.0764515666218553,
+            "meanY": 0.0007375800050795078
+          },
+          "wall": {
+            "relativeL2Y": 0.09104575961828232,
+            "relativeGradientL2Y": 0.7504849074446948,
+            "meanY": 0.11510631442070007
+          },
+          "floor": {
+            "relativeL2Y": 0.07574211806058884,
+            "relativeGradientL2Y": 0.5427437437860794,
+            "meanY": 0.3309904932975769
+          }
+        },
+        "surfaceBoundary": {
+          "mode": 7,
+          "capacityPatches": 16384,
+          "scope": "Current-frame geometry-selected 8x8 receiver patches; real photon packets, no radiance history or image denoising.",
+          "projection": "six orthographic surface charts, sparse geometry only",
+          "matchedWorldBandwidth": true,
+          "matchedWorldIndirectBandwidth": false,
+          "separableWorldGlobalDensity": true,
+          "nearFieldSurfaceSupport": true,
+          "surfaceGlobal": true,
+          "globalSupportScale": 1.0,
+          "geometryValidatedGlobalSupport": true,
+          "causticFootprint": true,
+          "referenceAlignment": 3,
+          "worldFootprint": 2,
+          "fluxField": {
+            "resolution": 512,
+            "planes": 13,
+            "acceptedBeams": 1063428,
+            "fallbackColor": 0,
+            "fallbackPlane": 0,
+            "fallbackSupport": 0,
+            "storageBytes": 561866736,
+            "orientations": 8,
+            "rectanglesPerBeam": 5,
+            "cornerWritesPerAcceptedBeam": 20,
+            "fractionalCoverage": false,
+            "sourceFluxInsideAtlas": 14.562292663526023,
+            "fullAcceptedFlux": 14.740883935664897,
+            "integratedFieldFlux": 14.562283867407979,
+            "negativeFieldFlux": 1.7660533806071286e-06,
+            "fluxRelativeError": 6.040338734401737e-07,
+            "scope": "J experimental five-rectangle kernel, eight quantized world directions, per-frame plane field; colored/unsupported beams fully fall back to G; no history or image denoising."
+          },
+          "beamReconstruction": "World-surface normalized optical kernel; perspective-correct rasterization; no screen-space axis cap or point/beam blend",
+          "beamStorageBytes": 166400032,
+          "beamRecordsRequested": 1063428,
+          "beamRecordsDrawn": 1063428,
+          "beamRecordsOverflow": 0,
+          "exactMonochromeFlux": {
+            "enabled": true,
+            "scalarRecords": 1063428,
+            "colorRecords": 0,
+            "fineDrawRecords": 0,
+            "wideDrawRecords": 0,
+            "extraBytes": 60813040
+          },
+          "beamVisibility": "Footprint overlap with per-pixel surface validation, independent of center visibility",
+          "surfaceGlobalPageBytes": 262144,
+          "nearDirectionResolution": 1024,
+          "minimumNearNarrowHalfCells": 0.0,
+          "nearNarrowPolicy": "World-space minimum support on compatible primary receivers; screen-space point fallback only on record overflow",
+          "nearFieldCameraPolicy": "first diffuse camera hit only; refracted and reflected paths retain V2",
+          "directionResolution": 512,
+          "planeSlotsPerTile": 8,
+          "chartCenterWorld": [
+            0.0,
+            0.9953830242156982,
+            0.0
+          ],
+          "chartSideWorld": 2.0293262004852295,
+          "chartCellSizeWorld": 0.003963527735322714,
+          "worldBandwidthMetric": "inverse local projection Jacobian diagonal; cell-integrated positive weights; bounded halo, minimum half cell",
+          "worldChartsActive": true,
+          "requestedPatches": 4149,
+          "planeSlotCollisions": 0,
+          "affectedTerminalPixels": 177717,
+          "capacityOverflow": 0,
+          "validReceiverCells": 175058,
+          "cellsWithPhotonFlux": 56350
+        }
+      },
+      "K-caustic": {
+        "relativeL2RGB": 0.05917271226644516,
+        "regions": {
+          "boxFront": {
+            "relativeL2Y": 0.08752486854791641,
+            "relativeGradientL2Y": 0.6268109304346704,
+            "meanY": 0.05346393957734108
+          },
+          "boxSide": {
+            "relativeL2Y": 0.36182156205177307,
+            "relativeGradientL2Y": 1.1207769081666208,
+            "meanY": 0.0007389681413769722
+          },
+          "wall": {
+            "relativeL2Y": 0.07301008701324463,
+            "relativeGradientL2Y": 0.6445694890910396,
+            "meanY": 0.11515146493911743
+          },
+          "floor": {
+            "relativeL2Y": 0.05358433350920677,
+            "relativeGradientL2Y": 0.3915492539286138,
+            "meanY": 0.3309529721736908
+          }
+        },
+        "surfaceBoundary": {
+          "mode": 7,
+          "capacityPatches": 16384,
+          "scope": "Current-frame geometry-selected 8x8 receiver patches; real photon packets, no radiance history or image denoising.",
+          "projection": "six orthographic surface charts, sparse geometry only",
+          "matchedWorldBandwidth": true,
+          "matchedWorldIndirectBandwidth": false,
+          "separableWorldGlobalDensity": true,
+          "nearFieldSurfaceSupport": true,
+          "surfaceGlobal": true,
+          "globalSupportScale": 1.0,
+          "geometryValidatedGlobalSupport": true,
+          "causticFootprint": true,
+          "referenceAlignment": 3,
+          "worldFootprint": 2,
+          "fluxField": {
+            "resolution": 512,
+            "planes": 13,
+            "acceptedBeams": 1063428,
+            "fallbackColor": 0,
+            "fallbackPlane": 0,
+            "fallbackSupport": 0,
+            "storageBytes": 561866736,
+            "orientations": 8,
+            "rectanglesPerBeam": 5,
+            "cornerWritesPerAcceptedBeam": 80,
+            "fractionalCoverage": true,
+            "sourceFluxInsideAtlas": 14.564449102254002,
+            "fullAcceptedFlux": 14.740883948397823,
+            "integratedFieldFlux": 14.564468524235714,
+            "negativeFieldFlux": 2.249493401474082e-06,
+            "fluxRelativeError": 1.333519831435377e-06,
+            "scope": "J experimental five-rectangle kernel, eight quantized world directions, per-frame plane field; colored/unsupported beams fully fall back to G; no history or image denoising."
+          },
+          "beamReconstruction": "World-surface normalized optical kernel; perspective-correct rasterization; no screen-space axis cap or point/beam blend",
+          "beamStorageBytes": 166400032,
+          "beamRecordsRequested": 1063428,
+          "beamRecordsDrawn": 1063428,
+          "beamRecordsOverflow": 0,
+          "exactMonochromeFlux": {
+            "enabled": true,
+            "scalarRecords": 1063428,
+            "colorRecords": 0,
+            "fineDrawRecords": 0,
+            "wideDrawRecords": 0,
+            "extraBytes": 60813040
+          },
+          "beamVisibility": "Footprint overlap with per-pixel surface validation, independent of center visibility",
+          "surfaceGlobalPageBytes": 262144,
+          "nearDirectionResolution": 1024,
+          "minimumNearNarrowHalfCells": 0.0,
+          "nearNarrowPolicy": "World-space minimum support on compatible primary receivers; screen-space point fallback only on record overflow",
+          "nearFieldCameraPolicy": "first diffuse camera hit only; refracted and reflected paths retain V2",
+          "directionResolution": 512,
+          "planeSlotsPerTile": 8,
+          "chartCenterWorld": [
+            0.0,
+            0.9953830242156982,
+            0.0
+          ],
+          "chartSideWorld": 2.0293262004852295,
+          "chartCellSizeWorld": 0.003963527735322714,
+          "worldBandwidthMetric": "inverse local projection Jacobian diagonal; cell-integrated positive weights; bounded halo, minimum half cell",
+          "worldChartsActive": true,
+          "requestedPatches": 4149,
+          "planeSlotCollisions": 0,
+          "affectedTerminalPixels": 177717,
+          "capacityOverflow": 0,
+          "validReceiverCells": 175058,
+          "cellsWithPhotonFlux": 56350
+        }
+      }
+    },
+    "large": {
+      "G": {
+        "relativeL2RGB": 0.0,
+        "regions": {
+          "boxSide": {
+            "relativeL2Y": 0.0,
+            "relativeGradientL2Y": 0.0,
+            "meanY": 0.04064321517944336
+          },
+          "wall": {
+            "relativeL2Y": 0.0,
+            "relativeGradientL2Y": 0.0,
+            "meanY": 0.15144138038158417
+          }
+        },
+        "surfaceBoundary": {
+          "mode": 7,
+          "capacityPatches": 16384,
+          "scope": "Current-frame geometry-selected 8x8 receiver patches; real photon packets, no radiance history or image denoising.",
+          "projection": "six orthographic surface charts, sparse geometry only",
+          "matchedWorldBandwidth": true,
+          "matchedWorldIndirectBandwidth": false,
+          "separableWorldGlobalDensity": true,
+          "nearFieldSurfaceSupport": true,
+          "surfaceGlobal": true,
+          "globalRefractedSupport": false,
+          "geometryValidatedGlobalSupport": true,
+          "causticFootprint": true,
+          "referenceAlignment": 3,
+          "worldFootprint": 2,
+          "beamReconstruction": "World-surface normalized optical kernel; perspective-correct rasterization; no screen-space axis cap or point/beam blend",
+          "beamStorageBytes": 166400032,
+          "beamRecordsRequested": 157686,
+          "beamRecordsDrawn": 157686,
+          "beamRecordsOverflow": 0,
+          "exactMonochromeFlux": {
+            "enabled": true,
+            "scalarRecords": 157686,
+            "colorRecords": 0,
+            "fineDrawRecords": 48754,
+            "wideDrawRecords": 134740,
+            "extraBytes": 60813040
+          },
+          "beamVisibility": "Footprint overlap with per-pixel surface validation, independent of center visibility",
+          "surfaceGlobalPageBytes": 262144,
+          "nearDirectionResolution": 1024,
+          "minimumNearNarrowHalfCells": 0.0,
+          "nearNarrowPolicy": "World-space minimum support on compatible primary receivers; screen-space point fallback only on record overflow",
+          "nearFieldCameraPolicy": "first diffuse camera hit only; refracted and reflected paths retain V2",
+          "directionResolution": 512,
+          "planeSlotsPerTile": 8,
+          "chartCenterWorld": [
+            0.0,
+            0.9953830242156982,
+            0.0
+          ],
+          "chartSideWorld": 2.0293262004852295,
+          "chartCellSizeWorld": 0.003963527735322714,
+          "worldBandwidthMetric": "inverse local projection Jacobian diagonal; cell-integrated positive weights; bounded halo, minimum half cell",
+          "worldChartsActive": true,
+          "requestedPatches": 6597,
+          "planeSlotCollisions": 0,
+          "affectedTerminalPixels": 2071112,
+          "capacityOverflow": 0,
+          "validReceiverCells": 389148,
+          "cellsWithPhotonFlux": 0
+        }
+      },
+      "J512": {
+        "relativeL2RGB": 0.13030125200748444,
+        "regions": {
+          "boxSide": {
+            "relativeL2Y": 0.21384119987487793,
+            "relativeGradientL2Y": 0.9085157392477491,
+            "meanY": 0.040600311011075974
+          },
+          "wall": {
+            "relativeL2Y": 0.1436842530965805,
+            "relativeGradientL2Y": 0.7159632131696335,
+            "meanY": 0.15164153277873993
+          }
+        },
+        "surfaceBoundary": {
+          "mode": 7,
+          "capacityPatches": 16384,
+          "scope": "Current-frame geometry-selected 8x8 receiver patches; real photon packets, no radiance history or image denoising.",
+          "projection": "six orthographic surface charts, sparse geometry only",
+          "matchedWorldBandwidth": true,
+          "matchedWorldIndirectBandwidth": false,
+          "separableWorldGlobalDensity": true,
+          "nearFieldSurfaceSupport": true,
+          "surfaceGlobal": true,
+          "globalRefractedSupport": false,
+          "geometryValidatedGlobalSupport": true,
+          "causticFootprint": true,
+          "referenceAlignment": 3,
+          "worldFootprint": 2,
+          "fluxField": {
+            "resolution": 512,
+            "planes": 7,
+            "acceptedBeams": 157686,
+            "fallbackColor": 0,
+            "fallbackPlane": 0,
+            "fallbackSupport": 0,
+            "storageBytes": 561866736,
+            "orientations": 8,
+            "rectanglesPerBeam": 5,
+            "cornerWritesPerAcceptedBeam": 20,
+            "fractionalCoverage": false,
+            "sourceFluxInsideAtlas": 2.1470337242353708,
+            "fullAcceptedFlux": 2.227187098469585,
+            "integratedFieldFlux": 2.1470332482721126,
+            "negativeFieldFlux": 1.0072987749692573e-06,
+            "fluxRelativeError": 2.2168410899517013e-07,
+            "scope": "J experimental five-rectangle kernel, eight quantized world directions, per-frame plane field; colored/unsupported beams fully fall back to G; no history or image denoising."
+          },
+          "beamReconstruction": "World-surface normalized optical kernel; perspective-correct rasterization; no screen-space axis cap or point/beam blend",
+          "beamStorageBytes": 166400032,
+          "beamRecordsRequested": 157686,
+          "beamRecordsDrawn": 157686,
+          "beamRecordsOverflow": 0,
+          "exactMonochromeFlux": {
+            "enabled": true,
+            "scalarRecords": 157686,
+            "colorRecords": 0,
+            "fineDrawRecords": 0,
+            "wideDrawRecords": 0,
+            "extraBytes": 60813040
+          },
+          "beamVisibility": "Footprint overlap with per-pixel surface validation, independent of center visibility",
+          "surfaceGlobalPageBytes": 262144,
+          "nearDirectionResolution": 1024,
+          "minimumNearNarrowHalfCells": 0.0,
+          "nearNarrowPolicy": "World-space minimum support on compatible primary receivers; screen-space point fallback only on record overflow",
+          "nearFieldCameraPolicy": "first diffuse camera hit only; refracted and reflected paths retain V2",
+          "directionResolution": 512,
+          "planeSlotsPerTile": 8,
+          "chartCenterWorld": [
+            0.0,
+            0.9953830242156982,
+            0.0
+          ],
+          "chartSideWorld": 2.0293262004852295,
+          "chartCellSizeWorld": 0.003963527735322714,
+          "worldBandwidthMetric": "inverse local projection Jacobian diagonal; cell-integrated positive weights; bounded halo, minimum half cell",
+          "worldChartsActive": true,
+          "requestedPatches": 6597,
+          "planeSlotCollisions": 0,
+          "affectedTerminalPixels": 2071112,
+          "capacityOverflow": 0,
+          "validReceiverCells": 389148,
+          "cellsWithPhotonFlux": 0
+        }
+      },
+      "K-caustic": {
+        "relativeL2RGB": 0.10485999286174774,
+        "regions": {
+          "boxSide": {
+            "relativeL2Y": 0.21369564533233643,
+            "relativeGradientL2Y": 0.9070810334802343,
+            "meanY": 0.0406225211918354
+          },
+          "wall": {
+            "relativeL2Y": 0.10701638460159302,
+            "relativeGradientL2Y": 0.6108493570128509,
+            "meanY": 0.15149834752082825
+          }
+        },
+        "surfaceBoundary": {
+          "mode": 7,
+          "capacityPatches": 16384,
+          "scope": "Current-frame geometry-selected 8x8 receiver patches; real photon packets, no radiance history or image denoising.",
+          "projection": "six orthographic surface charts, sparse geometry only",
+          "matchedWorldBandwidth": true,
+          "matchedWorldIndirectBandwidth": false,
+          "separableWorldGlobalDensity": true,
+          "nearFieldSurfaceSupport": true,
+          "surfaceGlobal": true,
+          "globalRefractedSupport": false,
+          "geometryValidatedGlobalSupport": true,
+          "causticFootprint": true,
+          "referenceAlignment": 3,
+          "worldFootprint": 2,
+          "fluxField": {
+            "resolution": 512,
+            "planes": 7,
+            "acceptedBeams": 157686,
+            "fallbackColor": 0,
+            "fallbackPlane": 0,
+            "fallbackSupport": 0,
+            "storageBytes": 561866736,
+            "orientations": 8,
+            "rectanglesPerBeam": 5,
+            "cornerWritesPerAcceptedBeam": 80,
+            "fractionalCoverage": true,
+            "sourceFluxInsideAtlas": 2.1474976600147784,
+            "fullAcceptedFlux": 2.227187098702416,
+            "integratedFieldFlux": 2.1474996303630673,
+            "negativeFieldFlux": 9.792766031632595e-07,
+            "fluxRelativeError": 9.175089340760749e-07,
+            "scope": "Five-rectangle kernel with fractional cell overlap, eight world directions, per-frame plane field; colored/unsupported beams fall back to G."
+          },
+          "beamReconstruction": "World-surface normalized optical kernel; perspective-correct rasterization; no screen-space axis cap or point/beam blend",
+          "beamStorageBytes": 166400032,
+          "beamRecordsRequested": 157686,
+          "beamRecordsDrawn": 157686,
+          "beamRecordsOverflow": 0,
+          "exactMonochromeFlux": {
+            "enabled": true,
+            "scalarRecords": 157686,
+            "colorRecords": 0,
+            "fineDrawRecords": 0,
+            "wideDrawRecords": 0,
+            "extraBytes": 60813040
+          },
+          "beamVisibility": "Footprint overlap with per-pixel surface validation, independent of center visibility",
+          "surfaceGlobalPageBytes": 262144,
+          "nearDirectionResolution": 1024,
+          "minimumNearNarrowHalfCells": 0.0,
+          "nearNarrowPolicy": "World-space minimum support on compatible primary receivers; screen-space point fallback only on record overflow",
+          "nearFieldCameraPolicy": "first diffuse camera hit only; refracted and reflected paths retain V2",
+          "directionResolution": 512,
+          "planeSlotsPerTile": 8,
+          "chartCenterWorld": [
+            0.0,
+            0.9953830242156982,
+            0.0
+          ],
+          "chartSideWorld": 2.0293262004852295,
+          "chartCellSizeWorld": 0.003963527735322714,
+          "worldBandwidthMetric": "inverse local projection Jacobian diagonal; cell-integrated positive weights; bounded halo, minimum half cell",
+          "worldChartsActive": true,
+          "requestedPatches": 6597,
+          "planeSlotCollisions": 0,
+          "affectedTerminalPixels": 2071112,
+          "capacityOverflow": 0,
+          "validReceiverCells": 389148,
+          "cellsWithPhotonFlux": 0
+        }
+      }
+    }
+  },
+  "performance": {
+    "front-J512-timing": {
+      "samples": 36,
+      "stagesMeanMs": {
+        "clearMs": 0.18722133333333332,
+        "traceDepositMs": 17.611918222222226,
+        "resolveMs": 0.3510613333333333,
+        "densityMs": 11.955143111111111,
+        "projectionMs": 0.7362844444444444,
+        "composeMs": 8.533333333333334e-05,
+        "receiverCoverageMs": 1.6441173333333334
+      },
+      "sspmMeanMs": 32.48583111111112,
+      "scatterMeanMs": 5.431950222222222
+    },
+    "front-K-timing": {
+      "samples": 36,
+      "stagesMeanMs": {
+        "clearMs": 0.19097599999999998,
+        "traceDepositMs": 23.154574222222223,
+        "resolveMs": 0.33231644444444447,
+        "densityMs": 23.39282488888889,
+        "projectionMs": 0.7807146666666667,
+        "composeMs": 2.8444444444444444e-05,
+        "receiverCoverageMs": 3.919786666666667
+      },
+      "sspmMeanMs": 51.77122133333334,
+      "scatterMeanMs": 15.30168888888889
+    },
+    "small-J512-timing": {
+      "samples": 36,
+      "stagesMeanMs": {
+        "clearMs": 0.1838933333333333,
+        "traceDepositMs": 18.11703466666667,
+        "resolveMs": 0.5377991111111112,
+        "densityMs": 8.913464888888889,
+        "projectionMs": 1.323719111111111,
+        "composeMs": 5.688888888888889e-05,
+        "receiverCoverageMs": 1.5321884444444442
+      },
+      "sspmMeanMs": 30.608156444444447,
+      "scatterMeanMs": 2.6951111111111103
+    },
+    "small-K-timing": {
+      "samples": 36,
+      "stagesMeanMs": {
+        "clearMs": 0.17851733333333333,
+        "traceDepositMs": 19.578055111111112,
+        "resolveMs": 0.5255964444444444,
+        "densityMs": 13.982407111111108,
+        "projectionMs": 1.4020551111111113,
+        "composeMs": 0.00011377777777777778,
+        "receiverCoverageMs": 4.905073777777777
+      },
+      "sspmMeanMs": 40.571818666666665,
+      "scatterMeanMs": 6.794751999999999
+    }
+  },
+  "timingSource": "e032579ef5c7f8ab86bddeb4800d9cb381159a3229fbac1b04d3f4b123be6b11",
+  "surfacePayloadMiB": {
+    "J512": 912.5277442932129,
+    "K": 961.5277442932129
+  },
+  "windowLaunch": {
+    "frames": 48,
+    "mode": "K with both options",
+    "report": "E:/HRenderResults/SSPM-Quality-K-20261107/window-K.json"
+  }
+}

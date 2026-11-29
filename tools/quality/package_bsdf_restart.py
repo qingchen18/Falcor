@@ -1,6 +1,5 @@
 """Package the measured BSDF restart, including failed controls, for mobile review."""
 import json
-from pathlib import Path
 from statistics import median
 from xml.sax.saxutils import escape
 
@@ -11,8 +10,9 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image, PageBreak
 
-ROOT = Path('D:/Thesis/HRenderNew')
-OUT = Path('C:/Users/qingc/Documents/Codex/outputs/SSPM-BSDF-Restart-20261025')
+from run_bsdf_restart import DEFAULT_OUT, ROOT
+
+OUT = DEFAULT_OUT
 DATA = json.loads((OUT / 'analysis/metrics.json').read_text(encoding='utf-8'))
 SUMMARY = DATA['summary']
 assert all(r['seedCount'] == 3 and r['profileRepeatCount'] == 3 for r in SUMMARY.values())

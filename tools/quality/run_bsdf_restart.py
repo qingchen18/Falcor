@@ -8,7 +8,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 RUNTIME = ROOT / 'build/windows-vs2022/bin/Release'
-DEFAULT_OUT = Path('C:/Users/qingc/Documents/Codex/outputs/SSPM-BSDF-Restart-20261025')
+ARCHIVE_ROOT = ROOT / 'output/CodexArchive'
+DEFAULT_OUT = ARCHIVE_ROOT / 'SSPM-BSDF-Restart-20261025'
 MODES = {
     'original': ['--renderer', 'sspm-realtime', '--realtime-mode', '0', '--realtime-camera-policy', '0'],
     'legacy-single': ['--renderer', 'sspm-realtime', '--realtime-mode', '0', '--realtime-camera-policy', '1'],

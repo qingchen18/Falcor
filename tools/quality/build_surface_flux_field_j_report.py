@@ -121,7 +121,7 @@ def collect():
          'target': [.6788, .5143, 1.9152], 'up': [.0003, 1, .0009],
          'issue': 'Small box and walls show coarse colored patches; caustic detail weak.'},
         {'source': 'E:/BuildTmp/codex-clipboard-82461f67-7125-4918-a228-2beef3073468.png',
-         'file': 'user-large-box.jpg', 'position': [1.0279, .7225, -.4523],
+         'file': 'user-large-box.jpg', 'position': [1.0279, .7225, .4523],
          'target': [.1831, .6001, -.0687], 'up': [0, 1, 0],
          'issue': 'Large box and wall fine caustics excessively soft.'},
     ]

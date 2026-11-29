@@ -61,6 +61,6 @@ RT2 有效足迹中大量样本达到最大支持域限制，复杂水面局部�
 - 光子查询：`Source/HRender/Shaders/SSPMRealtime/GatherFast.cs.slang`、`Gather.cs.slang`。
 - 像素原因与输出合成：`Source/HRender/Shaders/SSPMRealtime/Compose.cs.slang`。
 - 旧修改：`D:/Thesis/HRender/Falcor/Source/Falcor/Rendering/Materials/BxDF.slang`，介质采样的 `lobeSample = 0.1f`。
-- 测量程序：`tests/hrender/analyze_realtime_review.py`；原始图、原因图和参数位于 `C:/Users/qingc/Documents/Codex/outputs/SSPM-RT0-RT2-20261025`。
+- 测量程序：`tests/hrender/analyze_realtime_review.py`；原始图、原因图和参数位于 `output/CodexArchive/SSPM-RT0-RT2-20261025`。
 
 本文件是修复计划。B0 分支级路径记录和 B1 多界面分支队列尚未实现；已有的是 RT0-RT2 原型及当前像素级诊断，二者不能混同。

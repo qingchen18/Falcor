@@ -37,7 +37,7 @@ GPU 为三次交错运行分位数的中位值；256 帧、warmup 32，沿用同
 
 `tools/run-sspm-realtime.ps1 -Mode Raw|Stratified|Footprints`；足迹模式是显式实验。
 
-证据：`C:\Users\qingc\Documents\Codex\outputs\SSPM-RT0-RT2-20261025`。`analysis/review-metrics.json`、`analysis/final-summary.json`、`performance/*/result.json`、CSV、HDR、PNG、6 段 8 秒视频及原始录屏帧均保存。
+本地归档：[RT0–RT2 实验记录](../../output/CodexArchive/SSPM-RT0-RT2-20261025)。保留了指标、最终 HDR、截图和编码视频。迁移和删除项见归档清单。
 
 PDF 评审（历史归档：`SSPM-Realtime-RT0-RT2-Review.pdf`，未随源码分发）。
 
