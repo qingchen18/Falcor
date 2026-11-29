@@ -1,0 +1,51 @@
+{
+  "20": {
+    "relativeL2HalfVsFull": 0.0003832735623963253,
+    "relativeL2IndependentHalves": 0.0007665471247926506,
+    "meanY": 4.569333819939409,
+    "meanYChangeOnDoubling": -1.85381636836901e-05,
+    "seconds": 29.729040799999893,
+    "referenceConvergedAt1Percent": true,
+    "roi": [
+      1180,
+      750,
+      1288,
+      858
+    ],
+    "cameraRayMaxError": 4.83643776694187e-08,
+    "spp": 8192,
+    "relativeL2": {
+      "pixel": 0.44247272655015796,
+      "density-filtered": 0.017153132586523904
+    }
+  },
+  "21": {
+    "relativeL2HalfVsFull": 0.0003852994031821579,
+    "relativeL2IndependentHalves": 0.0007705988063643158,
+    "meanY": 4.58206052971671,
+    "meanYChangeOnDoubling": -4.1997080722278035e-05,
+    "seconds": 29.556065599999783,
+    "referenceConvergedAt1Percent": true,
+    "roi": [
+      1186,
+      752,
+      1294,
+      860
+    ],
+    "cameraRayMaxError": 4.6853499857668623e-08,
+    "spp": 8192,
+    "relativeL2": {
+      "pixel": 0.43222531004726455,
+      "density-filtered": 0.018851250534849807
+    }
+  },
+  "reprojected": {
+    "matched": 11281,
+    "normalizedBy": "reference frame-20 RGB L2",
+    "referenceChange": 0.05494877853431525,
+    "relativeTemporalError": {
+      "pixel": 0.05542006941454047,
+      "density-filtered": 0.004557920678754364
+    }
+  }
+}

@@ -1,0 +1,230 @@
+{
+  "phase": "window-motion",
+  "modes": [
+    "density-filtered"
+  ],
+  "resolution": [
+    1920,
+    1080
+  ],
+  "photonCount": 2600000,
+  "maxBounces": 24,
+  "warmupFrames": 12,
+  "seeds": [
+    1337
+  ],
+  "workMode": 48,
+  "executableSha256": "8d34e256b73ae3c6161addbe0831130745ec0f6da3cbe0017f09cdbe627e3adf",
+  "shaderSha256": "26105c7b08e0467c96805ba3f2f1d38655900d70cc5160a27a37c64d0f17f088",
+  "includeSha256": {
+    "ScreenFootprintGroups.slangh": "eec78b2dce6b67debb1cfa615b388d5bb3cac9e4a32f5a71e454d2c5eafc58f1",
+    "ScreenFootprintTiles.slangh": "d6200aa18740a7a0c1aa687b27ccb390ae8291baebdd0f3de95f1da2007b202d",
+    "ScreenFootprintBands.slangh": "60272731fcab83e521511772f3bae2488d8739a7669c004ed995841860a2549f"
+  },
+  "cases": {
+    "front-1-1337": {
+      "density-filtered": {
+        "camera": {
+          "position": [
+            -1.0326298252039123e-06,
+            0.9909440279006958,
+            6.2687859535217285
+          ],
+          "target": [
+            -0.2811591923236847,
+            0.9909440279006958,
+            5.309120178222656
+          ],
+          "focalLength": 66.0,
+          "aspectRatio": 1.7777777910232544,
+          "viewProjectionIndexedRows": [
+            [
+              2.968954086303711,
+              0.0,
+              -0.869829535484314,
+              5.452777862548828
+            ],
+            [
+              0.0,
+              5.500000476837158,
+              0.0,
+              -5.450192928314209
+            ],
+            [
+              -0.281185120344162,
+              0.0,
+              -0.9597577452659607,
+              5.916505813598633
+            ],
+            [
+              -0.281156986951828,
+              0.0,
+              -0.9596617817878723,
+              6.015913963317871
+            ]
+          ],
+          "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+        },
+        "scanline": {
+          "mode": 12,
+          "beams": 1157162,
+          "nativeAtomic": true,
+          "maxRunPixels": 0,
+          "bufferBytes": 404902364,
+          "diagnostics": false,
+          "kernel": "projected parabolic ellipses on receiver-separated screen sampling grids",
+          "fullDraws": 3712,
+          "coarseDraws": 1256881,
+          "coloredFootprints": false,
+          "atlasBytes": 249639040,
+          "screenPlanesCapacity": 16,
+          "bandSamplesPerRadius": 1.5,
+          "prefilteredTwoPixelGrid": true
+        },
+        "frameMs": {
+          "p50": 33.61620000032417,
+          "p95": 37.684750000335036,
+          "p99": 39.24270399980742
+        },
+        "medianFps": 29.74756218699189,
+        "sampleCount": 83
+      }
+    },
+    "near-1-1337": {
+      "density-filtered": {
+        "camera": {
+          "position": [
+            0.9994950890541077,
+            0.7115852236747742,
+            0.19787125289440155
+          ],
+          "target": [
+            0.0713353157043457,
+            0.5403322577476501,
+            -0.1325792819261551
+          ],
+          "focalLength": 66.0,
+          "aspectRatio": 1.7777777910232544,
+          "viewProjectionIndexedRows": [
+            [
+              1.0602484941482544,
+              -0.14514771103858948,
+              -2.902773380279541,
+              -0.38205283880233765
+            ],
+            [
+              -0.7984767556190491,
+              5.412601470947266,
+              -0.5622934103012085,
+              -2.9421920776367188
+            ],
+            [
+              -0.9282498955726624,
+              -0.17126959562301636,
+              -0.3304826319217682,
+              1.0150370597839355
+            ],
+            [
+              -0.9281570911407471,
+              -0.17125247418880463,
+              -0.33044958114624023,
+              1.1149356365203857
+            ]
+          ],
+          "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+        },
+        "scanline": {
+          "mode": 12,
+          "beams": 153755,
+          "nativeAtomic": true,
+          "maxRunPixels": 0,
+          "bufferBytes": 404902364,
+          "diagnostics": false,
+          "kernel": "projected parabolic ellipses on receiver-separated screen sampling grids",
+          "fullDraws": 8236,
+          "coarseDraws": 183480,
+          "coloredFootprints": false,
+          "atlasBytes": 249639040,
+          "screenPlanesCapacity": 16,
+          "bandSamplesPerRadius": 1.5,
+          "prefilteredTwoPixelGrid": true
+        },
+        "frameMs": {
+          "p50": 25.929899999937334,
+          "p95": 28.26132000036523,
+          "p99": 30.62749600028836
+        },
+        "medianFps": 38.56551702869725,
+        "sampleCount": 83
+      }
+    },
+    "lens-1-1337": {
+      "density-filtered": {
+        "camera": {
+          "position": [
+            2.4800000190734863,
+            3.049999952316284,
+            3.339996099472046
+          ],
+          "target": [
+            -0.825883150100708,
+            0.5199999809265137,
+            0.12997150421142578
+          ],
+          "focalLength": 66.0,
+          "aspectRatio": 1.7777777910232544,
+          "viewProjectionIndexedRows": [
+            [
+              2.1551952362060547,
+              0.0,
+              -2.2195541858673096,
+              2.068418502807617
+            ],
+            [
+              -1.8990731239318848,
+              4.821115493774414,
+              -1.844006896018982,
+              -3.835724115371704
+            ],
+            [
+              -0.6289395093917847,
+              -0.4813288450241089,
+              -0.6107025742530823,
+              4.967557430267334
+            ],
+            [
+              -0.6288766264915466,
+              -0.48128071427345276,
+              -0.6106414794921875,
+              5.067060470581055
+            ]
+          ],
+          "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+        },
+        "scanline": {
+          "mode": 12,
+          "beams": 1517118,
+          "nativeAtomic": true,
+          "maxRunPixels": 0,
+          "bufferBytes": 404902364,
+          "diagnostics": false,
+          "kernel": "projected parabolic ellipses on receiver-separated screen sampling grids",
+          "fullDraws": 9,
+          "coarseDraws": 961105,
+          "coloredFootprints": false,
+          "atlasBytes": 249639040,
+          "screenPlanesCapacity": 16,
+          "bandSamplesPerRadius": 1.5,
+          "prefilteredTwoPixelGrid": true
+        },
+        "frameMs": {
+          "p50": 19.86269999997603,
+          "p95": 20.91841999981625,
+          "p99": 21.312397999954555
+        },
+        "medianFps": 50.34562269989512,
+        "sampleCount": 83
+      }
+    }
+  }
+}

@@ -1,0 +1,553 @@
+{
+  "phase": "motion",
+  "modes": [
+    "pixel",
+    "density-filtered"
+  ],
+  "resolution": [
+    1920,
+    1080
+  ],
+  "photonCount": 2600000,
+  "maxBounces": 24,
+  "warmupFrames": 12,
+  "seeds": [
+    1337
+  ],
+  "workMode": 48,
+  "executableSha256": "8d34e256b73ae3c6161addbe0831130745ec0f6da3cbe0017f09cdbe627e3adf",
+  "shaderSha256": "26105c7b08e0467c96805ba3f2f1d38655900d70cc5160a27a37c64d0f17f088",
+  "includeSha256": {
+    "ScreenFootprintGroups.slangh": "eec78b2dce6b67debb1cfa615b388d5bb3cac9e4a32f5a71e454d2c5eafc58f1",
+    "ScreenFootprintTiles.slangh": "d6200aa18740a7a0c1aa687b27ccb390ae8291baebdd0f3de95f1da2007b202d",
+    "ScreenFootprintBands.slangh": "60272731fcab83e521511772f3bae2488d8739a7669c004ed995841860a2549f"
+  },
+  "cases": {
+    "near-1-1337": {
+      "pixel": {
+        "camera": {
+          "position": [
+            0.9994950890541077,
+            0.7115852236747742,
+            0.6478713154792786
+          ],
+          "target": [
+            0.16845780611038208,
+            0.5403322577476501,
+            0.11867302656173706
+          ],
+          "focalLength": 66.0,
+          "aspectRatio": 1.7777777910232544,
+          "viewProjectionIndexedRows": [
+            [
+              1.6660194396972656,
+              -0.029619554057717323,
+              -2.606682300567627,
+              0.044693298637866974
+            ],
+            [
+              -0.7657371163368225,
+              5.418493270874023,
+              -0.5509786605834961,
+              -2.7334060668945312
+            ],
+            [
+              -0.8311197757720947,
+              -0.1712699681520462,
+              -0.5292508602142334,
+              1.195449709892273
+            ],
+            [
+              -0.8310366868972778,
+              -0.17125284671783447,
+              -0.5291979312896729,
+              1.2953301668167114
+            ]
+          ],
+          "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+        },
+        "scanline": {
+          "mode": 1,
+          "beams": 173625,
+          "nativeAtomic": false,
+          "maxRunPixels": 0,
+          "bufferBytes": 49766400,
+          "diagnostics": false,
+          "kernel": "projected compact parabolic ellipse at pixel centers"
+        }
+      },
+      "density-filtered": {
+        "camera": {
+          "position": [
+            0.9994950890541077,
+            0.7115852236747742,
+            0.6478713154792786
+          ],
+          "target": [
+            0.16845780611038208,
+            0.5403322577476501,
+            0.11867302656173706
+          ],
+          "focalLength": 66.0,
+          "aspectRatio": 1.7777777910232544,
+          "viewProjectionIndexedRows": [
+            [
+              1.6660194396972656,
+              -0.029619554057717323,
+              -2.606682300567627,
+              0.044693298637866974
+            ],
+            [
+              -0.7657371163368225,
+              5.418493270874023,
+              -0.5509786605834961,
+              -2.7334060668945312
+            ],
+            [
+              -0.8311197757720947,
+              -0.1712699681520462,
+              -0.5292508602142334,
+              1.195449709892273
+            ],
+            [
+              -0.8310366868972778,
+              -0.17125284671783447,
+              -0.5291979312896729,
+              1.2953301668167114
+            ]
+          ],
+          "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+        },
+        "scanline": {
+          "mode": 12,
+          "beams": 173625,
+          "nativeAtomic": true,
+          "maxRunPixels": 0,
+          "bufferBytes": 404902364,
+          "diagnostics": false,
+          "kernel": "projected parabolic ellipses on receiver-separated screen sampling grids",
+          "fullDraws": 3491,
+          "coarseDraws": 217666,
+          "coloredFootprints": false,
+          "atlasBytes": 249639040,
+          "screenPlanesCapacity": 16,
+          "bandSamplesPerRadius": 1.5,
+          "prefilteredTwoPixelGrid": true
+        }
+      },
+      "frames": {
+        "1": {
+          "display": {
+            "relativeL2": 0.02836531586945057,
+            "controlMeanY": 0.4889989651595537,
+            "candidateMeanY": 0.48891162169726526,
+            "p95AbsDeltaY": 0.005631639089584329,
+            "newNearBlackPixels": 0
+          }
+        },
+        "8": {
+          "display": {
+            "relativeL2": 0.03874941170215607,
+            "controlMeanY": 0.4832420069832173,
+            "candidateMeanY": 0.48309161172735476,
+            "p95AbsDeltaY": 0.0054171231412889174,
+            "newNearBlackPixels": 0
+          }
+        },
+        "9": {
+          "display": {
+            "relativeL2": 0.033649295568466187,
+            "controlMeanY": 0.4826300311360288,
+            "candidateMeanY": 0.4824392352646146,
+            "p95AbsDeltaY": 0.005411852621138065,
+            "newNearBlackPixels": 0
+          }
+        },
+        "14": {
+          "display": {
+            "relativeL2": 0.03032395802438259,
+            "controlMeanY": 0.47922987685540536,
+            "candidateMeanY": 0.47910950323832974,
+            "p95AbsDeltaY": 0.005371171413361988,
+            "newNearBlackPixels": 0
+          }
+        },
+        "15": {
+          "display": {
+            "relativeL2": 0.030838292092084885,
+            "controlMeanY": 0.4785874369382195,
+            "candidateMeanY": 0.47850057143913033,
+            "p95AbsDeltaY": 0.005372766254544305,
+            "newNearBlackPixels": 0
+          }
+        },
+        "20": {
+          "display": {
+            "relativeL2": 0.03796162083745003,
+            "controlMeanY": 0.4758304573189571,
+            "candidateMeanY": 0.47567653000381077,
+            "p95AbsDeltaY": 0.005339531016945735,
+            "newNearBlackPixels": 0
+          }
+        },
+        "21": {
+          "display": {
+            "relativeL2": 0.03437512740492821,
+            "controlMeanY": 0.47524125561635705,
+            "candidateMeanY": 0.4751746857725388,
+            "p95AbsDeltaY": 0.005282549706101482,
+            "newNearBlackPixels": 0
+          }
+        },
+        "22": {
+          "display": {
+            "relativeL2": 0.03437512740492821,
+            "controlMeanY": 0.47524125561103087,
+            "candidateMeanY": 0.4751746858531112,
+            "p95AbsDeltaY": 0.005282533285021788,
+            "newNearBlackPixels": 0
+          }
+        }
+      },
+      "motion": {
+        "box": {
+          "matchedPoints": 64,
+          "movingFramePairs": [
+            [
+              8,
+              9
+            ],
+            [
+              14,
+              15
+            ],
+            [
+              20,
+              21
+            ]
+          ],
+          "movingP95AbsDeltaY": {
+            "pixel": 0.0006160905489801636,
+            "density-filtered": 0.00371329842652343
+          },
+          "movingResidualVsControlP95": {
+            "pixel": 0.0,
+            "density-filtered": 0.0036222773812468576
+          },
+          "adjacentP95AbsDeltaY": {
+            "pixel": 0.0007985696578852059,
+            "density-filtered": 0.005518398704559765
+          },
+          "adjacentResidualVsControlP95": {
+            "pixel": 0.0,
+            "density-filtered": 0.005458889510285008
+          },
+          "stoppedP95AbsDeltaY": {
+            "pixel": 4.3726804399568425e-10,
+            "density-filtered": 2.764174028557773e-08
+          }
+        },
+        "wall": {
+          "matchedPoints": 3024,
+          "movingFramePairs": [
+            [
+              8,
+              9
+            ],
+            [
+              14,
+              15
+            ],
+            [
+              20,
+              21
+            ]
+          ],
+          "movingP95AbsDeltaY": {
+            "pixel": 0.0004139503840554498,
+            "density-filtered": 0.0018135090046225012
+          },
+          "movingResidualVsControlP95": {
+            "pixel": 0.0,
+            "density-filtered": 0.0018633667448695527
+          },
+          "adjacentP95AbsDeltaY": {
+            "pixel": 0.0004799520656058347,
+            "density-filtered": 0.0019688089058498585
+          },
+          "adjacentResidualVsControlP95": {
+            "pixel": 0.0,
+            "density-filtered": 0.0019815444884546812
+          },
+          "stoppedP95AbsDeltaY": {
+            "pixel": 4.679689144526644e-09,
+            "density-filtered": 1.8026436662821332e-08
+          }
+        },
+        "floor": {
+          "matchedPoints": 264,
+          "movingFramePairs": [
+            [
+              8,
+              9
+            ],
+            [
+              14,
+              15
+            ],
+            [
+              20,
+              21
+            ]
+          ],
+          "movingP95AbsDeltaY": {
+            "pixel": 0.000889742295153452,
+            "density-filtered": 0.004132976042905451
+          },
+          "movingResidualVsControlP95": {
+            "pixel": 0.0,
+            "density-filtered": 0.0042068812261986275
+          },
+          "adjacentP95AbsDeltaY": {
+            "pixel": 0.0005965467052747807,
+            "density-filtered": 0.00394856941196135
+          },
+          "adjacentResidualVsControlP95": {
+            "pixel": 0.0,
+            "density-filtered": 0.004347227121894886
+          },
+          "stoppedP95AbsDeltaY": {
+            "pixel": 9.992228905408833e-09,
+            "density-filtered": 3.648579456339007e-08
+          }
+        }
+      }
+    },
+    "lens-1-1337": {
+      "pixel": {
+        "camera": {
+          "position": [
+            2.4800000190734863,
+            3.049999952316284,
+            3.78999924659729
+          ],
+          "target": [
+            -0.02637195587158203,
+            0.5199999809265137,
+            -0.07666850090026855
+          ],
+          "focalLength": 66.0,
+          "aspectRatio": 1.7777777910232544,
+          "viewProjectionIndexedRows": [
+            [
+              2.5960686206817627,
+              0.0,
+              -1.6827704906463623,
+              -0.06055167317390442
+            ],
+            [
+              -1.43979811668396,
+              4.821113109588623,
+              -2.221226930618286,
+              -2.715247869491577
+            ],
+            [
+              -0.47683456540107727,
+              -0.4813297390937805,
+              -0.7356293201446533,
+              5.338630199432373
+            ],
+            [
+              -0.47678688168525696,
+              -0.4812816083431244,
+              -0.7355557680130005,
+              5.438096046447754
+            ]
+          ],
+          "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+        },
+        "scanline": {
+          "mode": 1,
+          "beams": 1649698,
+          "nativeAtomic": false,
+          "maxRunPixels": 0,
+          "bufferBytes": 49766400,
+          "diagnostics": false,
+          "kernel": "projected compact parabolic ellipse at pixel centers"
+        }
+      },
+      "density-filtered": {
+        "camera": {
+          "position": [
+            2.4800000190734863,
+            3.049999952316284,
+            3.78999924659729
+          ],
+          "target": [
+            -0.02637195587158203,
+            0.5199999809265137,
+            -0.07666850090026855
+          ],
+          "focalLength": 66.0,
+          "aspectRatio": 1.7777777910232544,
+          "viewProjectionIndexedRows": [
+            [
+              2.5960686206817627,
+              0.0,
+              -1.6827704906463623,
+              -0.06055167317390442
+            ],
+            [
+              -1.43979811668396,
+              4.821113109588623,
+              -2.221226930618286,
+              -2.715247869491577
+            ],
+            [
+              -0.47683456540107727,
+              -0.4813297390937805,
+              -0.7356293201446533,
+              5.338630199432373
+            ],
+            [
+              -0.47678688168525696,
+              -0.4812816083431244,
+              -0.7355557680130005,
+              5.438096046447754
+            ]
+          ],
+          "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+        },
+        "scanline": {
+          "mode": 12,
+          "beams": 1649698,
+          "nativeAtomic": true,
+          "maxRunPixels": 0,
+          "bufferBytes": 404902364,
+          "diagnostics": false,
+          "kernel": "projected parabolic ellipses on receiver-separated screen sampling grids",
+          "fullDraws": 11,
+          "coarseDraws": 978688,
+          "coloredFootprints": false,
+          "atlasBytes": 249639040,
+          "screenPlanesCapacity": 16,
+          "bandSamplesPerRadius": 1.5,
+          "prefilteredTwoPixelGrid": true
+        }
+      },
+      "frames": {
+        "1": {
+          "display": {
+            "relativeL2": 0.5780563354492188,
+            "controlMeanY": 0.12691195620384071,
+            "candidateMeanY": 0.12691522843104985,
+            "p95AbsDeltaY": 0.00038543343544003713,
+            "newNearBlackPixels": 0
+          }
+        },
+        "8": {
+          "display": {
+            "relativeL2": 0.6134960055351257,
+            "controlMeanY": 0.12405603048123388,
+            "candidateMeanY": 0.12405948640210852,
+            "p95AbsDeltaY": 0.0003855079412460294,
+            "newNearBlackPixels": 0
+          }
+        },
+        "9": {
+          "display": {
+            "relativeL2": 0.6048393249511719,
+            "controlMeanY": 0.12364180942010956,
+            "candidateMeanY": 0.12364304766886629,
+            "p95AbsDeltaY": 0.0003859627991914721,
+            "newNearBlackPixels": 0
+          }
+        },
+        "14": {
+          "display": {
+            "relativeL2": 0.5582817196846008,
+            "controlMeanY": 0.12156548699442903,
+            "candidateMeanY": 0.12156476859776828,
+            "p95AbsDeltaY": 0.00038641933351754934,
+            "newNearBlackPixels": 0
+          }
+        },
+        "15": {
+          "display": {
+            "relativeL2": 0.5673057436943054,
+            "controlMeanY": 0.12116071262752812,
+            "candidateMeanY": 0.12115997802223336,
+            "p95AbsDeltaY": 0.00038659572601313085,
+            "newNearBlackPixels": 0
+          }
+        },
+        "20": {
+          "display": {
+            "relativeL2": 0.5466485619544983,
+            "controlMeanY": 0.11928907869211952,
+            "candidateMeanY": 0.11928569949860902,
+            "p95AbsDeltaY": 0.00038683805614709785,
+            "newNearBlackPixels": 2
+          }
+        },
+        "21": {
+          "display": {
+            "relativeL2": 0.5304920673370361,
+            "controlMeanY": 0.11894970929928714,
+            "candidateMeanY": 0.11895029076569436,
+            "p95AbsDeltaY": 0.0003854971379041724,
+            "newNearBlackPixels": 0
+          }
+        },
+        "22": {
+          "display": {
+            "relativeL2": 0.5304921865463257,
+            "controlMeanY": 0.11894970918137385,
+            "candidateMeanY": 0.11895029127575783,
+            "p95AbsDeltaY": 0.0003855044022202485,
+            "newNearBlackPixels": 0
+          }
+        }
+      },
+      "motion": {
+        "focus": {
+          "matchedPoints": 576,
+          "movingFramePairs": [
+            [
+              8,
+              9
+            ],
+            [
+              14,
+              15
+            ],
+            [
+              20,
+              21
+            ]
+          ],
+          "movingP95AbsDeltaY": {
+            "pixel": 0.0028049025350903333,
+            "density-filtered": 0.1153232077859174
+          },
+          "movingResidualVsControlP95": {
+            "pixel": 0.0,
+            "density-filtered": 0.11812660982466397
+          },
+          "adjacentP95AbsDeltaY": {
+            "pixel": 0.0015930150053908854,
+            "density-filtered": 0.11364174295305896
+          },
+          "adjacentResidualVsControlP95": {
+            "pixel": 0.0,
+            "density-filtered": 0.11360286158328581
+          },
+          "stoppedP95AbsDeltaY": {
+            "pixel": 7.322517514563032e-07,
+            "density-filtered": 7.411090419129351e-07
+          }
+        }
+      }
+    }
+  }
+}

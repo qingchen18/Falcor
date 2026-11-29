@@ -1,0 +1,796 @@
+{
+  "stage": "SSPM game S2 camera and composition",
+  "renderer": "sspm-game",
+  "photonAlgorithmsMigrated": true,
+  "vrEnabled": false,
+  "success": true,
+  "sceneLoads": 1,
+  "resizeEvents": 1,
+  "samplingMode": 0,
+  "denoise": false,
+  "seed": 1337,
+  "photonCount": 2600000,
+  "adapter": "NVIDIA GeForce RTX 4070 Laptop GPU",
+  "scene": "D:/Thesis/HRenderNew/data/HRender/scenes/caustic-benchmarks/lens-focus.pyscene",
+  "materialCount": 2,
+  "enableGlobal": true,
+  "enableCaustic": true,
+  "vbuffer": {
+    "terminalHits": 1419811,
+    "misses": 652809,
+    "transmissionEvents": 607416,
+    "reflectionEvents": 9093,
+    "rejectedSamples": 0,
+    "maxDepth": 980,
+    "depthHits": 1451354,
+    "nonfinite": 0
+  },
+  "photonMaxBounces": 24,
+  "photonSequence": 2,
+  "cutawayCamera": false,
+  "cutawayEnclosureInstances": 0,
+  "gameS2": {
+    "cameraPolicy": 1,
+    "weightedCamera": true,
+    "freshPhotonsEveryFrame": true,
+    "imageDenoising": false,
+    "radianceHistory": false,
+    "normalization": "C1 world receiver area and actual light quotas; Lambert calibration candidate",
+    "consistentTransport": true,
+    "adaptiveGuide": true,
+    "surfaceGlobal": true,
+    "causticFootprint": true,
+    "referenceAlignment": 3,
+    "worldFootprint": 2,
+    "structuredCaustics": 0,
+    "fluxField": 0,
+    "fluxFieldFractional": false,
+    "fluxFieldMode": 0,
+    "causticScanline": 12,
+    "terminalFluxField": false,
+    "cacheReceiverGeometry": true,
+    "photonWorkMode": 48,
+    "photonSplitDepth": 6,
+    "photonTailPolicy": 0,
+    "photonTailRetention": 0.5,
+    "photonTraceOnly": false,
+    "globalRefractedSupport": true,
+    "globalPageHalo": true,
+    "diagnosticBeamScale": 1.0,
+    "beamAggregation": false,
+    "receiverModel": "PBRTDiffuse Lambert; arrival independent of continuation",
+    "photonTransport": "native BSDF probabilities; importance/flux weights",
+    "cameraApproximation": "ideal Standard transmission plus TIR; radiance weight; non-TIR reflection omitted; native fallback"
+  },
+  "photonNoiseReduction": {
+    "globalRetention": 1.0,
+    "rouletteMode": 3,
+    "stratifiedEmission": false,
+    "emissionScope": "original emission PDF; actual per-light photon quotas",
+    "kernel": "World-surface caustic kernel and circle/pixel area integral; geometry-restricted Global",
+    "splitEstimate": true,
+    "indirectRadiusPixels": 7,
+    "depositMode": 0,
+    "densityMode": 0,
+    "traceMode": 0,
+    "fastDensity": false,
+    "surfaceFlux": true,
+    "smoothGlobal": true,
+    "surfaceBoundary": 7,
+    "radiometricContract": "incoming photon flux / world receiver area; albedo/pi and camera throughput once",
+    "photonSeed": 1337,
+    "pathSequence": "Full-path digitally shifted 32D Sobol; independent pilot shift and hashed tail",
+    "imageDenoising": false,
+    "radianceHistory": false
+  },
+  "sspmSurfaceResources": {
+    "payloadBytes": 641686992,
+    "textures": [
+      {
+        "name": "sspmGameSurfaceStatus",
+        "width": 1,
+        "height": 1,
+        "bytes": 4
+      },
+      {
+        "name": "sspmGameReceiverOwners",
+        "width": 1,
+        "height": 1,
+        "bytes": 4
+      },
+      {
+        "name": "sspmGameRareOwners",
+        "width": 1,
+        "height": 1,
+        "bytes": 4
+      },
+      {
+        "name": "sspmGameSecondaryFlux",
+        "width": 1,
+        "height": 1,
+        "bytes": 16
+      },
+      {
+        "name": "sspmGameSecondaryFinal",
+        "width": 1,
+        "height": 1,
+        "bytes": 16
+      },
+      {
+        "name": "sspmGameIndirectHorizontal",
+        "width": 1920,
+        "height": 1080,
+        "bytes": 33177600
+      },
+      {
+        "name": "sspmGameDirectHorizontal",
+        "width": 1920,
+        "height": 1080,
+        "bytes": 33177600
+      },
+      {
+        "name": "beamMonoFine",
+        "width": 1920,
+        "height": 1080,
+        "bytes": 8294400
+      },
+      {
+        "name": "beamMonoCoarse",
+        "width": 480,
+        "height": 270,
+        "bytes": 518400
+      }
+    ],
+    "scope": "Optional surface resources only; excludes driver alignment, deferred release and shader caches."
+  },
+  "lightLayout": {
+    "enabled": false,
+    "builds": 1,
+    "reuses": 0,
+    "scope": "Exact emitter indices and integer quotas only; current-frame scene values and photons are never reused."
+  },
+  "sspmPhotonDiagnostics": {
+    "enabled": false,
+    "available": false,
+    "categories": null
+  },
+  "surfaceBoundary": {
+    "mode": 7,
+    "capacityPatches": 32768,
+    "scope": "Current-frame geometry-selected 8x8 receiver patches; real photon packets, no radiance history or image denoising.",
+    "projection": "six orthographic surface charts, sparse geometry only",
+    "matchedWorldBandwidth": true,
+    "matchedWorldIndirectBandwidth": false,
+    "separableWorldGlobalDensity": true,
+    "nearFieldSurfaceSupport": true,
+    "surfaceGlobal": true,
+    "globalRefractedSupport": true,
+    "globalPageHalo": true,
+    "geometryValidatedGlobalSupport": true,
+    "causticFootprint": true,
+    "referenceAlignment": 3,
+    "worldFootprint": 2,
+    "receiverGeometryCache": {
+      "reusedPages": 8897,
+      "rebuiltPages": 0,
+      "generation": 1
+    },
+    "photonInlineTrace": false,
+    "photonReordering": false,
+    "planarGlobalNativeAtomic": false,
+    "photonContinuation": {
+      "queued": 29603,
+      "continuedInPlace": 0,
+      "capacity": 2437504
+    },
+    "causticScanline": {
+      "mode": 12,
+      "beams": 1657893,
+      "nativeAtomic": true,
+      "maxRunPixels": 0,
+      "bufferBytes": 404902364,
+      "diagnostics": false,
+      "kernel": "projected parabolic ellipses on receiver-separated screen sampling grids",
+      "fullDraws": 11,
+      "coarseDraws": 965991,
+      "coloredFootprints": false,
+      "atlasBytes": 249639040,
+      "screenPlanesCapacity": 16,
+      "bandSamplesPerRadius": 1.5,
+      "prefilteredTwoPixelGrid": true
+    },
+    "beamReconstruction": "Directly visible plane, normalized parabolic kernel at pixel centers",
+    "beamStorageBytes": 166400032,
+    "beamRecordsRequested": 1657893,
+    "beamRecordsDrawn": 1657893,
+    "beamRecordsOverflow": 0,
+    "beamVisibility": "Footprint overlap with per-pixel surface validation, independent of center visibility",
+    "surfaceGlobalPageBytes": 524288,
+    "nearDirectionResolution": 1024,
+    "minimumNearNarrowHalfCells": 0.0,
+    "nearNarrowPolicy": "World-space minimum support on compatible primary receivers; screen-space point fallback only on record overflow",
+    "nearFieldCameraPolicy": "First diffuse hit and coherent transmitted terminals with matching primary receiver support",
+    "directionResolution": 512,
+    "planeSlotsPerTile": 8,
+    "chartCenterWorld": [
+      0.0,
+      0.7099999785423279,
+      0.0
+    ],
+    "chartSideWorld": 4.8480000495910645,
+    "chartCellSizeWorld": 0.009468750096857548,
+    "worldBandwidthMetric": "inverse local projection Jacobian diagonal; cell-integrated positive weights; bounded halo, minimum half cell",
+    "worldChartsActive": true,
+    "requestedPatches": 9050,
+    "planeSlotCollisions": 0,
+    "affectedTerminalPixels": 1402270,
+    "capacityOverflow": 0,
+    "validReceiverCells": 560114,
+    "cellsWithPhotonFlux": 209708
+  },
+  "sspmNearGuiding": {
+    "enabled": true,
+    "pilotRays": 162496,
+    "mainRays": 2437504,
+    "requestedTotalRays": 2600000,
+    "actualTotalRays": 2600000,
+    "directionBinsPerLight": 4096,
+    "adaptiveMixture": true,
+    "viewIndependentProposal": true,
+    "guideMixtureWeight": 0.75,
+    "scope": "Independent current-frame pilot, no deposits; main photons divide by complete mixture PDF; no lighting history.",
+    "lights": [
+      {
+        "lightID": 0,
+        "pilotHits": 28632,
+        "occupiedBins": 884,
+        "validCdf": true,
+        "cdfFingerprint": "12964648668717245728",
+        "specularPrefixHits": 28632,
+        "directHits": 111126,
+        "guideMixtureWeight": 0.75,
+        "model": "specular prefix"
+      }
+    ],
+    "validReceiverSamples": 22092,
+    "weightedNearDemand": 0.33436023332019754
+  },
+  "globalComponent": 0,
+  "gameScatter": {
+    "mode": 0,
+    "cellSize": 0.05000000074505806,
+    "scope": "Current-frame directional strata; original PDFs and BSDF weights; no radiance history"
+  },
+  "sspm": {
+    "generatedFrames": 96,
+    "frameSinceReset": 96,
+    "dispatchedPhotons": 2449408,
+    "allocatedPhotons": 2437504,
+    "analyticPhotons": 2437504,
+    "emissivePhotons": 0,
+    "launchedPhotons": null,
+    "eligiblePhotons": null,
+    "causticHits": null,
+    "globalHits": null,
+    "screenDeposits": null,
+    "invalidProjection": null,
+    "invalidSample": null,
+    "depthRejected": null,
+    "independentArrivals": null,
+    "recoveredArrivals": null,
+    "surfaceRejected": null,
+    "secondaryDeposits": null,
+    "statisticsMode": 0,
+    "statisticsAvailable": false,
+    "sparseDeposits": null
+  },
+  "gameSurface": {
+    "mode": 0,
+    "independentDeposit": false,
+    "independentDepositCompiled": true,
+    "fusedGameComposition": true,
+    "normalThreshold": 0.949999988079071,
+    "kernelSupport": "Direct/caustic 7x7; separate surface-restricted indirect support",
+    "receiverMetadata": "current frame existing depth hit and terminal geometry, no corner rays",
+    "fallbackLayers": 0,
+    "sparseCapacity": 0,
+    "sparseAllocated": 0,
+    "sparseOverflow": 0
+  },
+  "referenceFilmMean": {
+    "enabled": false,
+    "samples": 0,
+    "signal": "finalOutput"
+  },
+  "performance": {
+    "gpuProfiling": false,
+    "synchronousBenchmarkReadback": false,
+    "warmupFrames": 8,
+    "timingFrames": [],
+    "sceneUpdateTimingFrames": [],
+    "appFrameIntervals": [
+      {
+        "completedFrame": 1,
+        "appFrameMs": 9171.76339999969
+      },
+      {
+        "completedFrame": 2,
+        "appFrameMs": 27.237700000114273
+      },
+      {
+        "completedFrame": 3,
+        "appFrameMs": 23.469200000363344
+      },
+      {
+        "completedFrame": 4,
+        "appFrameMs": 20.685600000433624
+      },
+      {
+        "completedFrame": 5,
+        "appFrameMs": 21.079199999803677
+      },
+      {
+        "completedFrame": 6,
+        "appFrameMs": 23.007499999948777
+      },
+      {
+        "completedFrame": 7,
+        "appFrameMs": 20.775699999830977
+      },
+      {
+        "completedFrame": 8,
+        "appFrameMs": 22.662700000182667
+      },
+      {
+        "completedFrame": 9,
+        "appFrameMs": 21.21679999982007
+      },
+      {
+        "completedFrame": 10,
+        "appFrameMs": 22.0233999998527
+      },
+      {
+        "completedFrame": 11,
+        "appFrameMs": 21.15830000002461
+      },
+      {
+        "completedFrame": 12,
+        "appFrameMs": 21.935900000244146
+      },
+      {
+        "completedFrame": 13,
+        "appFrameMs": 20.680499999798485
+      },
+      {
+        "completedFrame": 14,
+        "appFrameMs": 20.78079999955662
+      },
+      {
+        "completedFrame": 15,
+        "appFrameMs": 19.561899999644083
+      },
+      {
+        "completedFrame": 16,
+        "appFrameMs": 17.778800000087358
+      },
+      {
+        "completedFrame": 17,
+        "appFrameMs": 20.106599999962782
+      },
+      {
+        "completedFrame": 18,
+        "appFrameMs": 18.446799999765062
+      },
+      {
+        "completedFrame": 19,
+        "appFrameMs": 18.79800000006071
+      },
+      {
+        "completedFrame": 20,
+        "appFrameMs": 18.27580000008311
+      },
+      {
+        "completedFrame": 21,
+        "appFrameMs": 17.90640000035637
+      },
+      {
+        "completedFrame": 22,
+        "appFrameMs": 19.618199999968056
+      },
+      {
+        "completedFrame": 23,
+        "appFrameMs": 19.05299999998533
+      },
+      {
+        "completedFrame": 24,
+        "appFrameMs": 17.669500000010885
+      },
+      {
+        "completedFrame": 25,
+        "appFrameMs": 19.20849999987695
+      },
+      {
+        "completedFrame": 26,
+        "appFrameMs": 18.675199999961478
+      },
+      {
+        "completedFrame": 27,
+        "appFrameMs": 17.91620000039984
+      },
+      {
+        "completedFrame": 28,
+        "appFrameMs": 20.376299999952607
+      },
+      {
+        "completedFrame": 29,
+        "appFrameMs": 17.57519999955548
+      },
+      {
+        "completedFrame": 30,
+        "appFrameMs": 19.371899999896414
+      },
+      {
+        "completedFrame": 31,
+        "appFrameMs": 18.242199999804143
+      },
+      {
+        "completedFrame": 32,
+        "appFrameMs": 19.355999999788764
+      },
+      {
+        "completedFrame": 33,
+        "appFrameMs": 18.73619999969378
+      },
+      {
+        "completedFrame": 34,
+        "appFrameMs": 18.891200000325625
+      },
+      {
+        "completedFrame": 35,
+        "appFrameMs": 17.973799999708717
+      },
+      {
+        "completedFrame": 36,
+        "appFrameMs": 18.64709999972547
+      },
+      {
+        "completedFrame": 37,
+        "appFrameMs": 17.56459999978688
+      },
+      {
+        "completedFrame": 38,
+        "appFrameMs": 18.202999999630265
+      },
+      {
+        "completedFrame": 39,
+        "appFrameMs": 18.528100000366976
+      },
+      {
+        "completedFrame": 40,
+        "appFrameMs": 17.564900000252237
+      },
+      {
+        "completedFrame": 41,
+        "appFrameMs": 18.349099999795726
+      },
+      {
+        "completedFrame": 42,
+        "appFrameMs": 18.146299999898474
+      },
+      {
+        "completedFrame": 43,
+        "appFrameMs": 18.227999999908207
+      },
+      {
+        "completedFrame": 44,
+        "appFrameMs": 17.713799999910407
+      },
+      {
+        "completedFrame": 45,
+        "appFrameMs": 18.468700000084937
+      },
+      {
+        "completedFrame": 46,
+        "appFrameMs": 18.116700000064156
+      },
+      {
+        "completedFrame": 47,
+        "appFrameMs": 17.808100000365812
+      },
+      {
+        "completedFrame": 48,
+        "appFrameMs": 19.2442999996274
+      },
+      {
+        "completedFrame": 49,
+        "appFrameMs": 19.29329999984475
+      },
+      {
+        "completedFrame": 50,
+        "appFrameMs": 17.762499999662396
+      },
+      {
+        "completedFrame": 51,
+        "appFrameMs": 17.581000000063796
+      },
+      {
+        "completedFrame": 52,
+        "appFrameMs": 17.94530000006489
+      },
+      {
+        "completedFrame": 53,
+        "appFrameMs": 19.463700000414974
+      },
+      {
+        "completedFrame": 54,
+        "appFrameMs": 17.59459999993851
+      },
+      {
+        "completedFrame": 55,
+        "appFrameMs": 17.185699999572535
+      },
+      {
+        "completedFrame": 56,
+        "appFrameMs": 17.329700000118464
+      },
+      {
+        "completedFrame": 57,
+        "appFrameMs": 19.023599999854923
+      },
+      {
+        "completedFrame": 58,
+        "appFrameMs": 17.795900000237452
+      },
+      {
+        "completedFrame": 59,
+        "appFrameMs": 18.543700000009267
+      },
+      {
+        "completedFrame": 60,
+        "appFrameMs": 17.117700000198965
+      },
+      {
+        "completedFrame": 61,
+        "appFrameMs": 19.205399999918882
+      },
+      {
+        "completedFrame": 62,
+        "appFrameMs": 18.22879999963334
+      },
+      {
+        "completedFrame": 63,
+        "appFrameMs": 17.643299999690498
+      },
+      {
+        "completedFrame": 64,
+        "appFrameMs": 18.13419999962207
+      },
+      {
+        "completedFrame": 65,
+        "appFrameMs": 16.731400000026042
+      },
+      {
+        "completedFrame": 66,
+        "appFrameMs": 17.41310000033991
+      },
+      {
+        "completedFrame": 67,
+        "appFrameMs": 18.778499999825726
+      },
+      {
+        "completedFrame": 68,
+        "appFrameMs": 16.609799999969255
+      },
+      {
+        "completedFrame": 69,
+        "appFrameMs": 17.31709999967279
+      },
+      {
+        "completedFrame": 70,
+        "appFrameMs": 18.413699999655364
+      },
+      {
+        "completedFrame": 71,
+        "appFrameMs": 17.505200000414334
+      },
+      {
+        "completedFrame": 72,
+        "appFrameMs": 18.23690000037459
+      },
+      {
+        "completedFrame": 73,
+        "appFrameMs": 18.077099999572965
+      },
+      {
+        "completedFrame": 74,
+        "appFrameMs": 18.61430000008113
+      },
+      {
+        "completedFrame": 75,
+        "appFrameMs": 16.98579999992944
+      },
+      {
+        "completedFrame": 76,
+        "appFrameMs": 17.035300000316056
+      },
+      {
+        "completedFrame": 77,
+        "appFrameMs": 19.52199999959703
+      },
+      {
+        "completedFrame": 78,
+        "appFrameMs": 18.832599999768718
+      },
+      {
+        "completedFrame": 79,
+        "appFrameMs": 17.342199999802688
+      },
+      {
+        "completedFrame": 80,
+        "appFrameMs": 17.379699999764853
+      },
+      {
+        "completedFrame": 81,
+        "appFrameMs": 18.68689999992057
+      },
+      {
+        "completedFrame": 82,
+        "appFrameMs": 18.39689999997063
+      },
+      {
+        "completedFrame": 83,
+        "appFrameMs": 16.96910000009666
+      },
+      {
+        "completedFrame": 84,
+        "appFrameMs": 18.309099999896716
+      },
+      {
+        "completedFrame": 85,
+        "appFrameMs": 16.443499999695632
+      },
+      {
+        "completedFrame": 86,
+        "appFrameMs": 17.377099999976053
+      },
+      {
+        "completedFrame": 87,
+        "appFrameMs": 17.251199999918754
+      },
+      {
+        "completedFrame": 88,
+        "appFrameMs": 17.066000000340864
+      },
+      {
+        "completedFrame": 89,
+        "appFrameMs": 18.032599999969534
+      },
+      {
+        "completedFrame": 90,
+        "appFrameMs": 16.52959999955783
+      },
+      {
+        "completedFrame": 91,
+        "appFrameMs": 16.695899999831454
+      },
+      {
+        "completedFrame": 92,
+        "appFrameMs": 18.72929999990447
+      },
+      {
+        "completedFrame": 93,
+        "appFrameMs": 16.535400000066147
+      },
+      {
+        "completedFrame": 94,
+        "appFrameMs": 17.315299999609124
+      },
+      {
+        "completedFrame": 95,
+        "appFrameMs": 17.664500000137195
+      }
+    ],
+    "appFrameIntervalScope": "wall intervals between application frame starts, attributed to preceding completed frame; windowed includes UI/presentation; includes waits, not isolated CPU compute",
+    "displayFps": 55.906097137783746,
+    "displayFrameMs": 17.88713666660442,
+    "fpsOverlay": true,
+    "cameraStepX": 0.0,
+    "sspmStages": [],
+    "sspmStagesScope": "Nested breakdown of SSPM pass; never add to pipelineGpuMs. One pipeline synchronization, no per-stage waits."
+  },
+  "camera": {
+    "position": [
+      2.4800000190734863,
+      3.049999952316284,
+      3.9100000858306885
+    ],
+    "target": [
+      0.20999999344348907,
+      0.5199999809265137,
+      -0.10000000149011612
+    ],
+    "focalLength": 66.0,
+    "aspectRatio": 1.7777777910232544,
+    "viewProjectionIndexedRows": [
+      [
+        2.692302942276001,
+        0.0,
+        -1.5240715742111206,
+        -0.7177912592887878
+      ],
+      [
+        -1.3040140867233276,
+        4.821113109588623,
+        -2.3035669326782227,
+        -2.4634928703308105
+      ],
+      [
+        -0.43186521530151367,
+        -0.48132994771003723,
+        -0.7628985047340393,
+        5.422005653381348
+      ],
+      [
+        -0.4318220317363739,
+        -0.4812818169593811,
+        -0.7628222107887268,
+        5.521463394165039
+      ]
+    ],
+    "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+  },
+  "runtimeMaterials": [
+    {
+      "name": "FocusMatte",
+      "type": 6,
+      "ior": 1.5,
+      "baseColor": [
+        0.56982421875,
+        0.56982421875,
+        0.56982421875,
+        1.0
+      ]
+    },
+    {
+      "name": "LensGlass",
+      "type": 1,
+      "ior": 1.51953125,
+      "baseColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  ],
+  "runtimeLights": [
+    {
+      "name": "Key",
+      "type": 0,
+      "position": [
+        -1.0199999809265137,
+        2.819999933242798,
+        0.6499999761581421
+      ],
+      "direction": [
+        0.4285336136817932,
+        -0.8612685203552246,
+        -0.2730851471424103
+      ],
+      "intensity": [
+        19.0,
+        19.0,
+        19.0
+      ],
+      "openingAngle": 0.5199999809265137,
+      "penumbraAngle": 0.0
+    }
+  ],
+  "environmentLighting": false,
+  "displayTransform": "BGRA8UnormSrgb, exposure 0, no tone mapper or auto exposure",
+  "frames": 96,
+  "lifecycleCompleted": false,
+  "width": 1920,
+  "height": 1080,
+  "snapshot": false
+}

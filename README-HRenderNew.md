@@ -46,7 +46,9 @@ to load a procedural [caustic benchmark](data/HRender/scenes/caustic-benchmarks/
 `Start-HRender-SSPM-Scatter.bat` launches the optional fast accumulation path on NVIDIA D3D12.
 See the [surface scatter review](docs/review/SSPM-Surface-Scatter-Review.md) for the window
 measurements, image comparisons and motion checks. `Start-HRender-SSPM-Paper.bat` opens the
-[fixed-budget research prototype](docs/review/SSPM-Paper-GPU-Prototype.md) for comparison.
+current [screen-space caustics prototype](docs/review/SSPM-Screen-Footprint-Bands.md).
+Use `-Scene Lens` for the focused caustic or `-Mode A` for the previous
+[fixed-budget estimator](docs/review/SSPM-Paper-GPU-Prototype.md). SMS and Plane retain their earlier preset.
 `Start-HRender-SSPM-RGB-Caustics.bat` opens RingMixed with the experimental RGB caustic field.
 Use the `Scene` dropdown or pass `-Scene Lens`, `-Scene Ring`, `-Scene Pool` or `-Scene Default`
 to compare another scene. See the [fixed-budget transport review](docs/review/SSPM-Transport-Budget-Review.md).

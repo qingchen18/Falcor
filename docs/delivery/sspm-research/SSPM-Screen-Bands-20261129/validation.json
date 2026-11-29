@@ -1,0 +1,607 @@
+{
+  "window": {
+    "windows": {
+      "near": [
+        4.59,
+        239.9,
+        67
+      ],
+      "lens": [
+        28.66,
+        37.91,
+        67
+      ],
+      "front": [
+        9.68,
+        113.13,
+        67
+      ]
+    },
+    "release-window": {
+      "front": [
+        31.52,
+        35.18,
+        147
+      ],
+      "near": [
+        42.28,
+        25.02,
+        147
+      ],
+      "lens": [
+        58.76,
+        17.99,
+        147
+      ]
+    },
+    "release-moving-window": {
+      "front": [
+        29.75,
+        37.68,
+        83
+      ],
+      "near": [
+        38.57,
+        28.26,
+        83
+      ],
+      "lens": [
+        50.35,
+        20.92,
+        83
+      ]
+    },
+    "homogeneous-window": {
+      "front": [
+        29.07,
+        36.94,
+        147
+      ],
+      "near": [
+        38.84,
+        26.97,
+        147
+      ],
+      "lens": [
+        52.86,
+        20.17,
+        147
+      ]
+    },
+    "inline-window": {
+      "front": [
+        30.58,
+        36.14,
+        147
+      ],
+      "near": [
+        43.04,
+        25.29,
+        147
+      ],
+      "lens": [
+        51.79,
+        20.35,
+        147
+      ]
+    },
+    "optics-window": {
+      "front": [
+        31.38,
+        47.9,
+        147
+      ],
+      "near": [
+        41.96,
+        26.08,
+        147
+      ],
+      "lens": [
+        53.57,
+        20.61,
+        147
+      ]
+    },
+    "color-baseline": {
+      "ring-mixed": [
+        16.29,
+        63.94,
+        83
+      ],
+      "tilt": [
+        32.94,
+        31.39,
+        83
+      ],
+      "curved": [
+        34.98,
+        30.33,
+        83
+      ]
+    },
+    "color-adaptive": {
+      "ring-mixed": [
+        29.47,
+        35.5,
+        83
+      ],
+      "tilt": [
+        50.25,
+        20.86,
+        83
+      ],
+      "curved": [
+        40.19,
+        25.97,
+        83
+      ]
+    }
+  },
+  "quality": {
+    "near-1-1337": {
+      "beams": 186484,
+      "samples": [
+        1214586980,
+        47814665
+      ],
+      "newDark": 0,
+      "partialDirect": 0,
+      "fullDirect": 0,
+      "coloredResidual": false,
+      "offlineRoomFrame": [
+        13.1506,
+        13.3374
+      ],
+      "offlineBoxLarge": [
+        11.8619,
+        11.8759
+      ]
+    },
+    "lens-1-1337": {
+      "beams": 1657893,
+      "samples": [
+        119387203,
+        20350785
+      ],
+      "newDark": 0,
+      "partialDirect": 257156,
+      "fullDirect": 761863,
+      "coloredResidual": false,
+      "offlineFocus": [
+        46.3738,
+        1.9803
+      ]
+    },
+    "curved-1-1337": {
+      "beams": 1675652,
+      "samples": [
+        37101034,
+        26910650
+      ],
+      "newDark": 0,
+      "partialDirect": 8968,
+      "fullDirect": 0,
+      "coloredResidual": true,
+      "offlineCurved": [
+        58.2421,
+        58.2421
+      ]
+    },
+    "tilt-1-1337": {
+      "beams": 1669499,
+      "samples": [
+        102014172,
+        15532255
+      ],
+      "newDark": 0,
+      "partialDirect": 201803,
+      "fullDirect": 981128,
+      "coloredResidual": true
+    },
+    "ring-mixed-1-1337": {
+      "beams": 1536053,
+      "samples": [
+        303291889,
+        73127478
+      ],
+      "newDark": 0,
+      "partialDirect": 0,
+      "fullDirect": 0,
+      "coloredResidual": true
+    },
+    "front-1-1337": {
+      "beams": 2072560,
+      "samples": [
+        604865947,
+        108429398
+      ],
+      "newDark": 0,
+      "partialDirect": 4262,
+      "fullDirect": 0,
+      "coloredResidual": false
+    },
+    "near-1-58013": {
+      "beams": 186518,
+      "samples": [
+        1206523429,
+        48438928
+      ],
+      "newDark": 0,
+      "partialDirect": 0,
+      "fullDirect": 0,
+      "coloredResidual": false,
+      "offlineRoomFrame": [
+        13.1941,
+        13.3808
+      ],
+      "offlineBoxLarge": [
+        12.0391,
+        12.0524
+      ]
+    },
+    "lens-1-58013": {
+      "beams": 1657489,
+      "samples": [
+        119699669,
+        20458522
+      ],
+      "newDark": 0,
+      "partialDirect": 254531,
+      "fullDirect": 761188,
+      "coloredResidual": false,
+      "offlineFocus": [
+        46.3749,
+        1.9992
+      ]
+    }
+  },
+  "near": {
+    "near-1-1337": {
+      "box": [
+        11.8201,
+        11.9158
+      ],
+      "wall": [
+        8.6905,
+        8.7266
+      ],
+      "floor": [
+        9.4922,
+        9.5574
+      ],
+      "displayMeanY": {
+        "box": 0.6268281463287422,
+        "wall": 0.3806236927008313,
+        "floor": 0.6543414609559454
+      }
+    },
+    "near-1-58013": {
+      "box": [
+        11.5897,
+        11.6927
+      ],
+      "wall": [
+        8.2587,
+        8.3138
+      ],
+      "floor": [
+        9.4563,
+        9.5634
+      ],
+      "displayMeanY": {
+        "box": 0.6272436000181478,
+        "wall": 0.383247304928299,
+        "floor": 0.6594197456979232
+      }
+    }
+  },
+  "gpu": {
+    "front-1-1337": {
+      "fullGpu": 31.805951999999998,
+      "traceDeposit": 14.500352,
+      "screen": 8.975359999999998,
+      "breakdown": {
+        "totalMs": 8.975,
+        "receiversAndClearMs": 0.781,
+        "scatterMs": 6.654,
+        "scanMs": 0.179,
+        "endpointMs": 0.0,
+        "groupingMs": 1.214
+      }
+    },
+    "near-1-1337": {
+      "fullGpu": 23.908863999999998,
+      "traceDeposit": 12.320768000000001,
+      "screen": 4.15488,
+      "breakdown": {
+        "totalMs": 4.155,
+        "receiversAndClearMs": 0.97,
+        "scatterMs": 2.666,
+        "scanMs": 0.375,
+        "endpointMs": 0.0,
+        "groupingMs": 0.116
+      }
+    },
+    "lens-1-1337": {
+      "fullGpu": 17.36704,
+      "traceDeposit": 6.555135999999999,
+      "screen": 4.422656,
+      "breakdown": {
+        "totalMs": 4.423,
+        "receiversAndClearMs": 0.833,
+        "scatterMs": 1.512,
+        "scanMs": 0.24,
+        "endpointMs": 0.0,
+        "groupingMs": 1.757
+      }
+    }
+  },
+  "launcher": {
+    "launcher-waterbox": {
+      "frames": 160,
+      "mode": 48,
+      "n": 147,
+      "fps": 30.72,
+      "p95": 34.31
+    },
+    "launcher-lens": {
+      "frames": 96,
+      "mode": 48,
+      "n": 83,
+      "fps": 55.36,
+      "p95": 19.53
+    },
+    "deployed-waterbox": {
+      "frames": 160,
+      "mode": 48,
+      "n": 147,
+      "fps": 31.15,
+      "p95": 33.26
+    },
+    "deployed-lens": {
+      "frames": 96,
+      "mode": 48,
+      "n": 83,
+      "fps": 55.14,
+      "p95": 19.61
+    }
+  },
+  "motion": {
+    "near-1-1337": {
+      "box": {
+        "matchedPoints": 64,
+        "movingFramePairs": [
+          [
+            8,
+            9
+          ],
+          [
+            14,
+            15
+          ],
+          [
+            20,
+            21
+          ]
+        ],
+        "movingP95AbsDeltaY": {
+          "pixel": 0.0006160905489801636,
+          "density-filtered": 0.00371329842652343
+        },
+        "movingResidualVsControlP95": {
+          "pixel": 0.0,
+          "density-filtered": 0.0036222773812468576
+        },
+        "adjacentP95AbsDeltaY": {
+          "pixel": 0.0007985696578852059,
+          "density-filtered": 0.005518398704559765
+        },
+        "adjacentResidualVsControlP95": {
+          "pixel": 0.0,
+          "density-filtered": 0.005458889510285008
+        },
+        "stoppedP95AbsDeltaY": {
+          "pixel": 4.3726804399568425e-10,
+          "density-filtered": 2.764174028557773e-08
+        }
+      },
+      "wall": {
+        "matchedPoints": 3024,
+        "movingFramePairs": [
+          [
+            8,
+            9
+          ],
+          [
+            14,
+            15
+          ],
+          [
+            20,
+            21
+          ]
+        ],
+        "movingP95AbsDeltaY": {
+          "pixel": 0.0004139503840554498,
+          "density-filtered": 0.0018135090046225012
+        },
+        "movingResidualVsControlP95": {
+          "pixel": 0.0,
+          "density-filtered": 0.0018633667448695527
+        },
+        "adjacentP95AbsDeltaY": {
+          "pixel": 0.0004799520656058347,
+          "density-filtered": 0.0019688089058498585
+        },
+        "adjacentResidualVsControlP95": {
+          "pixel": 0.0,
+          "density-filtered": 0.0019815444884546812
+        },
+        "stoppedP95AbsDeltaY": {
+          "pixel": 4.679689144526644e-09,
+          "density-filtered": 1.8026436662821332e-08
+        }
+      },
+      "floor": {
+        "matchedPoints": 264,
+        "movingFramePairs": [
+          [
+            8,
+            9
+          ],
+          [
+            14,
+            15
+          ],
+          [
+            20,
+            21
+          ]
+        ],
+        "movingP95AbsDeltaY": {
+          "pixel": 0.000889742295153452,
+          "density-filtered": 0.004132976042905451
+        },
+        "movingResidualVsControlP95": {
+          "pixel": 0.0,
+          "density-filtered": 0.0042068812261986275
+        },
+        "adjacentP95AbsDeltaY": {
+          "pixel": 0.0005965467052747807,
+          "density-filtered": 0.00394856941196135
+        },
+        "adjacentResidualVsControlP95": {
+          "pixel": 0.0,
+          "density-filtered": 0.004347227121894886
+        },
+        "stoppedP95AbsDeltaY": {
+          "pixel": 9.992228905408833e-09,
+          "density-filtered": 3.648579456339007e-08
+        }
+      }
+    },
+    "lens-1-1337": {
+      "focus": {
+        "matchedPoints": 576,
+        "movingFramePairs": [
+          [
+            8,
+            9
+          ],
+          [
+            14,
+            15
+          ],
+          [
+            20,
+            21
+          ]
+        ],
+        "movingP95AbsDeltaY": {
+          "pixel": 0.0028049025350903333,
+          "density-filtered": 0.1153232077859174
+        },
+        "movingResidualVsControlP95": {
+          "pixel": 0.0,
+          "density-filtered": 0.11812660982466397
+        },
+        "adjacentP95AbsDeltaY": {
+          "pixel": 0.0015930150053908854,
+          "density-filtered": 0.11364174295305896
+        },
+        "adjacentResidualVsControlP95": {
+          "pixel": 0.0,
+          "density-filtered": 0.11360286158328581
+        },
+        "stoppedP95AbsDeltaY": {
+          "pixel": 7.322517514563032e-07,
+          "density-filtered": 7.411090419129351e-07
+        }
+      }
+    }
+  },
+  "movingReference": {
+    "20": {
+      "relativeL2HalfVsFull": 0.0003832735623963253,
+      "relativeL2IndependentHalves": 0.0007665471247926506,
+      "meanY": 4.569333819939409,
+      "meanYChangeOnDoubling": -1.85381636836901e-05,
+      "seconds": 29.729040799999893,
+      "referenceConvergedAt1Percent": true,
+      "roi": [
+        1180,
+        750,
+        1288,
+        858
+      ],
+      "cameraRayMaxError": 4.83643776694187e-08,
+      "spp": 8192,
+      "relativeL2": {
+        "pixel": 0.44247272655015796,
+        "density-filtered": 0.017153132586523904
+      }
+    },
+    "21": {
+      "relativeL2HalfVsFull": 0.0003852994031821579,
+      "relativeL2IndependentHalves": 0.0007705988063643158,
+      "meanY": 4.58206052971671,
+      "meanYChangeOnDoubling": -4.1997080722278035e-05,
+      "seconds": 29.556065599999783,
+      "referenceConvergedAt1Percent": true,
+      "roi": [
+        1186,
+        752,
+        1294,
+        860
+      ],
+      "cameraRayMaxError": 4.6853499857668623e-08,
+      "spp": 8192,
+      "relativeL2": {
+        "pixel": 0.43222531004726455,
+        "density-filtered": 0.018851250534849807
+      }
+    },
+    "reprojected": {
+      "matched": 11281,
+      "normalizedBy": "reference frame-20 RGB L2",
+      "referenceChange": 0.05494877853431525,
+      "relativeTemporalError": {
+        "pixel": 0.05542006941454047,
+        "density-filtered": 0.004557920678754364
+      }
+    }
+  },
+  "scaling": {
+    "near-0.5-1337": [
+      359679774,
+      20691353
+    ],
+    "near-2-1337": [
+      3712086760,
+      157315731
+    ],
+    "near-4-1337": [
+      9466603738,
+      613959021
+    ]
+  },
+  "deployed": {
+    "executableSha256": "6d8c380c471bb34e726369024efd86bfde5d19cda3eba17f7e826272c6f2ea21",
+    "shaderSha256": "26105c7b08e0467c96805ba3f2f1d38655900d70cc5160a27a37c64d0f17f088",
+    "includeSha256": {
+      "ScreenFootprintGroups.slangh": "eec78b2dce6b67debb1cfa615b388d5bb3cac9e4a32f5a71e454d2c5eafc58f1",
+      "ScreenFootprintTiles.slangh": "d6200aa18740a7a0c1aa687b27ccb390ae8291baebdd0f3de95f1da2007b202d",
+      "ScreenFootprintBands.slangh": "60272731fcab83e521511772f3bae2488d8739a7669c004ed995841860a2549f"
+    },
+    "quality": {
+      "near-1-1337": {
+        "relativeL2": 0.1333739459514618,
+        "absoluteChange": 0.0
+      },
+      "lens-1-1337": {
+        "relativeL2": 0.019802820112085624,
+        "absoluteChange": 3.40073253758677e-08
+      }
+    }
+  }
+}
