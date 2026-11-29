@@ -1,0 +1,2380 @@
+{
+  "mirror": {
+    "independentReference": {
+      "raysPerHalf": 268435456,
+      "seeds": [
+        173021,
+        390411
+      ],
+      "asset": "7a1927c52c58d214f22e10dfd0a6863a0c1a7f1bdfcab98589897054b0685b03",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "continuousAreaLight": true,
+      "scope": "Incident luminance flux, one reflection or two transmissions onto the directly visible floor."
+    },
+    "profileCenters": [
+      [
+        998,
+        516
+      ]
+    ],
+    "D3D12": {
+      "d3d12-fixed64-q16": {
+        "relL2": 0.11859161598587362,
+        "fluxRatio": 0.9950696655148873,
+        "profiles": [
+          {
+            "peakX": 998,
+            "fwhmPx": 2.194769462440373
+          }
+        ],
+        "relL2At4pxAnd16px": [
+          0.053871959095495914,
+          0.02424558534544662
+        ],
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.041225997907858136,
+          0.05079188679188598
+        ],
+        "l2VsEachIndependentHalf": [
+          0.12208109674010313,
+          0.12225487902446724
+        ],
+        "splitReferenceRelativeSquaredError": 0.013201410511102815,
+        "l2VsMatched64EmitterPositions": 0.11835117020973653
+      },
+      "d3d12-fixed64-q32": {
+        "relL2": 0.10499833524019328,
+        "fluxRatio": 0.9950827743687908,
+        "profiles": [
+          {
+            "peakX": 998,
+            "fwhmPx": 2.201683450508206
+          }
+        ],
+        "relL2At4pxAnd16px": [
+          0.0515906217821494,
+          0.024026424520690398
+        ],
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.03262357803852451,
+          0.03800426239580078
+        ],
+        "l2VsEachIndependentHalf": [
+          0.10895293284676998,
+          0.10911450442761324
+        ],
+        "splitReferenceRelativeSquaredError": 0.010159430536787953,
+        "l2VsMatched64EmitterPositions": 0.1047396559758415
+      },
+      "d3d12-fixed64-slice8": {
+        "relL2": 0.10970192911185757,
+        "fluxRatio": 0.9950372493693255,
+        "profiles": [
+          {
+            "peakX": 998,
+            "fwhmPx": 2.1902849858108517
+          }
+        ],
+        "relL2At4pxAnd16px": [
+          0.05281652674515145,
+          0.024530131025201705
+        ],
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.03518249828744359,
+          0.04151257862384695
+        ],
+        "l2VsEachIndependentHalf": [
+          0.1134444000310244,
+          0.11368837126921977
+        ],
+        "splitReferenceRelativeSquaredError": 0.011170176878045257,
+        "l2VsMatched64EmitterPositions": 0.10950599916238543
+      },
+      "d3d12-q16": {
+        "relL2": 0.11859162727190822,
+        "fluxRatio": 0.9950696632658221,
+        "profiles": [
+          {
+            "peakX": 998,
+            "fwhmPx": 2.1947697814586604
+          }
+        ],
+        "relL2At4pxAnd16px": [
+          0.05387195789835058,
+          0.024245585390500205
+        ],
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.04122600469754691,
+          0.05079189855496208
+        ],
+        "l2VsEachIndependentHalf": [
+          0.12208111151905221,
+          0.12225488614341792
+        ],
+        "splitReferenceRelativeSquaredError": 0.013201413190302994,
+        "l2VsMatched64EmitterPositions": 0.11835117855911763
+      },
+      "d3d12-q32": {
+        "relL2": 0.10499806150856064,
+        "fluxRatio": 0.9950827449616634,
+        "profiles": [
+          {
+            "peakX": 998,
+            "fwhmPx": 2.2016833005441114
+          }
+        ],
+        "relL2At4pxAnd16px": [
+          0.051590632931505835,
+          0.02402643264703399
+        ],
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.03262306776813573,
+          0.03800367932762084
+        ],
+        "l2VsEachIndependentHalf": [
+          0.10895258187822789,
+          0.10911432851862396
+        ],
+        "splitReferenceRelativeSquaredError": 0.01015937300384186,
+        "l2VsMatched64EmitterPositions": 0.10473943003776305
+      },
+      "d3d12-slice8": {
+        "relL2": 0.10970193311448923,
+        "fluxRatio": 0.9950372503149839,
+        "profiles": [
+          {
+            "peakX": 998,
+            "fwhmPx": 2.1902835108883316
+          }
+        ],
+        "relL2At4pxAnd16px": [
+          0.0528165158012484,
+          0.024530129277454814
+        ],
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.035182476946729595,
+          0.04151256511727971
+        ],
+        "l2VsEachIndependentHalf": [
+          0.11344440341554898,
+          0.11368837560973623
+        ],
+        "splitReferenceRelativeSquaredError": 0.011170177757006398,
+        "l2VsMatched64EmitterPositions": 0.10950600255688084
+      }
+    },
+    "referenceProfiles": [
+      {
+        "peakX": 998,
+        "fwhmPx": 2.1606286444045004
+      }
+    ],
+    "referenceHalf": {
+      "relL2": 0.029565186063376575,
+      "relL2At4pxAnd16px": [
+        0.0060516948734377525,
+        0.0009641931395584136
+      ],
+      "fluxRatio": 1.0000000059821246,
+      "negativeFraction": 0.0,
+      "yawAndTranslation": [
+        0.015516491806863823,
+        0.014846388678147549
+      ],
+      "profiles": [
+        {
+          "peakX": 998,
+          "fwhmPx": 2.159687685255161
+        }
+      ],
+      "l2VsEachIndependentHalf": [
+        0.0,
+        0.05910339426767071
+      ]
+    },
+    "conditionalToContinuous": 0.04118448044893358,
+    "methods": {
+      "clip-n1-t0.25-v1": {
+        "relL2": 0.22212093727460638,
+        "fluxRatio": 0.9911115994435445,
+        "profiles": [
+          {
+            "peakX": 998,
+            "fwhmPx": 2.162279874698285
+          }
+        ],
+        "yawAndTranslation": null,
+        "l2VsEachIndependentHalf": [
+          0.22386997773008102,
+          0.2240940595261746
+        ],
+        "splitReferenceRelativeSquaredError": 0.04850600966284283,
+        "l2VsMatched64EmitterPositions": 0.2222953286562303,
+        "staticMedianMs": {
+          "traceWall": 8.841700037010014,
+          "clearProject": 0.5383839905261993,
+          "integrate": 688.8365783691406,
+          "resolve": 0.0015359999961219728,
+          "endToEndWall": 699.611600022763
+        },
+        "staticRepeats": 2,
+        "workload": {
+          "visiblePatches": 2329265,
+          "rows": 101875716,
+          "explicitPixelTests": 1317142662,
+          "interiorPixels": 0,
+          "interiorRuns": 0,
+          "limitedChildren": 0
+        }
+      },
+      "line2": {
+        "relL2": 0.18862978992670493,
+        "fluxRatio": 0.9947826544932978,
+        "profiles": [
+          {
+            "peakX": 998,
+            "fwhmPx": 2.23199487347852
+          }
+        ],
+        "relL2At4pxAnd16px": [
+          0.07462475943181368,
+          0.02750718205199844
+        ],
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.06215885441030889,
+          0.09316687822743222
+        ],
+        "l2VsEachIndependentHalf": [
+          0.1908716441156244,
+          0.1908269802126908
+        ],
+        "splitReferenceRelativeSquaredError": 0.034737461443762836,
+        "l2VsMatched64EmitterPositions": 0.18846758228807753,
+        "staticMedianMs": {
+          "traceWall": 3.0936499824747443,
+          "clearProject": 0.4711040109395981,
+          "integrate": 39.329280853271484,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 43.14024990890175
+        },
+        "staticRepeats": 4,
+        "workload": {
+          "segmentsOnFilm": 13110296,
+          "pixelIntegrals": 279096665
+        },
+        "pairedMedianMs": {
+          "traceWall": 2.7631999691948295,
+          "clearProject": 0.3720639944076538,
+          "integrate": 27.36742401123047,
+          "resolve": 0.0015359999961219728,
+          "endToEndWall": 31.214549904689193
+        },
+        "pairedP95Ms": {
+          "traceWall": 3.6725700716488063,
+          "clearProject": 0.4888736099004745,
+          "integrate": 28.86845474243164,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 32.73623007116839
+        }
+      },
+      "line4": {
+        "relL2": 0.12344786573548311,
+        "fluxRatio": 0.9949995655315144,
+        "profiles": [
+          {
+            "peakX": 998,
+            "fwhmPx": 2.2142855987262173
+          }
+        ],
+        "relL2At4pxAnd16px": [
+          0.05550230939361334,
+          0.024366617185050697
+        ],
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.04096608716581938,
+          0.05501165175336104
+        ],
+        "l2VsEachIndependentHalf": [
+          0.12676572044325626,
+          0.12700100933561786
+        ],
+        "splitReferenceRelativeSquaredError": 0.014377843003516386,
+        "l2VsMatched64EmitterPositions": 0.12327534990915001,
+        "staticMedianMs": {
+          "traceWall": 2.7899499982595444,
+          "clearProject": 0.4225759953260422,
+          "integrate": 38.78963088989258,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 42.279799934476614
+        },
+        "staticRepeats": 4,
+        "workload": {
+          "segmentsOnFilm": 52066333,
+          "pixelIntegrals": 587391850
+        },
+        "pairedMedianMs": {
+          "traceWall": 2.719449927099049,
+          "clearProject": 0.3705440014600754,
+          "integrate": 36.45952033996582,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 40.25650001130998
+        },
+        "pairedP95Ms": {
+          "traceWall": 3.9192900410853317,
+          "clearProject": 0.4176848024129867,
+          "integrate": 42.06223316192627,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 46.06648001354188
+        }
+      },
+      "line8": {
+        "relL2": 0.10599452140086316,
+        "fluxRatio": 0.9950672375696377,
+        "profiles": [
+          {
+            "peakX": 998,
+            "fwhmPx": 2.204187572812902
+          }
+        ],
+        "relL2At4pxAnd16px": [
+          0.051798776076768915,
+          0.024037067301065043
+        ],
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.032898400607836685,
+          0.03916292813247153
+        ],
+        "l2VsEachIndependentHalf": [
+          0.10991825652220472,
+          0.1100668107673413
+        ],
+        "splitReferenceRelativeSquaredError": 0.010369802586830665,
+        "l2VsMatched64EmitterPositions": 0.10575113860843431,
+        "staticMedianMs": {
+          "traceWall": 3.355050110258162,
+          "clearProject": 0.3869920074939728,
+          "integrate": 79.20742416381836,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 83.25690007768571
+        },
+        "staticRepeats": 4,
+        "workload": {
+          "segmentsOnFilm": 207513303,
+          "pixelIntegrals": 1280602586
+        },
+        "pairedMedianMs": {
+          "traceWall": 2.6897500501945615,
+          "clearProject": 0.3925600051879883,
+          "integrate": 73.9230728149414,
+          "resolve": 0.0010239999974146485,
+          "endToEndWall": 77.92489998973906
+        },
+        "pairedP95Ms": {
+          "traceWall": 3.965899965260178,
+          "clearProject": 0.49808001369237886,
+          "integrate": 77.23811950683594,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 81.2855200143531
+        }
+      },
+      "q128-v1": {
+        "relL2": 0.10363309852025833,
+        "fluxRatio": 0.9950843102858865,
+        "profiles": [
+          {
+            "peakX": 998,
+            "fwhmPx": 2.201072202662207
+          }
+        ],
+        "yawAndTranslation": null,
+        "l2VsEachIndependentHalf": [
+          0.10763616348597539,
+          0.10780541652983262
+        ],
+        "splitReferenceRelativeSquaredError": 0.009874350053570418,
+        "l2VsMatched64EmitterPositions": 0.10339206019167639,
+        "staticMedianMs": {
+          "traceWall": 5.076800007373095,
+          "clearProject": 0.4813759922981262,
+          "integrate": 1415.0860595703125,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 1421.2338000070304
+        },
+        "staticRepeats": 1,
+        "workload": {}
+      },
+      "q16": {
+        "relL2": 0.11859097374714435,
+        "fluxRatio": 0.9950696346915551,
+        "profiles": [
+          {
+            "peakX": 998,
+            "fwhmPx": 2.1950248247153965
+          }
+        ],
+        "relL2At4pxAnd16px": [
+          0.0538719371394283,
+          0.024245701440660926
+        ],
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.04122468619054659,
+          0.05078868628799899
+        ],
+        "l2VsEachIndependentHalf": [
+          0.12208015241965595,
+          0.12225457707593117
+        ],
+        "splitReferenceRelativeSquaredError": 0.013201258049991487,
+        "l2VsMatched64EmitterPositions": 0.11835029444417686,
+        "staticMedianMs": {
+          "traceWall": 7.216400001198053,
+          "clearProject": 0.5796480178833008,
+          "integrate": 23.590911865234375,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 32.45040006004274
+        },
+        "staticRepeats": 5,
+        "workload": {},
+        "denseRepeat": 0.0006519855142035994,
+        "pairedMedianMs": {
+          "traceWall": 2.858149935491383,
+          "clearProject": 0.36849600076675415,
+          "integrate": 17.652735710144043,
+          "resolve": 0.0015359999961219728,
+          "endToEndWall": 20.975050050765276
+        },
+        "pairedP95Ms": {
+          "traceWall": 3.616864967625588,
+          "clearProject": 0.45867360681295394,
+          "integrate": 18.59804162979126,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 22.45853504864499
+        }
+      },
+      "q32-v1": {
+        "relL2": 0.10499919931483995,
+        "fluxRatio": 0.9950827860781387,
+        "profiles": [
+          {
+            "peakX": 998,
+            "fwhmPx": 2.2017568484582455
+          }
+        ],
+        "yawAndTranslation": null,
+        "l2VsEachIndependentHalf": [
+          0.10895374185839574,
+          0.10911535811796179
+        ],
+        "splitReferenceRelativeSquaredError": 0.010159612149080765,
+        "l2VsMatched64EmitterPositions": 0.10474069400212342,
+        "staticMedianMs": {
+          "traceWall": 3.0010000336915255,
+          "clearProject": 0.34675198793411255,
+          "integrate": 89.23955535888672,
+          "resolve": 0.0010239999974146485,
+          "endToEndWall": 92.85490005277097
+        },
+        "staticRepeats": 3,
+        "workload": {},
+        "denseQ32Repeat": 0.000340974276840232,
+        "l2VsQ128Film": 0.017688631419206024,
+        "pairedMedianMs": {
+          "traceWall": 2.8390000807121396,
+          "clearProject": 0.37331201136112213,
+          "integrate": 72.57600021362305,
+          "resolve": 0.0010239999974146485,
+          "endToEndWall": 76.30035001784563
+        },
+        "pairedP95Ms": {
+          "traceWall": 3.6346299923025067,
+          "clearProject": 0.46824159473180765,
+          "integrate": 76.14208106994629,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 80.04461004165933
+        }
+      },
+      "q64-v1": {
+        "relL2": 0.1037002174078415,
+        "fluxRatio": 0.9950842832837342,
+        "profiles": [
+          {
+            "peakX": 998,
+            "fwhmPx": 2.201061729744861
+          }
+        ],
+        "yawAndTranslation": null,
+        "l2VsEachIndependentHalf": [
+          0.10770045838875905,
+          0.10787015545454956
+        ],
+        "splitReferenceRelativeSquaredError": 0.009888278209698878,
+        "l2VsMatched64EmitterPositions": 0.10345893498020362,
+        "staticMedianMs": {
+          "traceWall": 5.502499872818589,
+          "clearProject": 0.5342400074005127,
+          "integrate": 324.71038818359375,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 331.10719989053905
+        },
+        "staticRepeats": 1,
+        "workload": {},
+        "l2VsQ128Film": 0.0046576495131897405
+      },
+      "q8": {
+        "relL2": 0.19510406650279366,
+        "fluxRatio": 0.9950410931978471,
+        "profiles": [
+          {
+            "peakX": 998,
+            "fwhmPx": 2.179806921158619
+          }
+        ],
+        "relL2At4pxAnd16px": [
+          0.07238977465061314,
+          0.02625535236037515
+        ],
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.07580022301549966,
+          0.1062352531135206
+        ],
+        "l2VsEachIndependentHalf": [
+          0.19718635132460824,
+          0.19730413092977966
+        ],
+        "splitReferenceRelativeSquaredError": 0.037224034075598385,
+        "l2VsMatched64EmitterPositions": 0.1949131490095921,
+        "staticMedianMs": {
+          "traceWall": 3.189500072039664,
+          "clearProject": 0.40692800283432007,
+          "integrate": 6.048255920410156,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 10.300500085577369
+        },
+        "staticRepeats": 4,
+        "workload": {},
+        "pairedMedianMs": {
+          "traceWall": 2.8265498112887144,
+          "clearProject": 0.3750080019235611,
+          "integrate": 4.789759874343872,
+          "resolve": 0.0010239999974146485,
+          "endToEndWall": 8.170649991370738
+        },
+        "pairedP95Ms": {
+          "traceWall": 3.17524503916502,
+          "clearProject": 0.6691456049680709,
+          "integrate": 5.272524785995483,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 9.034664940554649
+        }
+      },
+      "range-n1-t0.25": {
+        "relL2": 0.2221209372177798,
+        "fluxRatio": 0.991111599435361,
+        "profiles": [
+          {
+            "peakX": 998,
+            "fwhmPx": 2.162279876352464
+          }
+        ],
+        "relL2At4pxAnd16px": [
+          0.11255295007711878,
+          0.046614871582227005
+        ],
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.06134463172014375,
+          0.07611664159628283
+        ],
+        "l2VsEachIndependentHalf": [
+          0.22386997767381797,
+          0.2240940594698275
+        ],
+        "splitReferenceRelativeSquaredError": 0.04850600963757604,
+        "l2VsMatched64EmitterPositions": 0.22229532859524162,
+        "staticMedianMs": {
+          "traceWall": 3.3259999472647905,
+          "clearProject": 0.5629439949989319,
+          "integrate": 470.1358184814453,
+          "resolve": 2.860543966293335,
+          "endToEndWall": 477.1674999501556
+        },
+        "staticRepeats": 2,
+        "workload": {
+          "visiblePatches": 2329265,
+          "rows": 101875716,
+          "explicitPixelTests": 350230026,
+          "interiorPixels": 966912636,
+          "interiorRuns": 69519431,
+          "limitedChildren": 0
+        },
+        "clipVsRange": 3.3371200058760925e-08
+      },
+      "range-n2-t0.25": {
+        "relL2": 0.11923733369787662,
+        "fluxRatio": 0.9941091351242818,
+        "profiles": [
+          {
+            "peakX": 998,
+            "fwhmPx": 2.1727484280397213
+          }
+        ],
+        "relL2At4pxAnd16px": [
+          0.05778439912252934,
+          0.026005238788294385
+        ],
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.03705281058788225,
+          0.04317753167277685
+        ],
+        "l2VsEachIndependentHalf": [
+          0.12263245068889475,
+          0.12295610076222349
+        ],
+        "splitReferenceRelativeSquaredError": 0.013355115229670068,
+        "l2VsMatched64EmitterPositions": 0.1190745331967451,
+        "staticMedianMs": {
+          "traceWall": 6.966599961742759,
+          "clearProject": 0.605536013841629,
+          "integrate": 1318.9284057617188,
+          "resolve": 2.7868160009384155,
+          "endToEndWall": 1330.2172500407323
+        },
+        "staticRepeats": 2,
+        "workload": {
+          "visiblePatches": 8480976,
+          "rows": 202626145,
+          "explicitPixelTests": 666089463,
+          "interiorPixels": 855264202,
+          "interiorRuns": 109552102,
+          "limitedChildren": 1762960
+        }
+      },
+      "range-n4-t0.25": {
+        "relL2": 0.10746527721171531,
+        "fluxRatio": 0.9948409514465222,
+        "profiles": [
+          {
+            "peakX": 998,
+            "fwhmPx": 2.1498279211816573
+          }
+        ],
+        "relL2At4pxAnd16px": [
+          0.05238695294373242,
+          0.02435323288256294
+        ],
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.034580038975142544,
+          0.039486804899698164
+        ],
+        "l2VsEachIndependentHalf": [
+          0.11126025264230464,
+          0.11155817734554757
+        ],
+        "splitReferenceRelativeSquaredError": 0.0106840244874581,
+        "l2VsMatched64EmitterPositions": 0.10724678428210424,
+        "staticMedianMs": {
+          "traceWall": 3.317750059068203,
+          "clearProject": 0.5685120224952698,
+          "integrate": 3826.576904296875,
+          "resolve": 3.0131200551986694,
+          "endToEndWall": 3833.8386500254273
+        },
+        "staticRepeats": 2,
+        "workload": {
+          "visiblePatches": 28397335,
+          "rows": 404241083,
+          "explicitPixelTests": 1228008791,
+          "interiorPixels": 666761910,
+          "interiorRuns": 147088501,
+          "limitedChildren": 1052779
+        }
+      },
+      "range-n8-t0.25-v1": {
+        "relL2": 0.10739398865601593,
+        "fluxRatio": 0.9950225006621157,
+        "profiles": [
+          {
+            "peakX": 998,
+            "fwhmPx": 2.1498279211816573
+          }
+        ],
+        "yawAndTranslation": null,
+        "l2VsEachIndependentHalf": [
+          0.11118925685635693,
+          0.11149176029018044
+        ],
+        "splitReferenceRelativeSquaredError": 0.010668694080403466,
+        "l2VsMatched64EmitterPositions": 0.10717871593600613,
+        "staticMedianMs": {
+          "traceWall": 4.223200026899576,
+          "clearProject": 0.6286399960517883,
+          "integrate": 10358.802734375,
+          "resolve": 2.796544075012207,
+          "endToEndWall": 10366.855399915949
+        },
+        "staticRepeats": 1,
+        "workload": {
+          "visiblePatches": 73555758,
+          "rows": 744768491,
+          "explicitPixelTests": 2049813144,
+          "interiorPixels": 448117901,
+          "interiorRuns": 154055947,
+          "limitedChildren": 259136
+        },
+        "l2VsQ128Film": 0.030116624122380836
+      },
+      "slice16-n8-t0.25": {
+        "relL2": 0.10913755017995282,
+        "fluxRatio": 0.9950370901097443,
+        "profiles": [
+          {
+            "peakX": 998,
+            "fwhmPx": 2.1860071329886956
+          }
+        ],
+        "relL2At4pxAnd16px": [
+          0.05272212394612836,
+          0.024516733836907795
+        ],
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.034620858713920094,
+          0.040927441095640324
+        ],
+        "l2VsEachIndependentHalf": [
+          0.11290003959497938,
+          0.11314352690284882
+        ],
+        "splitReferenceRelativeSquaredError": 0.011046560433301544,
+        "l2VsMatched64EmitterPositions": 0.10895036111172877,
+        "staticMedianMs": {
+          "traceWall": 3.274299902841449,
+          "clearProject": 0.5008479952812195,
+          "integrate": 98.41817855834961,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 102.49064990784973
+        },
+        "staticRepeats": 4,
+        "workload": {
+          "segmentsOnFilm": 86366781,
+          "pixelIntegrals": 1535998427
+        },
+        "pairedMedianMs": {
+          "traceWall": 2.738649956882,
+          "clearProject": 0.38756801187992096,
+          "integrate": 96.55398178100586,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 99.8622999759391
+        },
+        "pairedP95Ms": {
+          "traceWall": 3.240414953324944,
+          "clearProject": 0.450646398961544,
+          "integrate": 101.74699630737305,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 105.31401991611347
+        }
+      },
+      "slice2-n8-t0.25": {
+        "relL2": 0.16786151047732242,
+        "fluxRatio": 0.9950809182251997,
+        "profiles": [
+          {
+            "peakX": 998,
+            "fwhmPx": 2.248162078051134
+          }
+        ],
+        "relL2At4pxAnd16px": [
+          0.06844973745071817,
+          0.02660753201723326
+        ],
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.05814393222872874,
+          0.0816464042413047
+        ],
+        "l2VsEachIndependentHalf": [
+          0.17038710336622676,
+          0.17035452929128048
+        ],
+        "splitReferenceRelativeSquaredError": 0.02732727324851493,
+        "l2VsMatched64EmitterPositions": 0.16767006547248806,
+        "staticMedianMs": {
+          "traceWall": 4.0433998219668865,
+          "clearProject": 0.5133119821548462,
+          "integrate": 42.978816986083984,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 47.96489991713315
+        },
+        "staticRepeats": 4,
+        "workload": {
+          "segmentsOnFilm": 11526450,
+          "pixelIntegrals": 211959237
+        },
+        "pairedMedianMs": {
+          "traceWall": 2.7886999305337667,
+          "clearProject": 0.375776007771492,
+          "integrate": 28.65510368347168,
+          "resolve": 0.0019839999731630087,
+          "endToEndWall": 32.269450137391686
+        },
+        "pairedP95Ms": {
+          "traceWall": 3.321214928291738,
+          "clearProject": 0.7880256235599514,
+          "integrate": 29.296708583831787,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 33.55189999565482
+        }
+      },
+      "slice4-n8-t0.25": {
+        "relL2": 0.1178996764407219,
+        "fluxRatio": 0.9950410262970568,
+        "profiles": [
+          {
+            "peakX": 998,
+            "fwhmPx": 2.179897616699293
+          }
+        ],
+        "relL2At4pxAnd16px": [
+          0.05458610286827382,
+          0.024656291682195904
+        ],
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.0398298622987688,
+          0.049515356103872206
+        ],
+        "l2VsEachIndependentHalf": [
+          0.12138002159610732,
+          0.12161393789535797
+        ],
+        "splitReferenceRelativeSquaredError": 0.013037629672920985,
+        "l2VsMatched64EmitterPositions": 0.11777096740374451,
+        "staticMedianMs": {
+          "traceWall": 2.7591499965637922,
+          "clearProject": 0.4132160097360611,
+          "integrate": 35.2281608581543,
+          "resolve": 0.0015359999961219728,
+          "endToEndWall": 38.95689989440143
+        },
+        "staticRepeats": 4,
+        "workload": {
+          "segmentsOnFilm": 21881361,
+          "pixelIntegrals": 395623628
+        },
+        "pairedMedianMs": {
+          "traceWall": 2.8316000243648887,
+          "clearProject": 0.377375990152359,
+          "integrate": 35.75142478942871,
+          "resolve": 0.0010239999974146485,
+          "endToEndWall": 39.2323499545455
+        },
+        "pairedP95Ms": {
+          "traceWall": 3.706025006249547,
+          "clearProject": 0.42833600193262095,
+          "integrate": 39.67421417236328,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 44.05350007582456
+        }
+      },
+      "slice8-n8-t0.25": {
+        "relL2": 0.10970237149562931,
+        "fluxRatio": 0.9950372498914138,
+        "profiles": [
+          {
+            "peakX": 998,
+            "fwhmPx": 2.190277175334888
+          }
+        ],
+        "relL2At4pxAnd16px": [
+          0.05281656883156798,
+          0.024530125226123006
+        ],
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.035183333305609285,
+          0.0415126697019896
+        ],
+        "l2VsEachIndependentHalf": [
+          0.11344482277730608,
+          0.11368880242776959
+        ],
+        "splitReferenceRelativeSquaredError": 0.011170274023862475,
+        "l2VsMatched64EmitterPositions": 0.10950650145903879,
+        "staticMedianMs": {
+          "traceWall": 2.837450010702014,
+          "clearProject": 0.4296800047159195,
+          "integrate": 56.62259292602539,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 60.292550013400614
+        },
+        "staticRepeats": 4,
+        "workload": {
+          "segmentsOnFilm": 43291677,
+          "pixelIntegrals": 773415620
+        },
+        "l2VsQ128Film": 0.03917262897440549,
+        "pairedMedianMs": {
+          "traceWall": 2.717650029808283,
+          "clearProject": 0.38887999951839447,
+          "integrate": 57.122304916381836,
+          "resolve": 0.0015359999961219728,
+          "endToEndWall": 61.33389996830374
+        },
+        "pairedP95Ms": {
+          "traceWall": 3.902419842779636,
+          "clearProject": 0.4065919861197472,
+          "integrate": 59.72439079284668,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 63.27569999266416
+        }
+      },
+      "tent16": {
+        "relL2": 0.12221065254563795,
+        "fluxRatio": 0.9950323927741216,
+        "profiles": [
+          {
+            "peakX": 998,
+            "fwhmPx": 2.322854995212893
+          }
+        ],
+        "relL2At4pxAnd16px": [
+          0.05488327803558966,
+          0.024458696624148058
+        ],
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.04362779489867851,
+          0.05128844673011548
+        ],
+        "l2VsEachIndependentHalf": [
+          0.12554726299390162,
+          0.12581476727653784
+        ],
+        "splitReferenceRelativeSquaredError": 0.014073645145084074,
+        "l2VsMatched64EmitterPositions": 0.12226945877997797,
+        "staticMedianMs": {
+          "traceWall": 3.198800142854452,
+          "clearProject": 0.49937599897384644,
+          "integrate": 50.15500831604004,
+          "resolve": 0.0015359999961219728,
+          "endToEndWall": 54.14860008750111
+        },
+        "staticRepeats": 4,
+        "workload": {},
+        "pairedMedianMs": {
+          "traceWall": 2.7650000993162394,
+          "clearProject": 0.37641599774360657,
+          "integrate": 42.54612922668457,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 46.016500098630786
+        },
+        "pairedP95Ms": {
+          "traceWall": 3.2943300320766866,
+          "clearProject": 0.4440287947654724,
+          "integrate": 44.07173194885254,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 47.46188505087048
+        }
+      },
+      "tent4": {
+        "relL2": 0.3310475624707282,
+        "fluxRatio": 0.9950632298206609,
+        "profiles": [
+          {
+            "peakX": 998,
+            "fwhmPx": 2.195158719530088
+          }
+        ],
+        "relL2At4pxAnd16px": [
+          0.1406206268976313,
+          0.040290611774134226
+        ],
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.08466377248162213,
+          0.12137763072810064
+        ],
+        "l2VsEachIndependentHalf": [
+          0.33224467639117045,
+          0.33219528126481207
+        ],
+        "splitReferenceRelativeSquaredError": 0.10881350229790379,
+        "l2VsMatched64EmitterPositions": 0.3309352206942344,
+        "staticMedianMs": {
+          "traceWall": 2.462349832057953,
+          "clearProject": 0.4220159947872162,
+          "integrate": 2.570304036140442,
+          "resolve": 0.0019839999731630087,
+          "endToEndWall": 5.713949911296368
+        },
+        "staticRepeats": 4,
+        "workload": {}
+      },
+      "tent8": {
+        "relL2": 0.16674485700038685,
+        "fluxRatio": 0.9950091148652622,
+        "profiles": [
+          {
+            "peakX": 998,
+            "fwhmPx": 2.3205816302327165
+          }
+        ],
+        "relL2At4pxAnd16px": [
+          0.07102683403953257,
+          0.026342305371493433
+        ],
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.05195231775723396,
+          0.0673561019633815
+        ],
+        "l2VsEachIndependentHalf": [
+          0.1691619676890644,
+          0.1693813150935545
+        ],
+        "splitReferenceRelativeSquaredError": 0.026953307000884233,
+        "l2VsMatched64EmitterPositions": 0.1667166600211482,
+        "staticMedianMs": {
+          "traceWall": 3.054550033994019,
+          "clearProject": 0.4260000139474869,
+          "integrate": 14.607872009277344,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 18.35965015925467
+        },
+        "staticRepeats": 4,
+        "workload": {},
+        "pairedMedianMs": {
+          "traceWall": 2.827000105753541,
+          "clearProject": 0.3720159977674484,
+          "integrate": 11.078656196594238,
+          "resolve": 0.0014879999798722565,
+          "endToEndWall": 14.687750022858381
+        },
+        "pairedP95Ms": {
+          "traceWall": 3.3772349823266263,
+          "clearProject": 0.5113360002636907,
+          "integrate": 12.631912326812744,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 16.197719855699688
+        }
+      },
+      "previousQ32": {
+        "relL2": 0.10499844323996672,
+        "fluxRatio": 0.9950827772984968,
+        "profiles": [
+          {
+            "peakX": 998,
+            "fwhmPx": 2.2017320703814462
+          }
+        ],
+        "relL2At4pxAnd16px": [
+          0.05159059711114854,
+          0.024026595487465666
+        ],
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.03262608835220598,
+          0.03800437664117967
+        ],
+        "l2VsEachIndependentHalf": [
+          0.10895291884822629,
+          0.10911472606591278
+        ],
+        "splitReferenceRelativeSquaredError": 0.01015945323623404,
+        "l2VsMatched64EmitterPositions": 0.10474026093003042
+      },
+      "previousBoundaryQ32": {
+        "relL2": 0.10197599640743357,
+        "fluxRatio": 0.9963147267465824,
+        "profiles": [
+          {
+            "peakX": 998,
+            "fwhmPx": 2.401880303269877
+          }
+        ],
+        "relL2At4pxAnd16px": [
+          0.049012434273804924,
+          0.020967077422570313
+        ],
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.03286372909428671,
+          0.041226492453778484
+        ],
+        "l2VsEachIndependentHalf": [
+          0.106075727161488,
+          0.10618218663211508
+        ],
+        "splitReferenceRelativeSquaredError": 0.00953333670810709,
+        "l2VsMatched64EmitterPositions": 0.10191084272134665
+      }
+    }
+  },
+  "slab": {
+    "independentReference": {
+      "raysPerHalf": 268435456,
+      "seeds": [
+        173021,
+        390411
+      ],
+      "asset": "1f0e40342a8760450d5aa6202ea096feaa70256a",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "continuousAreaLight": true,
+      "scope": "Incident luminance flux, one reflection or two transmissions onto the directly visible floor."
+    },
+    "profileCenters": [
+      [
+        971,
+        638
+      ],
+      [
+        692,
+        605
+      ]
+    ],
+    "D3D12": {
+      "d3d12-fixed64-q16": {
+        "relL2": 0.07905483880095601,
+        "fluxRatio": 1.000298667139777,
+        "profiles": [
+          {
+            "peakX": 971,
+            "fwhmPx": 7.926965079585399
+          },
+          {
+            "peakX": 690,
+            "fwhmPx": 23.200084844044262
+          }
+        ],
+        "relL2At4pxAnd16px": [
+          0.030106921337312964,
+          0.011654965768370171
+        ],
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.03407080316821122,
+          0.03900898127796289
+        ],
+        "l2VsEachIndependentHalf": [
+          0.08647662250815873,
+          0.08633235919673966
+        ],
+        "splitReferenceRelativeSquaredError": 0.005030612631102945,
+        "l2VsMatched64EmitterPositions": 0.0720051321548641
+      },
+      "d3d12-fixed64-q32": {
+        "relL2": 0.07292464814942953,
+        "fluxRatio": 1.0002992113921927,
+        "profiles": [
+          {
+            "peakX": 971,
+            "fwhmPx": 7.953559004850085
+          },
+          {
+            "peakX": 690,
+            "fwhmPx": 23.2367032369522
+          }
+        ],
+        "relL2At4pxAnd16px": [
+          0.0294127176033294,
+          0.011601442716513722
+        ],
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.02638639988065968,
+          0.031139527312945846
+        ],
+        "l2VsEachIndependentHalf": [
+          0.08097111525929984,
+          0.08071008596511725
+        ],
+        "splitReferenceRelativeSquaredError": 0.004097806509652986,
+        "l2VsMatched64EmitterPositions": 0.06520835576377165
+      },
+      "d3d12-fixed64-slice8": {
+        "relL2": 0.07192479292439621,
+        "fluxRatio": 1.0002973783702325,
+        "profiles": [
+          {
+            "peakX": 971,
+            "fwhmPx": 8.071802855370363
+          },
+          {
+            "peakX": 690,
+            "fwhmPx": 23.236535271094574
+          }
+        ],
+        "relL2At4pxAnd16px": [
+          0.029399246679221096,
+          0.011559775906863686
+        ],
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.024590503965992272,
+          0.02959200121069992
+        ],
+        "l2VsEachIndependentHalf": [
+          0.08003219185779795,
+          0.07984975140593062
+        ],
+        "splitReferenceRelativeSquaredError": 0.003952800374952383,
+        "l2VsMatched64EmitterPositions": 0.06424594791267475
+      },
+      "d3d12-q16": {
+        "relL2": 0.07905484221029463,
+        "fluxRatio": 1.0002986669464913,
+        "profiles": [
+          {
+            "peakX": 971,
+            "fwhmPx": 7.926962406821254
+          },
+          {
+            "peakX": 690,
+            "fwhmPx": 23.200069232872295
+          }
+        ],
+        "relL2At4pxAnd16px": [
+          0.030106923032631197,
+          0.011654966045066405
+        ],
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.03407080059778507,
+          0.03900897583547002
+        ],
+        "l2VsEachIndependentHalf": [
+          0.08647662722545175,
+          0.08633236070841778
+        ],
+        "splitReferenceRelativeSquaredError": 0.005030613170813653,
+        "l2VsMatched64EmitterPositions": 0.07200513925070222
+      },
+      "d3d12-q32": {
+        "relL2": 0.07292468079043067,
+        "fluxRatio": 1.000299215122449,
+        "profiles": [
+          {
+            "peakX": 971,
+            "fwhmPx": 7.953551746128452
+          },
+          {
+            "peakX": 690,
+            "fwhmPx": 23.23671807512637
+          }
+        ],
+        "relL2At4pxAnd16px": [
+          0.02941272490544786,
+          0.011601434975749678
+        ],
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.02638640044654406,
+          0.03113955333292347
+        ],
+        "l2VsEachIndependentHalf": [
+          0.08097115265330677,
+          0.08071010736582822
+        ],
+        "splitReferenceRelativeSquaredError": 0.004097811276161113,
+        "l2VsMatched64EmitterPositions": 0.06520837892551255
+      },
+      "d3d12-slice8": {
+        "relL2": 0.07192480072072817,
+        "fluxRatio": 1.0002973805130282,
+        "profiles": [
+          {
+            "peakX": 971,
+            "fwhmPx": 8.071805523031752
+          },
+          {
+            "peakX": 690,
+            "fwhmPx": 23.23653461418475
+          }
+        ],
+        "relL2At4pxAnd16px": [
+          0.02939925173758907,
+          0.011559780567853199
+        ],
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.024590498054688423,
+          0.029592003933045282
+        ],
+        "l2VsEachIndependentHalf": [
+          0.08003219686110752,
+          0.07984976041836288
+        ],
+        "splitReferenceRelativeSquaredError": 0.003952801497827333,
+        "l2VsMatched64EmitterPositions": 0.06424595151902227
+      }
+    },
+    "referenceProfiles": [
+      {
+        "peakX": 971,
+        "fwhmPx": 7.517329460726625
+      },
+      {
+        "peakX": 690,
+        "fwhmPx": 23.331904691708516
+      }
+    ],
+    "referenceHalf": {
+      "relL2": 0.035003121381335885,
+      "relL2At4pxAnd16px": [
+        0.008496354805101131,
+        0.0019821619008517275
+      ],
+      "fluxRatio": 1.0000219466090832,
+      "negativeFraction": 0.0,
+      "yawAndTranslation": [
+        0.020220311802061696,
+        0.02281533879112985
+      ],
+      "profiles": [
+        {
+          "peakX": 971,
+          "fwhmPx": 7.392309644287437
+        },
+        {
+          "peakX": 688,
+          "fwhmPx": 23.12229296923226
+        }
+      ],
+      "l2VsEachIndependentHalf": [
+        0.0,
+        0.06995677460769385
+      ]
+    },
+    "conditionalToContinuous": 0.051433994288106175,
+    "methods": {
+      "clip-n1-t0.25-v1": {
+        "relL2": 0.07578548861161312,
+        "fluxRatio": 0.9999073796641559,
+        "profiles": [
+          {
+            "peakX": 971,
+            "fwhmPx": 8.387092918158968
+          },
+          {
+            "peakX": 690,
+            "fwhmPx": 22.781919648823514
+          }
+        ],
+        "yawAndTranslation": null,
+        "l2VsEachIndependentHalf": [
+          0.08349281498554972,
+          0.0833619589328389
+        ],
+        "splitReferenceRelativeSquaredError": 0.004523764377498472,
+        "l2VsMatched64EmitterPositions": 0.07171273768926636,
+        "staticMedianMs": {
+          "traceWall": 47.28709999471903,
+          "clearProject": 0.6138559877872467,
+          "integrate": 91.42169570922852,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 140.27754997368902
+        },
+        "staticRepeats": 2,
+        "workload": {
+          "visiblePatches": 1182559,
+          "rows": 10536662,
+          "explicitPixelTests": 80040213,
+          "interiorPixels": 0,
+          "interiorRuns": 0,
+          "limitedChildren": 0
+        }
+      },
+      "line2": {
+        "relL2": 0.08940915577604629,
+        "fluxRatio": 1.0002802359533578,
+        "profiles": [
+          {
+            "peakX": 971,
+            "fwhmPx": 7.979486946245579
+          },
+          {
+            "peakX": 688,
+            "fwhmPx": 22.78640675656056
+          }
+        ],
+        "relL2At4pxAnd16px": [
+          0.0322326278808088,
+          0.011688633181846663
+        ],
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.03386061656399559,
+          0.041965568765249275
+        ],
+        "l2VsEachIndependentHalf": [
+          0.09611138029849711,
+          0.09580439214248848
+        ],
+        "splitReferenceRelativeSquaredError": 0.006777082036479511,
+        "l2VsMatched64EmitterPositions": 0.08319108993347285,
+        "staticMedianMs": {
+          "traceWall": 4.845299990847707,
+          "clearProject": 0.42900800704956055,
+          "integrate": 8.997888088226318,
+          "resolve": 0.0010239999974146485,
+          "endToEndWall": 14.5195999648422
+        },
+        "staticRepeats": 4,
+        "workload": {
+          "segmentsOnFilm": 6855688,
+          "pixelIntegrals": 50077765
+        },
+        "pairedMedianMs": {
+          "traceWall": 4.086799919605255,
+          "clearProject": 0.4052319973707199,
+          "integrate": 7.11628794670105,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 12.253149994648993
+        },
+        "pairedP95Ms": {
+          "traceWall": 4.876579868141562,
+          "clearProject": 0.4819503918290138,
+          "integrate": 8.614604854583739,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 13.363769964780658
+        }
+      },
+      "line4": {
+        "relL2": 0.07735180734140962,
+        "fluxRatio": 1.000291081802411,
+        "profiles": [
+          {
+            "peakX": 971,
+            "fwhmPx": 7.986976183552677
+          },
+          {
+            "peakX": 690,
+            "fwhmPx": 23.217598374177264
+          }
+        ],
+        "relL2At4pxAnd16px": [
+          0.02978599717082703,
+          0.01158900469044021
+        ],
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.028330257925743983,
+          0.03469912517278627
+        ],
+        "l2VsEachIndependentHalf": [
+          0.08495873088404479,
+          0.08474325795867817
+        ],
+        "splitReferenceRelativeSquaredError": 0.00476392043602743,
+        "l2VsMatched64EmitterPositions": 0.07011911135703057,
+        "staticMedianMs": {
+          "traceWall": 4.6510499669238925,
+          "clearProject": 0.4840160012245178,
+          "integrate": 9.933824062347412,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 15.942749916575849
+        },
+        "staticRepeats": 4,
+        "workload": {
+          "segmentsOnFilm": 27382899,
+          "pixelIntegrals": 114074382
+        },
+        "pairedMedianMs": {
+          "traceWall": 4.354550037533045,
+          "clearProject": 0.38094399869441986,
+          "integrate": 7.704576015472412,
+          "resolve": 0.0015359999961219728,
+          "endToEndWall": 13.02889990620315
+        },
+        "pairedP95Ms": {
+          "traceWall": 5.737519904505461,
+          "clearProject": 0.4199087932705879,
+          "integrate": 9.16055073738098,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 14.23999483231455
+        }
+      },
+      "line8": {
+        "relL2": 0.0726624060643325,
+        "fluxRatio": 1.0002958835103708,
+        "profiles": [
+          {
+            "peakX": 971,
+            "fwhmPx": 7.967847753017585
+          },
+          {
+            "peakX": 690,
+            "fwhmPx": 23.204351008090917
+          }
+        ],
+        "relL2At4pxAnd16px": [
+          0.029390644202255352,
+          0.011589022914569442
+        ],
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.024938295577235804,
+          0.030135352910129188
+        ],
+        "l2VsEachIndependentHalf": [
+          0.08073463817943528,
+          0.0804741758316414
+        ],
+        "splitReferenceRelativeSquaredError": 0.004059580621927766,
+        "l2VsMatched64EmitterPositions": 0.0648896400545216,
+        "staticMedianMs": {
+          "traceWall": 3.829200053587556,
+          "clearProject": 0.407696008682251,
+          "integrate": 18.405376434326172,
+          "resolve": 0.0015359999961219728,
+          "endToEndWall": 24.427799973636866
+        },
+        "staticRepeats": 4,
+        "workload": {
+          "segmentsOnFilm": 109453719,
+          "pixelIntegrals": 283041661
+        },
+        "pairedMedianMs": {
+          "traceWall": 3.924399963580072,
+          "clearProject": 0.37535999715328217,
+          "integrate": 19.390975952148438,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 24.16380005888641
+        },
+        "pairedP95Ms": {
+          "traceWall": 4.317264957353473,
+          "clearProject": 0.46553279757499694,
+          "integrate": 21.245030403137207,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 25.819900049827993
+        }
+      },
+      "q128-v1": {
+        "relL2": 0.0716448933031112,
+        "fluxRatio": 1.0002985087672231,
+        "profiles": [
+          {
+            "peakX": 971,
+            "fwhmPx": 7.955843729438646
+          },
+          {
+            "peakX": 690,
+            "fwhmPx": 23.2721726811996
+          }
+        ],
+        "yawAndTranslation": null,
+        "l2VsEachIndependentHalf": [
+          0.07982385343056372,
+          0.07955512360370257
+        ],
+        "splitReferenceRelativeSquaredError": 0.003912565978221824,
+        "l2VsMatched64EmitterPositions": 0.06375399508432474,
+        "staticMedianMs": {
+          "traceWall": 89.97860015369952,
+          "clearProject": 0.38947200775146484,
+          "integrate": 1165.6846923828125,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 1256.4067000057548
+        },
+        "staticRepeats": 1,
+        "workload": {}
+      },
+      "q16": {
+        "relL2": 0.0790545950688015,
+        "fluxRatio": 1.0002986057231553,
+        "profiles": [
+          {
+            "peakX": 971,
+            "fwhmPx": 7.92663512720223
+          },
+          {
+            "peakX": 690,
+            "fwhmPx": 23.202733047740892
+          }
+        ],
+        "relL2At4pxAnd16px": [
+          0.030106287836826357,
+          0.01165549758501513
+        ],
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.03407158708248117,
+          0.03900875930856444
+        ],
+        "l2VsEachIndependentHalf": [
+          0.08647558967610962,
+          0.0863329476134394
+        ],
+        "splitReferenceRelativeSquaredError": 0.005030574047476607,
+        "l2VsMatched64EmitterPositions": 0.07200572792684116,
+        "staticMedianMs": {
+          "traceWall": 3.3300998620688915,
+          "clearProject": 0.41174399852752686,
+          "integrate": 10.178560256958008,
+          "resolve": 0.0010239999974146485,
+          "endToEndWall": 14.238599920645356
+        },
+        "staticRepeats": 5,
+        "workload": {},
+        "denseRepeat": 0.0007108439416942839,
+        "pairedMedianMs": {
+          "traceWall": 3.9984999457374215,
+          "clearProject": 0.3959680050611496,
+          "integrate": 12.45849609375,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 17.238549888134003
+        },
+        "pairedP95Ms": {
+          "traceWall": 4.9610599293373525,
+          "clearProject": 0.4917136058211326,
+          "integrate": 13.20565776824951,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 18.635035096667707
+        }
+      },
+      "q32-v1": {
+        "relL2": 0.07292436788099067,
+        "fluxRatio": 1.00029914517857,
+        "profiles": [
+          {
+            "peakX": 971,
+            "fwhmPx": 7.953107341212391
+          },
+          {
+            "peakX": 690,
+            "fwhmPx": 23.23760042864599
+          }
+        ],
+        "yawAndTranslation": null,
+        "l2VsEachIndependentHalf": [
+          0.08097066400795468,
+          0.08071003275322479
+        ],
+        "splitReferenceRelativeSquaredError": 0.004097765582632407,
+        "l2VsMatched64EmitterPositions": 0.06520766226998381,
+        "staticMedianMs": {
+          "traceWall": 4.401900107041001,
+          "clearProject": 0.4933759868144989,
+          "integrate": 59.040767669677734,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 64.21770015731454
+        },
+        "staticRepeats": 3,
+        "workload": {},
+        "denseQ32Repeat": 0.0003647410363454366,
+        "l2VsQ128Film": 0.013554292124683663,
+        "pairedMedianMs": {
+          "traceWall": 4.528850084170699,
+          "clearProject": 0.38622400164604187,
+          "integrate": 54.06260681152344,
+          "resolve": 0.0015199999907054007,
+          "endToEndWall": 59.3085999134928
+        },
+        "pairedP95Ms": {
+          "traceWall": 4.842494952026755,
+          "clearProject": 0.5341935813426971,
+          "integrate": 57.55366325378418,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 62.53645009128377
+        }
+      },
+      "q64-v1": {
+        "relL2": 0.07181196479884328,
+        "fluxRatio": 1.0002983335742393,
+        "profiles": [
+          {
+            "peakX": 971,
+            "fwhmPx": 7.956083777289887
+          },
+          {
+            "peakX": 690,
+            "fwhmPx": 23.276698036075544
+          }
+        ],
+        "yawAndTranslation": null,
+        "l2VsEachIndependentHalf": [
+          0.07997737352280564,
+          0.07970170426113393
+        ],
+        "splitReferenceRelativeSquaredError": 0.003936562931589303,
+        "l2VsMatched64EmitterPositions": 0.0639411941640754,
+        "staticMedianMs": {
+          "traceWall": 5.485799862071872,
+          "clearProject": 0.39215999841690063,
+          "integrate": 240.66355895996094,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 246.85019999742508
+        },
+        "staticRepeats": 1,
+        "workload": {},
+        "l2VsQ128Film": 0.004857747986000588
+      },
+      "q8": {
+        "relL2": 0.10261822362195532,
+        "fluxRatio": 1.0003067471400662,
+        "profiles": [
+          {
+            "peakX": 971,
+            "fwhmPx": 7.854873968268244
+          },
+          {
+            "peakX": 688,
+            "fwhmPx": 23.167184095166235
+          }
+        ],
+        "relL2At4pxAnd16px": [
+          0.032314007255806985,
+          0.011813230232930917
+        ],
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.05391853013163533,
+          0.06055023257209348
+        ],
+        "l2VsEachIndependentHalf": [
+          0.10843872177904677,
+          0.10827610791603796
+        ],
+        "splitReferenceRelativeSquaredError": 0.009316696301616682,
+        "l2VsMatched64EmitterPositions": 0.09733288059819306,
+        "staticMedianMs": {
+          "traceWall": 3.3069999190047383,
+          "clearProject": 0.39396800100803375,
+          "integrate": 2.5503040552139282,
+          "resolve": 0.002015999983996153,
+          "endToEndWall": 6.482149939984083
+        },
+        "staticRepeats": 4,
+        "workload": {},
+        "pairedMedianMs": {
+          "traceWall": 3.950200043618679,
+          "clearProject": 0.39662401378154755,
+          "integrate": 3.0996479988098145,
+          "resolve": 0.0019839999731630087,
+          "endToEndWall": 7.872999995015562
+        },
+        "pairedP95Ms": {
+          "traceWall": 5.080639943480492,
+          "clearProject": 0.4781920000910759,
+          "integrate": 3.548415982723236,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 9.136864880565554
+        }
+      },
+      "range-n1-t0.25": {
+        "relL2": 0.07578548859302121,
+        "fluxRatio": 0.9999073797232836,
+        "profiles": [
+          {
+            "peakX": 971,
+            "fwhmPx": 8.387092925681753
+          },
+          {
+            "peakX": 690,
+            "fwhmPx": 22.781919687578434
+          }
+        ],
+        "relL2At4pxAnd16px": [
+          0.034616314173391095,
+          0.01552812389488667
+        ],
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.023539868120023944,
+          0.028717508599335348
+        ],
+        "l2VsEachIndependentHalf": [
+          0.08349281494964889,
+          0.08336195893502599
+        ],
+        "splitReferenceRelativeSquaredError": 0.004523764374677027,
+        "l2VsMatched64EmitterPositions": 0.07171273762586626,
+        "staticMedianMs": {
+          "traceWall": 43.38845005258918,
+          "clearProject": 0.6007039844989777,
+          "integrate": 67.32441520690918,
+          "resolve": 3.1011840105056763,
+          "endToEndWall": 114.70685002859682
+        },
+        "staticRepeats": 2,
+        "workload": {
+          "visiblePatches": 1182559,
+          "rows": 10536662,
+          "explicitPixelTests": 52841376,
+          "interiorPixels": 27198837,
+          "interiorRuns": 4180743,
+          "limitedChildren": 0
+        },
+        "clipVsRange": 2.5463739276590743e-08
+      },
+      "range-n2-t0.25": {
+        "relL2": 0.07187564399894025,
+        "fluxRatio": 1.0002104684787618,
+        "profiles": [
+          {
+            "peakX": 971,
+            "fwhmPx": 8.061445019433126
+          },
+          {
+            "peakX": 690,
+            "fwhmPx": 23.019184172729652
+          }
+        ],
+        "relL2At4pxAnd16px": [
+          0.02971110654663958,
+          0.011775791434009687
+        ],
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.02362137974005997,
+          0.028850160917620285
+        ],
+        "l2VsEachIndependentHalf": [
+          0.08000295647998712,
+          0.07979062859957171
+        ],
+        "splitReferenceRelativeSquaredError": 0.003945724067975237,
+        "l2VsMatched64EmitterPositions": 0.06437216177391525,
+        "staticMedianMs": {
+          "traceWall": 4.485799930989742,
+          "clearProject": 0.5830560028553009,
+          "integrate": 228.03456115722656,
+          "resolve": 2.9629440307617188,
+          "endToEndWall": 236.37729999609292
+        },
+        "staticRepeats": 2,
+        "workload": {
+          "visiblePatches": 3306450,
+          "rows": 19773104,
+          "explicitPixelTests": 89103627,
+          "interiorPixels": 17684625,
+          "interiorRuns": 4395681,
+          "limitedChildren": 293688
+        }
+      },
+      "range-n4-t0.25": {
+        "relL2": 0.07177274027246369,
+        "fluxRatio": 1.0002946059473377,
+        "profiles": [
+          {
+            "peakX": 971,
+            "fwhmPx": 8.061445019433126
+          },
+          {
+            "peakX": 690,
+            "fwhmPx": 23.225263902904633
+          }
+        ],
+        "relL2At4pxAnd16px": [
+          0.02955962709815411,
+          0.011612958232379404
+        ],
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.023573430155521203,
+          0.028748996076028526
+        ],
+        "l2VsEachIndependentHalf": [
+          0.07991413624530495,
+          0.07969454666302632
+        ],
+        "splitReferenceRelativeSquaredError": 0.003930923980590413,
+        "l2VsMatched64EmitterPositions": 0.06403299732971621,
+        "staticMedianMs": {
+          "traceWall": 56.97909998707473,
+          "clearProject": 0.6055999994277954,
+          "integrate": 761.1986083984375,
+          "resolve": 3.181599974632263,
+          "endToEndWall": 822.4031000863761
+        },
+        "staticRepeats": 2,
+        "workload": {
+          "visiblePatches": 6718715,
+          "rows": 30525880,
+          "explicitPixelTests": 127626553,
+          "interiorPixels": 11275892,
+          "interiorRuns": 3801843,
+          "limitedChildren": 61140
+        }
+      },
+      "range-n8-t0.25-v1": {
+        "relL2": 0.07177359926448237,
+        "fluxRatio": 1.000312001817009,
+        "profiles": [
+          {
+            "peakX": 971,
+            "fwhmPx": 8.061445019433126
+          },
+          {
+            "peakX": 690,
+            "fwhmPx": 23.225335455686608
+          }
+        ],
+        "yawAndTranslation": null,
+        "l2VsEachIndependentHalf": [
+          0.07991495402101063,
+          0.07969527197314942
+        ],
+        "splitReferenceRelativeSquaredError": 0.003931047437011472,
+        "l2VsMatched64EmitterPositions": 0.06404587816538658,
+        "staticMedianMs": {
+          "traceWall": 4.987000022083521,
+          "clearProject": 0.6226239800453186,
+          "integrate": 1982.91455078125,
+          "resolve": 2.976736068725586,
+          "endToEndWall": 1991.8215000070632
+        },
+        "staticRepeats": 1,
+        "workload": {
+          "visiblePatches": 9384958,
+          "rows": 37443013,
+          "explicitPixelTests": 152945453,
+          "interiorPixels": 9219962,
+          "interiorRuns": 3421459,
+          "limitedChildren": 2248
+        },
+        "l2VsQ128Film": 0.011652263586406147
+      },
+      "slice16-n8-t0.25": {
+        "relL2": 0.0715759863747742,
+        "fluxRatio": 1.000297115131618,
+        "profiles": [
+          {
+            "peakX": 971,
+            "fwhmPx": 8.082053814344187
+          },
+          {
+            "peakX": 690,
+            "fwhmPx": 23.23399585253739
+          }
+        ],
+        "relL2At4pxAnd16px": [
+          0.029368196902818926,
+          0.011546568791790047
+        ],
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.02381247865530042,
+          0.028934761147919725
+        ],
+        "l2VsEachIndependentHalf": [
+          0.07972852726523667,
+          0.07952679745757879
+        ],
+        "splitReferenceRelativeSquaredError": 0.003902684960924246,
+        "l2VsMatched64EmitterPositions": 0.06384591281789487,
+        "staticMedianMs": {
+          "traceWall": 3.671749960631132,
+          "clearProject": 0.4397760033607483,
+          "integrate": 14.237184047698975,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 19.336650031618774
+        },
+        "staticRepeats": 4,
+        "workload": {
+          "segmentsOnFilm": 24095114,
+          "pixelIntegrals": 255894817
+        },
+        "pairedMedianMs": {
+          "traceWall": 3.977400017902255,
+          "clearProject": 0.3925279974937439,
+          "integrate": 16.21504020690918,
+          "resolve": 0.0010239999974146485,
+          "endToEndWall": 20.877900067716837
+        },
+        "pairedP95Ms": {
+          "traceWall": 4.9356550560332835,
+          "clearProject": 0.4675568044185638,
+          "integrate": 17.928959846496582,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 23.16910504596308
+        }
+      },
+      "slice2-n8-t0.25": {
+        "relL2": 0.08200832707303667,
+        "fluxRatio": 1.0003109620365194,
+        "profiles": [
+          {
+            "peakX": 971,
+            "fwhmPx": 8.020512102030464
+          },
+          {
+            "peakX": 689,
+            "fwhmPx": 23.312121807403962
+          }
+        ],
+        "relL2At4pxAnd16px": [
+          0.03162358564455777,
+          0.011923246531611953
+        ],
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.02900336321351453,
+          0.03481628566187682
+        ],
+        "l2VsEachIndependentHalf": [
+          0.08924033970557244,
+          0.08898247206991394
+        ],
+        "splitReferenceRelativeSquaredError": 0.005506894351754384,
+        "l2VsMatched64EmitterPositions": 0.07543619494495103,
+        "staticMedianMs": {
+          "traceWall": 3.4060500329360366,
+          "clearProject": 0.4835200011730194,
+          "integrate": 5.551615953445435,
+          "resolve": 0.0015359999961219728,
+          "endToEndWall": 10.173150105401874
+        },
+        "staticRepeats": 4,
+        "workload": {
+          "segmentsOnFilm": 3060762,
+          "pixelIntegrals": 35126129
+        },
+        "pairedMedianMs": {
+          "traceWall": 4.175100009888411,
+          "clearProject": 0.36499200761318207,
+          "integrate": 6.755327939987183,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 11.598799959756434
+        },
+        "pairedP95Ms": {
+          "traceWall": 5.229830055031925,
+          "clearProject": 0.4167632102966308,
+          "integrate": 7.789875268936157,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 13.045895076356828
+        }
+      },
+      "slice4-n8-t0.25": {
+        "relL2": 0.07477645118274683,
+        "fluxRatio": 1.0003019129703845,
+        "profiles": [
+          {
+            "peakX": 971,
+            "fwhmPx": 8.091490832702972
+          },
+          {
+            "peakX": 690,
+            "fwhmPx": 23.268191587930083
+          }
+        ],
+        "relL2At4pxAnd16px": [
+          0.029650791161515377,
+          0.011602501115126278
+        ],
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.026132050275806232,
+          0.0311705203553278
+        ],
+        "l2VsEachIndependentHalf": [
+          0.08261238549299597,
+          0.08241352285702876
+        ],
+        "splitReferenceRelativeSquaredError": 0.004371655378122224,
+        "l2VsMatched64EmitterPositions": 0.06745098415740543,
+        "staticMedianMs": {
+          "traceWall": 3.873300040140748,
+          "clearProject": 0.43825601041316986,
+          "integrate": 7.325695991516113,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 12.226350023411214
+        },
+        "staticRepeats": 4,
+        "workload": {
+          "segmentsOnFilm": 6043510,
+          "pixelIntegrals": 65815752
+        },
+        "pairedMedianMs": {
+          "traceWall": 4.263699986040592,
+          "clearProject": 0.3978559970855713,
+          "integrate": 9.265664100646973,
+          "resolve": 0.0010239999974146485,
+          "endToEndWall": 14.415699988603592
+        },
+        "pairedP95Ms": {
+          "traceWall": 5.1103999256156385,
+          "clearProject": 0.45293598622083664,
+          "integrate": 10.018406200408936,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 15.292180038522929
+        }
+      },
+      "slice8-n8-t0.25": {
+        "relL2": 0.07192315776243263,
+        "fluxRatio": 1.000297374427111,
+        "profiles": [
+          {
+            "peakX": 971,
+            "fwhmPx": 8.072392811801048
+          },
+          {
+            "peakX": 690,
+            "fwhmPx": 23.236668424767615
+          }
+        ],
+        "relL2At4pxAnd16px": [
+          0.029399088260143615,
+          0.011559537260847352
+        ],
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.02459022699747754,
+          0.02959255562565305
+        ],
+        "l2VsEachIndependentHalf": [
+          0.08003076731002533,
+          0.07984823708645544
+        ],
+        "splitReferenceRelativeSquaredError": 0.003952564871711951,
+        "l2VsMatched64EmitterPositions": 0.06424368802442394,
+        "staticMedianMs": {
+          "traceWall": 3.406599978916347,
+          "clearProject": 0.41494400799274445,
+          "integrate": 9.546751976013184,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 14.21890000347048
+        },
+        "staticRepeats": 4,
+        "workload": {
+          "segmentsOnFilm": 12051062,
+          "pixelIntegrals": 128801458
+        },
+        "l2VsQ128Film": 0.012673696378388005,
+        "pairedMedianMs": {
+          "traceWall": 4.2894999496638775,
+          "clearProject": 0.38235199451446533,
+          "integrate": 11.571200370788574,
+          "resolve": 0.0010239999974146485,
+          "endToEndWall": 16.580850002355874
+        },
+        "pairedP95Ms": {
+          "traceWall": 5.277664959430694,
+          "clearProject": 0.6193760067224501,
+          "integrate": 13.323827123641966,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 18.81170499837026
+        }
+      },
+      "tent16": {
+        "relL2": 0.0698630828458715,
+        "fluxRatio": 1.0003327494303276,
+        "profiles": [
+          {
+            "peakX": 971,
+            "fwhmPx": 8.060685179705628
+          },
+          {
+            "peakX": 690,
+            "fwhmPx": 23.281516124087847
+          }
+        ],
+        "relL2At4pxAnd16px": [
+          0.029711626953557044,
+          0.011481512523504387
+        ],
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.02243165648667187,
+          0.026561027401982334
+        ],
+        "l2VsEachIndependentHalf": [
+          0.07811157567830614,
+          0.0780754525329725
+        ],
+        "splitReferenceRelativeSquaredError": 0.0036601162804951446,
+        "l2VsMatched64EmitterPositions": 0.06464449325224193,
+        "staticMedianMs": {
+          "traceWall": 4.451199900358915,
+          "clearProject": 0.399712011218071,
+          "integrate": 28.53222370147705,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 33.567799953743815
+        },
+        "staticRepeats": 4,
+        "workload": {},
+        "pairedMedianMs": {
+          "traceWall": 4.07300004735589,
+          "clearProject": 0.4097120016813278,
+          "integrate": 22.317055702209473,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 27.486849925480783
+        },
+        "pairedP95Ms": {
+          "traceWall": 5.351270013488829,
+          "clearProject": 0.5305583804845809,
+          "integrate": 23.77180223464966,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 28.9467599010095
+        }
+      },
+      "tent4": {
+        "relL2": 0.12159673446115996,
+        "fluxRatio": 1.0003631670109627,
+        "profiles": [
+          {
+            "peakX": 971,
+            "fwhmPx": 7.938781790608399
+          },
+          {
+            "peakX": 689,
+            "fwhmPx": 22.62325271921668
+          }
+        ],
+        "relL2At4pxAnd16px": [
+          0.040907102976592585,
+          0.012617287890893388
+        ],
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.03492688534434168,
+          0.04529562231030455
+        ],
+        "l2VsEachIndependentHalf": [
+          0.1265375926072335,
+          0.12637653321269374
+        ],
+        "splitReferenceRelativeSquaredError": 0.01357718234024985,
+        "l2VsMatched64EmitterPositions": 0.11852062242955459,
+        "staticMedianMs": {
+          "traceWall": 4.202700103633106,
+          "clearProject": 0.3972160071134567,
+          "integrate": 2.1498879194259644,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 6.976100034080446
+        },
+        "staticRepeats": 4,
+        "workload": {}
+      },
+      "tent8": {
+        "relL2": 0.07957796764446912,
+        "fluxRatio": 1.000340523843401,
+        "profiles": [
+          {
+            "peakX": 971,
+            "fwhmPx": 8.056528475887387
+          },
+          {
+            "peakX": 691,
+            "fwhmPx": 23.19044303425173
+          }
+        ],
+        "relL2At4pxAnd16px": [
+          0.03135640631622651,
+          0.011642449944283335
+        ],
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.02494965846715666,
+          0.030719015420885152
+        ],
+        "l2VsEachIndependentHalf": [
+          0.0868970359777369,
+          0.08686858771294284
+        ],
+        "splitReferenceRelativeSquaredError": 0.005113699827652842,
+        "l2VsMatched64EmitterPositions": 0.07508683287931629,
+        "staticMedianMs": {
+          "traceWall": 5.383100011385977,
+          "clearProject": 0.614767998456955,
+          "integrate": 7.455744028091431,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 13.750400044955313
+        },
+        "staticRepeats": 4,
+        "workload": {},
+        "pairedMedianMs": {
+          "traceWall": 4.074449883773923,
+          "clearProject": 0.38467198610305786,
+          "integrate": 5.663232088088989,
+          "resolve": 0.001999999978579581,
+          "endToEndWall": 10.729950037784874
+        },
+        "pairedP95Ms": {
+          "traceWall": 5.381035013124346,
+          "clearProject": 0.6299248158931732,
+          "integrate": 6.103758335113525,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 11.8750250316225
+        }
+      },
+      "previousQ32": {
+        "relL2": 0.07292436015631529,
+        "fluxRatio": 1.000299457203433,
+        "profiles": [
+          {
+            "peakX": 971,
+            "fwhmPx": 7.9522844972354605
+          },
+          {
+            "peakX": 690,
+            "fwhmPx": 23.237533950763194
+          }
+        ],
+        "relL2At4pxAnd16px": [
+          0.029411923595687603,
+          0.011601518645087733
+        ],
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.026386803010663422,
+          0.031140489827980625
+        ],
+        "l2VsEachIndependentHalf": [
+          0.08097089238280611,
+          0.08070978978762151
+        ],
+        "splitReferenceRelativeSquaredError": 0.004097764454616264,
+        "l2VsMatched64EmitterPositions": 0.06520813273643014
+      },
+      "previousBoundaryQ32": {
+        "relL2": 0.061504197885291254,
+        "fluxRatio": 1.000927776454073,
+        "profiles": [
+          {
+            "peakX": 971,
+            "fwhmPx": 7.9468681809671455
+          },
+          {
+            "peakX": 690,
+            "fwhmPx": 23.914568054861352
+          }
+        ],
+        "relL2At4pxAnd16px": [
+          0.027493708654958232,
+          0.012332985310954427
+        ],
+        "negativeFraction": 0.0,
+        "yawAndTranslation": [
+          0.025460536085958285,
+          0.029778520794606023
+        ],
+        "l2VsEachIndependentHalf": [
+          0.0708350247667064,
+          0.07061245088160466
+        ],
+        "splitReferenceRelativeSquaredError": 0.002560685250034032,
+        "l2VsMatched64EmitterPositions": 0.05201957006902297
+      }
+    }
+  }
+}

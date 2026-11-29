@@ -1,0 +1,57 @@
+{
+  "case": "mirror",
+  "asset": "7a1927c52c58d214f22e10dfd0a6863a0c1a7f1bdfcab98589897054b0685b03",
+  "settings": {
+    "case": "mirror",
+    "method": "clip",
+    "tolerance": 0.25,
+    "subdiv": 1,
+    "views": 1,
+    "repeats": 2,
+    "lights": 64,
+    "batch": 20088,
+    "lanes": 8,
+    "double": false,
+    "stats": true
+  },
+  "dimensions": [
+    1920,
+    1080
+  ],
+  "candidateRays": 2600000,
+  "reconstructedLights": 64,
+  "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU",
+  "transport": "Mitsuba 3 cuda_ad_rgb, fresh full node trace; CUDA film passes, GPU timestamps",
+  "scope": "Visible diffuse floor incident luminance on the selected specular chain. Mask applied on export.",
+  "fullFilmEveryFrame": true,
+  "frames": [
+    {
+      "view": 0,
+      "ms": [
+        {
+          "traceWall": 9.582000086084008,
+          "clearProject": 0.5384320020675659,
+          "integrate": 690.3602905273438,
+          "resolve": 0.0010239999974146485,
+          "endToEndWall": 701.9420000724494
+        },
+        {
+          "traceWall": 8.10139998793602,
+          "clearProject": 0.5383359789848328,
+          "integrate": 687.3128662109375,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 697.2811999730766
+        }
+      ],
+      "counts": {
+        "visiblePatches": 2329265,
+        "rows": 101875716,
+        "explicitPixelTests": 1317142662,
+        "interiorPixels": 0,
+        "interiorRuns": 0,
+        "limitedChildren": 0
+      },
+      "visibleFlux": 126.99931870197493
+    }
+  ]
+}

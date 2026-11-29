@@ -1,0 +1,171 @@
+{
+  "case": "mirror",
+  "asset": "7a1927c52c58d214f22e10dfd0a6863a0c1a7f1bdfcab98589897054b0685b03",
+  "settings": {
+    "case": "mirror",
+    "method": "slice8",
+    "tolerance": 0.25,
+    "subdiv": 8,
+    "views": 9,
+    "repeats": 4,
+    "lights": 64,
+    "batch": 20088,
+    "lanes": 8,
+    "double": false,
+    "stats": true
+  },
+  "dimensions": [
+    1920,
+    1080
+  ],
+  "candidateRays": 2600000,
+  "reconstructedLights": 64,
+  "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU",
+  "transport": "Mitsuba 3 cuda_ad_rgb, fresh full node trace; CUDA film passes, GPU timestamps",
+  "scope": "Visible diffuse floor incident luminance on the selected specular chain. Mask applied on export.",
+  "fullFilmEveryFrame": true,
+  "frames": [
+    {
+      "view": 0,
+      "ms": [
+        {
+          "traceWall": 4.424800164997578,
+          "clearProject": 0.4251520037651062,
+          "integrate": 56.58726501464844,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 61.768800020217896
+        },
+        {
+          "traceWall": 3.0944999307394028,
+          "clearProject": 0.4342080056667328,
+          "integrate": 56.657920837402344,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 60.46979990787804
+        },
+        {
+          "traceWall": 2.4907998740673065,
+          "clearProject": 0.5242879986763,
+          "integrate": 55.90732955932617,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 59.22840000130236
+        },
+        {
+          "traceWall": 2.580400090664625,
+          "clearProject": 0.35155200958251953,
+          "integrate": 56.89651107788086,
+          "resolve": 0.0010239999974146485,
+          "endToEndWall": 60.11530011892319
+        }
+      ],
+      "counts": {
+        "segmentsOnFilm": 43291677,
+        "pixelIntegrals": 773415620
+      },
+      "visibleFlux": 127.50234473103995
+    },
+    {
+      "view": 1,
+      "ms": [
+        {
+          "traceWall": 2.5645000860095024,
+          "clearProject": 0.38047999143600464,
+          "integrate": 52.22195053100586,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 55.45100010931492
+        }
+      ],
+      "visibleFlux": 29.48748282555729
+    },
+    {
+      "view": 2,
+      "ms": [
+        {
+          "traceWall": 2.5669001042842865,
+          "clearProject": 0.3792639970779419,
+          "integrate": 55.199745178222656,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 58.43880004249513
+        }
+      ],
+      "visibleFlux": 29.536107097419197
+    },
+    {
+      "view": 3,
+      "ms": [
+        {
+          "traceWall": 2.5845998898148537,
+          "clearProject": 0.3522239923477173,
+          "integrate": 57.580543518066406,
+          "resolve": 0.0010239999974146485,
+          "endToEndWall": 60.778999933972955
+        }
+      ],
+      "visibleFlux": 29.599646484332805
+    },
+    {
+      "view": 4,
+      "ms": [
+        {
+          "traceWall": 2.5660002138465643,
+          "clearProject": 0.36976000666618347,
+          "integrate": 55.99641418457031,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 59.20360004529357
+        }
+      ],
+      "visibleFlux": 29.712737433267954
+    },
+    {
+      "view": 5,
+      "ms": [
+        {
+          "traceWall": 2.952700015157461,
+          "clearProject": 0.3824320137500763,
+          "integrate": 56.255489349365234,
+          "resolve": 0.002047999994829297,
+          "endToEndWall": 59.84129989519715
+        }
+      ],
+      "visibleFlux": 29.590182381634605
+    },
+    {
+      "view": 6,
+      "ms": [
+        {
+          "traceWall": 2.6730000972747803,
+          "clearProject": 0.3505280017852783,
+          "integrate": 56.59852981567383,
+          "resolve": 0.0010239999974146485,
+          "endToEndWall": 59.85120008699596
+        }
+      ],
+      "visibleFlux": 29.523882954690873
+    },
+    {
+      "view": 7,
+      "ms": [
+        {
+          "traceWall": 3.0519999563694,
+          "clearProject": 0.3384320139884949,
+          "integrate": 56.53811264038086,
+          "resolve": 0.0010239999974146485,
+          "endToEndWall": 60.17660000361502
+        }
+      ],
+      "visibleFlux": 29.472446681598345
+    },
+    {
+      "view": 8,
+      "ms": [
+        {
+          "traceWall": 2.5945999659597874,
+          "clearProject": 0.3681600093841553,
+          "integrate": 56.75212860107422,
+          "resolve": 0.0010239999974146485,
+          "endToEndWall": 59.986500069499016
+        }
+      ],
+      "visibleFlux": 29.424858762377013
+    }
+  ]
+}

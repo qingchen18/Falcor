@@ -1,0 +1,37 @@
+{
+  "seed": 1337,
+  "paths": 2600000,
+  "bounces": 24,
+  "beamCount": 1682290,
+  "beamSha256": "0a43bd50bc2da1b1f22c6021b6bdf25a9066baa2875e74289768401f1d510f01",
+  "matchesSavedMultiset": true,
+  "integrator": {
+    "type": "ptracer",
+    "max_depth": -1,
+    "rr_depth": 5,
+    "samples_per_pass": 2
+  },
+  "referenceSha256": "c669260194438a20be187b0dabf2e94e3673e63de478c10d2e5ab3fa57afbc8c",
+  "spp": 32768,
+  "roi": [
+    1072,
+    720,
+    1168,
+    816
+  ],
+  "depositsInCrop": 1077429,
+  "emptyPixels": 0,
+  "effectiveCountMedian": 33.913505740717945,
+  "relativeRgbL2": {
+    "nativeField": 0.7217434203178453,
+    "nativePoints": 0.020080090287503558
+  },
+  "peakYOverReference": {
+    "nativeField": 0.13275613610958426,
+    "nativePoints": 1.0125391586187298
+  },
+  "meanYOverReference": {
+    "nativeField": 0.9954185095789679,
+    "nativePoints": 0.9989215359221367
+  }
+}

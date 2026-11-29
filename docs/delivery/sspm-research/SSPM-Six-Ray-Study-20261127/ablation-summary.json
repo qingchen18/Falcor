@@ -1,0 +1,449 @@
+{
+  "lens": {
+    "meshPhase0": {
+      "point": {
+        "relativeFluxL2": 0.0054111985386695914,
+        "relativeRgbL2FullScene": 0.01398548199340635,
+        "peakYOverFullReference": 1.0004534616556502
+      },
+      "linear": {
+        "relativeFluxL2": 0.0004158735805967017,
+        "relativeRgbL2FullScene": 0.013121798824412539,
+        "peakYOverFullReference": 0.9998377519330278
+      },
+      "quadratic": {
+        "relativeFluxL2": 0.0004082683560836929,
+        "relativeRgbL2FullScene": 0.013082811415626163,
+        "peakYOverFullReference": 0.9997615448839033
+      }
+    },
+    "meshPhase0.37": {
+      "point": {
+        "relativeFluxL2": 0.005309671956263906,
+        "relativeRgbL2FullScene": 0.0140672132940248,
+        "peakYOverFullReference": 1.000354043766822
+      },
+      "linear": {
+        "relativeFluxL2": 0.0004068858326255961,
+        "relativeRgbL2FullScene": 0.013115868018887068,
+        "peakYOverFullReference": 0.9998059774408584
+      },
+      "quadratic": {
+        "relativeFluxL2": 0.0003983003668378943,
+        "relativeRgbL2FullScene": 0.013078446531527354,
+        "peakYOverFullReference": 0.9997073168864942
+      }
+    },
+    "verifierOrder8vs16": 0.0003766471830360323,
+    "verifierPhase0vsIndependent": 0.0004019832655199483,
+    "exactBranchRgbL2FullScene": 0.013071490945724856,
+    "geometryRmsPixels": {
+      "ideal": {
+        "linear": 0.00022925688265485177,
+        "quadratic": 5.497462311882236e-05
+      },
+      "mesh": {
+        "linear": 0.0005212080456947645,
+        "quadratic": 0.00040336678478880165
+      }
+    }
+  },
+  "native": [
+    {
+      "seed": 1337,
+      "paths": 2600000,
+      "bounces": 24,
+      "beamCount": 1682290,
+      "beamSha256": "0a43bd50bc2da1b1f22c6021b6bdf25a9066baa2875e74289768401f1d510f01",
+      "matchesSavedMultiset": true,
+      "integrator": {
+        "type": "ptracer",
+        "max_depth": -1,
+        "rr_depth": 5,
+        "samples_per_pass": 2
+      },
+      "referenceSha256": "c669260194438a20be187b0dabf2e94e3673e63de478c10d2e5ab3fa57afbc8c",
+      "spp": 32768,
+      "roi": [
+        1072,
+        720,
+        1168,
+        816
+      ],
+      "depositsInCrop": 1077429,
+      "emptyPixels": 0,
+      "effectiveCountMedian": 33.913505740717945,
+      "relativeRgbL2": {
+        "nativeField": 0.7217434203178453,
+        "nativePoints": 0.020080090287503558
+      },
+      "peakYOverReference": {
+        "nativeField": 0.13275613610958426,
+        "nativePoints": 1.0125391586187298
+      },
+      "meanYOverReference": {
+        "nativeField": 0.9954185095789679,
+        "nativePoints": 0.9989215359221367
+      },
+      "spatialGroups": {
+        "brightestPercent": {
+          "pixels": 93,
+          "medianEffectiveDeposits": 5904.569444657631,
+          "fieldRgbL2": 0.6942127662317799,
+          "pointRgbL2": 0.019750305019631285
+        },
+        "rest": {
+          "pixels": 9123,
+          "medianEffectiveDeposits": 32.99998485998516,
+          "fieldRgbL2": 1.6498122777683026,
+          "pointRgbL2": 0.033835630115674434
+        }
+      }
+    },
+    {
+      "seed": 2347,
+      "paths": 2600000,
+      "bounces": 24,
+      "beamCount": 1682084,
+      "beamSha256": "212ea2bd23553a0059fadbd4dcf21eea8891aa24f8910ad5df4837833556485a",
+      "matchesSavedMultiset": true,
+      "integrator": {
+        "type": "ptracer",
+        "max_depth": -1,
+        "rr_depth": 5,
+        "samples_per_pass": 2
+      },
+      "referenceSha256": "c669260194438a20be187b0dabf2e94e3673e63de478c10d2e5ab3fa57afbc8c",
+      "spp": 32768,
+      "roi": [
+        1072,
+        720,
+        1168,
+        816
+      ],
+      "depositsInCrop": 1075801,
+      "emptyPixels": 0,
+      "effectiveCountMedian": 32.99999342534968,
+      "relativeRgbL2": {
+        "nativeField": 0.7217596679036169,
+        "nativePoints": 0.020156337362791318
+      },
+      "peakYOverReference": {
+        "nativeField": 0.1327446624765242,
+        "nativePoints": 1.0132596830489233
+      },
+      "meanYOverReference": {
+        "nativeField": 0.9955594982087502,
+        "nativePoints": 0.9989598141648657
+      },
+      "spatialGroups": {
+        "brightestPercent": {
+          "pixels": 93,
+          "medianEffectiveDeposits": 5956.804785746478,
+          "fieldRgbL2": 0.6942205399350745,
+          "pointRgbL2": 0.019818289246272918
+        },
+        "rest": {
+          "pixels": 9123,
+          "medianEffectiveDeposits": 32.999525197900525,
+          "fieldRgbL2": 1.6500360023323095,
+          "pointRgbL2": 0.03419433586919621
+        }
+      }
+    }
+  ],
+  "apertureCounterexample": {
+    "nodeHits": 0,
+    "opaqueVisibleFraction": 0.0,
+    "apertureVisibleFraction": 0.06283185307179587,
+    "verificationSamples": 65536,
+    "quadratureVisibleFraction": 0.0628814697265625
+  },
+  "public": {
+    "front": {
+      "4": {
+        "scores": {
+          "point": {
+            "relativeL2": 1.394696218666081,
+            "relativeMseCross": 1.9460068046325616,
+            "relativeFlux": 0.9949734247728083
+          },
+          "linear": {
+            "relativeL2": 0.5347070305954592,
+            "relativeMseCross": 0.2852850949930348,
+            "relativeFlux": 0.9912767972045256
+          },
+          "quadratic": {
+            "relativeL2": 0.4942455846563582,
+            "relativeMseCross": 0.2436156572692952,
+            "relativeFlux": 0.9956070289271733
+          },
+          "exactShared": {
+            "relativeL2": 0.4894285220524947,
+            "relativeMseCross": 0.23887308020899392,
+            "relativeFlux": 0.9957852379372694
+          },
+          "exact": {
+            "relativeL2": 0.42112846055593733,
+            "relativeMseCross": 0.17662741823335315,
+            "relativeFlux": 1.0004099404040134
+          }
+        },
+        "referenceHalfVsFull": 0.029607301293126984,
+        "p1MinusP2SquaredPerHalf": [
+          0.04171897491145682,
+          0.041619900536022186
+        ]
+      },
+      "8": {
+        "scores": {
+          "point": {
+            "relativeL2": 1.394696218666081,
+            "relativeMseCross": 1.9460068046325616,
+            "relativeFlux": 0.9949734247728083
+          },
+          "linear": {
+            "relativeL2": 0.38259982163081263,
+            "relativeMseCross": 0.14563369259413972,
+            "relativeFlux": 0.9915571400706584
+          },
+          "quadratic": {
+            "relativeL2": 0.32751017717785597,
+            "relativeMseCross": 0.10647966311692397,
+            "relativeFlux": 0.9955315718558966
+          },
+          "exactShared": {
+            "relativeL2": 0.3208855191821192,
+            "relativeMseCross": 0.10218049476480123,
+            "relativeFlux": 0.9956921020750485
+          },
+          "exact": {
+            "relativeL2": 0.17182688172341623,
+            "relativeMseCross": 0.028673019540787378,
+            "relativeFlux": 0.9999692947012488
+          }
+        },
+        "referenceHalfVsFull": 0.029607301293126984,
+        "p1MinusP2SquaredPerHalf": [
+          0.039224763374564355,
+          0.03908329557986718
+        ]
+      },
+      "16": {
+        "scores": {
+          "point": {
+            "relativeL2": 1.394696218666081,
+            "relativeMseCross": 1.9460068046325616,
+            "relativeFlux": 0.9949734247728083
+          },
+          "linear": {
+            "relativeL2": 0.34924672545913626,
+            "relativeMseCross": 0.12120292850670494,
+            "relativeFlux": 0.9915823162346612
+          },
+          "quadratic": {
+            "relativeL2": 0.28947220203153967,
+            "relativeMseCross": 0.08299031212687015,
+            "relativeFlux": 0.9955624507317449
+          },
+          "exactShared": {
+            "relativeL2": 0.2818529991618939,
+            "relativeMseCross": 0.07863345032297092,
+            "relativeFlux": 0.9956963006026078
+          },
+          "exact": {
+            "relativeL2": 0.06655216032235935,
+            "relativeMseCross": 0.0035557146657719837,
+            "relativeFlux": 0.9999673036919104
+          }
+        },
+        "referenceHalfVsFull": 0.029607301293126984,
+        "p1MinusP2SquaredPerHalf": [
+          0.038263879721987686,
+          0.038161353037681874
+        ]
+      }
+    },
+    "turned8": {
+      "scores": {
+        "point": {
+          "relativeL2": 1.3965272355275349,
+          "relativeMseCross": 1.9511200867375642,
+          "relativeFlux": 0.9948626453793891
+        },
+        "linear": {
+          "relativeL2": 0.3835388754056676,
+          "relativeMseCross": 0.14635554551705976,
+          "relativeFlux": 0.9915168234293795
+        },
+        "quadratic": {
+          "relativeL2": 0.327093306436856,
+          "relativeMseCross": 0.10620839847129283,
+          "relativeFlux": 0.9955396922686728
+        },
+        "exactShared": {
+          "relativeL2": 0.3202761738073416,
+          "relativeMseCross": 0.10179133208085532,
+          "relativeFlux": 0.9956879584637299
+        },
+        "exact": {
+          "relativeL2": 0.17234447087985705,
+          "relativeMseCross": 0.028853335967240594,
+          "relativeFlux": 0.9999837868155821
+        }
+      },
+      "referenceHalfVsFull": 0.029572171068753778,
+      "p1MinusP2SquaredPerHalf": [
+        0.04016664655235384,
+        0.04012764753917988
+      ]
+    },
+    "motion8": {
+      "matchedFloorPixels": 1239081,
+      "referenceHalfVsFullChange": 0.031843844514713754,
+      "relativeResidual": {
+        "linear_localChildren": 0.15753918253834823,
+        "linear_massMoment": 0.14532636486743616,
+        "quadratic_localChildren": 0.13622471594341082,
+        "quadratic_massMoment": 0.12182180244649565,
+        "point": 0.7593586336178739,
+        "linear": 0.2099466417829903,
+        "quadratic": 0.19499054314239883
+      }
+    },
+    "errorSources16": {
+      "fluxShareOfMixed": 0.03220487847950828,
+      "relativeL2ToConditional": {
+        "quadratic": 0.2865213022430508,
+        "exactPositions": 0.2749235218629135,
+        "exactPositionsAndMixed": 7.187880757780785e-05,
+        "exactFullAndMixedPoints": 0.274923807829162,
+        "allRetraced": 0.0
+      },
+      "relativeL2ToIndependent": {
+        "quadratic": 0.28947220203153967,
+        "exactPositions": 0.2818529991618939,
+        "exactPositionsAndMixed": 0.06655181193443371,
+        "exactFullAndMixedPoints": 0.2818533703855439,
+        "allRetraced": 0.06655216032235935
+      }
+    },
+    "boundaryFront16": {
+      "linear_localChildren16": {
+        "relativeL2": 0.25112766911504114,
+        "relativeFlux": 0.9908507209418603,
+        "relativeL2PerHalf": [
+          0.25284109413465666,
+          0.2526712864334453
+        ]
+      },
+      "linear_massMoment16": {
+        "relativeL2": 0.22987194375230693,
+        "relativeFlux": 0.9910902699465004,
+        "relativeL2PerHalf": [
+          0.23176424009605007,
+          0.2315742915448097
+        ]
+      },
+      "quadratic_localChildren16": {
+        "relativeL2": 0.1560429314041596,
+        "relativeFlux": 0.9948308554389441,
+        "relativeL2PerHalf": [
+          0.15872521716794138,
+          0.15878946687409612
+        ]
+      },
+      "quadratic_massMoment16": {
+        "relativeL2": 0.11853253083730156,
+        "relativeFlux": 0.9950704044435841,
+        "relativeL2PerHalf": [
+          0.12208341838395427,
+          0.1221580871973621
+        ]
+      }
+    },
+    "boundaryFront8": {
+      "linear_localChildren8": {
+        "relativeL2": 0.29699138762590693,
+        "relativeFlux": 0.9908246375634486,
+        "relativeL2PerHalf": [
+          0.29845075480157707,
+          0.2982148043507051
+        ]
+      },
+      "linear_massMoment8": {
+        "relativeL2": 0.2789360458407001,
+        "relativeFlux": 0.9910674094626026,
+        "relativeL2PerHalf": [
+          0.28050884951474225,
+          0.2802512969340119
+        ]
+      },
+      "quadratic_localChildren8": {
+        "relativeL2": 0.22026476909471557,
+        "relativeFlux": 0.9947990693486868,
+        "relativeL2PerHalf": [
+          0.22214339363234864,
+          0.22215335816864754
+        ]
+      },
+      "quadratic_massMoment8": {
+        "relativeL2": 0.19508668662574272,
+        "relativeFlux": 0.9950418412478408,
+        "relativeL2PerHalf": [
+          0.19723313935311604,
+          0.19723514571816306
+        ]
+      }
+    },
+    "boundaryMoved8": {
+      "linear_localChildren8": {
+        "relativeL2": 0.2992323726222494,
+        "relativeFlux": 0.9907994749155355,
+        "relativeL2PerHalf": [
+          0.30054445175315164,
+          0.30057293203720176
+        ]
+      },
+      "linear_massMoment8": {
+        "relativeL2": 0.28188503697387135,
+        "relativeFlux": 0.9910556714137697,
+        "relativeL2PerHalf": [
+          0.2832866175433093,
+          0.28332964340957917
+        ]
+      },
+      "quadratic_localChildren8": {
+        "relativeL2": 0.22028882863705046,
+        "relativeFlux": 0.9948223437548288,
+        "relativeL2PerHalf": [
+          0.22211513569479682,
+          0.2222203975343038
+        ]
+      },
+      "quadratic_massMoment8": {
+        "relativeL2": 0.1956443728615196,
+        "relativeFlux": 0.995078540253063,
+        "relativeL2PerHalf": [
+          0.1977119936933244,
+          0.1978484895391841
+        ]
+      }
+    },
+    "allSixMissedFluxFraction": 0.0,
+    "nodesSha256": "7836e9d6798d0ae41b5d93d7c058271de35c95e1e729a76bd940f4c465741be5",
+    "assetsSha256": "7a1927c52c58d214f22e10dfd0a6863a0c1a7f1bdfcab98589897054b0685b03",
+    "referenceRays": 536870912,
+    "referenceRefinement": {
+      "startingRays": 67108864,
+      "relativeL2Change": 0.07824132267015019,
+      "meanFluxRatio": 0.999998552770807
+    },
+    "figureCrop": [
+      759,
+      494,
+      1079,
+      694
+    ]
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "affine": {
+    "weightedTriangle": {
+      "referenceMass": 2.3333333333333335,
+      "maxPixelErrorClipAndRange": [
+        3.3889557826682903e-14,
+        3.394506897791416e-14
+      ]
+    },
+    "perspective": {
+      "referenceMass": 1.9333333333333331,
+      "maxPixelErrorClipAndRange": [
+        4.509587148149308e-14,
+        4.510974926930089e-14
+      ]
+    },
+    "pointOnIntegerEdges": {
+      "referenceMass": 2.0,
+      "maxPixelErrorClipAndRange": [
+        0.0,
+        0.0
+      ]
+    },
+    "lineOnIntegerRow": {
+      "referenceMass": 1.0,
+      "maxPixelErrorClipAndRange": [
+        0.0,
+        0.0
+      ]
+    },
+    "perspectiveLine": {
+      "referenceMass": 1.0,
+      "maxPixelErrorClipAndRange": [
+        4.446443213623752e-14,
+        4.446443213623752e-14
+      ]
+    },
+    "partlyOffscreen": {
+      "referenceMass": 0.25,
+      "maxPixelErrorClipAndRange": [
+        0.0,
+        0.0
+      ]
+    },
+    "oneValidCorner": {
+      "referenceMass": 1.0,
+      "maxPixelErrorClipAndRange": [
+        0.0,
+        0.0
+      ]
+    },
+    "crossesEyeAndFilm": {
+      "referenceMass": 0.7051804048592918,
+      "maxPixelErrorClipAndRange": [
+        1.6297727056802103e-14,
+        1.6297727056802103e-14
+      ]
+    }
+  },
+  "lines": {
+    "segments": 68,
+    "maxPixelError": 1.1102230246251565e-16,
+    "degreeTwoSourceMomentErrors": [
+      5.551115123125783e-17,
+      5.551115123125783e-17,
+      0.0
+    ]
+  },
+  "fold": {
+    "referenceMass": 1.0,
+    "l1BySubdivisions1_2_4_8": [
+      0.7379214728327752,
+      0.14631523347253803,
+      0.04940674715756201,
+      0.009552827170169597
+    ]
+  }
+}

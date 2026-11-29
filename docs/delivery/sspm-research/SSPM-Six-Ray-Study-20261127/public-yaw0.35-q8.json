@@ -1,0 +1,82 @@
+{
+  "case": "SlabAndPlane",
+  "scope": "white area light -> normal-mapped mirror -> visible floor, incident luminance flux",
+  "sceneManifestSha256": "7a1927c52c58d214f22e10dfd0a6863a0c1a7f1bdfcab98589897054b0685b03",
+  "emitted": 2600000,
+  "lightPositions": 64,
+  "pointsPerEmitter": 40625,
+  "nodeHash": "7836e9d6798d0ae41b5d93d7c058271de35c95e1e729a76bd940f4c465741be5",
+  "yawDegrees": 0.35,
+  "cameraMatrix": [
+    [
+      1.8189068221988867,
+      -0.0005008305279374952,
+      1.4780872044054536,
+      3.1430321858768333
+    ],
+    [
+      1.448310314225366,
+      3.4772463290906757,
+      -1.7810857114818894,
+      4.437916632334783
+    ],
+    [
+      0.5262112034301522,
+      -0.5509486484480329,
+      -0.6477324726751599,
+      44.448028172415896
+    ],
+    [
+      0.5262112034301522,
+      -0.5509486484480329,
+      -0.6477324726751599,
+      44.448028172415896
+    ]
+  ],
+  "dimensions": [
+    1920,
+    1080
+  ],
+  "visibleFloorPixels": 1244491,
+  "orders": {
+    "8": {
+      "fullTriangles": 818836,
+      "mixedTriangles": 207102,
+      "emptyTrianglesTested": 259694,
+      "endpointFlux": 123.62310792724979,
+      "linearSSE": 10796.076636183569,
+      "quadraticSSE": 5978.454742109393,
+      "endpointRmsPixels": {
+        "linear": 9.345082731558781,
+        "quadratic": 6.9541594471809125
+      },
+      "cropFluxFromNonFullFraction": 0.03219748938811645,
+      "cropFlux": {
+        "point": 127.08171851580798,
+        "linear": 126.65433007025607,
+        "quadratic": 127.16820310844071,
+        "exact": 127.73588265346645,
+        "mixedExact": 4.112774726216674,
+        "exactShared": 127.18714232985737
+      },
+      "relativeL2": {
+        "point": 1.4053979202483877,
+        "linear": 0.38932292151563525,
+        "quadratic": 0.3012372521257366
+      },
+      "peakOverExact": {
+        "point": 1.185091146331548,
+        "linear": 0.8312056156358871,
+        "quadratic": 0.9660104093039693,
+        "exact": 1.0,
+        "exactShared": 0.9999992942338162
+      },
+      "exactPeakPixel": [
+        754,
+        606
+      ],
+      "verifierRays": 82280448
+    }
+  },
+  "referenceChangeToFinest": {}
+}

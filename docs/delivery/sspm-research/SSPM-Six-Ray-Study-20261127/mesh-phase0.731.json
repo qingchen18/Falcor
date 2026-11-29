@@ -1,0 +1,98 @@
+{
+  "geometry": "mesh",
+  "phase": 0.731,
+  "emitted": 2600000,
+  "nodeShape": [
+    1625,
+    1600
+  ],
+  "repeatedPoleDirections": 1599,
+  "nodeHash": "cd289a90e1d31d67c52f309303ba2f00bfd2f7bab432a404b28abd59543b32bc",
+  "sceneHash": "13f1bba9b2e995345c3abdad71d9d7d8c294bf59b755c5e697a144e79ae12995",
+  "cameraRecordHash": "5250f8428988f634d3d28dc06460599275f29fba91de5b2eb47c707703f6572e",
+  "coarseRectangles": 649600,
+  "rectanglesInConservativeBound": 297771,
+  "dimensions": [
+    1920,
+    1080
+  ],
+  "crop": [
+    1072,
+    720,
+    1168,
+    816
+  ],
+  "fieldUnits": "incident power per visible receiver pixel, double transmission only",
+  "verifier": "independent surface intersections at subtriangle centroids; outside estimator budget",
+  "orders": {
+    "8": {
+      "fullTriangles": 571306,
+      "mixedTriangles": 1816,
+      "emptyTrianglesTested": 22420,
+      "endpointRmsPixels": {
+        "linear": 0.0005208586735473976,
+        "quadratic": 0.0004030125896934702
+      },
+      "cropFluxFromNonFullFraction": 0.0,
+      "cropFlux": {
+        "point": 1.7029935703764647,
+        "linear": 1.7029737718219806,
+        "quadratic": 1.7029793283313643,
+        "exact": 1.702981984784512,
+        "mixedExact": 0.0
+      },
+      "relativeL2": {
+        "point": 0.005438445486158746,
+        "linear": 9.747225810395515e-05,
+        "quadratic": 9.085841644455689e-05
+      },
+      "peakOverExact": {
+        "point": 1.000175219095102,
+        "linear": 1.0000286035670842,
+        "quadratic": 0.9999164926701944,
+        "exact": 1.0
+      },
+      "exactPeakPixel": [
+        1134,
+        772
+      ],
+      "verifierRays": 38114688
+    },
+    "16": {
+      "fullTriangles": 571306,
+      "mixedTriangles": 1816,
+      "emptyTrianglesTested": 22420,
+      "endpointRmsPixels": {
+        "linear": 0.0005213020284429255,
+        "quadratic": 0.0004033796161128476
+      },
+      "cropFluxFromNonFullFraction": 0.0,
+      "cropFlux": {
+        "point": 1.7029935703764647,
+        "linear": 1.7029728140796578,
+        "quadratic": 1.7029775469228157,
+        "exact": 1.7029802486950008,
+        "mixedExact": 0.0
+      },
+      "relativeL2": {
+        "point": 0.005374871087030547,
+        "linear": 6.0066744670543007e-05,
+        "quadratic": 5.604238384167264e-05
+      },
+      "peakOverExact": {
+        "point": 1.0002014147252176,
+        "linear": 1.0000279182578051,
+        "quadratic": 0.9999518349690457,
+        "exact": 1.0
+      },
+      "exactPeakPixel": [
+        1134,
+        772
+      ],
+      "verifierRays": 152458752
+    }
+  },
+  "referenceChangeToFinest": {
+    "8": 0.0003766471830360323
+  }
+}

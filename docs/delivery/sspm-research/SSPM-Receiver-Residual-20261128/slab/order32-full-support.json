@@ -1,0 +1,30 @@
+{
+  "offlineAuditPaths": 2600000,
+  "seed": 176239,
+  "columns": [
+    "tested",
+    "trueVisibleHits",
+    "trueVisibleWeight",
+    "pairedPixelSquaredDifference"
+  ],
+  "emptyMixedFull": [
+    [
+      1671802.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      84922.0,
+      12235.0,
+      1340680.0162658691,
+      152197810.54352
+    ],
+    [
+      843276.0,
+      561462.0,
+      102384386.34169388,
+      9238171651.577358
+    ]
+  ]
+}
