@@ -45,6 +45,7 @@ struct Options
     uint32_t gameFluxField = 0;
     bool gameFluxFieldFractional = false;
     uint32_t gameFluxFieldMode = 0;
+    uint32_t gameCausticScanline = 0;
     bool gameTerminalFluxField = false;
     bool gameCacheReceiverGeometry = false;
     uint32_t gamePhotonWorkMode = 0;

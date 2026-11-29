@@ -16,6 +16,8 @@ target_sources(HRenderNew PRIVATE
     Passes/VBufferPM.h
     Passes/SSPM.cpp
     Passes/SSPM.h
+    Passes/CausticScanline.cpp
+    Passes/CausticScanline.h
     Passes/StructuredCaustics.cpp
     Passes/StructuredCaustics.h
     Passes/SurfaceFluxField.cpp

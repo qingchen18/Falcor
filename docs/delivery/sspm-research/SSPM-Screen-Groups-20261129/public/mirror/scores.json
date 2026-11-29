@@ -1,0 +1,113 @@
+{
+  "referencePathsPerHalf": 268435456,
+  "referenceProfiles": [
+    {
+      "peakX": 998,
+      "fwhmPx": 2.1606286444045004
+    }
+  ],
+  "centers": [
+    [
+      998,
+      516
+    ]
+  ],
+  "methods": {
+    "individual": {
+      "relL2": 0.08038914307628207,
+      "relL2At4pxAnd16px": [
+        0.03874324876794309,
+        0.013908073633635143
+      ],
+      "fluxRatio": 1.0007541142304182,
+      "negativeFraction": 0.0,
+      "yawAndTranslation": [
+        0.026585780583551037,
+        0.02928348577180201
+      ],
+      "profiles": [
+        {
+          "peakX": 998,
+          "fwhmPx": 2.1491944193840027
+        }
+      ],
+      "refinedL2": 0.07805417025041209,
+      "refinedMotion": [
+        0.02437043240097692,
+        0.02784916408506376
+      ],
+      "refinedProfiles": [
+        {
+          "peakX": 998,
+          "fwhmPx": 2.1502600014209747
+        }
+      ],
+      "quadratureChange": 0.023138239322345013,
+      "holdoutRefinedL2": 0.08418757788010875
+    },
+    "groups-fine": {
+      "relL2": 0.07909194593960957,
+      "relL2At4pxAnd16px": [
+        0.03864261991290153,
+        0.013925789057433954
+      ],
+      "fluxRatio": 1.0007545905530626,
+      "negativeFraction": 0.0,
+      "yawAndTranslation": [
+        0.026373742373183854,
+        0.02967786355038899
+      ],
+      "profiles": [
+        {
+          "peakX": 998,
+          "fwhmPx": 2.151127964258194
+        }
+      ],
+      "refinedL2": 0.07782405559745206,
+      "refinedMotion": [
+        0.02470597567919898,
+        0.028286356729284895
+      ],
+      "refinedProfiles": [
+        {
+          "peakX": 998,
+          "fwhmPx": 2.1499020159244537
+        }
+      ],
+      "quadratureChange": 0.01626094803550046,
+      "holdoutRefinedL2": 0.08384600599332545
+    },
+    "groups-coarse": {
+      "relL2": 0.08155257088621905,
+      "relL2At4pxAnd16px": [
+        0.03979872507798868,
+        0.014325342496644865
+      ],
+      "fluxRatio": 1.0007492319233122,
+      "negativeFraction": 0.0,
+      "yawAndTranslation": [
+        0.03659161985390886,
+        0.037469690985170105
+      ],
+      "profiles": [
+        {
+          "peakX": 998,
+          "fwhmPx": 2.1533033549785614
+        }
+      ],
+      "refinedL2": 0.08080531653299784,
+      "refinedMotion": [
+        0.03588211588698079,
+        0.03679820799181712
+      ],
+      "refinedProfiles": [
+        {
+          "peakX": 998,
+          "fwhmPx": 2.152483433485031
+        }
+      ],
+      "quadratureChange": 0.012822664734141684,
+      "holdoutRefinedL2": 0.08637836866875939
+    }
+  }
+}

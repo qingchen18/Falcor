@@ -1,0 +1,427 @@
+// Film-space samples of each receiver's original RGB irradiance field. A missed
+// plane cache entry goes through the exact per-pixel kernel, including collisions.
+cbuffer BandLayout
+{
+    uint2 pageDim, atlasDim;
+    uint atlasColumns, planeCapacity, beamCapacity;
+};
+static const uint noSlot = 31u;
+static const uint lastLevel = 6u;
+RWStructuredBuffer<uint2> planeVotes, planeTable, bandOrder;
+RWStructuredBuffer<uint4> planeBounds;
+ByteAddressBuffer bandInputArgs;
+RWByteAddressBuffer bandDrawArgs, bandDispatchArgs;
+Texture2D<float4> bandAtlas;
+Texture2D<float> monoFull, monoAtlas;
+RWTexture2D<uint> outSlots;
+Texture2D<uint> receiverSlots;
+SamplerState bandSampler;
+#if SCANLINE_STATS
+RWStructuredBuffer<uint> bandWork;
+#endif
+
+uint planeHash(ReceiverRun r)
+{
+    uint3 n = asuint(select(r.normal == 0.f, float3(0.f), r.normal));
+    uint h = r.instance * 0x9e3779b9u ^ asuint(r.plane) * 0x85ebca6bu;
+    h ^= n.x * 0x7feb352du ^ n.y * 0xc2b2ae35u ^ n.z * 0x27d4eb2du;
+    h ^= h >> 16u;
+    h *= 0x846ca68bu;
+    return h ^ (h >> 16u);
+}
+uint planeBucket(ReceiverRun r) { return planeHash(r) & 255u; }
+
+ReceiverRun footprintReceiver(CausticBeamRecord beam)
+{
+    ReceiverRun r = {};
+    r.instance = beam.instanceID;
+    r.normal = beam.normal;
+    r.plane = planeCell(beam.center,beam.normal);
+    return r;
+}
+
+groupshared uint ranked[256];
+[numthreads(256,1,1)]
+void selectBandPlanes(uint i : SV_GroupIndex)
+{
+    // Rank sampled visible area with a deterministic tie break. Neither a collision
+    // nor a change in residency can map the wrong surface into a page.
+    uint2 vote = planeVotes[i];
+    ranked[i] = (min(vote.x, 0xffffffu) << 8u) | i;
+    GroupMemoryBarrierWithGroupSync();
+    for (uint width = 2u; width <= 256u; width *= 2u)
+    {
+        for (uint gap = width / 2u; gap > 0u; gap /= 2u)
+        {
+            uint a = ranked[i], b = ranked[i ^ gap];
+            bool takeMax = ((i & gap) != 0u) == ((i & width) == 0u);
+            GroupMemoryBarrierWithGroupSync();
+            ranked[i] = takeMax ? max(a,b) : min(a,b);
+            GroupMemoryBarrierWithGroupSync();
+        }
+    }
+    uint key = ranked[255u-i], bucket = key & 255u;
+    planeTable[bucket] = uint2(~planeVotes[bucket].y, i < planeCapacity && key >= 256u ? i : noSlot);
+}
+
+uint planeSlot(ReceiverRun r)
+{
+    if (r.instance == kInvalidInstance) return noSlot;
+    uint2 entry = planeTable[planeBucket(r)];
+    if (entry.y == noSlot) return noSlot;
+    ReceiverRun other = receivers[entry.x];
+    return r.instance == other.instance && r.plane == other.plane && all(r.normal == other.normal) ? entry.y : noSlot;
+}
+
+[numthreads(8,8,1)]
+void identifyBandReceivers(uint3 id : SV_DispatchThreadID)
+{
+    if (all(id.xy < screenDim)) outSlots[id.xy] = planeSlot(receivers[pixelIndex(id.xy)]);
+}
+
+[numthreads(1,1,1)]
+void prepareBandDispatch()
+{
+    uint count = (bandInputArgs.Load(4u)+63u)/64u;
+    bandDispatchArgs.Store3(0u,uint3(min(4096u,count),(count+4095u)/4096u,1u));
+    bandDrawArgs.Store4(0u,uint4(4u,0u,0u,0u));
+    bandDrawArgs.Store4(16u,uint4(4u,0u,0u,0u));
+    bandDrawArgs.Store4(32u,uint4(0u));
+}
+
+[numthreads(1,1,1)]
+void finishBandDraws()
+{
+    bool mono = bandDrawArgs.Load(40u) == 0u;
+    uint4 full = bandDrawArgs.Load4(0u), atlas = bandDrawArgs.Load4(16u);
+    bandDrawArgs.Store4(48u,mono ? full : uint4(0u));
+    bandDrawArgs.Store4(64u,mono ? atlas : uint4(0u));
+    if (mono) { bandDrawArgs.Store(4u,0u); bandDrawArgs.Store(20u,0u); }
+}
+
+#if SCREEN_DENSE_HITS
+RWByteAddressBuffer hitMoments, hitFlux;
+
+void atomicFluxAdd(RWByteAddressBuffer target, uint address, float value)
+{
+#if SCANLINE_NATIVE
+    target.InterlockedAddF32(address,value);
+#else
+    uint old = target.Load(address), expected;
+    do {
+        expected = old;
+        target.InterlockedCompareExchange(address,expected,asuint(asfloat(expected)+value),old);
+    } while (old != expected);
+#endif
+}
+
+uint cellAddress(uint2 cell) { return 12u*(cell.y*((screenDim.x+3u)/4u)+cell.x); }
+
+bool visibleHit(CausticBeamRecord b,uint slot,out float2 film,out uint2 pixel)
+{
+    pixel = 0u; film = 0.f;
+    if (slot == noSlot) return false;
+    float4 clip = mul(viewProj,float4(b.center,1.f));
+    if (clip.z <= 0.f || clip.z >= clip.w) return false;
+    film = (clip.xy/clip.w*float2(.5f,-.5f)+.5f)*float2(screenDim);
+    if (any(film<0.f) || any(film>=float2(screenDim))) return false;
+    pixel = uint2(film);
+    if (receiverSlots[pixel] != slot) return false;
+    float horizon = abs(dot(cameraU,b.normal))/float(screenDim.x)+abs(dot(cameraV,b.normal))/float(screenDim.y);
+    return abs(dot(cameraRay(float2(pixel)+.5f),b.normal)) > horizon+1e-6f;
+}
+
+uint beamSlot(CausticBeamRecord b)
+{
+    return planeSlot(footprintReceiver(b));
+}
+
+[numthreads(64,1,1)]
+void countFilmHits(uint3 group : SV_GroupID,uint lane : SV_GroupIndex)
+{
+    uint id = (group.y*4096u+group.x)*64u+lane;
+    if (id >= bandInputArgs.Load(4u)) return;
+    CausticBeamRecord b = beams[id];
+    uint slot = beamSlot(b), dummy; float2 film; uint2 pixel;
+    if (!visibleHit(b,slot,film,pixel)) return;
+    float power = max(b.flux.x,max(b.flux.y,b.flux.z));
+    uint cell = cellAddress(pixel/4u);
+    atomicFluxAdd(hitMoments,cell,power);
+    atomicFluxAdd(hitMoments,cell+4u,power*power);
+    hitMoments.InterlockedOr(cell+8u,1u<<slot,dummy);
+}
+
+// Measure effective record count per film pixel, excluding the querying record.
+// Bilinearly blending neighboring counts removes discontinuities at cell boundaries.
+float directShare(float2 film,uint2 pixel,uint slot,float power)
+{
+    float2 grid = film*.25f-.5f, blend = frac(grid);
+    int2 low = int2(floor(grid)), end = int2((screenDim+3u)/4u);
+    float count = 0.f;
+    [unroll] for (int y=0; y<2; ++y)
+    [unroll] for (int x=0; x<2; ++x)
+    {
+        int2 cell = low+int2(x,y);
+        if (any(cell<0) || any(cell>=end)) continue;
+        uint3 data = hitMoments.Load3(cellAddress(uint2(cell)));
+        if (data.z != (1u<<slot)) continue;
+        float2 moment = asfloat(data.xy);
+        if (all(uint2(cell)==pixel/4u)) moment -= float2(power,power*power);
+        if (min(moment.x,moment.y) <= 0.f) continue;
+        float w = (x==0 ? 1.f-blend.x : blend.x)*(y==0 ? 1.f-blend.y : blend.y);
+        count += w*moment.x*moment.x/(16.f*moment.y);
+    }
+    return smoothstep(32.f,128.f,count);
+}
+
+// Exact area of the quadrilateral obtained by intersecting the four film-corner
+// rays with the receiver plane. visibleHit rejects pixels across the horizon.
+float filmPixelArea(uint2 pixel,float3 p,float3 n)
+{
+    float3 ray = cameraRay(float2(pixel)+.5f);
+    float3 dx = cameraU/float(screenDim.x), dy = cameraV/float(screenDim.y);
+    float h = dot(p-cameraPosition,n);
+    float3 a = ray-dx-dy, b = ray+dx-dy, c = ray+dx+dy, d = ray-dx+dy;
+    return .5f*length(cross(h*(c/dot(c,n)-a/dot(a,n)),h*(d/dot(d,n)-b/dot(b,n))));
+}
+#endif
+
+float filmLevel(CausticBeamRecord beam)
+{
+    float4 c = mul(viewProj,float4(beam.center,1.f));
+    float4 a = mul(viewProj,float4(beam.major,0.f)), b = mul(viewProj,float4(beam.minor,0.f));
+    float dw = abs(a.w)+abs(b.w);
+    if (c.w <= dw+1e-6f || c.z <= abs(a.z)+abs(b.z) || c.w-c.z <= abs(a.w-a.z)+abs(b.w-b.z)) return 0.f;
+    float2 scale = float2(screenDim)*float2(.5f,-.5f)/c.w;
+    float2 u = (a.xy-c.xy*(a.w/c.w))*scale, v = (b.xy-c.xy*(b.w/c.w))*scale;
+    float xx = u.x*u.x+v.x*v.x, yy = u.y*u.y+v.y*v.y, xy = u.x*u.y+v.x*v.y;
+    float major = sqrt(.5f*(xx+yy+length(float2(xx-yy,2.f*xy))));
+    float minor = abs(u.x*v.y-u.y*v.x)/max(major,1e-20f);
+    float perspective = c.w/(c.w+dw);
+    float level = log2(max(1.f,minor*perspective*perspective/BAND_SAMPLES));
+#if SCREEN_FILTERED_BANDS
+    if (perspective >= .875f && minor >= .125f) level = max(1.f,level);
+#endif
+    return min(level,float(lastLevel));
+}
+
+void emitBand(uint id, uint slot, uint level, uint weight)
+{
+    bool coarse = level != 0u;
+    uint address = coarse ? 20u : 4u;
+    // Separate the two wave reservations: divergent addresses cannot share a counter.
+    if (coarse)
+    {
+        uint first = 0u, count = WaveActiveCountBits(true);
+        if (WaveIsFirstLane()) bandDrawArgs.InterlockedAdd(address,count,first);
+        uint index = beamCapacity + WaveReadLaneFirst(first) + WavePrefixCountBits(true);
+        bandOrder[index] = uint2(id,(weight<<8u)|(slot<<3u)|level);
+    }
+    else
+    {
+        uint first = 0u, count = WaveActiveCountBits(true);
+        if (WaveIsFirstLane()) bandDrawArgs.InterlockedAdd(address,count,first);
+        bandOrder[WaveReadLaneFirst(first)+WavePrefixCountBits(true)] = uint2(id,(weight<<8u)|(slot<<3u));
+    }
+}
+
+[numthreads(64,1,1)]
+void classifyBands(uint3 group : SV_GroupID, uint lane : SV_GroupIndex)
+{
+    uint id = (group.y*4096u+group.x)*64u+lane;
+    if (id >= bandInputArgs.Load(4u)) return;
+    CausticBeamRecord beam = beams[id];
+    ReceiverRun r = footprintReceiver(beam);
+    if (planeBounds[planeHash(r)&4095u].x == 0u) return;
+    uint slot = planeSlot(r);
+    uint remaining = 65535u;
+#if SCREEN_DENSE_HITS
+    float2 film; uint2 pixel;
+    if (visibleHit(beam,slot,film,pixel))
+    {
+        float power = max(beam.flux.x,max(beam.flux.y,beam.flux.z));
+        uint point = uint(round(65535.f*directShare(film,pixel,slot,power)));
+        if (point != 0u)
+        {
+            uint address = 12u*pixelIndex(pixel);
+            float3 flux = beam.flux*(float(point)/65535.f);
+            [unroll] for (uint ch=0u; ch<3u; ++ch) atomicFluxAdd(hitFlux,address+4u*ch,flux[ch]);
+#if SCANLINE_STATS
+            uint unused;
+            bandDrawArgs.InterlockedAdd(point == 65535u ? 32u : 36u,1u,unused);
+#endif
+            remaining -= point;
+            if (remaining == 0u) return;
+        }
+    }
+#endif
+    if (WaveActiveAnyTrue(any(beam.flux.yz != beam.flux.xx)) && WaveIsFirstLane())
+    {
+        uint unused;
+        bandDrawArgs.InterlockedOr(40u,1u,unused);
+    }
+    float lod = slot == noSlot ? 0.f : filmLevel(beam);
+    uint level = uint(lod);
+    float transition = SCREEN_FILTERED_BANDS ? smoothstep(.33f,.67f,frac(lod)) : smoothstep(0.f,1.f,frac(lod));
+    uint upper = uint(round(transition*float(remaining)));
+    if (upper < remaining) emitBand(id,slot,level,remaining-upper);
+    if (upper > 0u) emitBand(id,slot,level+1u,upper);
+}
+
+uint2 nodes(uint level) { uint stride = 1u << level; return (screenDim+stride-1u)/stride+1u; }
+
+uint2 bandOrigin(uint slot,uint level)
+{
+    uint2 origin = uint2(slot%atlasColumns,slot/atlasColumns)*pageDim;
+    if (level > 1u)
+    {
+        origin.x += nodes(1u).x;
+        [unroll] for (uint k=2u; k<lastLevel; ++k) if (k<level) origin.y += nodes(k).y;
+    }
+    return origin;
+}
+
+struct BandVertex
+{
+    float4 position : SV_Position;
+    float2 uv : TEXCOORD0;
+    nointerpolation float3 density : TEXCOORD1;
+    nointerpolation uint slot : TEXCOORD2;
+    nointerpolation uint id : TEXCOORD3;
+    float4 clip : SV_ClipDistance0;
+};
+
+BandVertex bandVertex(uint vertex, uint item, bool atlas)
+{
+    uint2 record = bandOrder[item+(atlas ? beamCapacity : 0u)];
+    uint level = record.y & 7u;
+    BandVertex o = {};
+    o.slot = (record.y >> 3u) & 31u;
+    o.id = record.x;
+    CausticBeamRecord beam = beams[o.id];
+    float4 center = mul(viewProj,float4(beam.center,1.f));
+    float4 axisA = mul(viewProj,float4(beam.major,0.f)), axisB = mul(viewProj,float4(beam.minor,0.f));
+    float area = length(cross(beam.major,beam.minor));
+    if (!(area > 1e-20f) || !isfinite(area)) { o.position = float4(2.f,2.f,0.f,1.f); return o; }
+#if SCREEN_FILTERED_BANDS
+    if (atlas && level == 1u && center.w > 0.f)
+    {
+        // Rotate to the principal film axes, then widen undersampled axes only.
+        // The area change below preserves the integral of the receiver-plane kernel.
+        float2 scale = float2(screenDim)*float2(.5f,-.5f)/center.w;
+        float2 u = (axisA.xy-center.xy*(axisA.w/center.w))*scale;
+        float2 v = (axisB.xy-center.xy*(axisB.w/center.w))*scale;
+        float aa=dot(u,u), bb=dot(v,v), ab=dot(u,v);
+        float large=sqrt(.5f*(aa+bb+length(float2(aa-bb,2.f*ab))));
+        float small=abs(u.x*v.y-u.y*v.x)/max(large,1e-20f);
+        if (small >= .125f && small < 2.f && center.w/(center.w+abs(axisA.w)+abs(axisB.w)) >= .875f)
+        {
+            float s,c;
+            sincos(.5f*atan2(2.f*ab,aa-bb),s,c);
+            float x=max(1.f,2.f/large), y=2.f/small;
+            float4 a=axisA, b=axisB;
+            axisA=x*(c*a+s*b); axisB=y*(-s*a+c*b);
+            area *= x*y;
+        }
+    }
+#endif
+    o.uv = float2(vertex & 1u ? 1.f : -1.f,vertex & 2u ? 1.f : -1.f);
+    o.density = beam.flux * ((float(record.y>>8u)/65535.f)*.6366197724f/area);
+    float4 h = center + o.uv.x*axisA + o.uv.y*axisB;
+    uint4 bounds = planeBounds[planeHash(footprintReceiver(beam))&4095u];
+    uint2 lo = ~bounds.xy, hi = bounds.zw;
+    float2 film = (h.xy*float2(.5f,-.5f)+.5f*h.w)*float2(screenDim);
+    o.position = h;
+    if (atlas)
+    {
+        // Local node k samples full-resolution pixel k*stride at its pixel center.
+        uint stride = 1u<<level;
+        float2 local = (film-.5f*h.w)/float(stride)+.5f*h.w;
+        uint2 first = lo/stride, end = (hi+stride-1u)/stride+1u;
+#if SCREEN_FILTERED_BANDS
+        // Reconstruction reads one extra node on each side for the second differences.
+        first = max(first,1u)-1u;
+        end = min(nodes(level),end+1u);
+#endif
+        o.clip = float4(local-float2(first)*h.w,float2(end)*h.w-local);
+        float2 page = local+float2(bandOrigin(o.slot,level))*h.w;
+        o.position.xy = (page/float2(atlasDim)-.5f*h.w)*float2(2.f,-2.f);
+    }
+    else
+    {
+        o.clip = float4(film-float2(lo)*h.w,(float2(hi)+1.f)*h.w-film);
+    }
+    return o;
+}
+BandVertex vsBandFull(uint v : SV_VertexID,uint i : SV_InstanceID) { return bandVertex(v,i,false); }
+BandVertex vsBandAtlas(uint v : SV_VertexID,uint i : SV_InstanceID) { return bandVertex(v,i,true); }
+
+float4 bandContribution(BandVertex v)
+{
+    float weight = max(0.f,1.f-dot(v.uv,v.uv));
+#if SCANLINE_STATS
+    if (weight > 0.f) InterlockedAdd(bandWork[(uint(v.position.y)%screenDim.y)*kStatsStride+4u],1u);
+#endif
+    return float4(v.density*weight,0.f);
+}
+
+float4 psBandFull(BandVertex v) : SV_Target0
+{
+    if (receiverSlots[uint2(v.position.xy)] != v.slot) return 0.f;
+    if (v.slot == noSlot)
+    {
+        CausticBeamRecord b = beams[v.id];
+        if (!matches(receivers[pixelIndex(uint2(v.position.xy))],b,planeCell(b.center,b.normal))) return 0.f;
+    }
+    return bandContribution(v);
+}
+float4 psBandAtlas(BandVertex v) : SV_Target0 { return bandContribution(v); }
+
+float3 readBand(float2 uv, bool mono)
+{
+    return mono ? monoAtlas.SampleLevel(bandSampler,uv,0.f).xxx : bandAtlas.SampleLevel(bandSampler,uv,0.f).rgb;
+}
+
+[numthreads(8,8,1)]
+void resolveBands(uint3 id : SV_DispatchThreadID)
+{
+    if (any(id.xy >= screenDim)) return;
+    uint slot = receiverSlots[id.xy];
+    bool mono = bandInputArgs.Load(40u) == 0u;
+    float3 sum = mono ? monoFull[id.xy].xxx : float3(0.f);
+    if (slot == noSlot)
+    {
+        if (mono) outputFlux[id.xy] = float4(sum,0.f);
+        return;
+    }
+#if SCREEN_DENSE_HITS
+    float3 mass = asfloat(hitFlux.Load3(12u*pixelIndex(id.xy)));
+    if (any(mass>0.f))
+    {
+        float area = filmPixelArea(id.xy,receiverPosition[id.xy].xyz,receivers[pixelIndex(id.xy)].normal);
+        sum += mass/max(area,1e-20f);
+    }
+#endif
+    [unroll] for (uint level=1u; level<=lastLevel; ++level)
+    {
+        float2 grid = float2(id.xy)/float(1u<<level);
+        float2 uv = (float2(bandOrigin(slot,level))+.5f+grid)/float2(atlasDim);
+        float3 value = readBand(uv,mono);
+#if SCREEN_FILTERED_BANDS
+        // Linear interpolation of a quadratic adds t(1-t) times its quadratic
+        // coefficient. The centered second difference is twice that coefficient.
+        float2 phase = frac(grid), correction = .5f*phase*(1.f-phase);
+        float2 last = float2(nodes(level)-1u);
+        float2 texel = 1.f/float2(atlasDim);
+        float2 dx = float2(texel.x,0.f), dy = float2(0.f,texel.y);
+        float3 center = value;
+        if (grid.x >= 1.f && grid.x <= last.x-1.f && correction.x > 0.f)
+            value -= correction.x*(readBand(uv-dx,mono)+readBand(uv+dx,mono)-2.f*center);
+        if (grid.y >= 1.f && grid.y <= last.y-1.f && correction.y > 0.f)
+            value -= correction.y*(readBand(uv-dy,mono)+readBand(uv+dy,mono)-2.f*center);
+        value = max(value,0.f);
+#endif
+        sum += value;
+    }
+    outputFlux[id.xy] += float4(sum,0.f);
+}

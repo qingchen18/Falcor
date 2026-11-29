@@ -265,6 +265,7 @@ void HRenderApp::configurePipeline(RenderContext* context)
             settings.fluxField = game ? mOptions.gameFluxField : 0u;
             settings.fluxFieldFractional = game && mOptions.gameFluxFieldFractional;
             settings.fluxFieldMode = game ? mOptions.gameFluxFieldMode : 0u;
+            settings.causticScanline = game ? mOptions.gameCausticScanline : 0u;
             settings.terminalFluxField = game && mOptions.gameTerminalFluxField;
             settings.cacheReceiverGeometry = game && mOptions.gameCacheReceiverGeometry;
             settings.photonWorkMode = game ? mOptions.gamePhotonWorkMode : 0u;
@@ -1072,6 +1073,7 @@ void HRenderApp::saveEvidence(const ref<Fbo>& target, bool snapshot)
                 {"fluxField", settings.fluxField},
                 {"fluxFieldFractional", settings.fluxFieldFractional},
                 {"fluxFieldMode", settings.fluxFieldMode},
+                {"causticScanline", settings.causticScanline},
                 {"terminalFluxField", settings.terminalFluxField},
                 {"cacheReceiverGeometry", settings.cacheReceiverGeometry},
                 {"photonWorkMode", settings.photonWorkMode},
@@ -1536,9 +1538,12 @@ void HRenderApp::onGuiRender(Gui* gui)
     }
 
     constexpr uint32_t kRgbCausticsPreset = 19u;
+    constexpr uint32_t kScreenCausticsPreset = 20u;
     // 版本切换恢复对应的采样和重建参数。
     const auto applyGamePreset = [&](uint32_t version)
     {
+        const bool screenCaustics = version == kScreenCausticsPreset;
+        if (screenCaustics) version = 14u; // The screen estimator consumes G's world-space photon footprints.
         const bool consistent = version >= 8u;
         const bool rgbCaustics = version == kRgbCausticsPreset;
         const bool planar = version == 17u || rgbCaustics;
@@ -1572,15 +1577,17 @@ void HRenderApp::onGuiRender(Gui* gui)
         mOptions.gameFluxField = planar ? 256u : version == 16u ? 1024u : version >= 15u ? 512u : 0u;
         mOptions.gameFluxFieldFractional = fractional;
         mOptions.gameFluxFieldMode = rgbCaustics ? SurfaceFluxField::kRgbTerminalMode : planar ? 8u : 0u;
+        mOptions.gameCausticScanline = screenCaustics ? 12u : 0u;
         mOptions.gameTerminalFluxField = planar;
-        mOptions.gameCacheReceiverGeometry = planar;
+        mOptions.gameCacheReceiverGeometry = planar || screenCaustics;
         mOptions.gamePhotonWorkMode = planar ? (1024u | 256u | 32u | 16u) : 0u;
+        if (screenCaustics) mOptions.gamePhotonWorkMode = 32u | 16u;
         if (rgbCaustics) mOptions.gamePhotonWorkMode |= 2048u;
-        mOptions.gamePhotonSplitDepth = planar ? 6u : 0u;
+        mOptions.gamePhotonSplitDepth = planar || screenCaustics ? 6u : 0u;
         mOptions.gamePhotonTailPolicy = 0u;
         mOptions.gamePhotonPathStats = mOptions.gamePhotonTraceOnly = false;
-        mOptions.gameGlobalRefractedSupport = fractional;
-        mOptions.gameGlobalPageHalo = fractional;
+        mOptions.gameGlobalRefractedSupport = fractional || screenCaustics;
+        mOptions.gameGlobalPageHalo = fractional || screenCaustics;
         mOptions.diagnosticBeamScale = 1.f;
         mOptions.samplingMode = consistent ? 0u : 1u;
         mOptions.gameCameraPolicy = consistent ? 1u : 2u;
@@ -1619,7 +1626,9 @@ void HRenderApp::onGuiRender(Gui* gui)
             else if (mOptions.gameGlobalPageHalo && mOptions.gameFluxFieldFractional && mOptions.gameFluxField == 512u &&
                 !mOptions.gameTerminalFluxField) version = 18u;
             if (mOptions.gameFluxFieldMode == SurfaceFluxField::kRgbTerminalMode) version = kRgbCausticsPreset;
+            if (mOptions.gameCausticScanline == 12u) version = kScreenCausticsPreset;
             Gui::DropdownList versions = {{17, "O256 / planar Global"}, {kRgbCausticsPreset, "RGB caustics / experimental"}, {18, "L / quality comparison"}, {15, "J512 / surface flux comparison"}, {16, "J1024 / finer field comparison"}, {14, "G / full-capacity comparison"}, {13, "F / previous world caustics"}, {12, "E / reference alignment"}, {11, "D / caustic footprint"}, {10, "C / surface Global"}, {9, "B / adaptive guiding"}, {8, "A / fixed guiding"}, {7, "V3 / thesis comparison"}, {4, "V2 / previous"}};
+            versions.insert(versions.begin(), {kScreenCausticsPreset, "Screen caustics / density-adaptive"});
             if (version < 7u && version != 4u) versions.push_back({version, "Historical / custom"});
             if (comparisons.dropdown("Version", versions, version)) applyGamePreset(version);
             if (comparisons.button("Restore selected defaults")) applyGamePreset(version);
@@ -1696,6 +1705,9 @@ int runMain(int argc, char** argv)
     args::Flag gameFluxFieldFractional(parser, "", "K experimental fractional coverage for surface-field beams.", {"game-flux-field-fractional"});
     args::ValueFlag<uint32_t> gameFluxFieldMode(parser, "mode", "Field reconstruction: 0 reference, 1 native atomic, 2 three rectangles, 3 both, 4 two rectangles, 5 one rectangle, 6 terminal range culling, 7 shared plane transforms, 8 shared transforms and beam slots, 9 hybrid small footprints, 10 indexed hybrid, 11 indexed native atomics, 12 indexed wave merge, 13 wave merge with native atomics, 14 visible indexed native atomics, 15 native hybrid small footprints, 16 replay only rejected beams, 17 RGB field with rejected-beam replay.", {"game-flux-field-mode"}, 0u);
     args::Flag gameTerminalFluxField(parser, "", "Use complete caustic surface fields at the actual camera terminal.", {"game-terminal-flux-field"});
+    args::ValueFlag<uint32_t> gameCausticScanline(parser, "mode",
+        "Caustic comparison: 0 original, 1 pixel, 2 raster rows, 3 compute CAS, 4 compute native, 5 joined rows, 6 fine screen groups, 7 coarse screen groups, 8 tiled gather, 9/10 multiresolution screen grids, 11 density-adaptive deposits, 12 prefiltered two-pixel residual.",
+        {"game-caustic-scanline"}, 0u);
     args::Flag gameCacheReceiverGeometry(parser, "", "Reuse chart-cell geometry until a surface changes.", {"game-cache-receiver-geometry"});
     args::ValueFlag<uint32_t> gamePhotonWorkMode(parser, "mode", "Photon work bits: 1 beam bounds, 2 material hit groups, 4 reordering, 8 inline tracing, 16 emission order, 32 indexed deposits, 64 cache first hit, 128 cache first two hits, 256 skip empty density work, 512 share optical triangle data, 1024 planar Global atlas, 2048 native Global atomics.", {"game-photon-work-mode"}, 0u);
     args::ValueFlag<uint32_t> gamePhotonSplitDepth(parser, "depth", "Compact continuations: 0 disabled, 1 after the first diffuse hit, 3..12 after a fixed depth.", {"game-photon-split-depth"}, 0u);
@@ -1852,6 +1864,9 @@ int runMain(int argc, char** argv)
     options.gameFluxField = args::get(gameFluxField);
     options.gameFluxFieldFractional = bool(gameFluxFieldFractional);
     options.gameFluxFieldMode = args::get(gameFluxFieldMode);
+    options.gameCausticScanline = args::get(gameCausticScanline);
+    if (options.gameCausticScanline && options.renderer != "sspm-game")
+        throw std::invalid_argument("Caustic scanline comparison requires sspm-game.");
     options.gameTerminalFluxField = bool(gameTerminalFluxField);
     options.gameCacheReceiverGeometry = bool(gameCacheReceiverGeometry);
     options.gamePhotonWorkMode = args::get(gamePhotonWorkMode);

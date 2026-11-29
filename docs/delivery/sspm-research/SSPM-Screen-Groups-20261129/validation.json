@@ -1,0 +1,243 @@
+{
+  "executableSHA256": "2602930918aaa2283faaa2d16cd0e51777f26f1f68a2e26314e9e959d076c3d9",
+  "deployedShaderSHA256": {
+    "CausticScanline.slang": "444fa0c1a6be33104c5d857cf30c7562d664236548ec455ef478625cee2078e9",
+    "ScreenFootprintGroups.slangh": "eec78b2dce6b67debb1cfa615b388d5bb3cac9e4a32f5a71e454d2c5eafc58f1",
+    "ScreenFootprintTiles.slangh": "d6200aa18740a7a0c1aa687b27ccb390ae8291baebdd0f3de95f1da2007b202d"
+  },
+  "protocols": {
+    "quality": {
+      "cases": [
+        "near-1-1337",
+        "lens-1-1337",
+        "front-1-1337",
+        "tilt-1-1337",
+        "ring-mixed-1-1337"
+      ],
+      "modes": [
+        "pixel",
+        "groups-fine",
+        "groups-coarse",
+        "tiled"
+      ],
+      "windowMeasurements": false
+    },
+    "quality-4x": {
+      "cases": [
+        "lens-4-1337"
+      ],
+      "modes": [
+        "pixel",
+        "groups-fine",
+        "groups-coarse"
+      ],
+      "windowMeasurements": false
+    },
+    "lens-final": {
+      "cases": [
+        "lens-1-1337",
+        "lens-2-1337",
+        "lens-4-1337"
+      ],
+      "modes": [
+        "pixel",
+        "groups-fine",
+        "groups-coarse",
+        "tiled"
+      ],
+      "windowMeasurements": false
+    },
+    "lens-isolated": {
+      "cases": [
+        "lens-1-1337"
+      ],
+      "modes": [
+        "tiled",
+        "groups-coarse",
+        "groups-fine",
+        "pixel"
+      ],
+      "windowMeasurements": false
+    },
+    "near-gpu": {
+      "cases": [
+        "near-1-1337"
+      ],
+      "modes": [
+        "pixel",
+        "compute-long",
+        "groups-fine",
+        "groups-coarse"
+      ],
+      "windowMeasurements": false
+    },
+    "controls-registered": {
+      "cases": [
+        "near-1-1337",
+        "lens-1-1337"
+      ],
+      "modes": [
+        "o256",
+        "classic"
+      ],
+      "windowMeasurements": false,
+      "classicHitRegistration": {
+        "near-1-1337": {
+          "1": {
+            "projectedHits": 8040,
+            "within1p5Pixels": 8040,
+            "medianAlignedPixels": 0.00010706879024565977
+          }
+        },
+        "lens-1-1337": {
+          "1": {
+            "projectedHits": 5481,
+            "within1p5Pixels": 4778,
+            "medianAlignedPixels": 0.0001371590708626616
+          }
+        }
+      }
+    },
+    "window-verified": {
+      "cases": [
+        "front-1-1337",
+        "near-1-1337",
+        "lens-1-1337"
+      ],
+      "modes": [
+        "pixel",
+        "compute-long",
+        "groups-fine",
+        "groups-coarse",
+        "tiled",
+        "classic",
+        "o256"
+      ],
+      "windowMeasurements": true
+    },
+    "motion-registered": {
+      "cases": [
+        "near-1-1337"
+      ],
+      "modes": [
+        "pixel",
+        "groups-fine",
+        "groups-coarse",
+        "o256",
+        "classic"
+      ],
+      "windowMeasurements": false,
+      "classicHitRegistration": {
+        "near-1-1337": {
+          "1": {
+            "projectedHits": 8040,
+            "within1p5Pixels": 8040,
+            "medianAlignedPixels": 0.00010706879024565977
+          },
+          "20": {
+            "projectedHits": 8040,
+            "within1p5Pixels": 8040,
+            "medianAlignedPixels": 0.000191293009924671
+          },
+          "21": {
+            "projectedHits": 8040,
+            "within1p5Pixels": 8040,
+            "medianAlignedPixels": 0.00014693871299490313
+          },
+          "22": {
+            "projectedHits": 8040,
+            "within1p5Pixels": 8040,
+            "medianAlignedPixels": 0.00014693871299490313
+          }
+        }
+      },
+      "matchedWorldPoints": {
+        "box": 64,
+        "wall": 3024,
+        "floor": 264
+      }
+    }
+  },
+  "matchedPhysicalMultisets": {
+    "near-1-1337": {
+      "beams": 186484,
+      "dualFingerprint": [
+        5114592415778021167,
+        10822512072199397673
+      ]
+    },
+    "lens-1-1337": {
+      "beams": 1657893,
+      "dualFingerprint": [
+        12365623288209359622,
+        1351282068682774296
+      ]
+    },
+    "front-1-1337": {
+      "beams": 2072560,
+      "dualFingerprint": [
+        184472721671574019,
+        9258588222669575685
+      ]
+    },
+    "tilt-1-1337": {
+      "beams": 1669499,
+      "dualFingerprint": [
+        15660311191524290325,
+        17307274122445850101
+      ]
+    },
+    "ring-mixed-1-1337": {
+      "beams": 1536053,
+      "dualFingerprint": [
+        10867016981975643044,
+        12862583829970305036
+      ]
+    },
+    "lens-4-1337": {
+      "beams": 1657893,
+      "dualFingerprint": [
+        5400741131317428998,
+        11915120755428366104
+      ]
+    }
+  },
+  "public": {
+    "mirror": {
+      "pathsPerSeed": 2600000,
+      "inputSHA256": [
+        "c9b96e4699e4907efb8702a052f42e7562ebc3d047f8603a27e0340258c6cb47",
+        "ef1c8edfe2073ceec79c236e4cb3c57e337f2cee56346d7050c8268732dbcb6d"
+      ],
+      "maxRelativeRGBLoss": 1.3747503135874695e-09,
+      "comparedCudaRelativeL2": 0.00019366096728166502
+    },
+    "slab": {
+      "pathsPerSeed": 2600000,
+      "inputSHA256": [
+        "52f0634d50df381af53e056ca9aee390c07afb82c2edafb8e90d14364cf8f8d6",
+        "438a616b1c25baba80786a56a0a6d18867c5d5b8902ced09441f1a252d909510"
+      ],
+      "maxRelativeRGBLoss": 5.865045116237866e-10,
+      "comparedCudaRelativeL2": 0.0002102065567995787
+    },
+    "wide-blocked": {
+      "pathsPerSeed": 2600000,
+      "inputSHA256": [
+        "b62e8b61bdb0be1445fde92c12fd08a6a28a0fb7a14c38185e8cf5292eeab329",
+        "9d305e0bfd93c4599eb72e06975bf8a9423d3968ae8b939627c084209eb20c1b"
+      ],
+      "maxRelativeRGBLoss": 2.5608004605714996e-10,
+      "comparedCudaRelativeL2": 0.0002882245157190038
+    }
+  },
+  "timingNotes": {
+    "lens1x": "lens-isolated reverse order",
+    "lens2x4x": "lens-final",
+    "nativeWindow": "window-verified",
+    "nativeNearGpu": "near-gpu",
+    "precedingImageCapturesFinishedBeforeWindow": true
+  },
+  "syntheticReceiverMomentTest": true,
+  "retryNotes": "Initial control captures and timers were superseded by the completed protocols above. The classic renderer exports its film pose but omits the matrix, so each measured image was registered using its actual world hits."
+}

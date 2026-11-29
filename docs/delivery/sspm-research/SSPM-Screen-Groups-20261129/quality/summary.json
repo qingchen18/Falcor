@@ -1,0 +1,1769 @@
+{
+  "phase": "quality",
+  "modes": [
+    "pixel",
+    "groups-fine",
+    "groups-coarse",
+    "tiled"
+  ],
+  "resolution": [
+    1920,
+    1080
+  ],
+  "photonCount": 2600000,
+  "maxBounces": 24,
+  "executableSha256": "2602930918aaa2283faaa2d16cd0e51777f26f1f68a2e26314e9e959d076c3d9",
+  "shaderSha256": "444fa0c1a6be33104c5d857cf30c7562d664236548ec455ef478625cee2078e9",
+  "cases": {
+    "near-1-1337": {
+      "pixel": {
+        "camera": {
+          "position": [
+            0.9994950890541077,
+            0.7115852236747742,
+            0.7678709626197815
+          ],
+          "target": [
+            0.20168665051460266,
+            0.5403322577476501,
+            0.18979302048683167
+          ],
+          "focalLength": 66.0,
+          "aspectRatio": 1.7777777910232544,
+          "viewProjectionIndexedRows": [
+            [
+              1.8150078058242798,
+              0.0016838887240737677,
+              -2.5054008960723877,
+              0.10853488743305206
+            ],
+            [
+              -0.7644991874694824,
+              5.41874885559082,
+              -0.5501903891563416,
+              -2.6693131923675537
+            ],
+            [
+              -0.7978883385658264,
+              -0.17127010226249695,
+              -0.5781357884407043,
+              1.2632824182510376
+            ],
+            [
+              -0.7978085279464722,
+              -0.17125298082828522,
+              -0.5780779719352722,
+              1.3631560802459717
+            ]
+          ],
+          "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+        },
+        "scanline": {
+          "mode": 1,
+          "beams": 186484,
+          "nativeAtomic": false,
+          "maxRunPixels": 0,
+          "bufferBytes": 60196640,
+          "diagnostics": true,
+          "kernel": "projected compact parabolic ellipse at pixel centers",
+          "intervals": 0,
+          "endpoints": 0,
+          "coveredPixels": 0,
+          "projectedRows": 0,
+          "directPixels": 1214586980,
+          "scannedBeams": 0,
+          "directBeams": 147700,
+          "inputFingerprint": [
+            5114592415778021167,
+            10822512072199397673
+          ]
+        },
+        "offlineBox": {
+          "box": {
+            "relativeL2": 0.11820075660943985,
+            "controlMeanY": 0.6527846741773711,
+            "candidateMeanY": 0.6275208431871492,
+            "p95AbsDeltaY": 0.16145022602498518,
+            "newNearBlackPixels": 0
+          },
+          "wall": {
+            "relativeL2": 0.08690498769283295,
+            "controlMeanY": 0.3825215840644091,
+            "candidateMeanY": 0.38057942618564355,
+            "p95AbsDeltaY": 0.05628653001040213,
+            "newNearBlackPixels": 0
+          },
+          "floor": {
+            "relativeL2": 0.09492245316505432,
+            "controlMeanY": 0.6713331474652237,
+            "candidateMeanY": 0.6543194411276342,
+            "p95AbsDeltaY": 0.13055849715471265,
+            "newNearBlackPixels": 0
+          }
+        }
+      },
+      "groups-fine": {
+        "camera": {
+          "position": [
+            0.9994950890541077,
+            0.7115852236747742,
+            0.7678709626197815
+          ],
+          "target": [
+            0.20168665051460266,
+            0.5403322577476501,
+            0.18979302048683167
+          ],
+          "focalLength": 66.0,
+          "aspectRatio": 1.7777777910232544,
+          "viewProjectionIndexedRows": [
+            [
+              1.8150078058242798,
+              0.0016838887240737677,
+              -2.5054008960723877,
+              0.10853488743305206
+            ],
+            [
+              -0.7644991874694824,
+              5.41874885559082,
+              -0.5501903891563416,
+              -2.6693131923675537
+            ],
+            [
+              -0.7978883385658264,
+              -0.17127010226249695,
+              -0.5781357884407043,
+              1.2632824182510376
+            ],
+            [
+              -0.7978085279464722,
+              -0.17125298082828522,
+              -0.5780779719352722,
+              1.3631560802459717
+            ]
+          ],
+          "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+        },
+        "scanline": {
+          "mode": 6,
+          "beams": 186484,
+          "nativeAtomic": true,
+          "maxRunPixels": 0,
+          "bufferBytes": 212173900,
+          "diagnostics": true,
+          "kernel": "screen-space footprint groups, RGB flux and tangent-plane second moments",
+          "representatives": 113306,
+          "ungroupableOrFull": 7004,
+          "hashProbes": 181739,
+          "shapeClasses": 7169,
+          "intervals": 0,
+          "endpoints": 0,
+          "coveredPixels": 0,
+          "projectedRows": 0,
+          "directPixels": 862992098,
+          "scannedBeams": 0,
+          "directBeams": 88653,
+          "inputFingerprint": [
+            5114592415778021167,
+            10822512072199397673
+          ]
+        },
+        "offlineBox": {
+          "box": {
+            "relativeL2": 0.11949814110994339,
+            "controlMeanY": 0.6527846741773711,
+            "candidateMeanY": 0.6274819412370387,
+            "p95AbsDeltaY": 0.1625140730327368,
+            "newNearBlackPixels": 0
+          },
+          "wall": {
+            "relativeL2": 0.08715250343084335,
+            "controlMeanY": 0.3825215840644091,
+            "candidateMeanY": 0.38058215358244885,
+            "p95AbsDeltaY": 0.05638129335030912,
+            "newNearBlackPixels": 0
+          },
+          "floor": {
+            "relativeL2": 0.09574589133262634,
+            "controlMeanY": 0.6713331474652237,
+            "candidateMeanY": 0.6542668477920522,
+            "p95AbsDeltaY": 0.13061284691095335,
+            "newNearBlackPixels": 0
+          }
+        }
+      },
+      "groups-coarse": {
+        "camera": {
+          "position": [
+            0.9994950890541077,
+            0.7115852236747742,
+            0.7678709626197815
+          ],
+          "target": [
+            0.20168665051460266,
+            0.5403322577476501,
+            0.18979302048683167
+          ],
+          "focalLength": 66.0,
+          "aspectRatio": 1.7777777910232544,
+          "viewProjectionIndexedRows": [
+            [
+              1.8150078058242798,
+              0.0016838887240737677,
+              -2.5054008960723877,
+              0.10853488743305206
+            ],
+            [
+              -0.7644991874694824,
+              5.41874885559082,
+              -0.5501903891563416,
+              -2.6693131923675537
+            ],
+            [
+              -0.7978883385658264,
+              -0.17127010226249695,
+              -0.5781357884407043,
+              1.2632824182510376
+            ],
+            [
+              -0.7978085279464722,
+              -0.17125298082828522,
+              -0.5780779719352722,
+              1.3631560802459717
+            ]
+          ],
+          "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+        },
+        "scanline": {
+          "mode": 7,
+          "beams": 186484,
+          "nativeAtomic": true,
+          "maxRunPixels": 0,
+          "bufferBytes": 212173900,
+          "diagnostics": true,
+          "kernel": "screen-space footprint groups, RGB flux and tangent-plane second moments",
+          "representatives": 56692,
+          "ungroupableOrFull": 7004,
+          "hashProbes": 181078,
+          "shapeClasses": 3169,
+          "intervals": 0,
+          "endpoints": 0,
+          "coveredPixels": 0,
+          "projectedRows": 0,
+          "directPixels": 491289186,
+          "scannedBeams": 0,
+          "directBeams": 42572,
+          "inputFingerprint": [
+            5114592415778021167,
+            10822512072199397673
+          ]
+        },
+        "offlineBox": {
+          "box": {
+            "relativeL2": 0.12772418558597565,
+            "controlMeanY": 0.6527846741773711,
+            "candidateMeanY": 0.6264963774616655,
+            "p95AbsDeltaY": 0.17675437175035472,
+            "newNearBlackPixels": 0
+          },
+          "wall": {
+            "relativeL2": 0.08804664015769958,
+            "controlMeanY": 0.3825215840644091,
+            "candidateMeanY": 0.38055004368235135,
+            "p95AbsDeltaY": 0.05676088464275003,
+            "newNearBlackPixels": 0
+          },
+          "floor": {
+            "relativeL2": 0.09710293263196945,
+            "controlMeanY": 0.6713331474652237,
+            "candidateMeanY": 0.6548390467618987,
+            "p95AbsDeltaY": 0.13357439200192678,
+            "newNearBlackPixels": 0
+          }
+        }
+      },
+      "tiled": {
+        "camera": {
+          "position": [
+            0.9994950890541077,
+            0.7115852236747742,
+            0.7678709626197815
+          ],
+          "target": [
+            0.20168665051460266,
+            0.5403322577476501,
+            0.18979302048683167
+          ],
+          "focalLength": 66.0,
+          "aspectRatio": 1.7777777910232544,
+          "viewProjectionIndexedRows": [
+            [
+              1.8150078058242798,
+              0.0016838887240737677,
+              -2.5054008960723877,
+              0.10853488743305206
+            ],
+            [
+              -0.7644991874694824,
+              5.41874885559082,
+              -0.5501903891563416,
+              -2.6693131923675537
+            ],
+            [
+              -0.7978883385658264,
+              -0.17127010226249695,
+              -0.5781357884407043,
+              1.2632824182510376
+            ],
+            [
+              -0.7978085279464722,
+              -0.17125298082828522,
+              -0.5780779719352722,
+              1.3631560802459717
+            ]
+          ],
+          "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+        },
+        "scanline": {
+          "mode": 8,
+          "beams": 186484,
+          "nativeAtomic": false,
+          "maxRunPixels": 0,
+          "bufferBytes": 246803212,
+          "diagnostics": true,
+          "kernel": "8x8 tiled deferred gathering, full parabolic kernel",
+          "tileReferences": 9425147,
+          "tileArenaOverflow": false,
+          "rasterFallbackBeams": 66924,
+          "tilePixelVisits": 603209408,
+          "intervals": 0,
+          "endpoints": 0,
+          "coveredPixels": 0,
+          "projectedRows": 0,
+          "directPixels": 1084994125,
+          "scannedBeams": 0,
+          "directBeams": 55921,
+          "inputFingerprint": [
+            5114592415778021167,
+            10822512072199397673
+          ]
+        },
+        "offlineBox": {
+          "box": {
+            "relativeL2": 0.11820164322853088,
+            "controlMeanY": 0.6527846741773711,
+            "candidateMeanY": 0.6275191931708716,
+            "p95AbsDeltaY": 0.16145468313693992,
+            "newNearBlackPixels": 0
+          },
+          "wall": {
+            "relativeL2": 0.08690491318702698,
+            "controlMeanY": 0.3825215840644091,
+            "candidateMeanY": 0.3805795410598233,
+            "p95AbsDeltaY": 0.05628743708550921,
+            "newNearBlackPixels": 0
+          },
+          "floor": {
+            "relativeL2": 0.09492368996143341,
+            "controlMeanY": 0.6713331474652237,
+            "candidateMeanY": 0.654319340542412,
+            "p95AbsDeltaY": 0.13055814486950632,
+            "newNearBlackPixels": 0
+          }
+        }
+      },
+      "comparisons": {
+        "groups-fine": {
+          "1": {
+            "display": {
+              "relativeL2": 0.0030508392956107855,
+              "controlMeanY": 0.4889989651594525,
+              "candidateMeanY": 0.4889718008969371,
+              "p95AbsDeltaY": 0.0029236315494777327,
+              "newNearBlackPixels": 0
+            },
+            "flux": {
+              "relativeL2": 0.008906255476176739,
+              "controlMeanY": 0.7982805063969318,
+              "candidateMeanY": 0.7981509454167589,
+              "p95AbsDeltaY": 0.01945806443691293,
+              "newNearBlackPixels": 0
+            }
+          }
+        },
+        "groups-coarse": {
+          "1": {
+            "display": {
+              "relativeL2": 0.009395464323461056,
+              "controlMeanY": 0.4889989651594525,
+              "candidateMeanY": 0.4889149581274542,
+              "p95AbsDeltaY": 0.00920820142388351,
+              "newNearBlackPixels": 0
+            },
+            "flux": {
+              "relativeL2": 0.027460429817438126,
+              "controlMeanY": 0.7982805063969318,
+              "candidateMeanY": 0.7981045860057648,
+              "p95AbsDeltaY": 0.062469488382339865,
+              "newNearBlackPixels": 0
+            }
+          }
+        },
+        "tiled": {
+          "1": {
+            "display": {
+              "relativeL2": 3.776583253056742e-05,
+              "controlMeanY": 0.4889989651594525,
+              "candidateMeanY": 0.488998885074414,
+              "p95AbsDeltaY": 5.525708198561574e-06,
+              "newNearBlackPixels": 0
+            },
+            "flux": {
+              "relativeL2": 8.50067226565443e-05,
+              "controlMeanY": 0.7982805063969318,
+              "candidateMeanY": 0.7982802605844492,
+              "p95AbsDeltaY": 3.683567047141345e-05,
+              "newNearBlackPixels": 0
+            }
+          }
+        }
+      }
+    },
+    "lens-1-1337": {
+      "pixel": {
+        "camera": {
+          "position": [
+            2.4800000190734863,
+            3.049999952316284,
+            3.9100000858306885
+          ],
+          "target": [
+            0.20999999344348907,
+            0.5199999809265137,
+            -0.10000000149011612
+          ],
+          "focalLength": 66.0,
+          "aspectRatio": 1.7777777910232544,
+          "viewProjectionIndexedRows": [
+            [
+              2.692302942276001,
+              0.0,
+              -1.5240715742111206,
+              -0.7177912592887878
+            ],
+            [
+              -1.3040140867233276,
+              4.821113109588623,
+              -2.3035669326782227,
+              -2.4634928703308105
+            ],
+            [
+              -0.43186521530151367,
+              -0.48132994771003723,
+              -0.7628985047340393,
+              5.422005653381348
+            ],
+            [
+              -0.4318220317363739,
+              -0.4812818169593811,
+              -0.7628222107887268,
+              5.521463394165039
+            ]
+          ],
+          "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+        },
+        "scanline": {
+          "mode": 1,
+          "beams": 1657893,
+          "nativeAtomic": false,
+          "maxRunPixels": 0,
+          "bufferBytes": 60196640,
+          "diagnostics": true,
+          "kernel": "projected compact parabolic ellipse at pixel centers",
+          "intervals": 0,
+          "endpoints": 0,
+          "coveredPixels": 0,
+          "projectedRows": 0,
+          "directPixels": 119387203,
+          "scannedBeams": 0,
+          "directBeams": 1657497,
+          "inputFingerprint": [
+            12365623288209359622,
+            1351282068682774296
+          ]
+        },
+        "offlineProbe": {
+          "relativeL2": 0.4719534685421371,
+          "spp": 32768,
+          "meanYOverReference": 0.970213773689909
+        },
+        "offlineFocus": {
+          "relativeL2": 0.4637375224451181,
+          "controlMeanY": 5.288073301872057,
+          "candidateMeanY": 5.280573203412739,
+          "p95AbsDeltaY": 0.16843295097351163,
+          "newNearBlackPixels": 0
+        }
+      },
+      "groups-fine": {
+        "camera": {
+          "position": [
+            2.4800000190734863,
+            3.049999952316284,
+            3.9100000858306885
+          ],
+          "target": [
+            0.20999999344348907,
+            0.5199999809265137,
+            -0.10000000149011612
+          ],
+          "focalLength": 66.0,
+          "aspectRatio": 1.7777777910232544,
+          "viewProjectionIndexedRows": [
+            [
+              2.692302942276001,
+              0.0,
+              -1.5240715742111206,
+              -0.7177912592887878
+            ],
+            [
+              -1.3040140867233276,
+              4.821113109588623,
+              -2.3035669326782227,
+              -2.4634928703308105
+            ],
+            [
+              -0.43186521530151367,
+              -0.48132994771003723,
+              -0.7628985047340393,
+              5.422005653381348
+            ],
+            [
+              -0.4318220317363739,
+              -0.4812818169593811,
+              -0.7628222107887268,
+              5.521463394165039
+            ]
+          ],
+          "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+        },
+        "scanline": {
+          "mode": 6,
+          "beams": 1657893,
+          "nativeAtomic": true,
+          "maxRunPixels": 0,
+          "bufferBytes": 212173900,
+          "diagnostics": true,
+          "kernel": "screen-space footprint groups, RGB flux and tangent-plane second moments",
+          "representatives": 80526,
+          "ungroupableOrFull": 1,
+          "hashProbes": 1660827,
+          "shapeClasses": 853,
+          "intervals": 0,
+          "endpoints": 0,
+          "coveredPixels": 0,
+          "projectedRows": 0,
+          "directPixels": 20449784,
+          "scannedBeams": 0,
+          "directBeams": 80267,
+          "inputFingerprint": [
+            12365623288209359622,
+            1351282068682774296
+          ]
+        },
+        "offlineProbe": {
+          "relativeL2": 0.4743789943933952,
+          "spp": 32768,
+          "meanYOverReference": 0.9703080576794335
+        },
+        "offlineFocus": {
+          "relativeL2": 0.46757135522175525,
+          "controlMeanY": 5.288073301872057,
+          "candidateMeanY": 5.279828203815746,
+          "p95AbsDeltaY": 0.24534797668456965,
+          "newNearBlackPixels": 0
+        }
+      },
+      "groups-coarse": {
+        "camera": {
+          "position": [
+            2.4800000190734863,
+            3.049999952316284,
+            3.9100000858306885
+          ],
+          "target": [
+            0.20999999344348907,
+            0.5199999809265137,
+            -0.10000000149011612
+          ],
+          "focalLength": 66.0,
+          "aspectRatio": 1.7777777910232544,
+          "viewProjectionIndexedRows": [
+            [
+              2.692302942276001,
+              0.0,
+              -1.5240715742111206,
+              -0.7177912592887878
+            ],
+            [
+              -1.3040140867233276,
+              4.821113109588623,
+              -2.3035669326782227,
+              -2.4634928703308105
+            ],
+            [
+              -0.43186521530151367,
+              -0.48132994771003723,
+              -0.7628985047340393,
+              5.422005653381348
+            ],
+            [
+              -0.4318220317363739,
+              -0.4812818169593811,
+              -0.7628222107887268,
+              5.521463394165039
+            ]
+          ],
+          "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+        },
+        "scanline": {
+          "mode": 7,
+          "beams": 1657893,
+          "nativeAtomic": true,
+          "maxRunPixels": 0,
+          "bufferBytes": 212173900,
+          "diagnostics": true,
+          "kernel": "screen-space footprint groups, RGB flux and tangent-plane second moments",
+          "representatives": 28230,
+          "ungroupableOrFull": 1,
+          "hashProbes": 1658357,
+          "shapeClasses": 450,
+          "intervals": 0,
+          "endpoints": 0,
+          "coveredPixels": 0,
+          "projectedRows": 0,
+          "directPixels": 10039857,
+          "scannedBeams": 0,
+          "directBeams": 28116,
+          "inputFingerprint": [
+            12365623288209359622,
+            1351282068682774296
+          ]
+        },
+        "offlineProbe": {
+          "relativeL2": 0.4811001845707993,
+          "spp": 32768,
+          "meanYOverReference": 0.9699172053039893
+        },
+        "offlineFocus": {
+          "relativeL2": 0.46752073292768764,
+          "controlMeanY": 5.288073301872057,
+          "candidateMeanY": 5.288797930491043,
+          "p95AbsDeltaY": 0.894844055175781,
+          "newNearBlackPixels": 0
+        }
+      },
+      "tiled": {
+        "camera": {
+          "position": [
+            2.4800000190734863,
+            3.049999952316284,
+            3.9100000858306885
+          ],
+          "target": [
+            0.20999999344348907,
+            0.5199999809265137,
+            -0.10000000149011612
+          ],
+          "focalLength": 66.0,
+          "aspectRatio": 1.7777777910232544,
+          "viewProjectionIndexedRows": [
+            [
+              2.692302942276001,
+              0.0,
+              -1.5240715742111206,
+              -0.7177912592887878
+            ],
+            [
+              -1.3040140867233276,
+              4.821113109588623,
+              -2.3035669326782227,
+              -2.4634928703308105
+            ],
+            [
+              -0.43186521530151367,
+              -0.48132994771003723,
+              -0.7628985047340393,
+              5.422005653381348
+            ],
+            [
+              -0.4318220317363739,
+              -0.4812818169593811,
+              -0.7628222107887268,
+              5.521463394165039
+            ]
+          ],
+          "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+        },
+        "scanline": {
+          "mode": 8,
+          "beams": 1657893,
+          "nativeAtomic": false,
+          "maxRunPixels": 0,
+          "bufferBytes": 246803212,
+          "diagnostics": true,
+          "kernel": "8x8 tiled deferred gathering, full parabolic kernel",
+          "tileReferences": 11649046,
+          "tileArenaOverflow": false,
+          "rasterFallbackBeams": 1911,
+          "tilePixelVisits": 743283357,
+          "intervals": 0,
+          "endpoints": 0,
+          "coveredPixels": 0,
+          "projectedRows": 0,
+          "directPixels": 4151687,
+          "scannedBeams": 0,
+          "directBeams": 1911,
+          "inputFingerprint": [
+            12365623288209359622,
+            1351282068682774296
+          ]
+        },
+        "offlineProbe": {
+          "relativeL2": 0.47195619623456675,
+          "spp": 32768,
+          "meanYOverReference": 0.9702119258972245
+        },
+        "offlineFocus": {
+          "relativeL2": 0.46373957148490896,
+          "controlMeanY": 5.288073301872057,
+          "candidateMeanY": 5.2805568113884265,
+          "p95AbsDeltaY": 0.16842055320739813,
+          "newNearBlackPixels": 0
+        }
+      },
+      "comparisons": {
+        "groups-fine": {
+          "1": {
+            "display": {
+              "relativeL2": 0.019572144374251366,
+              "controlMeanY": 0.126911956066936,
+              "candidateMeanY": 0.12690882681198676,
+              "p95AbsDeltaY": 0.0007193388417363288,
+              "newNearBlackPixels": 4
+            },
+            "flux": {
+              "relativeL2": 0.01966807246208191,
+              "controlMeanY": 0.20802764529923354,
+              "candidateMeanY": 0.20801044021074214,
+              "p95AbsDeltaY": 0.003966689109802251,
+              "newNearBlackPixels": 62
+            }
+          }
+        },
+        "groups-coarse": {
+          "1": {
+            "display": {
+              "relativeL2": 0.07618443667888641,
+              "controlMeanY": 0.126911956066936,
+              "candidateMeanY": 0.1269716443650415,
+              "p95AbsDeltaY": 0.003413882292807108,
+              "newNearBlackPixels": 34
+            },
+            "flux": {
+              "relativeL2": 0.07655448466539383,
+              "controlMeanY": 0.20802764529923354,
+              "candidateMeanY": 0.20835685549778363,
+              "p95AbsDeltaY": 0.0188216283917427,
+              "newNearBlackPixels": 648
+            }
+          }
+        },
+        "tiled": {
+          "1": {
+            "display": {
+              "relativeL2": 1.9990709915873595e-05,
+              "controlMeanY": 0.126911956066936,
+              "candidateMeanY": 0.12691188163903744,
+              "p95AbsDeltaY": 2.078711986541748e-06,
+              "newNearBlackPixels": 0
+            },
+            "flux": {
+              "relativeL2": 2.0083985873498023e-05,
+              "controlMeanY": 0.20802764529923354,
+              "candidateMeanY": 0.208027237809765,
+              "p95AbsDeltaY": 1.156330108637027e-05,
+              "newNearBlackPixels": 0
+            }
+          }
+        }
+      }
+    },
+    "front-1-1337": {
+      "pixel": {
+        "camera": {
+          "position": [
+            -1.0326298252039123e-06,
+            0.9909440279006958,
+            6.838789939880371
+          ],
+          "target": [
+            -8.81633809513005e-07,
+            0.9909440279006958,
+            5.838789939880371
+          ],
+          "focalLength": 66.0,
+          "aspectRatio": 1.7777777910232544,
+          "viewProjectionIndexedRows": [
+            [
+              3.09375,
+              0.0,
+              4.671439342018857e-07,
+              -7.034373084024992e-13
+            ],
+            [
+              0.0,
+              5.5,
+              0.0,
+              -5.450191974639893
+            ],
+            [
+              1.5101112182946963e-07,
+              0.0,
+              -1.000100016593933,
+              6.739463806152344
+            ],
+            [
+              1.5099601569090737e-07,
+              0.0,
+              -1.0,
+              6.838789939880371
+            ]
+          ],
+          "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+        },
+        "scanline": {
+          "mode": 1,
+          "beams": 2072560,
+          "nativeAtomic": false,
+          "maxRunPixels": 0,
+          "bufferBytes": 60196640,
+          "diagnostics": true,
+          "kernel": "projected compact parabolic ellipse at pixel centers",
+          "intervals": 0,
+          "endpoints": 0,
+          "coveredPixels": 0,
+          "projectedRows": 0,
+          "directPixels": 604865947,
+          "scannedBeams": 0,
+          "directBeams": 1889071,
+          "inputFingerprint": [
+            184472721671574019,
+            9258588222669575685
+          ]
+        }
+      },
+      "groups-fine": {
+        "camera": {
+          "position": [
+            -1.0326298252039123e-06,
+            0.9909440279006958,
+            6.838789939880371
+          ],
+          "target": [
+            -8.81633809513005e-07,
+            0.9909440279006958,
+            5.838789939880371
+          ],
+          "focalLength": 66.0,
+          "aspectRatio": 1.7777777910232544,
+          "viewProjectionIndexedRows": [
+            [
+              3.09375,
+              0.0,
+              4.671439342018857e-07,
+              -7.034373084024992e-13
+            ],
+            [
+              0.0,
+              5.5,
+              0.0,
+              -5.450191974639893
+            ],
+            [
+              1.5101112182946963e-07,
+              0.0,
+              -1.000100016593933,
+              6.739463806152344
+            ],
+            [
+              1.5099601569090737e-07,
+              0.0,
+              -1.0,
+              6.838789939880371
+            ]
+          ],
+          "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+        },
+        "scanline": {
+          "mode": 6,
+          "beams": 2072560,
+          "nativeAtomic": true,
+          "maxRunPixels": 0,
+          "bufferBytes": 212173900,
+          "diagnostics": true,
+          "kernel": "screen-space footprint groups, RGB flux and tangent-plane second moments",
+          "representatives": 1174205,
+          "ungroupableOrFull": 29078,
+          "hashProbes": 2362990,
+          "shapeClasses": 10675,
+          "intervals": 0,
+          "endpoints": 0,
+          "coveredPixels": 0,
+          "projectedRows": 0,
+          "directPixels": 441496258,
+          "scannedBeams": 0,
+          "directBeams": 1079886,
+          "inputFingerprint": [
+            184472721671574019,
+            9258588222669575685
+          ]
+        }
+      },
+      "groups-coarse": {
+        "camera": {
+          "position": [
+            -1.0326298252039123e-06,
+            0.9909440279006958,
+            6.838789939880371
+          ],
+          "target": [
+            -8.81633809513005e-07,
+            0.9909440279006958,
+            5.838789939880371
+          ],
+          "focalLength": 66.0,
+          "aspectRatio": 1.7777777910232544,
+          "viewProjectionIndexedRows": [
+            [
+              3.09375,
+              0.0,
+              4.671439342018857e-07,
+              -7.034373084024992e-13
+            ],
+            [
+              0.0,
+              5.5,
+              0.0,
+              -5.450191974639893
+            ],
+            [
+              1.5101112182946963e-07,
+              0.0,
+              -1.000100016593933,
+              6.739463806152344
+            ],
+            [
+              1.5099601569090737e-07,
+              0.0,
+              -1.0,
+              6.838789939880371
+            ]
+          ],
+          "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+        },
+        "scanline": {
+          "mode": 7,
+          "beams": 2072560,
+          "nativeAtomic": true,
+          "maxRunPixels": 0,
+          "bufferBytes": 212173900,
+          "diagnostics": true,
+          "kernel": "screen-space footprint groups, RGB flux and tangent-plane second moments",
+          "representatives": 531043,
+          "ungroupableOrFull": 29078,
+          "hashProbes": 2134292,
+          "shapeClasses": 3827,
+          "intervals": 0,
+          "endpoints": 0,
+          "coveredPixels": 0,
+          "projectedRows": 0,
+          "directPixels": 266276153,
+          "scannedBeams": 0,
+          "directBeams": 488954,
+          "inputFingerprint": [
+            184472721671574019,
+            9258588222669575685
+          ]
+        }
+      },
+      "tiled": {
+        "camera": {
+          "position": [
+            -1.0326298252039123e-06,
+            0.9909440279006958,
+            6.838789939880371
+          ],
+          "target": [
+            -8.81633809513005e-07,
+            0.9909440279006958,
+            5.838789939880371
+          ],
+          "focalLength": 66.0,
+          "aspectRatio": 1.7777777910232544,
+          "viewProjectionIndexedRows": [
+            [
+              3.09375,
+              0.0,
+              4.671439342018857e-07,
+              -7.034373084024992e-13
+            ],
+            [
+              0.0,
+              5.5,
+              0.0,
+              -5.450191974639893
+            ],
+            [
+              1.5101112182946963e-07,
+              0.0,
+              -1.000100016593933,
+              6.739463806152344
+            ],
+            [
+              1.5099601569090737e-07,
+              0.0,
+              -1.0,
+              6.838789939880371
+            ]
+          ],
+          "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+        },
+        "scanline": {
+          "mode": 8,
+          "beams": 2072560,
+          "nativeAtomic": false,
+          "maxRunPixels": 0,
+          "bufferBytes": 246803212,
+          "diagnostics": true,
+          "kernel": "8x8 tiled deferred gathering, full parabolic kernel",
+          "tileReferences": 41769078,
+          "tileArenaOverflow": true,
+          "rasterFallbackBeams": 2072560,
+          "tilePixelVisits": 0,
+          "intervals": 0,
+          "endpoints": 0,
+          "coveredPixels": 0,
+          "projectedRows": 0,
+          "directPixels": 604865947,
+          "scannedBeams": 0,
+          "directBeams": 1889071,
+          "inputFingerprint": [
+            184472721671574019,
+            9258588222669575685
+          ]
+        }
+      },
+      "comparisons": {
+        "groups-fine": {
+          "1": {
+            "display": {
+              "relativeL2": 0.001326985191553831,
+              "controlMeanY": 0.17580719758950475,
+              "candidateMeanY": 0.17580721514988837,
+              "p95AbsDeltaY": 0.0009716928942501501,
+              "newNearBlackPixels": 0
+            },
+            "flux": {
+              "relativeL2": 0.009000565856695175,
+              "controlMeanY": 0.6129791143592715,
+              "candidateMeanY": 0.6129482948159425,
+              "p95AbsDeltaY": 0.020449522137642107,
+              "newNearBlackPixels": 0
+            }
+          }
+        },
+        "groups-coarse": {
+          "1": {
+            "display": {
+              "relativeL2": 0.004795807879418135,
+              "controlMeanY": 0.17580719758950475,
+              "candidateMeanY": 0.1758012352210542,
+              "p95AbsDeltaY": 0.003519774048700895,
+              "newNearBlackPixels": 0
+            },
+            "flux": {
+              "relativeL2": 0.030502697452902794,
+              "controlMeanY": 0.6129791143592715,
+              "candidateMeanY": 0.6126273486217192,
+              "p95AbsDeltaY": 0.06764248609542833,
+              "newNearBlackPixels": 0
+            }
+          }
+        },
+        "tiled": {
+          "1": {
+            "display": {
+              "relativeL2": 0.00025161675876006484,
+              "controlMeanY": 0.17580719758950475,
+              "candidateMeanY": 0.17580641072267422,
+              "p95AbsDeltaY": 1.2671947435816122e-08,
+              "newNearBlackPixels": 0
+            },
+            "flux": {
+              "relativeL2": 9.499128594825379e-08,
+              "controlMeanY": 0.6129791143592715,
+              "candidateMeanY": 0.612979114313008,
+              "p95AbsDeltaY": 2.384185791015625e-07,
+              "newNearBlackPixels": 0
+            }
+          }
+        }
+      }
+    },
+    "tilt-1-1337": {
+      "pixel": {
+        "camera": {
+          "position": [
+            2.4800000190734863,
+            3.049999952316284,
+            3.9100000858306885
+          ],
+          "target": [
+            0.20999999344348907,
+            0.5199999809265137,
+            -0.10000000149011612
+          ],
+          "focalLength": 66.0,
+          "aspectRatio": 1.7777777910232544,
+          "viewProjectionIndexedRows": [
+            [
+              2.692302942276001,
+              0.0,
+              -1.5240715742111206,
+              -0.7177912592887878
+            ],
+            [
+              -1.3040140867233276,
+              4.821113109588623,
+              -2.3035669326782227,
+              -2.4634928703308105
+            ],
+            [
+              -0.43186521530151367,
+              -0.48132994771003723,
+              -0.7628985047340393,
+              5.422005653381348
+            ],
+            [
+              -0.4318220317363739,
+              -0.4812818169593811,
+              -0.7628222107887268,
+              5.521463394165039
+            ]
+          ],
+          "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+        },
+        "scanline": {
+          "mode": 1,
+          "beams": 1669499,
+          "nativeAtomic": false,
+          "maxRunPixels": 0,
+          "bufferBytes": 60196640,
+          "diagnostics": true,
+          "kernel": "projected compact parabolic ellipse at pixel centers",
+          "intervals": 0,
+          "endpoints": 0,
+          "coveredPixels": 0,
+          "projectedRows": 0,
+          "directPixels": 102014172,
+          "scannedBeams": 0,
+          "directBeams": 1659353,
+          "inputFingerprint": [
+            15660311191524290325,
+            17307274122445850101
+          ]
+        }
+      },
+      "groups-fine": {
+        "camera": {
+          "position": [
+            2.4800000190734863,
+            3.049999952316284,
+            3.9100000858306885
+          ],
+          "target": [
+            0.20999999344348907,
+            0.5199999809265137,
+            -0.10000000149011612
+          ],
+          "focalLength": 66.0,
+          "aspectRatio": 1.7777777910232544,
+          "viewProjectionIndexedRows": [
+            [
+              2.692302942276001,
+              0.0,
+              -1.5240715742111206,
+              -0.7177912592887878
+            ],
+            [
+              -1.3040140867233276,
+              4.821113109588623,
+              -2.3035669326782227,
+              -2.4634928703308105
+            ],
+            [
+              -0.43186521530151367,
+              -0.48132994771003723,
+              -0.7628985047340393,
+              5.422005653381348
+            ],
+            [
+              -0.4318220317363739,
+              -0.4812818169593811,
+              -0.7628222107887268,
+              5.521463394165039
+            ]
+          ],
+          "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+        },
+        "scanline": {
+          "mode": 6,
+          "beams": 1669499,
+          "nativeAtomic": true,
+          "maxRunPixels": 0,
+          "bufferBytes": 212173900,
+          "diagnostics": true,
+          "kernel": "screen-space footprint groups, RGB flux and tangent-plane second moments",
+          "representatives": 71933,
+          "ungroupableOrFull": 1,
+          "hashProbes": 1671656,
+          "shapeClasses": 1001,
+          "intervals": 0,
+          "endpoints": 0,
+          "coveredPixels": 0,
+          "projectedRows": 0,
+          "directPixels": 20637296,
+          "scannedBeams": 0,
+          "directBeams": 70128,
+          "inputFingerprint": [
+            15660311191524290325,
+            17307274122445850101
+          ]
+        }
+      },
+      "groups-coarse": {
+        "camera": {
+          "position": [
+            2.4800000190734863,
+            3.049999952316284,
+            3.9100000858306885
+          ],
+          "target": [
+            0.20999999344348907,
+            0.5199999809265137,
+            -0.10000000149011612
+          ],
+          "focalLength": 66.0,
+          "aspectRatio": 1.7777777910232544,
+          "viewProjectionIndexedRows": [
+            [
+              2.692302942276001,
+              0.0,
+              -1.5240715742111206,
+              -0.7177912592887878
+            ],
+            [
+              -1.3040140867233276,
+              4.821113109588623,
+              -2.3035669326782227,
+              -2.4634928703308105
+            ],
+            [
+              -0.43186521530151367,
+              -0.48132994771003723,
+              -0.7628985047340393,
+              5.422005653381348
+            ],
+            [
+              -0.4318220317363739,
+              -0.4812818169593811,
+              -0.7628222107887268,
+              5.521463394165039
+            ]
+          ],
+          "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+        },
+        "scanline": {
+          "mode": 7,
+          "beams": 1669499,
+          "nativeAtomic": true,
+          "maxRunPixels": 0,
+          "bufferBytes": 212173900,
+          "diagnostics": true,
+          "kernel": "screen-space footprint groups, RGB flux and tangent-plane second moments",
+          "representatives": 29977,
+          "ungroupableOrFull": 1,
+          "hashProbes": 1670261,
+          "shapeClasses": 562,
+          "intervals": 0,
+          "endpoints": 0,
+          "coveredPixels": 0,
+          "projectedRows": 0,
+          "directPixels": 10593153,
+          "scannedBeams": 0,
+          "directBeams": 29161,
+          "inputFingerprint": [
+            15660311191524290325,
+            17307274122445850101
+          ]
+        }
+      },
+      "tiled": {
+        "camera": {
+          "position": [
+            2.4800000190734863,
+            3.049999952316284,
+            3.9100000858306885
+          ],
+          "target": [
+            0.20999999344348907,
+            0.5199999809265137,
+            -0.10000000149011612
+          ],
+          "focalLength": 66.0,
+          "aspectRatio": 1.7777777910232544,
+          "viewProjectionIndexedRows": [
+            [
+              2.692302942276001,
+              0.0,
+              -1.5240715742111206,
+              -0.7177912592887878
+            ],
+            [
+              -1.3040140867233276,
+              4.821113109588623,
+              -2.3035669326782227,
+              -2.4634928703308105
+            ],
+            [
+              -0.43186521530151367,
+              -0.48132994771003723,
+              -0.7628985047340393,
+              5.422005653381348
+            ],
+            [
+              -0.4318220317363739,
+              -0.4812818169593811,
+              -0.7628222107887268,
+              5.521463394165039
+            ]
+          ],
+          "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+        },
+        "scanline": {
+          "mode": 8,
+          "beams": 1669499,
+          "nativeAtomic": false,
+          "maxRunPixels": 0,
+          "bufferBytes": 246803212,
+          "diagnostics": true,
+          "kernel": "8x8 tiled deferred gathering, full parabolic kernel",
+          "tileReferences": 11806353,
+          "tileArenaOverflow": false,
+          "rasterFallbackBeams": 2996,
+          "tilePixelVisits": 753879522,
+          "intervals": 0,
+          "endpoints": 0,
+          "coveredPixels": 0,
+          "projectedRows": 0,
+          "directPixels": 5205949,
+          "scannedBeams": 0,
+          "directBeams": 2939,
+          "inputFingerprint": [
+            15660311191524290325,
+            17307274122445850101
+          ]
+        }
+      },
+      "comparisons": {
+        "groups-fine": {
+          "1": {
+            "display": {
+              "relativeL2": 0.021717917174100876,
+              "controlMeanY": 0.10523342489119437,
+              "candidateMeanY": 0.10522816801716474,
+              "p95AbsDeltaY": 0.00031304700527339885,
+              "newNearBlackPixels": 2
+            },
+            "flux": {
+              "relativeL2": 0.02190501242876053,
+              "controlMeanY": 0.14575513319289704,
+              "candidateMeanY": 0.14572613028605755,
+              "p95AbsDeltaY": 0.001726961772516346,
+              "newNearBlackPixels": 90
+            }
+          }
+        },
+        "groups-coarse": {
+          "1": {
+            "display": {
+              "relativeL2": 0.04526929557323456,
+              "controlMeanY": 0.10523342489119437,
+              "candidateMeanY": 0.10525324906405796,
+              "p95AbsDeltaY": 0.0010616941910842413,
+              "newNearBlackPixels": 7
+            },
+            "flux": {
+              "relativeL2": 0.0456598699092865,
+              "controlMeanY": 0.14575513319289704,
+              "candidateMeanY": 0.14586454867856835,
+              "p95AbsDeltaY": 0.0058454990585893405,
+              "newNearBlackPixels": 414
+            }
+          }
+        },
+        "tiled": {
+          "1": {
+            "display": {
+              "relativeL2": 2.3450624212273397e-05,
+              "controlMeanY": 0.10523342489119437,
+              "candidateMeanY": 0.10523345822137752,
+              "p95AbsDeltaY": 1.2037511821716376e-06,
+              "newNearBlackPixels": 0
+            },
+            "flux": {
+              "relativeL2": 2.3656388293602504e-05,
+              "controlMeanY": 0.14575513319289704,
+              "candidateMeanY": 0.14575531810131637,
+              "p95AbsDeltaY": 6.665388494726633e-06,
+              "newNearBlackPixels": 0
+            }
+          }
+        }
+      }
+    },
+    "ring-mixed-1-1337": {
+      "pixel": {
+        "camera": {
+          "position": [
+            1.8799999952316284,
+            2.119999885559082,
+            3.740000009536743
+          ],
+          "target": [
+            -0.03999999910593033,
+            0.3799999952316284,
+            -0.23999999463558197
+          ],
+          "focalLength": 66.0,
+          "aspectRatio": 1.7777777910232544,
+          "viewProjectionIndexedRows": [
+            [
+              2.786459445953369,
+              0.0,
+              -1.3442217111587524,
+              -0.2111545205116272
+            ],
+            [
+              -0.8755519390106201,
+              5.117555618286133,
+              -1.814946174621582,
+              -2.415280342102051
+            ],
+            [
+              -0.4043235182762146,
+              -0.36641818284988403,
+              -0.838128924369812,
+              4.571527481079102
+            ],
+            [
+              -0.4042830765247345,
+              -0.36638152599334717,
+              -0.8380451202392578,
+              4.671070098876953
+            ]
+          ],
+          "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+        },
+        "scanline": {
+          "mode": 1,
+          "beams": 1536053,
+          "nativeAtomic": false,
+          "maxRunPixels": 0,
+          "bufferBytes": 60196640,
+          "diagnostics": true,
+          "kernel": "projected compact parabolic ellipse at pixel centers",
+          "intervals": 0,
+          "endpoints": 0,
+          "coveredPixels": 0,
+          "projectedRows": 0,
+          "directPixels": 303291889,
+          "scannedBeams": 0,
+          "directBeams": 1532178,
+          "inputFingerprint": [
+            10867016981975643044,
+            12862583829970305036
+          ]
+        }
+      },
+      "groups-fine": {
+        "camera": {
+          "position": [
+            1.8799999952316284,
+            2.119999885559082,
+            3.740000009536743
+          ],
+          "target": [
+            -0.03999999910593033,
+            0.3799999952316284,
+            -0.23999999463558197
+          ],
+          "focalLength": 66.0,
+          "aspectRatio": 1.7777777910232544,
+          "viewProjectionIndexedRows": [
+            [
+              2.786459445953369,
+              0.0,
+              -1.3442217111587524,
+              -0.2111545205116272
+            ],
+            [
+              -0.8755519390106201,
+              5.117555618286133,
+              -1.814946174621582,
+              -2.415280342102051
+            ],
+            [
+              -0.4043235182762146,
+              -0.36641818284988403,
+              -0.838128924369812,
+              4.571527481079102
+            ],
+            [
+              -0.4042830765247345,
+              -0.36638152599334717,
+              -0.8380451202392578,
+              4.671070098876953
+            ]
+          ],
+          "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+        },
+        "scanline": {
+          "mode": 6,
+          "beams": 1536053,
+          "nativeAtomic": true,
+          "maxRunPixels": 0,
+          "bufferBytes": 212173900,
+          "diagnostics": true,
+          "kernel": "screen-space footprint groups, RGB flux and tangent-plane second moments",
+          "representatives": 237972,
+          "ungroupableOrFull": 79,
+          "hashProbes": 1565524,
+          "shapeClasses": 2989,
+          "intervals": 0,
+          "endpoints": 0,
+          "coveredPixels": 0,
+          "projectedRows": 0,
+          "directPixels": 110220821,
+          "scannedBeams": 0,
+          "directBeams": 236742,
+          "inputFingerprint": [
+            10867016981975643044,
+            12862583829970305036
+          ]
+        }
+      },
+      "groups-coarse": {
+        "camera": {
+          "position": [
+            1.8799999952316284,
+            2.119999885559082,
+            3.740000009536743
+          ],
+          "target": [
+            -0.03999999910593033,
+            0.3799999952316284,
+            -0.23999999463558197
+          ],
+          "focalLength": 66.0,
+          "aspectRatio": 1.7777777910232544,
+          "viewProjectionIndexedRows": [
+            [
+              2.786459445953369,
+              0.0,
+              -1.3442217111587524,
+              -0.2111545205116272
+            ],
+            [
+              -0.8755519390106201,
+              5.117555618286133,
+              -1.814946174621582,
+              -2.415280342102051
+            ],
+            [
+              -0.4043235182762146,
+              -0.36641818284988403,
+              -0.838128924369812,
+              4.571527481079102
+            ],
+            [
+              -0.4042830765247345,
+              -0.36638152599334717,
+              -0.8380451202392578,
+              4.671070098876953
+            ]
+          ],
+          "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+        },
+        "scanline": {
+          "mode": 7,
+          "beams": 1536053,
+          "nativeAtomic": true,
+          "maxRunPixels": 0,
+          "bufferBytes": 212173900,
+          "diagnostics": true,
+          "kernel": "screen-space footprint groups, RGB flux and tangent-plane second moments",
+          "representatives": 85575,
+          "ungroupableOrFull": 79,
+          "hashProbes": 1544168,
+          "shapeClasses": 1324,
+          "intervals": 0,
+          "endpoints": 0,
+          "coveredPixels": 0,
+          "projectedRows": 0,
+          "directPixels": 74221595,
+          "scannedBeams": 0,
+          "directBeams": 84995,
+          "inputFingerprint": [
+            10867016981975643044,
+            12862583829970305036
+          ]
+        }
+      },
+      "tiled": {
+        "camera": {
+          "position": [
+            1.8799999952316284,
+            2.119999885559082,
+            3.740000009536743
+          ],
+          "target": [
+            -0.03999999910593033,
+            0.3799999952316284,
+            -0.23999999463558197
+          ],
+          "focalLength": 66.0,
+          "aspectRatio": 1.7777777910232544,
+          "viewProjectionIndexedRows": [
+            [
+              2.786459445953369,
+              0.0,
+              -1.3442217111587524,
+              -0.2111545205116272
+            ],
+            [
+              -0.8755519390106201,
+              5.117555618286133,
+              -1.814946174621582,
+              -2.415280342102051
+            ],
+            [
+              -0.4043235182762146,
+              -0.36641818284988403,
+              -0.838128924369812,
+              4.571527481079102
+            ],
+            [
+              -0.4042830765247345,
+              -0.36638152599334717,
+              -0.8380451202392578,
+              4.671070098876953
+            ]
+          ],
+          "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+        },
+        "scanline": {
+          "mode": 8,
+          "beams": 1536053,
+          "nativeAtomic": false,
+          "maxRunPixels": 0,
+          "bufferBytes": 246803212,
+          "diagnostics": true,
+          "kernel": "8x8 tiled deferred gathering, full parabolic kernel",
+          "tileReferences": 21352399,
+          "tileArenaOverflow": false,
+          "rasterFallbackBeams": 15774,
+          "tilePixelVisits": 1366022076,
+          "intervals": 0,
+          "endpoints": 0,
+          "coveredPixels": 0,
+          "projectedRows": 0,
+          "directPixels": 53639518,
+          "scannedBeams": 0,
+          "directBeams": 15750,
+          "inputFingerprint": [
+            10867016981975643044,
+            12862583829970305036
+          ]
+        }
+      },
+      "comparisons": {
+        "groups-fine": {
+          "1": {
+            "display": {
+              "relativeL2": 0.005067397374659777,
+              "controlMeanY": 0.2200151158048991,
+              "candidateMeanY": 0.22001252282103373,
+              "p95AbsDeltaY": 0.0029458611690998094,
+              "newNearBlackPixels": 0
+            },
+            "flux": {
+              "relativeL2": 0.013677085749804974,
+              "controlMeanY": 0.3624184365447957,
+              "candidateMeanY": 0.36239010019552675,
+              "p95AbsDeltaY": 0.020764589476585365,
+              "newNearBlackPixels": 0
+            }
+          }
+        },
+        "groups-coarse": {
+          "1": {
+            "display": {
+              "relativeL2": 0.021507494151592255,
+              "controlMeanY": 0.2200151158048991,
+              "candidateMeanY": 0.22002577218197145,
+              "p95AbsDeltaY": 0.012297722342312313,
+              "newNearBlackPixels": 0
+            },
+            "flux": {
+              "relativeL2": 0.060480307787656784,
+              "controlMeanY": 0.3624184365447957,
+              "candidateMeanY": 0.36261052368211477,
+              "p95AbsDeltaY": 0.08999687579751015,
+              "newNearBlackPixels": 21
+            }
+          }
+        },
+        "tiled": {
+          "1": {
+            "display": {
+              "relativeL2": 1.2241730473760981e-05,
+              "controlMeanY": 0.2200151158048991,
+              "candidateMeanY": 0.2200150863235102,
+              "p95AbsDeltaY": 7.444081343706966e-06,
+              "newNearBlackPixels": 0
+            },
+            "flux": {
+              "relativeL2": 3.264442420913838e-05,
+              "controlMeanY": 0.3624184365447957,
+              "candidateMeanY": 0.36241826591506116,
+              "p95AbsDeltaY": 5.171359837060629e-05,
+              "newNearBlackPixels": 0
+            }
+          }
+        }
+      }
+    }
+  }
+}

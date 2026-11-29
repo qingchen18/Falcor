@@ -1,0 +1,150 @@
+// Group on the camera film. Accumulate the first two moments in the receiver's
+// tangent plane so that changing the camera never changes the units of flux.
+RWStructuredBuffer<uint4> groupKeys;
+RWStructuredBuffer<uint> groupOwners;
+RWByteAddressBuffer groupMoments;
+static const uint kDirectKey = ~0u;
+
+uint4 footprintKey(CausticBeamRecord beam, float4x4 projection)
+{
+    float4 h = mul(projection, float4(beam.center, 1.f));
+    float4 hu = mul(projection, float4(beam.major, 0.f)), hv = mul(projection, float4(beam.minor, 0.f));
+    if (h.w - abs(hu.w) - abs(hv.w) <= 1e-6f) return uint4(kDirectKey);
+    float2 ndc = h.xy / h.w, scale = float2(screenDim) * float2(.5f, -.5f);
+    float2 u = (hu.xy - ndc * hu.w) * scale / h.w, v = (hv.xy - ndc * hv.w) * scale / h.w;
+    float xx = u.x*u.x + v.x*v.x, yy = u.y*u.y + v.y*v.y, xy = u.x*u.y + v.x*v.y;
+    float major = sqrt(.5f * (xx + yy + length(float2(xx - yy, 2.f * xy))));
+    float minor = abs(u.x*v.y - u.y*v.x) / max(major, 1e-20f);
+    if (!(minor >= .25f && major < 65536.f)) return uint4(kDirectKey);
+    const float binsPerOctave = SCREEN_GROUP_FINE ? 2.f : 1.f;
+    int2 level = int2(round(log2(float2(major, minor)) * binsPerOctave));
+    float2 radii = exp2(float2(level) / binsPerOctave);
+    uint orientations = level.x == level.y ? 1u : uint(min(128.f, ceil(3.141593f * radii.x / radii.y)));
+    float angle = .5f * atan2(2.f * xy, xx - yy);
+    uint orientation = uint(round((angle < 0.f ? angle + 3.14159265f : angle) * (orientations / 3.14159265f))) % orientations;
+    float s, c;
+    sincos(orientation * (3.14159265f / orientations), s, c);
+    float2 p = ndc * scale + .5f * float2(screenDim);
+    float2 local = float2(dot(p, float2(c, s)), dot(p, float2(-s, c)));
+    float2 cell = round(local / (radii * (SCREEN_GROUP_FINE ? .5f : 1.f)));
+    if (!all(abs(cell) < 1.e8f)) return uint4(kDirectKey);
+    uint shape = uint(level.x + 16) | (uint(level.y + 16) << 6u) | (orientation << 12u);
+    return uint4(asuint(int2(cell)), shape, asuint(planeCell(beam.center, beam.normal)));
+}
+
+[numthreads(64, 1, 1)]
+void classifyGroups(uint3 group : SV_GroupID, uint lane : SV_GroupIndex)
+{
+    uint id = groupThread(group, lane);
+    if (id < groupInputArgs.Load(4u)) groupKeys[id] = footprintKey(groupInput[id], viewProj);
+}
+
+void addGroupMoment(uint address, float value)
+{
+#if SCANLINE_NATIVE
+    groupMoments.InterlockedAddF32(address, value);
+#else
+    uint expected, old = groupMoments.Load(address);
+    do {
+        expected = old;
+        groupMoments.InterlockedCompareExchange(address, expected, asuint(asfloat(expected) + value), old);
+    } while (old != expected);
+#endif
+}
+
+float groupWeight(float3 flux) { return dot(flux, float3(.2126f, .7152f, .0722f)); }
+float2 tangentCoords(float3 v, float3 x, float3 y) { return float2(dot(v, x), dot(v, y)); }
+float3 symmetricOuter(float2 v) { return float3(v.x*v.x, v.x*v.y, v.y*v.y); }
+
+void addMember(uint owner, CausticBeamRecord first, CausticBeamRecord b)
+{
+    float3 x = normalize(first.major), y = normalize(cross(first.normal, x));
+    float2 dim = float2(length(first.major), length(first.minor));
+    float2 d = tangentCoords(b.center - first.center, x, y) / dim;
+    float2 u = tangentCoords(b.major, x, y) / dim, v = tangentCoords(b.minor, x, y) / dim;
+    float w = groupWeight(b.flux);
+    float2 firstMoment = w * d;
+    // The covariance of the normalized parabolic disk is I/6.
+    float3 secondMoment = w * (6.f * symmetricOuter(d) + symmetricOuter(u) + symmetricOuter(v));
+    uint base = owner * 32u;
+    [unroll] for (uint i=0; i<3; ++i) addGroupMoment(base + i*4u, b.flux[i]);
+    [unroll] for (uint i=0; i<2; ++i) addGroupMoment(base + (3u+i)*4u, firstMoment[i]);
+    [unroll] for (uint i=0; i<3; ++i) addGroupMoment(base + (5u+i)*4u, secondMoment[i]);
+}
+
+uint initialSlot(uint4 key, uint instance)
+{
+    uint h = key.x * 0x9e3779b9u ^ key.y * 0x85ebca6bu ^ key.z * 0xc2b2ae35u ^ key.w ^ (instance * 0x27d4eb2du);
+    h ^= h >> 16; h *= 0x7feb352du; h ^= h >> 15; h *= 0x846ca68bu;
+    return h ^ (h >> 16);
+}
+
+[numthreads(64, 1, 1)]
+void combineGroups(uint3 group : SV_GroupID, uint lane : SV_GroupIndex)
+{
+    uint id = groupThread(group, lane);
+    if (id >= groupInputArgs.Load(4u)) return;
+    uint4 key = groupKeys[id];
+    CausticBeamRecord b = groupInput[id];
+    bool draw = true, inserted = false;
+    uint probes = 0u;
+    if (key.z != kDirectKey)
+    {
+        uint capacity, stride;
+        groupOwners.GetDimensions(capacity, stride);
+        uint start = initialSlot(key, b.instanceID);
+        for (uint i=0; i<16u; ++i)
+        {
+            uint prior;
+            ++probes;
+            InterlockedCompareExchange(groupOwners[(start+i) & (capacity-1u)], 0u, id+1u, prior);
+            if (!prior) { inserted = true; break; }
+            uint owner = prior - 1u;
+            if (!all(groupKeys[owner] == key)) continue;
+            CausticBeamRecord first = groupInput[owner];
+            if (first.instanceID != b.instanceID || any(first.normal != b.normal)) continue;
+            addMember(owner, first, b);
+            draw = false;
+            break;
+        }
+    }
+#if SCANLINE_STATS
+    uint fallback = WaveActiveSum(uint(draw && !inserted));
+    uint totalProbes = WaveActiveSum(probes);
+    if (WaveIsFirstLane())
+    {
+        groupDrawArgs.InterlockedAdd(16u, fallback);
+        groupDrawArgs.InterlockedAdd(20u, totalProbes);
+    }
+#endif
+    if (draw) appendDraw(id);
+}
+
+CausticBeamRecord combinedFootprint(uint id, CausticBeamRecord b)
+{
+    uint base = id * 32u;
+    float3 extra = asfloat(groupMoments.Load3(base));
+    if (all(extra == 0.f)) return b;
+    float own = groupWeight(b.flux);
+    b.flux += extra;
+    float total = groupWeight(b.flux);
+    if (!(total > 0.f)) return b;
+    float3 x = normalize(b.major), y = normalize(cross(b.normal, x));
+    float2 dim = float2(length(b.major), length(b.minor));
+    float2 d = asfloat(groupMoments.Load2(base+12u)) / total;
+    float2 u = tangentCoords(b.major, x, y) / dim, v = tangentCoords(b.minor, x, y) / dim;
+    float3 m = (asfloat(groupMoments.Load3(base+20u)) + own*(symmetricOuter(u)+symmetricOuter(v))) / total - 6.f*symmetricOuter(d);
+    m *= float3(dim.x*dim.x, dim.x*dim.y, dim.y*dim.y);
+    float large = .5f * (m.x + m.z + length(float2(m.x-m.z, 2.f*m.y)));
+    float small = (m.x*m.z - m.y*m.y) / max(large, 1.e-38f);
+    if (large > 0.f && small > 0.f && isfinite(large) && isfinite(small))
+    {
+        float theta = .5f * atan2(2.f*m.y, m.x-m.z);
+        float s,c;
+        sincos(theta,s,c);
+        b.center += d.x*dim.x*x + d.y*dim.y*y;
+        b.major = sqrt(large) * (c*x + s*y);
+        b.minor = sqrt(small) * (-s*x + c*y);
+    }
+    return b;
+}

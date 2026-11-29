@@ -1,0 +1,28 @@
+{
+  "edgeFlux": {
+    "individual": 0.8454492688179016,
+    "groups-fine": 0.8295263051986694,
+    "groups-coarse": 0.8295263051986694
+  },
+  "receiverMomentsVerified": true,
+  "dispatch": {
+    "individual": [
+      {
+        "representatives": 96,
+        "maxRelativeRGBLoss": 0.0
+      }
+    ],
+    "groups-fine": [
+      {
+        "representatives": 8,
+        "maxRelativeRGBLoss": 1.50868453285824e-08
+      }
+    ],
+    "groups-coarse": [
+      {
+        "representatives": 8,
+        "maxRelativeRGBLoss": 1.1357592200056388e-08
+      }
+    ]
+  }
+}

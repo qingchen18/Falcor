@@ -2,6 +2,7 @@
 #include "Pipeline/RenderPass.h"
 #include "StructuredCaustics.h"
 #include "SurfaceFluxField.h"
+#include "CausticScanline.h"
 #include "PlanarGlobalAtlas.h"
 #include "Core/API/GpuTimer.h"
 #include "Core/Pass/RasterPass.h"
@@ -46,6 +47,7 @@ public:
         uint32_t fluxField = 0; // J experimental surface field resolution; 0 preserves G.
         bool fluxFieldFractional = false; // K：焦散矩形按连续覆盖面积写入网格。
         uint32_t fluxFieldMode = 0;
+        uint32_t causticScanline = 0; // 1 per-pixel reference, 2 interval accumulation.
         bool terminalFluxField = false;
         bool cacheReceiverGeometry = false;
         uint32_t photonWorkMode = 0;
@@ -203,6 +205,7 @@ private:
     Falcor::ref<Falcor::ComputePass> mpReplayTerminalCaustics;
     std::unique_ptr<StructuredCaustics> mpStructuredCaustics;
     std::unique_ptr<SurfaceFluxField> mpFluxField;
+    std::unique_ptr<CausticScanline> mpCausticScanline;
     Falcor::ref<Falcor::ComputePass> mpScaleReplay;
     Falcor::ref<Falcor::RasterPass> mpBeamSplat;
     Falcor::ref<Falcor::Fbo> mpBeamFbo;

@@ -1,0 +1,133 @@
+// Full-list tiled deferred gathering (Mara et al., listings 5-6, no subsampling).
+// Large or clip-plane-crossing footprints retain the exact raster path.
+static const uint kTileSide = 8u;
+RWStructuredBuffer<uint4> tileRects;
+RWStructuredBuffer<uint> tileCounts, tileStarts, tileCursors, tileList;
+
+uint tileLinear(uint2 tile) { return tile.y * ((screenDim.x + kTileSide-1u)/kTileSide) + tile.x; }
+
+uint4 beamTiles(CausticBeamRecord b)
+{
+    float4 c = mul(viewProj,float4(b.center,1)), u = mul(viewProj,float4(b.major,0)), v = mul(viewProj,float4(b.minor,0));
+    if (c.w <= abs(u.w)+abs(v.w)+1e-6f || c.z <= abs(u.z)+abs(v.z) ||
+        c.w-c.z <= abs(u.w-u.z)+abs(v.w-v.z)) return uint4(~0u);
+    float2 lower = float2(screenDim), upper = 0.f;
+    for (uint i=0; i<4u; ++i)
+    {
+        float4 p = c + ((i&1u) ? u : -u) + ((i&2u) ? v : -v);
+        float2 q = (p.xy/p.w*float2(.5f,-.5f)+.5f)*float2(screenDim);
+        lower = min(lower,q); upper = max(upper,q);
+    }
+    uint2 lo = uint2(clamp(floor(lower-.01f),0.f,float2(screenDim)))/kTileSide;
+    uint2 hi = (uint2(clamp(ceil(upper+.01f),0.f,float2(screenDim)))+kTileSide-1u)/kTileSide;
+    if (any(lo >= hi)) return uint4(0u);
+    if ((hi.x-lo.x)*(hi.y-lo.y) > 256u) return uint4(~0u);
+    return uint4(lo,hi);
+}
+
+[numthreads(64,1,1)]
+void countTilePhotons(uint3 group:SV_GroupID, uint lane:SV_GroupIndex)
+{
+    uint id=groupThread(group,lane);
+    if (id>=groupInputArgs.Load(4u)) return;
+    uint4 r=beamTiles(groupInput[id]);
+    tileRects[id]=r;
+    if (r.x==~0u) return;
+    for (uint y=r.y; y<r.w; ++y) for (uint x=r.x; x<r.z; ++x)
+        InterlockedAdd(tileCounts[tileLinear(uint2(x,y))],1u);
+}
+
+[numthreads(64,1,1)]
+void allocateTileLists(uint3 id:SV_DispatchThreadID)
+{
+    uint n,stride;
+    tileCounts.GetDimensions(n,stride);
+    if (id.x>=n) return;
+    uint count=tileCounts[id.x], start=0u;
+    if (count) groupDrawArgs.InterlockedAdd(16u,count,start);
+    tileStarts[id.x]=start;
+    tileCursors[id.x]=0u;
+}
+
+[numthreads(64,1,1)]
+void fillTileLists(uint3 group:SV_GroupID, uint lane:SV_GroupIndex)
+{
+    uint id=groupThread(group,lane);
+    if (id>=groupInputArgs.Load(4u)) return;
+    uint4 r=tileRects[id];
+    uint capacity,stride;
+    tileList.GetDimensions(capacity,stride);
+    if (r.x==~0u || groupDrawArgs.Load(16u)>capacity) { appendDraw(id); return; }
+    for (uint y=r.y; y<r.w; ++y) for (uint x=r.x; x<r.z; ++x)
+    {
+        uint t=tileLinear(uint2(x,y)), index;
+        InterlockedAdd(tileCursors[t],1u,index);
+        tileList[tileStarts[t]+index]=id;
+    }
+}
+
+struct TileKernel
+{
+    float3 center, dualU, dualV, normal, density;
+    int plane;
+    uint instance;
+};
+groupshared TileKernel tileKernels[64];
+
+[numthreads(8,8,1)]
+void gatherTiles(uint3 id:SV_DispatchThreadID, uint3 group:SV_GroupID, uint lane:SV_GroupIndex)
+{
+    uint tile=tileLinear(group.xy), count=tileCounts[tile], capacity,stride;
+    tileList.GetDimensions(capacity,stride);
+    if (!count || groupDrawArgs.Load(16u)>capacity) return;
+    bool inFilm=all(id.xy<screenDim);
+    ReceiverRun receiver={};
+    receiver.instance=~0u;
+    float3 point=0.f;
+    if (inFilm)
+    {
+        receiver=receivers[pixelIndex(id.xy)];
+        float3 ray=cameraRay(float2(id.xy)+.5f);
+        float denom=dot(ray,receiver.normal);
+        if (receiver.instance!=~0u && abs(denom)>1e-20f)
+            point=cameraPosition+ray*(dot(receiverPosition[id.xy].xyz-cameraPosition,receiver.normal)/denom);
+        else receiver.instance=~0u;
+    }
+    uint start=tileStarts[tile];
+    float3 total=0.f;
+    for (uint base=0u; base<count; base+=64u)
+    {
+        uint chunk=min(64u,count-base);
+        if (lane<chunk)
+        {
+            CausticBeamRecord b=groupInput[tileList[start+base+lane]];
+            TileKernel k={};
+            k.center=b.center; k.normal=b.normal; k.instance=b.instanceID; k.plane=planeCell(b.center,b.normal);
+            k.dualU=cross(b.minor,b.normal); k.dualU/=dot(b.major,k.dualU);
+            k.dualV=cross(b.normal,b.major); k.dualV/=dot(b.minor,k.dualV);
+            k.density=b.flux*(.6366197724f/max(1e-20f,length(cross(b.major,b.minor))));
+            tileKernels[lane]=k;
+        }
+        GroupMemoryBarrierWithGroupSync();
+        if (receiver.instance!=~0u)
+            for (uint i=0u; i<chunk; ++i)
+            {
+                TileKernel k=tileKernels[i];
+                if (receiver.instance!=k.instance || any(receiver.normal!=k.normal) || receiver.plane!=k.plane) continue;
+                float3 delta=point-k.center;
+                float2 uv=float2(dot(delta,k.dualU), dot(delta,k.dualV));
+                total+=max(0.f,1.f-dot(uv,uv))*k.density;
+            }
+        GroupMemoryBarrierWithGroupSync();
+    }
+    if (inFilm) outputFlux[id.xy]=float4(total,0.f);
+#if SCANLINE_STATS
+    uint candidates=WaveActiveSum(receiver.instance!=~0u ? count : 0u);
+    if (WaveIsFirstLane())
+    {
+        uint old;
+        groupDrawArgs.InterlockedAdd(24u,candidates,old);
+        if (old+candidates<old) groupDrawArgs.InterlockedAdd(28u,1u);
+    }
+#endif
+}
