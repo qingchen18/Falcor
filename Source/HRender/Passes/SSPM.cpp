@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstring>
+#include <fstream>
 #include <limits>
 #include <numeric>
 #include <set>
@@ -19,6 +20,8 @@ constexpr uint32_t kDispatchHeight = 512;
 constexpr uint32_t kLightBlockSize = 16;
 constexpr uint32_t kCounterCount = 16;
 constexpr uint32_t kMaxBeamRecords = 1u << 20;
+constexpr uint32_t kGlobalReplayCapacity = 1u << 20;
+constexpr uint32_t kGlobalReplayStride = 48u;
 constexpr uint32_t kMaxPhotonContinuations = 2'600'000u;
 constexpr uint32_t kPhotonPathStatBounces = 64u;
 constexpr uint32_t kPhotonPathStatShards = 64u;
@@ -193,6 +196,7 @@ void SSPM::setSettings(const Settings& settings)
         mSettings.referenceAlignment != settings.referenceAlignment ||
         mSettings.worldFootprint != settings.worldFootprint ||
         mSettings.diagnosticBeamScale != settings.diagnosticBeamScale ||
+        mSettings.globalReplayInstance != settings.globalReplayInstance ||
         mSettings.fluxField != settings.fluxField ||
         mSettings.fluxFieldFractional != settings.fluxFieldFractional ||
         mSettings.fluxFieldMode != settings.fluxFieldMode || mSettings.photonWorkMode != settings.photonWorkMode ||
@@ -310,6 +314,16 @@ void SSPM::updateSurfaceResources()
     const size_t indirectBytes=mSettings.gameMode && mSettings.splitEstimate ? size_t(size.x)*size.y*12u : 12u;
     if (!mpIndirectFluxBits || mpIndirectFluxBits->getSize()!=indirectBytes)
         mpIndirectFluxBits=mpResources->createBuffer(indirectBytes);
+    if (mSettings.globalReplayInstance != ~0u)
+    {
+        if (!mpGlobalReplayRecords) mpGlobalReplayRecords = mpResources->createStructuredBuffer(kGlobalReplayStride, kGlobalReplayCapacity);
+        if (!mpGlobalReplayCount) mpGlobalReplayCount = mpResources->createBuffer(4u);
+    }
+    else
+    {
+        mpGlobalReplayRecords.reset();
+        mpGlobalReplayCount.reset();
+    }
     mpResources->updateTextureSize("sspmGameIndirectHorizontal",mSettings.splitEstimate?-1:1,mSettings.splitEstimate?-1:1);
     const bool directOutput=mSettings.fastDensity || mSettings.surfaceBoundary==7u;
     mpResources->updateTextureSize("sspmGameDirectHorizontal",directOutput?-1:1,directOutput?-1:1);
@@ -532,6 +546,7 @@ void SSPM::createPrograms()
     defines.add("HRENDER_OPTICAL_GEOMETRY_CACHE", cacheOpticalGeometry ? "1" : "0");
     const bool planarGlobal = (mSettings.photonWorkMode & 1024u) != 0u;
     defines.add("HRENDER_PLANAR_GLOBAL", planarGlobal ? "1" : "0");
+    if (mSettings.globalReplayInstance != ~0u) defines.add("HRENDER_RECORD_GLOBAL_DEPOSITS", "1");
     bool nativeGlobalAtomic = false;
 #if FALCOR_NVAPI_AVAILABLE
     nativeGlobalAtomic = planarGlobal && (mSettings.photonWorkMode & 2048u) && traceDevice->getType() == Device::Type::D3D12 &&
@@ -1254,6 +1269,11 @@ void SSPM::generatePhotons(RenderContext* context)
     if (mpPlanarGlobalAtlas) mpPlanarGlobalAtlas->clear(context);
     context->clearUAV(mpFluxBits->getUAV().get(), uint4(0));
     if (mSettings.splitEstimate) context->clearUAV(mpIndirectFluxBits->getUAV().get(),uint4(0));
+    if (mpGlobalReplayCount)
+    {
+        context->clearUAV(mpGlobalReplayCount->getUAV().get(), uint4(0));
+        context->uavBarrier(mpGlobalReplayCount.get());
+    }
     if (mSettings.gameMode && mSettings.surfaceMode >= 3u) context->clearUAV(mpSecondaryFluxBits->getUAV().get(), uint4(0));
     context->clearUAV(mpCounters->getUAV().get(), uint4(0));
     if (mpBeamDrawArgs)
@@ -1268,6 +1288,13 @@ void SSPM::generatePhotons(RenderContext* context)
     auto var = mpGenerateVars->getRootVar();
     if (mpBuildOpticalGeometry) bindOpticalGeometry(context, var);
     if (mpPlanarGlobalAtlas) mpPlanarGlobalAtlas->bind(var);
+    if (mpGlobalReplayRecords)
+    {
+        var["PerFrame"]["gGlobalReplayInstance"] = mSettings.globalReplayInstance;
+        var["PerFrame"]["gGlobalReplayCapacity"] = kGlobalReplayCapacity;
+        var["gGlobalReplayRecords"] = mpGlobalReplayRecords;
+        var["gGlobalReplayCount"] = mpGlobalReplayCount;
+    }
     if(mpStructuredCaustics) mpStructuredCaustics->bindGenerator(var);
     auto cb = var["PerFrame"];
     if (mSettings.causticFootprint)
@@ -1983,6 +2010,46 @@ void SSPM::execute(RenderContext* context)
     ++mExecutedFrames;
     ++mStatistics.frameSinceReset;
     acknowledgeRefresh();
+}
+
+nlohmann::ordered_json SSPM::writeSurfaceReplayInputs(RenderContext* context, const std::filesystem::path& directory) const
+{
+    if (mSettings.worldFootprint != 2u || !mpBeamDrawArgs || !mpBeamRecords || !mpFluxField || !mpFluxField->terminalFlux())
+        throw std::runtime_error("Surface replay requires world-space beams and the terminal flux field.");
+
+    const auto drawArgs = context->readBuffer<uint32_t>(mpBeamDrawArgs.get());
+    const auto stride = beamRecordSize(mSettings.worldFootprint);
+    const auto terminalFlux = mpFluxField->terminalFlux();
+    const auto write = [&](const char* name, const void* data, size_t size)
+    {
+        std::ofstream file(directory / name, std::ios::binary);
+        if (size) file.write(static_cast<const char*>(data), size);
+        if (!file) throw std::runtime_error(std::string("Could not write surface replay capture: ") + name);
+    };
+    // 从同一帧的原始光束缓冲读取，保留实际写入顺序与完整 RGB 通量。
+    const size_t beamBytes = size_t(drawArgs.at(1)) * stride;
+    if (beamBytes > mpBeamRecords->getSize()) throw std::runtime_error("Surface replay beam count exceeds capacity.");
+    std::vector<uint8_t> beamData(beamBytes);
+    if (beamBytes) context->readBuffer(mpBeamRecords.get(), beamData.data(), 0, beamBytes);
+    write("surface-replay-beams.bin", beamData.data(), beamData.size());
+    const auto fieldData = mpResources->readTexture(context, terminalFlux);
+    write("surface-replay-terminal.bin", fieldData.data(), fieldData.size());
+    return {{"requestedRecords", drawArgs.at(4)}, {"recordCount", drawArgs.at(1)}, {"recordStride", stride},
+        {"terminalFormat", to_string(terminalFlux->getFormat())}, {"terminalBytes", fieldData.size()}};
+}
+
+nlohmann::ordered_json SSPM::writeGlobalReplayInputs(RenderContext* context, const std::filesystem::path& directory) const
+{
+    if (!mpGlobalReplayRecords || !mpGlobalReplayCount || mSettings.globalReplayInstance >= mpScene->getGeometryInstanceCount())
+        throw std::runtime_error("Invalid Global replay receiver instance.");
+    const auto count = context->readBuffer<uint32_t>(mpGlobalReplayCount.get()).at(0);
+    if (count > kGlobalReplayCapacity) throw std::runtime_error("Global replay record capacity exceeded.");
+    std::vector<uint8_t> records(size_t(count) * kGlobalReplayStride);
+    if (!records.empty()) context->readBuffer(mpGlobalReplayRecords.get(), records.data(), 0, records.size());
+    std::ofstream file(directory / "global-replay-deposits.bin", std::ios::binary);
+    if (!records.empty()) file.write(reinterpret_cast<const char*>(records.data()), records.size());
+    if (!file) throw std::runtime_error("Could not write the Global replay deposits.");
+    return {{"instance", mSettings.globalReplayInstance}, {"records", count}, {"stride", kGlobalReplayStride}};
 }
 
 void SSPM::readbackStats(RenderContext* context)

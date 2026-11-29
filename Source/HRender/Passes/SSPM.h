@@ -7,6 +7,7 @@
 #include "Core/Pass/RasterPass.h"
 #include <nlohmann/json.hpp>
 #include <array>
+#include <filesystem>
 #include <vector>
 
 namespace hrender
@@ -41,6 +42,7 @@ public:
         uint32_t referenceAlignment = 0; // E：位 0 为整条光路低差异采样，位 1 为光束单次重建。
         uint32_t worldFootprint = 0; // 0 E，1 F 历史对照，2 G，3 为无剔除/专用路径的足量容量验证对照。
         float diagnosticBeamScale = 1.f; // Same-record footprint scaling benchmark only.
+        uint32_t globalReplayInstance = ~0u;
         uint32_t fluxField = 0; // J experimental surface field resolution; 0 preserves G.
         bool fluxFieldFractional = false; // K：焦散矩形按连续覆盖面积写入网格。
         uint32_t fluxFieldMode = 0;
@@ -127,6 +129,8 @@ public:
     const nlohmann::ordered_json& getTimings() const { return mTimings; }
     /** Explicit synchronization for diagnostics; not performed in the normal frame loop. */
     void readbackStats(Falcor::RenderContext* context);
+    nlohmann::ordered_json writeSurfaceReplayInputs(Falcor::RenderContext* context, const std::filesystem::path& directory) const;
+    nlohmann::ordered_json writeGlobalReplayInputs(Falcor::RenderContext* context, const std::filesystem::path& directory) const;
     void renderUI(Falcor::Gui::Widgets& widget);
     // Retain source changes if a controlled vertex update replaces Scene::mUpdates.
     void notifySceneUpdates(Falcor::IScene::UpdateFlags updates);
@@ -182,6 +186,7 @@ private:
     Falcor::ref<Falcor::Buffer> mpDiagnosticMoments;
     Falcor::ref<Falcor::Buffer> mpScatterRanks;
     Falcor::ref<Falcor::Buffer> mpIndirectFluxBits;
+    Falcor::ref<Falcor::Buffer> mpGlobalReplayRecords, mpGlobalReplayCount;
     Falcor::ref<Falcor::Buffer> mpPathDirections;
     Falcor::ref<Falcor::Buffer> mpBoundaryHorizontal;
     Falcor::ref<Falcor::ComputePass> mpBoundaryTag, mpBoundaryAllocate, mpBoundaryDensity, mpBoundaryWorldDensity;

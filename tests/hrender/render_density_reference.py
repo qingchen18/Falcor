@@ -16,7 +16,7 @@ from fixed_budget_density import LUMA
 from run_fixed_budget_density import CASES, DIMENSIONS, OUTPUT, ROOT, RUNTIME, case_scene, read_json, save_json, sha256
 
 
-def export_lens(directory):
+def export_lens(directory, setup='lens(sceneBuilder)'):
     bench = ROOT / 'data/HRender/scenes/caustic-benchmarks/caustic_scenes.py'
     path = directory / 'lens-inputs.json'
     command_log = directory / 'lens-export.log'
@@ -26,11 +26,12 @@ def export_lens(directory):
 from pathlib import Path
 from runpy import run_path
 import json
-from falcor import StandardMaterial
+from falcor import StandardMaterial, TriangleMesh
 
 lens = run_path({str(bench)!r})['lens_focus']
 original_place = lens.__globals__['place']
 original_light = lens.__globals__['spotlight']
+diffuse = lens.__globals__['diffuse']
 data = {{'meshes': []}}
 
 def place(builder, name, mesh, material, position=(0., 0., 0.), rotation=(0., 0., 0.)):
@@ -49,7 +50,7 @@ def spotlight(builder, name, position, target, intensity, angle):
     original_light(builder, name, position, target, intensity, angle)
 
 lens.__globals__.update(place=place, spotlight=spotlight)
-lens(sceneBuilder)
+{setup}
 Path({str(path)!r}).write_text(json.dumps(data), encoding='utf-8')
 """, encoding='utf-8')
         command = [str(RUNTIME / 'HRenderNew.exe'), '--headless', '--frames', '1', '--scene', str(scene),

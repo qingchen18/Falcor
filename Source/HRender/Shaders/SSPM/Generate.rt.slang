@@ -48,6 +48,10 @@ cbuffer PerFrame
     bool gSkipPhotonDeposits;
     uint gStratifiedEmission;
     uint gPhotonsPerAnalytic;
+#if HRENDER_RECORD_GLOBAL_DEPOSITS
+    uint gGlobalReplayInstance;
+    uint gGlobalReplayCapacity;
+#endif
 #if HRENDER_PHOTON_PREFIX_DEPTH
     uint gPhotonPrefixRays;
     bool gPhotonPrefixReady;
@@ -148,6 +152,19 @@ RWByteAddressBuffer gFluxBits;
 RWByteAddressBuffer gIndirectFluxBits;
 #endif
 RWStructuredBuffer<uint> gCounters;
+#if HRENDER_RECORD_GLOBAL_DEPOSITS
+struct GlobalReplayRecord
+{
+    float3 position;
+    uint primitive;
+    float3 normal;
+    uint bounce;
+    float3 flux;
+    uint reserved;
+};
+RWStructuredBuffer<GlobalReplayRecord> gGlobalReplayRecords;
+RWByteAddressBuffer gGlobalReplayCount;
+#endif
 #if HRENDER_SCATTER_SAMPLING == 1
 RWStructuredBuffer<uint> gScatterRanks;
 #endif
@@ -1120,6 +1137,16 @@ void rayGen()
             if (wasSpecular && gEnableCaustic) storedTerminalBeam = depositWorldBeam(data, beam, photonFlux) >= 1.f;
 #endif
             bool storedPlanarGlobal = false;
+#if HRENDER_RECORD_GLOBAL_DEPOSITS
+            // 保留投影及表面匹配之前的真实入射光子，诊断不会消费额外随机数。
+            if (!wasSpecular && gEnableGlobal && globalSelected && data.diffuseHit - 1u == gGlobalReplayInstance)
+            {
+                uint slot;
+                gGlobalReplayCount.InterlockedAdd(0u, 1u, slot);
+                if (slot < gGlobalReplayCapacity)
+                    gGlobalReplayRecords[slot] = {data.origin, data.beamPrimitive, data.normal, bounce, photonFlux / gGlobalRejection, 0u};
+            }
+#endif
 #if HRENDER_PLANAR_GLOBAL
             if (!wasSpecular && gEnableGlobal && globalSelected)
                 storedPlanarGlobal = depositPlanarGlobal(data.diffuseHit - 1u, data.beamPrimitive, data.origin, data.normal,

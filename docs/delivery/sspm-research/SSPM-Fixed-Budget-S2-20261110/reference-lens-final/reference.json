@@ -1,0 +1,85 @@
+{
+  "case": "lens",
+  "camera": {
+    "position": [
+      2.4800000190734863,
+      3.049999952316284,
+      3.9100000858306885
+    ],
+    "target": [
+      0.20999999344348907,
+      0.5199999809265137,
+      -0.10000000149011612
+    ],
+    "focalLength": 66.0,
+    "aspectRatio": 1.7777777910232544,
+    "viewProjectionIndexedRows": [
+      [
+        2.692302942276001,
+        0.0,
+        -1.5240715742111206,
+        -0.7177912592887878
+      ],
+      [
+        -1.3040140867233276,
+        4.821113109588623,
+        -2.3035669326782227,
+        -2.4634928703308105
+      ],
+      [
+        -0.43186521530151367,
+        -0.48132994771003723,
+        -0.7628985047340393,
+        5.422005653381348
+      ],
+      [
+        -0.4318220317363739,
+        -0.4812818169593811,
+        -0.7628222107887268,
+        5.521463394165039
+      ]
+    ],
+    "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+  },
+  "cameraReport": "D:\\Thesis\\HRenderNew\\output\\SSPM-Fixed-Budget-GPU-20261109\\plane-quality\\lens-1337-cooperative\\report.json",
+  "cameraReportSha256": "1b148089074a0c456aefb2dc41707e605466335de2d520a8d5d6f0793103c938",
+  "scene": "D:\\Thesis\\HRenderNew\\data\\HRender\\scenes\\caustic-benchmarks\\lens-focus.pyscene",
+  "sceneSha256": "a2eb90dd6bacd1dba05240cda3a33178bbfdf66a65a69daa5af4c3fc9cb3c96d",
+  "resolution": [
+    1920,
+    1080
+  ],
+  "integrator": {
+    "type": "ptracer",
+    "max_depth": -1,
+    "rr_depth": 5,
+    "samples_per_pass": 2
+  },
+  "renderer": "3.9.1",
+  "drjit": "1.5.0",
+  "variant": "cuda_ad_rgb",
+  "spp": 32768,
+  "batchSpp": 256,
+  "pixelFilter": "box",
+  "scope": "directly visible diffuse receivers",
+  "regions": {
+    "focus": {
+      "relativeL2HalfVsFull": 0.00019474595105071154,
+      "relativeL2IndependentHalves": 0.0003894919021014231,
+      "meanY": 5.288073301695855,
+      "meanYChangeOnDoubling": 5.631293345631505e-06,
+      "seconds": 110.14178730000276,
+      "referenceConvergedAt1Percent": true,
+      "roi": [
+        1072,
+        720,
+        1168,
+        816
+      ],
+      "seed": 170141,
+      "image": "focus.exr",
+      "sha256": "c669260194438a20be187b0dabf2e94e3673e63de478c10d2e5ab3fa57afbc8c",
+      "cameraRayMaxError": 4.5707118201399055e-08
+    }
+  }
+}

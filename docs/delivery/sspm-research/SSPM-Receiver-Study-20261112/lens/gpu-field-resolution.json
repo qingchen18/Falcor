@@ -1,0 +1,756 @@
+{
+  "lens": {
+    "256": {
+      "camera": {
+        "position": [
+          2.4800000190734863,
+          3.049999952316284,
+          3.9100000858306885
+        ],
+        "target": [
+          0.20999999344348907,
+          0.5199999809265137,
+          -0.10000000149011612
+        ],
+        "focalLength": 66.0,
+        "aspectRatio": 1.7777777910232544,
+        "viewProjectionIndexedRows": [
+          [
+            2.692302942276001,
+            0.0,
+            -1.5240715742111206,
+            -0.7177912592887878
+          ],
+          [
+            -1.3040140867233276,
+            4.821113109588623,
+            -2.3035669326782227,
+            -2.4634928703308105
+          ],
+          [
+            -0.43186521530151367,
+            -0.48132994771003723,
+            -0.7628985047340393,
+            5.422005653381348
+          ],
+          [
+            -0.4318220317363739,
+            -0.4812818169593811,
+            -0.7628222107887268,
+            5.521463394165039
+          ]
+        ],
+        "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+      },
+      "gpuProfiled": true,
+      "pipelineGpuMs": {
+        "p50": 11.755519999999999,
+        "p95": 11.790745600000001,
+        "p99": 17.74329855999998
+      },
+      "clearMs": {
+        "p50": 0.1792,
+        "p95": 0.1800192,
+        "p99": 0.23937023999999985
+      },
+      "traceDepositMs": {
+        "p50": 5.741568,
+        "p95": 5.7579519999999995,
+        "p99": 10.331135999999987
+      },
+      "densityMs": {
+        "p50": 2.4268799999999997,
+        "p95": 2.4297472,
+        "p99": 2.43617792
+      },
+      "receiverCoverageMs": {
+        "p50": 0.7505919999999999,
+        "p95": 0.8138751999999997,
+        "p99": 0.9220505599999997
+      },
+      "receiverDemandMs": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0
+      },
+      "pilotTraceMs": {
+        "p50": 0.299008,
+        "p95": 0.304128,
+        "p99": 0.5912985599999991
+      },
+      "guideBuildMs": {
+        "p50": 0.009216,
+        "p95": 0.010035199999999996,
+        "p99": 0.01724415999999998
+      },
+      "mainTraceDepositMs": {
+        "p50": 5.08928,
+        "p95": 5.170176,
+        "p99": 9.388482559999987
+      },
+      "continuationTraceDepositMs": {
+        "p50": 0.273408,
+        "p95": 0.3530752,
+        "p99": 0.35405824
+      },
+      "scatterMs": {
+        "p50": 1.7285119999999998,
+        "p95": 1.7334272,
+        "p99": 1.73674496
+      },
+      "prefixMs": {
+        "p50": 0.033791999999999996,
+        "p95": 0.034816,
+        "p99": 0.034816
+      },
+      "sampleMs": {
+        "p50": 0.27033599999999997,
+        "p95": 0.272384,
+        "p99": 0.272384
+      },
+      "terminalReplayMs": {
+        "p50": 0.001024,
+        "p95": 0.001024,
+        "p99": 0.001024
+      },
+      "sampleCount": 25,
+      "field": {
+        "resolution": 256,
+        "planes": 1,
+        "acceptedBeams": 1682290,
+        "fallbackColor": 0,
+        "fallbackPlane": 0,
+        "fallbackSupport": 0,
+        "storageBytes": 174794816,
+        "orientations": 8,
+        "rectanglesPerBeam": 1,
+        "cornerWritesPerAcceptedBeam": 16,
+        "maxCornerWritesPerAcceptedBeam": 16,
+        "nativeAtomic": true,
+        "waveMerge": false,
+        "visibleReceiverCulling": false,
+        "sharedPlaneTransforms": true,
+        "indexedBeams": true,
+        "localScatterBeams": 0,
+        "rangeCulledBeams": 0,
+        "recordedBeams": 1682290,
+        "replayBeamCount": 0,
+        "partialTerminal": false,
+        "rgbTerminal": false,
+        "activeFieldChannels": 1,
+        "terminalComplete": true,
+        "fractionalCoverage": true,
+        "sourceFluxInsideAtlas": 2.80836156825535,
+        "fullAcceptedFlux": 2.8088663693342824,
+        "integratedFieldFlux": 2.789875020196643,
+        "negativeFieldFlux": 0.02087404996066816,
+        "fluxRelativeError": 0.006582680901089086,
+        "scope": "Rectangle kernel with fractional cell overlap, eight world directions, per-frame plane field; colored/unsupported beams fall back to G."
+      },
+      "nativeGlobalAtomic": true
+    },
+    "384": {
+      "camera": {
+        "position": [
+          2.4800000190734863,
+          3.049999952316284,
+          3.9100000858306885
+        ],
+        "target": [
+          0.20999999344348907,
+          0.5199999809265137,
+          -0.10000000149011612
+        ],
+        "focalLength": 66.0,
+        "aspectRatio": 1.7777777910232544,
+        "viewProjectionIndexedRows": [
+          [
+            2.692302942276001,
+            0.0,
+            -1.5240715742111206,
+            -0.7177912592887878
+          ],
+          [
+            -1.3040140867233276,
+            4.821113109588623,
+            -2.3035669326782227,
+            -2.4634928703308105
+          ],
+          [
+            -0.43186521530151367,
+            -0.48132994771003723,
+            -0.7628985047340393,
+            5.422005653381348
+          ],
+          [
+            -0.4318220317363739,
+            -0.4812818169593811,
+            -0.7628222107887268,
+            5.521463394165039
+          ]
+        ],
+        "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+      },
+      "gpuProfiled": true,
+      "pipelineGpuMs": {
+        "p50": 11.61728,
+        "p95": 12.003328,
+        "p99": 12.168642559999999
+      },
+      "clearMs": {
+        "p50": 0.178176,
+        "p95": 0.180224,
+        "p99": 0.18178048
+      },
+      "traceDepositMs": {
+        "p50": 5.442559999999999,
+        "p95": 5.7856,
+        "p99": 5.81013504
+      },
+      "densityMs": {
+        "p50": 2.6408959999999997,
+        "p95": 2.6998784,
+        "p99": 2.7402239999999995
+      },
+      "receiverCoverageMs": {
+        "p50": 0.744448,
+        "p95": 0.7704576,
+        "p99": 0.77185024
+      },
+      "receiverDemandMs": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0
+      },
+      "pilotTraceMs": {
+        "p50": 0.28672,
+        "p95": 0.305152,
+        "p99": 0.30670847999999995
+      },
+      "guideBuildMs": {
+        "p50": 0.009216,
+        "p95": 0.011264,
+        "p99": 0.012042239999999997
+      },
+      "mainTraceDepositMs": {
+        "p50": 4.862976,
+        "p95": 5.123891199999999,
+        "p99": 5.2072857599999995
+      },
+      "continuationTraceDepositMs": {
+        "p50": 0.256,
+        "p95": 0.34775039999999996,
+        "p99": 0.35282944
+      },
+      "scatterMs": {
+        "p50": 1.933312,
+        "p95": 1.9644416,
+        "p99": 1.9922944
+      },
+      "prefixMs": {
+        "p50": 0.063488,
+        "p95": 0.06533119999999999,
+        "p99": 0.06709247999999998
+      },
+      "sampleMs": {
+        "p50": 0.280576,
+        "p95": 0.2854912,
+        "p99": 0.285696
+      },
+      "terminalReplayMs": {
+        "p50": 0.0,
+        "p95": 0.001024,
+        "p99": 0.001024
+      },
+      "sampleCount": 25,
+      "field": {
+        "resolution": 384,
+        "planes": 1,
+        "acceptedBeams": 1682290,
+        "fallbackColor": 0,
+        "fallbackPlane": 0,
+        "fallbackSupport": 0,
+        "storageBytes": 343877696,
+        "orientations": 8,
+        "rectanglesPerBeam": 1,
+        "cornerWritesPerAcceptedBeam": 16,
+        "maxCornerWritesPerAcceptedBeam": 16,
+        "nativeAtomic": true,
+        "waveMerge": false,
+        "visibleReceiverCulling": false,
+        "sharedPlaneTransforms": true,
+        "indexedBeams": true,
+        "localScatterBeams": 0,
+        "rangeCulledBeams": 0,
+        "recordedBeams": 1682290,
+        "replayBeamCount": 0,
+        "partialTerminal": false,
+        "rgbTerminal": false,
+        "activeFieldChannels": 1,
+        "terminalComplete": true,
+        "fractionalCoverage": true,
+        "sourceFluxInsideAtlas": 2.808275688570575,
+        "fullAcceptedFlux": 2.808866367995506,
+        "integratedFieldFlux": 2.847634857507015,
+        "negativeFieldFlux": 0.003046861059673796,
+        "fluxRelativeError": 0.014015422024492933,
+        "scope": "Rectangle kernel with fractional cell overlap, eight world directions, per-frame plane field; colored/unsupported beams fall back to G."
+      },
+      "nativeGlobalAtomic": true
+    },
+    "512": {
+      "camera": {
+        "position": [
+          2.4800000190734863,
+          3.049999952316284,
+          3.9100000858306885
+        ],
+        "target": [
+          0.20999999344348907,
+          0.5199999809265137,
+          -0.10000000149011612
+        ],
+        "focalLength": 66.0,
+        "aspectRatio": 1.7777777910232544,
+        "viewProjectionIndexedRows": [
+          [
+            2.692302942276001,
+            0.0,
+            -1.5240715742111206,
+            -0.7177912592887878
+          ],
+          [
+            -1.3040140867233276,
+            4.821113109588623,
+            -2.3035669326782227,
+            -2.4634928703308105
+          ],
+          [
+            -0.43186521530151367,
+            -0.48132994771003723,
+            -0.7628985047340393,
+            5.422005653381348
+          ],
+          [
+            -0.4318220317363739,
+            -0.4812818169593811,
+            -0.7628222107887268,
+            5.521463394165039
+          ]
+        ],
+        "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+      },
+      "gpuProfiled": true,
+      "pipelineGpuMs": {
+        "p50": 12.010496,
+        "p95": 13.8369024,
+        "p99": 14.01184256
+      },
+      "clearMs": {
+        "p50": 0.20582399999999998,
+        "p95": 0.210944,
+        "p99": 0.210944
+      },
+      "traceDepositMs": {
+        "p50": 5.347328,
+        "p95": 6.6557952,
+        "p99": 6.664028159999999
+      },
+      "densityMs": {
+        "p50": 2.756608,
+        "p95": 3.0244864,
+        "p99": 3.02645248
+      },
+      "receiverCoverageMs": {
+        "p50": 0.851968,
+        "p95": 0.9224192,
+        "p99": 0.9234022399999999
+      },
+      "receiverDemandMs": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0
+      },
+      "pilotTraceMs": {
+        "p50": 0.29081599999999996,
+        "p95": 0.3508224,
+        "p99": 0.35667968
+      },
+      "guideBuildMs": {
+        "p50": 0.009216,
+        "p95": 0.011264,
+        "p99": 0.011264
+      },
+      "mainTraceDepositMs": {
+        "p50": 4.786176,
+        "p95": 5.978111999999999,
+        "p99": 5.9889664
+      },
+      "continuationTraceDepositMs": {
+        "p50": 0.254976,
+        "p95": 0.3831808,
+        "p99": 0.38711296
+      },
+      "scatterMs": {
+        "p50": 1.937408,
+        "p95": 2.111488,
+        "p99": 2.11226624
+      },
+      "prefixMs": {
+        "p50": 0.11775999999999999,
+        "p95": 0.136192,
+        "p99": 0.136192
+      },
+      "sampleMs": {
+        "p50": 0.33177599999999996,
+        "p95": 0.346112,
+        "p99": 0.346112
+      },
+      "terminalReplayMs": {
+        "p50": 0.0,
+        "p95": 0.001024,
+        "p99": 0.001024
+      },
+      "sampleCount": 25,
+      "field": {
+        "resolution": 512,
+        "planes": 1,
+        "acceptedBeams": 1682290,
+        "fallbackColor": 0,
+        "fallbackPlane": 0,
+        "fallbackSupport": 0,
+        "storageBytes": 580593728,
+        "orientations": 8,
+        "rectanglesPerBeam": 1,
+        "cornerWritesPerAcceptedBeam": 16,
+        "maxCornerWritesPerAcceptedBeam": 16,
+        "nativeAtomic": true,
+        "waveMerge": false,
+        "visibleReceiverCulling": false,
+        "sharedPlaneTransforms": true,
+        "indexedBeams": true,
+        "localScatterBeams": 0,
+        "rangeCulledBeams": 0,
+        "recordedBeams": 1682290,
+        "replayBeamCount": 0,
+        "partialTerminal": false,
+        "rgbTerminal": false,
+        "activeFieldChannels": 1,
+        "terminalComplete": true,
+        "fractionalCoverage": true,
+        "sourceFluxInsideAtlas": 2.808225111453794,
+        "fullAcceptedFlux": 2.8088663680973696,
+        "integratedFieldFlux": 2.783897471714126,
+        "negativeFieldFlux": 0.031199083395053617,
+        "fluxRelativeError": 0.008662994871901022,
+        "scope": "Rectangle kernel with fractional cell overlap, eight world directions, per-frame plane field; colored/unsupported beams fall back to G."
+      },
+      "nativeGlobalAtomic": true
+    }
+  },
+  "near": {
+    "256": {
+      "camera": {
+        "position": [
+          0.9994950890541077,
+          0.7115852236747742,
+          0.7678709626197815
+        ],
+        "target": [
+          0.20168665051460266,
+          0.5403322577476501,
+          0.18979302048683167
+        ],
+        "focalLength": 66.0,
+        "aspectRatio": 1.7777777910232544,
+        "viewProjectionIndexedRows": [
+          [
+            1.8150078058242798,
+            0.0016838887240737677,
+            -2.5054008960723877,
+            0.10853488743305206
+          ],
+          [
+            -0.7644991874694824,
+            5.41874885559082,
+            -0.5501903891563416,
+            -2.6693131923675537
+          ],
+          [
+            -0.7978883385658264,
+            -0.17127010226249695,
+            -0.5781357884407043,
+            1.2632824182510376
+          ],
+          [
+            -0.7978085279464722,
+            -0.17125298082828522,
+            -0.5780779719352722,
+            1.3631560802459717
+          ]
+        ],
+        "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+      },
+      "gpuProfiled": true,
+      "pipelineGpuMs": {
+        "p50": 17.808384,
+        "p95": 22.535372799999994,
+        "p99": 23.2769536
+      },
+      "clearMs": {
+        "p50": 0.257024,
+        "p95": 0.30003199999999997,
+        "p99": 0.30003199999999997
+      },
+      "traceDepositMs": {
+        "p50": 9.517056,
+        "p95": 12.631859199999994,
+        "p99": 13.00504576
+      },
+      "densityMs": {
+        "p50": 4.12672,
+        "p95": 4.7616,
+        "p99": 5.028249599999999
+      },
+      "receiverCoverageMs": {
+        "p50": 0.9830399999999999,
+        "p95": 1.3084671999999997,
+        "p99": 1.31661824
+      },
+      "receiverDemandMs": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0
+      },
+      "pilotTraceMs": {
+        "p50": 0.25190399999999996,
+        "p95": 0.3438592,
+        "p99": 0.34869247999999997
+      },
+      "guideBuildMs": {
+        "p50": 0.009216,
+        "p95": 0.012288,
+        "p99": 0.013844479999999996
+      },
+      "mainTraceDepositMs": {
+        "p50": 6.965248,
+        "p95": 9.427763199999996,
+        "p99": 9.612083199999999
+      },
+      "continuationTraceDepositMs": {
+        "p50": 2.23744,
+        "p95": 2.869862399999999,
+        "p99": 3.02923776
+      },
+      "scatterMs": {
+        "p50": 2.592768,
+        "p95": 2.9161471999999997,
+        "p99": 3.0366924799999997
+      },
+      "prefixMs": {
+        "p50": 0.6952959999999999,
+        "p95": 0.7995391999999999,
+        "p99": 0.80334848
+      },
+      "sampleMs": {
+        "p50": 0.44339199999999995,
+        "p95": 0.5165055999999999,
+        "p99": 0.52174848
+      },
+      "terminalReplayMs": {
+        "p50": 0.001024,
+        "p95": 0.002048,
+        "p99": 0.002048
+      },
+      "sampleCount": 25,
+      "field": {
+        "resolution": 256,
+        "planes": 14,
+        "acceptedBeams": 2072560,
+        "fallbackColor": 0,
+        "fallbackPlane": 0,
+        "fallbackSupport": 0,
+        "storageBytes": 174795040,
+        "orientations": 8,
+        "rectanglesPerBeam": 1,
+        "cornerWritesPerAcceptedBeam": 16,
+        "maxCornerWritesPerAcceptedBeam": 16,
+        "nativeAtomic": true,
+        "waveMerge": false,
+        "visibleReceiverCulling": false,
+        "sharedPlaneTransforms": true,
+        "indexedBeams": true,
+        "localScatterBeams": 0,
+        "rangeCulledBeams": 0,
+        "recordedBeams": 2072560,
+        "replayBeamCount": 0,
+        "partialTerminal": false,
+        "rgbTerminal": false,
+        "activeFieldChannels": 1,
+        "terminalComplete": true,
+        "fractionalCoverage": true,
+        "sourceFluxInsideAtlas": 28.64458396122791,
+        "fullAcceptedFlux": 28.861535554751754,
+        "integratedFieldFlux": 28.64454195516998,
+        "negativeFieldFlux": 8.251071104839455e-06,
+        "fluxRelativeError": 1.4664572536606638e-06,
+        "scope": "Rectangle kernel with fractional cell overlap, eight world directions, per-frame plane field; colored/unsupported beams fall back to G."
+      },
+      "nativeGlobalAtomic": true
+    },
+    "512": {
+      "camera": {
+        "position": [
+          0.9994950890541077,
+          0.7115852236747742,
+          0.7678709626197815
+        ],
+        "target": [
+          0.20168665051460266,
+          0.5403322577476501,
+          0.18979302048683167
+        ],
+        "focalLength": 66.0,
+        "aspectRatio": 1.7777777910232544,
+        "viewProjectionIndexedRows": [
+          [
+            1.8150078058242798,
+            0.0016838887240737677,
+            -2.5054008960723877,
+            0.10853488743305206
+          ],
+          [
+            -0.7644991874694824,
+            5.41874885559082,
+            -0.5501903891563416,
+            -2.6693131923675537
+          ],
+          [
+            -0.7978883385658264,
+            -0.17127010226249695,
+            -0.5781357884407043,
+            1.2632824182510376
+          ],
+          [
+            -0.7978085279464722,
+            -0.17125298082828522,
+            -0.5780779719352722,
+            1.3631560802459717
+          ]
+        ],
+        "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+      },
+      "gpuProfiled": true,
+      "pipelineGpuMs": {
+        "p50": 22.689792,
+        "p95": 24.434073599999998,
+        "p99": 24.61560832
+      },
+      "clearMs": {
+        "p50": 0.256,
+        "p95": 0.2895872,
+        "p99": 0.289792
+      },
+      "traceDepositMs": {
+        "p50": 9.270272,
+        "p95": 9.5102976,
+        "p99": 9.567805439999999
+      },
+      "densityMs": {
+        "p50": 9.132031999999999,
+        "p95": 10.5166848,
+        "p99": 10.52393472
+      },
+      "receiverCoverageMs": {
+        "p50": 0.982016,
+        "p95": 1.267712,
+        "p99": 1.26926848
+      },
+      "receiverDemandMs": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0
+      },
+      "pilotTraceMs": {
+        "p50": 0.249856,
+        "p95": 0.2527232,
+        "p99": 0.25604096
+      },
+      "guideBuildMs": {
+        "p50": 0.009216,
+        "p95": 0.009216,
+        "p99": 0.14462975999999966
+      },
+      "mainTraceDepositMs": {
+        "p50": 6.832128,
+        "p95": 6.9318656,
+        "p99": 6.93583872
+      },
+      "continuationTraceDepositMs": {
+        "p50": 2.190336,
+        "p95": 2.2982655999999997,
+        "p99": 2.3406182399999995
+      },
+      "scatterMs": {
+        "p50": 5.189632,
+        "p95": 5.9195392,
+        "p99": 5.92207872
+      },
+      "prefixMs": {
+        "p50": 3.001344,
+        "p95": 3.4379776,
+        "p99": 3.439616
+      },
+      "sampleMs": {
+        "p50": 0.47820799999999997,
+        "p95": 0.5412864,
+        "p99": 0.54247424
+      },
+      "terminalReplayMs": {
+        "p50": 0.001024,
+        "p95": 0.001024,
+        "p99": 0.001024
+      },
+      "sampleCount": 25,
+      "field": {
+        "resolution": 512,
+        "planes": 14,
+        "acceptedBeams": 2072560,
+        "fallbackColor": 0,
+        "fallbackPlane": 0,
+        "fallbackSupport": 0,
+        "storageBytes": 580593952,
+        "orientations": 8,
+        "rectanglesPerBeam": 1,
+        "cornerWritesPerAcceptedBeam": 16,
+        "maxCornerWritesPerAcceptedBeam": 16,
+        "nativeAtomic": true,
+        "waveMerge": false,
+        "visibleReceiverCulling": false,
+        "sharedPlaneTransforms": true,
+        "indexedBeams": true,
+        "localScatterBeams": 0,
+        "rangeCulledBeams": 0,
+        "recordedBeams": 2072560,
+        "replayBeamCount": 0,
+        "partialTerminal": false,
+        "rgbTerminal": false,
+        "activeFieldChannels": 1,
+        "terminalComplete": true,
+        "fractionalCoverage": true,
+        "sourceFluxInsideAtlas": 28.620283463271335,
+        "fullAcceptedFlux": 28.861535548232496,
+        "integratedFieldFlux": 28.62026541384841,
+        "negativeFieldFlux": 1.3326275994767052e-05,
+        "fluxRelativeError": 6.306514380455368e-07,
+        "scope": "Rectangle kernel with fractional cell overlap, eight world directions, per-frame plane field; colored/unsupported beams fall back to G."
+      },
+      "nativeGlobalAtomic": true
+    }
+  },
+  "actualLens512": {
+    "rgbNRMSE": 0.5579738478112091,
+    "fp64GridVsActualFluxL2": 9.930536865258182e-06,
+    "beamMultisetSha256": "0a43bd50bc2da1b1f22c6021b6bdf25a9066baa2875e74289768401f1d510f01"
+  }
+}

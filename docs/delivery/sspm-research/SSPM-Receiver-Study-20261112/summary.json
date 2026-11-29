@@ -1,0 +1,132 @@
+{
+  "resolution": [
+    1920,
+    1080
+  ],
+  "photonPaths": 2600000,
+  "maximumBounces": 24,
+  "lens": {
+    "beamCount": 1682290,
+    "beamMultisetSha256": "0a43bd50bc2da1b1f22c6021b6bdf25a9066baa2875e74289768401f1d510f01",
+    "scores": {
+      "o256": {
+        "rgbNRMSE": 0.7217434219958072
+      },
+      "continuousEllipse": {
+        "rgbNRMSE": 0.4635705356316708,
+        "imageSource": "D:\\Thesis\\HRenderNew\\output\\SSPM-Surface-Replay-20261112\\lens-focus-replay.png"
+      },
+      "rectangle256": {
+        "rgbNRMSE": 0.7217447250288391,
+        "meanFlux": 29.00520090308279,
+        "secondsCPU": 0.826015800004825
+      },
+      "ellipse256": {
+        "rgbNRMSE": 0.7225488605255641,
+        "meanFlux": 29.005705649700726,
+        "secondsCPU": 5.612434400012717
+      },
+      "rectangle512": {
+        "rgbNRMSE": 0.5579737548820637,
+        "meanFlux": 29.076492227857695,
+        "secondsCPU": 0.7435909999767318
+      },
+      "ellipse512": {
+        "rgbNRMSE": 0.5565688927668563,
+        "meanFlux": 29.07643289505447,
+        "secondsCPU": 11.390076900017448
+      },
+      "rectangle2048": {
+        "rgbNRMSE": 0.4923063438100251,
+        "meanFlux": 29.094980361572702,
+        "secondsCPU": 1.1738419000175782
+      },
+      "rectangle4096": {
+        "rgbNRMSE": 0.4975893497363195,
+        "meanFlux": 29.095681597685925,
+        "secondsCPU": 1.1992503000074066
+      },
+      "rectangle8192": {
+        "rgbNRMSE": 0.49961718898549345,
+        "meanFlux": 29.09610227841502,
+        "secondsCPU": 1.2766477999975905
+      },
+      "rectangle16384": {
+        "rgbNRMSE": 0.5001593941540798,
+        "meanFlux": 29.095968128565417,
+        "secondsCPU": 1.5630383999668993
+      }
+    },
+    "actualGPU512": {
+      "rgbNRMSE": 0.5579738478112091,
+      "fp64GridVsActualFluxL2": 9.930536865258182e-06,
+      "beamMultisetSha256": "0a43bd50bc2da1b1f22c6021b6bdf25a9066baa2875e74289768401f1d510f01"
+    },
+    "rectangleConvergenceL2": [
+      0.025599233608175388,
+      0.008432137003353622,
+      0.002328451486651943
+    ]
+  },
+  "curvedGlobal": {
+    "depositRecords": 258595,
+    "depositMultisetSha256": "4f9c3831ec4f376e879e6a5e749ac75e45e266e856aa063a192efb1aa8cb8c61",
+    "matchedRadius": 0.026781669611395,
+    "boundaryP95Before": 0.017881288540973327,
+    "boundaryP95After": 0.0015032414464143553,
+    "boundaryP95Reduction": 0.9159321520387183,
+    "baselineBeautyNRMSE": 0.5873932860536315,
+    "connectedBeautyNRMSE": 0.587382794346447,
+    "supportChecks": {
+      "coplanarAcrossSharedEdgeAccepted": 1,
+      "disconnectedSameInstanceLeak": 0.0,
+      "rightAngleCreaseLeak": 0.0
+    }
+  },
+  "gpu": {
+    "lens": {
+      "256": {
+        "pipelineGpuMs": {
+          "p50": 11.755519999999999,
+          "p95": 11.790745600000001,
+          "p99": 17.74329855999998
+        },
+        "fieldBytes": 174794816
+      },
+      "384": {
+        "pipelineGpuMs": {
+          "p50": 11.61728,
+          "p95": 12.003328,
+          "p99": 12.168642559999999
+        },
+        "fieldBytes": 343877696
+      },
+      "512": {
+        "pipelineGpuMs": {
+          "p50": 12.010496,
+          "p95": 13.8369024,
+          "p99": 14.01184256
+        },
+        "fieldBytes": 580593728
+      }
+    },
+    "near": {
+      "256": {
+        "pipelineGpuMs": {
+          "p50": 17.808384,
+          "p95": 22.535372799999994,
+          "p99": 23.2769536
+        },
+        "fieldBytes": 174795040
+      },
+      "512": {
+        "pipelineGpuMs": {
+          "p50": 22.689792,
+          "p95": 24.434073599999998,
+          "p99": 24.61560832
+        },
+        "fieldBytes": 580593952
+      }
+    }
+  }
+}

@@ -1,0 +1,337 @@
+{
+  "lensHeldOutTiles": {
+    "selectionSeed": 1337,
+    "validationSeed": 2347,
+    "selectedTiles": [
+      79,
+      80,
+      78,
+      67,
+      81,
+      91,
+      68
+    ],
+    "tileCount": 144,
+    "bestTileOverlap": 7,
+    "removedBaselineSSE": 0.5738103342245874,
+    "candidateWorkShare": 0.4970282804118391,
+    "positiveBeamPixelPairShare": 0.5882552967159624
+  },
+  "curvedFacetJumps": {
+    "validAdjacentPairs": 32258,
+    "boundaryPairs": 2212,
+    "boundaryShare": 0.06857213714427429,
+    "images": {
+      "o256": {
+        "boundaryShareOfTop5PercentJumps": 0.6898263027295285,
+        "p95BoundaryDeltaY": 0.02020444566974878,
+        "p95InteriorDeltaY": 0.0002760900983121246
+      },
+      "reference": {
+        "boundaryShareOfTop5PercentJumps": 0.08560794044665013,
+        "p95BoundaryDeltaY": 0.001966791929947213,
+        "p95InteriorDeltaY": 0.001706855804461521
+      },
+      "residual": {
+        "boundaryShareOfTop5PercentJumps": 0.6588089330024814,
+        "p95BoundaryDeltaY": 0.02016516468255082,
+        "p95InteriorDeltaY": 0.00177072896277532
+      },
+      "caustic": {
+        "boundaryShareOfTop5PercentJumps": 0.22332506203473945,
+        "p95BoundaryDeltaY": 0.001395861044914345,
+        "p95InteriorDeltaY": 0.00023727060624041766
+      },
+      "global": {
+        "boundaryShareOfTop5PercentJumps": 0.9745657568238213,
+        "p95BoundaryDeltaY": 0.017881288540973327,
+        "p95InteriorDeltaY": 0.00016044086273759488
+      }
+    }
+  },
+  "cases": {
+    "lens": {
+      "recordCount": 1682290,
+      "referenceSpp": 32768,
+      "pipelineGpuMs": {
+        "p50": 11.915263999999999,
+        "p95": 15.591833600000001,
+        "p99": 15.674900479999998
+      },
+      "regions": {
+        "focus": {
+          "relativeL2": {
+            "o256": 0.7217434113519124,
+            "replay": 0.4635705356316708,
+            "replayVsO256": 0.8679941569676553
+          },
+          "meanY": {
+            "o256": 5.263853638044869,
+            "replay": 5.280528217019039,
+            "reference": 5.288073301872057
+          },
+          "allTilesDeltaSSE": 0.5874600675084591,
+          "budgetCurve": [
+            {
+              "tileBudget": 0.05,
+              "selectedTiles": 7,
+              "validTiles": 144,
+              "removedBaselineSSE": 0.5738210087707911,
+              "candidateWorkShare": 0.4971483015379867
+            },
+            {
+              "tileBudget": 0.1,
+              "selectedTiles": 14,
+              "validTiles": 144,
+              "removedBaselineSSE": 0.5870880523693688,
+              "candidateWorkShare": 0.6712826556668631
+            },
+            {
+              "tileBudget": 0.2,
+              "selectedTiles": 28,
+              "validTiles": 144,
+              "removedBaselineSSE": 0.5874059533624568,
+              "candidateWorkShare": 0.7613307905663097
+            },
+            {
+              "tileBudget": 0.5,
+              "selectedTiles": 72,
+              "validTiles": 144,
+              "removedBaselineSSE": 0.5874561725740418,
+              "candidateWorkShare": 0.9047861010977364
+            },
+            {
+              "tileBudget": 1.0,
+              "selectedTiles": 144,
+              "validTiles": 144,
+              "removedBaselineSSE": 0.5874600675084594,
+              "candidateWorkShare": 1.0
+            }
+          ]
+        }
+      }
+    },
+    "near": {
+      "recordCount": 2072560,
+      "referenceSpp": 65536,
+      "pipelineGpuMs": {
+        "p50": 19.267584,
+        "p95": 20.320255999999993,
+        "p99": 24.057855999999987
+      },
+      "regions": {
+        "block": {
+          "relativeL2": {
+            "o256": 0.10170813325464613,
+            "replay": 0.08270871069033979,
+            "replayVsO256": 0.03697791943748233
+          },
+          "meanY": {
+            "o256": 0.635459583945866,
+            "replay": 0.6370721677820147,
+            "reference": 0.6464233218329183
+          },
+          "allTilesDeltaSSE": 0.338711249206761,
+          "budgetCurve": [
+            {
+              "tileBudget": 0.05,
+              "selectedTiles": 7,
+              "validTiles": 144,
+              "removedBaselineSSE": 0.10331942655616697,
+              "candidateWorkShare": 0.04827573534478403
+            },
+            {
+              "tileBudget": 0.1,
+              "selectedTiles": 14,
+              "validTiles": 144,
+              "removedBaselineSSE": 0.16859747107025702,
+              "candidateWorkShare": 0.09738753347696463
+            },
+            {
+              "tileBudget": 0.2,
+              "selectedTiles": 28,
+              "validTiles": 144,
+              "removedBaselineSSE": 0.2621769874841469,
+              "candidateWorkShare": 0.19863841203195415
+            },
+            {
+              "tileBudget": 0.5,
+              "selectedTiles": 72,
+              "validTiles": 144,
+              "removedBaselineSSE": 0.34846435223579947,
+              "candidateWorkShare": 0.5031490167074745
+            },
+            {
+              "tileBudget": 1.0,
+              "selectedTiles": 120,
+              "validTiles": 144,
+              "removedBaselineSSE": 0.3614980323426954,
+              "candidateWorkShare": 0.8323005048532985
+            }
+          ]
+        },
+        "seam": {
+          "relativeL2": {
+            "o256": 0.07473497120233216,
+            "replay": 0.0699033719657895,
+            "replayVsO256": 0.023210210925902086
+          },
+          "meanY": {
+            "o256": 0.47120188704919735,
+            "replay": 0.4723043017850619,
+            "reference": 0.4905241732442722
+          },
+          "allTilesDeltaSSE": 0.12511996068956044,
+          "budgetCurve": [
+            {
+              "tileBudget": 0.05,
+              "selectedTiles": 7,
+              "validTiles": 144,
+              "removedBaselineSSE": 0.07180494966269185,
+              "candidateWorkShare": 0.055954168070831166
+            },
+            {
+              "tileBudget": 0.1,
+              "selectedTiles": 14,
+              "validTiles": 144,
+              "removedBaselineSSE": 0.10828734590572507,
+              "candidateWorkShare": 0.09877148371679789
+            },
+            {
+              "tileBudget": 0.2,
+              "selectedTiles": 28,
+              "validTiles": 144,
+              "removedBaselineSSE": 0.14494650767933528,
+              "candidateWorkShare": 0.19384822768910268
+            },
+            {
+              "tileBudget": 0.5,
+              "selectedTiles": 72,
+              "validTiles": 144,
+              "removedBaselineSSE": 0.17765451230423718,
+              "candidateWorkShare": 0.49757666738151407
+            },
+            {
+              "tileBudget": 1.0,
+              "selectedTiles": 84,
+              "validTiles": 144,
+              "removedBaselineSSE": 0.17886390974166522,
+              "candidateWorkShare": 0.5772801078398333
+            }
+          ]
+        },
+        "floor": {
+          "relativeL2": {
+            "o256": 0.14626531702516457,
+            "replay": 0.11451404836479995,
+            "replayVsO256": 0.06341816154741838
+          },
+          "meanY": {
+            "o256": 0.7520814644206423,
+            "replay": 0.7534593778066115,
+            "reference": 0.7613620492797248
+          },
+          "allTilesDeltaSSE": 0.3870362055189662,
+          "budgetCurve": [
+            {
+              "tileBudget": 0.05,
+              "selectedTiles": 4,
+              "validTiles": 96,
+              "removedBaselineSSE": 0.11215900772554988,
+              "candidateWorkShare": 0.04137496557996712
+            },
+            {
+              "tileBudget": 0.1,
+              "selectedTiles": 9,
+              "validTiles": 96,
+              "removedBaselineSSE": 0.18326584353393996,
+              "candidateWorkShare": 0.09273382675667331
+            },
+            {
+              "tileBudget": 0.2,
+              "selectedTiles": 19,
+              "validTiles": 96,
+              "removedBaselineSSE": 0.2717338585127815,
+              "candidateWorkShare": 0.19875170014101784
+            },
+            {
+              "tileBudget": 0.5,
+              "selectedTiles": 48,
+              "validTiles": 96,
+              "removedBaselineSSE": 0.3713319726900981,
+              "candidateWorkShare": 0.49679580784860194
+            },
+            {
+              "tileBudget": 1.0,
+              "selectedTiles": 79,
+              "validTiles": 96,
+              "removedBaselineSSE": 0.39509000646200276,
+              "candidateWorkShare": 0.8152582962709545
+            }
+          ]
+        }
+      }
+    },
+    "curved": {
+      "recordCount": 1693875,
+      "referenceSpp": 16384,
+      "pipelineGpuMs": {
+        "p50": 30.306304,
+        "p95": 31.418982399999994,
+        "p99": 31.728803839999994
+      },
+      "regions": {
+        "sphere": {
+          "relativeL2": {
+            "o256": 0.5873932945879883,
+            "replay": 0.5873875411029871,
+            "replayVsO256": 0.0003681959136904858
+          },
+          "meanY": {
+            "o256": 0.12735755625433437,
+            "replay": 0.12735153065316612,
+            "reference": 0.1641212644363327
+          },
+          "allTilesDeltaSSE": 1.958979401672778e-05,
+          "budgetCurve": [
+            {
+              "tileBudget": 0.05,
+              "selectedTiles": 12,
+              "validTiles": 255,
+              "removedBaselineSSE": 2.208640961447965e-05,
+              "candidateWorkShare": 0.468835608419771
+            },
+            {
+              "tileBudget": 0.1,
+              "selectedTiles": 25,
+              "validTiles": 255,
+              "removedBaselineSSE": 2.2089173213310734e-05,
+              "candidateWorkShare": 0.46896048451926603
+            },
+            {
+              "tileBudget": 0.2,
+              "selectedTiles": 51,
+              "validTiles": 255,
+              "removedBaselineSSE": 2.209004542321417e-05,
+              "candidateWorkShare": 0.5045579776315687
+            },
+            {
+              "tileBudget": 0.5,
+              "selectedTiles": 66,
+              "validTiles": 255,
+              "removedBaselineSSE": 2.2090054924470588e-05,
+              "candidateWorkShare": 0.5046750489748453
+            },
+            {
+              "tileBudget": 1.0,
+              "selectedTiles": 66,
+              "validTiles": 255,
+              "removedBaselineSSE": 2.2090054924470588e-05,
+              "candidateWorkShare": 0.5046750489748453
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,4 +1,7 @@
 #define HRENDER_WORLD_FOOTPRINT 2
+#ifndef FIELD_RGB
+#define FIELD_RGB 0
+#endif
 #include "CausticBeamRecord.slangh"
 #if FIELD_NATIVE_ATOMIC
 #include "Utils/NVAPI.slangh"

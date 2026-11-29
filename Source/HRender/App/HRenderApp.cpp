@@ -276,6 +276,7 @@ void HRenderApp::configurePipeline(RenderContext* context)
             settings.globalRefractedSupport = game && mOptions.gameGlobalRefractedSupport;
             settings.globalPageHalo = game && mOptions.gameGlobalPageHalo;
             settings.diagnosticBeamScale = game ? mOptions.diagnosticBeamScale : 1.f;
+            settings.globalReplayInstance = game ? mOptions.globalReplayInstance.value_or(~0u) : ~0u;
             settings.beamAggregation = game && mOptions.gameBeamAggregation;
             settings.beamAggregationLimit = mOptions.gameBeamAggregationLimit;
             settings.profile = mOptions.profileGpu;
@@ -1332,6 +1333,10 @@ void HRenderApp::saveEvidence(const ref<Fbo>& target, bool snapshot)
     if (!captureDirectory.empty() && !mOptions.realtime.densityInputsOnly && mOptions.realtime.density.mode != 3)
     {
         std::filesystem::create_directories(captureDirectory);
+        if (mOptions.surfaceReplayInputs)
+            mReport["surfaceReplayInputs"] = mpSSPM->writeSurfaceReplayInputs(context, captureDirectory);
+        if (mOptions.globalReplayInstance && mpSSPM && mCompleted)
+            mReport["globalReplayInputs"] = mpSSPM->writeGlobalReplayInputs(context, captureDirectory);
         target->getColorTexture(0)->captureToFile(0, 0, captureDirectory / "desktop-preview.png", Bitmap::FileFormat::PngFile,
                                                 Bitmap::ExportFlags::None, false);
         if (mOptions.renderer != "preview")
@@ -1677,6 +1682,8 @@ int runMain(int argc, char** argv)
     args::Flag debugLayer(parser, "", "Enable graphics validation.", {"enable-debug-layer"});
     args::Flag noNrd(parser, "", "Bypass NRD.", {"no-nrd"});
     args::Flag captureNoRaw(parser, "", "Keep HDR captures without duplicate raw BIN files (float channels).", {"capture-no-raw"});
+    args::Flag surfaceReplayInputs(parser, "", "Capture the last frame's world-space beams and terminal flux for offline replay.", {"surface-replay-inputs"});
+    args::ValueFlag<uint32_t> globalReplayInstance(parser, "instance", "Capture one instance's incoming Global photon deposits before surface projection.", {"global-replay-instance"});
     args::ValueFlag<uint32_t> gameCamera(parser, "policy", "Game S2: 0 thesis control, 1 radiance weight, 2 deterministic thesis weight (biased).", {"game-camera-policy"}, 2);
     args::Flag gameTransport(parser, "", "Transport A: Lambert receivers and consistent native BSDF/flux weights. Camera 1 or 3.", {"game-consistent-transport"});
     args::Flag gameAdaptiveGuide(parser, "", "Adaptive current-frame photon guiding on Transport A.", {"game-adaptive-guide"});
@@ -1931,6 +1938,8 @@ int runMain(int argc, char** argv)
     if (options.gameGlobalComponent > 2u || ((bool(gameGlobalComponent) || bool(gamePhotonDiagnostics)) && options.renderer != "sspm-game"))
         throw std::invalid_argument("Global diagnostics require sspm-game and component 0..2.");
     options.captureRaw = !captureNoRaw;
+    options.surfaceReplayInputs = bool(surfaceReplayInputs);
+    if (globalReplayInstance) options.globalReplayInstance = args::get(globalReplayInstance);
     options.display = args::get(display);
     options.samplingMode = args::get(samplingMode);
     options.photonCount = args::get(photonCount);
@@ -2078,6 +2087,16 @@ int runMain(int argc, char** argv)
     if (scene) options.scene = args::get(scene);
     if (report) options.report = std::filesystem::absolute(args::get(report));
     if (capture) options.captureDirectory = std::filesystem::absolute(args::get(capture));
+    if (options.surfaceReplayInputs && (!config.headless || options.renderer != "sspm-game" || options.frames != 1 ||
+        !options.gameTerminalFluxField || options.gameWorldFootprint != 2u || !options.enableCaustic ||
+        options.clearOnly || options.captureDirectory.empty() || options.report.empty() || !options.captureFrames.empty() ||
+        options.referenceFilmMean || options.exerciseLifecycle))
+        FALCOR_THROW("Surface replay inputs require one headless sspm-game frame with world-space caustic beams, terminal flux, --capture-dir and --report.");
+    if (options.globalReplayInstance && (!config.headless || options.renderer != "sspm-game" || options.frames != 1 ||
+        !options.enableGlobal || options.gameWorldFootprint != 2u || (options.gamePhotonWorkMode & 1024u) == 0u ||
+        *options.globalReplayInstance == ~0u || options.clearOnly || options.captureDirectory.empty() ||
+        options.report.empty() || !options.captureFrames.empty() || options.referenceFilmMean || options.exerciseLifecycle))
+        FALCOR_THROW("Global replay requires one headless world-footprint sspm-game frame with planar Global, --capture-dir and --report.");
     auto& density = options.realtime.density;
     if (densityProbe)
     {

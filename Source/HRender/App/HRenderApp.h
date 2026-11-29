@@ -84,6 +84,8 @@ struct Options
     uint32_t cameraMotionStart = 0, cameraMotionEnd = 0;
     std::vector<uint32_t> gameEvidenceSeeds;
     bool captureRaw = true;
+    bool surfaceReplayInputs = false;
+    std::optional<uint32_t> globalReplayInstance;
     uint32_t samplingMode = 1;
     uint32_t photonCount = 3000000;
     uint32_t seed = 1337;

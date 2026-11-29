@@ -89,10 +89,13 @@ def verify_game_settings(report, variant):
             raise ValueError(f'Incorrect transport settings for {variant}')
 
 
-def measure(directory, case, scene, focal, variant, phase, frames, max_bounces=24):
+def measure(directory, case, scene, focal, variant, phase, frames, max_bounces=24, field_resolution=None):
     directory.mkdir()
     executable = RUNTIME/'HRenderNew.exe'
-    cmd = [str(executable), *render_args(case, scene, focal, variant, max_bounces), '--frames', str(frames),
+    settings = render_args(case, scene, focal, variant, max_bounces)
+    if field_resolution is not None:
+        settings[settings.index('--game-flux-field')+1] = str(field_resolution)
+    cmd = [str(executable), *settings, '--frames', str(frames),
            '--report', str(directory/'result.json')]
     if phase == 'gpu':
         cmd += ['--headless', '--profile-gpu']
@@ -139,6 +142,8 @@ def measure(directory, case, scene, focal, variant, phase, frames, max_bounces=2
         verify_game_settings(report, variant)
         result['field'] = report['surfaceBoundary']['fluxField']
         field = result['field']
+        if field_resolution is not None and field['resolution'] != field_resolution:
+            raise ValueError(f'Unexpected field resolution: {field["resolution"]}')
         if variant in ('partial-caustics', 'rgb-caustics') and field['acceptedBeams'] + field['replayBeamCount'] != field['recordedBeams']:
             raise ValueError(f'Incomplete caustic beam partition for {variant}')
         result['nativeGlobalAtomic'] = report['surfaceBoundary'].get('planarGlobalNativeAtomic', False)
