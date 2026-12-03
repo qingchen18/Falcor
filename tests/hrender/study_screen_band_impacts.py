@@ -71,7 +71,7 @@ def measure(directory):
 
 def measure_motion(directory, lens_inputs, output):
     from render_density_reference import mi, lens_scene, render_roi, sensor_for
-    from run_caustic_scanline import film_positions, LAST_MOVING_FRAME
+    from run_caustic_scanline import LAST_MOVING_FRAME
 
     mi.set_variant('cuda_ad_rgb')
     scene = lens_scene(read_json(lens_inputs))
@@ -100,6 +100,13 @@ def measure_motion(directory, lens_inputs, output):
         samples[frame] = images
 
     previous, current = (samples[frame] for frame in frames)
+    results['reprojected'] = reprojected_motion(previous,current,methods,frames[0])
+    return results
+
+
+def reprojected_motion(previous,current,methods,first_frame):
+    from run_caustic_scanline import film_positions
+
     world = previous['world']
     uv = film_positions(world[..., :3], current['camera']) - current['roi'][:2] - .5
     xy = np.floor(uv).astype(int)
@@ -118,12 +125,11 @@ def measure_motion(directory, lens_inputs, output):
         raise ValueError('Too few common visible world points in moving focus')
     delta = {m:(interpolate(current[m])-previous[m][visible])[same_surface] for m in (*methods, 'reference')}
     scale = np.linalg.norm(previous['reference'][visible][same_surface])
-    results['reprojected'] = {
-        'matched':int(same_surface.sum()), 'normalizedBy':f'reference frame-{frames[0]} RGB L2',
+    return {
+        'matched':int(same_surface.sum()), 'normalizedBy':f'reference frame-{first_frame} RGB L2',
         'referenceChange':float(np.linalg.norm(delta['reference'])/scale),
         'relativeTemporalError':{m:float(np.linalg.norm(delta[m]-delta['reference'])/scale) for m in methods},
     }
-    return results
 
 
 if __name__ == '__main__':

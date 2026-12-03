@@ -4,11 +4,37 @@ cbuffer BandLayout
 {
     uint2 pageDim, atlasDim;
     uint atlasColumns, planeCapacity, beamCapacity;
+#if SCREEN_CACHED_PROJECTION
+    float cachedBeamScale;
+#endif
+#if SCREEN_SPAN_DIRECTIONS
+    uint spanCapacity, spanRowCapacity;
+#endif
 };
+#if SCREEN_CACHED_PROJECTION
+StructuredBuffer<ProjectedCausticBeam> filmBeams;
+#endif
+
+ProjectedCausticBeam projectFilmBeam(uint id, CausticBeamRecord beam)
+{
+#if SCREEN_CACHED_PROJECTION
+    ProjectedCausticBeam p = filmBeams[id];
+    p.major *= cachedBeamScale; p.minor *= cachedBeamScale;
+#else
+    ProjectedCausticBeam p;
+    p.center = mul(viewProj,float4(beam.center,1.f));
+    p.major = mul(viewProj,float4(beam.major,0.f));
+    p.minor = mul(viewProj,float4(beam.minor,0.f));
+#endif
+    return p;
+}
 static const uint noSlot = 31u;
 static const uint lastLevel = 6u;
 RWStructuredBuffer<uint2> planeVotes, planeTable, bandOrder;
 RWStructuredBuffer<uint4> planeBounds;
+#if SCREEN_SPAN_DIRECTIONS
+RWStructuredBuffer<uint> spanPlaneKeys;
+#endif
 ByteAddressBuffer bandInputArgs;
 RWByteAddressBuffer bandDrawArgs, bandDispatchArgs;
 Texture2D<float4> bandAtlas;
@@ -18,6 +44,14 @@ Texture2D<uint> receiverSlots;
 SamplerState bandSampler;
 #if SCANLINE_STATS
 RWStructuredBuffer<uint> bandWork;
+void countBandFragment(uint row, uint kind)
+{
+    uint y = row % screenDim.y;
+    uint prior;
+    InterlockedAdd(bandWork[y*kStatsStride+4u],1u,prior);
+    if (prior == 0xffffffffu) InterlockedAdd(bandWork[y*kStatsStride+5u],1u);
+    InterlockedAdd(bandWork[(kStatsStride+kind)*screenDim.y+y],1u);
+}
 #endif
 
 uint planeHash(ReceiverRun r)
@@ -62,6 +96,9 @@ void selectBandPlanes(uint i : SV_GroupIndex)
     }
     uint key = ranked[255u-i], bucket = key & 255u;
     planeTable[bucket] = uint2(~planeVotes[bucket].y, i < planeCapacity && key >= 256u ? i : noSlot);
+#if SCREEN_SPAN_DIRECTIONS
+    if (i < planeCapacity) spanPlaneKeys[i] = key >= 256u ? bucket : ~0u;
+#endif
 }
 
 uint planeSlot(ReceiverRun r)
@@ -97,10 +134,29 @@ void finishBandDraws()
     bandDrawArgs.Store4(48u,mono ? full : uint4(0u));
     bandDrawArgs.Store4(64u,mono ? atlas : uint4(0u));
     if (mono) { bandDrawArgs.Store(4u,0u); bandDrawArgs.Store(20u,0u); }
+#if SHARED_LINE_SAMPLES
+    uint4 sharedArgs = uint4(4u, bandDrawArgs.Load(44u)*2u*SHARED_LINE_SAMPLES, 0u, 0u);
+    bandDrawArgs.Store4(80u, mono ? uint4(0u) : sharedArgs);
+    bandDrawArgs.Store4(96u, mono ? sharedArgs : uint4(0u));
+#endif
+#if SCREEN_VISIBLE_CELLS || SCREEN_SPAN_DIRECTIONS
+    uint count = bandDrawArgs.Load(44u);
+    bandDispatchArgs.Store3(0u,uint3(min(count,4096u),(count+4095u)/4096u,1u));
+#endif
 }
 
 #if SCREEN_DENSE_HITS
 RWByteAddressBuffer hitMoments, hitFlux;
+#if SCREEN_PATH_FOLDS
+StructuredBuffer<uint> pathFolds;
+#if SCREEN_CACHE_HIT_PIXEL
+RWStructuredBuffer<uint> impactPixels;
+#endif
+#if SCREEN_LOCAL_GRID
+RWTexture2D<float2> outPilotTrust;
+Texture2D<float2> pilotTrust;
+#endif
+#endif
 
 void atomicFluxAdd(RWByteAddressBuffer target, uint address, float value)
 {
@@ -117,18 +173,38 @@ void atomicFluxAdd(RWByteAddressBuffer target, uint address, float value)
 
 uint cellAddress(uint2 cell) { return 12u*(cell.y*((screenDim.x+3u)/4u)+cell.x); }
 
-bool visibleHit(CausticBeamRecord b,uint slot,out float2 film,out uint2 pixel)
+bool visibleHit(CausticBeamRecord b, float4 clip, uint slot,out float2 film,out uint2 pixel)
 {
     pixel = 0u; film = 0.f;
+#if !SCREEN_RECEIVER_HITS
     if (slot == noSlot) return false;
-    float4 clip = mul(viewProj,float4(b.center,1.f));
+#endif
     if (clip.z <= 0.f || clip.z >= clip.w) return false;
     film = (clip.xy/clip.w*float2(.5f,-.5f)+.5f)*float2(screenDim);
     if (any(film<0.f) || any(film>=float2(screenDim))) return false;
     pixel = uint2(film);
+#if SCREEN_RECEIVER_HITS
+    ReceiverRun r = receivers[pixelIndex(pixel)];
+    if (r.instance != b.instanceID || dot(cameraPosition-b.center,b.normal) <= 0.f || dot(r.normal,b.normal) <= 0.f) return false;
+    float3 ray = cameraRay(float2(pixel)+.5f);
+    float3 dx = cameraU/float(screenDim.x), dy = cameraV/float(screenDim.y);
+    float denom = dot(ray,r.normal);
+    if (abs(denom) <= abs(dot(dx,r.normal))+abs(dot(dy,r.normal))+1e-6f) return false;
+    float3 p = receiverPosition[pixel].xyz;
+    float h = dot(p-cameraPosition,r.normal), radius2 = 0.f;
+    [unroll] for (uint i=0u; i<4u; ++i)
+    {
+        float3 corner = ray + ((i&1u) ? dx : -dx) + ((i&2u) ? dy : -dy);
+        float3 offset = h*(corner/dot(corner,r.normal)-ray/denom);
+        radius2 = max(radius2,dot(offset,offset));
+    }
+    float tolerance = sqrt(radius2)+1.f/planeCellScale;
+    return dot(b.center-p,b.center-p) <= tolerance*tolerance;
+#else
     if (receiverSlots[pixel] != slot) return false;
     float horizon = abs(dot(cameraU,b.normal))/float(screenDim.x)+abs(dot(cameraV,b.normal))/float(screenDim.y);
     return abs(dot(cameraRay(float2(pixel)+.5f),b.normal)) > horizon+1e-6f;
+#endif
 }
 
 uint beamSlot(CausticBeamRecord b)
@@ -142,14 +218,76 @@ void countFilmHits(uint3 group : SV_GroupID,uint lane : SV_GroupIndex)
     uint id = (group.y*4096u+group.x)*64u+lane;
     if (id >= bandInputArgs.Load(4u)) return;
     CausticBeamRecord b = beams[id];
-    uint slot = beamSlot(b), dummy; float2 film; uint2 pixel;
-    if (!visibleHit(b,slot,film,pixel)) return;
+    uint slot = SCREEN_RECEIVER_HITS ? noSlot : beamSlot(b), dummy; float2 film; uint2 pixel;
+    bool visible = visibleHit(b,projectFilmBeam(id,b).center,slot,film,pixel);
+#if SCREEN_CACHE_HIT_PIXEL
+    impactPixels[id] = visible ? pixelIndex(pixel) : ~0u;
+#endif
+    if (!visible) return;
     float power = max(b.flux.x,max(b.flux.y,b.flux.z));
+#if SCREEN_PATH_FOLDS
+#if RECEIVER_FIELD_PITCH
+    uint address = 32u*pixelIndex(pixel) + 16u*(pathFolds[id]&1u);
+    float y = dot(b.flux,float3(.2126f,.7152f,.0722f));
+    // Neutral paths carry a single color degree of freedom. Differences still
+    // accumulate independently for colored caustics sharing the same receiver.
+    float3 color = float3(b.flux.g,b.flux.r-b.flux.g,b.flux.b-b.flux.g);
+    [unroll] for (uint k=0u;k<3u;++k)
+        if (color[k]!=0.f) atomicFluxAdd(hitMoments,address+4u*k,color[k]);
+    atomicFluxAdd(hitMoments,address+12u,y*y);
+#else
+    uint address = 16u*pixelIndex(pixel)+8u*(pathFolds[id]&1u);
+    atomicFluxAdd(hitMoments,address,power);
+    atomicFluxAdd(hitMoments,address+4u,power*power);
+#endif
+#else
     uint cell = cellAddress(pixel/4u);
     atomicFluxAdd(hitMoments,cell,power);
     atomicFluxAdd(hitMoments,cell+4u,power*power);
     hitMoments.InterlockedOr(cell+8u,1u<<slot,dummy);
+#endif
 }
+
+#if SCREEN_PATH_FOLDS
+#if SCREEN_LOCAL_GRID
+groupshared float4 tileMoment[2];
+groupshared uint tileCompatible[2];
+[numthreads(8,8,1)]
+[WaveSize(32)]
+void poolPilot(uint3 group : SV_GroupID,uint3 id : SV_DispatchThreadID,uint lane : SV_GroupIndex)
+{
+    uint2 pixel = min(id.xy,screenDim-1u);
+    uint owner = receivers[pixelIndex(pixel)].instance;
+    uint first = receivers[pixelIndex(group.xy*8u)].instance;
+    bool valid = all(id.xy<screenDim) && owner!=kInvalidInstance && owner==first;
+    float4 sum = WaveActiveSum(valid ? asfloat(hitMoments.Load4(16u*pixelIndex(pixel))) : float4(0.f));
+    bool compatible = WaveActiveAllTrue(valid);
+    if (WaveIsFirstLane())
+    {
+        tileMoment[lane/32u] = sum;
+        tileCompatible[lane/32u] = compatible ? 1u : 0u;
+    }
+    GroupMemoryBarrierWithGroupSync();
+    if (!lane)
+    {
+        float4 m = tileMoment[0]+tileMoment[1];
+        // Predict independent full-budget support in a 2x2 base cell from either half of an 8x8 tile.
+        float2 support = (m.xz*m.xz/max(m.yw,float2(1e-30f)))*.125f;
+        outPilotTrust[group.xy] = (tileCompatible[0]&tileCompatible[1]) ? smoothstep(4.f,16.f,support) : float2(0.f);
+    }
+}
+#endif
+
+float heldOutShare(uint2 pixel,uint id)
+{
+    // Only the complementary path families estimate uncertainty at this exact receiver pixel.
+    float2 pilot = asfloat(hitMoments.Load2(16u*pixelIndex(pixel)+8u*(1u-(pathFolds[id]&1u))));
+    if (pilot.y <= 0.f) return 0.f;
+    float effective = pilot.x*pilot.x/pilot.y;
+    // For the full film sample these endpoints correspond to relative shot noise of 1/4 and 1/8.
+    return smoothstep(8.f,32.f,effective);
+}
+#endif
 
 // Measure effective record count per film pixel, excluding the querying record.
 // Bilinearly blending neighboring counts removes discontinuities at cell boundaries.
@@ -186,12 +324,16 @@ float filmPixelArea(uint2 pixel,float3 p,float3 n)
 }
 #endif
 
-float filmLevel(CausticBeamRecord beam)
+float filmLevel(ProjectedCausticBeam p,float gridConfidence)
 {
-    float4 c = mul(viewProj,float4(beam.center,1.f));
-    float4 a = mul(viewProj,float4(beam.major,0.f)), b = mul(viewProj,float4(beam.minor,0.f));
+    float4 c = p.center, a = p.major, b = p.minor;
     float dw = abs(a.w)+abs(b.w);
+#if SCREEN_DISK_CLIP
+    float3 du = float3(a.w,a.z,a.w-a.z), dv = float3(b.w,b.z,b.w-b.z);
+    if (any(float3(c.w-1e-6f,c.z,c.w-c.z) <= sqrt(du*du+dv*dv))) return 0.f;
+#else
     if (c.w <= dw+1e-6f || c.z <= abs(a.z)+abs(b.z) || c.w-c.z <= abs(a.w-a.z)+abs(b.w-b.z)) return 0.f;
+#endif
     float2 scale = float2(screenDim)*float2(.5f,-.5f)/c.w;
     float2 u = (a.xy-c.xy*(a.w/c.w))*scale, v = (b.xy-c.xy*(b.w/c.w))*scale;
     float xx = u.x*u.x+v.x*v.x, yy = u.y*u.y+v.y*v.y, xy = u.x*u.y+v.x*v.y;
@@ -200,13 +342,105 @@ float filmLevel(CausticBeamRecord beam)
     float perspective = c.w/(c.w+dw);
     float level = log2(max(1.f,minor*perspective*perspective/BAND_SAMPLES));
 #if SCREEN_FILTERED_BANDS
-    if (perspective >= .875f && minor >= .125f) level = max(1.f,level);
+    if (perspective >= .875f && minor >= .125f)
+    {
+        level = max(1.f,level);
+#if SCREEN_AREA_GRID
+        // Sample residuals by projected area. The bounded ablation allows one extra octave.
+        float areaLevel = log2(max(1.f,sqrt(major*minor)*perspective*perspective/BAND_SAMPLES));
+        float coarse = max(level,SCREEN_AREA_GRID == 2 ? min(areaLevel,level+1.f) : areaLevel);
+        level = lerp(level,coarse,gridConfidence);
+#endif
+    }
 #endif
     return min(level,float(lastLevel));
 }
 
-void emitBand(uint id, uint slot, uint level, uint weight)
+// The optical axes used by both the hardware ellipse and the interval evaluator.
+// A scaled rotation S*R in the disk domain enlarges undersampled axes at level one.
+float4 bandFilter(ProjectedCausticBeam p,uint level)
 {
+#if SCREEN_FILTERED_BANDS
+    if (level && (level == 1u || SCREEN_AREA_GRID) && p.center.w > 0.f)
+    {
+        float2 scale = float2(screenDim)*float2(.5f,-.5f)/p.center.w;
+        float2 u = (p.major.xy-p.center.xy*(p.major.w/p.center.w))*scale;
+        float2 v = (p.minor.xy-p.center.xy*(p.minor.w/p.center.w))*scale;
+        float aa=dot(u,u), bb=dot(v,v), ab=dot(u,v);
+        float large=sqrt(.5f*(aa+bb+length(float2(aa-bb,2.f*ab))));
+        float small=abs(u.x*v.y-u.y*v.x)/max(large,1e-20f);
+        float pitch = float(1u<<level);
+        if (small >= .125f && small < pitch && p.center.w/(p.center.w+abs(p.major.w)+abs(p.minor.w)) >= .875f)
+        {
+            float s,c;
+            sincos(.5f*atan2(2.f*ab,aa-bb),s,c);
+            return float4(c,s,max(1.f,pitch/large),pitch/small);
+        }
+    }
+#endif
+    return float4(1.f,0.f,1.f,1.f);
+}
+
+#if SCREEN_SPAN_DIRECTIONS
+#include "ScreenOpticalSpans.slangh"
+#endif
+#if RECEIVER_FIELD_PITCH
+#include "ScreenReceiverField.slangh"
+#endif
+
+#if DIRECTIONAL_SHARING
+// Charts store one sample every four pixels along a single film axis. The Y
+// chart is transposed in memory; its interpolation still acts along film Y.
+static const uint directionalPitch = 4u;
+uint2 directionalStride(uint chart) { return chart == 1u ? uint2(directionalPitch,1u) : uint2(1u,directionalPitch); }
+uint2 chartNodeCount(uint chart)
+{
+    uint2 stride = directionalStride(chart);
+    return (screenDim + stride - 1u) / stride + uint2(stride.x > 1u, stride.y > 1u);
+}
+
+uint directionalChart(ProjectedCausticBeam p)
+{
+#if DIRECTIONAL_SHARING == 44
+    return 0u;
+#else
+    float4 c = p.center, a = p.major, b = p.minor;
+    float3 clip = float3(c.w-1e-6f, c.z, c.w-c.z);
+    if (any(clip <= abs(float3(a.w,a.z,a.w-a.z)) + abs(float3(b.w,b.z,b.w-b.z)))) return 0u;
+    float2 q = float2(a.w,b.w)/c.w;
+    float2 scale = float2(.5f,-.5f)*float2(screenDim)/c.w;
+    float2 u = (a.xy-c.xy*q.x)*scale, v = (b.xy-c.xy*q.y)*scale;
+    float det = u.x*v.y-u.y*v.x;
+    if (abs(det) < 1e-12f) return 0u;
+    float2 gx = float2(v.y,-u.y)/det, gy = float2(-v.x,u.x)/det;
+    // For disk coordinate z, dz/dx=(1+q.z)(gx+z*(q.gx)). On the unit disk,
+    // the normalized parabolic kernel is 2-Lipschitz. Linear interpolation
+    // over h pixels has worst error <= h/2 times that directional slope.
+    float2 bound = directionalPitch*(1.f+length(q)) *
+        (float2(length(gx),length(gy)) + abs(float2(dot(q,gx),dot(q,gy))));
+    if (!all(isfinite(bound))) return 0u;
+#if DIRECTIONAL_SHARING == 46
+    if (max(bound.x,bound.y) > .125f) return 0u;
+#else
+    if (min(bound.x,bound.y) > .125f) return 0u;
+#endif
+    return bound.x <= bound.y ? 1u : 2u;
+#endif
+}
+#endif
+
+void emitBand(uint id, uint slot, uint level, uint weight, ProjectedCausticBeam p, CausticBeamRecord beam)
+{
+#if SCREEN_SPAN_DIRECTIONS
+    if (slot != noSlot && routeOpticalSpan(p,beam,slot,level))
+    {
+        uint first = 0u, count = WaveActiveCountBits(true);
+        if (WaveIsFirstLane()) bandDrawArgs.InterlockedAdd(44u,count,first);
+        uint index = 3u*beamCapacity-1u-WaveReadLaneFirst(first)-WavePrefixCountBits(true);
+        bandOrder[index] = uint2(id,(weight<<8u)|(slot<<3u)|level);
+        return;
+    }
+#endif
     bool coarse = level != 0u;
     uint address = coarse ? 20u : 4u;
     // Separate the two wave reservations: divergent addresses cannot share a counter.
@@ -225,22 +459,120 @@ void emitBand(uint id, uint slot, uint level, uint weight)
     }
 }
 
+#if SHARED_LINE_SAMPLES
+// A receiver's nodes reconstruct a common tent at each grid scale. Orientation
+// resides in the quadrature positions. Consequently all directions share the grid.
+struct SharedLine
+{
+    float2 center, offset;
+    float3 fluxPerPixel;
+    float slope, upperWeight;
+    uint level, slot;
+};
+RWStructuredBuffer<SharedLine> sharedBeams;
+
+uint emitSharedLine(ProjectedCausticBeam p, CausticBeamRecord beam, uint slot, float lod, uint remaining)
+{
+    if (slot == noSlot) return 0u;
+    float4 c = p.center, a = p.major, b = p.minor;
+    float dw = abs(a.w)+abs(b.w);
+    if (c.w <= dw+1e-6f || c.z <= abs(a.z)+abs(b.z) || c.w-c.z <= abs(a.w-a.z)+abs(b.w-b.z)) return 0u;
+    float perspective = c.w/(c.w+dw);
+    float2 pixelScale = float2(screenDim)*float2(.5f,-.5f);
+    float2 u = (a.xy-c.xy*(a.w/c.w))*pixelScale/c.w, v = (b.xy-c.xy*(b.w/c.w))*pixelScale/c.w;
+    float aa = dot(u,u), bb = dot(v,v), ab = dot(u,v);
+    float large = sqrt(.5f*(aa+bb+length(float2(aa-bb,2.f*ab))));
+    float det = abs(u.x*v.y-u.y*v.x), small = det/max(large,1e-20f);
+    float worldArea = length(cross(beam.major,beam.minor));
+    if (!(worldArea > 1e-20f) || !isfinite(det) || small < .125f) return 0u;
+    float samples = 3.14159265f*det*exp2(-2.f*lod);
+    float share = smoothstep(4.f*SHARED_LINE_SAMPLES,8.f*SHARED_LINE_SAMPLES,samples)*smoothstep(.875f,.9375f,perspective);
+    uint weight = uint(round(float(remaining)*share));
+    if (!weight) return 0u;
+
+    float s, co;
+    float angle = aa == bb && ab == 0.f ? 0.f : .5f*atan2(2.f*ab,aa-bb);
+    sincos(angle,s,co);
+    float elongation = sqrt(saturate(1.f-small*small/max(large*large,1e-20f)));
+    // The covariance of the normalized parabolic disk is diag(a^2,b^2)/6.
+    // Match its transverse variance to the phase-averaged deposit/reconstruction tent pair.
+    float width = clamp(small*.70710678f,2.f,float(1u<<lastLevel));
+    SharedLine line;
+    line.center = c.xy/c.w*pixelScale+.5f*float2(screenDim);
+    line.offset = (co*u+s*v)*elongation;
+    line.fluxPerPixel = beam.flux*(float(weight)/65535.f*det/worldArea);
+    line.slope = (co*a.w+s*b.w)*elongation/c.w;
+    line.level = uint(log2(width));
+    float stride = float(1u<<line.level);
+    line.upperWeight = saturate((width*width/(stride*stride)-1.f)/3.f);
+    line.slot = slot;
+    uint first = 0u, count = WaveActiveCountBits(true);
+    if (WaveIsFirstLane()) bandDrawArgs.InterlockedAdd(44u,count,first);
+    sharedBeams[WaveReadLaneFirst(first)+WavePrefixCountBits(true)] = line;
+    return weight;
+}
+#endif
+
 [numthreads(64,1,1)]
 void classifyBands(uint3 group : SV_GroupID, uint lane : SV_GroupIndex)
 {
     uint id = (group.y*4096u+group.x)*64u+lane;
     if (id >= bandInputArgs.Load(4u)) return;
+#if OPTICAL_CAPTURE_FOLD
+    // Both folds populate the usual pilot moments. Only the measured fold
+    // contributes optical flux in this diagnostic replay of the frame.
+    if ((pathFolds[id] & 1u) != OPTICAL_CAPTURE_FOLD - 1u) return;
+#endif
+    uint remaining = 65535u;
+#if RECEIVER_FIELD_PITCH
+    uint filmAddress = impactPixels[id];
+    if (filmAddress != ~0u)
+    {
+        uint2 pixel = uint2(filmAddress%screenDim.x,filmAddress/screenDim.x);
+#if RECEIVER_FIELD_ACTIVE_TILES
+        if (fieldTiles[pixel/fieldPitch] & (fieldDirect | fieldDeposit))
+#endif
+        {
+            uint packed = fieldWeights[pixel];
+            remaining = (packed >> (16u*(pathFolds[id]&1u))) & 65535u;
+        }
+#if SCANLINE_STATS
+        if (remaining != 65535u)
+            bandDrawArgs.InterlockedAdd(remaining == 0u ? 32u : 36u,1u);
+#endif
+        if (remaining == 0u) return;
+    }
+#endif
     CausticBeamRecord beam = beams[id];
     ReceiverRun r = footprintReceiver(beam);
+#if !SCREEN_RECEIVER_HITS
     if (planeBounds[planeHash(r)&4095u].x == 0u) return;
+#endif
     uint slot = planeSlot(r);
-    uint remaining = 65535u;
-#if SCREEN_DENSE_HITS
+    float gridConfidence = SCREEN_LOCAL_GRID ? 0.f : 1.f;
+    ProjectedCausticBeam projected = projectFilmBeam(id,beam);
+#if SCREEN_DENSE_HITS && !RECEIVER_FIELD_PITCH
     float2 film; uint2 pixel;
-    if (visibleHit(beam,slot,film,pixel))
+#if SCREEN_CACHE_HIT_PIXEL
+    uint addressOnFilm = impactPixels[id];
+    pixel = uint2(addressOnFilm%screenDim.x,addressOnFilm/screenDim.x);
+    if (addressOnFilm != ~0u)
+#else
+    if (visibleHit(beam,projected.center,slot,film,pixel))
+#endif
     {
         float power = max(beam.flux.x,max(beam.flux.y,beam.flux.z));
+#if SCREEN_LOCAL_GRID
+        float2 uv = (float2(pixel)+.5f)/float2(8u*((screenDim+7u)/8u));
+        gridConfidence = pilotTrust.SampleLevel(bandSampler,uv,0.f)[1u-(pathFolds[id]&1u)];
+#endif
+#if SCREEN_HITS_ONLY
+        uint point = 65535u;
+#elif SCREEN_PATH_FOLDS
+        uint point = uint(round(65535.f*heldOutShare(pixel,id)));
+#else
         uint point = uint(round(65535.f*directShare(film,pixel,slot,power)));
+#endif
         if (point != 0u)
         {
             uint address = 12u*pixelIndex(pixel);
@@ -255,17 +587,59 @@ void classifyBands(uint3 group : SV_GroupID, uint lane : SV_GroupIndex)
         }
     }
 #endif
+#if SCREEN_HITS_ONLY
+    return;
+#elif SCREEN_RECEIVER_HITS
+    if (planeBounds[planeHash(r)&4095u].x == 0u) return;
+#endif
     if (WaveActiveAnyTrue(any(beam.flux.yz != beam.flux.xx)) && WaveIsFirstLane())
     {
         uint unused;
         bandDrawArgs.InterlockedOr(40u,1u,unused);
     }
-    float lod = slot == noSlot ? 0.f : filmLevel(beam);
+#if DIRECTIONAL_SHARING
+    uint chart = slot == noSlot ? 0u : directionalChart(projected);
+    emitBand(id,slot,chart,remaining,projected,beam);
+#else
+    float lod = slot == noSlot ? 0.f : filmLevel(projected,gridConfidence);
+#if SHARED_LINE_SAMPLES
+    remaining -= emitSharedLine(projected,beam,slot,lod,remaining);
+    if (!remaining) return;
+#endif
     uint level = uint(lod);
     float transition = SCREEN_FILTERED_BANDS ? smoothstep(.33f,.67f,frac(lod)) : smoothstep(0.f,1.f,frac(lod));
     uint upper = uint(round(transition*float(remaining)));
-    if (upper < remaining) emitBand(id,slot,level,remaining-upper);
-    if (upper > 0u) emitBand(id,slot,level+1u,upper);
+#if SCREEN_SAMPLE_LEVEL
+    // Sample the same two-level mixture once per path, keeping all residual flux.
+    // The high 24 bits do not include the bit selecting the complementary pilot.
+    float uniformLevel = float(pathFolds[id]>>8u)*(1.f/16777216.f);
+    upper = uniformLevel < float(upper)/float(remaining) ? remaining : 0u;
+#endif
+    if (upper < remaining)
+    {
+#if SCREEN_VISIBLE_CELLS
+        // Each beam has at most one full-resolution record. Eligible records grow
+        // backwards in that same reservation; the raster and compute lists cannot overlap.
+        float4 a = projected.major, b = projected.minor, c = projected.center;
+        float3 da = float3(a.w,a.z,a.w-a.z), db = float3(b.w,b.z,b.w-b.z);
+        bool clipped = any(float3(c.w-1e-6f,c.z,c.w-c.z) <= abs(da)+abs(db));
+        float3 axesNormal = cross(beam.major,beam.minor);
+        float area = length(axesNormal);
+        // A common perspective denominator is valid only for coplanar footprints.
+        bool coplanar = area > 1e-20f && length(cross(axesNormal,beam.normal)) < 1e-5f*area;
+        if (level == 0u && slot != noSlot && clipped && coplanar)
+        {
+            uint base = 0u, count = WaveActiveCountBits(true);
+            if (WaveIsFirstLane()) bandDrawArgs.InterlockedAdd(44u,count,base);
+            uint index = WaveReadLaneFirst(base)+WavePrefixCountBits(true);
+            bandOrder[beamCapacity-1u-index] = uint2(id,((remaining-upper)<<8u)|slot);
+        }
+        else
+#endif
+            emitBand(id,slot,level,remaining-upper,projected,beam);
+    }
+    if (upper > 0u) emitBand(id,slot,level+1u,upper,projected,beam);
+#endif
 }
 
 uint2 nodes(uint level) { uint stride = 1u << level; return (screenDim+stride-1u)/stride+1u; }
@@ -273,11 +647,15 @@ uint2 nodes(uint level) { uint stride = 1u << level; return (screenDim+stride-1u
 uint2 bandOrigin(uint slot,uint level)
 {
     uint2 origin = uint2(slot%atlasColumns,slot/atlasColumns)*pageDim;
+#if DIRECTIONAL_SHARING
+    if (level == 2u) origin.x += chartNodeCount(1u).x;
+#else
     if (level > 1u)
     {
         origin.x += nodes(1u).x;
         [unroll] for (uint k=2u; k<lastLevel; ++k) if (k<level) origin.y += nodes(k).y;
     }
+#endif
     return origin;
 }
 
@@ -288,6 +666,12 @@ struct BandVertex
     nointerpolation float3 density : TEXCOORD1;
     nointerpolation uint slot : TEXCOORD2;
     nointerpolation uint id : TEXCOORD3;
+#if SCANLINE_STATS
+    nointerpolation uint fullClass : TEXCOORD4;
+#if BAND_FRAGMENT_MAP
+    nointerpolation uint level : TEXCOORD5;
+#endif
+#endif
     float4 clip : SV_ClipDistance0;
 };
 
@@ -296,32 +680,39 @@ BandVertex bandVertex(uint vertex, uint item, bool atlas)
     uint2 record = bandOrder[item+(atlas ? beamCapacity : 0u)];
     uint level = record.y & 7u;
     BandVertex o = {};
+#if BAND_FRAGMENT_MAP
+    o.level = level;
+#endif
     o.slot = (record.y >> 3u) & 31u;
     o.id = record.x;
     CausticBeamRecord beam = beams[o.id];
-    float4 center = mul(viewProj,float4(beam.center,1.f));
-    float4 axisA = mul(viewProj,float4(beam.major,0.f)), axisB = mul(viewProj,float4(beam.minor,0.f));
+    ProjectedCausticBeam p = projectFilmBeam(o.id,beam);
+    float4 center = p.center, axisA = p.major, axisB = p.minor;
+#if SCANLINE_STATS
+    if (!atlas && o.slot != noSlot)
+    {
+        float dw = abs(axisA.w)+abs(axisB.w);
+        // The classifier tests the enclosing rectangle. Separately count actual disk-plane
+        // crossings, rectangle-only crossings, and full-resolution work away from clip planes.
+        float3 distance = float3(center.w-1e-6f,center.z,center.w-center.z);
+        float3 du = float3(axisA.w,axisA.z,axisA.w-axisA.z);
+        float3 dv = float3(axisB.w,axisB.z,axisB.w-axisB.z);
+        bool rectCross = any(distance <= abs(du)+abs(dv));
+        bool diskCross = any(distance <= sqrt(du*du+dv*dv));
+        o.fullClass = diskCross ? 0u : rectCross ? 1u : center.w/(center.w+dw) < .875f ? 2u : 3u;
+    }
+#endif
     float area = length(cross(beam.major,beam.minor));
     if (!(area > 1e-20f) || !isfinite(area)) { o.position = float4(2.f,2.f,0.f,1.f); return o; }
 #if SCREEN_FILTERED_BANDS
-    if (atlas && level == 1u && center.w > 0.f)
+    if (atlas)
     {
-        // Rotate to the principal film axes, then widen undersampled axes only.
-        // The area change below preserves the integral of the receiver-plane kernel.
-        float2 scale = float2(screenDim)*float2(.5f,-.5f)/center.w;
-        float2 u = (axisA.xy-center.xy*(axisA.w/center.w))*scale;
-        float2 v = (axisB.xy-center.xy*(axisB.w/center.w))*scale;
-        float aa=dot(u,u), bb=dot(v,v), ab=dot(u,v);
-        float large=sqrt(.5f*(aa+bb+length(float2(aa-bb,2.f*ab))));
-        float small=abs(u.x*v.y-u.y*v.x)/max(large,1e-20f);
-        if (small >= .125f && small < 2.f && center.w/(center.w+abs(axisA.w)+abs(axisB.w)) >= .875f)
+        float4 f=bandFilter(p,level);
+        if (f.w != 1.f)
         {
-            float s,c;
-            sincos(.5f*atan2(2.f*ab,aa-bb),s,c);
-            float x=max(1.f,2.f/large), y=2.f/small;
             float4 a=axisA, b=axisB;
-            axisA=x*(c*a+s*b); axisB=y*(-s*a+c*b);
-            area *= x*y;
+            axisA=f.z*(f.x*a+f.y*b); axisB=f.w*(-f.y*a+f.x*b);
+            area *= f.z*f.w;
         }
     }
 #endif
@@ -335,8 +726,11 @@ BandVertex bandVertex(uint vertex, uint item, bool atlas)
     if (atlas)
     {
         // Local node k samples full-resolution pixel k*stride at its pixel center.
-        uint stride = 1u<<level;
-        float2 local = (film-.5f*h.w)/float(stride)+.5f*h.w;
+        uint2 stride = uint2(1u<<level);
+#if DIRECTIONAL_SHARING
+        stride = directionalStride(level);
+#endif
+        float2 local = (film-.5f*h.w)/float2(stride)+.5f*h.w;
         uint2 first = lo/stride, end = (hi+stride-1u)/stride+1u;
 #if SCREEN_FILTERED_BANDS
         // Reconstruction reads one extra node on each side for the second differences.
@@ -344,6 +738,9 @@ BandVertex bandVertex(uint vertex, uint item, bool atlas)
         end = min(nodes(level),end+1u);
 #endif
         o.clip = float4(local-float2(first)*h.w,float2(end)*h.w-local);
+#if DIRECTIONAL_SHARING
+        if (level == 2u) local = local.yx;
+#endif
         float2 page = local+float2(bandOrigin(o.slot,level))*h.w;
         o.position.xy = (page/float2(atlasDim)-.5f*h.w)*float2(2.f,-2.f);
     }
@@ -356,11 +753,68 @@ BandVertex bandVertex(uint vertex, uint item, bool atlas)
 BandVertex vsBandFull(uint v : SV_VertexID,uint i : SV_InstanceID) { return bandVertex(v,i,false); }
 BandVertex vsBandAtlas(uint v : SV_VertexID,uint i : SV_InstanceID) { return bandVertex(v,i,true); }
 
-float4 bandContribution(BandVertex v)
+#if SHARED_LINE_SAMPLES
+BandVertex vsSharedLine(uint vertex : SV_VertexID, uint instance : SV_InstanceID)
+{
+    SharedLine line = sharedBeams[instance/(2u*SHARED_LINE_SAMPLES)];
+    uint index = (instance/2u)%SHARED_LINE_SAMPLES, upper = instance & 1u;
+    uint level = min(line.level+upper,lastLevel);
+    float share = upper ? line.upperWeight : 1.f-line.upperWeight;
+    BandVertex o = {};
+    if (share <= 0.f) { o.position = float4(2.f,2.f,0.f,1.f); return o; }
+    // Gauss-Chebyshev quadrature of the parabolic disk's long-axis marginal (1-x^2)^(3/2).
+    float s, x;
+    sincos(3.14159265f*float(index+1u)/float(SHARED_LINE_SAMPLES+1u),s,x);
+    float mass = (8.f/(3.f*float(SHARED_LINE_SAMPLES+1u)))*s*s*s*s;
+    float w = 1.f+x*line.slope, stride = float(1u<<level);
+    float2 grid = (line.center+line.offset*(x/w)-.5f)/stride;
+    float2 corner = float2(vertex & 1u ? 2.f : 0.f,vertex & 2u ? 2.f : 0.f);
+    float2 local = floor(grid)+corner;
+    o.uv = local-.5f-grid;
+    o.density = line.fluxPerPixel*(share*mass/(stride*stride*w*w*w));
+    o.clip = float4(local,float2(nodes(level))-local);
+    float2 page = local+float2(bandOrigin(line.slot,level));
+    o.position = float4((page/float2(atlasDim)-.5f)*float2(2.f,-2.f),.5f,1.f);
+    return o;
+}
+float4 psSharedLine(BandVertex v) : SV_Target0
+{
+    float2 basis = saturate(1.f-abs(v.uv));
+    float weight = basis.x*basis.y;
+#if SCANLINE_STATS
+    if (weight > 0.f) countBandFragment(uint(v.position.y),3u);
+#endif
+    return float4(v.density*weight,0.f);
+}
+#endif
+
+float4 bandContribution(BandVertex v, uint kind)
 {
     float weight = max(0.f,1.f-dot(v.uv,v.uv));
 #if SCANLINE_STATS
-    if (weight > 0.f) InterlockedAdd(bandWork[(uint(v.position.y)%screenDim.y)*kStatsStride+4u],1u);
+    if (weight > 0.f)
+    {
+        uint y = uint(v.position.y)%screenDim.y;
+        countBandFragment(y,kind);
+#if BAND_FRAGMENT_MAP
+        uint2 film = uint2(v.position.xy);
+        if (kind == 2u)
+        {
+            uint2 node = film - bandOrigin(v.slot,v.level);
+#if DIRECTIONAL_SHARING
+            film = (v.level == 2u ? node.yx : node)*directionalStride(v.level);
+#else
+            film = node << v.level;
+#endif
+        }
+        uint2 grid = (screenDim+7u)/8u;
+        uint tileCount = grid.x*grid.y;
+        uint index = any(film >= screenDim) ? (lastLevel+1u)*tileCount :
+            v.level*tileCount + (film.y/8u)*grid.x + film.x/8u;
+        InterlockedAdd(bandWork[(kStatsStride+8u)*screenDim.y+index],1u);
+#endif
+        if (kind == 1u) InterlockedAdd(bandWork[(kStatsStride+4u+v.fullClass)*screenDim.y+y],1u);
+    }
 #endif
     return float4(v.density*weight,0.f);
 }
@@ -373,14 +827,18 @@ float4 psBandFull(BandVertex v) : SV_Target0
         CausticBeamRecord b = beams[v.id];
         if (!matches(receivers[pixelIndex(uint2(v.position.xy))],b,planeCell(b.center,b.normal))) return 0.f;
     }
-    return bandContribution(v);
+    return bandContribution(v,v.slot == noSlot ? 0u : 1u);
 }
-float4 psBandAtlas(BandVertex v) : SV_Target0 { return bandContribution(v); }
+float4 psBandAtlas(BandVertex v) : SV_Target0 { return bandContribution(v,2u); }
 
 float3 readBand(float2 uv, bool mono)
 {
     return mono ? monoAtlas.SampleLevel(bandSampler,uv,0.f).xxx : bandAtlas.SampleLevel(bandSampler,uv,0.f).rgb;
 }
+
+#if SCREEN_VISIBLE_CELLS
+#include "ScreenFootprintCells.slangh"
+#endif
 
 [numthreads(8,8,1)]
 void resolveBands(uint3 id : SV_DispatchThreadID)
@@ -389,19 +847,59 @@ void resolveBands(uint3 id : SV_DispatchThreadID)
     uint slot = receiverSlots[id.xy];
     bool mono = bandInputArgs.Load(40u) == 0u;
     float3 sum = mono ? monoFull[id.xy].xxx : float3(0.f);
+#if RECEIVER_FIELD_PITCH
+    bool areaStored = true;
+#if RECEIVER_FIELD_ACTIVE_TILES
+    uint flags = fieldTiles[id.xy/fieldPitch];
+    areaStored = (flags & fieldReconstruct) != 0u;
+#endif
+    if (slot != noSlot && areaStored && fieldPixels[id.xy].w > 0.f) sum += sampleReceiverField(id.xy,slot);
+#endif
+#if !SCREEN_RECEIVER_HITS
     if (slot == noSlot)
     {
         if (mono) outputFlux[id.xy] = float4(sum,0.f);
         return;
     }
+#endif
+#if SCREEN_VISIBLE_CELLS
+    sum += resolveCellFlux(id.xy,receivers[pixelIndex(id.xy)].normal,mono);
+#endif
 #if SCREEN_DENSE_HITS
-    float3 mass = asfloat(hitFlux.Load3(12u*pixelIndex(id.xy)));
+    float3 mass = 0.f;
+#if RECEIVER_FIELD_ACTIVE_TILES
+    if (flags & fieldDirect)
+#endif
+        mass = asfloat(hitFlux.Load3(12u*pixelIndex(id.xy)));
     if (any(mass>0.f))
     {
-        float area = filmPixelArea(id.xy,receiverPosition[id.xy].xyz,receivers[pixelIndex(id.xy)].normal);
+        float area;
+#if RECEIVER_FIELD_PITCH
+        if (areaStored && fieldPixels[id.xy].w>0.f) area = fieldPixels[id.xy].w;
+        else
+#endif
+            area = filmPixelArea(id.xy,receiverPosition[id.xy].xyz,receivers[pixelIndex(id.xy)].normal);
         sum += mass/max(area,1e-20f);
     }
 #endif
+#if SCREEN_RECEIVER_HITS
+    if (slot == noSlot || SCREEN_HITS_ONLY)
+    {
+        outputFlux[id.xy] += float4(sum,0.f);
+        return;
+    }
+#endif
+#if DIRECTIONAL_SHARING
+#if DIRECTIONAL_SHARING != 44
+    [unroll] for (uint chart=1u; chart<=2u; ++chart)
+    {
+        float2 grid = float2(id.xy)/float2(directionalStride(chart));
+        float2 node = chart == 2u ? grid.yx : grid;
+        float2 uv = (float2(bandOrigin(slot,chart))+.5f+node)/float2(atlasDim);
+        sum += readBand(uv,mono);
+    }
+#endif
+#else
     [unroll] for (uint level=1u; level<=lastLevel; ++level)
     {
         float2 grid = float2(id.xy)/float(1u<<level);
@@ -423,5 +921,6 @@ void resolveBands(uint3 id : SV_DispatchThreadID)
 #endif
         sum += value;
     }
+#endif
     outputFlux[id.xy] += float4(sum,0.f);
 }

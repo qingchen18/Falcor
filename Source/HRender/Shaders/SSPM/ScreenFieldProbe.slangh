@@ -1,0 +1,80 @@
+// Four screen locations per receiver tile, in two disjoint path families.
+// The optical evaluation includes beams centered outside the viewport.
+Texture2D<float4> probeFluxA, probeFluxB;
+groupshared float3 probeMass[4];
+
+struct ReceiverProbeVertex
+{
+    float4 position : SV_Position;
+    float2 uv : TEXCOORD0;
+    nointerpolation float3 density : TEXCOORD1;
+    nointerpolation uint slot : TEXCOORD2;
+    nointerpolation uint fold : TEXCOORD3;
+};
+
+ReceiverProbeVertex vsReceiverProbe(uint vertex : SV_VertexID, uint id : SV_InstanceID)
+{
+    ReceiverProbeVertex o = {};
+    CausticBeamRecord beam = beams[id];
+    float area = length(cross(beam.major,beam.minor));
+    o.slot = planeSlot(footprintReceiver(beam));
+    if (o.slot == noSlot || !(area > 1e-20f) || !isfinite(area))
+    {
+        o.position = float4(2.f,2.f,0.f,1.f);
+        return o;
+    }
+    o.fold = pathFolds[id] & 1u;
+    o.uv = float2(vertex & 1u ? 1.f : -1.f, vertex & 2u ? 1.f : -1.f);
+    o.density = beam.flux * (.6366197724f/area);
+    ProjectedCausticBeam p = projectFilmBeam(id,beam);
+    float4 h = p.center + o.uv.x*p.major + o.uv.y*p.minor;
+    float2 film = (h.xy*float2(.5f,-.5f)+.5f*h.w)*float2(screenDim);
+    // Probe j samples the full-resolution pixel 4*j+2 at its center.
+    float2 probe = (film-.5f*h.w)/4.f;
+    o.position = h;
+    o.position.xy = (probe/float2(fieldDim*2u)-.5f*h.w)*float2(2.f,-2.f);
+    return o;
+}
+
+struct ProbeFlux { float4 a : SV_Target0; float4 b : SV_Target1; };
+ProbeFlux psReceiverProbe(ReceiverProbeVertex v)
+{
+    ProbeFlux outFlux = {};
+    uint2 pixel = uint2(v.position.xy)*4u+2u;
+    if (all(pixel < screenDim) && receiverSlots[pixel] == v.slot)
+    {
+        float3 flux = max(0.f,1.f-dot(v.uv,v.uv))*v.density;
+        if (v.fold == 0u) outFlux.a = float4(flux,0.f);
+        else outFlux.b = float4(flux,0.f);
+    }
+    return outFlux;
+}
+
+float2 probeAgreement(uint2 group, uint2 anchor)
+{
+    uint2 first = group*fieldPitch, last = first+fieldPitch;
+    if (any(last > screenDim)) return 0.f;
+    float3 n = receivers[pixelIndex(anchor)].normal;
+    float h = dot(receiverPosition[anchor].xyz-cameraPosition,n);
+    float3 corners[4];
+    [unroll] for (uint i=0u;i<4u;++i)
+    {
+        float3 ray = cameraRay(float2(i&1u ? last.x : first.x,i&2u ? last.y : first.y));
+        float den = dot(ray,n);
+        if (abs(den)<1e-8f || h*den<=0.f) return 0.f;
+        corners[i] = ray*(h/den);
+    }
+    float area = .5f*length(cross(corners[3]-corners[0],corners[2]-corners[1]));
+    if (!(area > 0.f) || !isfinite(area)) return 0.f;
+    float3 a = (probeMass[0]+probeMass[1])/area, b = (probeMass[2]+probeMass[3])/area;
+    float2 error = 0.f, power = 0.f;
+    [unroll] for (uint i=0u;i<4u;++i)
+    {
+        uint2 p = group*2u+uint2(i&1u,i>>1u);
+        float3 x = probeFluxA[p].xyz, y = probeFluxB[p].xyz;
+        error += float2(dot(x-a,x-a),dot(y-b,y-b));
+        power += float2(dot(x,x),dot(y,y));
+    }
+    float2 relative = sqrt(error/max(power,float2(1e-30f)));
+    return select(power>0.f,1.f-smoothstep(.05f,.10f,relative),float2(0.f));
+}

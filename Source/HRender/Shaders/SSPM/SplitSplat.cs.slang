@@ -9,7 +9,7 @@
 // Bandwidth and normalization never depend on measured photon brightness.
 cbuffer PerFrame {
     uint2 screenDim; uint gIndirectRadius; float3 gCameraPosition;
-#if HRENDER_SKIP_EMPTY_DENSITY
+#if HRENDER_SKIP_EMPTY_DENSITY && !HRENDER_TRACK_NARROW_DEPOSITS
     uint gBeamCapacity;
 #endif
 #if HRENDER_CAUSTIC_FOOTPRINT
@@ -22,7 +22,9 @@ ByteAddressBuffer gBeamWorkArgs;
 
 bool hasNarrowScreenFlux()
 {
-#if HRENDER_SKIP_EMPTY_DENSITY
+#if HRENDER_TRACK_NARROW_DEPOSITS
+    return gBeamWorkArgs.Load(kNarrowDepositFlagOffset) != 0u;
+#elif HRENDER_SKIP_EMPTY_DENSITY
     // 完整终点光束先记录全部有效焦散。只有光束缓冲溢出才写入主图窄核。
     return gBeamWorkArgs.Load(16u) > gBeamCapacity;
 #else

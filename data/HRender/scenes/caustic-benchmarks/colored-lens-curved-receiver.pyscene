@@ -1,0 +1,19 @@
+from pathlib import Path
+from runpy import run_path
+from falcor import TriangleMesh
+
+helpers = run_path(str(Path(__file__).with_name("caustic_scenes.py")))
+lens = helpers["lens_focus"]
+spotlight = lens.__globals__["spotlight"]
+place = lens.__globals__["place"]
+diffuse = lens.__globals__["diffuse"]
+
+
+def colored(builder, name, position, target, intensity, angle):
+    spotlight(builder, name, position, target, (10.0, 19.0, 29.0), angle)
+
+
+lens.__globals__["spotlight"] = colored
+lens(sceneBuilder)
+matte = diffuse("ProbeMatte", (0.57, 0.57, 0.57))
+place(sceneBuilder, "Curved probe", TriangleMesh.createSphere(0.27, 96, 64), matte, (0.44, 0.28, -0.25))

@@ -1,0 +1,247 @@
+// Integrate the positive part of a perspective parabolic disk on its visible receiver.
+// Whole cells share a quadratic numerator. Only boundary cells evaluate individual hits.
+RWStructuredBuffer<uint> cellMasks;
+RWByteAddressBuffer cellFlux;
+
+uint2 cellDimensions(uint side) { return (screenDim+side-1u)/side; }
+uint cellCount(uint side) { uint2 d=cellDimensions(side); return d.x*d.y; }
+uint cellIndex(uint2 tile,uint side)
+{
+    return (side==32u ? cellCount(8u) : 0u)+tile.y*cellDimensions(side).x+tile.x;
+}
+uint boundaryAddress(uint2 p) { return 72u*(cellCount(8u)+cellCount(32u))+12u*pixelIndex(p); }
+
+groupshared uint leafMask;
+[numthreads(8,8,1)]
+void buildCellMasks(uint3 group : SV_GroupID,uint3 id : SV_DispatchThreadID,uint lane : SV_GroupIndex)
+{
+    if (!lane) leafMask=0u;
+    GroupMemoryBarrierWithGroupSync();
+    uint slot=all(id.xy<screenDim) ? receiverSlots[id.xy] : noSlot;
+    uint mask=WaveActiveBitOr(slot==noSlot ? 0u : 1u<<slot);
+    if (WaveIsFirstLane()) InterlockedOr(leafMask,mask);
+    GroupMemoryBarrierWithGroupSync();
+    if (!lane)
+    {
+        cellMasks[cellIndex(group.xy,8u)]=leafMask;
+        if (leafMask) InterlockedOr(cellMasks[cellIndex(group.xy/4u,32u)],leafMask);
+    }
+}
+
+void includeCorner(float4 h,inout float2 low,inout float2 high)
+{
+    if (h.w<=0.f) return;
+    float2 p=(h.xy/h.w*float2(.5f,-.5f)+.5f)*float2(screenDim);
+    low=min(low,p); high=max(high,p);
+}
+
+// Clipping the convex quad against parallel near/far planes adds vertices only on its edges.
+bool clippedRootBounds(ProjectedCausticBeam p,uint4 limits,out uint2 first,out uint2 end)
+{
+    float4 corners[4]={p.center-p.major-p.minor,p.center+p.major-p.minor,
+                       p.center+p.major+p.minor,p.center-p.major+p.minor};
+    float2 low=1e30f, high=-1e30f;
+    [unroll] for (uint i=0; i<4u; ++i)
+    {
+        float4 a=corners[i], b=corners[(i+1u)&3u];
+        if (a.z>=0.f && a.z<=a.w) includeCorner(a,low,high);
+        if ((a.z<0.f)!=(b.z<0.f)) includeCorner(lerp(a,b,a.z/(a.z-b.z)),low,high);
+        float fa=a.w-a.z, fb=b.w-b.z;
+        if ((fa<0.f)!=(fb<0.f)) includeCorner(lerp(a,b,fa/(fa-fb)),low,high);
+    }
+    low=max(low-1.f,float2(~limits.xy));
+    high=min(high+1.f,float2(limits.zw));
+    first=uint2(clamp(low,0.f,float2(screenDim-1u)))/32u;
+    end=uint2(clamp(high,0.f,float2(screenDim-1u)))/32u+1u;
+    return all(low<=high);
+}
+
+struct CellKernel
+{
+    float3 normal, dualU, dualV, offset;
+    float height, orientation;
+    float3 nearPlane, farPlane, dx, dy;
+};
+// Dividing components (U,V) by D gives the original ellipse coordinates. Positive
+// D selects forward rays even when the receiver normal points away from the eye.
+float3 diskCoordinates(CellKernel k,float3 ray)
+{
+    float d=dot(ray,k.normal);
+    float3 v=k.offset*d+ray*k.height;
+    return k.orientation*float3(d,dot(v,k.dualU),dot(v,k.dualV));
+}
+CellKernel makeCellKernel(CausticBeamRecord b,ProjectedCausticBeam p)
+{
+    CellKernel k;
+    k.normal=b.normal;
+    k.offset=cameraPosition-b.center;
+    k.height=-dot(k.offset,k.normal);
+    k.orientation=sign(k.height);
+    float det=dot(b.major,cross(b.minor,k.normal));
+    k.dualU=cross(b.minor,k.normal)/det;
+    k.dualV=cross(k.normal,b.major)/det;
+    k.nearPlane=float3(p.center.z,p.major.z,p.minor.z);
+    k.farPlane=float3(p.center.w-p.center.z,p.major.w-p.major.z,p.minor.w-p.minor.z);
+    k.dx=diskCoordinates(k,2.f*cameraU/float(screenDim.x));
+    k.dy=diskCoordinates(k,-2.f*cameraV/float(screenDim.y));
+    return k;
+}
+float coneProduct(float3 a,float3 b) { return a.x*b.x-dot(a.yz,b.yz); }
+
+// Convexity of the forward disk cone makes four accepted corners sufficient.
+// An exterior separating half-plane proves rejection; ambiguous cells descend.
+uint classifyCell(CellKernel k,float3 h,float radius)
+{
+    float3 span=radius*(abs(k.dx)+abs(k.dy));
+    float2 z=float2(dot(k.nearPlane,h),dot(k.farPlane,h));
+    float2 zspan=radius*(abs(float2(dot(k.nearPlane,k.dx),dot(k.farPlane,k.dx)))+
+                         abs(float2(dot(k.nearPlane,k.dy),dot(k.farPlane,k.dy))));
+    float margin=2e-6f*(abs(h.x)+span.x);
+    if (h.x+span.x<=0.f || any(z+zspan<0.f)) return 0u;
+    float len=length(h.yz);
+    if (len>0.f)
+    {
+        float2 axis=h.yz/len;
+        float extent=radius*(abs(dot(axis,k.dx.yz)-k.dx.x)+abs(dot(axis,k.dy.yz)-k.dy.x));
+        if (len-h.x>extent+margin) return 0u;
+    }
+    if (h.x-span.x<=margin || any(z-zspan<=0.f)) return 1u;
+    [unroll] for (uint i=0u;i<4u;++i)
+    {
+        float3 v=h+((i&1u) ? radius : -radius)*k.dx+((i&2u) ? radius : -radius)*k.dy;
+        if (length(v.yz)+margin>=v.x) return 1u;
+    }
+    return 2u;
+}
+
+void addCellRGB(uint address,float3 value,bool mono)
+{
+    atomicFluxAdd(cellFlux,address,value.x);
+    if (!mono)
+    {
+        atomicFluxAdd(cellFlux,address+4u,value.y);
+        atomicFluxAdd(cellFlux,address+8u,value.z);
+    }
+}
+void addInterior(uint index,CellKernel k,float3 h,float3 flux,bool mono)
+{
+    float inv=1.f/h.x;
+    float3 u=h*inv, x=k.dx*inv, y=k.dy*inv;
+    float q[6]={coneProduct(u,u),2.f*coneProduct(u,x),2.f*coneProduct(u,y),
+                coneProduct(x,x),2.f*coneProduct(x,y),coneProduct(y,y)};
+    [unroll] for (uint i=0; i<6u; ++i) addCellRGB(72u*index+12u*i,flux*q[i],mono);
+}
+
+[numthreads(32,1,1)]
+void accumulateVisibleCells(uint3 group : SV_GroupID,uint lane : SV_GroupIndex)
+{
+    uint job=group.y*4096u+group.x;
+    if (job>=bandInputArgs.Load(44u)) return;
+    uint2 record=bandOrder[beamCapacity-1u-job];
+    uint slot=record.y&31u, bit=1u<<slot;
+    bool mono=bandInputArgs.Load(40u)==0u;
+    CausticBeamRecord b=beams[record.x];
+    ProjectedCausticBeam p=projectFilmBeam(record.x,b);
+    uint2 first,end;
+    if (!clippedRootBounds(p,planeBounds[planeHash(footprintReceiver(b))&4095u],first,end)) return;
+    uint2 dims=end-first;
+    CellKernel k=makeCellKernel(b,p);
+    float3 density=b.flux*((float(record.y>>8u)/65535.f)*.6366197724f/length(cross(b.major,b.minor)));
+#if SCANLINE_STATS
+    uint counts[6]={0u,0u,0u,0u,0u,0u};
+#endif
+    for (uint idx=lane/16u; idx<dims.x*dims.y; idx+=2u)
+    {
+        uint2 root=first+uint2(idx%dims.x,idx/dims.x);
+        uint addr=cellIndex(root,32u), mask=cellMasks[addr];
+#if SCANLINE_STATS
+        counts[0]+=uint((lane&15u)==0u);
+#endif
+        if (!(mask&bit)) continue;
+        float3 h=diskCoordinates(k,cameraRay(float2(root*32u)+16.f));
+        uint type=classifyCell(k,h,15.5f);
+        if (!type) continue;
+        if (type==2u && mask==bit)
+        {
+            if ((lane&15u)==0u)
+            {
+                addInterior(addr,k,h,density,mono);
+#if SCANLINE_STATS
+                ++counts[2];
+#endif
+            }
+            continue;
+        }
+        uint2 leaf=root*4u+uint2(lane&3u,(lane>>2u)&3u);
+        if (any(leaf>=cellDimensions(8u))) continue;
+        addr=cellIndex(leaf,8u); mask=cellMasks[addr];
+#if SCANLINE_STATS
+        ++counts[1];
+#endif
+        if (!(mask&bit)) continue;
+        h=diskCoordinates(k,cameraRay(float2(leaf*8u)+4.f));
+        type=classifyCell(k,h,3.5f);
+        if (!type) continue;
+        if (type==2u && mask==bit)
+        {
+            addInterior(addr,k,h,density,mono);
+#if SCANLINE_STATS
+            ++counts[3];
+#endif
+            continue;
+        }
+        for (uint i=0u; i<64u; ++i)
+        {
+            uint2 xy=uint2(i&7u,i>>3u), pixel=leaf*8u+xy;
+            if (any(pixel>=screenDim)) continue;
+#if SCANLINE_STATS
+            ++counts[4];
+#endif
+            if (receiverSlots[pixel]!=slot) continue;
+            float2 offset=float2(xy)-3.5f;
+            float3 v=h+offset.x*k.dx+offset.y*k.dy;
+            if (v.x<=0.f || dot(k.nearPlane,v)<0.f || dot(k.farPlane,v)<0.f) continue;
+            float2 uv=v.yz/v.x;
+            float weight=1.f-dot(uv,uv);
+            if (weight<=0.f) continue;
+            addCellRGB(boundaryAddress(pixel),density*weight,mono);
+#if SCANLINE_STATS
+            ++counts[5];
+#endif
+        }
+    }
+#if SCANLINE_STATS
+    [unroll] for (uint i=0u; i<6u; ++i)
+    {
+        uint total=WaveActiveSum(counts[i]);
+        if (WaveIsFirstLane()) InterlockedAdd(bandWork[(kStatsStride+8u+i)*screenDim.y+job%screenDim.y],total);
+    }
+#endif
+}
+
+float3 resolveCellFlux(uint2 pixel,float3 n,bool mono)
+{
+    float3 flux=asfloat(cellFlux.Load3(boundaryAddress(pixel)));
+    float2 p=float2(pixel)+.5f;
+    float den=dot(cameraRay(p),n);
+    if (den!=0.f)
+    {
+        [unroll] for (uint level=0u;level<2u;++level)
+        {
+            uint side=level==0u ? 32u : 8u;
+            uint2 tile=pixel/side;
+            uint base=72u*cellIndex(tile,side);
+            // A nonempty interior has positive flux at its center. Empty cells need
+            // neither five more coefficient reads nor a division near the horizon.
+            float3 q=asfloat(cellFlux.Load3(base));
+            if (!any(q>0.f)) continue;
+            float2 center=float2(tile*side)+.5f*float(side), v=p-center;
+            // All resident footprints have the same denominator up to a constant.
+            float ratio=dot(cameraRay(center),n)/den;
+            float terms[6]={1.f,v.x,v.y,v.x*v.x,v.x*v.y,v.y*v.y};
+            [unroll] for (uint i=1u; i<6u; ++i) q+=terms[i]*asfloat(cellFlux.Load3(base+12u*i));
+            flux+=max(q,0.f)*(ratio*ratio);
+        }
+    }
+    return mono ? flux.xxx : flux;
+}

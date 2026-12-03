@@ -1,0 +1,2014 @@
+{
+  "budget": {
+    "resolution": [
+      1920,
+      1080
+    ],
+    "paths": 2600000,
+    "maxBounces": 24
+  },
+  "runs": {
+    "projection-work": {
+      "phase": "work",
+      "modes": [
+        "density-filtered",
+        "cached-projection"
+      ],
+      "executableSha256": "131150c3465920645a4f35a96e05a12f4087d421dc59bfc665fa8688a60dbb06",
+      "includeSha256": {
+        "ScreenFootprintGroups.slangh": "eec78b2dce6b67debb1cfa615b388d5bb3cac9e4a32f5a71e454d2c5eafc58f1",
+        "ScreenFootprintTiles.slangh": "d6200aa18740a7a0c1aa687b27ccb390ae8291baebdd0f3de95f1da2007b202d",
+        "ScreenFootprintBands.slangh": "6d48fd36117c713d80d2a08cee47a1fd1ee141f935c5a1807f02396e252acb58"
+      },
+      "warmupFrames": 12,
+      "summarySha256": "1471bd93ee54c9aa780790a0c8640c653f964d268c3c511690f0603bf4079f39"
+    },
+    "area": {
+      "phase": "work",
+      "modes": [
+        "density-filtered",
+        "shared-line-4",
+        "shared-line-8"
+      ],
+      "executableSha256": "4a4424d6bfa0995fcbda5c9248c42271344fd6a4d1e1ef9b9687c3b0a3926d91",
+      "includeSha256": {
+        "ScreenFootprintGroups.slangh": "eec78b2dce6b67debb1cfa615b388d5bb3cac9e4a32f5a71e454d2c5eafc58f1",
+        "ScreenFootprintTiles.slangh": "d6200aa18740a7a0c1aa687b27ccb390ae8291baebdd0f3de95f1da2007b202d",
+        "ScreenFootprintBands.slangh": "f45bb14bedabf569f91a2c6322d39a122778574de639a0506f8f85b02628b465",
+        "CausticBeamRecord.slangh": "6e42c09dcac8b9d73fcd1735578046e1d7b54de5520302b5ee6dcfa03eb4787b",
+        "Generate.rt.slang": "3a470617187650ee733603ab777d2f49ddcbe32927d5b14be6710fac4a117b5b",
+        "WorldFootprint.slangh": "d3d6e57a5517cfc37ad13a58815dfcb39af8d2ca3af1e1a5ff0896adb6c40dc9"
+      },
+      "warmupFrames": 12,
+      "summarySha256": "575a32ac5a3ab383363ccb010c7fba97251dbde7defaf8127bb7e81a382879eb"
+    },
+    "primary-quality": {
+      "phase": "quality",
+      "modes": [
+        "density-filtered",
+        "cached-projection",
+        "shared-line-4",
+        "shared-line-8"
+      ],
+      "executableSha256": "040c01b7904d51837a1245d51250c683b74b80084dda8a59654136deb948920a",
+      "includeSha256": {
+        "ScreenFootprintGroups.slangh": "eec78b2dce6b67debb1cfa615b388d5bb3cac9e4a32f5a71e454d2c5eafc58f1",
+        "ScreenFootprintTiles.slangh": "d6200aa18740a7a0c1aa687b27ccb390ae8291baebdd0f3de95f1da2007b202d",
+        "ScreenFootprintBands.slangh": "77f96220e8d78fb60fafdd3720aea89d1e279d4c0300445ec866f6a41babee14",
+        "CausticBeamRecord.slangh": "6e42c09dcac8b9d73fcd1735578046e1d7b54de5520302b5ee6dcfa03eb4787b",
+        "Generate.rt.slang": "3a470617187650ee733603ab777d2f49ddcbe32927d5b14be6710fac4a117b5b",
+        "WorldFootprint.slangh": "d3d6e57a5517cfc37ad13a58815dfcb39af8d2ca3af1e1a5ff0896adb6c40dc9"
+      },
+      "warmupFrames": 12,
+      "summarySha256": "95da03647b3a3ddfa339bae5a5ba2a8a70e7311161996d3360e3872e9210e603"
+    },
+    "other-quality": {
+      "phase": "quality",
+      "modes": [
+        "density-filtered",
+        "shared-line-8"
+      ],
+      "executableSha256": "8e3fcad2c9a072bda3ca922bd82de765142ca8c8c6e49189adee5e668a4b386d",
+      "includeSha256": {
+        "ScreenFootprintGroups.slangh": "eec78b2dce6b67debb1cfa615b388d5bb3cac9e4a32f5a71e454d2c5eafc58f1",
+        "ScreenFootprintTiles.slangh": "d6200aa18740a7a0c1aa687b27ccb390ae8291baebdd0f3de95f1da2007b202d",
+        "ScreenFootprintBands.slangh": "d46c3d629bf2be68d1c7e1b6f66c447953f3f80d253dc23e5d96008cc3236bb1",
+        "CausticBeamRecord.slangh": "6e42c09dcac8b9d73fcd1735578046e1d7b54de5520302b5ee6dcfa03eb4787b",
+        "Generate.rt.slang": "3a470617187650ee733603ab777d2f49ddcbe32927d5b14be6710fac4a117b5b",
+        "WorldFootprint.slangh": "d3d6e57a5517cfc37ad13a58815dfcb39af8d2ca3af1e1a5ff0896adb6c40dc9"
+      },
+      "warmupFrames": 12,
+      "summarySha256": "e275625e8020ff89d2376ac746a615b846f88032a3b6e5c19b7ecffd505e0b58"
+    },
+    "second-seed": {
+      "phase": "quality",
+      "modes": [
+        "density-filtered",
+        "shared-line-8"
+      ],
+      "executableSha256": "8e3fcad2c9a072bda3ca922bd82de765142ca8c8c6e49189adee5e668a4b386d",
+      "includeSha256": {
+        "ScreenFootprintGroups.slangh": "eec78b2dce6b67debb1cfa615b388d5bb3cac9e4a32f5a71e454d2c5eafc58f1",
+        "ScreenFootprintTiles.slangh": "d6200aa18740a7a0c1aa687b27ccb390ae8291baebdd0f3de95f1da2007b202d",
+        "ScreenFootprintBands.slangh": "d46c3d629bf2be68d1c7e1b6f66c447953f3f80d253dc23e5d96008cc3236bb1",
+        "CausticBeamRecord.slangh": "6e42c09dcac8b9d73fcd1735578046e1d7b54de5520302b5ee6dcfa03eb4787b",
+        "Generate.rt.slang": "3a470617187650ee733603ab777d2f49ddcbe32927d5b14be6710fac4a117b5b",
+        "WorldFootprint.slangh": "d3d6e57a5517cfc37ad13a58815dfcb39af8d2ca3af1e1a5ff0896adb6c40dc9"
+      },
+      "warmupFrames": 12,
+      "summarySha256": "c7141f81474334ecffeeefa32b7f3c25d56ee9394ed2d2cd0e3588e224ca6a21"
+    },
+    "motion": {
+      "phase": "motion",
+      "modes": [
+        "density-filtered",
+        "shared-line-4",
+        "shared-line-8"
+      ],
+      "executableSha256": "8e3fcad2c9a072bda3ca922bd82de765142ca8c8c6e49189adee5e668a4b386d",
+      "includeSha256": {
+        "ScreenFootprintGroups.slangh": "eec78b2dce6b67debb1cfa615b388d5bb3cac9e4a32f5a71e454d2c5eafc58f1",
+        "ScreenFootprintTiles.slangh": "d6200aa18740a7a0c1aa687b27ccb390ae8291baebdd0f3de95f1da2007b202d",
+        "ScreenFootprintBands.slangh": "d46c3d629bf2be68d1c7e1b6f66c447953f3f80d253dc23e5d96008cc3236bb1",
+        "CausticBeamRecord.slangh": "6e42c09dcac8b9d73fcd1735578046e1d7b54de5520302b5ee6dcfa03eb4787b",
+        "Generate.rt.slang": "3a470617187650ee733603ab777d2f49ddcbe32927d5b14be6710fac4a117b5b",
+        "WorldFootprint.slangh": "d3d6e57a5517cfc37ad13a58815dfcb39af8d2ca3af1e1a5ff0896adb6c40dc9"
+      },
+      "warmupFrames": 12,
+      "summarySha256": "d850df3f099f27bc7de93f14d178344a0a864a94cd7624d90d34d2c0bf6474d9"
+    },
+    "gpu": {
+      "phase": "gpu",
+      "modes": [
+        "density-filtered",
+        "cached-projection",
+        "shared-line-4",
+        "shared-line-8"
+      ],
+      "executableSha256": "8e3fcad2c9a072bda3ca922bd82de765142ca8c8c6e49189adee5e668a4b386d",
+      "includeSha256": {
+        "ScreenFootprintGroups.slangh": "eec78b2dce6b67debb1cfa615b388d5bb3cac9e4a32f5a71e454d2c5eafc58f1",
+        "ScreenFootprintTiles.slangh": "d6200aa18740a7a0c1aa687b27ccb390ae8291baebdd0f3de95f1da2007b202d",
+        "ScreenFootprintBands.slangh": "d46c3d629bf2be68d1c7e1b6f66c447953f3f80d253dc23e5d96008cc3236bb1",
+        "CausticBeamRecord.slangh": "6e42c09dcac8b9d73fcd1735578046e1d7b54de5520302b5ee6dcfa03eb4787b",
+        "Generate.rt.slang": "3a470617187650ee733603ab777d2f49ddcbe32927d5b14be6710fac4a117b5b",
+        "WorldFootprint.slangh": "d3d6e57a5517cfc37ad13a58815dfcb39af8d2ca3af1e1a5ff0896adb6c40dc9"
+      },
+      "warmupFrames": 12,
+      "summarySha256": "3a758082ca1848515575282b5a1b725638739010e3c873dcbb0f4bda1427062a"
+    },
+    "moving-window": {
+      "phase": "window-motion",
+      "modes": [
+        "density-filtered",
+        "cached-projection",
+        "shared-line-4",
+        "shared-line-8"
+      ],
+      "executableSha256": "4a4424d6bfa0995fcbda5c9248c42271344fd6a4d1e1ef9b9687c3b0a3926d91",
+      "includeSha256": {
+        "ScreenFootprintGroups.slangh": "eec78b2dce6b67debb1cfa615b388d5bb3cac9e4a32f5a71e454d2c5eafc58f1",
+        "ScreenFootprintTiles.slangh": "d6200aa18740a7a0c1aa687b27ccb390ae8291baebdd0f3de95f1da2007b202d",
+        "ScreenFootprintBands.slangh": "f45bb14bedabf569f91a2c6322d39a122778574de639a0506f8f85b02628b465",
+        "CausticBeamRecord.slangh": "6e42c09dcac8b9d73fcd1735578046e1d7b54de5520302b5ee6dcfa03eb4787b",
+        "Generate.rt.slang": "3a470617187650ee733603ab777d2f49ddcbe32927d5b14be6710fac4a117b5b",
+        "WorldFootprint.slangh": "d3d6e57a5517cfc37ad13a58815dfcb39af8d2ca3af1e1a5ff0896adb6c40dc9"
+      },
+      "warmupFrames": 12,
+      "summarySha256": "404d6dc7722f15f13ee7c4d531897cb4ca7aab1b9ed9d4e863fbe125365d5312"
+    },
+    "controls": {
+      "phase": "window-motion",
+      "modes": [
+        "classic",
+        "o256",
+        "tiled"
+      ],
+      "executableSha256": "8e3fcad2c9a072bda3ca922bd82de765142ca8c8c6e49189adee5e668a4b386d",
+      "includeSha256": {
+        "ScreenFootprintGroups.slangh": "eec78b2dce6b67debb1cfa615b388d5bb3cac9e4a32f5a71e454d2c5eafc58f1",
+        "ScreenFootprintTiles.slangh": "d6200aa18740a7a0c1aa687b27ccb390ae8291baebdd0f3de95f1da2007b202d",
+        "ScreenFootprintBands.slangh": "d46c3d629bf2be68d1c7e1b6f66c447953f3f80d253dc23e5d96008cc3236bb1",
+        "CausticBeamRecord.slangh": "6e42c09dcac8b9d73fcd1735578046e1d7b54de5520302b5ee6dcfa03eb4787b",
+        "Generate.rt.slang": "3a470617187650ee733603ab777d2f49ddcbe32927d5b14be6710fac4a117b5b",
+        "WorldFootprint.slangh": "d3d6e57a5517cfc37ad13a58815dfcb39af8d2ca3af1e1a5ff0896adb6c40dc9"
+      },
+      "warmupFrames": 12,
+      "summarySha256": "7217c426a64057f4e45190fd18a92f0086cc2652386a2cdf859888e3b5fe55a0"
+    },
+    "full-detail": {
+      "phase": "work",
+      "modes": [
+        "density-filtered"
+      ],
+      "executableSha256": "1014ffc79ea5ecee43af99bf25d4ce8d634184cc9ee57087ba948718e8473ac3",
+      "includeSha256": {
+        "ScreenFootprintGroups.slangh": "eec78b2dce6b67debb1cfa615b388d5bb3cac9e4a32f5a71e454d2c5eafc58f1",
+        "ScreenFootprintTiles.slangh": "d6200aa18740a7a0c1aa687b27ccb390ae8291baebdd0f3de95f1da2007b202d",
+        "ScreenFootprintBands.slangh": "d46c3d629bf2be68d1c7e1b6f66c447953f3f80d253dc23e5d96008cc3236bb1",
+        "CausticBeamRecord.slangh": "6e42c09dcac8b9d73fcd1735578046e1d7b54de5520302b5ee6dcfa03eb4787b",
+        "Generate.rt.slang": "3a470617187650ee733603ab777d2f49ddcbe32927d5b14be6710fac4a117b5b",
+        "WorldFootprint.slangh": "d3d6e57a5517cfc37ad13a58815dfcb39af8d2ca3af1e1a5ff0896adb6c40dc9"
+      },
+      "warmupFrames": 12,
+      "summarySha256": "29e33961d0c6f5025555eb6ca88ae97d80640fb9938ec50f812d2c2ee01646e0"
+    }
+  },
+  "work": {
+    "near-1-1337": {
+      "density-filtered": {
+        "beams": 186484,
+        "inputFingerprint": [
+          5114592415778021167,
+          10822512072199397673
+        ],
+        "directPixels": 47814665,
+        "fullDraws": 2568,
+        "coarseDraws": 235967,
+        "fullPointDeposits": 0,
+        "partialPointDeposits": 0,
+        "bufferBytes": 404967164,
+        "projectionCacheBytes": 0,
+        "positiveFragments": {
+          "unassignedPlane": 0,
+          "residentFull": 31808178,
+          "residualGrid": 16006487,
+          "sharedGrid": 0
+        },
+        "residentFullBreakdown": {
+          "diskClip": 30242115,
+          "cornersOnlyClip": 1340441,
+          "oblique": 224173,
+          "other": 1449
+        }
+      },
+      "cached-projection": {
+        "beams": 186484,
+        "inputFingerprint": [
+          5114592415778021167,
+          10822512072199397673
+        ],
+        "directPixels": 47814665,
+        "fullDraws": 2568,
+        "coarseDraws": 235967,
+        "fullPointDeposits": 0,
+        "partialPointDeposits": 0,
+        "bufferBytes": 529732604,
+        "projectionCacheBytes": 124800000
+      },
+      "shared-line-4": {
+        "beams": 186484,
+        "inputFingerprint": [
+          5114592415778021167,
+          10822512072199397673
+        ],
+        "directPixels": 42091388,
+        "fullDraws": 2568,
+        "coarseDraws": 131186,
+        "positiveFragments": {
+          "unassignedPlane": 0,
+          "residentFull": 31808178,
+          "residualGrid": 6906504,
+          "sharedGrid": 3376706
+        },
+        "sharedBeams": 138198,
+        "fullPointDeposits": 0,
+        "partialPointDeposits": 0,
+        "bufferBytes": 519349916,
+        "projectionCacheBytes": 0,
+        "sharedStorageBytes": 114400000
+      },
+      "shared-line-8": {
+        "beams": 186484,
+        "inputFingerprint": [
+          5114592415778021167,
+          10822512072199397673
+        ],
+        "directPixels": 45234815,
+        "fullDraws": 2568,
+        "coarseDraws": 184668,
+        "positiveFragments": {
+          "unassignedPlane": 0,
+          "residentFull": 31808178,
+          "residualGrid": 9193198,
+          "sharedGrid": 4233439
+        },
+        "sharedBeams": 89468,
+        "fullPointDeposits": 0,
+        "partialPointDeposits": 0,
+        "bufferBytes": 519349916,
+        "projectionCacheBytes": 0,
+        "sharedStorageBytes": 114400000
+      }
+    },
+    "front-1-1337": {
+      "density-filtered": {
+        "beams": 2072560,
+        "inputFingerprint": [
+          184472721671574019,
+          9258588222669575685
+        ],
+        "directPixels": 108429398,
+        "fullDraws": 9523,
+        "coarseDraws": 2211752,
+        "fullPointDeposits": 0,
+        "partialPointDeposits": 4262,
+        "bufferBytes": 404932604,
+        "projectionCacheBytes": 0
+      },
+      "cached-projection": {
+        "beams": 2072560,
+        "inputFingerprint": [
+          184472721671574019,
+          9258588222669575685
+        ],
+        "directPixels": 108429398,
+        "fullDraws": 9523,
+        "coarseDraws": 2211752,
+        "fullPointDeposits": 0,
+        "partialPointDeposits": 4262,
+        "bufferBytes": 529732604,
+        "projectionCacheBytes": 124800000
+      }
+    },
+    "lens-1-1337": {
+      "density-filtered": {
+        "beams": 1657893,
+        "inputFingerprint": [
+          12365623288209359622,
+          1351282068682774296
+        ],
+        "directPixels": 20350785,
+        "fullDraws": 11,
+        "coarseDraws": 965991,
+        "fullPointDeposits": 761863,
+        "partialPointDeposits": 257156,
+        "bufferBytes": 404932604,
+        "projectionCacheBytes": 0
+      },
+      "cached-projection": {
+        "beams": 1657893,
+        "inputFingerprint": [
+          12365623288209359622,
+          1351282068682774296
+        ],
+        "directPixels": 20350785,
+        "fullDraws": 11,
+        "coarseDraws": 965991,
+        "fullPointDeposits": 761863,
+        "partialPointDeposits": 257156,
+        "bufferBytes": 529732604,
+        "projectionCacheBytes": 124800000
+      }
+    },
+    "near-2-1337": {
+      "density-filtered": {
+        "beams": 186484,
+        "inputFingerprint": [
+          18186190048663904047,
+          14320293946777035049
+        ],
+        "directPixels": 157315731,
+        "fullDraws": 3773,
+        "coarseDraws": 232533,
+        "positiveFragments": {
+          "unassignedPlane": 0,
+          "residentFull": 139211692,
+          "residualGrid": 18104039,
+          "sharedGrid": 0
+        },
+        "fullPointDeposits": 0,
+        "partialPointDeposits": 0,
+        "bufferBytes": 404949884,
+        "projectionCacheBytes": 0
+      },
+      "shared-line-4": {
+        "beams": 186484,
+        "inputFingerprint": [
+          18186190048663904047,
+          14320293946777035049
+        ],
+        "directPixels": 152224501,
+        "fullDraws": 3773,
+        "coarseDraws": 131680,
+        "positiveFragments": {
+          "unassignedPlane": 0,
+          "residentFull": 139211692,
+          "residualGrid": 9630169,
+          "sharedGrid": 3382640
+        },
+        "sharedBeams": 143548,
+        "fullPointDeposits": 0,
+        "partialPointDeposits": 0,
+        "bufferBytes": 519349916,
+        "projectionCacheBytes": 0,
+        "sharedStorageBytes": 114400000
+      },
+      "shared-line-8": {
+        "beams": 186484,
+        "inputFingerprint": [
+          18186190048663904047,
+          14320293946777035049
+        ],
+        "directPixels": 155868846,
+        "fullDraws": 3773,
+        "coarseDraws": 185717,
+        "positiveFragments": {
+          "unassignedPlane": 0,
+          "residentFull": 139211692,
+          "residualGrid": 12287212,
+          "sharedGrid": 4369942
+        },
+        "sharedBeams": 96573,
+        "fullPointDeposits": 0,
+        "partialPointDeposits": 0,
+        "bufferBytes": 519349916,
+        "projectionCacheBytes": 0,
+        "sharedStorageBytes": 114400000
+      }
+    },
+    "near-4-1337": {
+      "density-filtered": {
+        "beams": 186484,
+        "inputFingerprint": [
+          656635532093890351,
+          18410985043700900137
+        ],
+        "directPixels": 613959021,
+        "fullDraws": 6814,
+        "coarseDraws": 221658,
+        "positiveFragments": {
+          "unassignedPlane": 0,
+          "residentFull": 593068995,
+          "residualGrid": 20890026,
+          "sharedGrid": 0
+        },
+        "fullPointDeposits": 0,
+        "partialPointDeposits": 0,
+        "bufferBytes": 404967164,
+        "projectionCacheBytes": 0,
+        "residentFullBreakdown": {
+          "diskClip": 528406483,
+          "cornersOnlyClip": 64416162,
+          "oblique": 246350,
+          "other": 0
+        }
+      },
+      "shared-line-4": {
+        "beams": 186484,
+        "inputFingerprint": [
+          656635532093890351,
+          18410985043700900137
+        ],
+        "directPixels": 609672790,
+        "fullDraws": 6814,
+        "coarseDraws": 141013,
+        "positiveFragments": {
+          "unassignedPlane": 0,
+          "residentFull": 593068995,
+          "residualGrid": 13732597,
+          "sharedGrid": 2871198
+        },
+        "sharedBeams": 136087,
+        "fullPointDeposits": 0,
+        "partialPointDeposits": 0,
+        "bufferBytes": 519349916,
+        "projectionCacheBytes": 0,
+        "sharedStorageBytes": 114400000
+      },
+      "shared-line-8": {
+        "beams": 186484,
+        "inputFingerprint": [
+          656635532093890351,
+          18410985043700900137
+        ],
+        "directPixels": 612931608,
+        "fullDraws": 6814,
+        "coarseDraws": 180845,
+        "positiveFragments": {
+          "unassignedPlane": 0,
+          "residentFull": 593068995,
+          "residualGrid": 15717302,
+          "sharedGrid": 4145311
+        },
+        "sharedBeams": 103540,
+        "fullPointDeposits": 0,
+        "partialPointDeposits": 0,
+        "bufferBytes": 519349916,
+        "projectionCacheBytes": 0,
+        "sharedStorageBytes": 114400000
+      }
+    }
+  },
+  "quality": {
+    "near-1-1337": {
+      "density-filtered": {
+        "offlineBox": {
+          "box": {
+            "relativeL2": 0.1191580593585968,
+            "controlMeanY": 0.6527846741773711,
+            "candidateMeanY": 0.6268281486487133,
+            "p95AbsDeltaY": 0.1643061415058373,
+            "newNearBlackPixels": 0
+          },
+          "wall": {
+            "relativeL2": 0.08726570010185242,
+            "controlMeanY": 0.3825215840644091,
+            "candidateMeanY": 0.38062369209077956,
+            "p95AbsDeltaY": 0.0563068494822085,
+            "newNearBlackPixels": 0
+          },
+          "floor": {
+            "relativeL2": 0.09557366371154785,
+            "controlMeanY": 0.6713331474652237,
+            "candidateMeanY": 0.6543414641856222,
+            "p95AbsDeltaY": 0.13107707522362474,
+            "newNearBlackPixels": 0
+          }
+        },
+        "offlineRoomFrame": {
+          "relativeL2": 0.1333739459514618,
+          "controlMeanY": 0.5048104653183879,
+          "candidateMeanY": 0.48891162191181675,
+          "p95AbsDeltaY": 0.10299181050658225,
+          "newNearBlackPixels": 0
+        },
+        "offlineBoxLarge": {
+          "relativeL2": 0.11875928938388824,
+          "controlMeanY": 0.6857844510079167,
+          "candidateMeanY": 0.6613946834714803,
+          "p95AbsDeltaY": 0.10274023904204362,
+          "newNearBlackPixels": 0,
+          "regionXYWH": [
+            540,
+            110,
+            680,
+            890
+          ]
+        },
+        "beams": 186484,
+        "inputFingerprint": [
+          5114592415778021167,
+          10822512072199397673
+        ]
+      },
+      "cached-projection": {
+        "offlineBox": {
+          "box": {
+            "relativeL2": 0.1191580593585968,
+            "controlMeanY": 0.6527846741773711,
+            "candidateMeanY": 0.6268281475609808,
+            "p95AbsDeltaY": 0.1643061415058373,
+            "newNearBlackPixels": 0
+          },
+          "wall": {
+            "relativeL2": 0.08726570010185242,
+            "controlMeanY": 0.3825215840644091,
+            "candidateMeanY": 0.38062369255442724,
+            "p95AbsDeltaY": 0.0563068515263498,
+            "newNearBlackPixels": 0
+          },
+          "floor": {
+            "relativeL2": 0.09557366371154785,
+            "controlMeanY": 0.6713331474652237,
+            "candidateMeanY": 0.6543414635687914,
+            "p95AbsDeltaY": 0.13107707522362474,
+            "newNearBlackPixels": 0
+          }
+        },
+        "offlineRoomFrame": {
+          "relativeL2": 0.1333739459514618,
+          "controlMeanY": 0.5048104653183879,
+          "candidateMeanY": 0.48891162182900233,
+          "p95AbsDeltaY": 0.10299174460887904,
+          "newNearBlackPixels": 0
+        },
+        "offlineBoxLarge": {
+          "relativeL2": 0.11875928938388824,
+          "controlMeanY": 0.6857844510079167,
+          "candidateMeanY": 0.661394683194379,
+          "p95AbsDeltaY": 0.10274023904204362,
+          "newNearBlackPixels": 0,
+          "regionXYWH": [
+            540,
+            110,
+            680,
+            890
+          ]
+        },
+        "vsControl": {
+          "relativeL2": 4.5469839449197025e-08,
+          "controlMeanY": 0.48891162191181675,
+          "candidateMeanY": 0.48891162182900233,
+          "p95AbsDeltaY": 4.2629241969738274e-08,
+          "newNearBlackPixels": 0
+        },
+        "beams": 186484,
+        "inputFingerprint": [
+          5114592415778021167,
+          10822512072199397673
+        ]
+      },
+      "shared-line-4": {
+        "offlineBox": {
+          "box": {
+            "relativeL2": 0.1278267353773117,
+            "controlMeanY": 0.6527846741773711,
+            "candidateMeanY": 0.623983581454592,
+            "p95AbsDeltaY": 0.18482307999193662,
+            "newNearBlackPixels": 0
+          },
+          "wall": {
+            "relativeL2": 0.09475737065076828,
+            "controlMeanY": 0.3825215840644091,
+            "candidateMeanY": 0.38068201239466604,
+            "p95AbsDeltaY": 0.06751286899656057,
+            "newNearBlackPixels": 0
+          },
+          "floor": {
+            "relativeL2": 0.09993123263120651,
+            "controlMeanY": 0.6713331474652237,
+            "candidateMeanY": 0.6548114626330519,
+            "p95AbsDeltaY": 0.13634698243081583,
+            "newNearBlackPixels": 0
+          }
+        },
+        "offlineRoomFrame": {
+          "relativeL2": 0.1394297033548355,
+          "controlMeanY": 0.5048104653183879,
+          "candidateMeanY": 0.4888855159173162,
+          "p95AbsDeltaY": 0.11861294807881088,
+          "newNearBlackPixels": 0
+        },
+        "offlineBoxLarge": {
+          "relativeL2": 0.12704432010650635,
+          "controlMeanY": 0.6857844510079167,
+          "candidateMeanY": 0.6610705517717096,
+          "p95AbsDeltaY": 0.12367921674162133,
+          "newNearBlackPixels": 0,
+          "regionXYWH": [
+            540,
+            110,
+            680,
+            890
+          ]
+        },
+        "vsControl": {
+          "relativeL2": 0.05912274494767189,
+          "controlMeanY": 0.48891162191181675,
+          "candidateMeanY": 0.4888855159173162,
+          "p95AbsDeltaY": 0.06012903809964654,
+          "newNearBlackPixels": 0
+        },
+        "beams": 186484,
+        "inputFingerprint": [
+          5114592415778021167,
+          10822512072199397673
+        ]
+      },
+      "shared-line-8": {
+        "offlineBox": {
+          "box": {
+            "relativeL2": 0.11787975579500198,
+            "controlMeanY": 0.6527846741773711,
+            "candidateMeanY": 0.6303758143346465,
+            "p95AbsDeltaY": 0.15872709256947037,
+            "newNearBlackPixels": 0
+          },
+          "wall": {
+            "relativeL2": 0.08939023315906525,
+            "controlMeanY": 0.3825215840644091,
+            "candidateMeanY": 0.3807475918991689,
+            "p95AbsDeltaY": 0.06193869909137481,
+            "newNearBlackPixels": 0
+          },
+          "floor": {
+            "relativeL2": 0.09424575418233871,
+            "controlMeanY": 0.6713331474652237,
+            "candidateMeanY": 0.6541228941469889,
+            "p95AbsDeltaY": 0.13267889767587157,
+            "newNearBlackPixels": 0
+          }
+        },
+        "offlineRoomFrame": {
+          "relativeL2": 0.13433656096458435,
+          "controlMeanY": 0.5048104653183879,
+          "candidateMeanY": 0.4890802135438995,
+          "p95AbsDeltaY": 0.108747886055112,
+          "newNearBlackPixels": 0
+        },
+        "offlineBoxLarge": {
+          "relativeL2": 0.1208859384059906,
+          "controlMeanY": 0.6857844510079167,
+          "candidateMeanY": 0.6617278582979238,
+          "p95AbsDeltaY": 0.11143665721088657,
+          "newNearBlackPixels": 0,
+          "regionXYWH": [
+            540,
+            110,
+            680,
+            890
+          ]
+        },
+        "vsControl": {
+          "relativeL2": 0.0401550829410553,
+          "controlMeanY": 0.48891162191181675,
+          "candidateMeanY": 0.4890802135438995,
+          "p95AbsDeltaY": 0.0411481972163914,
+          "newNearBlackPixels": 0
+        },
+        "beams": 186484,
+        "inputFingerprint": [
+          5114592415778021167,
+          10822512072199397673
+        ]
+      }
+    },
+    "lens-1-1337": {
+      "density-filtered": {
+        "offlineProbe": {
+          "relativeL2": 0.017518136618706492,
+          "spp": 32768,
+          "meanYOverReference": 0.9998862616066585
+        },
+        "offlineFocus": {
+          "relativeL2": 0.019802972717936074,
+          "controlMeanY": 5.288073301872057,
+          "candidateMeanY": 5.281956351679067,
+          "p95AbsDeltaY": 0.25723731517791615,
+          "newNearBlackPixels": 0
+        },
+        "focusProfile": {
+          "reference": {
+            "peakY": 1149.033935546875,
+            "pixelsAboveReferenceHalfPeak": 2,
+            "centerXY": [
+              61.50166789407042,
+              52.0
+            ]
+          },
+          "candidate": {
+            "peakY": 1163.6076572021484,
+            "pixelsAboveReferenceHalfPeak": 2,
+            "centerXY": [
+              61.4905087495389,
+              52.0
+            ]
+          }
+        },
+        "beams": 1657893,
+        "inputFingerprint": [
+          12365623288209359622,
+          1351282068682774296
+        ]
+      },
+      "cached-projection": {
+        "offlineProbe": {
+          "relativeL2": 0.017517966709174736,
+          "spp": 32768,
+          "meanYOverReference": 0.9998862801410829
+        },
+        "offlineFocus": {
+          "relativeL2": 0.01980285630669437,
+          "controlMeanY": 5.288073301872057,
+          "candidateMeanY": 5.281956408224247,
+          "p95AbsDeltaY": 0.2572371959686266,
+          "newNearBlackPixels": 0
+        },
+        "vsControl": {
+          "relativeL2": 2.950175428395596e-07,
+          "controlMeanY": 0.12691522860850535,
+          "candidateMeanY": 0.1269152288439746,
+          "p95AbsDeltaY": 9.313225746154785e-10,
+          "newNearBlackPixels": 0
+        },
+        "focusProfile": {
+          "reference": {
+            "peakY": 1149.033935546875,
+            "pixelsAboveReferenceHalfPeak": 2,
+            "centerXY": [
+              61.50166789407042,
+              52.0
+            ]
+          },
+          "candidate": {
+            "peakY": 1163.6076136230467,
+            "pixelsAboveReferenceHalfPeak": 2,
+            "centerXY": [
+              61.4905089008471,
+              52.0
+            ]
+          }
+        },
+        "beams": 1657893,
+        "inputFingerprint": [
+          12365623288209359622,
+          1351282068682774296
+        ]
+      },
+      "shared-line-4": {
+        "offlineProbe": {
+          "relativeL2": 0.017517846317102664,
+          "spp": 32768,
+          "meanYOverReference": 0.9998865498664691
+        },
+        "offlineFocus": {
+          "relativeL2": 0.019802856367626475,
+          "controlMeanY": 5.288073301872057,
+          "candidateMeanY": 5.281950273639656,
+          "p95AbsDeltaY": 0.2572298049926758,
+          "newNearBlackPixels": 0
+        },
+        "vsControl": {
+          "relativeL2": 0.0008454759372398257,
+          "controlMeanY": 0.12691522860850535,
+          "candidateMeanY": 0.12691741328943132,
+          "p95AbsDeltaY": 0.003943933127447958,
+          "newNearBlackPixels": 113
+        },
+        "focusProfile": {
+          "reference": {
+            "peakY": 1149.033935546875,
+            "pixelsAboveReferenceHalfPeak": 2,
+            "centerXY": [
+              61.50166789407042,
+              52.0
+            ]
+          },
+          "candidate": {
+            "peakY": 1163.6077880859375,
+            "pixelsAboveReferenceHalfPeak": 2,
+            "centerXY": [
+              61.490508947039,
+              52.0
+            ]
+          }
+        },
+        "beams": 1657893,
+        "inputFingerprint": [
+          12365623288209359622,
+          1351282068682774296
+        ]
+      },
+      "shared-line-8": {
+        "offlineProbe": {
+          "relativeL2": 0.017517879248278464,
+          "spp": 32768,
+          "meanYOverReference": 0.9998853538938854
+        },
+        "offlineFocus": {
+          "relativeL2": 0.019802878136026474,
+          "controlMeanY": 5.288073301872057,
+          "candidateMeanY": 5.281951643589465,
+          "p95AbsDeltaY": 0.25723421573638916,
+          "newNearBlackPixels": 0
+        },
+        "vsControl": {
+          "relativeL2": 0.00046260972158052027,
+          "controlMeanY": 0.12691522860850535,
+          "candidateMeanY": 0.126915640633682,
+          "p95AbsDeltaY": 0.002197086811065675,
+          "newNearBlackPixels": 114
+        },
+        "focusProfile": {
+          "reference": {
+            "peakY": 1149.033935546875,
+            "pixelsAboveReferenceHalfPeak": 2,
+            "centerXY": [
+              61.50166789407042,
+              52.0
+            ]
+          },
+          "candidate": {
+            "peakY": 1163.6096191406248,
+            "pixelsAboveReferenceHalfPeak": 2,
+            "centerXY": [
+              61.490508981733775,
+              51.99999999999999
+            ]
+          }
+        },
+        "beams": 1657893,
+        "inputFingerprint": [
+          12365623288209359622,
+          1351282068682774296
+        ]
+      }
+    },
+    "curved-1-1337": {
+      "density-filtered": {
+        "offlineCurved": {
+          "relativeL2": 0.5824212724552901,
+          "controlMeanY": 0.16923997787666556,
+          "candidateMeanY": 0.11963491436373261,
+          "p95AbsDeltaY": 0.01111785411376971,
+          "newNearBlackPixels": 8,
+          "spp": 16384
+        },
+        "beams": 1675652,
+        "inputFingerprint": [
+          8823592101388728570,
+          5013711031147897756
+        ]
+      },
+      "shared-line-8": {
+        "offlineCurved": {
+          "relativeL2": 0.5824212587357463,
+          "controlMeanY": 0.16923997787666556,
+          "candidateMeanY": 0.11960506117617814,
+          "p95AbsDeltaY": 0.011122283834917469,
+          "newNearBlackPixels": 8,
+          "spp": 16384
+        },
+        "vsControl": {
+          "relativeL2": 0.002082115039229393,
+          "controlMeanY": 0.09564681105853017,
+          "candidateMeanY": 0.09564744996186655,
+          "p95AbsDeltaY": 0.0009372338413633256,
+          "newNearBlackPixels": 33
+        },
+        "beams": 1675652,
+        "inputFingerprint": [
+          8823592101388728570,
+          5013711031147897756
+        ]
+      }
+    },
+    "ring-mixed-1-1337": {
+      "density-filtered": {
+        "beams": 1536053,
+        "inputFingerprint": [
+          10867016981975643044,
+          12862583829970305036
+        ]
+      },
+      "shared-line-8": {
+        "vsControl": {
+          "relativeL2": 0.01454149093478918,
+          "controlMeanY": 0.22001624960973415,
+          "candidateMeanY": 0.22001656418849136,
+          "p95AbsDeltaY": 0.006242851970195751,
+          "newNearBlackPixels": 0
+        },
+        "beams": 1536053,
+        "inputFingerprint": [
+          10867016981975643044,
+          12862583829970305036
+        ]
+      }
+    },
+    "front-1-1337": {
+      "density-filtered": {
+        "beams": 2072560,
+        "inputFingerprint": [
+          184472721671574019,
+          9258588222669575685
+        ]
+      },
+      "shared-line-8": {
+        "vsControl": {
+          "relativeL2": 0.008247800171375275,
+          "controlMeanY": 0.1757701371786236,
+          "candidateMeanY": 0.17576277279004635,
+          "p95AbsDeltaY": 0.006466393282860537,
+          "newNearBlackPixels": 0
+        },
+        "beams": 2072560,
+        "inputFingerprint": [
+          184472721671574019,
+          9258588222669575685
+        ]
+      }
+    },
+    "tilt-1-1337": {
+      "density-filtered": {
+        "beams": 1669499,
+        "inputFingerprint": [
+          15660311191524290325,
+          17307274122445850101
+        ]
+      },
+      "shared-line-8": {
+        "vsControl": {
+          "relativeL2": 0.0006563016213476658,
+          "controlMeanY": 0.1052342755696056,
+          "candidateMeanY": 0.1052344658864898,
+          "p95AbsDeltaY": 0.001848654080522245,
+          "newNearBlackPixels": 0
+        },
+        "beams": 1669499,
+        "inputFingerprint": [
+          15660311191524290325,
+          17307274122445850101
+        ]
+      }
+    },
+    "near-1-58013": {
+      "density-filtered": {
+        "offlineBox": {
+          "box": {
+            "relativeL2": 0.11692691594362259,
+            "controlMeanY": 0.6527846741773711,
+            "candidateMeanY": 0.6272435989416205,
+            "p95AbsDeltaY": 0.16068925623118863,
+            "newNearBlackPixels": 0
+          },
+          "wall": {
+            "relativeL2": 0.08313779532909393,
+            "controlMeanY": 0.3825215840644091,
+            "candidateMeanY": 0.3832473058391399,
+            "p95AbsDeltaY": 0.05157879547506566,
+            "newNearBlackPixels": 0
+          },
+          "floor": {
+            "relativeL2": 0.09563390910625458,
+            "controlMeanY": 0.6713331474652237,
+            "candidateMeanY": 0.6594197452687981,
+            "p95AbsDeltaY": 0.12958261856347314,
+            "newNearBlackPixels": 0
+          }
+        },
+        "offlineRoomFrame": {
+          "relativeL2": 0.1338079571723938,
+          "controlMeanY": 0.5048104653183879,
+          "candidateMeanY": 0.4899369412871789,
+          "p95AbsDeltaY": 0.10444157332241531,
+          "newNearBlackPixels": 0
+        },
+        "offlineBoxLarge": {
+          "relativeL2": 0.12052354216575623,
+          "controlMeanY": 0.6857844510079167,
+          "candidateMeanY": 0.658934746856438,
+          "p95AbsDeltaY": 0.10245063964545714,
+          "newNearBlackPixels": 0,
+          "regionXYWH": [
+            540,
+            110,
+            680,
+            890
+          ]
+        },
+        "beams": 186518,
+        "inputFingerprint": [
+          10871414679585865020,
+          9655618934496592398
+        ]
+      },
+      "shared-line-8": {
+        "offlineBox": {
+          "box": {
+            "relativeL2": 0.1262277513742447,
+            "controlMeanY": 0.6527846741773711,
+            "candidateMeanY": 0.6268685338471667,
+            "p95AbsDeltaY": 0.1910343889600039,
+            "newNearBlackPixels": 0
+          },
+          "wall": {
+            "relativeL2": 0.08637362718582153,
+            "controlMeanY": 0.3825215840644091,
+            "candidateMeanY": 0.3834847651519765,
+            "p95AbsDeltaY": 0.057382933317422835,
+            "newNearBlackPixels": 0
+          },
+          "floor": {
+            "relativeL2": 0.0934254452586174,
+            "controlMeanY": 0.6713331474652237,
+            "candidateMeanY": 0.6593190618933295,
+            "p95AbsDeltaY": 0.12666463952541346,
+            "newNearBlackPixels": 0
+          }
+        },
+        "offlineRoomFrame": {
+          "relativeL2": 0.13490135967731476,
+          "controlMeanY": 0.5048104653183879,
+          "candidateMeanY": 0.49006964533234765,
+          "p95AbsDeltaY": 0.11087051296710948,
+          "newNearBlackPixels": 0
+        },
+        "offlineBoxLarge": {
+          "relativeL2": 0.1230560913681984,
+          "controlMeanY": 0.6857844510079167,
+          "candidateMeanY": 0.659367179165829,
+          "p95AbsDeltaY": 0.11298134740144013,
+          "newNearBlackPixels": 0,
+          "regionXYWH": [
+            540,
+            110,
+            680,
+            890
+          ]
+        },
+        "vsControl": {
+          "relativeL2": 0.04033048078417778,
+          "controlMeanY": 0.4899369412871789,
+          "candidateMeanY": 0.49006964533234765,
+          "p95AbsDeltaY": 0.041525126442015135,
+          "newNearBlackPixels": 0
+        },
+        "beams": 186518,
+        "inputFingerprint": [
+          10871414679585865020,
+          9655618934496592398
+        ]
+      }
+    },
+    "lens-1-58013": {
+      "density-filtered": {
+        "offlineProbe": {
+          "relativeL2": 0.017524752238370054,
+          "spp": 32768,
+          "meanYOverReference": 1.0000210297025318
+        },
+        "offlineFocus": {
+          "relativeL2": 0.01999200729511047,
+          "controlMeanY": 5.288073301872057,
+          "candidateMeanY": 5.281478277433716,
+          "p95AbsDeltaY": 0.26213586330413885,
+          "newNearBlackPixels": 0
+        },
+        "focusProfile": {
+          "reference": {
+            "peakY": 1149.033935546875,
+            "pixelsAboveReferenceHalfPeak": 2,
+            "centerXY": [
+              61.50166789407042,
+              52.0
+            ]
+          },
+          "candidate": {
+            "peakY": 1164.86474609375,
+            "pixelsAboveReferenceHalfPeak": 2,
+            "centerXY": [
+              61.4905840591504,
+              52.0
+            ]
+          }
+        },
+        "beams": 1657489,
+        "inputFingerprint": [
+          12119599221371794948,
+          3316556040506391080
+        ]
+      },
+      "shared-line-8": {
+        "offlineProbe": {
+          "relativeL2": 0.017523600774151202,
+          "spp": 32768,
+          "meanYOverReference": 1.0000362039329553
+        },
+        "offlineFocus": {
+          "relativeL2": 0.019991572196402064,
+          "controlMeanY": 5.288073301872057,
+          "candidateMeanY": 5.281465770704098,
+          "p95AbsDeltaY": 0.2627195119857779,
+          "newNearBlackPixels": 0
+        },
+        "vsControl": {
+          "relativeL2": 0.00046403901069425046,
+          "controlMeanY": 0.1269075214790558,
+          "candidateMeanY": 0.12690778299258712,
+          "p95AbsDeltaY": 0.002195552503690148,
+          "newNearBlackPixels": 2
+        },
+        "focusProfile": {
+          "reference": {
+            "peakY": 1149.033935546875,
+            "pixelsAboveReferenceHalfPeak": 2,
+            "centerXY": [
+              61.50166789407042,
+              52.0
+            ]
+          },
+          "candidate": {
+            "peakY": 1164.8673095703125,
+            "pixelsAboveReferenceHalfPeak": 2,
+            "centerXY": [
+              61.49058500290459,
+              52.0
+            ]
+          }
+        },
+        "beams": 1657489,
+        "inputFingerprint": [
+          12119599221371794948,
+          3316556040506391080
+        ]
+      }
+    }
+  },
+  "windowMotion": {
+    "front-1-1337": {
+      "density-filtered": {
+        "frameMs": {
+          "p50": 102.0764999993844,
+          "p95": 125.71762000006855,
+          "p99": 135.12571600527735
+        },
+        "intervals": 95
+      },
+      "cached-projection": {
+        "frameMs": {
+          "p50": 105.08999999728985,
+          "p95": 126.0989399990649,
+          "p99": 130.5836280062795
+        },
+        "intervals": 95
+      },
+      "shared-line-4": {
+        "frameMs": {
+          "p50": 104.94839999591932,
+          "p95": 131.82755999441724,
+          "p99": 135.91714399284683
+        },
+        "intervals": 95
+      },
+      "shared-line-8": {
+        "frameMs": {
+          "p50": 109.16380000708159,
+          "p95": 142.54593000368914,
+          "p99": 155.22137200110592
+        },
+        "intervals": 95
+      },
+      "classic": {
+        "frameMs": {
+          "p50": 32.55059999355581,
+          "p95": 54.3244299973594,
+          "p99": 56.45292599860114
+        },
+        "intervals": 95
+      },
+      "o256": {
+        "frameMs": {
+          "p50": 35.608200007118285,
+          "p95": 55.144780001137406,
+          "p99": 65.22380800335685
+        },
+        "intervals": 95
+      },
+      "tiled": {
+        "frameMs": {
+          "p50": 201.45290000073146,
+          "p95": 299.85505000076955,
+          "p99": 317.94667999405647
+        },
+        "intervals": 95
+      }
+    },
+    "ring-mixed-1-1337": {
+      "density-filtered": {
+        "frameMs": {
+          "p50": 81.09089999925345,
+          "p95": 102.99534000223503,
+          "p99": 108.63792199699675
+        },
+        "intervals": 95
+      },
+      "cached-projection": {
+        "frameMs": {
+          "p50": 59.18589999782853,
+          "p95": 67.0832500065444,
+          "p99": 72.24846200406319
+        },
+        "intervals": 95
+      },
+      "shared-line-4": {
+        "frameMs": {
+          "p50": 76.18760000332259,
+          "p95": 113.82340000127442,
+          "p99": 122.77774199377747
+        },
+        "intervals": 95
+      },
+      "shared-line-8": {
+        "frameMs": {
+          "p50": 62.76479999360163,
+          "p95": 116.87691999541128,
+          "p99": 126.53308999870205
+        },
+        "intervals": 95
+      },
+      "classic": {
+        "frameMs": {
+          "p50": 18.646199998329394,
+          "p95": 20.79987999604782,
+          "p99": 21.884192005964014
+        },
+        "intervals": 95
+      },
+      "o256": {
+        "frameMs": {
+          "p50": 155.0342999980785,
+          "p95": 170.0382900002296,
+          "p99": 171.18012599734357
+        },
+        "intervals": 95
+      },
+      "tiled": {
+        "frameMs": {
+          "p50": 125.86460000602528,
+          "p95": 151.92813000030583,
+          "p99": 155.30657199386042
+        },
+        "intervals": 95
+      }
+    }
+  },
+  "gpu": {
+    "front-1-1337": {
+      "density-filtered": {
+        "pipelineGpuMs": {
+          "p50": 97.47814399999999,
+          "p95": 119.723008,
+          "p99": 124.55597055999999
+        },
+        "reconstructMs": {
+          "totalMs": {
+            "p50": 27.580416,
+            "p95": 33.8615808,
+            "p99": 36.40752127999999
+          },
+          "receiversAndClearMs": {
+            "p50": 3.132416,
+            "p95": 3.2836608,
+            "p99": 3.34976
+          },
+          "scatterMs": {
+            "p50": 20.51328,
+            "p95": 25.2732416,
+            "p99": 26.88126976
+          },
+          "scanMs": {
+            "p50": 0.20940799999999998,
+            "p95": 1.4632447999999998,
+            "p99": 1.5329279999999998
+          },
+          "endpointMs": {
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0
+          },
+          "groupingMs": {
+            "p50": 4.934144,
+            "p95": 5.698815999999996,
+            "p99": 6.43419136
+          }
+        },
+        "sampleCount": 64,
+        "outsideReconstructionMs": {
+          "sampleCount": 64,
+          "p50": 71.272448,
+          "p95": 89.16966400000001,
+          "reportSha256": "9119edb66bbfda5dbdd692fcfdbb703ed8bf265c8b99645339f3bedee5e88f26"
+        }
+      },
+      "cached-projection": {
+        "pipelineGpuMs": {
+          "p50": 102.99443199999999,
+          "p95": 127.09611519999999,
+          "p99": 131.0481408
+        },
+        "reconstructMs": {
+          "totalMs": {
+            "p50": 32.466944,
+            "p95": 37.1803648,
+            "p99": 38.27769344
+          },
+          "receiversAndClearMs": {
+            "p50": 2.942976,
+            "p95": 3.3362944,
+            "p99": 3.35071232
+          },
+          "scatterMs": {
+            "p50": 22.459904,
+            "p95": 25.9973632,
+            "p99": 26.530150399999997
+          },
+          "scanMs": {
+            "p50": 0.205312,
+            "p95": 1.4700032,
+            "p99": 1.52431616
+          },
+          "endpointMs": {
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0
+          },
+          "groupingMs": {
+            "p50": 7.504896,
+            "p95": 8.684799999999997,
+            "p99": 9.70876928
+          }
+        },
+        "sampleCount": 64,
+        "outsideReconstructionMs": {
+          "sampleCount": 64,
+          "p50": 72.810496,
+          "p95": 92.194048,
+          "reportSha256": "7e96800ca21c6985cd695466fd13f9b73b31fed8aa9a14e619c6cbe3693ddd08"
+        }
+      },
+      "shared-line-4": {
+        "pipelineGpuMs": {
+          "p50": 113.08083199999999,
+          "p95": 156.02017279999995,
+          "p99": 163.01361152
+        },
+        "reconstructMs": {
+          "totalMs": {
+            "p50": 31.953919999999997,
+            "p95": 43.727155199999984,
+            "p99": 44.662190079999995
+          },
+          "receiversAndClearMs": {
+            "p50": 2.950144,
+            "p95": 3.2968192,
+            "p99": 3.8496665599999957
+          },
+          "scatterMs": {
+            "p50": 24.390144,
+            "p95": 34.9406208,
+            "p99": 35.588700159999995
+          },
+          "scanMs": {
+            "p50": 0.210944,
+            "p95": 1.480192,
+            "p99": 1.4861619199999998
+          },
+          "endpointMs": {
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0
+          },
+          "groupingMs": {
+            "p50": 4.881919999999999,
+            "p95": 6.1423104,
+            "p99": 6.820945919999995
+          }
+        },
+        "sampleCount": 64,
+        "outsideReconstructionMs": {
+          "sampleCount": 64,
+          "p50": 82.94758399999999,
+          "p95": 114.00929279999998,
+          "reportSha256": "b387e671e30e866509ac8fcddb36abcb9d73a99d832d9b33b23d5fc710e70c58"
+        }
+      },
+      "shared-line-8": {
+        "pipelineGpuMs": {
+          "p50": 129.86112,
+          "p95": 283.70826239999997,
+          "p99": 309.1697663999999
+        },
+        "reconstructMs": {
+          "totalMs": {
+            "p50": 40.612864,
+            "p95": 65.3647872,
+            "p99": 73.14717695999998
+          },
+          "receiversAndClearMs": {
+            "p50": 3.2936959999999997,
+            "p95": 26.015897599999995,
+            "p99": 28.026367999999994
+          },
+          "scatterMs": {
+            "p50": 24.088064,
+            "p95": 36.381696,
+            "p99": 39.14022912
+          },
+          "scanMs": {
+            "p50": 1.4627839999999999,
+            "p95": 19.149721599999996,
+            "p99": 19.4054144
+          },
+          "endpointMs": {
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0
+          },
+          "groupingMs": {
+            "p50": 2.361344,
+            "p95": 6.162841599999994,
+            "p99": 6.44960256
+          }
+        },
+        "sampleCount": 64,
+        "outsideReconstructionMs": {
+          "sampleCount": 64,
+          "p50": 88.28518400000002,
+          "p95": 221.37861119999997,
+          "reportSha256": "ee7239c9a3ebb13e22f96180d91de8ae0e64b469821cf83c483a1deedaa12c79"
+        }
+      }
+    },
+    "near-1-1337": {
+      "density-filtered": {
+        "pipelineGpuMs": {
+          "p50": 72.047616,
+          "p95": 97.42376959999999,
+          "p99": 101.37263104
+        },
+        "reconstructMs": {
+          "totalMs": {
+            "p50": 11.798015999999999,
+            "p95": 16.834867199999994,
+            "p99": 17.56957696
+          },
+          "receiversAndClearMs": {
+            "p50": 3.1964159999999997,
+            "p95": 4.641228799999998,
+            "p99": 4.7855308800000005
+          },
+          "scatterMs": {
+            "p50": 7.148031999999999,
+            "p95": 11.625727999999999,
+            "p99": 12.178001919999998
+          },
+          "scanMs": {
+            "p50": 1.242112,
+            "p95": 1.7137151999999995,
+            "p99": 1.7560678399999998
+          },
+          "endpointMs": {
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0
+          },
+          "groupingMs": {
+            "p50": 0.13363199999999997,
+            "p95": 1.4099456,
+            "p99": 1.4796595199999998
+          }
+        },
+        "sampleCount": 64,
+        "outsideReconstructionMs": {
+          "sampleCount": 64,
+          "p50": 60.327424,
+          "p95": 80.98498559999999,
+          "reportSha256": "73329b3e492910a5c181099ecc41d37333d11e93e8795adf2ac776fcf2cbe012"
+        }
+      },
+      "cached-projection": {
+        "pipelineGpuMs": {
+          "p50": 66.22822400000001,
+          "p95": 80.65669119999998,
+          "p99": 86.57263615999999
+        },
+        "reconstructMs": {
+          "totalMs": {
+            "p50": 11.429887999999998,
+            "p95": 16.542054399999998,
+            "p99": 17.529569279999997
+          },
+          "receiversAndClearMs": {
+            "p50": 3.23072,
+            "p95": 4.694783999999999,
+            "p99": 4.730408959999999
+          },
+          "scatterMs": {
+            "p50": 7.632384,
+            "p95": 11.776409599999997,
+            "p99": 11.941529599999999
+          },
+          "scanMs": {
+            "p50": 0.456192,
+            "p95": 1.6647167999999999,
+            "p99": 1.6852275199999998
+          },
+          "endpointMs": {
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0
+          },
+          "groupingMs": {
+            "p50": 0.18892799999999998,
+            "p95": 1.4834687999999998,
+            "p99": 1.5019417599999998
+          }
+        },
+        "sampleCount": 64,
+        "outsideReconstructionMs": {
+          "sampleCount": 64,
+          "p50": 55.118848,
+          "p95": 66.84390400000001,
+          "reportSha256": "31025dcfbe345e8671d0894a94674b45cea48c3d2f7bab3ccc801367234b29bb"
+        }
+      },
+      "shared-line-4": {
+        "pipelineGpuMs": {
+          "p50": 75.10784,
+          "p95": 89.99229439999999,
+          "p99": 93.92694271999997
+        },
+        "reconstructMs": {
+          "totalMs": {
+            "p50": 15.171071999999999,
+            "p95": 18.5939968,
+            "p99": 21.200537599999997
+          },
+          "receiversAndClearMs": {
+            "p50": 3.0023679999999997,
+            "p95": 3.5073023999999995,
+            "p99": 4.78245888
+          },
+          "scatterMs": {
+            "p50": 11.319807999999998,
+            "p95": 14.889983999999995,
+            "p99": 15.596062719999999
+          },
+          "scanMs": {
+            "p50": 1.606144,
+            "p95": 1.7001472,
+            "p99": 1.72991488
+          },
+          "endpointMs": {
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0
+          },
+          "groupingMs": {
+            "p50": 0.16383999999999999,
+            "p95": 1.4166016,
+            "p99": 1.50038528
+          }
+        },
+        "sampleCount": 64,
+        "outsideReconstructionMs": {
+          "sampleCount": 64,
+          "p50": 59.81388799999999,
+          "p95": 76.00639999999999,
+          "reportSha256": "55de51acb7b33918e6f5833aa2e6470434d4cc3207399a7edbc4d334d0f30f59"
+        }
+      },
+      "shared-line-8": {
+        "pipelineGpuMs": {
+          "p50": 65.34553600000001,
+          "p95": 76.76559359999999,
+          "p99": 77.8675712
+        },
+        "reconstructMs": {
+          "totalMs": {
+            "p50": 7.8556159999999995,
+            "p95": 10.397235199999997,
+            "p99": 11.062814719999999
+          },
+          "receiversAndClearMs": {
+            "p50": 0.9896959999999999,
+            "p95": 3.1904768,
+            "p99": 3.4129100799999996
+          },
+          "scatterMs": {
+            "p50": 6.147584,
+            "p95": 6.847232,
+            "p99": 7.474288639999997
+          },
+          "scanMs": {
+            "p50": 0.445952,
+            "p95": 1.5767551999999998,
+            "p99": 1.6239206399999997
+          },
+          "endpointMs": {
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0
+          },
+          "groupingMs": {
+            "p50": 0.129024,
+            "p95": 0.5461503999999986,
+            "p99": 1.0562662399999991
+          }
+        },
+        "sampleCount": 64,
+        "outsideReconstructionMs": {
+          "sampleCount": 64,
+          "p50": 57.473023999999995,
+          "p95": 67.6795392,
+          "reportSha256": "312b28e8e7138859d6ec9c875c7200ace308b2dc83642d70060c824b2c8346ca"
+        }
+      }
+    }
+  },
+  "surfaceMotion": {
+    "near-1-1337": {
+      "box": {
+        "matchedPoints": 64,
+        "movingFramePairs": [
+          [
+            8,
+            9
+          ],
+          [
+            14,
+            15
+          ],
+          [
+            20,
+            21
+          ]
+        ],
+        "movingP95AbsDeltaY": {
+          "density-filtered": 0.003713298398825281,
+          "shared-line-4": 0.039955217637384445,
+          "shared-line-8": 0.022449492719606657
+        },
+        "movingResidualVsControlP95": {
+          "density-filtered": 0.0,
+          "shared-line-4": 0.03812975192641965,
+          "shared-line-8": 0.022800608480087275
+        },
+        "adjacentP95AbsDeltaY": {
+          "density-filtered": 0.005518398704559765,
+          "shared-line-4": 0.043808987293213766,
+          "shared-line-8": 0.027117497890842376
+        },
+        "adjacentResidualVsControlP95": {
+          "density-filtered": 0.0,
+          "shared-line-4": 0.04203214778853522,
+          "shared-line-8": 0.025506930051301877
+        },
+        "stoppedP95AbsDeltaY": {
+          "density-filtered": 2.469506561464384e-08,
+          "shared-line-4": 5.953401044367341e-09,
+          "shared-line-8": 2.8264793677790188e-08
+        }
+      },
+      "wall": {
+        "matchedPoints": 3024,
+        "movingFramePairs": [
+          [
+            8,
+            9
+          ],
+          [
+            14,
+            15
+          ],
+          [
+            20,
+            21
+          ]
+        ],
+        "movingP95AbsDeltaY": {
+          "density-filtered": 0.0018135089091965895,
+          "shared-line-4": 0.011329159294010576,
+          "shared-line-8": 0.008600141477189484
+        },
+        "movingResidualVsControlP95": {
+          "density-filtered": 0.0,
+          "shared-line-4": 0.011334258285944684,
+          "shared-line-8": 0.008672312974944241
+        },
+        "adjacentP95AbsDeltaY": {
+          "density-filtered": 0.0019688136138190783,
+          "shared-line-4": 0.011566917236856131,
+          "shared-line-8": 0.008959040012014065
+        },
+        "adjacentResidualVsControlP95": {
+          "density-filtered": 0.0,
+          "shared-line-4": 0.011317497146042655,
+          "shared-line-8": 0.008965838070613508
+        },
+        "stoppedP95AbsDeltaY": {
+          "density-filtered": 1.832229684639585e-08,
+          "shared-line-4": 1.673161656723376e-08,
+          "shared-line-8": 1.8155792480545316e-08
+        }
+      },
+      "floor": {
+        "matchedPoints": 264,
+        "movingFramePairs": [
+          [
+            8,
+            9
+          ],
+          [
+            14,
+            15
+          ],
+          [
+            20,
+            21
+          ]
+        ],
+        "movingP95AbsDeltaY": {
+          "density-filtered": 0.0041329698981401874,
+          "shared-line-4": 0.028056063456135916,
+          "shared-line-8": 0.01472087710710398
+        },
+        "movingResidualVsControlP95": {
+          "density-filtered": 0.0,
+          "shared-line-4": 0.027422784372595647,
+          "shared-line-8": 0.013825961340839844
+        },
+        "adjacentP95AbsDeltaY": {
+          "density-filtered": 0.003948567106685469,
+          "shared-line-4": 0.029685800345441025,
+          "shared-line-8": 0.013917966829288735
+        },
+        "adjacentResidualVsControlP95": {
+          "density-filtered": 0.0,
+          "shared-line-4": 0.029093408580815463,
+          "shared-line-8": 0.013228274268038298
+        },
+        "stoppedP95AbsDeltaY": {
+          "density-filtered": 3.972372554783554e-08,
+          "shared-line-4": 3.677664718315654e-08,
+          "shared-line-8": 3.9136314577969955e-08
+        }
+      }
+    },
+    "lens-1-1337": {
+      "focus": {
+        "matchedPoints": 576,
+        "movingFramePairs": [
+          [
+            8,
+            9
+          ],
+          [
+            14,
+            15
+          ],
+          [
+            20,
+            21
+          ]
+        ],
+        "movingP95AbsDeltaY": {
+          "density-filtered": 0.11532279791357539,
+          "shared-line-4": 0.11532377513470282,
+          "shared-line-8": 0.11532835467227553
+        },
+        "movingResidualVsControlP95": {
+          "density-filtered": 0.0,
+          "shared-line-4": 8.963306569185738e-05,
+          "shared-line-8": 4.709058400877424e-05
+        },
+        "adjacentP95AbsDeltaY": {
+          "density-filtered": 0.11364243029726606,
+          "shared-line-4": 0.11364279739826944,
+          "shared-line-8": 0.11364156867914765
+        },
+        "adjacentResidualVsControlP95": {
+          "density-filtered": 0.0,
+          "shared-line-4": 8.424396368439391e-05,
+          "shared-line-8": 5.2379384442913235e-05
+        },
+        "stoppedP95AbsDeltaY": {
+          "density-filtered": 7.150063991989697e-07,
+          "shared-line-4": 8.420768310424265e-07,
+          "shared-line-8": 8.525603801823323e-07
+        }
+      }
+    }
+  },
+  "crossing": {
+    "size": [
+      192,
+      128
+    ],
+    "referenceCrossingCenterRGB": [
+      0.003787087491045098,
+      0.004919016247157375,
+      0.0
+    ],
+    "candidates": {
+      "4": {
+        "linearRgbRelativeL2": 3.1977849246595156,
+        "unoccludedCrossingCenterRGB": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "relativeErrorInSubpixelMotionResponse": 1.3536304058465232,
+        "offscreenBeamVisibleMassRatio": 1.286029376114908,
+        "occluderMax": 0.0
+      },
+      "8": {
+        "linearRgbRelativeL2": 2.2365010518618575,
+        "unoccludedCrossingCenterRGB": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "relativeErrorInSubpixelMotionResponse": 0.9973224088838737,
+        "offscreenBeamVisibleMassRatio": 1.2984277723296505,
+        "occluderMax": 0.0
+      }
+    }
+  },
+  "movingFocus": {
+    "20": {
+      "spp": 8192,
+      "referenceSha256": "fe7f71f101437619123909d488e45dd09474c64a13538c1fd9dc5d331b36249f",
+      "methods": {
+        "density-filtered": 0.017153134218078486,
+        "shared-line-4": 0.017153096514614403,
+        "shared-line-8": 0.01715330676692129
+      }
+    },
+    "21": {
+      "spp": 8192,
+      "referenceSha256": "f44ad3bc79e5d02af03c94a27050a9f453118facec4f4fc0aa2063f843638334",
+      "methods": {
+        "density-filtered": 0.018851223660181805,
+        "shared-line-4": 0.018851251421877647,
+        "shared-line-8": 0.018851313126845112
+      }
+    }
+  },
+  "previousFrontOutsideReconstructionMs": {
+    "sampleCount": 28,
+    "p50": 22.650368,
+    "p95": 23.500851199999996,
+    "reportSha256": "dd75237860fabff1a485b10df9870a2706217e75544f502158c2f6ef482b7d59"
+  },
+  "sphere": {
+    "seed": 1337,
+    "roi": [
+      1048,
+      544,
+      1176,
+      672
+    ],
+    "spp": 16384,
+    "beams": 1675652,
+    "spherePixels": 16257,
+    "acceptedHits": 37800,
+    "zeroHitFraction": 0.9884972627175985,
+    "closureRelativeL2": 0.0019697708420146585,
+    "referenceLitNearBlack": {
+      "crop": 8,
+      "sphereInterior": 0,
+      "interiorWithVisibleHits": 0
+    },
+    "referenceMeanY": 0.1641212644363327,
+    "referencePeakY": 35.28212528915405,
+    "estimates": {
+      "screen": {
+        "relativeL2AtBlockSize": {
+          "1": 0.584980599216249,
+          "4": 0.4214882364851903,
+          "8": 0.3949677669600883,
+          "16": 0.33857342616269587,
+          "32": 0.32032776024910614
+        },
+        "meanY": 0.11594076394989385,
+        "peakY": 13.405391402149199
+      },
+      "rawHitsWithSameGlobal": {
+        "relativeL2AtBlockSize": {
+          "1": 0.034397484918523694,
+          "4": 0.019193456956768374,
+          "8": 0.013740609153645816,
+          "16": 0.0064154293003819965,
+          "32": 0.0070921408844182715
+        },
+        "meanY": 0.16299672508489402,
+        "peakY": 35.3411859783432
+      },
+      "globalOnly": {
+        "relativeL2AtBlockSize": {
+          "1": 0.9969345626672401,
+          "4": 0.9955749961699015,
+          "8": 0.9948028437812614,
+          "16": 0.9937430536482281,
+          "32": 0.9853654949354175
+        },
+        "meanY": 0.01482270635120933,
+        "peakY": 0.08123133894056081
+      }
+    }
+  },
+  "staticReferences": {
+    "near": {
+      "spp": 65536,
+      "sha256": "8099ee596c779a62c7d262ab5ca88d5fcb06c531638cb0a5a7b9e16a3ea21b9e",
+      "integrator": "ptracer",
+      "globalConvergenceFlag": false
+    },
+    "lens": {
+      "spp": 32768,
+      "sha256": "c669260194438a20be187b0dabf2e94e3673e63de478c10d2e5ab3fa57afbc8c",
+      "integrator": {
+        "type": "ptracer",
+        "max_depth": -1,
+        "rr_depth": 5,
+        "samples_per_pass": 2
+      },
+      "referenceConvergedAt1Percent": true
+    },
+    "curved": {
+      "spp": 16384,
+      "sha256": "a3fbc6b8afcf3f7a67004f503fa260b4c5a5b9c8dfec3d194a346acf6dc83939",
+      "integrator": {
+        "type": "ptracer",
+        "max_depth": -1,
+        "rr_depth": 5,
+        "samples_per_pass": 2
+      },
+      "referenceConvergedAt1Percent": true
+    }
+  },
+  "paperLauncher": {
+    "mode": 12,
+    "frames": 96,
+    "windowIntervals": 95,
+    "reportSha256": "76a0950a490f7f37959aeb631b00ba71db95c99de053a9c356b6e672d8ee6794"
+  },
+  "timingEnvironment": {
+    "sampledAt": "2026-11-30T22:36:31.2924076+08:00",
+    "sharedGpuObserved": true,
+    "process3DSnapshot": [
+      {
+        "process": "Carpenter",
+        "maximum3DEnginePercent": 20.29
+      },
+      {
+        "process": "HRenderNew",
+        "maximum3DEnginePercent": 0.0
+      }
+    ],
+    "scope": "Single Windows GPU Engine performance counter sample. Different runs can have different external load."
+  }
+}

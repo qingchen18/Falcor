@@ -251,7 +251,30 @@ void main(uint3 id : SV_DispatchThreadID)
                 primaryNarrow/=acceptedWeight;
 #endif
             }
+#if HRENDER_SSLPM_CAUSTIC
+            else
+            {
+                // Refracted disocclusion fallback: borrow only from a nearby pinhole pixel on the exact same physical plane.
+                flux={};status=2u;
+                static const int2 kSearchOffsets[8] = {
+                    int2(-3,0), int2(3,0), int2(0,-3), int2(0,3),
+                    int2(-6,0), int2(6,0), int2(0,-6), int2(0,6)
+                };
+                [unroll] for (uint sIdx = 0u; sIdx < 8u; ++sIdx)
+                {
+                    int2 qs = clamp(center + kSearchOffsets[sIdx], int2(0), int2(screenDim) - 1);
+                    float4 sVal; bool sSparse;
+                    if (boundarySample(qs, terminal, completeTerminalCaustic, sVal, sSparse))
+                    {
+                        flux.rgb = sVal.rgb;
+                        status = 1u | 8u;
+                        break;
+                    }
+                }
+            }
+#else
             else {flux={};status=2u;}
+#endif
 #else
             if (gSurfaceMode < 2u) flux = gPhotonRadianceFinal.SampleLevel(gSampler, coord, 0);
             else
@@ -355,7 +378,7 @@ void main(uint3 id : SV_DispatchThreadID)
 #endif
     if(primaryWeight<.99999f) nearWeight=0.f;
 #endif
-    if(needsLegacyFlux && position.w>.5f && ((status&1u)==0u || nearWeight>0.f))
+    if(!atlasMapped && needsLegacyFlux && position.w>.5f && ((status&1u)==0u || nearWeight>0.f))
     {
         float4 screenFlux=flux;uint screenStatus=status;
         GameReceiver terminal=boundaryTerminal(id.y*screenDim.x+id.x,screenDim,gPosW,gTerminalNormal,gTerminalSurface);
@@ -378,12 +401,14 @@ void main(uint3 id : SV_DispatchThreadID)
         else {flux={};status=2u;}
     }
 #endif
-#if HRENDER_FULL_TERMINAL_FIELD
+#if HRENDER_PLANAR_GLOBAL
     if (atlasMapped)
     {
         flux.rgb += planarFlux;
         if ((status & 1u) == 0u) status = 1u | 32u;
     }
+#endif
+#if HRENDER_FULL_TERMINAL_FIELD
     if (terminalCausticValid)
     {
         flux.rgb += terminalCaustic;

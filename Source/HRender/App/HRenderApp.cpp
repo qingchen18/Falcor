@@ -31,9 +31,10 @@ struct ScenePreset
     const char* label;
     const char* path;
 };
-constexpr std::array<ScenePreset, 6> kScenePresets = {{
+constexpr std::array<ScenePreset, 7> kScenePresets = {{
     {"Cornell box / water", kCornellPhysical},
-    {"Glass sphere", "data/HRender/scenes/caustic-benchmarks/lens-focus.pyscene"},
+    {"Glass sphere (Lens focus)", "data/HRender/scenes/caustic-benchmarks/lens-focus.pyscene"},
+    {"Curved sphere / colored lens", "data/HRender/scenes/caustic-benchmarks/colored-lens-curved-receiver.pyscene"},
     {"Glass ring", "data/HRender/scenes/caustic-benchmarks/glass-ring.pyscene"},
     {"Glass ring / colored light", "data/HRender/scenes/caustic-benchmarks/glass-ring-mixed.pyscene"},
     {"Stepped pool", "data/HRender/scenes/caustic-benchmarks/courtyard-pool.pyscene"},
@@ -128,8 +129,16 @@ void validateTransportMaterials(const ref<Scene>& scene)
         // 通量密度无法还原一般 BRDF。拒绝静默把混合/金属材质当 Lambert。
         bool supported = material->getType() == MaterialType::PBRTDiffuse || material->getType() == MaterialType::PBRTDielectric;
         if (auto standard = dynamic_ref_cast<StandardMaterial>(material))
-            supported = standard->getSpecularTransmission() >= 1.f - 1e-6f && !standard->isThinSurface();
-        if (!supported) FALCOR_THROW("Transport A requires explicit PBRTDiffuse receivers or dielectric materials. Unsupported material: {}", material->getName());
+        {
+            // The importer represents a mesh emitter as a Standard material. Camera rays
+            // collect its emission and continue with its native BSDF. Only PBRTDiffuse
+            // is a terminal irradiance receiver in TransportSampling.slang.
+            const bool opaqueEmitter = standard->isEmissive() && standard->getSpecularTransmission() == 0.f &&
+                standard->getDiffuseTransmission() == 0.f;
+            supported = opaqueEmitter ||
+                (standard->getSpecularTransmission() >= 1.f - 1e-6f && !standard->isThinSurface());
+        }
+        if (!supported) FALCOR_THROW("Transport A requires explicit diffuse receivers, solid dielectrics or opaque mesh emitters. Unsupported material: {}", material->getName());
     }
 }
 } // namespace
@@ -1398,7 +1407,7 @@ void HRenderApp::saveEvidence(const ref<Fbo>& target, bool snapshot)
         auto aim = camera->getTarget();
         mReport["camera"] = {{"position", {p.x, p.y, p.z}}, {"target", {aim.x, aim.y, aim.z}},
             {"focalLength", camera->getFocalLength()}, {"aspectRatio", float(target->getWidth()) / target->getHeight()}};
-        if (mpAdaptiveSSPM || mpAdaptiveSSPMV6 || mpQuality || mpRealtime || (mpSSPM && mpSSPM->getSettings().surfaceFlux))
+        if (mpAdaptiveSSPM || mpAdaptiveSSPMV6 || mpQuality || mpRealtime || mpSSPM)
         {
             auto rows = nlohmann::ordered_json::array();
             const auto& matrix = mpResources->getFrameState().viewProjection;
@@ -1449,7 +1458,7 @@ void HRenderApp::saveEvidence(const ref<Fbo>& target, bool snapshot)
 
 void HRenderApp::onGuiRender(Gui* gui)
 {
-    Gui::Window window(gui, "HRenderNew", {390, 460}, {10, 10});
+    Gui::Window window(gui, "HRenderNew", {420, 540}, {10, 10});
     const double seconds = getFrameRate().getFrameCount() ? getFrameRate().getAverageFrameTime() : 0.;
     window.text(seconds > 0. && std::isfinite(seconds) ? fmt::format("FPS: {:.1f} | Frame: {:.2f} ms", 1. / seconds, seconds * 1000.) : "FPS: warming up");
     const auto tryLoadScene = [&](const std::filesystem::path& path)
@@ -1487,6 +1496,160 @@ void HRenderApp::onGuiRender(Gui* gui)
     if (mSceneLoadFailed) window.text("Scene could not be loaded. See the log.");
     if (mOptionsBeforePaperScene) window.text("Paper scene uses classic SSPM.");
     if (mOptions.profileGpu) window.text("GPU benchmark enabled (synchronized)");
+
+    constexpr uint32_t kRgbCausticsPreset = 19u;
+    constexpr uint32_t kScreenCausticsPreset = 20u;
+    constexpr uint32_t kRealtimeScreenPreset = 21u;
+    constexpr uint32_t kDirectionalSharePreset = 22u;
+    constexpr uint32_t kSslpmPreset = 23u;
+    constexpr uint32_t kO256NativePreset = 24u;
+    constexpr uint32_t kClassicSspmPreset = 100u;
+    constexpr uint32_t kRealtimeScreenMode = 40u;
+    constexpr uint32_t kDirectionalShareMode = 45u;
+    // 版本切换恢复对应的采样和重建参数。
+    const auto applyGamePreset = [&](uint32_t version)
+    {
+        if (version == kClassicSspmPreset)
+        {
+            const auto sceneName = mLoadedScene.filename().string();
+            const bool bundledWater = sceneName == "waterCaustic.pyscene" || sceneName == "waterCausticPhysical.pyscene";
+            const bool reloadLegacyWater = sceneName == "waterCausticPhysical.pyscene";
+            const auto oldCamera = mpScene ? mpScene->getCamera() : nullptr;
+            const float3 position = oldCamera ? oldCamera->getPosition() : float3(0);
+            const float3 target = oldCamera ? oldCamera->getTarget() : float3(0);
+            const float3 up = oldCamera ? oldCamera->getUpVector() : float3(0, 1, 0);
+            const float focal = oldCamera ? oldCamera->getFocalLength() : 66.f;
+            mOptions.renderer = "sspm";
+            mOptions.display = "finalOutput";
+            mOptions.denoise = false;
+            mOptions.bilateral = false;
+            mOptions.referenceFilmMean = false;
+            mOptions.regenerateEveryFrame = true;
+            mOptions.enableGlobal = mOptions.enableCaustic = true;
+            mOptions.photonCount = 2600000;
+            mOptions.photonMaxBounces = 24u;
+            mOptions.samplingMode = bundledWater ? 1u : 0u;
+            mOptions.gameConsistentTransport = false;
+            mOptions.gameAdaptiveGuide = false;
+            mOptions.gameSurfaceGlobal = false;
+            mOptions.gameCausticFootprint = false;
+            mOptions.gameReferenceAlignment = 0u;
+            mOptions.gameWorldFootprint = 0u;
+            configurePipeline(getDevice()->getRenderContext());
+            if (reloadLegacyWater)
+            {
+                loadScene(mLoadedScene.parent_path() / "waterCaustic.pyscene");
+                auto camera = mpScene->getCamera();
+                camera->setPosition(position); camera->setTarget(target); camera->setUpVector(up); camera->setFocalLength(focal);
+            }
+            return;
+        }
+        const bool sslpm = version == kSslpmPreset;
+        const bool o256Native = version == kO256NativePreset;
+        const bool directionalShare = version == kDirectionalSharePreset;
+        const bool realtimeScreen = version == kRealtimeScreenPreset;
+        const bool screenCaustics = sslpm || directionalShare || realtimeScreen || version == kScreenCausticsPreset;
+        if (screenCaustics) version = 14u; // Screen estimators consume G's world-space photon footprints.
+        if (o256Native) version = 17u;
+        const bool consistent = version >= 8u;
+        const bool rgbCaustics = version == kRgbCausticsPreset;
+        const bool planar = version == 17u || rgbCaustics;
+        const bool fractional = planar || version == 18u;
+        const auto sceneName = mLoadedScene.filename().string();
+        const bool bundledWater = sceneName == "waterCaustic.pyscene" || sceneName == "waterCausticPhysical.pyscene";
+        const bool reloadWater = bundledWater && consistent != mOptions.gameConsistentTransport;
+        if (consistent && !bundledWater && mpScene) validateTransportMaterials(mpScene);
+        const auto oldCamera = mpScene ? mpScene->getCamera() : nullptr;
+        const float3 position = oldCamera ? oldCamera->getPosition() : float3(0);
+        const float3 target = oldCamera ? oldCamera->getTarget() : float3(0);
+        const float3 up = oldCamera ? oldCamera->getUpVector() : float3(0,1,0);
+        const float focal = oldCamera ? oldCamera->getFocalLength() : 66.f;
+        mOptions.renderer = "sspm-game";
+        mOptions.display = "finalOutput";
+        mOptions.denoise = false;
+        mOptions.bilateral = false;
+        mOptions.referenceFilmMean = false;
+        mOptions.regenerateEveryFrame = true;
+        mOptions.enableGlobal = mOptions.enableCaustic = true;
+        mOptions.photonCount = 2600000;
+        mOptions.photonMaxBounces = version >= 12u ? 24u : 10u;
+        mOptions.gameConsistentTransport = consistent;
+        mOptions.gameAdaptiveGuide = version >= 9u;
+        mOptions.gameSurfaceGlobal = version >= 10u;
+        mOptions.gameCausticFootprint = version >= 11u;
+        mOptions.gameReferenceAlignment = version >= 12u ? 3u : 0u;
+        mOptions.gameWorldFootprint = version >= 14u ? 2u : version >= 13u ? 1u : 0u;
+        mOptions.gameBeamAggregation = false;
+        mOptions.gameStructuredCaustics = 0u;
+        mOptions.gameFluxField = planar ? 256u : version == 16u ? 1024u : version >= 15u ? 512u : 0u;
+        mOptions.gameFluxFieldFractional = fractional;
+        mOptions.gameFluxFieldMode = rgbCaustics ? SurfaceFluxField::kRgbTerminalMode : o256Native ? 11u : planar ? 8u : 0u;
+        mOptions.gameCausticScanline = sslpm ? CausticScanline::kLinePyramidMode : directionalShare ? kDirectionalShareMode :
+            realtimeScreen ? kRealtimeScreenMode : screenCaustics ? 12u : 0u;
+        mOptions.gameTerminalFluxField = planar;
+        mOptions.gameCacheReceiverGeometry = planar || screenCaustics;
+        mOptions.gamePhotonWorkMode = (planar || sslpm) ? (1024u | 256u | 32u | 16u) : 0u;
+        if (screenCaustics && !sslpm) mOptions.gamePhotonWorkMode = 32u | 16u;
+        if (rgbCaustics || o256Native || sslpm) mOptions.gamePhotonWorkMode |= 2048u;
+        mOptions.gamePhotonSplitDepth = planar || screenCaustics ? 6u : 0u;
+        mOptions.gamePhotonTailPolicy = 0u;
+        mOptions.gamePhotonPathStats = mOptions.gamePhotonTraceOnly = false;
+        mOptions.gameGlobalRefractedSupport = fractional || screenCaustics;
+        mOptions.gameGlobalPageHalo = fractional || screenCaustics;
+        mOptions.diagnosticBeamScale = 1.f;
+        mOptions.samplingMode = consistent ? 0u : 1u;
+        mOptions.gameCameraPolicy = consistent ? 1u : 2u;
+        mOptions.gameCutawayCamera = false;
+        mOptions.gamePhotonSequence = 2;
+        mOptions.gameGlobalRetention = 1.f;
+        mOptions.gameRouletteMode = 3;
+        mOptions.gameEmissionStrata = 1;
+        mOptions.gameStatisticsMode = 0;
+        mOptions.gameSurfaceMode = 0;
+        mOptions.gameIndependentDeposit = false;
+        mOptions.gameGlobalComponent = 0;
+        mOptions.gamePhotonDiagnostics = false;
+        mOptions.gameScatterSampling = 0;
+        mOptions.gameScatterCellSize = .05f;
+        mOptions.gameSplitEstimate = true;
+        mOptions.gameIndirectRadius = 7;
+        mOptions.gameDepositMode = mOptions.gameDensityMode = mOptions.gameTraceMode = 0;
+        mOptions.gameFastDensity = mOptions.gameCacheLightLayout = false;
+        mOptions.gameSurfaceFlux = mOptions.gameSmoothGlobal = true;
+        mOptions.gameSurfaceBoundary = consistent ? 7u : version;
+        configurePipeline(getDevice()->getRenderContext());
+        if (reloadWater)
+        {
+            loadScene(mLoadedScene.parent_path() / (consistent ? "waterCausticPhysical.pyscene" : "waterCaustic.pyscene"));
+            auto camera = mpScene->getCamera();
+            camera->setPosition(position);camera->setTarget(target);camera->setUpVector(up);camera->setFocalLength(focal);
+        }
+    };
+
+    if (!mOptionsBeforePaperScene)
+    {
+        if (auto switcher = window.group("SSPM Algorithm Switcher", true))
+        {
+            uint32_t activeAlgo = 0u;
+            if (mOptions.renderer == "sspm") activeAlgo = kClassicSspmPreset;
+            else if (mOptions.renderer == "sspm-game")
+            {
+                if (mOptions.gameCausticScanline == CausticScanline::kLinePyramidMode) activeAlgo = kSslpmPreset;
+                else if (mOptions.gameCausticScanline == kDirectionalShareMode) activeAlgo = kDirectionalSharePreset;
+                else if (mOptions.gameCausticScanline == kRealtimeScreenMode) activeAlgo = kRealtimeScreenPreset;
+                else if (mOptions.gamePhotonWorkMode & 1024u) activeAlgo = kO256NativePreset;
+            }
+            const Gui::RadioButtonGroup algoButtons = {
+                {kSslpmPreset, "SS-LPM: Scale-Space Line Pyramid (New)", false},
+                {kO256NativePreset, "O256: World Planar Prefix-Sum (Baseline)", false},
+                {kDirectionalSharePreset, "Mode 45: Directional Share (Old Raster)", false},
+                {kRealtimeScreenPreset, "Mode 40: Screen Receiver Field (Old Paper)", false},
+                {kClassicSspmPreset, "Classic SSPM: Fixed 7x7 Screen Splat", false},
+            };
+            if (switcher.radioButtons(algoButtons, activeAlgo)) applyGamePreset(activeAlgo);
+        }
+    }
+
     if (mpSSPM)
     {
         mpSSPM->renderUI(window);
@@ -1537,98 +1700,29 @@ void HRenderApp::onGuiRender(Gui* gui)
         mpAdaptiveSSPMV6->renderUI(window);
     }
 
-    constexpr uint32_t kRgbCausticsPreset = 19u;
-    constexpr uint32_t kScreenCausticsPreset = 20u;
-    // 版本切换恢复对应的采样和重建参数。
-    const auto applyGamePreset = [&](uint32_t version)
-    {
-        const bool screenCaustics = version == kScreenCausticsPreset;
-        if (screenCaustics) version = 14u; // The screen estimator consumes G's world-space photon footprints.
-        const bool consistent = version >= 8u;
-        const bool rgbCaustics = version == kRgbCausticsPreset;
-        const bool planar = version == 17u || rgbCaustics;
-        const bool fractional = planar || version == 18u;
-        const auto sceneName = mLoadedScene.filename().string();
-        const bool bundledWater = sceneName == "waterCaustic.pyscene" || sceneName == "waterCausticPhysical.pyscene";
-        const bool reloadWater = bundledWater && consistent != mOptions.gameConsistentTransport;
-        if (consistent && !bundledWater && mpScene) validateTransportMaterials(mpScene);
-        const auto oldCamera = mpScene ? mpScene->getCamera() : nullptr;
-        const float3 position = oldCamera ? oldCamera->getPosition() : float3(0);
-        const float3 target = oldCamera ? oldCamera->getTarget() : float3(0);
-        const float3 up = oldCamera ? oldCamera->getUpVector() : float3(0,1,0);
-        const float focal = oldCamera ? oldCamera->getFocalLength() : 66.f;
-        mOptions.renderer = "sspm-game";
-        mOptions.display = "finalOutput";
-        mOptions.denoise = false;
-        mOptions.bilateral = false;
-        mOptions.referenceFilmMean = false;
-        mOptions.regenerateEveryFrame = true;
-        mOptions.enableGlobal = mOptions.enableCaustic = true;
-        mOptions.photonCount = 2600000;
-        mOptions.photonMaxBounces = version >= 12u ? 24u : 10u;
-        mOptions.gameConsistentTransport = consistent;
-        mOptions.gameAdaptiveGuide = version >= 9u;
-        mOptions.gameSurfaceGlobal = version >= 10u;
-        mOptions.gameCausticFootprint = version >= 11u;
-        mOptions.gameReferenceAlignment = version >= 12u ? 3u : 0u;
-        mOptions.gameWorldFootprint = version >= 14u ? 2u : version >= 13u ? 1u : 0u;
-        mOptions.gameBeamAggregation = false;
-        mOptions.gameStructuredCaustics = 0u;
-        mOptions.gameFluxField = planar ? 256u : version == 16u ? 1024u : version >= 15u ? 512u : 0u;
-        mOptions.gameFluxFieldFractional = fractional;
-        mOptions.gameFluxFieldMode = rgbCaustics ? SurfaceFluxField::kRgbTerminalMode : planar ? 8u : 0u;
-        mOptions.gameCausticScanline = screenCaustics ? 12u : 0u;
-        mOptions.gameTerminalFluxField = planar;
-        mOptions.gameCacheReceiverGeometry = planar || screenCaustics;
-        mOptions.gamePhotonWorkMode = planar ? (1024u | 256u | 32u | 16u) : 0u;
-        if (screenCaustics) mOptions.gamePhotonWorkMode = 32u | 16u;
-        if (rgbCaustics) mOptions.gamePhotonWorkMode |= 2048u;
-        mOptions.gamePhotonSplitDepth = planar || screenCaustics ? 6u : 0u;
-        mOptions.gamePhotonTailPolicy = 0u;
-        mOptions.gamePhotonPathStats = mOptions.gamePhotonTraceOnly = false;
-        mOptions.gameGlobalRefractedSupport = fractional || screenCaustics;
-        mOptions.gameGlobalPageHalo = fractional || screenCaustics;
-        mOptions.diagnosticBeamScale = 1.f;
-        mOptions.samplingMode = consistent ? 0u : 1u;
-        mOptions.gameCameraPolicy = consistent ? 1u : 2u;
-        mOptions.gameCutawayCamera = false;
-        mOptions.gamePhotonSequence = 2;
-        mOptions.gameGlobalRetention = 1.f;
-        mOptions.gameRouletteMode = 3;
-        mOptions.gameEmissionStrata = 1;
-        mOptions.gameStatisticsMode = 0;
-        mOptions.gameSurfaceMode = 0;
-        mOptions.gameIndependentDeposit = false;
-        mOptions.gameGlobalComponent = 0;
-        mOptions.gamePhotonDiagnostics = false;
-        mOptions.gameScatterSampling = 0;
-        mOptions.gameScatterCellSize = .05f;
-        mOptions.gameSplitEstimate = true;
-        mOptions.gameIndirectRadius = 7;
-        mOptions.gameDepositMode = mOptions.gameDensityMode = mOptions.gameTraceMode = 0;
-        mOptions.gameFastDensity = mOptions.gameCacheLightLayout = false;
-        mOptions.gameSurfaceFlux = mOptions.gameSmoothGlobal = true;
-        mOptions.gameSurfaceBoundary = consistent ? 7u : version;
-        configurePipeline(getDevice()->getRenderContext());
-        if (reloadWater)
-        {
-            loadScene(mLoadedScene.parent_path() / (consistent ? "waterCausticPhysical.pyscene" : "waterCaustic.pyscene"));
-            auto camera = mpScene->getCamera();
-            camera->setPosition(position);camera->setTarget(target);camera->setUpVector(up);camera->setFocalLength(focal);
-        }
-    };
     if (auto comparisons = mOptionsBeforePaperScene ? Gui::Group{} : window.group("Version comparisons"))
     {
         if (mOptions.renderer == "sspm-game")
         {
             uint32_t version = mOptions.gameFluxField == 1024u ? 16u : mOptions.gameFluxField ? 15u : mOptions.gameWorldFootprint>=2u ? 14u : mOptions.gameWorldFootprint ? 13u : mOptions.gameReferenceAlignment ? 12u : mOptions.gameCausticFootprint ? 11u : mOptions.gameSurfaceGlobal ? 10u : mOptions.gameAdaptiveGuide ? 9u : mOptions.gameConsistentTransport ? 8u : mOptions.gameSurfaceBoundary;
-            if (mOptions.gamePhotonWorkMode & 1024u) version = 17u;
+            if (mOptions.gamePhotonWorkMode & 1024u) version = mOptions.gameFluxFieldMode == 11u ? kO256NativePreset : 17u;
             else if (mOptions.gameGlobalPageHalo && mOptions.gameFluxFieldFractional && mOptions.gameFluxField == 512u &&
                 !mOptions.gameTerminalFluxField) version = 18u;
             if (mOptions.gameFluxFieldMode == SurfaceFluxField::kRgbTerminalMode) version = kRgbCausticsPreset;
             if (mOptions.gameCausticScanline == 12u) version = kScreenCausticsPreset;
-            Gui::DropdownList versions = {{17, "O256 / planar Global"}, {kRgbCausticsPreset, "RGB caustics / experimental"}, {18, "L / quality comparison"}, {15, "J512 / surface flux comparison"}, {16, "J1024 / finer field comparison"}, {14, "G / full-capacity comparison"}, {13, "F / previous world caustics"}, {12, "E / reference alignment"}, {11, "D / caustic footprint"}, {10, "C / surface Global"}, {9, "B / adaptive guiding"}, {8, "A / fixed guiding"}, {7, "V3 / thesis comparison"}, {4, "V2 / previous"}};
-            versions.insert(versions.begin(), {kScreenCausticsPreset, "Screen caustics / density-adaptive"});
+            if (mOptions.gameCausticScanline == kRealtimeScreenMode) version = kRealtimeScreenPreset;
+            if (mOptions.gameCausticScanline == kDirectionalShareMode) version = kDirectionalSharePreset;
+            if (mOptions.gameCausticScanline == CausticScanline::kLinePyramidMode) version = kSslpmPreset;
+            Gui::DropdownList versions = {
+                {kSslpmPreset, "SS-LPM / scale-space line pyramid (New)"},
+                {kO256NativePreset, "O256 / planar Global (native atomics)"},
+                {17, "O256 / planar Global (CAS compatibility)"},
+                {kDirectionalSharePreset, "Mode 45 / directional sharing"},
+                {kRealtimeScreenPreset, "Mode 40 / real-time receiver field"},
+                {kScreenCausticsPreset, "Screen caustics / density-adaptive"},
+                {kRgbCausticsPreset, "RGB caustics / experimental"},
+                {18, "L / quality comparison"}, {15, "J512 / surface flux comparison"}, {16, "J1024 / finer field comparison"}, {14, "G / full-capacity comparison"}, {13, "F / previous world caustics"}, {12, "E / reference alignment"}, {11, "D / caustic footprint"}, {10, "C / surface Global"}, {9, "B / adaptive guiding"}, {8, "A / fixed guiding"}, {7, "V3 / thesis comparison"}, {4, "V2 / previous"}
+            };
             if (version < 7u && version != 4u) versions.push_back({version, "Historical / custom"});
             if (comparisons.dropdown("Version", versions, version)) applyGamePreset(version);
             if (comparisons.button("Restore selected defaults")) applyGamePreset(version);
@@ -1637,7 +1731,7 @@ void HRenderApp::onGuiRender(Gui* gui)
         const Gui::DropdownList renderers = {{8, "SSPM game"}, {0, "Material preview"}, {1, "VBuffer photon surface"}, {2, "SSPM legacy"}, {3, "RTPM"}, {4, "SSPM v5"}, {5, "SSPM v6"}, {6, "SSPM quality / Q0-Q6"}, {7, "SSPM realtime / RT0-RT2"}};
         if (comparisons.dropdown("Renderer", renderers, renderer))
         {
-            if (renderer == 8u) applyGamePreset(14u);
+            if (renderer == 8u) applyGamePreset(kSslpmPreset);
             else
             {
                 if (renderer == 2u && (mpAdaptiveSSPM || mpAdaptiveSSPMV6)) mOptions.samplingMode = 1;
@@ -1691,7 +1785,7 @@ int runMain(int argc, char** argv)
     args::Flag debugLayer(parser, "", "Enable graphics validation.", {"enable-debug-layer"});
     args::Flag noNrd(parser, "", "Bypass NRD.", {"no-nrd"});
     args::Flag captureNoRaw(parser, "", "Keep HDR captures without duplicate raw BIN files (float channels).", {"capture-no-raw"});
-    args::Flag surfaceReplayInputs(parser, "", "Capture the last frame's world-space beams and terminal flux for offline replay.", {"surface-replay-inputs"});
+    args::Flag surfaceReplayInputs(parser, "", "Capture world-space beams for offline replay and the terminal field when present.", {"surface-replay-inputs"});
     args::ValueFlag<uint32_t> globalReplayInstance(parser, "instance", "Capture one instance's incoming Global photon deposits before surface projection.", {"global-replay-instance"});
     args::ValueFlag<uint32_t> gameCamera(parser, "policy", "Game S2: 0 thesis control, 1 radiance weight, 2 deterministic thesis weight (biased).", {"game-camera-policy"}, 2);
     args::Flag gameTransport(parser, "", "Transport A: Lambert receivers and consistent native BSDF/flux weights. Camera 1 or 3.", {"game-consistent-transport"});
@@ -1706,7 +1800,10 @@ int runMain(int argc, char** argv)
     args::ValueFlag<uint32_t> gameFluxFieldMode(parser, "mode", "Field reconstruction: 0 reference, 1 native atomic, 2 three rectangles, 3 both, 4 two rectangles, 5 one rectangle, 6 terminal range culling, 7 shared plane transforms, 8 shared transforms and beam slots, 9 hybrid small footprints, 10 indexed hybrid, 11 indexed native atomics, 12 indexed wave merge, 13 wave merge with native atomics, 14 visible indexed native atomics, 15 native hybrid small footprints, 16 replay only rejected beams, 17 RGB field with rejected-beam replay.", {"game-flux-field-mode"}, 0u);
     args::Flag gameTerminalFluxField(parser, "", "Use complete caustic surface fields at the actual camera terminal.", {"game-terminal-flux-field"});
     args::ValueFlag<uint32_t> gameCausticScanline(parser, "mode",
-        "Caustic comparison: 0 original, 1 pixel, 2 raster rows, 3 compute CAS, 4 compute native, 5 joined rows, 6 fine screen groups, 7 coarse screen groups, 8 tiled gather, 9/10 multiresolution screen grids, 11 density-adaptive deposits, 12 prefiltered two-pixel residual.",
+        "Caustic comparison: 0 original, 1 pixel, 2 raster rows, 3 compute CAS, 4 compute native, 5 joined rows, 6 fine screen groups, 7 coarse screen groups, 8 tiled gather, 9/10 multiresolution screen grids, 11 density-adaptive deposits, 12 prefiltered residual, 13 cached projections, 14/15 shared screen basis with 4/8 line samples, 16 disk clipping, 17 hierarchical visible cells, 18 visible impacts, 19 held-out impact density, 20 projected-area residuals, 21 bounded area residuals, 22/23 sample one residual level on minor-axis/area grids, 24 residual grid from held-out local support, 25 receiver-area impact pyramid, 26/27 flux-conserving residual pyramid with box/tent reconstruction, 28/29/30 optical intervals along one/two/four film directions, 31/32 chord crossover, 33/34/35 shared receiver irradiance at 4/8/8 pixels, 36 projected support, 37 cached optical control, 38/39 stretch-limited support at 4/8 pixels."
+        " 40 active receiver tiles, 41/42 diagnostic optical path folds, 43 four optical probes per tile,"
+        " 44 native optical control, 45 directional sharing, 46 both axes must qualify, 47 optical-only directional sharing,"
+        " 48 bilateral scale-space line-to-pyramid (SS-LPM).",
         {"game-caustic-scanline"}, 0u);
     args::Flag gameCacheReceiverGeometry(parser, "", "Reuse chart-cell geometry until a surface changes.", {"game-cache-receiver-geometry"});
     args::ValueFlag<uint32_t> gamePhotonWorkMode(parser, "mode", "Photon work bits: 1 beam bounds, 2 material hit groups, 4 reordering, 8 inline tracing, 16 emission order, 32 indexed deposits, 64 cache first hit, 128 cache first two hits, 256 skip empty density work, 512 share optical triangle data, 1024 planar Global atlas, 2048 native Global atomics.", {"game-photon-work-mode"}, 0u);
@@ -2103,10 +2200,10 @@ int runMain(int argc, char** argv)
     if (report) options.report = std::filesystem::absolute(args::get(report));
     if (capture) options.captureDirectory = std::filesystem::absolute(args::get(capture));
     if (options.surfaceReplayInputs && (!config.headless || options.renderer != "sspm-game" || options.frames != 1 ||
-        !options.gameTerminalFluxField || options.gameWorldFootprint != 2u || !options.enableCaustic ||
+        (!options.gameTerminalFluxField && !options.gameCausticScanline) || options.gameWorldFootprint != 2u || !options.enableCaustic ||
         options.clearOnly || options.captureDirectory.empty() || options.report.empty() || !options.captureFrames.empty() ||
         options.referenceFilmMean || options.exerciseLifecycle))
-        FALCOR_THROW("Surface replay inputs require one headless sspm-game frame with world-space caustic beams, terminal flux, --capture-dir and --report.");
+        FALCOR_THROW("Surface replay inputs require one headless sspm-game frame with world-space caustic beams, a terminal field or a screen caustic mode, --capture-dir and --report.");
     if (options.globalReplayInstance && (!config.headless || options.renderer != "sspm-game" || options.frames != 1 ||
         !options.enableGlobal || options.gameWorldFootprint != 2u || (options.gamePhotonWorkMode & 1024u) == 0u ||
         *options.globalReplayInstance == ~0u || options.clearOnly || options.captureDirectory.empty() ||

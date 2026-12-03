@@ -1,0 +1,285 @@
+// Current-frame receiver-area density estimates on nested film cells. Each
+// impact deposits once. Each cell merges four children and reads at most four
+// parents, regardless of how large the optical footprint would have been.
+struct ImpactCell
+{
+    float3 position;
+    float area;
+    float3 normal;
+    uint owner;
+    // Film leaves use the squared visibility radius. Internal tent nodes store their receiving area integral.
+    float pixelRadius2OrTentArea;
+};
+
+static const uint mixedOwner = ~1u;
+static const float3 fluxLuma = float3(.2126f,.7152f,.0722f);
+RWStructuredBuffer<ImpactCell> impactCells;
+RWByteAddressBuffer pyramidMoments;
+#if SCANLINE_STATS
+RWByteAddressBuffer impactCounters;
+
+void countFlux(uint offset,float3 flux)
+{
+    float3 total = WaveActiveSum(flux);
+    if (WaveIsFirstLane())
+        [unroll] for (uint k=0u; k<3u; ++k) atomicFluxAdd(impactCounters,offset+4u*k,total[k]);
+}
+#endif
+cbuffer ImpactLayout
+{
+    uint2 selfDim, neighborDim;
+    uint selfOffset, neighborOffset;
+    uint hasParent, isFilm;
+};
+
+uint indexAt(uint2 p,uint2 dim,uint offset) { return offset+p.y*dim.x+p.x; }
+
+[numthreads(1,1,1)]
+void prepareImpacts()
+{
+    uint groups = (bandInputArgs.Load(4u)+63u)/64u;
+    bandDispatchArgs.Store3(0u,uint3(min(groups,4096u),(groups+4095u)/4096u,1u));
+}
+
+[numthreads(8,8,1)]
+void initImpactCells(uint3 id : SV_DispatchThreadID)
+{
+    if (any(id.xy>=screenDim)) return;
+    ImpactCell cell = {};
+    cell.owner = kInvalidInstance;
+    float4 normal = receiverNormal[id.xy];
+    float3 p = receiverPosition[id.xy].xyz;
+    float3 ray = cameraRay(float2(id.xy)+.5f);
+    float3 dx = cameraU/float(screenDim.x), dy = cameraV/float(screenDim.y);
+    float denominator = dot(ray,normal.xyz);
+    if (normal.w>0.f && abs(denominator)>abs(dot(dx,normal.xyz))+abs(dot(dy,normal.xyz))+1e-6f)
+    {
+        cell.owner = receiverSurface[id.xy].x;
+        cell.position = p;
+        cell.normal = normal.xyz;
+        float h = dot(p-cameraPosition,normal.xyz);
+        float radius2 = 0.f;
+        float3 corners[4];
+        [unroll] for (uint i=0u; i<4u; ++i)
+        {
+            float3 corner = ray+((i&1u) ? dx : -dx)+((i&2u) ? dy : -dy);
+            float3 d = h*(corner/dot(corner,normal.xyz)-ray/denominator);
+            corners[i] = d;
+            radius2 = max(radius2,dot(d,d));
+        }
+        cell.area = .5f*length(cross(corners[3]-corners[0],corners[2]-corners[1]));
+        float radius = sqrt(radius2)+1.f/planeCellScale;
+        cell.pixelRadius2OrTentArea = radius*radius;
+        if (!(cell.area>0.f) || !isfinite(cell.area))
+        {
+            cell.owner = kInvalidInstance;
+            cell.area = 0.f;
+        }
+    }
+    impactCells[pixelIndex(id.xy)] = cell;
+}
+
+[numthreads(64,1,1)]
+void binImpacts(uint3 group : SV_GroupID,uint lane : SV_GroupIndex)
+{
+    uint id = (group.y*4096u+group.x)*64u+lane;
+    if (id >= bandInputArgs.Load(4u)) return;
+    CausticBeamRecord beam = beams[id];
+    float4 c = mul(viewProj,float4(beam.center,1.f));
+    if (c.z<=0.f || c.z>=c.w) return;
+    float2 film = (c.xy/c.w*float2(.5f,-.5f)+.5f)*float2(screenDim);
+    if (any(film<0.f) || any(film>=float2(screenDim))) return;
+    uint pixel = pixelIndex(uint2(film));
+    ImpactCell cell = impactCells[pixel];
+    float3 delta = beam.center-cell.position;
+    if (cell.owner!=beam.instanceID || dot(beam.normal,cameraPosition-beam.center)<=0.f ||
+        dot(beam.normal,cell.normal)<=0.f || dot(delta,delta)>cell.pixelRadius2OrTentArea) return;
+    float power = dot(beam.flux,fluxLuma);
+    float4 moment = float4(beam.flux,power*power);
+    uint address = 32u*pixel+16u*(pathFolds[id]&1u);
+    [unroll] for (uint k=0u; k<4u; ++k) atomicFluxAdd(pyramidMoments,address+4u*k,moment[k]);
+#if SCANLINE_STATS
+    uint count = WaveActiveCountBits(true);
+    if (WaveIsFirstLane()) impactCounters.InterlockedAdd(0u,count);
+    countFlux(4u,beam.flux);
+#endif
+}
+
+bool sameSheet(ImpactCell a,ImpactCell b)
+{
+    if (a.owner!=b.owner || dot(a.normal,b.normal)<=0.f) return false;
+    // The normal displacement of a chord on a smooth bend scales with the
+    // angle between tangent planes. Parallel, separated sheets fail this test.
+    float3 d = b.position-a.position;
+    float tolerance = length(d)*length(cross(a.normal,b.normal))+1.f/planeCellScale;
+    return max(abs(dot(d,a.normal)),abs(dot(d,b.normal))) <= tolerance;
+}
+
+float2 impactTrust(float4 a,float4 b)
+{
+    float2 power = float2(dot(a.xyz,fluxLuma),dot(b.xyz,fluxLuma));
+    return smoothstep(8.f,32.f,power*power/max(float2(a.w,b.w),float2(1e-30f)));
+}
+
+#if SCREEN_TENT_PYRAMID
+// The same finite tent stencil is used in the source normalization and in the gather.
+float childTentWeight(uint2 parent,uint2 child,ImpactCell coarse,ImpactCell fine)
+{
+    if (coarse.owner!=fine.owner || (!all(child/2u==parent) && !sameSheet(coarse,fine))) return 0.f;
+    int2 delta = int2(child)-2*int2(parent);
+    float2 weight = 1.f-.5f*abs(float2(delta)-.5f);
+    return weight.x*weight.y;
+}
+#endif
+
+[numthreads(8,8,1)]
+void mergeImpactCells(uint3 id : SV_DispatchThreadID)
+{
+    if (any(id.xy>=selfDim)) return;
+    ImpactCell merged = {}, anchor = {};
+    merged.owner = kInvalidInstance;
+    float4 a=0.f,b=0.f;
+    [unroll] for (uint i=0u; i<4u; ++i)
+    {
+        uint2 p = id.xy*2u+uint2(i&1u,i>>1u);
+        if (any(p>=neighborDim)) continue;
+        uint index = indexAt(p,neighborDim,neighborOffset);
+        ImpactCell child = impactCells[index];
+        if (child.owner==kInvalidInstance) continue;
+        if (child.owner==mixedOwner || (merged.area>0.f && !sameSheet(anchor,child)))
+        {
+            merged.owner = mixedOwner;
+            break;
+        }
+        if (merged.area==0.f) anchor = child;
+        merged.owner = child.owner;
+        merged.area += child.area;
+        merged.position += child.position*child.area;
+        merged.normal += child.normal*child.area;
+        float4 childA = asfloat(pyramidMoments.Load4(32u*index));
+        float4 childB = asfloat(pyramidMoments.Load4(32u*index+16u));
+#if SCREEN_RESIDUAL_PYRAMID
+        // Only unresolved flux can be spent at a coarser level. A common
+        // multiplier on all powers scales their second moment quadratically.
+        float2 remainder = 1.f-impactTrust(childA,childB).yx;
+        childA *= float4(remainder.xxx,remainder.x*remainder.x);
+        childB *= float4(remainder.yyy,remainder.y*remainder.y);
+#endif
+        a += childA;
+        b += childB;
+    }
+    uint index = indexAt(id.xy,selfDim,selfOffset);
+    if (merged.owner!=kInvalidInstance && merged.owner!=mixedOwner)
+    {
+        merged.position /= merged.area;
+        merged.normal = normalize(merged.normal);
+#if SCREEN_TENT_PYRAMID
+        // The four direct children each have weight (3/4)^2. Only the outer ring needs a new read.
+        merged.pixelRadius2OrTentArea = .5625f*merged.area;
+        [unroll] for (int y=-1; y<=2; ++y)
+            [unroll] for (int x=-1; x<=2; ++x)
+            {
+                if (x>=0 && x<=1 && y>=0 && y<=1) continue;
+                int2 p = 2*int2(id.xy)+int2(x,y);
+                if (any(p<0) || any(p>=int2(neighborDim))) continue;
+                ImpactCell child = impactCells[indexAt(uint2(p),neighborDim,neighborOffset)];
+                merged.pixelRadius2OrTentArea += child.area*childTentWeight(id.xy,uint2(p),merged,child);
+            }
+#endif
+    }
+    impactCells[index] = merged;
+    pyramidMoments.Store4(32u*index,asuint(a));
+    pyramidMoments.Store4(32u*index+16u,asuint(b));
+}
+
+[numthreads(8,8,1)]
+void resolveImpactCells(uint3 id : SV_DispatchThreadID)
+{
+    if (any(id.xy>=selfDim)) return;
+    uint index = indexAt(id.xy,selfDim,selfOffset);
+    ImpactCell self = impactCells[index];
+    if (self.owner==kInvalidInstance || self.owner==mixedOwner)
+    {
+        if (isFilm!=0u) outputFlux[id.xy] = 0.f;
+        return;
+    }
+    float4 a = asfloat(pyramidMoments.Load4(32u*index));
+    float4 b = asfloat(pyramidMoments.Load4(32u*index+16u));
+    float2 trust = impactTrust(a,b);
+    float3 estimateA=a.xyz/self.area,estimateB=b.xyz/self.area;
+#if SCREEN_RESIDUAL_PYRAMID
+    // Only the enclosing parent collected this child's remainder. At a mixed
+    // boundary the child starts a new tree and keeps its whole balance.
+    if (hasParent!=0u)
+    {
+        uint parent = indexAt(id.xy/2u,neighborDim,neighborOffset);
+        uint owner = impactCells[parent].owner;
+        if (owner!=mixedOwner && owner!=kInvalidInstance)
+        {
+            estimateA *= trust.y;
+            estimateB *= trust.x;
+#if !SCREEN_TENT_PYRAMID
+            estimateA += asfloat(pyramidMoments.Load3(32u*parent));
+            estimateB += asfloat(pyramidMoments.Load3(32u*parent+16u));
+#endif
+        }
+#if SCREEN_TENT_PYRAMID
+        int2 low = int2(floor((float2(id.xy)+.5f)*.5f-.5f));
+        [unroll] for (uint i=0u; i<4u; ++i)
+        {
+            int2 p = low+int2(i&1u,i>>1u);
+            if (any(p<0) || any(p>=int2(neighborDim))) continue;
+            uint source = indexAt(uint2(p),neighborDim,neighborOffset);
+            float share = childTentWeight(uint2(p),id.xy,impactCells[source],self);
+            if (share<=0.f) continue;
+            estimateA += share*asfloat(pyramidMoments.Load3(32u*source));
+            estimateB += share*asfloat(pyramidMoments.Load3(32u*source+16u));
+        }
+#endif
+    }
+#else
+    if (hasParent!=0u && any(trust<1.f))
+    {
+        float2 grid = (float2(id.xy)+.5f)*.5f-.5f;
+        int2 low = int2(floor(grid));
+        float2 blend = frac(grid);
+        float3 coarseA=0.f,coarseB=0.f;
+        float total=0.f;
+        [unroll] for (uint i=0u; i<4u; ++i)
+        {
+            int2 p = low+int2(i&1u,i>>1u);
+            if (any(p<0) || any(p>=int2(neighborDim))) continue;
+            uint parent = indexAt(uint2(p),neighborDim,neighborOffset);
+            if (!sameSheet(self,impactCells[parent])) continue;
+            float weight = ((i&1u) ? blend.x : 1.f-blend.x)*((i&2u) ? blend.y : 1.f-blend.y);
+            coarseA += weight*asfloat(pyramidMoments.Load3(32u*parent));
+            coarseB += weight*asfloat(pyramidMoments.Load3(32u*parent+16u));
+            total += weight;
+        }
+        if (total>0.f)
+        {
+            // Estimate each fold's bandwidth from the other fold at this cell.
+            estimateA = lerp(coarseA/total,estimateA,trust.y);
+            estimateB = lerp(coarseB/total,estimateB,trust.x);
+        }
+    }
+#endif
+    if (isFilm!=0u)
+    {
+        outputFlux[id.xy] = float4(estimateA+estimateB,0.f);
+#if SCANLINE_STATS
+        countFlux(16u,(estimateA+estimateB)*self.area);
+#endif
+    }
+    else
+    {
+#if SCREEN_TENT_PYRAMID
+        // Integrating the outgoing density over compatible child areas recovers exactly this cell's flux.
+        float normalization = self.area/self.pixelRadius2OrTentArea;
+        estimateA *= normalization;
+        estimateB *= normalization;
+#endif
+        pyramidMoments.Store3(32u*index,asuint(estimateA));
+        pyramidMoments.Store3(32u*index+16u,asuint(estimateB));
+    }
+}

@@ -20,6 +20,8 @@
 // 只保存本帧缺失表面的有界 8x8 接收块；不缓存光照或重建邻域颜色。
 static const uint kBoundaryLanes = HRENDER_SURFACE_BOUNDARY>=3 ? 8u : 4u;
 static const uint kBoundaryWorldLanes = 8u;
+// The first 20 bytes contain the indirect draw and the requested beam count.
+static const uint kNarrowDepositFlagOffset = 20u;
 #if HRENDER_INDEXED_BOUNDARY_DEPOSITS
 // 0 代表空槽。碰撞只会多做一次后续几何校验。
 uint boundaryInstanceKey(uint instanceID) { return 1u + instanceID % 255u; }

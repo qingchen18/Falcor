@@ -104,6 +104,12 @@ float3 cameraRay(float2 pixelCenter)
 #if SCREEN_BANDS
 #include "ScreenFootprintBands.slangh"
 #endif
+#if SCREEN_IMPACT_PYRAMID
+#include "ScreenImpactPyramid.slangh"
+#endif
+#if SCREEN_LINE_PYRAMID
+#include "ScaleSpaceLinePyramid.slangh"
+#endif
 
 [numthreads(kScanWidth, 1, 1)]
 [WaveSize(32)]

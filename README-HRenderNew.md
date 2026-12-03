@@ -46,7 +46,14 @@ to load a procedural [caustic benchmark](data/HRender/scenes/caustic-benchmarks/
 `Start-HRender-SSPM-Scatter.bat` launches the optional fast accumulation path on NVIDIA D3D12.
 See the [surface scatter review](docs/review/SSPM-Surface-Scatter-Review.md) for the window
 measurements, image comparisons and motion checks. `Start-HRender-SSPM-Paper.bat` opens the
-current [screen-space caustics prototype](docs/review/SSPM-Screen-Footprint-Bands.md).
+[real-time screen-space receiver field](docs/review/SSPM-Receiver-Selection.md) for Cornell, Lens and RingMixed.
+Use `-Mode DenseField` to reproduce the [previous receiver-field release](docs/review/SSPM-Receiver-Realtime.md).
+Use `-Scene RingMixed` to open the two-light ring or `-Mode Screen` for the
+[earlier screen-space estimator](docs/review/SSPM-Screen-Footprint-Bands.md).
+`-Mode ImpactDensity` blends visible photon impacts with optical footprints. `-Mode ResidualPyramid`
+distributes the remaining flux through a screen-space hierarchy. See the [reference images and moving-window measurements](docs/review/SSPM-Visible-Impacts.md).
+`-Mode OpticalSpans` evaluates wide projected caustics along screen rows or columns. The
+[optical-interval study](docs/review/SSPM-Optical-Spans.md) compares the same footprints, moving frame times and public refraction scene.
 Use `-Scene Lens` for the focused caustic or `-Mode A` for the previous
 [fixed-budget estimator](docs/review/SSPM-Paper-GPU-Prototype.md). SMS and Plane retain their earlier preset.
 `Start-HRender-SSPM-RGB-Caustics.bat` opens RingMixed with the experimental RGB caustic field.

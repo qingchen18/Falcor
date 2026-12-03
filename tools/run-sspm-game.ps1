@@ -15,6 +15,7 @@ param(
     [switch]$GlobalPageHalo,
     [switch]$PlanarGlobal,
     [switch]$DefaultPlanarGlobal,
+    [switch]$ScaleSpaceLinePyramid,
     [switch]$NativeScatter,
     [switch]$RgbCaustics,
     [ValidateSet('Balanced', 'Fast', 'Reference')][string]$PhotonSampling = 'Balanced',
@@ -25,8 +26,9 @@ param(
     [ValidateRange(1, 64)][int]$MaxBounces = 10,
     [ValidateRange(0, 2)][int]$StatisticsMode = 1,
     [ValidateRange(1, 16000000)][int]$PhotonCount = 3000000,
-    [ValidateSet('Default', 'Lens', 'Ring', 'RingMixed', 'Pool')][string]$Scene = 'Default',
+    [ValidateSet('Default', 'Lens', 'Curved', 'Ring', 'RingMixed', 'Pool')][string]$Scene = 'Default',
     [ValidateRange(0, 100000000)][int]$FrameLimit = 0,
+    [switch]$Headless,
     [string]$Report = ''
 )
 $ErrorActionPreference = 'Stop'
@@ -58,6 +60,12 @@ if ($PlanarGlobal) {
     if (!$PSBoundParameters.ContainsKey('FieldResolution')) { $FieldResolution = 256 }
     $FractionalFieldCoverage = $RefractedGlobalSupport = $GlobalPageHalo = $true
 }
+if ($ScaleSpaceLinePyramid) {
+    if (!$EfficientWorld -or $Estimate -ne 'NearField' -or $Transport -ne 'Consistent' -or $SurfaceFluxField) {
+        throw 'SS-LPM requires NearField, Consistent transport and G world footprints without SurfaceFluxField.'
+    }
+    $RefractedGlobalSupport = $GlobalPageHalo = $true
+}
 if (($NativeScatter -or $RgbCaustics) -and !$PlanarGlobal) { throw 'Native scatter and RGB caustics require Planar Global.' }
 if ($RgbCaustics -and !$PSBoundParameters.ContainsKey('Scene')) { $Scene = 'RingMixed' }
 if ($FractionalFieldCoverage -and !$SurfaceFluxField) { throw 'Fractional coverage requires the surface flux field.' }
@@ -85,7 +93,7 @@ if ($Estimate -in @('ViewStability', 'ViewQuality', 'NearField') -and !$PSBoundP
 if ($SmoothGlobal -and $Estimate -notin @('SurfaceFlux', 'SurfaceBoundary', 'ViewStability', 'ViewQuality', 'NearField')) { throw 'Smooth Global requires a surface-flux estimate.' }
 $scenePath = Join-Path $projectRoot ('data/HRender/scenes/water-caustic/' + $sceneName)
 if ($Scene -ne 'Default') {
-    $benchmarkScenes = @{ Lens = 'lens-focus.pyscene'; Ring = 'glass-ring.pyscene'; RingMixed = 'glass-ring-mixed.pyscene'; Pool = 'courtyard-pool.pyscene' }
+    $benchmarkScenes = @{ Lens = 'lens-focus.pyscene'; Curved = 'colored-lens-curved-receiver.pyscene'; Ring = 'glass-ring.pyscene'; RingMixed = 'glass-ring-mixed.pyscene'; Pool = 'courtyard-pool.pyscene' }
     $scenePath = Join-Path $projectRoot ('data/HRender/scenes/caustic-benchmarks/' + $benchmarkScenes[$Scene])
 }
 $applicationOptions = @('--renderer', 'sspm-game', '--game-camera-policy', $cameraPolicy,
@@ -109,6 +117,10 @@ if ($PlanarGlobal) {
     $applicationOptions += @('--game-flux-field-mode', $fieldMode, '--game-terminal-flux-field', '--game-photon-split-depth', '6',
         '--game-photon-work-mode', $workMode, '--game-cache-receiver-geometry')
 }
+if ($ScaleSpaceLinePyramid) {
+    $applicationOptions += @('--game-caustic-scanline', '48', '--game-photon-split-depth', '6',
+        '--game-photon-work-mode', '3376', '--game-cache-receiver-geometry')
+}
 if ($SurfaceGlobal) { $applicationOptions += '--game-surface-global' }
 if ($CausticFootprint) { $applicationOptions += '--game-caustic-footprint' }
 if ($ReferenceAlignment) { $applicationOptions += @('--game-reference-alignment', '3') }
@@ -123,6 +135,7 @@ if ($Estimate -eq 'NearField') { $applicationOptions += @('--game-surface-bounda
 if ($CutawayCamera) { $applicationOptions += '--game-cutaway-camera' }
 if ($SmoothGlobal) { $applicationOptions += '--game-smooth-global' }
 if ($FrameLimit -gt 0) { $applicationOptions += @('--frames', [string]$FrameLimit) }
+if ($Headless) { $applicationOptions += '--headless' }
 if ($Report) { $applicationOptions += @('--report', [IO.Path]::GetFullPath($Report)) }
 Push-Location $runtime
 try { & $exe @applicationOptions; $result = $LASTEXITCODE } finally { Pop-Location }

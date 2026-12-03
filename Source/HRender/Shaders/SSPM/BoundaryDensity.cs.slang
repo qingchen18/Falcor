@@ -107,7 +107,11 @@ void main(uint3 tid:SV_GroupThreadID,uint3 gid:SV_GroupID)
     if(page>=min(capacity,gBoundaryAllocator[0])) return;
     BoundaryPatch patch=gBoundaryPatches[page];
 #if HRENDER_PLANAR_GLOBAL
+#if HRENDER_SSLPM_CAUSTIC
+    if (globalAtlasSupports(patch.instanceID)) return;
+#elif HRENDER_FULL_TERMINAL_FIELD
     if (globalAtlasSupports(patch.instanceID) && gFieldState.Load(76u) != 0u) return;
+#endif
 #endif
     bool world=boundaryWorldPatch(patch,screenDim);
 #if HRENDER_BOUNDARY_DOMAIN == 1

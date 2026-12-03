@@ -10,3 +10,8 @@ struct CausticBeamRecord
 #endif
     float3 normal, flux;
 };
+
+struct ProjectedCausticBeam
+{
+    float4 center, major, minor;
+};

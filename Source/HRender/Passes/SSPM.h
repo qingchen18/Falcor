@@ -201,6 +201,7 @@ private:
     Falcor::ref<Falcor::ComputePass> mpPoolGlobal;
     Falcor::ref<Falcor::Buffer> mpGlobalPageFluxArea;
     Falcor::ref<Falcor::Buffer> mpBeamRecords, mpBeamDrawArgs;
+    Falcor::ref<Falcor::Buffer> mpFilmBeams, mpPathFolds;
     Falcor::ref<Falcor::ComputePass> mpPrepareBeamDraw;
     Falcor::ref<Falcor::ComputePass> mpReplayTerminalCaustics;
     std::unique_ptr<StructuredCaustics> mpStructuredCaustics;

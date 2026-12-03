@@ -1,0 +1,1350 @@
+{
+  "candidate": "receiver-field8",
+  "photonCount": 2600000,
+  "resolution": [
+    1920,
+    1080
+  ],
+  "maxBounces": 24,
+  "history": false,
+  "imageDenoising": false,
+  "workMode": 48,
+  "splitDepth": 6,
+  "roulette": 3,
+  "executableSha256": "18b2156d303a584b33684390b74a4bfaa2bbcc0cb5e1d11a853ae320b0600474",
+  "shaderSha256": {
+    "ScreenFootprintGroups.slangh": "eec78b2dce6b67debb1cfa615b388d5bb3cac9e4a32f5a71e454d2c5eafc58f1",
+    "ScreenFootprintTiles.slangh": "d6200aa18740a7a0c1aa687b27ccb390ae8291baebdd0f3de95f1da2007b202d",
+    "ScreenFootprintBands.slangh": "5fae4d2a26c6674fddadef33ce84dbee21096d28afda1a4802205c54ff632438",
+    "ScreenFootprintCells.slangh": "6e839d3a94739663680382e57029d6aed3c33b470577ce66b192c3c5e7b82837",
+    "CausticBeamRecord.slangh": "6e42c09dcac8b9d73fcd1735578046e1d7b54de5520302b5ee6dcfa03eb4787b",
+    "Generate.rt.slang": "00a6f3e19bc3c631e032515295045ddfda93bc3caa28527a4e7ae98eb85e0899",
+    "WorldFootprint.slangh": "c915dfe6b1e019692d6af71a0a982090506e367ddbbb0d8079b41c33b681f83e",
+    "ScreenImpactPyramid.slangh": "884f9bb01f9fd18c194feab39c8d59413f71d6b80b9d3f15a2e663c121a0dcf0",
+    "ScreenOpticalSpans.slangh": "1f7ff1d3b3ef962732c2dc68c2a2b6ccdd2f1c3dea0982a3358cccdd51b91456",
+    "ScreenReceiverField.slangh": "a039566a7a81a8e155a2a74db0a08baa9dfb6d35241f8c4b3515c1a0868cb50a",
+    "Boundary.slangh": "884fbe556ee310c6c08af4809af67b02aab0ee889e901b2b7474ef1e00906523",
+    "SplitSplat.cs.slang": "5e0b9d2920ab4110c0ca2acdfb39a5906e1922cd8ef2ead98f74b20d89b0f113"
+  },
+  "environment": [
+    {
+      "capturedAt": "2026-12-01T18:38:36.430201+08:00",
+      "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 596.36, 2 %, 1410 MiB, P8, 2.54 W",
+      "silverPinesRunning": false,
+      "clocksLocked": false
+    },
+    {
+      "capturedAt": "2026-12-01T18:42:42.956780+08:00",
+      "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 596.36, 0 %, 1410 MiB, P3, 16.57 W",
+      "silverPinesRunning": false,
+      "clocksLocked": false
+    }
+  ],
+  "windows": {
+    "front-1-1337": {
+      "held-out-hits": [
+        {
+          "p50": 32.42000000318512,
+          "p95": 34.08473000454251,
+          "p99": 34.51838598703034,
+          "sampleCount": 95
+        },
+        {
+          "p50": 32.86629999638535,
+          "p95": 37.4176399956923,
+          "p99": 37.84362800011877,
+          "sampleCount": 95
+        }
+      ],
+      "receiver-field8": [
+        {
+          "p50": 29.384199995547533,
+          "p95": 31.4942300086841,
+          "p99": 31.858273994293995,
+          "sampleCount": 95
+        },
+        {
+          "p50": 29.540899995481595,
+          "p95": 31.135149992769584,
+          "p99": 31.54400201223325,
+          "sampleCount": 95
+        }
+      ]
+    },
+    "ring-mixed-1-1337": {
+      "held-out-hits": [
+        {
+          "p50": 32.06920000957325,
+          "p95": 34.1078400000697,
+          "p99": 34.54188000410795,
+          "sampleCount": 95
+        },
+        {
+          "p50": 31.686800008174032,
+          "p95": 34.376489990972914,
+          "p99": 34.77660400734749,
+          "sampleCount": 95
+        }
+      ],
+      "receiver-field8": [
+        {
+          "p50": 28.849099995568395,
+          "p95": 30.10084999841638,
+          "p99": 30.44067400507629,
+          "sampleCount": 95
+        },
+        {
+          "p50": 28.98289999575354,
+          "p95": 30.18295999208931,
+          "p99": 30.36735399684403,
+          "sampleCount": 95
+        }
+      ]
+    }
+  },
+  "gpu": {
+    "front-1-1337": {
+      "held-out-hits": {
+        "pipeline": {
+          "p50": 31.68,
+          "p95": 32.445696,
+          "p99": 32.8185856
+        },
+        "reconstruction": {
+          "totalMs": {
+            "p50": 9.909247999999998,
+            "p95": 10.193408,
+            "p99": 10.431180799999998
+          },
+          "receiversAndClearMs": {
+            "p50": 0.877568,
+            "p95": 0.88832,
+            "p99": 0.8893951999999999
+          },
+          "scatterMs": {
+            "p50": 6.097408,
+            "p95": 6.336768,
+            "p99": 6.5579519999999984
+          },
+          "scanMs": {
+            "p50": 0.299008,
+            "p95": 0.306176,
+            "p99": 0.30832639999999994
+          },
+          "endpointMs": {
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0
+          },
+          "groupingMs": {
+            "p50": 2.672128,
+            "p95": 2.6815999999999995,
+            "p99": 2.68288
+          }
+        },
+        "traceDepositMs": 14.087167999999998,
+        "coarseDraws": 2208613,
+        "fullDraws": 8848,
+        "reconstructionBytes": 446924764
+      },
+      "receiver-field8": {
+        "pipeline": {
+          "p50": 28.311552,
+          "p95": 28.743423999999997,
+          "p99": 28.811263999999998
+        },
+        "reconstruction": {
+          "totalMs": {
+            "p50": 7.187968,
+            "p95": 7.313663999999999,
+            "p99": 7.3463296
+          },
+          "receiversAndClearMs": {
+            "p50": 0.912384,
+            "p95": 0.920576,
+            "p99": 0.9211391999999999
+          },
+          "scatterMs": {
+            "p50": 2.689536,
+            "p95": 2.7896319999999997,
+            "p99": 2.801408
+          },
+          "scanMs": {
+            "p50": 0.40243199999999996,
+            "p95": 0.411392,
+            "p99": 0.41221119999999994
+          },
+          "endpointMs": {
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0
+          },
+          "groupingMs": {
+            "p50": 3.21536,
+            "p95": 3.226368,
+            "p99": 3.2271872
+          }
+        },
+        "traceDepositMs": 13.997055999999999,
+        "coarseDraws": 897958,
+        "fullDraws": 7508,
+        "reconstructionBytes": 533011164
+      }
+    },
+    "ring-mixed-1-1337": {
+      "held-out-hits": {
+        "pipeline": {
+          "p50": 34.05824,
+          "p95": 34.182144,
+          "p99": 34.246707199999996
+        },
+        "reconstruction": {
+          "totalMs": {
+            "p50": 16.565759999999997,
+            "p95": 16.603136,
+            "p99": 16.648192
+          },
+          "receiversAndClearMs": {
+            "p50": 0.9728,
+            "p95": 0.9786879999999999,
+            "p99": 0.9832447999999999
+          },
+          "scatterMs": {
+            "p50": 11.559935999999999,
+            "p95": 11.638784,
+            "p99": 11.6518912
+          },
+          "scanMs": {
+            "p50": 0.717824,
+            "p95": 0.72448,
+            "p99": 0.7255552
+          },
+          "endpointMs": {
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0
+          },
+          "groupingMs": {
+            "p50": 3.315712,
+            "p95": 3.321856,
+            "p99": 3.3240064
+          }
+        },
+        "traceDepositMs": 10.189824,
+        "coarseDraws": 1981905,
+        "fullDraws": 4351,
+        "reconstructionBytes": 446924764
+      },
+      "receiver-field8": {
+        "pipeline": {
+          "p50": 29.733887999999997,
+          "p95": 30.212352,
+          "p99": 30.487807999999998
+        },
+        "reconstruction": {
+          "totalMs": {
+            "p50": 12.685824,
+            "p95": 12.922111999999998,
+            "p99": 13.072230399999999
+          },
+          "receiversAndClearMs": {
+            "p50": 1.006592,
+            "p95": 1.0127359999999999,
+            "p99": 1.015808
+          },
+          "scatterMs": {
+            "p50": 7.169023999999999,
+            "p95": 7.382016,
+            "p99": 7.559526399999999
+          },
+          "scanMs": {
+            "p50": 0.7956479999999999,
+            "p95": 0.80768,
+            "p99": 0.8177152
+          },
+          "endpointMs": {
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0
+          },
+          "groupingMs": {
+            "p50": 3.7186559999999997,
+            "p95": 3.7271039999999998,
+            "p99": 3.7279231999999998
+          }
+        },
+        "traceDepositMs": 10.208255999999999,
+        "coarseDraws": 876274,
+        "fullDraws": 4337,
+        "reconstructionBytes": 533011164
+      }
+    },
+    "near-1-1337": {
+      "held-out-hits": {
+        "pipeline": {
+          "p50": 22.55872,
+          "p95": 23.040768,
+          "p99": 23.213824
+        },
+        "reconstruction": {
+          "totalMs": {
+            "p50": 4.232704,
+            "p95": 4.342784,
+            "p99": 4.3708928
+          },
+          "receiversAndClearMs": {
+            "p50": 1.046528,
+            "p95": 1.054464,
+            "p99": 1.0596864
+          },
+          "scatterMs": {
+            "p50": 2.493952,
+            "p95": 2.5792,
+            "p99": 2.6208256
+          },
+          "scanMs": {
+            "p50": 0.42803199999999997,
+            "p95": 0.43289599999999995,
+            "p99": 0.436992
+          },
+          "endpointMs": {
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0
+          },
+          "groupingMs": {
+            "p50": 0.28672,
+            "p95": 0.289792,
+            "p99": 0.2903552
+          }
+        },
+        "traceDepositMs": 11.147776,
+        "coarseDraws": 235967,
+        "fullDraws": 2568,
+        "reconstructionBytes": 446924764
+      },
+      "receiver-field8": {
+        "pipeline": {
+          "p50": 23.381504,
+          "p95": 24.040703999999998,
+          "p99": 25.065779199999998
+        },
+        "reconstruction": {
+          "totalMs": {
+            "p50": 5.758976,
+            "p95": 5.87648,
+            "p99": 6.2916608
+          },
+          "receiversAndClearMs": {
+            "p50": 1.082368,
+            "p95": 1.1934719999999999,
+            "p99": 1.3099007999999999
+          },
+          "scatterMs": {
+            "p50": 2.516992,
+            "p95": 2.6106879999999997,
+            "p99": 2.637056
+          },
+          "scanMs": {
+            "p50": 0.560128,
+            "p95": 0.5808639999999999,
+            "p99": 0.6146048
+          },
+          "endpointMs": {
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0
+          },
+          "groupingMs": {
+            "p50": 1.594368,
+            "p95": 1.7003519999999999,
+            "p99": 1.8945024
+          }
+        },
+        "traceDepositMs": 11.227136,
+        "coarseDraws": 235964,
+        "fullDraws": 2568,
+        "reconstructionBytes": 533011164
+      }
+    }
+  },
+  "quality": {
+    "front-1-1337": {
+      "held-out-hits": {
+        "inputFingerprint": [
+          184472721671574019,
+          9258588222669575685
+        ],
+        "beams": 2072560
+      },
+      "receiver-field8": {
+        "inputFingerprint": [
+          184472721671574019,
+          9258588222669575685
+        ],
+        "beams": 2072560
+      },
+      "vsControl": {
+        "display": {
+          "relativeL2": 0.03904188796877861,
+          "controlMeanY": 0.17578943142324627,
+          "candidateMeanY": 0.17606655914128114,
+          "p95AbsDeltaY": 0.026521981362272014,
+          "newNearBlackPixels": 0
+        },
+        "flux": {
+          "relativeL2": 0.20708481967449188,
+          "controlMeanY": 0.6125792133388068,
+          "candidateMeanY": 0.6173172179209138,
+          "p95AbsDeltaY": 0.5205422736704344,
+          "newNearBlackPixels": 0
+        }
+      }
+    },
+    "ring-mixed-1-1337": {
+      "held-out-hits": {
+        "inputFingerprint": [
+          10867016981975643044,
+          12862583829970305036
+        ],
+        "beams": 1536053
+      },
+      "receiver-field8": {
+        "inputFingerprint": [
+          10867016981975643044,
+          12862583829970305036
+        ],
+        "beams": 1536053
+      },
+      "vsControl": {
+        "display": {
+          "relativeL2": 0.027251113206148148,
+          "controlMeanY": 0.22001654591421121,
+          "candidateMeanY": 0.22005946788993724,
+          "p95AbsDeltaY": 0.009541078866124113,
+          "newNearBlackPixels": 0
+        },
+        "flux": {
+          "relativeL2": 0.0801384374499321,
+          "controlMeanY": 0.3624267489690144,
+          "candidateMeanY": 0.3626322465173725,
+          "p95AbsDeltaY": 0.06384351032078268,
+          "newNearBlackPixels": 0
+        }
+      }
+    },
+    "near-1-1337": {
+      "held-out-hits": {
+        "offlineBox": {
+          "box": {
+            "relativeL2": 0.1191580593585968,
+            "controlMeanY": 0.6527846741773711,
+            "candidateMeanY": 0.6268281457943434,
+            "p95AbsDeltaY": 0.1643061415058373,
+            "newNearBlackPixels": 0
+          },
+          "wall": {
+            "relativeL2": 0.08726570010185242,
+            "controlMeanY": 0.3825215840644091,
+            "candidateMeanY": 0.3806236920489469,
+            "p95AbsDeltaY": 0.0563068515263498,
+            "newNearBlackPixels": 0
+          },
+          "floor": {
+            "relativeL2": 0.09557364881038666,
+            "controlMeanY": 0.6713331474652237,
+            "candidateMeanY": 0.6543414643628567,
+            "p95AbsDeltaY": 0.13107707522362474,
+            "newNearBlackPixels": 0
+          }
+        },
+        "offlineRoomFrame": {
+          "relativeL2": 0.1333320587873459,
+          "controlMeanY": 0.5048104653183879,
+          "candidateMeanY": 0.48891209071701874,
+          "p95AbsDeltaY": 0.1029915502369405,
+          "newNearBlackPixels": 0
+        },
+        "offlineBoxLarge": {
+          "relativeL2": 0.11875928193330765,
+          "controlMeanY": 0.6857844510079167,
+          "candidateMeanY": 0.6613946831476346,
+          "p95AbsDeltaY": 0.10274023904204362,
+          "newNearBlackPixels": 0,
+          "regionXYWH": [
+            540,
+            110,
+            680,
+            890
+          ]
+        },
+        "inputFingerprint": [
+          5114592415778021167,
+          10822512072199397673
+        ],
+        "beams": 186484
+      },
+      "receiver-field8": {
+        "offlineBox": {
+          "box": {
+            "relativeL2": 0.1191580593585968,
+            "controlMeanY": 0.6527846741773711,
+            "candidateMeanY": 0.626828145297279,
+            "p95AbsDeltaY": 0.1643061415058373,
+            "newNearBlackPixels": 0
+          },
+          "wall": {
+            "relativeL2": 0.08726540952920914,
+            "controlMeanY": 0.3825215840644091,
+            "candidateMeanY": 0.38062337612430214,
+            "p95AbsDeltaY": 0.05630614628061652,
+            "newNearBlackPixels": 0
+          },
+          "floor": {
+            "relativeL2": 0.09565140306949615,
+            "controlMeanY": 0.6713331474652237,
+            "candidateMeanY": 0.654230426487539,
+            "p95AbsDeltaY": 0.13113847628563638,
+            "newNearBlackPixels": 0
+          }
+        },
+        "offlineRoomFrame": {
+          "relativeL2": 0.1336500644683838,
+          "controlMeanY": 0.5048104653183879,
+          "candidateMeanY": 0.48901197612430924,
+          "p95AbsDeltaY": 0.10290717899411908,
+          "newNearBlackPixels": 0
+        },
+        "offlineBoxLarge": {
+          "relativeL2": 0.11875928193330765,
+          "controlMeanY": 0.6857844510079167,
+          "candidateMeanY": 0.6613946832895661,
+          "p95AbsDeltaY": 0.10274023904204362,
+          "newNearBlackPixels": 0,
+          "regionXYWH": [
+            540,
+            110,
+            680,
+            890
+          ]
+        },
+        "inputFingerprint": [
+          5114592415778021167,
+          10822512072199397673
+        ],
+        "beams": 186484
+      },
+      "vsControl": {
+        "display": {
+          "relativeL2": 0.008330073207616806,
+          "controlMeanY": 0.48891209071701874,
+          "candidateMeanY": 0.48901197612430924,
+          "p95AbsDeltaY": 0.000256655170805783,
+          "newNearBlackPixels": 0
+        },
+        "flux": {
+          "relativeL2": 0.023695791140198708,
+          "controlMeanY": 0.7979175158616931,
+          "candidateMeanY": 0.7983778965450387,
+          "p95AbsDeltaY": 0.0019992649555206077,
+          "newNearBlackPixels": 0
+        }
+      }
+    },
+    "lens-1-1337": {
+      "held-out-hits": {
+        "offlineProbe": {
+          "relativeL2": 0.01754177493879965,
+          "spp": 32768,
+          "meanYOverReference": 0.9995331876753529
+        },
+        "offlineFocus": {
+          "relativeL2": 0.02024606045842374,
+          "controlMeanY": 5.288073301872057,
+          "candidateMeanY": 5.283125825677926,
+          "p95AbsDeltaY": 0.4066706597805027,
+          "newNearBlackPixels": 0
+        },
+        "inputFingerprint": [
+          12365623288209359622,
+          1351282068682774296
+        ],
+        "beams": 1657893,
+        "focusShape": {
+          "reference": {
+            "peakY": 1149.033935546875,
+            "pixelsAboveReferenceHalfPeak": 2,
+            "centerXY": [
+              61.50166789407042,
+              52.0
+            ],
+            "peakXY": [
+              62,
+              52
+            ],
+            "fwhmXYInPixels": [
+              2.685332146781832,
+              1.5441464969310843
+            ]
+          },
+          "candidate": {
+            "peakY": 1163.6080145996093,
+            "pixelsAboveReferenceHalfPeak": 2,
+            "centerXY": [
+              61.49050886919235,
+              52.0
+            ],
+            "peakXY": [
+              61,
+              52
+            ],
+            "fwhmXYInPixels": [
+              2.6617457006571,
+              1.5286936874089534
+            ]
+          }
+        }
+      },
+      "receiver-field8": {
+        "offlineProbe": {
+          "relativeL2": 0.017571308765066473,
+          "spp": 32768,
+          "meanYOverReference": 1.000974060384203
+        },
+        "offlineFocus": {
+          "relativeL2": 0.02041975626154258,
+          "controlMeanY": 5.288073301872057,
+          "candidateMeanY": 5.279814819899103,
+          "p95AbsDeltaY": 0.4378671050071744,
+          "newNearBlackPixels": 0
+        },
+        "inputFingerprint": [
+          12365623288209359622,
+          1351282068682774296
+        ],
+        "beams": 1657893,
+        "focusShape": {
+          "reference": {
+            "peakY": 1149.033935546875,
+            "pixelsAboveReferenceHalfPeak": 2,
+            "centerXY": [
+              61.50166789407042,
+              52.0
+            ],
+            "peakXY": [
+              62,
+              52
+            ],
+            "fwhmXYInPixels": [
+              2.685332146781832,
+              1.5441464969310843
+            ]
+          },
+          "candidate": {
+            "peakY": 1163.534423828125,
+            "pixelsAboveReferenceHalfPeak": 2,
+            "centerXY": [
+              61.4904995659049,
+              51.99999999999999
+            ],
+            "peakXY": [
+              61,
+              52
+            ],
+            "fwhmXYInPixels": [
+              2.6618508348806458,
+              1.52875666068433
+            ]
+          }
+        }
+      },
+      "vsControl": {
+        "display": {
+          "relativeL2": 0.002329994225874543,
+          "controlMeanY": 0.1269151872619693,
+          "candidateMeanY": 0.12691642634942368,
+          "p95AbsDeltaY": 0.0009626188315451142,
+          "newNearBlackPixels": 0
+        },
+        "flux": {
+          "relativeL2": 0.0023367656394839287,
+          "controlMeanY": 0.2080456676237181,
+          "candidateMeanY": 0.20805157048636028,
+          "p95AbsDeltaY": 0.005292776226997467,
+          "newNearBlackPixels": 0
+        }
+      }
+    },
+    "curved-1-1337": {
+      "held-out-hits": {
+        "offlineCurved": {
+          "relativeL2": 0.06308123603237528,
+          "controlMeanY": 0.16923997787666556,
+          "candidateMeanY": 0.16890036453579724,
+          "p95AbsDeltaY": 0.011052925458317623,
+          "newNearBlackPixels": 8,
+          "spp": 16384
+        },
+        "inputFingerprint": [
+          8823592101388728570,
+          5013711031147897756
+        ],
+        "beams": 1675652,
+        "sphereInterior": 0.0375372877964801
+      },
+      "receiver-field8": {
+        "offlineCurved": {
+          "relativeL2": 0.06308148714785823,
+          "controlMeanY": 0.16923997787666556,
+          "candidateMeanY": 0.16890458958423102,
+          "p95AbsDeltaY": 0.011064161030664097,
+          "newNearBlackPixels": 8,
+          "spp": 16384
+        },
+        "inputFingerprint": [
+          8823592101388728570,
+          5013711031147897756
+        ],
+        "beams": 1675652,
+        "sphereInterior": 0.03753766238410998
+      },
+      "vsControl": {
+        "display": {
+          "relativeL2": 0.00028295008814893663,
+          "controlMeanY": 0.09884998168054757,
+          "candidateMeanY": 0.09885027018429246,
+          "p95AbsDeltaY": 0.0,
+          "newNearBlackPixels": 0
+        },
+        "flux": {
+          "relativeL2": 1.3071804687569966e-06,
+          "controlMeanY": 0.10022043576885575,
+          "candidateMeanY": 0.10022043572213248,
+          "p95AbsDeltaY": 3.330409524548994e-10,
+          "newNearBlackPixels": 0
+        },
+        "curvedReceiver": {
+          "relativeL2": 0.00012604206858668476,
+          "controlMeanY": 0.16890036453579724,
+          "candidateMeanY": 0.16890458958423102,
+          "p95AbsDeltaY": 0.0,
+          "newNearBlackPixels": 0
+        }
+      }
+    },
+    "tilt-1-1337": {
+      "held-out-hits": {
+        "inputFingerprint": [
+          15660311191524290325,
+          17307274122445850101
+        ],
+        "beams": 1669499
+      },
+      "receiver-field8": {
+        "inputFingerprint": [
+          15660311191524290325,
+          17307274122445850101
+        ],
+        "beams": 1669499
+      },
+      "vsControl": {
+        "display": {
+          "relativeL2": 0.003402603091672063,
+          "controlMeanY": 0.10523428416918355,
+          "candidateMeanY": 0.10523509520632242,
+          "p95AbsDeltaY": 0.0003371702049858839,
+          "newNearBlackPixels": 0
+        },
+        "flux": {
+          "relativeL2": 0.003422240959480405,
+          "controlMeanY": 0.14575958263720665,
+          "candidateMeanY": 0.1457629989349723,
+          "p95AbsDeltaY": 0.0018081542472541108,
+          "newNearBlackPixels": 0
+        }
+      }
+    },
+    "near-1-58013": {
+      "held-out-hits": {
+        "offlineBox": {
+          "box": {
+            "relativeL2": 0.11692691594362259,
+            "controlMeanY": 0.6527846741773711,
+            "candidateMeanY": 0.6272435992475075,
+            "p95AbsDeltaY": 0.16068925623118863,
+            "newNearBlackPixels": 0
+          },
+          "wall": {
+            "relativeL2": 0.08313779532909393,
+            "controlMeanY": 0.3825215840644091,
+            "candidateMeanY": 0.3832473057708975,
+            "p95AbsDeltaY": 0.05157879547506566,
+            "newNearBlackPixels": 0
+          },
+          "floor": {
+            "relativeL2": 0.09563390910625458,
+            "controlMeanY": 0.6713331474652237,
+            "candidateMeanY": 0.6594197457370613,
+            "p95AbsDeltaY": 0.12958261856347314,
+            "newNearBlackPixels": 0
+          }
+        },
+        "offlineRoomFrame": {
+          "relativeL2": 0.13376496732234955,
+          "controlMeanY": 0.5048104653183879,
+          "candidateMeanY": 0.48993736092979945,
+          "p95AbsDeltaY": 0.10444161382019514,
+          "newNearBlackPixels": 0
+        },
+        "offlineBoxLarge": {
+          "relativeL2": 0.12052354216575623,
+          "controlMeanY": 0.6857844510079167,
+          "candidateMeanY": 0.6589347469304427,
+          "p95AbsDeltaY": 0.10245059893250445,
+          "newNearBlackPixels": 0,
+          "regionXYWH": [
+            540,
+            110,
+            680,
+            890
+          ]
+        },
+        "inputFingerprint": [
+          10871414679585865020,
+          9655618934496592398
+        ],
+        "beams": 186518
+      },
+      "receiver-field8": {
+        "offlineBox": {
+          "box": {
+            "relativeL2": 0.11692691594362259,
+            "controlMeanY": 0.6527846741773711,
+            "candidateMeanY": 0.6272435988960205,
+            "p95AbsDeltaY": 0.16068925623118863,
+            "newNearBlackPixels": 0
+          },
+          "wall": {
+            "relativeL2": 0.08313711732625961,
+            "controlMeanY": 0.3825215840644091,
+            "candidateMeanY": 0.38324454397294366,
+            "p95AbsDeltaY": 0.051575737905949326,
+            "newNearBlackPixels": 0
+          },
+          "floor": {
+            "relativeL2": 0.09557459503412247,
+            "controlMeanY": 0.6713331474652237,
+            "candidateMeanY": 0.6593586987897906,
+            "p95AbsDeltaY": 0.1290266314971447,
+            "newNearBlackPixels": 0
+          }
+        },
+        "offlineRoomFrame": {
+          "relativeL2": 0.13402163982391357,
+          "controlMeanY": 0.5048104653183879,
+          "candidateMeanY": 0.4900306037415366,
+          "p95AbsDeltaY": 0.10443752548396579,
+          "newNearBlackPixels": 0
+        },
+        "offlineBoxLarge": {
+          "relativeL2": 0.12052354216575623,
+          "controlMeanY": 0.6857844510079167,
+          "candidateMeanY": 0.6589347470471018,
+          "p95AbsDeltaY": 0.10245060317993143,
+          "newNearBlackPixels": 0,
+          "regionXYWH": [
+            540,
+            110,
+            680,
+            890
+          ]
+        },
+        "inputFingerprint": [
+          10871414679585865020,
+          9655618934496592398
+        ],
+        "beams": 186518
+      },
+      "vsControl": {
+        "display": {
+          "relativeL2": 0.007772085256874561,
+          "controlMeanY": 0.48993736092979945,
+          "candidateMeanY": 0.4900306037415366,
+          "p95AbsDeltaY": 0.00028996145009987765,
+          "newNearBlackPixels": 0
+        },
+        "flux": {
+          "relativeL2": 0.022910550236701965,
+          "controlMeanY": 0.7976903635810181,
+          "candidateMeanY": 0.7981306923509139,
+          "p95AbsDeltaY": 0.0019968241453171055,
+          "newNearBlackPixels": 0
+        }
+      }
+    },
+    "lens-1-58013": {
+      "held-out-hits": {
+        "offlineProbe": {
+          "relativeL2": 0.017541764410126795,
+          "spp": 32768,
+          "meanYOverReference": 0.999613708510402
+        },
+        "offlineFocus": {
+          "relativeL2": 0.020463253626012215,
+          "controlMeanY": 5.288073301872057,
+          "candidateMeanY": 5.282654500211579,
+          "p95AbsDeltaY": 0.41600698232650746,
+          "newNearBlackPixels": 0
+        },
+        "inputFingerprint": [
+          12119599221371794948,
+          3316556040506391080
+        ],
+        "beams": 1657489,
+        "focusShape": {
+          "reference": {
+            "peakY": 1149.033935546875,
+            "pixelsAboveReferenceHalfPeak": 2,
+            "centerXY": [
+              61.50166789407042,
+              52.0
+            ],
+            "peakXY": [
+              62,
+              52
+            ],
+            "fwhmXYInPixels": [
+              2.685332146781832,
+              1.5441464969310843
+            ]
+          },
+          "candidate": {
+            "peakY": 1164.8640224853516,
+            "pixelsAboveReferenceHalfPeak": 2,
+            "centerXY": [
+              61.490584158041926,
+              52.0
+            ],
+            "peakXY": [
+              61,
+              52
+            ],
+            "fwhmXYInPixels": [
+              2.661681334783964,
+              1.5274175040860811
+            ]
+          }
+        }
+      },
+      "receiver-field8": {
+        "offlineProbe": {
+          "relativeL2": 0.017556771939666076,
+          "spp": 32768,
+          "meanYOverReference": 1.00106381206794
+        },
+        "offlineFocus": {
+          "relativeL2": 0.020631326563494513,
+          "controlMeanY": 5.288073301872057,
+          "candidateMeanY": 5.279319100389127,
+          "p95AbsDeltaY": 0.44950893521308866,
+          "newNearBlackPixels": 0
+        },
+        "inputFingerprint": [
+          12119599221371794948,
+          3316556040506391080
+        ],
+        "beams": 1657489,
+        "focusShape": {
+          "reference": {
+            "peakY": 1149.033935546875,
+            "pixelsAboveReferenceHalfPeak": 2,
+            "centerXY": [
+              61.50166789407042,
+              52.0
+            ],
+            "peakXY": [
+              62,
+              52
+            ],
+            "fwhmXYInPixels": [
+              2.685332146781832,
+              1.5441464969310843
+            ]
+          },
+          "candidate": {
+            "peakY": 1164.8944091796875,
+            "pixelsAboveReferenceHalfPeak": 2,
+            "centerXY": [
+              61.49058574273297,
+              51.99999999999999
+            ],
+            "peakXY": [
+              61,
+              52
+            ],
+            "fwhmXYInPixels": [
+              2.6616375441644564,
+              1.527388902176959
+            ]
+          }
+        }
+      },
+      "vsControl": {
+        "display": {
+          "relativeL2": 0.002341102808713913,
+          "controlMeanY": 0.12690725903204056,
+          "candidateMeanY": 0.12690916127710106,
+          "p95AbsDeltaY": 0.0009548600763082463,
+          "newNearBlackPixels": 0
+        },
+        "flux": {
+          "relativeL2": 0.002347891451790929,
+          "controlMeanY": 0.20802918797508846,
+          "candidateMeanY": 0.2080387776182044,
+          "p95AbsDeltaY": 0.005248251557350242,
+          "newNearBlackPixels": 0
+        }
+      }
+    }
+  },
+  "boxReferenceSha256": "8099ee596c779a62c7d262ab5ca88d5fcb06c531638cb0a5a7b9e16a3ea21b9e",
+  "bothScenesBothRunsWithinBudget": true,
+  "motion": {
+    "box": {
+      "samplesSha256": "29e35a18ee44ba433b13f8ca29e106be1d197e9d05e6efd6f206f9596618cd9f",
+      "methods": {
+        "held-out-hits": {
+          "luminanceP95": 0.0037132844406366334,
+          "chromaP95": 0.00017712402255846567
+        },
+        "receiver-field8": {
+          "luminanceP95": 0.0037132868075370772,
+          "chromaP95": 0.00017709539233677076
+        }
+      },
+      "points": 64
+    },
+    "wall": {
+      "samplesSha256": "4693fdb2a7c32202d41e4970fbdf5e9d58de04d79d727b96fd921759a420d0f2",
+      "methods": {
+        "held-out-hits": {
+          "luminanceP95": 0.001813504758179187,
+          "chromaP95": 0.0001224370659301521
+        },
+        "receiver-field8": {
+          "luminanceP95": 0.0018135067884623999,
+          "chromaP95": 0.0001223959929930617
+        }
+      },
+      "points": 3024
+    },
+    "floor": {
+      "samplesSha256": "090a11c0524de8f3a6499c416bf24d6f5926a18ff6313d08b657daa4975d4f09",
+      "methods": {
+        "held-out-hits": {
+          "luminanceP95": 0.004132993793785572,
+          "chromaP95": 0.00020820086048163507
+        },
+        "receiver-field8": {
+          "luminanceP95": 0.004145900330245494,
+          "chromaP95": 0.0002089074690732663
+        }
+      },
+      "points": 264
+    }
+  },
+  "heldCameraP95": {
+    "box": {
+      "held-out-hits": [
+        1.4089214278589765e-08,
+        2.324936662079224e-08,
+        1.4213908755555943e-08
+      ],
+      "receiver-field8": [
+        3.7633496752231745e-08,
+        2.2400340515815726e-08,
+        4.120032879861845e-08
+      ]
+    },
+    "wall": {
+      "held-out-hits": [
+        1.8576793325841834e-08,
+        1.9943004522793288e-08,
+        1.89813831957819e-08
+      ],
+      "receiver-field8": [
+        2.291648554253455e-08,
+        1.9853795443780517e-08,
+        1.977314036116784e-08
+      ]
+    },
+    "floor": {
+      "held-out-hits": [
+        3.19868708187343e-08,
+        3.7972557748178193e-08,
+        3.918553064807816e-08
+      ],
+      "receiver-field8": [
+        3.722385122362226e-08,
+        3.3142021788057355e-08,
+        3.334145925459886e-08
+      ]
+    }
+  },
+  "movingLens": {
+    "matched": 11281,
+    "normalizedBy": "reference frame-20 RGB L2",
+    "referenceChange": 0.05494877853431525,
+    "relativeTemporalError": {
+      "held-out-hits": 0.005927333485186749,
+      "receiver-field8": 0.005972242328501212
+    }
+  },
+  "receiverEdges": {
+    "cardInstance": 1,
+    "inputFingerprint": [
+      15660311191524290325,
+      17307274122445850101
+    ],
+    "regions": {
+      "card": {
+        "pixels": 24380,
+        "referenceFluxPositive": 0,
+        "newlyLit": 0,
+        "maximumAbsDeltaY": 0.0,
+        "relativeL2": 0.0,
+        "controlMeanY": 0.0,
+        "candidateMeanY": 0.0,
+        "p95AbsDeltaY": 0.0,
+        "newNearBlackPixels": 0
+      },
+      "cardEdge": {
+        "pixels": 2226,
+        "referenceFluxPositive": 0,
+        "newlyLit": 0,
+        "maximumAbsDeltaY": 0.0,
+        "relativeL2": 0.0,
+        "controlMeanY": 0.0,
+        "candidateMeanY": 0.0,
+        "p95AbsDeltaY": 0.0,
+        "newNearBlackPixels": 0
+      },
+      "otherReceiverEdges": {
+        "pixels": 2257,
+        "referenceFluxPositive": 2256,
+        "newlyLit": 0,
+        "maximumAbsDeltaY": 0.27281301612854003,
+        "relativeL2": 0.1513589769601822,
+        "controlMeanY": 0.19152659277626838,
+        "candidateMeanY": 0.21064468795754188,
+        "p95AbsDeltaY": 0.17628044510960555,
+        "newNearBlackPixels": 0
+      },
+      "noPrimaryReceiver": {
+        "pixels": 741503,
+        "referenceFluxPositive": 0,
+        "newlyLit": 0,
+        "maximumAbsDeltaY": 0.0,
+        "relativeL2": 0.0,
+        "controlMeanY": 0.0,
+        "candidateMeanY": 0.0,
+        "p95AbsDeltaY": 0.0,
+        "newNearBlackPixels": 0
+      }
+    }
+  },
+  "ringReference": {
+    "spp": 32768,
+    "roi": [
+      1204,
+      920,
+      1364,
+      1080
+    ],
+    "sceneSha256": "c76c63d20f42798bbd3f51a1cff6e47e814e7a9f90d9b81957260823d9133b83",
+    "floorPixels": 25600,
+    "camera": {
+      "position": [
+        1.8799999952316284,
+        2.119999885559082,
+        3.740000009536743
+      ],
+      "target": [
+        -0.03999999910593033,
+        0.3799999952316284,
+        -0.23999999463558197
+      ],
+      "focalLength": 66.0,
+      "aspectRatio": 1.7777777910232544,
+      "viewProjectionIndexedRows": [
+        [
+          2.786459445953369,
+          0.0,
+          -1.3442217111587524,
+          -0.2111545205116272
+        ],
+        [
+          -0.8755519390106201,
+          5.117555618286133,
+          -1.814946174621582,
+          -2.415280342102051
+        ],
+        [
+          -0.4043235182762146,
+          -0.36641818284988403,
+          -0.838128924369812,
+          4.571527481079102
+        ],
+        [
+          -0.4042830765247345,
+          -0.36638152599334717,
+          -0.8380451202392578,
+          4.671070098876953
+        ]
+      ],
+      "matrixLayout": "Falcor math::matrix rows; clip=mul(viewProjection,float4(world,1))"
+    },
+    "pilotSeed": 734191,
+    "referenceSeed": 936827,
+    "integrator": {
+      "type": "ptracer",
+      "max_depth": -1,
+      "rr_depth": 5,
+      "samples_per_pass": 2
+    },
+    "convergence": {
+      "relativeL2HalfVsFull": 0.017622029580012504,
+      "relativeL2IndependentHalves": 0.03524405916002501,
+      "meanY": 0.30782302277753787,
+      "meanYChangeOnDoubling": 0.0001583317316724564,
+      "seconds": 123.41121510000085,
+      "referenceConvergedAt1Percent": false
+    },
+    "cameraRayMaxError": 3.625318700795077e-08,
+    "registeredDielectricPixels": 2351,
+    "glassSilhouetteAgreement": 1.0,
+    "directFloorPositionP99": 1.4067201163925347e-06,
+    "inputFingerprint": [
+      10867016981975643044,
+      12862583829970305036
+    ],
+    "methods": {
+      "held-out-hits": {
+        "relativeL2": 0.0871160700917244,
+        "controlMeanY": 0.3078230227901624,
+        "candidateMeanY": 0.30706768681607377,
+        "p95AbsDeltaY": 0.06479156279832124,
+        "newNearBlackPixels": 0
+      },
+      "receiver-field8": {
+        "relativeL2": 0.09072038531303406,
+        "controlMeanY": 0.3078230227901624,
+        "candidateMeanY": 0.3071603105455241,
+        "p95AbsDeltaY": 0.06673018873527646,
+        "newNearBlackPixels": 0
+      }
+    },
+    "referenceArchiveSha256": "251284b3c7c504013486faabbe7200af124a6f5eac8f628f15a1c5dd2096f8bc"
+  },
+  "publicSlab": {
+    "sceneSha256": "b970827b0047fd6a8b49477f8fcbb4d08b31b4400545c911f546a09117f69491",
+    "referenceSha256": "54b3b5f993cedc5f1b6ea02e8763b9abc8864da6cc959ab399ef8cf56f281abf",
+    "referenceSpp": 2097152,
+    "seed": 1337,
+    "executableSha256": "18b2156d303a584b33684390b74a4bfaa2bbcc0cb5e1d11a853ae320b0600474",
+    "methods": {
+      "held-out-hits": {
+        "exitCode": 0,
+        "consoleSha256": "c0b7dee4e9fde45afcb0f877181d56838c2209892025ef0732ac7f899f05d511",
+        "status": "rendered",
+        "reportSha256": "eb122bd1b473ee3a0db803a26bbde966ba501893d01fdcb54ef45ac8a63ae2e2",
+        "regions": {
+          "wood": {
+            "relativeL2": 0.467828447131111,
+            "meanY": 0.2777252755369122,
+            "referenceMeanY": 0.3000682116075716,
+            "referenceHalvesRelativeL2": 0.11151065212927551
+          },
+          "through-glass": {
+            "relativeL2": 0.24453730784695357,
+            "meanY": 0.5649683559263148,
+            "referenceMeanY": 0.6610896840464311,
+            "referenceHalvesRelativeL2": 0.07591558605367464
+          }
+        },
+        "emitted": 2600000,
+        "beams": 426467,
+        "inputFingerprint": [
+          1021526666287579504,
+          1434898874675727242
+        ],
+        "spanRecords": 0
+      },
+      "receiver-field8": {
+        "exitCode": 0,
+        "consoleSha256": "ba09ec344d0108f71573df8e68073d878a48bf78dfe7909249f167adce17f3f3",
+        "status": "rendered",
+        "reportSha256": "df607887e0dbb9aa65901dc56f0a1661b693c606511065d06e3d2d6729e9f697",
+        "regions": {
+          "wood": {
+            "relativeL2": 0.49682759054627973,
+            "meanY": 0.2785461803361861,
+            "referenceMeanY": 0.3000682116075716,
+            "referenceHalvesRelativeL2": 0.11151065212927551
+          },
+          "through-glass": {
+            "relativeL2": 0.2445367788526732,
+            "meanY": 0.5649687419523239,
+            "referenceMeanY": 0.6610896840464311,
+            "referenceHalvesRelativeL2": 0.07591558605367464
+          }
+        },
+        "emitted": 2600000,
+        "beams": 426467,
+        "inputFingerprint": [
+          1021526666287579504,
+          1434898874675727242
+        ],
+        "spanRecords": 0
+      }
+    },
+    "publishedPreset": {
+      "renderer": "sspm-realtime",
+      "emitted": 2600000,
+      "maxBounces": 24,
+      "reportSha256": "52f214a2dc9343acd824569b232f4d5464abf0675d58422ea82963cbb652b047"
+    }
+  },
+  "launcher": {
+    "front": {
+      "reportSha256": "7d3590f0dbb06561973fe86aae4ab3bee4e0776e9a8923995f096d107b3266d9",
+      "mode": 34,
+      "resolution": [
+        1920,
+        1080
+      ],
+      "maxBounces": 24,
+      "freshPhotons": true,
+      "history": false,
+      "denoising": false,
+      "pilot": 162496,
+      "main": 2437504,
+      "actualPaths": 2600000
+    },
+    "ring-mixed": {
+      "reportSha256": "a6523385f3c33652341e62abb448058f9bbe83c1716a4ab10638116cc383b78c",
+      "mode": 34,
+      "resolution": [
+        1920,
+        1080
+      ],
+      "maxBounces": 24,
+      "freshPhotons": true,
+      "history": false,
+      "denoising": false,
+      "pilot": 162496,
+      "main": 2437504,
+      "actualPaths": 2600000
+    }
+  }
+}

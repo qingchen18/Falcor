@@ -1,0 +1,238 @@
+// Direct pixel impacts, shared receiver irradiance and optical residuals partition
+// each path's power. Only the opposite fold determines its two sample-density weights.
+cbuffer FieldLayout { uint2 fieldDim; };
+RWTexture2D<float4> outFieldSupport, outFieldPixels, outFieldNodes;
+Texture2D<float4> fieldSupport, fieldPixels, fieldNodes;
+RWTexture2D<uint> outFieldWeights;
+Texture2D<uint> fieldWeights;
+#if RECEIVER_FIELD_ACTIVE_TILES
+RWTexture2D<uint> outFieldTiles;
+Texture2D<uint> fieldTiles;
+static const uint fieldDirect = 1u, fieldDeposit = 2u, fieldReconstruct = 4u;
+#endif
+static const uint fieldPitch = RECEIVER_FIELD_PITCH;
+static const float3 fieldLuma = float3(.2126f,.7152f,.0722f);
+
+float fieldCount(float2 moments)
+{
+    return moments.y > 0.f ? moments.x*moments.x/moments.y : 0.f;
+}
+
+float4 readFieldMoments(uint address)
+{
+    float4 m = asfloat(hitMoments.Load4(address));
+    return float4(max(0.f,float3(m.x+m.y,m.x,m.x+m.z)),m.w);
+}
+
+float2 fieldMoments(float4 m) { return float2(dot(m.xyz,fieldLuma),m.w); }
+
+groupshared float4 fieldWaves[2];
+groupshared uint fieldInvalid[2];
+#if RECEIVER_FIELD_PROBES
+#include "ScreenFieldProbe.slangh"
+#endif
+
+[numthreads(8,8,1)]
+[WaveSize(32)]
+void poolFieldSupport(uint3 group : SV_GroupID, uint lane : SV_GroupIndex)
+{
+    uint2 pixel = group.xy*fieldPitch + uint2(lane%fieldPitch, lane/fieldPitch);
+    uint2 anchor = min(group.xy*fieldPitch + fieldPitch/2u, screenDim-1u);
+    uint slot = receiverSlots[anchor];
+    bool inside = lane < fieldPitch*fieldPitch && all(pixel < screenDim);
+    uint address = 32u*pixelIndex(min(pixel,screenDim-1u));
+    float4 a = 0.f, b = 0.f;
+    if (inside)
+    {
+        a = readFieldMoments(address);
+        b = readFieldMoments(address+16u);
+    }
+    float4 m = float4(fieldMoments(a), fieldMoments(b));
+#if RECEIVER_FIELD_PROBES
+    float3 massA = WaveActiveSum(a.xyz), massB = WaveActiveSum(b.xyz);
+    if (WaveIsFirstLane())
+    {
+        probeMass[lane/32u] = massA;
+        probeMass[2u+lane/32u] = massB;
+    }
+#endif
+    bool mixed = WaveActiveAnyTrue(inside && receiverSlots[min(pixel,screenDim-1u)] != slot);
+    float4 total = WaveActiveSum(m);
+    uint flags = mixed ? 1u : 0u;
+#if RECEIVER_FIELD_ACTIVE_TILES
+    if (WaveActiveAnyTrue(fieldCount(m.xy) > 8.f || fieldCount(m.zw) > 8.f)) flags |= 2u;
+#endif
+    if (WaveIsFirstLane())
+    {
+        fieldWaves[lane/32u] = total;
+        fieldInvalid[lane/32u] = flags;
+    }
+    GroupMemoryBarrierWithGroupSync();
+    if (lane == 0u)
+    {
+        total = fieldWaves[0] + fieldWaves[1];
+        float2 count = float2(fieldCount(total.xy),fieldCount(total.zw));
+#if RECEIVER_FIELD_PROJECTED_SUPPORT
+        float3 view = normalize(cameraRay(float2(anchor)+.5f));
+        float cosine = saturate(abs(dot(receivers[pixelIndex(anchor)].normal, view)));
+#if RECEIVER_FIELD_PROJECTED_SUPPORT == 1
+        // Express confidence in the corresponding face-on receiver area.
+        count *= cosine;
+#else
+        // A film cell stretches by ~1/cos(theta) on an oblique receiver. Between
+        // two and three times its face-on width, return its power to the optical kernel.
+        count *= smoothstep(1.f/3.f, .5f, cosine);
+#endif
+#endif
+        float2 trust = smoothstep(RECEIVER_FIELD_MIN_SUPPORT,4.f*RECEIVER_FIELD_MIN_SUPPORT,count);
+        flags = fieldInvalid[0] | fieldInvalid[1];
+        if (flags & 1u) slot = noSlot;
+#if RECEIVER_FIELD_PROBES
+        if (slot != noSlot && any(trust>0.f)) trust *= probeAgreement(group.xy,anchor);
+#endif
+        outFieldSupport[group.xy] = float4(trust,float(flags >> 1u),float(slot));
+    }
+}
+
+#if RECEIVER_FIELD_ACTIVE_TILES
+// A hit can borrow trust from an adjacent node and deposit onto its other
+// tent nodes. Those nodes need the visible area in a second ring of tiles.
+[numthreads(8,8,1)]
+void markFieldTiles(uint3 id : SV_DispatchThreadID)
+{
+    if (any(id.xy >= fieldDim)) return;
+    uint flags = fieldSupport[id.xy].z > 0.f ? fieldDirect : 0u;
+    for (int dy = -2; dy <= 2; ++dy)
+        for (int dx = -2; dx <= 2; ++dx)
+        {
+            int2 p = int2(id.xy) + int2(dx,dy);
+            if (any(p < 0) || any(p >= int2(fieldDim))) continue;
+            float4 node = fieldSupport[p];
+            if (uint(node.w) != noSlot && any(node.xy > 0.f))
+                flags |= (abs(dx) <= 1 && abs(dy) <= 1) ? fieldDeposit | fieldReconstruct : fieldReconstruct;
+        }
+    outFieldTiles[id.xy] = flags;
+}
+#endif
+
+float2 fieldGrid(uint2 pixel) { return (float2(pixel)+.5f)/float(fieldPitch)-.5f; }
+
+float nodeWeight(float2 delta) { float2 w = saturate(1.f-abs(delta)); return w.x*w.y; }
+
+float2 fieldTrust(uint2 pixel,uint slot)
+{
+    float2 grid = fieldGrid(pixel);
+    int2 low = int2(floor(grid));
+    float2 trust = 0.f;
+    [unroll] for (uint i=0u;i<4u;++i)
+    {
+        int2 p = low+int2(i&1u,i>>1u);
+        if (any(p<0) || any(p>=int2(fieldDim))) return 0.f;
+        float4 node = fieldSupport[p];
+        if (uint(node.w)!=slot) return 0.f;
+        trust += nodeWeight(grid-float2(p))*node.xy;
+    }
+    return trust;
+}
+
+[numthreads(8,8,1)]
+void splitFieldFlux(uint3 id : SV_DispatchThreadID)
+{
+    if (any(id.xy>=screenDim)) return;
+#if RECEIVER_FIELD_ACTIVE_TILES
+    uint flags = fieldTiles[id.xy/fieldPitch];
+    if (flags == 0u) return;
+#endif
+    uint pixel = pixelIndex(id.xy);
+    uint slot = receiverSlots[id.xy];
+    float4 a = 0.f, b = 0.f;
+#if RECEIVER_FIELD_ACTIVE_TILES
+    if (flags & (fieldDirect | fieldDeposit))
+#endif
+    {
+        a = readFieldMoments(32u*pixel);
+        b = readFieldMoments(32u*pixel+16u);
+    }
+    uint2 direct = uint2(round(65535.f*smoothstep(8.f,32.f,
+        float2(fieldCount(fieldMoments(b)),fieldCount(fieldMoments(a))))));
+    float area = 0.f;
+    float2 trust = 0.f;
+    if (slot != noSlot
+#if RECEIVER_FIELD_ACTIVE_TILES
+        && (flags & fieldReconstruct)
+#endif
+    )
+    {
+        float3 n = receivers[pixel].normal;
+        float3 ray = cameraRay(float2(id.xy)+.5f);
+        if (abs(dot(ray,n)) > abs(dot(cameraU,n))/screenDim.x + abs(dot(cameraV,n))/screenDim.y + 1e-6f)
+            area = filmPixelArea(id.xy,receiverPosition[id.xy].xyz,n);
+        if (isfinite(area) && area > 0.f)
+        {
+            if (a.w+b.w>0.f) trust = fieldTrust(id.xy,slot).yx;
+        }
+        else area = 0.f;
+    }
+    uint2 balance = 65535u-direct;
+    uint2 pooled = uint2(round(float2(balance)*saturate(trust)));
+    uint2 residual = balance-pooled;
+#if RECEIVER_FIELD_ACTIVE_TILES
+    if (flags & (fieldDirect | fieldDeposit))
+#endif
+        outFieldWeights[id.xy] = residual.x | (residual.y<<16u);
+#if RECEIVER_FIELD_ACTIVE_TILES
+    if (flags & fieldDirect)
+#endif
+        hitFlux.Store3(12u*pixel,asuint((a.xyz*float(direct.x)+b.xyz*float(direct.y))/65535.f));
+#if RECEIVER_FIELD_ACTIVE_TILES
+    if (flags & fieldReconstruct)
+#endif
+        outFieldPixels[id.xy] = float4((a.xyz*float(pooled.x)+b.xyz*float(pooled.y))/65535.f,area);
+}
+
+// Deposit and gather use the same tent. Normalizing each node by the integral
+// of its tent over visible receiver area conserves its RGB power at boundaries.
+[numthreads(8,8,1)]
+[WaveSize(32)]
+void gatherFieldNodes(uint3 group : SV_GroupID,uint lane : SV_GroupIndex)
+{
+    uint slot = uint(fieldSupport[group.xy].w);
+    float4 sum = 0.f;
+    if (slot != noSlot
+#if RECEIVER_FIELD_ACTIVE_TILES
+        && (fieldTiles[group.xy] & fieldDeposit)
+#endif
+    )
+    {
+        int2 start = int2(group.xy*fieldPitch)-int(fieldPitch/2u);
+        [unroll] for (uint site=lane;site<4u*fieldPitch*fieldPitch;site+=64u)
+        {
+            int2 p = start+int2(site%(2u*fieldPitch),site/(2u*fieldPitch));
+            if (all(p>=0) && all(p<int2(screenDim)) && receiverSlots[p]==slot)
+                sum += nodeWeight(fieldGrid(uint2(p))-float2(group.xy))*fieldPixels[p];
+        }
+    }
+    sum = WaveActiveSum(sum);
+    if (WaveIsFirstLane()) fieldWaves[lane/32u] = sum;
+    GroupMemoryBarrierWithGroupSync();
+    if (lane==0u)
+    {
+        sum = fieldWaves[0]+fieldWaves[1];
+        outFieldNodes[group.xy] = float4(sum.w>0.f ? sum.xyz/sum.w : float3(0.f),float(slot));
+    }
+}
+
+float3 sampleReceiverField(uint2 pixel,uint slot)
+{
+    float2 grid = fieldGrid(pixel);
+    int2 low = int2(floor(grid));
+    float3 result = 0.f;
+    [unroll] for (uint i=0u;i<4u;++i)
+    {
+        int2 p = low+int2(i&1u,i>>1u);
+        if (any(p<0) || any(p>=int2(fieldDim))) continue;
+        float4 node = fieldNodes[p];
+        if (uint(node.w)==slot) result += nodeWeight(grid-float2(p))*node.xyz;
+    }
+    return result;
+}

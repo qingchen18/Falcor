@@ -16,7 +16,7 @@ from fixed_budget_density import LUMA
 from run_fixed_budget_density import CASES, DIMENSIONS, OUTPUT, ROOT, RUNTIME, case_scene, read_json, save_json, sha256
 
 
-def export_lens(directory, setup='lens(sceneBuilder)'):
+def export_lens(directory, setup='lens(sceneBuilder)', factory='lens_focus'):
     bench = ROOT / 'data/HRender/scenes/caustic-benchmarks/caustic_scenes.py'
     path = directory / 'lens-inputs.json'
     command_log = directory / 'lens-export.log'
@@ -28,14 +28,13 @@ from runpy import run_path
 import json
 from falcor import StandardMaterial, TriangleMesh
 
-lens = run_path({str(bench)!r})['lens_focus']
+lens = run_path({str(bench)!r})[{factory!r}]
 original_place = lens.__globals__['place']
 original_light = lens.__globals__['spotlight']
 diffuse = lens.__globals__['diffuse']
 data = {{'meshes': []}}
 
 def place(builder, name, mesh, material, position=(0., 0., 0.), rotation=(0., 0., 0.)):
-    assert not any(rotation)
     def rgb(v):
         return [v.x, v.y, v.z]
     data['meshes'].append({{'name': name, 'translation': position,
@@ -43,10 +42,15 @@ def place(builder, name, mesh, material, position=(0., 0., 0.), rotation=(0., 0.
         'normals': [rgb(v.normal) for v in mesh.vertices], 'indices': list(mesh.indices),
         'albedo': rgb(material.baseColor),
         'ior': material.indexOfRefraction if isinstance(material, StandardMaterial) else None}})
+    if any(rotation):
+        data['meshes'][-1]['rotationEulerDeg'] = rotation
     original_place(builder, name, mesh, material, position, rotation)
 
 def spotlight(builder, name, position, target, intensity, angle):
+    previous = data.get('light')
     data['light'] = {{'position': position, 'target': target, 'intensity': intensity, 'angle': angle}}
+    if previous is not None:
+        data.setdefault('lights', [previous]).append(data['light'])
     original_light(builder, name, position, target, intensity, angle)
 
 lens.__globals__.update(place=place, spotlight=spotlight)
@@ -60,19 +64,19 @@ Path({str(path)!r}).write_text(json.dumps(data), encoding='utf-8')
     return read_json(path)
 
 
-def sensor_for(camera, roi, batch_spp):
+def sensor_for(camera, roi, batch_spp, dimensions=DIMENSIONS):
     x0, y0, x1, y1 = roi
     matrix = np.array(camera['viewProjectionIndexedRows'])
     basis = matrix[[0, 1, 3], :3]
     lens_scale = np.linalg.norm(basis, axis=1)
     basis /= lens_scale[:, None]
     np.testing.assert_allclose(basis @ basis.T, np.eye(3), atol=2e-6)
-    aspect = DIMENSIONS[0] / DIMENSIONS[1]
+    aspect = dimensions[0] / dimensions[1]
     np.testing.assert_allclose(lens_scale[1] / lens_scale[0], aspect, atol=2e-6)
     to_world = np.eye(4)
     to_world[:3, :3] = basis.T @ np.diag([-1, 1, 1])
     to_world[:3, 3] = camera['position']
-    film = {'type': 'hdrfilm', 'width': DIMENSIONS[0], 'height': DIMENSIONS[1],
+    film = {'type': 'hdrfilm', 'width': dimensions[0], 'height': dimensions[1],
             'crop_offset_x': x0, 'crop_offset_y': y0, 'crop_width': x1 - x0, 'crop_height': y1 - y0,
             'pixel_format': 'rgb', 'component_format': 'float32', 'rfilter': {'type': 'box'}}
     fov_y = math.degrees(2 * math.atan(1 / lens_scale[1]))
@@ -81,7 +85,7 @@ def sensor_for(camera, roi, batch_spp):
                            'sampler': {'type': 'independent', 'sample_count': batch_spp}, 'film': film})
     errors = []
     for uv in ((.5, .5), (.1, .1), (.9, .8)):
-        full = (np.array([x0, y0]) + np.array(uv) * [x1 - x0, y1 - y0]) / DIMENSIONS
+        full = (np.array([x0, y0]) + np.array(uv) * [x1 - x0, y1 - y0]) / dimensions
         ndc = full * [2, -2] + [-1, 1]
         expected = basis[2] + ndc[0] / lens_scale[0] * basis[0] + ndc[1] / lens_scale[1] * basis[1]
         expected /= np.linalg.norm(expected)
@@ -95,7 +99,15 @@ def sensor_for(camera, roi, batch_spp):
 def lens_scene(data):
     scene = {'type': 'scene'}
     for index, mesh in enumerate(data['meshes']):
-        positions = np.array(mesh['positions'], dtype='f4') + np.array(mesh['translation'], dtype='f4')
+        positions = np.array(mesh['positions'], dtype='f4')
+        normals = np.array(mesh['normals'], dtype='f4')
+        if 'rotationEulerDeg' in mesh:
+            # Falcor's quatFromEulerAngles composes Rz * Ry * Rx for column vectors.
+            rx, ry, rz = (mi.ScalarTransform4f().rotate(axis, degrees) for axis, degrees in
+                          zip(np.eye(3).tolist(), mesh['rotationEulerDeg']))
+            rotation = np.array((rz @ ry @ rx).matrix, dtype='f4')[:3, :3]
+            positions, normals = positions @ rotation.T, normals @ rotation.T
+        positions += np.array(mesh['translation'], dtype='f4')
         faces = np.array(mesh['indices'], dtype='u4').reshape(-1, 3)
         if mesh['frontFaceCW']:
             faces = faces[:, [0, 2, 1]]
@@ -109,16 +121,16 @@ def lens_scene(data):
         shape = mi.Mesh(mesh['name'], len(positions), len(faces), props, has_vertex_normals=True)
         params = mi.traverse(shape)
         params['vertex_positions'] = positions.ravel()
-        params['vertex_normals'] = np.array(mesh['normals'], dtype='f4').ravel()
+        params['vertex_normals'] = normals.ravel()
         params['faces'] = faces.ravel()
         params.update()
         scene[f'mesh{index}'] = shape
-    light = data['light']
-    cone = math.degrees(light['angle'])
-    scene['light'] = {'type': 'spot', 'cutoff_angle': cone, 'beam_width': cone,
-                      'intensity': {'type': 'rgb', 'value': light['intensity']},
-                      'to_world': mi.ScalarTransform4f().look_at(origin=light['position'],
-                                                                target=light['target'], up=[0., 1., 0.])}
+    for index, light in enumerate(data.get('lights', [data['light']])):
+        cone = math.degrees(light['angle'])
+        scene['light' if index == 0 else f'light{index}'] = {
+            'type': 'spot', 'cutoff_angle': cone, 'beam_width': cone,
+            'intensity': {'type': 'rgb', 'value': light['intensity']},
+            'to_world': mi.ScalarTransform4f().look_at(origin=light['position'], target=light['target'], up=[0., 1., 0.])}
     return mi.load_dict(scene)
 
 

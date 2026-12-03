@@ -4,6 +4,7 @@
 #include "Core/Pass/RasterPass.h"
 #include "Pipeline/ResourceManager.h"
 #include <array>
+#include <vector>
 #include <nlohmann/json.hpp>
 
 namespace hrender
@@ -11,9 +12,11 @@ namespace hrender
 class CausticScanline
 {
 public:
-    CausticScanline(const ResourceManager::SharedPtr& resources, uint32_t mode, bool diagnostics);
+    static constexpr uint32_t kLinePyramidMode = 48u;
+    CausticScanline(const ResourceManager::SharedPtr& resources, uint32_t mode, uint32_t statisticsMode);
     void execute(Falcor::RenderContext* context, const Falcor::ref<Falcor::Buffer>& beams,
-                 const Falcor::ref<Falcor::Buffer>& drawArgs, const Falcor::ref<Falcor::Texture>& flux, bool profile);
+                 const Falcor::ref<Falcor::Buffer>& drawArgs, const Falcor::ref<Falcor::Texture>& flux, bool profile,
+                 const Falcor::ref<Falcor::Buffer>& filmBeams, const Falcor::ref<Falcor::Buffer>& pathFolds, float beamScale);
     void resolveTimers();
     nlohmann::ordered_json timings() const;
     nlohmann::ordered_json statistics(Falcor::RenderContext* context) const;
@@ -22,10 +25,14 @@ private:
     void bindFrame(const Falcor::ShaderVar& root) const;
     void allocateBands(uint32_t capacity);
     void renderBands(Falcor::RenderContext* context, const Falcor::ref<Falcor::Texture>& flux, bool profile);
+    void renderImpactPyramid(Falcor::RenderContext* context, const Falcor::ref<Falcor::Texture>& flux, bool profile);
+    void renderLinePyramid(Falcor::RenderContext* context, const Falcor::ref<Falcor::Texture>& flux, bool profile);
+    void bindSslpm(const Falcor::ShaderVar& root, uint32_t currentLevel = 0u) const;
+    void scanOpticalSpans(Falcor::RenderContext* context, const Falcor::ref<Falcor::Texture>& flux, bool profile);
 
     ResourceManager::SharedPtr mpResources;
     uint32_t mMode;
-    bool mDiagnostics, mNativeAtomic = false;
+    bool mDiagnostics, mFragmentMap, mNativeAtomic = false;
     Falcor::uint2 mDimensions = {};
     Falcor::ref<Falcor::ComputePass> mpBuildReceivers, mpJoinRuns, mpPrepareDispatch, mpScatter, mpResolve;
     Falcor::ref<Falcor::RasterPass> mpRaster;
@@ -37,11 +44,38 @@ private:
     Falcor::ref<Falcor::ComputePass> mpAllocateTiles, mpFillTiles, mpGatherTiles;
     Falcor::ref<Falcor::Buffer> mpTileCounts, mpTileStarts, mpTileCursors, mpTileList;
     Falcor::ref<Falcor::ComputePass> mpSelectPlanes, mpIdentifyReceivers, mpClassifyBands, mpFinishBands, mpResolveBands;
-    Falcor::ref<Falcor::RasterPass> mpBandRaster;
+    Falcor::ref<Falcor::RasterPass> mpBandRaster, mpSharedRaster;
     Falcor::ref<Falcor::Buffer> mpPlaneVotes, mpPlaneTable, mpBandOrder, mpPlaneBounds;
     Falcor::ref<Falcor::Texture> mpBandAtlas, mpReceiverSlots, mpMonoAtlas, mpMonoFull;
-    Falcor::ref<Falcor::ComputePass> mpCountHits;
-    Falcor::ref<Falcor::Buffer> mpHitMoments, mpHitFlux;
+    Falcor::ref<Falcor::ComputePass> mpCountHits, mpPoolPilot;
+    Falcor::ref<Falcor::ComputePass> mpPoolField, mpSplitField, mpGatherField, mpMarkFieldTiles;
+    Falcor::ref<Falcor::Texture> mpFieldSupport, mpFieldPixels, mpFieldWeights, mpFieldNodes, mpFieldTiles;
+    Falcor::ref<Falcor::RasterPass> mpFieldProbe;
+    Falcor::ref<Falcor::Fbo> mpFieldProbeFbo;
+    std::array<Falcor::ref<Falcor::Texture>, 2> mpFieldProbeFlux;
+    uint32_t mFieldPitch = 0;
+    Falcor::ref<Falcor::Texture> mpPilotTrust;
+    Falcor::ref<Falcor::Buffer> mpHitMoments, mpHitFlux, mpImpactPixels;
+    Falcor::ref<Falcor::Buffer> mpFilmBeams, mpSharedBeams, mpPathFolds;
+    struct ImpactLevel { Falcor::uint2 dimensions; uint32_t offset; };
+    std::vector<ImpactLevel> mImpactLevels;
+    Falcor::ref<Falcor::ComputePass> mpInitImpactCells, mpBinImpacts, mpMergeImpactCells, mpResolveImpactCells;
+    Falcor::ref<Falcor::Buffer> mpImpactCells, mpPyramidMoments, mpImpactCounters;
+    std::array<Falcor::uint2, 7> mSslpmDims = {};
+    std::array<uint32_t, 7> mSslpmOffsets = {};
+    Falcor::uint2 mSslpmPilotDim = {};
+    Falcor::ref<Falcor::ComputePass> mpInitSslpmLeaves, mpBuildSslpmCoarse, mpCountSslpmPilot, mpSmoothSslpmPilot;
+    Falcor::ref<Falcor::ComputePass> mpScatterSslpmBeams, mpSmoothSslpmCoarse, mpResolveSslpm;
+    Falcor::ref<Falcor::Buffer> mpSslpmMeta, mpSslpmArea, mpSslpmMonoFlux, mpSslpmFlux, mpSslpmPilotMoments, mpSslpmCoarseIrrad;
+    Falcor::ref<Falcor::Texture> mpSslpmPilotSmooth;
+    Falcor::ref<Falcor::ComputePass> mpBuildCellMasks, mpAccumulateCells;
+    Falcor::ref<Falcor::Buffer> mpCellMasks, mpCellFlux;
+    uint32_t mSpanDirections = 0, mSpanCapacity = 0, mSpanRowCapacity = 0;
+    bool mResetSpanCoefficients = true;
+    std::array<Falcor::ref<Falcor::GpuTimer>, 3> mSpanTimers;
+    Falcor::ref<Falcor::ComputePass> mpPrepareSpanCharts, mpScatterSpans, mpScheduleRows, mpFinishSpanSchedule, mpScanSpans;
+    Falcor::ref<Falcor::Buffer> mpSpanPlaneKeys, mpSpanCharts, mpSpanRowBounds, mpSpanRows, mpSpanControl, mpSpanCoefficients;
+    float mBeamScale = 1.f;
     Falcor::ref<Falcor::Sampler> mpBandSampler;
     Falcor::uint2 mPageSize = {}, mAtlasSize = {};
     uint32_t mAtlasColumns = 0, mPlaneCapacity = 0, mBeamCapacity = 0;

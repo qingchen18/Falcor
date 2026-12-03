@@ -9,7 +9,7 @@ bool beamOutsideWindow(float4 center, float4 u, float4 v, float2 lower, float2 u
 #endif
 
 // F 的光子密度核定义在真实接收面。相机只裁剪绘制范围，不改变核宽或能量。
-float depositWorldBeam(RayData data,CausticBeam beam,float3 flux)
+float depositWorldBeam(RayData data,CausticBeam beam,float3 flux,uint sourceSamples)
 {
     if(!all(isfinite(flux)) || any(flux<0.f)) return 0.f;
     countEvent(13);
@@ -33,7 +33,9 @@ float depositWorldBeam(RayData data,CausticBeam beam,float3 flux)
     float2 v=float2(dot(dv,tangent),dot(dv,bitangent));
     // 线性范围扩大四倍使多个独立光子共同估计照度；总通量仍只计一次。
     // 固定世界尺度下限随发射预算缩小，不随相机远近变化。
-    float radius=chartSide*.002f*pow(2600000.f/max(1.f,float(gPhotonsPerAnalytic)),.25f);
+    // Mesh-emitter samples are apportioned over triangles by power. Their total
+    // is independent of tessellation and remains defined without analytic lights.
+    float radius=chartSide*.002f*pow(2600000.f/max(1.f,float(sourceSamples)),.25f);
     float xx=8.f*(u.x*u.x+v.x*v.x)+radius*radius;
     float yy=8.f*(u.y*u.y+v.y*v.y)+radius*radius;
     float xy=8.f*(u.x*u.y+v.x*v.y);
@@ -133,6 +135,30 @@ float depositWorldBeam(RayData data,CausticBeam beam,float3 flux)
     gBeams.GetDimensions(capacity,stride);
     if(slot>=capacity) return 0.f;
     gBeams[slot]=record;
+#if HRENDER_RECORD_PATH_FOLDS
+    // The logical emitter ordinal follows its continuation rays. Atomic insertion order never selects the fold.
+#if HRENDER_PATH_SEQUENCE
+    uint family = data.sg.ordinal;
+#else
+    uint family = DispatchRaysIndex().y*DispatchRaysDimensions().x+DispatchRaysIndex().x;
+#endif
+    family ^= family >> 16u;
+    family *= 0x7feb352du;
+    family ^= family >> 15u;
+    family *= 0x846ca68bu;
+    gPathFolds[slot] = family ^ (family >> 16u);
+#endif
+#if HRENDER_CACHE_FILM_BEAMS
+    ProjectedCausticBeam film;
+#if !HRENDER_FULL_TERMINAL_FIELD
+    film.center = center; film.major = hu; film.minor = hv;
+#else
+    film.center = mul(viewProjMat,float4(record.center,1.f));
+    film.major = mul(viewProjMat,float4(record.major,0.f));
+    film.minor = mul(viewProjMat,float4(record.minor,0.f));
+#endif
+    gFilmBeams[slot] = film;
+#endif
     countEvent(14);
     return 1.f;
 }

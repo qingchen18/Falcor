@@ -48,6 +48,9 @@ cbuffer PerFrame
     bool gSkipPhotonDeposits;
     uint gStratifiedEmission;
     uint gPhotonsPerAnalytic;
+#if HRENDER_WORLD_FOOTPRINT
+    uint gMeshEmissionCount;
+#endif
 #if HRENDER_RECORD_GLOBAL_DEPOSITS
     uint gGlobalReplayInstance;
     uint gGlobalReplayCapacity;
@@ -176,6 +179,12 @@ RWByteAddressBuffer gDiagnosticMoments;
 #include "CausticBeam.slangh"
 #include "CausticBeamRecord.slangh"
 RWStructuredBuffer<CausticBeamRecord> gBeams;
+#if HRENDER_RECORD_PATH_FOLDS
+RWStructuredBuffer<uint> gPathFolds;
+#endif
+#if HRENDER_CACHE_FILM_BEAMS
+RWStructuredBuffer<ProjectedCausticBeam> gFilmBeams;
+#endif
 RWByteAddressBuffer gBeamDrawArgs;
 #if HRENDER_WORLD_FOOTPRINT == 2 && !HRENDER_FULL_TERMINAL_FIELD
 StructuredBuffer<uint4> gBeamReceiverBounds;
@@ -451,6 +460,9 @@ void accumulatePhoton(uint2 pixel, float3 value, uint layer = 0u, bool indirectG
         }
         return;
     }
+#endif
+#if HRENDER_TRACK_NARROW_DEPOSITS
+    if (WaveIsFirstLane()) gBeamDrawArgs.InterlockedOr(kNarrowDepositFlagOffset,1u);
 #endif
     atomicAddFloat(address, value.x);
     atomicAddFloat(address + 4u, value.y);
@@ -1133,8 +1145,12 @@ void rayGen()
             globalSelected = bounce != 0u;
 #endif
             bool storedTerminalBeam = false;
+#if HRENDER_WORLD_FOOTPRINT
+            uint sourceSamples = analytic ? gPhotonsPerAnalytic : gMeshEmissionCount;
+#endif
 #if HRENDER_DEFER_TERMINAL_CAUSTIC
-            if (wasSpecular && gEnableCaustic) storedTerminalBeam = depositWorldBeam(data, beam, photonFlux) >= 1.f;
+            if (wasSpecular && gEnableCaustic)
+                storedTerminalBeam = depositWorldBeam(data, beam, photonFlux, sourceSamples) >= 1.f;
 #endif
             bool storedPlanarGlobal = false;
 #if HRENDER_RECORD_GLOBAL_DEPOSITS
@@ -1174,9 +1190,9 @@ void rayGen()
                 float primaryBeamWeight = 0.f; // 包容量不足才在这里执行点光子回退。
 #elif HRENDER_STRUCTURED_CAUSTICS
                 bool meshReplaces=wasSpecular && bounce==1u && firstTransmission && meshCell.x==data.diffuseHit;
-                float primaryBeamWeight=meshReplaces?1.f:(wasSpecular?depositWorldBeam(data,beam,photonFlux):0.f);
+                float primaryBeamWeight=meshReplaces?1.f:(wasSpecular?depositWorldBeam(data,beam,photonFlux,sourceSamples):0.f);
 #else
-                float primaryBeamWeight=wasSpecular?depositWorldBeam(data,beam,photonFlux):0.f;
+                float primaryBeamWeight=wasSpecular?depositWorldBeam(data,beam,photonFlux,sourceSamples):0.f;
 #endif
 #endif
                 if (!all(isfinite(projected)) || projected.w <= 0.f)

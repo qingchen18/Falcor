@@ -85,10 +85,12 @@ SSPM::SSPM(const Settings& settings) : RenderPass("SSPM") { setSettings(settings
 
 void SSPM::setSettings(const Settings& settings)
 {
-    if (settings.causticScanline > 12u || (settings.causticScanline &&
+    if (settings.causticScanline > CausticScanline::kLinePyramidMode || (settings.causticScanline &&
         (!settings.gameMode || !settings.causticFootprint || settings.worldFootprint != 2u || !(settings.referenceAlignment & 2u) ||
          settings.fluxField || settings.beamAggregation || settings.structuredCaustics)))
         throw std::invalid_argument("Caustic scanline comparison requires the game renderer's G world beams without a surface field or H/I.");
+    if ((settings.causticScanline == 41u || settings.causticScanline == 42u) && !settings.statisticsMode)
+        throw std::invalid_argument("Single-fold optical captures require diagnostic counters.");
     if(!std::isfinite(settings.diagnosticBeamScale) || settings.diagnosticBeamScale<.5f || settings.diagnosticBeamScale>4.f ||
         (settings.diagnosticBeamScale!=1.f && (settings.worldFootprint!=2u || settings.beamAggregation || settings.structuredCaustics)))
         throw std::invalid_argument("Diagnostic beam scale requires G/J and scale 0.5..4.");
@@ -113,10 +115,11 @@ void SSPM::setSettings(const Settings& settings)
     if ((settings.photonWorkMode & 192u) &&
         (settings.photonSequence != 2u || settings.surfaceBoundary != 7u || (settings.photonWorkMode & 8u)))
         throw std::invalid_argument("Photon hit caching requires stable light samples, guided receivers and the DXR hit program.");
-    if ((settings.photonWorkMode & 256u) && !settings.terminalFluxField)
-        throw std::invalid_argument("Empty density skipping requires terminal caustics.");
-    if ((settings.photonWorkMode & 1024u) && (!settings.terminalFluxField || settings.statisticsMode || settings.photonDiagnostics))
-        throw std::invalid_argument("Planar Global requires the deferred terminal caustic path and statistics mode 0.");
+    const bool supportsDeferredCaustic = settings.terminalFluxField || settings.causticScanline == CausticScanline::kLinePyramidMode;
+    if ((settings.photonWorkMode & 256u) && !supportsDeferredCaustic)
+        throw std::invalid_argument("Empty density skipping requires terminal caustics or SS-LPM.");
+    if ((settings.photonWorkMode & 1024u) && (!supportsDeferredCaustic || settings.statisticsMode || settings.photonDiagnostics))
+        throw std::invalid_argument("Planar Global requires the deferred terminal caustic or SS-LPM path and statistics mode 0.");
     if ((settings.photonWorkMode & 2048u) && !(settings.photonWorkMode & 1024u))
         throw std::invalid_argument("Native Global atomics require Planar Global.");
     if (settings.photonSplitDepth && (settings.photonSplitDepth == 2u || settings.photonSplitDepth > 12u ||
@@ -362,6 +365,10 @@ void SSPM::updateSurfaceResources()
             mpBeamDrawArgs=mpResources->createBuffer(32,ResourceBindFlags::ShaderResource|ResourceBindFlags::UnorderedAccess|ResourceBindFlags::IndirectArg);
     }
     else {mpBeamRecords.reset();mpBeamDrawArgs.reset();}
+    if (mSettings.causticScanline == 13u) structured(mpFilmBeams, 48u, mpBeamRecords->getElementCount());
+    else mpFilmBeams.reset();
+    if (mSettings.causticScanline >= 19u && mSettings.causticScanline != CausticScanline::kLinePyramidMode) structured(mpPathFolds, 4u, mpBeamRecords->getElementCount());
+    else mpPathFolds.reset();
     if (mSettings.worldFootprint && mSettings.causticFootprint)
     {
         auto device=mpResources->getDevice();
@@ -452,7 +459,7 @@ nlohmann::ordered_json SSPM::getSurfaceResourceUsage() const
     for (const auto& buffer : {mpSecondaryFluxBits, mpRareReceivers, mpRareAllocator, mpRareTiles, mpIndirectFluxBits, mpPathDirections, mpBoundaryHorizontal,mpGuideHistogram,mpGuideCdf})
         if (buffer) bytes += buffer->getSize();
     for(const auto& buffer:{mpBoundaryOwners,mpBoundaryPageIDs,mpBoundaryAllocator,mpBoundaryPatches,mpBoundaryCells,mpBoundaryFinal,
-                           mpBoundaryDemand,mpBoundaryPrimaryTiles,mpGlobalPageFluxArea,mpBeamRecords,mpBeamDrawArgs,
+                           mpBoundaryDemand,mpBoundaryPrimaryTiles,mpGlobalPageFluxArea,mpBeamRecords,mpBeamDrawArgs,mpFilmBeams,mpPathFolds,
                            mpBeamClassArgs,mpBeamDrawIndices,mpBeamProjection,mpBeamReceiverBounds,
                            mpAggregateTiles,mpAggregateBoundary,mpAggregateArgs})
         if(buffer) bytes+=buffer->getSize();
@@ -490,7 +497,9 @@ void SSPM::createPrograms()
     mPhotonPrefixDepth = !mpScene->hasProceduralGeometry() &&
         traceDevice->isFeatureSupported(Device::SupportedFeatures::ShaderExecutionReorderingAPI) ? (mSettings.photonWorkMode & 192u) >> 6u : 0u;
     const bool materialHitGroups = (mSettings.photonWorkMode & 2u) != 0u && !useInlineTrace;
-    const bool deferTerminal = mSettings.terminalFluxField && !mSettings.photonDiagnostics && mSettings.statisticsMode == 0u;
+    const bool sslpmCaustic = mSettings.causticScanline == CausticScanline::kLinePyramidMode;
+    const bool deferTerminal = (mSettings.terminalFluxField || sslpmCaustic) && !mSettings.photonDiagnostics && mSettings.statisticsMode == 0u;
+    const bool trackNarrowDeposits = mSettings.causticScanline >= 33u && !sslpmCaustic && mSettings.splitEstimate;
     ProgramDesc desc;
     desc.addShaderModules(mpScene->getShaderModules());
     desc.addShaderLibrary(std::string(kShaderRoot) + "Generate.rt.slang");
@@ -534,7 +543,10 @@ void SSPM::createPrograms()
     defines.add("HRENDER_WORLD_FOOTPRINT", std::to_string(mSettings.worldFootprint));
     defines.add("HRENDER_FULL_TERMINAL_FIELD", mSettings.terminalFluxField ? "1" : "0");
     defines.add("HRENDER_DEFER_TERMINAL_CAUSTIC", deferTerminal ? "1" : "0");
+    defines.add("HRENDER_TRACK_NARROW_DEPOSITS", trackNarrowDeposits ? "1" : "0");
     defines.add("HRENDER_HOMOGENEOUS_BEAM_BOUNDS", (mSettings.photonWorkMode & 1u) ? "1" : "0");
+    defines.add("HRENDER_CACHE_FILM_BEAMS", mSettings.causticScanline == 13u ? "1" : "0");
+    defines.add("HRENDER_RECORD_PATH_FOLDS", mSettings.causticScanline >= 19u && !sslpmCaustic ? "1" : "0");
     defines.add("HRENDER_PHOTON_SER", useSer ? "1" : "0");
     defines.add("HRENDER_INLINE_PHOTON_TRACE", useInlineTrace ? "1" : "0");
     defines.add("HRENDER_COMPACT_PHOTON_TAIL", mSettings.photonSplitDepth ? "1" : "0");
@@ -660,9 +672,11 @@ void SSPM::createPrograms()
     densityDefines.add("HRENDER_RGB_TERMINAL_FIELD", mSettings.fluxFieldMode == SurfaceFluxField::kRgbTerminalMode ? "1" : "0");
     densityDefines.add("HRENDER_BOUNDARY_GEOMETRY_CACHE", mSettings.cacheReceiverGeometry ? "1" : "0");
     densityDefines.add("HRENDER_INDEXED_BOUNDARY_DEPOSITS", (mSettings.photonWorkMode & 32u) ? "1" : "0");
-    densityDefines.add("HRENDER_SKIP_EMPTY_DENSITY", deferTerminal && ((mSettings.photonWorkMode & 256u) || planarGlobal) ? "1" : "0");
+    densityDefines.add("HRENDER_SKIP_EMPTY_DENSITY", trackNarrowDeposits || (deferTerminal && ((mSettings.photonWorkMode & 256u) || planarGlobal)) ? "1" : "0");
+    densityDefines.add("HRENDER_TRACK_NARROW_DEPOSITS", trackNarrowDeposits ? "1" : "0");
     densityDefines.add("HRENDER_PLANAR_GLOBAL", planarGlobal ? "1" : "0");
-    mpReplayTerminalCaustics = deferTerminal ? ComputePass::create(traceDevice,
+    densityDefines.add("HRENDER_SSLPM_CAUSTIC", sslpmCaustic ? "1" : "0");
+    mpReplayTerminalCaustics = (mSettings.terminalFluxField && deferTerminal) ? ComputePass::create(traceDevice,
         std::string(kShaderRoot) + "ReplayTerminalCaustics.cs.slang", "main", densityDefines) : nullptr;
     mpPrepareBoundaryGeometryCache = mSettings.cacheReceiverGeometry ? ComputePass::create(traceDevice,
         std::string(kShaderRoot) + "BoundaryTag.cs.slang", "prepareGeometryCache", densityDefines) : nullptr;
@@ -826,7 +840,7 @@ void SSPM::createPrograms()
             mSettings.fluxFieldMode, mSettings.terminalFluxField);
     else mpFluxField.reset();
     mpCausticScanline = mSettings.causticScanline ? std::make_unique<CausticScanline>(mpResources,
-        mSettings.causticScanline, mSettings.statisticsMode != 0u) : nullptr;
+        mSettings.causticScanline, mSettings.statisticsMode) : nullptr;
     mpScaleReplay=mSettings.diagnosticBeamScale!=1.f ? ComputePass::create(mpResources->getDevice(),
         std::string(kShaderRoot)+"SurfaceFluxField.cs.slang","scaleReplay",DefineList{{"FIELD_SIDE","512"}}) : nullptr;
     mProgramsDirty = false;
@@ -1087,6 +1101,8 @@ void SSPM::createLightSamples(RenderContext* context)
     if(mSettings.worldFootprint>=2u && mpBeamRecords->getSize()<size_t(allocated)*64u)
     {
         mpBeamRecords=mpResources->createStructuredBuffer(64u,allocated);
+        if (mpFilmBeams) mpFilmBeams=mpResources->createStructuredBuffer(48u,allocated);
+        if (mpPathFolds) mpPathFolds=mpResources->createStructuredBuffer(4u,allocated);
         if(mSettings.worldFootprint==2u)
         {
             mpBeamDrawIndices=mpResources->createStructuredBuffer(4u,allocated*2u);
@@ -1307,6 +1323,8 @@ void SSPM::generatePhotons(RenderContext* context)
     if (mSettings.causticFootprint)
     {
         var["gBeams"]=mpBeamRecords;
+        if (mpFilmBeams) var["gFilmBeams"]=mpFilmBeams;
+        if (mpPathFolds) var["gPathFolds"]=mpPathFolds;
         var["gBeamDrawArgs"]=mpBeamDrawArgs;
         if(mSettings.worldFootprint==2u && !mSettings.terminalFluxField) var["gBeamReceiverBounds"]=mpBeamReceiverBounds;
     }
@@ -1357,6 +1375,7 @@ void SSPM::generatePhotons(RenderContext* context)
     }
     cb["gStratifiedEmission"] = uint32_t(mSettings.gameMode && mSettings.stratifiedEmission);
     cb["gPhotonsPerAnalytic"] = mStatistics.activeAnalyticLights ? mStatistics.analyticPhotons / mStatistics.activeAnalyticLights : 0u;
+    if (mSettings.worldFootprint) cb["gMeshEmissionCount"] = mStatistics.emissivePhotons;
     if (mSettings.gameMode && (mSettings.surfaceMode || mSettings.surfaceBoundary))
     {
         var["gReceiverNormal"] = mpResources->getTexture("sspmReceiverNormalArea");
@@ -1580,7 +1599,10 @@ void SSPM::rasterizeBeams(RenderContext* context)
     const auto flux=mpResources->getTexture(resolved?"sspmGameIndirectHorizontal":"gPhotonRadiance");
     if (mpCausticScanline)
     {
-        mpCausticScanline->execute(context, mpBeamRecords, mpBeamDrawArgs, flux, mSettings.profile);
+        if (mpFilmBeams) context->uavBarrier(mpFilmBeams.get());
+        if (mpPathFolds) context->uavBarrier(mpPathFolds.get());
+        mpCausticScanline->execute(context, mpBeamRecords, mpBeamDrawArgs, flux, mSettings.profile,
+                                  mpFilmBeams, mpPathFolds, mSettings.diagnosticBeamScale);
         return;
     }
     const auto fallbackArgs = mSettings.terminalFluxField ? mpFluxField->fallbackArgs() : nullptr;
@@ -1782,14 +1804,17 @@ void SSPM::resolveFlux(RenderContext* context)
 void SSPM::splatPhotons(RenderContext* context)
 {
     if (mSettings.profile) mTimers[3]->begin();
-    const bool skipEmpty = mpReplayTerminalCaustics && ((mSettings.photonWorkMode & 256u) || mpPlanarGlobalAtlas);
+    const bool sslpmCaustic = mSettings.causticScanline == CausticScanline::kLinePyramidMode;
+    const bool deferCaustic = (mpReplayTerminalCaustics != nullptr) || (sslpmCaustic && !mSettings.photonDiagnostics && mSettings.statisticsMode == 0u);
+    const bool trackNarrowDeposits = mSettings.causticScanline >= 33u && !sslpmCaustic && mSettings.splitEstimate;
+    const bool skipEmpty = trackNarrowDeposits || (deferCaustic && ((mSettings.photonWorkMode & 256u) || mpPlanarGlobalAtlas));
     if (skipEmpty) context->uavBarrier(mpBeamDrawArgs.get());
     const auto bindDensityWork = [&](const ShaderVar& root)
     {
         if (mpPlanarGlobalAtlas) mpPlanarGlobalAtlas->bind(root);
         if (!skipEmpty) return;
         root["gBeamWorkArgs"] = mpBeamDrawArgs;
-        root["PerFrame"]["gBeamCapacity"] = mpBeamRecords->getElementCount();
+        if (!trackNarrowDeposits) root["PerFrame"]["gBeamCapacity"] = mpBeamRecords->getElementCount();
     };
     if (mSettings.splitEstimate)
     {
@@ -2027,12 +2052,12 @@ void SSPM::execute(RenderContext* context)
 
 nlohmann::ordered_json SSPM::writeSurfaceReplayInputs(RenderContext* context, const std::filesystem::path& directory) const
 {
-    if (mSettings.worldFootprint != 2u || !mpBeamDrawArgs || !mpBeamRecords || !mpFluxField || !mpFluxField->terminalFlux())
-        throw std::runtime_error("Surface replay requires world-space beams and the terminal flux field.");
+    const auto terminalFlux = mpFluxField ? mpFluxField->terminalFlux() : nullptr;
+    if (mSettings.worldFootprint != 2u || !mpBeamDrawArgs || !mpBeamRecords || (!terminalFlux && !mpCausticScanline))
+        throw std::runtime_error("Surface replay requires world-space beams and a terminal field or screen caustic mode.");
 
     const auto drawArgs = context->readBuffer<uint32_t>(mpBeamDrawArgs.get());
     const auto stride = beamRecordSize(mSettings.worldFootprint);
-    const auto terminalFlux = mpFluxField->terminalFlux();
     const auto write = [&](const char* name, const void* data, size_t size)
     {
         std::ofstream file(directory / name, std::ios::binary);
@@ -2045,6 +2070,9 @@ nlohmann::ordered_json SSPM::writeSurfaceReplayInputs(RenderContext* context, co
     std::vector<uint8_t> beamData(beamBytes);
     if (beamBytes) context->readBuffer(mpBeamRecords.get(), beamData.data(), 0, beamBytes);
     write("surface-replay-beams.bin", beamData.data(), beamData.size());
+    if (!terminalFlux)
+        return {{"requestedRecords", drawArgs.at(4)}, {"recordCount", drawArgs.at(1)}, {"recordStride", stride},
+                {"terminalFormat", nullptr}, {"terminalBytes", 0}};
     const auto fieldData = mpResources->readTexture(context, terminalFlux);
     write("surface-replay-terminal.bin", fieldData.data(), fieldData.size());
     return {{"requestedRecords", drawArgs.at(4)}, {"recordCount", drawArgs.at(1)}, {"recordStride", stride},
@@ -2219,7 +2247,7 @@ void SSPM::readbackStats(RenderContext* context)
     if(mpStructuredCaustics) mBoundaryStats["structuredCaustics"]=mpStructuredCaustics->statistics(context);
     if(mpFluxField) mBoundaryStats["fluxField"]=mpFluxField->statistics(context);
     if (mpCausticScanline) mBoundaryStats["causticScanline"] = mpCausticScanline->statistics(context);
-    mBoundaryStats["beamReconstruction"] = mpCausticScanline ? "Directly visible plane, normalized parabolic kernel at pixel centers" :
+    mBoundaryStats["beamReconstruction"] = mpCausticScanline ? mBoundaryStats["causticScanline"]["kernel"].get<std::string>() :
         !mSettings.causticFootprint ? "Disabled" : mSettings.worldFootprint ?
         "World-surface normalized optical kernel; perspective-correct rasterization; no screen-space axis cap or point/beam blend" : (mSettings.referenceAlignment&2u)!=0u ?
         "Single surface-normalized beam; geometry-only smooth flux split with point kernel" : "D beam followed by point density kernel";
@@ -2230,6 +2258,8 @@ void SSPM::readbackStats(RenderContext* context)
         mBoundaryStats["beamRecordsRequested"]=drawArgs.at(4);
         mBoundaryStats["beamRecordsDrawn"]=drawArgs.at(1);
         mBoundaryStats["beamRecordsOverflow"]=drawArgs.at(4)-drawArgs.at(1);
+        if (mSettings.causticScanline >= 33u && mSettings.splitEstimate)
+            mBoundaryStats["narrowScreenDepositsThisFrame"] = drawArgs.at(5) != 0u;
         if(mSettings.beamAggregation)
         {
             const auto counters=context->readBuffer<uint32_t>(mpAggregateArgs.get());
@@ -2435,7 +2465,20 @@ void SSPM::renderUI(Gui::Widgets& widget)
     if (mSettings.gameMode)
     {
         if (mSettings.causticScanline)
-            widget.text(mSettings.causticScanline == 1u ? "SSPM / same-kernel pixel caustics" :
+            widget.text(mSettings.causticScanline == CausticScanline::kLinePyramidMode ? "SSPM / SS-LPM (scale-space line pyramid)" :
+                mSettings.causticScanline == 40u ? "SSPM / real-time screen caustics" :
+                mSettings.causticScanline == 41u || mSettings.causticScanline == 42u ? "SSPM / optical path fold" :
+                mSettings.causticScanline == 43u ? "SSPM / paired optical probes" :
+                mSettings.causticScanline >= 44u ? "SSPM / directional sharing study" :
+                mSettings.causticScanline == 37u ? "SSPM / optical footprints (cached hits)" :
+                mSettings.causticScanline >= 33u ? "SSPM / shared receiver irradiance" :
+                mSettings.causticScanline >= 28u ? "SSPM / directional optical spans" :
+                        mSettings.causticScanline == 27u ? "SSPM / conservative tent reconstruction" :
+                        mSettings.causticScanline == 26u ? "SSPM / residual impact pyramid" :
+                        mSettings.causticScanline == 25u ? "SSPM / visible impact pyramid" :
+                mSettings.causticScanline >= 19u ? "SSPM / complementary impact density" :
+                mSettings.causticScanline == 18u ? "SSPM / visible impacts" :
+                mSettings.causticScanline == 1u ? "SSPM / same-kernel pixel caustics" :
                 mSettings.causticScanline >= 11u ? "SSPM / density-adaptive screen caustics" :
                 mSettings.causticScanline >= 9u ? "SSPM / multiresolution screen caustics" :
                 mSettings.causticScanline == 8u ? "SSPM / tiled caustic gather" :

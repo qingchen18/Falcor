@@ -1,0 +1,1287 @@
+{
+  "budget": {
+    "resolution": [
+      1920,
+      1080
+    ],
+    "photonCount": 2600000,
+    "maxBounces": 24,
+    "seeds": [
+      1337
+    ],
+    "warmupFrames": 12
+  },
+  "environment": {
+    "capturedAt": "2026-12-02T01:48:08.443312+08:00",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 596.36, 2 %, 2129 MiB, P0, 11.94 W",
+    "silverPinesRunning": false,
+    "clocksLocked": false
+  },
+  "nativeExecutable": "cffea60590dfcdf5c2ea6b7a3b3151c19ee2f124db6d29b8f7b0276b82de80fb",
+  "primaryWindow": {
+    "front-1-1337": {
+      "directional-native": {
+        "sampleCount": 95,
+        "medianFps": 18.19339580115117,
+        "frameMs": {
+          "p50": 54.96499998844229,
+          "p95": 61.78636999393348,
+          "p99": 63.289285995997496
+        }
+      },
+      "directional-share": {
+        "sampleCount": 95,
+        "medianFps": 22.23675023600031,
+        "frameMs": {
+          "p50": 44.97059999266639,
+          "p95": 49.712230000295676,
+          "p99": 50.29470399371348
+        }
+      },
+      "directional-both": {
+        "sampleCount": 95,
+        "medianFps": 19.8854992959354,
+        "frameMs": {
+          "p50": 50.287899997783825,
+          "p95": 58.26029001036659,
+          "p99": 59.80433800956235
+        }
+      },
+      "receiver-field-active": {
+        "sampleCount": 95,
+        "medianFps": 33.44828393625697,
+        "frameMs": {
+          "p50": 29.896899999585003,
+          "p95": 31.304110010387376,
+          "p99": 31.649086008546874
+        }
+      },
+      "o256": {
+        "sampleCount": 95,
+        "medianFps": 51.19724761501036,
+        "frameMs": {
+          "p50": 19.532300007995218,
+          "p95": 20.28679000795819,
+          "p99": 20.840530009008944
+        }
+      }
+    },
+    "lens-1-1337": {
+      "o256": {
+        "sampleCount": 95,
+        "medianFps": 9.787273608525595,
+        "frameMs": {
+          "p50": 102.17349999584258,
+          "p95": 103.38182999112178,
+          "p99": 103.9699380134698
+        }
+      },
+      "receiver-field-active": {
+        "sampleCount": 95,
+        "medianFps": 59.53585849622875,
+        "frameMs": {
+          "p50": 16.796599986264482,
+          "p95": 18.900959988241084,
+          "p99": 19.030565999564715
+        }
+      },
+      "directional-both": {
+        "sampleCount": 95,
+        "medianFps": 52.21441328855874,
+        "frameMs": {
+          "p50": 19.151799991959706,
+          "p95": 19.99729999806732,
+          "p99": 22.224023996968754
+        }
+      },
+      "directional-share": {
+        "sampleCount": 95,
+        "medianFps": 54.18761919040822,
+        "frameMs": {
+          "p50": 18.454400007613003,
+          "p95": 20.567320002010092,
+          "p99": 21.10654799733311
+        }
+      },
+      "directional-native": {
+        "sampleCount": 95,
+        "medianFps": 53.64461514227121,
+        "frameMs": {
+          "p50": 18.641200003912672,
+          "p95": 21.155529996030964,
+          "p99": 21.365775990416296
+        }
+      }
+    },
+    "curved-1-1337": {
+      "directional-native": {
+        "sampleCount": 95,
+        "medianFps": 48.72415794846204,
+        "frameMs": {
+          "p50": 20.523699990008026,
+          "p95": 21.744170002057217,
+          "p99": 21.87350000545848
+        }
+      },
+      "directional-share": {
+        "sampleCount": 95,
+        "medianFps": 48.34958683535193,
+        "frameMs": {
+          "p50": 20.682700007455423,
+          "p95": 22.508440003730357,
+          "p99": 22.924073996255174
+        }
+      },
+      "directional-both": {
+        "sampleCount": 95,
+        "medianFps": 48.09449606875171,
+        "frameMs": {
+          "p50": 20.792399998754263,
+          "p95": 22.34708999749273,
+          "p99": 22.617040007025935
+        }
+      },
+      "receiver-field-active": {
+        "sampleCount": 95,
+        "medianFps": 49.450359271037264,
+        "frameMs": {
+          "p50": 20.22229999420233,
+          "p95": 21.069919998990372,
+          "p99": 21.47122399357613
+        }
+      },
+      "o256": {
+        "sampleCount": 95,
+        "medianFps": 33.86478469491991,
+        "frameMs": {
+          "p50": 29.529199993703514,
+          "p95": 31.424929996137507,
+          "p99": 33.463562006363674
+        }
+      }
+    }
+  },
+  "availableReverseWindow": {
+    "front-1-1337": {
+      "directional-native": {
+        "frameMs": {
+          "p50": 52.01479999232106,
+          "p95": 56.59252000332344,
+          "p99": 57.922939996933565
+        },
+        "medianFps": 19.225297418189246,
+        "sampleCount": 95
+      },
+      "directional-share": {
+        "frameMs": {
+          "p50": 44.71509999711998,
+          "p95": 51.804309990257025,
+          "p99": 52.831902013276704
+        },
+        "medianFps": 22.36380998956523,
+        "sampleCount": 95
+      },
+      "directional-both": {
+        "frameMs": {
+          "p50": 50.606600008904934,
+          "p95": 53.83074000419583,
+          "p99": 54.3191299989121
+        },
+        "medianFps": 19.760268420009172,
+        "sampleCount": 95
+      },
+      "receiver-field-active": {
+        "frameMs": {
+          "p50": 29.75660000811331,
+          "p95": 31.127470004139468,
+          "p99": 31.462533992598768
+        },
+        "medianFps": 33.60598992248255,
+        "sampleCount": 95
+      },
+      "o256": {
+        "frameMs": {
+          "p50": 20.313399989390746,
+          "p95": 21.388419994036667,
+          "p99": 21.790078007034026
+        },
+        "medianFps": 49.228588051349284,
+        "sampleCount": 95
+      }
+    },
+    "lens-1-1337": {
+      "o256": {
+        "frameMs": {
+          "p50": 86.98749999166466,
+          "p95": 91.90220000455156,
+          "p99": 92.26237201073673
+        },
+        "medianFps": 11.495904585093516,
+        "sampleCount": 95
+      },
+      "receiver-field-active": {
+        "frameMs": {
+          "p50": 15.626999986125156,
+          "p95": 17.629220004891977,
+          "p99": 18.28384199005086
+        },
+        "medianFps": 63.99180910525861,
+        "sampleCount": 95
+      },
+      "directional-both": {
+        "frameMs": {
+          "p50": 18.692799989366904,
+          "p95": 20.109269995009527,
+          "p99": 20.335126008722
+        },
+        "medianFps": 53.49653345506472,
+        "sampleCount": 95
+      },
+      "directional-share": {
+        "frameMs": {
+          "p50": 20.978899992769584,
+          "p95": 22.989759998745285,
+          "p99": 23.487492004060186
+        },
+        "medianFps": 47.66694156245808,
+        "sampleCount": 95
+      },
+      "directional-native": {
+        "frameMs": {
+          "p50": 19.845600007101893,
+          "p95": 22.76819999096915,
+          "p99": 23.3217439922737
+        },
+        "medianFps": 50.38900308593052,
+        "sampleCount": 95
+      }
+    }
+  },
+  "archivedClassicWindow": [
+    {
+      "sampleCount": 95,
+      "medianFps": 79.39532514686277,
+      "frameMs": {
+        "p50": 12.59520000894554,
+        "p95": 14.613449998432767,
+        "p99": 17.224819996627048
+      },
+      "summary": "SSPM-Optical-Spans-20261201\\controls-window-1\\summary.json",
+      "sha256": "8d51a207bd2f3fdffcc132aa63a645096fab920cf75387142d9921bc12494c29"
+    },
+    {
+      "sampleCount": 95,
+      "medianFps": 83.26533328126706,
+      "frameMs": {
+        "p50": 12.00980000430718,
+        "p95": 12.999410001793876,
+        "p99": 13.681231993250549
+      },
+      "summary": "SSPM-Optical-Spans-20261201\\controls-window-2\\summary.json",
+      "sha256": "6ede58f65a9f7c6632fc5c98430724db98b6a5b6d8e64c79f28c9d7b8d818d6d"
+    }
+  ],
+  "positiveFragments": {
+    "front-1-1337": {
+      "directional-native": 604843966,
+      "directional-share": 390148707,
+      "directional-both": 562444380
+    },
+    "near-1-1337": {
+      "directional-native": 1214586659,
+      "directional-share": 489367908,
+      "directional-both": 696707167
+    },
+    "lens-1-1337": {
+      "directional-native": 76802676,
+      "directional-share": 75012141,
+      "directional-both": 76802676
+    },
+    "curved-1-1337": {
+      "directional-native": 15969136,
+      "directional-share": 15276653,
+      "directional-both": 15969136
+    }
+  },
+  "focus": {
+    "reference": {
+      "peakY": 1149.033935546875,
+      "pixelsAboveReferenceHalfPeak": 2,
+      "centerXY": [
+        61.50166789407042,
+        52.0
+      ],
+      "peakXY": [
+        62,
+        52
+      ],
+      "fwhmXYInPixels": [
+        2.685332146781832,
+        1.5441464969310843
+      ]
+    },
+    "directional-native": {
+      "peakY": 1163.6080145996093,
+      "pixelsAboveReferenceHalfPeak": 2,
+      "centerXY": [
+        61.49050878553075,
+        52.0
+      ],
+      "peakXY": [
+        61,
+        52
+      ],
+      "fwhmXYInPixels": [
+        2.6617454869461596,
+        1.5286939011075447
+      ],
+      "relativeL2": 0.020245090109524976
+    },
+    "directional-share": {
+      "peakY": 1163.6072998046873,
+      "pixelsAboveReferenceHalfPeak": 2,
+      "centerXY": [
+        61.49050890799325,
+        52.0
+      ],
+      "peakXY": [
+        61,
+        52
+      ],
+      "fwhmXYInPixels": [
+        2.661746664326863,
+        1.5286942320828771
+      ],
+      "relativeL2": 0.020245026300963226
+    },
+    "classic": {
+      "peakY": 22.27092742919922,
+      "pixelsAboveReferenceHalfPeak": 0,
+      "centerXY": null,
+      "peakXY": [
+        62,
+        52
+      ],
+      "fwhmXYInPixels": [
+        10.811734443730735,
+        7.210479428093379
+      ],
+      "relativeL2": 0.9568700657544101
+    },
+    "o256": {
+      "peakY": 152.541259765625,
+      "pixelsAboveReferenceHalfPeak": 0,
+      "centerXY": null,
+      "peakXY": [
+        60,
+        51
+      ],
+      "fwhmXYInPixels": [
+        17.544116863419774,
+        9.354219545846377
+      ],
+      "relativeL2": 0.7217434932561702
+    },
+    "receiver-field-active": {
+      "peakY": 1163.5343017578125,
+      "pixelsAboveReferenceHalfPeak": 2,
+      "centerXY": [
+        61.49049970106188,
+        52.0
+      ],
+      "peakXY": [
+        61,
+        52
+      ],
+      "fwhmXYInPixels": [
+        2.661851073060923,
+        1.5287567623249316
+      ],
+      "relativeL2": 0.020419666784723595
+    }
+  },
+  "exterior": {
+    "wall": {
+      "directional-native": {
+        "stepP95": 0.0014568306299995977,
+        "firstFrameRelativeL2": 0.12014702890039568,
+        "meanYOverReference": 0.9943416988045213,
+        "stepResidualVsNativeP95": 0.0
+      },
+      "directional-share": {
+        "stepP95": 0.0014574777715620803,
+        "firstFrameRelativeL2": 0.12014742419483766,
+        "meanYOverReference": 0.9943414124939758,
+        "stepResidualVsNativeP95": 6.785766174471911e-06
+      },
+      "classic": {
+        "stepP95": 0.001974777740988919,
+        "firstFrameRelativeL2": 0.887218211574047,
+        "meanYOverReference": 0.11901010913352375
+      },
+      "o256": {
+        "stepP95": 0.00041066071402852026,
+        "firstFrameRelativeL2": 0.16220044307170037,
+        "meanYOverReference": 0.9943222259347194
+      },
+      "receiver-field-active": {
+        "stepP95": 0.0015201734711935261,
+        "firstFrameRelativeL2": 0.18537057661386008,
+        "meanYOverReference": 0.9960246963722758
+      }
+    },
+    "box": {
+      "directional-native": {
+        "stepP95": 0.001190829550762558,
+        "firstFrameRelativeL2": 0.10344639464822931,
+        "meanYOverReference": 0.9601464272686299,
+        "stepResidualVsNativeP95": 0.0
+      },
+      "directional-share": {
+        "stepP95": 0.0011920699464618156,
+        "firstFrameRelativeL2": 0.10345331221633619,
+        "meanYOverReference": 0.9601306972412444,
+        "stepResidualVsNativeP95": 1.0942965059199117e-05
+      },
+      "classic": {
+        "stepP95": 0.002053205826397695,
+        "firstFrameRelativeL2": 0.8925840404568954,
+        "meanYOverReference": 0.11046391815533636
+      },
+      "o256": {
+        "stepP95": 0.00024932296903174,
+        "firstFrameRelativeL2": 0.09260624876798834,
+        "meanYOverReference": 0.9747996059693985
+      },
+      "receiver-field-active": {
+        "stepP95": 0.001241976016946901,
+        "firstFrameRelativeL2": 0.10488534586423902,
+        "meanYOverReference": 0.9611396918985767
+      }
+    },
+    "floor": {
+      "directional-native": {
+        "stepP95": 0.014622859938856975,
+        "firstFrameRelativeL2": 0.14917503829520798,
+        "meanYOverReference": 0.9988214884536213,
+        "stepResidualVsNativeP95": 0.0
+      },
+      "directional-share": {
+        "stepP95": 0.014621918563917462,
+        "firstFrameRelativeL2": 0.14917502359831855,
+        "meanYOverReference": 0.9988211761889547,
+        "stepResidualVsNativeP95": 2.7360496949790924e-06
+      },
+      "classic": {
+        "stepP95": 0.00727187729040775,
+        "firstFrameRelativeL2": 0.30110949748757887,
+        "meanYOverReference": 0.985285275387982
+      },
+      "o256": {
+        "stepP95": 0.0007791584436127893,
+        "firstFrameRelativeL2": 0.15158101612240285,
+        "meanYOverReference": 0.9974830805668677
+      },
+      "receiver-field-active": {
+        "stepP95": 0.015103876745766683,
+        "firstFrameRelativeL2": 0.1992828893080522,
+        "meanYOverReference": 0.9961433407052634
+      }
+    }
+  },
+  "sourceManifests": {
+    "work/summary.json": "26973df1ea57a830aa301f6d982a88ca182638b26c367033890ccc62ad291571",
+    "quality/summary.json": "d760d080ef62000494b7d6f21b830961f97329dacbe94435bfccf2fa2342028b",
+    "second-seed/summary.json": "5b8ebdcfa0e001148e043695dc1f5d385cb61ff689d37c97879141ac7bf887f5",
+    "subpixel/summary.json": "1d1f898a614979a81fb8313950cc591047228c55bbc45ce0912bdcf0d3ccfc1a",
+    "classic-subpixel/summary.json": "90db96bad068395972f88aff987a48344bd24dda1d54ff280480f2cd7ca518f2",
+    "phase/bounds.json": "64e49f36f07780e97f8a565c0392028b93469a8961a4209384671c5d7b868c46",
+    "window-1/summary.json": "4ed489125f608f0947dc5fc4fb4d75bbdd3350668c47958ba04809f05ac63e73"
+  },
+  "wallLines": {
+    "sections": [
+      {
+        "x": 66,
+        "y": 79,
+        "reference": {
+          "width": 1.259784105824764,
+          "contrast": 0.4945211154698498,
+          "peak": 16,
+          "isolated": true
+        },
+        "methods": {
+          "directional-native": {
+            "matched": false,
+            "profile": {
+              "width": 3.1714103897791177,
+              "contrast": 0.2300137159994079,
+              "peak": 16,
+              "isolated": true
+            }
+          },
+          "directional-share": {
+            "matched": false,
+            "profile": {
+              "width": 3.1713058220095856,
+              "contrast": 0.23001670655252204,
+              "peak": 16,
+              "isolated": true
+            }
+          },
+          "classic": {
+            "matched": false,
+            "profile": {
+              "width": 21.944731319902093,
+              "contrast": 0.02183188926514445,
+              "peak": 14,
+              "isolated": true
+            }
+          },
+          "o256": {
+            "matched": false,
+            "profile": {
+              "width": 6.966689943889607,
+              "contrast": 0.10097596836279935,
+              "peak": 15,
+              "isolated": true
+            }
+          },
+          "receiver-field-active": {
+            "matched": false,
+            "profile": {
+              "width": 18.929299087805767,
+              "contrast": 0.04365445307698518,
+              "peak": 19,
+              "isolated": true
+            }
+          }
+        }
+      },
+      {
+        "x": 119,
+        "y": 79,
+        "reference": {
+          "width": 2.809887712252641,
+          "contrast": 0.26167604517477533,
+          "peak": 17,
+          "isolated": true
+        },
+        "methods": {
+          "directional-native": {
+            "matched": true,
+            "profile": {
+              "width": 5.615412854721881,
+              "contrast": 0.23934134282262232,
+              "peak": 17,
+              "isolated": true
+            }
+          },
+          "directional-share": {
+            "matched": true,
+            "profile": {
+              "width": 5.615339728870755,
+              "contrast": 0.2393394860300973,
+              "peak": 17,
+              "isolated": true
+            }
+          },
+          "classic": {
+            "matched": false,
+            "profile": {
+              "width": 8.709633453169033,
+              "contrast": 0.024743067262437607,
+              "peak": 15,
+              "isolated": false
+            }
+          },
+          "o256": {
+            "matched": true,
+            "profile": {
+              "width": 10.237570153313015,
+              "contrast": 0.14035231749362403,
+              "peak": 17,
+              "isolated": true
+            }
+          },
+          "receiver-field-active": {
+            "matched": false,
+            "profile": null
+          }
+        }
+      },
+      {
+        "x": 399,
+        "y": 79,
+        "reference": {
+          "width": 4.85539442200031,
+          "contrast": 0.15663366343859167,
+          "peak": 16,
+          "isolated": true
+        },
+        "methods": {
+          "directional-native": {
+            "matched": true,
+            "profile": {
+              "width": 6.344405999138314,
+              "contrast": 0.09364192621227763,
+              "peak": 16,
+              "isolated": true
+            }
+          },
+          "directional-share": {
+            "matched": true,
+            "profile": {
+              "width": 6.344895085836732,
+              "contrast": 0.09363834678762484,
+              "peak": 16,
+              "isolated": true
+            }
+          },
+          "classic": {
+            "matched": false,
+            "profile": {
+              "width": 2.5251178886053984,
+              "contrast": 0.005434432186041439,
+              "peak": 19,
+              "isolated": false
+            }
+          },
+          "o256": {
+            "matched": false,
+            "profile": {
+              "width": 8.722927561054192,
+              "contrast": 0.06779409314469059,
+              "peak": 17,
+              "isolated": true
+            }
+          },
+          "receiver-field-active": {
+            "matched": false,
+            "profile": null
+          }
+        }
+      },
+      {
+        "x": 90,
+        "y": 158,
+        "reference": {
+          "width": 1.9092066849259146,
+          "contrast": 0.1797322762823767,
+          "peak": 16,
+          "isolated": true
+        },
+        "methods": {
+          "directional-native": {
+            "matched": true,
+            "profile": {
+              "width": 3.2072449083267203,
+              "contrast": 0.1183228090066876,
+              "peak": 16,
+              "isolated": true
+            }
+          },
+          "directional-share": {
+            "matched": true,
+            "profile": {
+              "width": 3.2076122202365474,
+              "contrast": 0.1183239862017334,
+              "peak": 16,
+              "isolated": true
+            }
+          },
+          "classic": {
+            "matched": false,
+            "profile": {
+              "width": 7.633533364014707,
+              "contrast": 0.019162684949313596,
+              "peak": 19,
+              "isolated": false
+            }
+          },
+          "o256": {
+            "matched": false,
+            "profile": {
+              "width": 10.486633451073564,
+              "contrast": 0.05895137330938269,
+              "peak": 14,
+              "isolated": true
+            }
+          },
+          "receiver-field-active": {
+            "matched": false,
+            "profile": {
+              "width": 5.8776953000041035,
+              "contrast": 0.0805101217549708,
+              "peak": 16,
+              "isolated": true
+            }
+          }
+        }
+      },
+      {
+        "x": 221,
+        "y": 237,
+        "reference": {
+          "width": 6.698736277180819,
+          "contrast": 0.3470558794625931,
+          "peak": 16,
+          "isolated": true
+        },
+        "methods": {
+          "directional-native": {
+            "matched": true,
+            "profile": {
+              "width": 7.92200100236265,
+              "contrast": 0.28815072700348154,
+              "peak": 16,
+              "isolated": true
+            }
+          },
+          "directional-share": {
+            "matched": true,
+            "profile": {
+              "width": 7.9227057250182575,
+              "contrast": 0.2881753697605597,
+              "peak": 16,
+              "isolated": true
+            }
+          },
+          "classic": {
+            "matched": false,
+            "profile": {
+              "width": 9.304911707310518,
+              "contrast": 0.03285880735704881,
+              "peak": 16,
+              "isolated": true
+            }
+          },
+          "o256": {
+            "matched": true,
+            "profile": {
+              "width": 12.359514659703358,
+              "contrast": 0.2489378852582972,
+              "peak": 18,
+              "isolated": true
+            }
+          },
+          "receiver-field-active": {
+            "matched": false,
+            "profile": {
+              "width": 11.977004382624177,
+              "contrast": 0.13584600356333776,
+              "peak": 17,
+              "isolated": true
+            }
+          }
+        }
+      },
+      {
+        "x": 349,
+        "y": 237,
+        "reference": {
+          "width": 9.463599274270859,
+          "contrast": 0.12996527504351396,
+          "peak": 15,
+          "isolated": true
+        },
+        "methods": {
+          "directional-native": {
+            "matched": true,
+            "profile": {
+              "width": 11.446462583432954,
+              "contrast": 0.10051234969872014,
+              "peak": 15,
+              "isolated": false
+            }
+          },
+          "directional-share": {
+            "matched": true,
+            "profile": {
+              "width": 11.446777769107461,
+              "contrast": 0.1005485562944412,
+              "peak": 15,
+              "isolated": false
+            }
+          },
+          "classic": {
+            "matched": false,
+            "profile": {
+              "width": 6.486477343332208,
+              "contrast": 0.0070151412934492535,
+              "peak": 14,
+              "isolated": false
+            }
+          },
+          "o256": {
+            "matched": true,
+            "profile": {
+              "width": 13.361234384267052,
+              "contrast": 0.07488552201377019,
+              "peak": 15,
+              "isolated": true
+            }
+          },
+          "receiver-field-active": {
+            "matched": false,
+            "profile": {
+              "width": 10.64402398015273,
+              "contrast": 0.03975303397079316,
+              "peak": 16,
+              "isolated": true
+            }
+          }
+        }
+      },
+      {
+        "x": 378,
+        "y": 316,
+        "reference": {
+          "width": 11.02116142361872,
+          "contrast": 0.17241847707761654,
+          "peak": 17,
+          "isolated": true
+        },
+        "methods": {
+          "directional-native": {
+            "matched": true,
+            "profile": {
+              "width": 11.208135672546083,
+              "contrast": 0.13019632170150675,
+              "peak": 16,
+              "isolated": true
+            }
+          },
+          "directional-share": {
+            "matched": true,
+            "profile": {
+              "width": 11.208136103013896,
+              "contrast": 0.1302015013671584,
+              "peak": 16,
+              "isolated": true
+            }
+          },
+          "classic": {
+            "matched": false,
+            "profile": null
+          },
+          "o256": {
+            "matched": false,
+            "profile": {
+              "width": 12.751254879999093,
+              "contrast": 0.10005120130764117,
+              "peak": 13,
+              "isolated": true
+            }
+          },
+          "receiver-field-active": {
+            "matched": false,
+            "profile": {
+              "width": 11.653696669057235,
+              "contrast": 0.07540394288706553,
+              "peak": 14,
+              "isolated": true
+            }
+          }
+        }
+      },
+      {
+        "x": 335,
+        "y": 316,
+        "reference": {
+          "width": 1.6465933843348939,
+          "contrast": 0.18394290516790418,
+          "peak": 16,
+          "isolated": true
+        },
+        "methods": {
+          "directional-native": {
+            "matched": true,
+            "profile": {
+              "width": 2.568200318571621,
+              "contrast": 0.12942471506678394,
+              "peak": 16,
+              "isolated": true
+            }
+          },
+          "directional-share": {
+            "matched": true,
+            "profile": {
+              "width": 2.568340611825428,
+              "contrast": 0.12942901046127075,
+              "peak": 16,
+              "isolated": true
+            }
+          },
+          "classic": {
+            "matched": false,
+            "profile": {
+              "width": 6.528282480502762,
+              "contrast": 0.013663938737633052,
+              "peak": 18,
+              "isolated": false
+            }
+          },
+          "o256": {
+            "matched": false,
+            "profile": {
+              "width": 4.270049137178019,
+              "contrast": 0.07121605079438947,
+              "peak": 16,
+              "isolated": true
+            }
+          },
+          "receiver-field-active": {
+            "matched": false,
+            "profile": null
+          }
+        }
+      },
+      {
+        "x": 218,
+        "y": 316,
+        "reference": {
+          "width": 2.3189394884847405,
+          "contrast": 0.21827400681831766,
+          "peak": 16,
+          "isolated": true
+        },
+        "methods": {
+          "directional-native": {
+            "matched": true,
+            "profile": {
+              "width": 3.604650761117817,
+              "contrast": 0.14181047937050456,
+              "peak": 16,
+              "isolated": true
+            }
+          },
+          "directional-share": {
+            "matched": true,
+            "profile": {
+              "width": 3.604846247242476,
+              "contrast": 0.14180585927350653,
+              "peak": 16,
+              "isolated": true
+            }
+          },
+          "classic": {
+            "matched": false,
+            "profile": {
+              "width": 14.034438051186578,
+              "contrast": 0.01933049154561012,
+              "peak": 19,
+              "isolated": true
+            }
+          },
+          "o256": {
+            "matched": false,
+            "profile": {
+              "width": 6.9642439903566355,
+              "contrast": 0.07862184648363679,
+              "peak": 17,
+              "isolated": true
+            }
+          },
+          "receiver-field-active": {
+            "matched": false,
+            "profile": {
+              "width": 8.857526474324423,
+              "contrast": 0.07652237278852195,
+              "peak": 16,
+              "isolated": true
+            }
+          }
+        }
+      },
+      {
+        "x": 178,
+        "y": 316,
+        "reference": {
+          "width": 2.268187323540423,
+          "contrast": 0.16527285086280769,
+          "peak": 16,
+          "isolated": true
+        },
+        "methods": {
+          "directional-native": {
+            "matched": true,
+            "profile": {
+              "width": 3.4028535160657167,
+              "contrast": 0.1260276361484881,
+              "peak": 17,
+              "isolated": true
+            }
+          },
+          "directional-share": {
+            "matched": true,
+            "profile": {
+              "width": 3.4029577760618914,
+              "contrast": 0.12602734318168074,
+              "peak": 17,
+              "isolated": true
+            }
+          },
+          "classic": {
+            "matched": false,
+            "profile": {
+              "width": 2.877422036299483,
+              "contrast": 0.01120282609338286,
+              "peak": 17,
+              "isolated": false
+            }
+          },
+          "o256": {
+            "matched": true,
+            "profile": {
+              "width": 5.807384684851962,
+              "contrast": 0.08795325173885735,
+              "peak": 17,
+              "isolated": true
+            }
+          },
+          "receiver-field-active": {
+            "matched": false,
+            "profile": {
+              "width": 6.749629036209074,
+              "contrast": 0.06070457488546771,
+              "peak": 16,
+              "isolated": true
+            }
+          }
+        }
+      }
+    ],
+    "statistics": {
+      "directional-native": {
+        "matched": 9,
+        "medianAbsoluteWidthErrorPixels": 1.2857112726330766
+      },
+      "directional-share": {
+        "matched": 9,
+        "medianAbsoluteWidthErrorPixels": 1.2859067587577355
+      },
+      "classic": {
+        "matched": 0,
+        "medianAbsoluteWidthErrorPixels": null
+      },
+      "o256": {
+        "matched": 4,
+        "medianAbsoluteWidthErrorPixels": 4.779206746259366
+      },
+      "receiver-field-active": {
+        "matched": 0,
+        "medianAbsoluteWidthErrorPixels": null
+      }
+    },
+    "threshold": 0.11909471596032381,
+    "sharedAndO256Matched": 4,
+    "commonMedianAbsoluteWidthError": {
+      "directional-share": 1.6035739713370205,
+      "o256": 4.779206746259366
+    }
+  },
+  "phases": {
+    "phases": [
+      0.0,
+      0.125,
+      0.25,
+      0.375,
+      0.5,
+      0.625,
+      0.75,
+      0.875,
+      1.0
+    ],
+    "beamAxisBounds": [
+      [
+        0.09017582781503965,
+        2.9624832651285105
+      ],
+      [
+        2.4234857832165018,
+        0.10301667092626095
+      ],
+      [
+        1.9518015273303482,
+        1.9518015273303482
+      ]
+    ],
+    "phaseSweep": {
+      "native": {
+        "maximumRelativeL2": 0.0,
+        "maximumFluxChange": 0.0,
+        "worstTrackedPhaseStep": 0.0
+      },
+      "directional": {
+        "maximumRelativeL2": 0.004891325786486829,
+        "maximumFluxChange": 3.480910750730537e-05,
+        "worstTrackedPhaseStep": 0.005069854597304534
+      },
+      "across": {
+        "maximumRelativeL2": 0.8026462594708225,
+        "maximumFluxChange": 0.3219488028151213,
+        "worstTrackedPhaseStep": 0.11913967025509437
+      },
+      "both-required": {
+        "maximumRelativeL2": 0.0,
+        "maximumFluxChange": 0.0,
+        "worstTrackedPhaseStep": 0.0
+      }
+    },
+    "isolatedLine": {
+      "native": {
+        "fwhmPixels": 1.796289674208282,
+        "peak": 0.9542159503331759
+      },
+      "directional": {
+        "fwhmPixels": 1.7966278496414034,
+        "peak": 0.9526912603477772
+      },
+      "across": {
+        "fwhmPixels": 4.0,
+        "peak": 0.42685309108858055
+      }
+    },
+    "projective": {
+      "ellipses": 200,
+      "pointAxisChecks": 409600,
+      "admittedAxisTests": 61,
+      "largestObservedErrorOverBound": 0.47326500216003187
+    },
+    "projectedAreaProxy": {
+      "waterbox": {
+        "inputBeams": 186484,
+        "recordSha256": "cf935fa2a227b9a36e889ef781f60a2bde6093c27bbbaa80bd3bcf0171f67baf",
+        "completeFrontFacingInFrame": 107707,
+        "nativeArea": 567998674.5017467,
+        "normalizedArea": {
+          "fixed4": 0.31837864474444943,
+          "variableXY": 0.2523946755471852,
+          "variableWithMajorAxis": 0.15351074852985722
+        },
+        "countsByPitch": {
+          "fixed4": [
+            56788,
+            50919,
+            0,
+            0
+          ],
+          "variableXY": [
+            56788,
+            44787,
+            6132,
+            0
+          ],
+          "variableWithMajorAxis": [
+            32977,
+            58448,
+            16238,
+            44
+          ]
+        }
+      },
+      "lens": {
+        "inputBeams": 1682290,
+        "recordSha256": "aa75ec039e3c2c333fadc30f693cde0645fbb87ec63e7748069140507aa18936",
+        "completeFrontFacingInFrame": 1647711,
+        "nativeArea": 113729434.06093292,
+        "normalizedArea": {
+          "fixed4": 0.9909446970159222,
+          "variableXY": 0.9909169745611,
+          "variableWithMajorAxis": 0.9181110206767329
+        },
+        "countsByPitch": {
+          "fixed4": [
+            1645174,
+            2537,
+            0,
+            0
+          ],
+          "variableXY": [
+            1645174,
+            2534,
+            3,
+            0
+          ],
+          "variableWithMajorAxis": [
+            1627720,
+            19678,
+            313,
+            0
+          ]
+        }
+      },
+      "sphere": {
+        "inputBeams": 1675652,
+        "recordSha256": "dee921078229aeab34fa98047077c926eb16f0ce97da5fce2e249acdabe83670",
+        "completeFrontFacingInFrame": 1123100,
+        "nativeArea": 53493206.080186486,
+        "normalizedArea": {
+          "fixed4": 0.9952744219607002,
+          "variableXY": 0.9952744219607002,
+          "variableWithMajorAxis": 0.9398806751912551
+        },
+        "countsByPitch": {
+          "fixed4": [
+            1122578,
+            522,
+            0,
+            0
+          ],
+          "variableXY": [
+            1122578,
+            522,
+            0,
+            0
+          ],
+          "variableWithMajorAxis": [
+            1118079,
+            4731,
+            289,
+            1
+          ]
+        }
+      }
+    }
+  },
+  "trackedPoints": {
+    "wall": 19008,
+    "box": 3432,
+    "floor": 1309
+  },
+  "classicTrack": {
+    "wall": {
+      "points": 19008,
+      "maximumInitialRegistrationPixels": 0.005985384216579766,
+      "firstFrameRelativeL2": 0.887218211574047,
+      "meanYOverReference": 0.11901010913352375,
+      "medianFilmShift": [
+        -1.0000075814506886,
+        -3.447821273994123e-05
+      ],
+      "stepP95": 0.001974777740988919
+    },
+    "box": {
+      "points": 3432,
+      "maximumInitialRegistrationPixels": 0.003238380843339423,
+      "firstFrameRelativeL2": 0.8925840404568954,
+      "meanYOverReference": 0.11046391815533636,
+      "medianFilmShift": [
+        -1.0748646534214572,
+        0.0005048218838510365
+      ],
+      "stepP95": 0.002053205826397695
+    },
+    "floor": {
+      "points": 1309,
+      "maximumInitialRegistrationPixels": 0.004308267040443799,
+      "firstFrameRelativeL2": 0.30110949748757887,
+      "meanYOverReference": 0.985285275387982,
+      "medianFilmShift": [
+        -1.1035171317284949,
+        -7.904532139946241e-06
+      ],
+      "stepP95": 0.00727187729040775
+    }
+  }
+}

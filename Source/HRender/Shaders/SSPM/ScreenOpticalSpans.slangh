@@ -1,0 +1,375 @@
+// Integer scan directions select how to enumerate samples; the projected optical disk is continuous.
+struct SpanChart
+{
+    uint2 origin, size;
+    uint offset;
+    float3 normal;
+    uint rowOffset;
+};
+RWStructuredBuffer<SpanChart> spanCharts;
+RWStructuredBuffer<uint2> spanRowBounds;
+RWStructuredBuffer<uint4> spanRows;
+RWByteAddressBuffer spanCoefficients, spanControl;
+RWTexture2D<float4> spanAtlasOut;
+RWTexture2D<float> spanMonoAtlasOut;
+cbuffer SpanScan { uint scanDirection; }
+
+uint spanChartIndex(uint slot,uint level) { return slot*(lastLevel+1u)+level; }
+
+[numthreads(1,1,1)]
+void prepareSpanCharts()
+{
+    uint used=0u, rows=0u;
+    // Compact the resident planes' actual visible rectangles. A chart that does not
+    // fit keeps the same hardware kernel; a beam is never dropped for lack of storage.
+    for (uint pass=0u; pass<=lastLevel; ++pass)
+    {
+        uint level=(pass+1u)%(lastLevel+1u), pitch=1u<<level;
+        for (uint slot=0u; slot<planeCapacity; ++slot)
+        {
+            SpanChart g={};
+            uint key=spanPlaneKeys[slot], chart=spanChartIndex(slot,level);
+            if (key!=~0u)
+            {
+                ReceiverRun r=receivers[planeTable[key].x];
+                uint4 bounds=planeBounds[planeHash(r)&4095u];
+                uint2 lo=~bounds.xy, end=bounds.zw+1u;
+                if (level)
+                {
+                    lo=max(lo/pitch,1u)-1u;
+                    end=min(nodes(level),(bounds.zw+pitch-1u)/pitch+2u);
+                }
+                uint2 extent=end-lo;
+                uint count=extent.x*extent.y;
+                if (count<=spanCapacity-used)
+                {
+                    g.origin=lo; g.size=extent; g.offset=used; g.normal=r.normal; g.rowOffset=rows;
+                    used+=count; rows+=extent.x+extent.y;
+                }
+            }
+            spanCharts[chart]=g;
+        }
+    }
+    spanControl.Store4(0u,uint4(0u));
+    spanControl.Store(16u,used);
+#if SCANLINE_STATS
+    spanControl.Store4(20u,uint4(0u));
+#endif
+}
+
+bool routeOpticalSpan(ProjectedCausticBeam p,CausticBeamRecord b,uint slot,uint level)
+{
+    if (!spanCharts[spanChartIndex(slot,level)].size.x) return false;
+    float3 n=cross(b.major,b.minor);
+    float area=length(n);
+    if (!(area>1e-20f) || length(cross(n,b.normal))>1e-5f*area) return false;
+    // One wave of samples along the longest film axis is the crossover control.
+    float w=p.center.w, dw=length(float2(p.major.w,p.minor.w));
+    if (w<=dw+1e-6f) return true;
+    float2 film=float2(screenDim)*.5f/w;
+    float2 a=(p.major.xy-p.center.xy*(p.major.w/w))*film;
+    float2 bAxis=(p.minor.xy-p.center.xy*(p.minor.w/w))*film;
+    float2 diameter=2.f*sqrt(a*a+bAxis*bAxis)/(1.f-dw/w);
+#if SPAN_MIN_CHORD
+    // Projected disk area divided by its best transverse width gives the mean
+    // samples per line. It charges thin footprints for their actual optical support.
+    float2 slope=float2(p.major.w,p.minor.w)/w;
+    float det=1.f-dot(slope,slope);
+    float2 shift=(a*slope.x+bAxis*slope.y)/det;
+    float2 widths=2.f*sqrt(shift*shift+(a*a+bAxis*bAxis)/det);
+    float areaOnFilm=3.14159265f*abs(a.x*bAxis.y-a.y*bAxis.x)/(det*sqrt(det));
+    return areaOnFilm>=float(SPAN_MIN_CHORD)*float(1u<<level)*max(1e-10f,min(widths.x,widths.y));
+#else
+    return max(diameter.x,diameter.y)>=32.f*float(1u<<level);
+#endif
+}
+
+int2 spanStep(uint d)
+{
+    if (d==0u) return int2(1,0);
+    if (d==1u) return int2(0,1);
+    return d==2u ? int2(1,1) : int2(1,-1);
+}
+int2 spanNormal(uint d)
+{
+    if (d==0u) return int2(0,1);
+    if (d==1u) return int2(1,0);
+    return d==2u ? int2(-1,1):int2(1,1);
+}
+uint spanLineCount(uint2 size,uint d)
+{
+    return d==0u ? size.y : d==1u ? size.x : size.x+size.y-1u;
+}
+struct SpanLine { int2 origin,step; int begin,end; };
+SpanLine spanLine(uint2 size,uint d,int k)
+{
+    SpanLine line;
+    line.step=spanStep(d);
+    int w=int(size.x), h=int(size.y);
+    if (d<2u)
+    {
+        line.origin=d==0u ? int2(0,k) : int2(k,0);
+        line.begin=0; line.end=d==0u ? w : h;
+    }
+    else
+    {
+        int y=d==2u ? k-w+1 : k;
+        line.origin=int2(0,y);
+        line.begin=max(0,d==2u ? -y : y-h+1);
+        line.end=min(w,d==2u ? h-y : y+1);
+    }
+    return line;
+}
+float2 gridHomogeneous(float4 h,SpanChart g,float pitch)
+{
+    return ((h.xy*float2(.5f,-.5f)+.5f*h.w)*float2(screenDim)-.5f*h.w)/pitch-float2(g.origin)*h.w;
+}
+int2 opticalRows(ProjectedCausticBeam p,SpanChart g,float pitch,uint direction)
+{
+    int n=int(spanLineCount(g.size,direction));
+    float den=p.center.w*p.center.w-dot(float2(p.major.w,p.minor.w),float2(p.major.w,p.minor.w));
+    if (!(p.center.w>0.f && den>1e-10f*p.center.w*p.center.w)) return int2(0,n);
+    float2 normal=float2(spanNormal(direction));
+    float center=dot(normal,gridHomogeneous(p.center,g,pitch))/p.center.w;
+    float2 a=float2(dot(normal,gridHomogeneous(p.major,g,pitch)),dot(normal,gridHomogeneous(p.minor,g,pitch)));
+    float2 w=float2(p.major.w,p.minor.w), slope=a-center*w;
+    float shift=-dot(slope,w)/den;
+    float radius=sqrt(max(0.f,shift*shift+dot(slope,slope)/den));
+    float mid=center+shift+(direction==2u ? float(g.size.x-1u) : 0.f);
+    return int2(clamp(float2(ceil(mid-radius-.01f),floor(mid+radius+.01f)+1.f),0.f,float(n)));
+}
+
+struct SpanDisk
+{
+    float3 normal,offset,dualU,dualV,nearPlane,farPlane;
+    float height,orientation;
+};
+float3 diskAtRay(SpanDisk b,float3 ray)
+{
+    float den=dot(ray,b.normal);
+    float3 v=b.offset*den+ray*b.height;
+    return b.orientation*float3(den,dot(v,b.dualU),dot(v,b.dualV));
+}
+float diskInner(float3 a,float3 b) { return a.x*b.x-dot(a.yz,b.yz); }
+bool positiveHalfspace(float v,float step,inout float2 interval)
+{
+    if (step>0.f) interval.x=max(interval.x,-v/step);
+    else if (step<0.f) interval.y=min(interval.y,-v/step);
+    else if (v<0.f) return false;
+    return interval.x<=interval.y;
+}
+
+// Intersect the forward cone D >= length(U,V) and near/far planes. On the
+// forward branch there is at most one interval, including horizon-crossing disks.
+bool diskInterval(SpanDisk b,float3 h,float3 step,float3 q,inout float2 interval)
+{
+    if (!positiveHalfspace(h.x,step.x,interval) ||
+        !positiveHalfspace(dot(b.nearPlane,h),dot(b.nearPlane,step),interval) ||
+        !positiveHalfspace(dot(b.farPlane,h),dot(b.farPlane,step),interval)) return false;
+    if (q.x==0.f) return positiveHalfspace(q.z,q.y,interval);
+    float disc=q.y*q.y-4.f*q.x*q.z;
+    if (disc<=0.f) return q.x>0.f;
+    float root=sqrt(disc);
+    float stable=-.5f*(q.y+(q.y<0.f ? -root : root));
+    float r0=stable/q.x,r1=q.z/stable;
+    float lo=min(r0,r1),hi=max(r0,r1);
+    if (q.x<0.f) interval=float2(max(interval.x,lo),min(interval.y,hi));
+    else if (interval.x<lo) interval.y=min(interval.y,lo);
+    else interval.x=max(interval.x,hi);
+    return interval.x<=interval.y;
+}
+
+// Each direction is stored in line order. The diagonal lines have a triangular
+// head, a constant-length middle and a triangular tail, together exactly W*H sites.
+uint spanLineBase(uint2 size,uint d,uint k)
+{
+    if (d<2u) return k*(d==0u ? size.x : size.y);
+    uint s=min(size.x,size.y),length=max(size.x,size.y);
+    if (k<s) return k*(k+1u)/2u;
+    if (k<length) return s*(s+1u)/2u+(k-s)*s;
+    uint tail=size.x+size.y-1u-k;
+    return size.x*size.y-tail*(tail+1u)/2u;
+}
+void addSpanEnd(uint address,float3 q,float3 density,bool mono,int count)
+{
+    uint channels=mono ? 1u : 3u;
+    for (uint j=0u; j<3u; ++j)
+        for (uint ch=0u; ch<channels; ++ch)
+            atomicFluxAdd(spanCoefficients,address+4u*(j*channels+ch),q[j]*density[ch]);
+    uint unused;
+    spanCoefficients.InterlockedAdd(address+12u*channels,asuint(count),unused);
+}
+
+[numthreads(32,1,1)]
+[WaveSize(32)]
+void scatterOpticalSpans(uint3 group:SV_GroupID,uint lane:SV_GroupIndex)
+{
+    uint job=group.y*4096u+group.x;
+    if (job>=bandInputArgs.Load(44u)) return;
+    uint2 record=bandOrder[3u*beamCapacity-1u-job];
+    uint level=record.y&7u,slot=(record.y>>3u)&31u,chart=spanChartIndex(slot,level);
+    SpanChart g=spanCharts[chart];
+    CausticBeamRecord b=beams[record.x];
+    ProjectedCausticBeam p=projectFilmBeam(record.x,b);
+    float pitch=float(1u<<level);
+    float4 f=bandFilter(p,level);
+    if (f.w!=1.f)
+    {
+        float4 a=p.major,v=p.minor;
+        p.major=f.z*(f.x*a+f.y*v); p.minor=f.w*(-f.y*a+f.x*v);
+        float3 ma=b.major,mi=b.minor;
+        b.major=f.z*(f.x*ma+f.y*mi); b.minor=f.w*(-f.y*ma+f.x*mi);
+    }
+    uint direction=0u;
+    int2 rows=opticalRows(p,g,pitch,0u);
+    [unroll] for (uint d=1u; d<SCREEN_SPAN_DIRECTIONS; ++d)
+    {
+        int2 alt=opticalRows(p,g,pitch,d);
+        if (alt.y-alt.x<rows.y-rows.x) { direction=d; rows=alt; }
+    }
+    if (rows.y<=rows.x) return;
+    SpanDisk k;
+    k.normal=b.normal; k.offset=cameraPosition-b.center;
+    k.height=-dot(k.offset,k.normal); k.orientation=sign(k.height);
+    float det=dot(b.major,cross(b.minor,b.normal));
+    k.dualU=cross(b.minor,b.normal)/det; k.dualV=cross(b.normal,b.major)/det;
+    k.nearPlane=float3(p.center.z,p.major.z,p.minor.z);
+    k.farPlane=float3(p.center.w-p.center.z,p.major.w-p.major.z,p.minor.w-p.minor.z);
+    float3 density=b.flux*((float(record.y>>8u)/65535.f)*.6366197724f/length(cross(b.major,b.minor)));
+    bool mono=bandInputArgs.Load(40u)==0u;
+    int2 along=spanStep(direction);
+    float3 step=diskAtRay(k,2.f*pitch*(along.x*cameraU/float(screenDim.x)-along.y*cameraV/float(screenDim.y)));
+#if SCANLINE_STATS
+    uint covered=0u, active=0u,ends=0u;
+#endif
+    for (int row=rows.x+int(lane); row<rows.y; row+=32)
+    {
+        SpanLine line=spanLine(g.size,direction,row);
+        float anchor=.5f*float(line.begin+line.end-1);
+        float2 xy=float2(g.origin)+float2(line.origin)+float2(along)*anchor;
+        float3 h=diskAtRay(k,cameraRay(pitch*xy+.5f));
+        float3 q=float3(diskInner(step,step),2.f*diskInner(h,step),diskInner(h,h));
+        float2 interval=float2(line.begin,line.end-1)-anchor;
+        if (!diskInterval(k,h,step,q,interval)) continue;
+        int first=max(line.begin,int(ceil(interval.x+anchor)));
+        int end=min(line.end,int(floor(interval.y+anchor))+1);
+        if (first>=end) continue;
+        uint bounds=direction*spanRowCapacity+g.rowOffset+uint(row);
+        InterlockedMax(spanRowBounds[bounds].x,~uint(first));
+        InterlockedMax(spanRowBounds[bounds].y,uint(min(line.end,end+1)));
+        uint base=direction*spanCapacity+g.offset+spanLineBase(g.size,direction,uint(row));
+        uint stride=mono ? 16u : 40u;
+        addSpanEnd((base+uint(first-line.begin))*stride,q,density,mono,1);
+        if (end<line.end)
+            addSpanEnd((base+uint(end-line.begin))*stride,q,-density,mono,-1);
+#if SCANLINE_STATS
+        covered+=uint(end-first); ++active; ends+=end<line.end ? 2u : 1u;
+#endif
+    }
+#if SCANLINE_STATS
+    uint area=WaveActiveSum(covered), intervals=WaveActiveSum(active), endpoints=WaveActiveSum(ends);
+    if (!lane)
+    {
+        uint i=(job%screenDim.y)*kStatsStride,prior;
+        InterlockedAdd(bandWork[i],intervals);
+        InterlockedAdd(bandWork[i+1u],area,prior);
+        if (prior+area<prior) InterlockedAdd(bandWork[i+2u],1u);
+        InterlockedAdd(bandWork[i+3u],uint(rows.y-rows.x));
+        InterlockedAdd(bandWork[i+6u],endpoints);
+    }
+#endif
+}
+
+[numthreads(64,1,1)]
+void scheduleSpanRows(uint3 group:SV_GroupID,uint lane:SV_GroupIndex)
+{
+    uint chart=group.x,d=group.y;
+    SpanChart g=spanCharts[chart];
+    if (!g.size.x) return;
+    uint n=spanLineCount(g.size,d);
+    for (uint i=lane;i<n;i+=64u)
+    {
+        uint2 bounds=spanRowBounds[d*spanRowCapacity+g.rowOffset+i];
+        if (!bounds.x) continue;
+        uint base=0u,count=WaveActiveCountBits(true);
+        if (WaveIsFirstLane()) spanControl.InterlockedAdd(4u*d,count,base);
+        spanRows[d*spanRowCapacity+WaveReadLaneFirst(base)+WavePrefixCountBits(true)]=uint4(chart,i,~bounds.x,bounds.y);
+#if SCANLINE_STATS
+        uint sites=WaveActiveSum(bounds.y-(~bounds.x));
+        if (WaveIsFirstLane()) spanControl.InterlockedAdd(20u+4u*d,sites);
+#endif
+    }
+}
+
+[numthreads(1,1,1)]
+void finishSpanSchedule()
+{
+    for (uint d=0u;d<SCREEN_SPAN_DIRECTIONS;++d)
+    {
+        uint n=spanControl.Load(4u*d);
+        bandDispatchArgs.Store3(12u*(1u+d),uint3(min(4096u,n),(n+4095u)/4096u,1u));
+    }
+}
+
+[numthreads(32,1,1)]
+[WaveSize(32)]
+void scanOpticalRows(uint3 group:SV_GroupID,uint lane:SV_GroupIndex)
+{
+    uint job=group.y*4096u+group.x, d=scanDirection;
+    if (job>=spanControl.Load(4u*d)) return;
+    uint4 task=spanRows[d*spanRowCapacity+job];
+    SpanChart g=spanCharts[task.x];
+    uint slot=task.x/(lastLevel+1u), level=task.x%(lastLevel+1u);
+    uint2 atlasStart=bandOrigin(slot,level);
+    SpanLine line=spanLine(g.size,d,int(task.y));
+    bool mono=bandInputArgs.Load(40u)==0u;
+    int live=0;
+    float anchor=.5f*float(line.begin+line.end-1);
+    float3 a=0.f,b=0.f,c=0.f;
+    uint base=d*spanCapacity+g.offset+spanLineBase(g.size,d,task.y);
+    for (int start=int(task.z);start<int(task.w);start+=32)
+    {
+        int t=start+int(lane);
+        uint2 local=uint2(line.origin+t*line.step);
+        float3 da=0.f,db=0.f,dc=0.f;
+        int change=0;
+        if (t<int(task.w))
+        {
+            uint address=(base+uint(t-line.begin))*(mono ? 16u : 40u);
+            if (mono)
+            {
+                uint4 v=spanCoefficients.Load4(address);
+                da=asfloat(v.x); db=asfloat(v.y); dc=asfloat(v.z); change=asint(v.w);
+                if (any(v)) spanCoefficients.Store4(address,uint4(0u));
+            }
+            else
+            {
+                da=asfloat(spanCoefficients.Load3(address));
+                db=asfloat(spanCoefficients.Load3(address+12u));
+                uint4 v=spanCoefficients.Load4(address+24u);
+                dc=asfloat(v.xyz); change=asint(v.w);
+                if (any(asuint(da)|asuint(db)) || any(v))
+                {
+                    spanCoefficients.Store4(address,uint4(0u));
+                    spanCoefficients.Store4(address+16u,uint4(0u));
+                    spanCoefficients.Store2(address+32u,uint2(0u));
+                }
+            }
+        }
+        int count=live+WavePrefixSum(change)+change;
+        float3 aa=a+WavePrefixSum(da)+da,bb=b+WavePrefixSum(db)+db,cc=c+WavePrefixSum(dc)+dc;
+        live=WaveReadLaneAt(count,31u);
+        a=WaveReadLaneAt(aa,31u); b=WaveReadLaneAt(bb,31u); c=WaveReadLaneAt(cc,31u);
+        if (!live) { a=0.f;b=0.f;c=0.f; }
+        if (t>=int(task.w) || count<=0) continue;
+        uint2 node=g.origin+local;
+        if (!level && receiverSlots[node]!=slot) continue;
+        float3 ray=cameraRay(float2(node)*float(1u<<level)+.5f);
+        float den=dot(ray,g.normal), x=float(t)-anchor;
+        if (abs(den)<=1e-12f) continue;
+        float3 value=max(0.f,(aa*x+bb)*x+cc)/(den*den);
+        if (!level) outputFlux[node]+=float4(value,0.f);
+        else if (mono) spanMonoAtlasOut[atlasStart+node]+=value.x;
+        else spanAtlasOut[atlasStart+node]+=float4(value,0.f);
+    }
+}

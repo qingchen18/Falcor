@@ -18,12 +18,22 @@ from run_surface_scatter import WARMUP, percentiles, render_args, scene_for, ver
 
 MODES = {'pixel': 1, 'scanline': 2, 'compute-cas': 3, 'compute-short': 4, 'compute-long': 5,
          'groups-fine': 6, 'groups-coarse': 7, 'tiled': 8, 'bands-fine': 9, 'bands-fast': 10,
-         'density-bands': 11, 'density-filtered': 12}
+         'density-bands': 11, 'density-filtered': 12, 'cached-projection': 13,
+         'shared-line-4': 14, 'shared-line-8': 15, 'disk-clip': 16, 'visible-cells': 17,
+         'visible-hits': 18, 'held-out-hits': 19, 'area-residual': 20, 'bounded-residual': 21,
+         'sampled-level': 22, 'sampled-area': 23, 'local-residual': 24, 'impact-pyramid': 25,
+         'residual-pyramid': 26, 'tent-pyramid': 27,
+         'spans-horizontal': 28, 'spans-xy': 29, 'spans-diagonal': 30, 'spans-chord32': 31, 'spans-chord96': 32,
+         'receiver-field4': 33, 'receiver-field8': 34, 'receiver-field8-light': 35,
+         'receiver-field-projected': 36, 'optical-cached-hits': 37,
+         'receiver-field-stretch4': 38, 'receiver-field-stretch8': 39, 'receiver-field-active': 40,
+         'optical-fold-a': 41, 'optical-fold-b': 42, 'receiver-field-probes': 43,
+         'directional-native': 44, 'directional-share': 45, 'directional-both': 46, 'directional-optical': 47}
 ENGINE_CONTROLS = ('classic', 'o256')
-CASES = ('tilt', 'lens', 'near', 'ring-mixed', 'front', 'curved')
+CASES = ('tilt', 'lens', 'near', 'ring-mixed', 'front', 'curved', 'near-rgb')
 CHANNELS = ('finalOutput', 'sspmGameIndirectHorizontal')
-MOTION_FRAMES = (1, 8, 9, 14, 15, 20, 21, 22)
 LAST_MOVING_FRAME = 21
+MOTION_FRAMES = (1, 8, 9, 14, 15, 20, LAST_MOVING_FRAME, 22, 52, 82)
 SIZE = (1920, 1080)
 
 
@@ -63,6 +73,19 @@ def register_classic_camera(camera, reference, position):
 
 
 def fixture(case, directory):
+    if case == 'near-rgb':
+        base, focal = scene_for('near', directory)
+        scene = directory / 'nearbox-rgb.pyscene'
+        scene.write_text(base.read_text(encoding='utf-8') + """
+sceneBuilder.getLight('Spotlight').intensity = float3(8, 4, 1)
+fill = PointLight('Blue fill')
+fill.intensity = float3(1, 3, 8)
+fill.position = float3(.2, 1.90, 0)
+fill.direction = float3(0, -1, 0)
+fill.openingAngle = 1.5707
+sceneBuilder.addLight(fill)
+""", encoding='utf-8')
+        return scene, focal
     if case == 'curved':
         return scene_for_replay(case, directory)
     if case != 'tilt':
@@ -84,7 +107,7 @@ factory['camera'](sceneBuilder, (2.48, 3.05, 3.91), (.21, .52, -.1))
     return scene, '66'
 
 
-def command(scene, focal, mode, scale, seed, case=None, work_mode=48):
+def command(scene, focal, mode, scale, seed, case=None, work_mode=48, split_depth=6, roulette=3):
     if mode in ENGINE_CONTROLS:
         settings = render_args(case, scene, focal, mode)
         # The fixture is the shared camera. Older launchers sometimes also set its target.
@@ -101,21 +124,21 @@ def command(scene, focal, mode, scale, seed, case=None, work_mode=48):
             '--width', str(SIZE[0]), '--height', str(SIZE[1]), '--scene', str(scene), '--camera-focal-length', focal,
             '--photon-count', str(PHOTON_COUNT), '--photon-max-bounces', '24', '--seed', str(seed),
             '--no-nrd', '--regenerate-every-frame', '--game-surface-boundary', '7', '--game-photon-sequence', '2',
-            '--game-smooth-global', '--game-roulette-mode', '3', '--game-consistent-transport', '--sampling-mode', '0',
+            '--game-smooth-global', '--game-roulette-mode', str(roulette), '--game-consistent-transport', '--sampling-mode', '0',
             '--game-camera-policy', '1', '--game-adaptive-guide', '--game-surface-global', '--game-caustic-footprint',
             '--game-reference-alignment', '3', '--game-world-footprint', '2', '--game-global-refracted-support',
-            '--game-global-page-halo', '--game-photon-split-depth', '6', '--game-photon-work-mode', str(work_mode),
+            '--game-global-page-halo', '--game-photon-split-depth', str(split_depth), '--game-photon-work-mode', str(work_mode),
             '--game-cache-receiver-geometry', '--benchmark-warmup', str(WARMUP), '--game-global-retention', '1',
             '--game-emission-strata', '1', '--game-split-estimate', '--game-surface-flux',
             '--game-caustic-scanline', str(MODES[mode]), '--diagnostic-beam-scale', str(scale)]
 
 
-def run(directory, cmd, mode, frames, phase, scratch=None):
+def run(directory, cmd, mode, frames, phase, scratch=None, extra_channels=(), fragment_map=False):
     directory.mkdir()
     timed = phase in ('window', 'window-motion', 'gpu')
     cmd += ['--frames', str(frames), '--report', str(directory/'result.json')]
     if mode != 'classic':
-        statistics = '1' if mode in MODES and phase in ('quality', 'work') else '0'
+        statistics = ('2' if fragment_map else '1') if mode in MODES and phase in ('quality', 'work') else '0'
         if '--game-statistics-mode' in cmd:
             cmd[cmd.index('--game-statistics-mode')+1] = statistics
         else:
@@ -129,6 +152,7 @@ def run(directory, cmd, mode, frames, phase, scratch=None):
         cmd += ['--profile-gpu']
     if scratch:
         channels = CHANNELS if mode in MODES and phase != 'motion' else ('finalOutput',)
+        channels = (*channels,*extra_channels)
         if phase == 'motion' or mode == 'classic':
             channels = (*channels, 'gPosW')
         cmd += ['--capture-dir', str(scratch), '--capture-no-raw', '--capture-channels', ','.join(channels)]
@@ -157,6 +181,8 @@ def run(directory, cmd, mode, frames, phase, scratch=None):
             game['imageDenoising'] or game['radianceHistory'] or not game['freshPhotonsEveryFrame'] or
             game['fluxField'] or game['terminalFluxField'] or stats['mode'] != MODES[mode] or
             game['photonWorkMode'] != int(cmd[cmd.index('--game-photon-work-mode')+1]) or
+            game['photonSplitDepth'] != int(cmd[cmd.index('--game-photon-split-depth')+1]) or
+            report['photonNoiseReduction']['rouletteMode'] != int(cmd[cmd.index('--game-roulette-mode')+1]) or
             not np.isclose(game['diagnosticBeamScale'], float(cmd[cmd.index('--diagnostic-beam-scale') + 1])) or
             stats['diagnostics'] != (phase in ('quality', 'work'))):
         raise ValueError(f'Mismatched benchmark configuration: {directory}')
@@ -183,7 +209,7 @@ def run(directory, cmd, mode, frames, phase, scratch=None):
 
 
 def paired_images(directory, case, scene, focal, scale, seed, modes, motion, reference_dir, box_reference,
-                  curved_reference, keep_preview, work_mode):
+                  curved_reference, keep_preview, work_mode, split_depth, roulette):
     frames = MOTION_FRAMES if motion else (1,)
     measurements, images, anchors, samples = {}, {}, {}, {}
     reference = None
@@ -191,7 +217,7 @@ def paired_images(directory, case, scene, focal, scale, seed, modes, motion, ref
     for mode in capture_order:
         with tempfile.TemporaryDirectory(dir=directory, prefix='raw-') as temp:
             scratch = Path(temp)
-            result, report = run(directory/mode, command(scene, focal, mode, scale, seed, case, work_mode), mode, frames[-1],
+            result, report = run(directory/mode, command(scene, focal, mode, scale, seed, case, work_mode, split_depth, roulette), mode, frames[-1],
                                  'motion' if motion else 'quality', scratch)
             measurements[mode] = result
             images[mode], samples[mode] = {}, {}
@@ -259,6 +285,11 @@ def paired_images(directory, case, scene, focal, scale, seed, modes, motion, ref
                 result['offlineRoomFrame'] = rgb_error(reference,image)
                 panel = (540,110,680,890)
                 result['offlineBoxLarge'] = dict(rgb_error(crop(reference,panel),crop(image,panel)),regionXYWH=panel)
+                if keep_preview:
+                    regions = {'box':(680,350,320,290), 'wall':NEAR_REGIONS['wall'], 'floor':NEAR_REGIONS['floor']}
+                    np.savez_compressed(directory/mode/'room-details.npz',
+                                        **{name:crop(image,bounds) for name,bounds in regions.items()},
+                                        **{name+'XYWH':np.asarray(bounds) for name,bounds in regions.items()})
             if case == 'curved' and curved_reference is not None and not motion:
                 from analyze_surface_replay import exr, reference_data
                 source, _, info = reference_data('curved', curved_reference, report)
@@ -266,6 +297,8 @@ def paired_images(directory, case, scene, focal, scale, seed, modes, motion, ref
                 if reference is None:
                     reference = exr(source)
                 result['offlineCurved'] = dict(rgb_error(reference, image[y0:y1,x0:x1]), spp=info['spp'])
+                if keep_preview:
+                    np.savez_compressed(directory/mode/'curved-linear.npz', image=image[y0:y1,x0:x1])
 
     control = modes[0]
     baseline = measurements[control]['scanline']
@@ -294,20 +327,29 @@ def paired_images(directory, case, scene, focal, scale, seed, modes, motion, ref
             valid = np.logical_and.reduce([np.isfinite(series).all(axis=(0, 2)) for series in series_by_mode.values()])
             if valid.sum() < 24:
                 raise ValueError(f'Insufficient matched world positions: {name}')
+            if keep_preview and case=='near':
+                np.savez_compressed(directory/f'{name}-world-motion.npz',frames=np.array(frames),world=anchors[name][valid],
+                                    **{mode:series[:,valid].astype('f4') for mode,series in series_by_mode.items()})
             delta = {mode: np.diff(series[:,valid] @ LUMA, axis=0) for mode,series in series_by_mode.items()}
             p95 = lambda v: float(np.percentile(abs(v), 95))
             adjacent = [i for i,(a,b) in enumerate(zip(frames,frames[1:])) if b == a+1 and b <= LAST_MOVING_FRAME]
+            stop_index = frames.index(LAST_MOVING_FRAME)
+            held = {mode:values[stop_index+1:,valid] @ LUMA - (values[stop_index,valid] @ LUMA)[None,:]
+                    for mode,values in series_by_mode.items()}
             measurements.setdefault('motion', {})[name] = {
                 'matchedPoints': int(valid.sum()),
                 'movingFramePairs': [[frames[i],frames[i+1]] for i in adjacent],
                 'movingP95AbsDeltaY': {mode: p95(v[adjacent]) for mode,v in delta.items()},
                 'movingResidualVsControlP95': {mode: p95(v[adjacent]-delta[control][adjacent]) for mode,v in delta.items()},
-                'adjacentP95AbsDeltaY': {mode: p95(v[-2]) for mode,v in delta.items()},
-                'adjacentResidualVsControlP95': {mode: p95(v[-2]-delta[control][-2]) for mode,v in delta.items()},
-                'stoppedP95AbsDeltaY': {mode: p95(v[-1]) for mode,v in delta.items()},
+                'adjacentP95AbsDeltaY': {mode: p95(v[adjacent[-1]]) for mode,v in delta.items()},
+                'adjacentResidualVsControlP95': {mode: p95(v[adjacent[-1]]-delta[control][adjacent[-1]]) for mode,v in delta.items()},
+                'stoppedP95AbsDeltaY': {mode: p95(v[stop_index]) for mode,v in delta.items()},
+                'heldFramesAfterStop': [f-LAST_MOVING_FRAME for f in frames[stop_index+1:]],
+                'heldP95AbsDeltaY': {mode:[p95(sample) for sample in values] for mode,values in held.items()},
             }
         for mode in modes:
-            match_camera(images[mode][LAST_MOVING_FRAME]['camera'],images[mode][frames[-1]]['camera'])
+            for frame in frames[stop_index+1:]:
+                match_camera(images[mode][LAST_MOVING_FRAME]['camera'],images[mode][frame]['camera'])
     return measurements
 
 
@@ -320,8 +362,10 @@ def main():
     parser.add_argument('--scales', nargs='+', type=float, default=(1.,))
     parser.add_argument('--seeds', nargs='+', type=int, default=(1337,))
     parser.add_argument('--frames', type=int, default=44)
-    parser.add_argument('--work-mode', type=int, choices=(48,49,56,560,561,568), default=48,
-                        help='Transport control 48; add 1 for homogeneous bounds, 8 for inline tracing or 512 for cached optical geometry.')
+    parser.add_argument('--split-depth', type=int, choices=(0,1,*range(3,13)), default=6)
+    parser.add_argument('--roulette', type=int, choices=(1,2,3), default=3)
+    parser.add_argument('--work-mode', type=int, choices=(48,49,50,52,54,56,560,561,568), default=48,
+                        help='Transport control 48; add 1 for bounds, 2 for material hit groups, 4 for reordering, 8 for inline tracing or 512 for optical geometry.')
     parser.add_argument('--offline', type=Path)
     parser.add_argument('--box-reference', type=Path)
     curved_reference = ROOT/'output/SSPM-Surface-Replay-20261112'
@@ -340,10 +384,22 @@ def main():
     shader_dir = RUNTIME/'shaders/HRender/Shaders/SSPM'
     summary = {'phase': args.phase, 'modes': modes, 'resolution': SIZE, 'photonCount': PHOTON_COUNT, 'maxBounces': 24,
                'warmupFrames': WARMUP, 'seeds': args.seeds, 'workMode': args.work_mode,
+               'splitDepth': args.split_depth, 'roulette': args.roulette,
                'executableSha256': sha256(RUNTIME/'HRenderNew.exe'),
                'shaderSha256': sha256(shader_dir/'CausticScanline.slang'),
-               'includeSha256': {name: sha256(shader_dir/name) for name in ('ScreenFootprintGroups.slangh', 'ScreenFootprintTiles.slangh', 'ScreenFootprintBands.slangh')},
+               'includeSha256': {name: sha256(shader_dir/name) for name in ('ScreenFootprintGroups.slangh', 'ScreenFootprintTiles.slangh',
+                                  'ScreenFootprintBands.slangh', 'ScreenFootprintCells.slangh', 'CausticBeamRecord.slangh',
+                                  'Generate.rt.slang', 'WorldFootprint.slangh')},
                'cases': {}}
+    if (shader_dir/'ScreenImpactPyramid.slangh').is_file():
+        summary['includeSha256']['ScreenImpactPyramid.slangh'] = sha256(shader_dir/'ScreenImpactPyramid.slangh')
+    if (shader_dir/'ScreenOpticalSpans.slangh').is_file():
+        summary['includeSha256']['ScreenOpticalSpans.slangh'] = sha256(shader_dir/'ScreenOpticalSpans.slangh')
+    if any(MODES.get(mode,0) >= 33 for mode in modes):
+        for name in ('ScreenReceiverField.slangh', 'Boundary.slangh', 'SplitSplat.cs.slang'):
+            summary['includeSha256'][name] = sha256(shader_dir/name)
+    if 'receiver-field-probes' in modes:
+        summary['includeSha256']['ScreenFieldProbe.slangh'] = sha256(shader_dir/'ScreenFieldProbe.slangh')
     for case in args.cases:
         scene, focal = fixture(case, out)
         for scale in args.scales:
@@ -355,10 +411,10 @@ def main():
                 if args.phase in ('quality', 'motion'):
                     result = paired_images(directory, case, scene, focal, scale, seed, modes, args.phase == 'motion',
                                            args.offline, args.box_reference, args.curved_reference,
-                                           scale == 1 and seed == args.seeds[0], args.work_mode)
+                                           scale == 1 and seed == args.seeds[0], args.work_mode, args.split_depth, args.roulette)
                 else:
                     order = modes if len(summary['cases']) % 2 == 0 else modes[::-1]
-                    result = {mode: run(directory/mode, command(scene, focal, mode, scale, seed, case, args.work_mode), mode,
+                    result = {mode: run(directory/mode, command(scene, focal, mode, scale, seed, case, args.work_mode, args.split_depth, args.roulette), mode,
                                         1 if args.phase == 'work' else args.frames, args.phase)[0] for mode in order}
                     for mode in modes[1:]:
                         check_camera(result[modes[0]]['camera'], result[mode]['camera'])

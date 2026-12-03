@@ -1,0 +1,1491 @@
+{
+  "scene": "Cornell water, exterior view",
+  "resolution": [
+    1920,
+    1080
+  ],
+  "emittedPaths": 2600000,
+  "maxBounces": 24,
+  "seed": 1337,
+  "executableSha256": "3890be925089ec04e02c896c17a449cc5324ae67ab9a22a089d2cba9f518b57c",
+  "launcher": {
+    "receiver-field-active": {
+      "causticScanline": 40,
+      "photonWorkMode": 48,
+      "freshPhotonsEveryFrame": true,
+      "radianceHistory": false,
+      "fluxField": 0,
+      "terminalFluxField": false,
+      "paths": 2600000,
+      "resolution": [
+        1920,
+        1080
+      ],
+      "bounces": 24
+    },
+    "o256": {
+      "causticScanline": 0,
+      "photonWorkMode": 1328,
+      "freshPhotonsEveryFrame": true,
+      "radianceHistory": false,
+      "fluxField": 256,
+      "terminalFluxField": true,
+      "paths": 2600000,
+      "resolution": [
+        1920,
+        1080
+      ],
+      "bounces": 24
+    }
+  },
+  "windowMilliseconds": {
+    "window-a": {
+      "front-1-1337": {
+        "receiver-field-active": {
+          "p50": 30.35069999168627,
+          "p95": 31.72861999773886,
+          "p99": 32.17763401044067,
+          "fps": 32.94816924400169
+        },
+        "o256": {
+          "p50": 21.885199996177107,
+          "p95": 23.950040008639917,
+          "p99": 28.84269201313163,
+          "fps": 45.692979738575815
+        }
+      },
+      "near-1-1337": {
+        "o256": {
+          "p50": 22.33539998997003,
+          "p95": 24.471090006409213,
+          "p99": 25.082824011333287,
+          "fps": 44.7719763446843
+        },
+        "receiver-field-active": {
+          "p50": 23.466000013286248,
+          "p95": 26.020120005705394,
+          "p99": 26.38308201218024,
+          "fps": 42.61484698857107
+        }
+      }
+    },
+    "window-b": {
+      "front-1-1337": {
+        "o256": {
+          "p50": 19.667399988975376,
+          "p95": 20.4793399956543,
+          "p99": 21.032270013238303,
+          "fps": 50.84556171942164
+        },
+        "receiver-field-active": {
+          "p50": 29.84959998866543,
+          "p95": 31.395350003731437,
+          "p99": 31.674423990771174,
+          "fps": 33.50128646212085
+        }
+      },
+      "near-1-1337": {
+        "receiver-field-active": {
+          "p50": 23.673799994867295,
+          "p95": 26.004479997209273,
+          "p99": 26.57006198889576,
+          "fps": 42.240789405030434
+        },
+        "o256": {
+          "p50": 20.639299997128546,
+          "p95": 21.65272000420373,
+          "p99": 21.94561999232974,
+          "fps": 48.45125562103005
+        }
+      }
+    },
+    "alternative-window-a": {
+      "front-1-1337": {
+        "receiver-field-active": {
+          "p50": 29.901200003223494,
+          "p95": 31.802689997130074,
+          "p99": 33.0838639958529,
+          "fps": 33.44347383690939
+        },
+        "density-filtered": {
+          "p50": 32.34060000977479,
+          "p95": 37.09459000674542,
+          "p99": 37.35356998804491,
+          "fps": 30.92088581219133
+        },
+        "bands-fast": {
+          "p50": 36.74370000953786,
+          "p95": 38.5985599947162,
+          "p99": 39.136752001941204,
+          "fps": 27.21554986951292
+        },
+        "o256": {
+          "p50": 19.599599996581674,
+          "p95": 20.474950002972037,
+          "p99": 21.192133997683413,
+          "fps": 51.021449426233595
+        }
+      }
+    },
+    "alternative-window-b": {
+      "front-1-1337": {
+        "o256": {
+          "p50": 19.617599988123402,
+          "p95": 20.65341000270564,
+          "p99": 20.820846002316102,
+          "fps": 50.97463505247356
+        },
+        "bands-fast": {
+          "p50": 37.257099989801645,
+          "p95": 39.003449998563156,
+          "p99": 39.62350600922946,
+          "fps": 26.84052167972626
+        },
+        "density-filtered": {
+          "p50": 31.86059999279678,
+          "p95": 33.5245600057533,
+          "p99": 34.00841199734714,
+          "fps": 31.386728442844316
+        },
+        "receiver-field-active": {
+          "p50": 29.853399988496676,
+          "p95": 31.597890000557527,
+          "p99": 31.911947992630303,
+          "fps": 33.49702212764131
+        }
+      }
+    },
+    "verification/o256-window-1": {
+      "front-1-1337": {
+        "receiver-field-active": {
+          "p50": 31.341499998234212,
+          "p95": 34.168509996379726,
+          "p99": 34.864603987080045,
+          "fps": 31.90657754275769
+        },
+        "o256": {
+          "p50": 20.360900001833215,
+          "p95": 22.103010010323487,
+          "p99": 22.856079992488958,
+          "fps": 49.11374251187148
+        }
+      },
+      "near-1-1337": {
+        "o256": {
+          "p50": 21.576300001470372,
+          "p95": 22.42215000151191,
+          "p99": 22.707710004178807,
+          "fps": 46.34714941541657
+        },
+        "receiver-field-active": {
+          "p50": 24.97249998850748,
+          "p95": 26.808399995206855,
+          "p99": 27.457334005157463,
+          "fps": 40.04404847172718
+        }
+      }
+    },
+    "verification/o256-window-2": {
+      "front-1-1337": {
+        "o256": {
+          "p50": 19.674999988637865,
+          "p95": 21.195390005595982,
+          "p99": 22.25158600776922,
+          "fps": 50.82592124917362
+        },
+        "receiver-field-active": {
+          "p50": 32.88690000772476,
+          "p95": 36.959270006627776,
+          "p99": 38.1712879933184,
+          "fps": 30.407244214721096
+        }
+      },
+      "near-1-1337": {
+        "receiver-field-active": {
+          "p50": 23.46999998553656,
+          "p95": 25.659079995239154,
+          "p99": 26.009476010804065,
+          "fps": 42.60758417623571
+        },
+        "o256": {
+          "p50": 21.851199999218807,
+          "p95": 23.55314999294933,
+          "p99": 23.855237999232486,
+          "fps": 45.76407703173055
+        }
+      }
+    }
+  },
+  "gpuMilliseconds": {
+    "1-receiver-field-active": {
+      "clearMs": 0.180224,
+      "traceDepositMs": 15.119871999999999,
+      "resolveMs": 0.321024,
+      "densityMs": 17.535488,
+      "projectionMs": 0.779264,
+      "composeMs": 0.0,
+      "receiverCoverageMs": 1.6716799999999998,
+      "photonSubstages": {
+        "receiverDemandMs": 0.0,
+        "pilotTraceMs": 0.249344,
+        "guideBuildMs": 0.009216,
+        "mainTraceDepositMs": 11.265024,
+        "continuationTraceDepositMs": 3.518464
+      },
+      "causticScanlineSubstages": {
+        "totalMs": 14.468608,
+        "receiversAndClearMs": 0.945152,
+        "scatterMs": 9.769472,
+        "scanMs": 0.305152,
+        "endpointMs": 0.0,
+        "groupingMs": 3.099648
+      },
+      "pipelineGpuMs": 36.988928
+    },
+    "2-o256": {
+      "clearMs": 0.30003199999999997,
+      "traceDepositMs": 10.81088,
+      "resolveMs": 0.290304,
+      "densityMs": 4.699135999999999,
+      "projectionMs": 0.619008,
+      "composeMs": 0.0,
+      "receiverCoverageMs": 0.735232,
+      "photonSubstages": {
+        "receiverDemandMs": 0.0,
+        "pilotTraceMs": 0.258048,
+        "guideBuildMs": 0.009216,
+        "mainTraceDepositMs": 7.8725119999999995,
+        "continuationTraceDepositMs": 2.57536
+      },
+      "worldBeamSubstages": {
+        "maskMs": 0.023552,
+        "fineMs": 0.002048,
+        "edgeMs": 0.001024,
+        "coarseMs": 0.010239999999999999,
+        "terminalReplayMs": 0.001024
+      },
+      "fluxFieldSubstages": {
+        "scatterMs": 3.201024,
+        "prefixMs": 0.7188479999999999,
+        "sampleMs": 0.3328
+      },
+      "pipelineGpuMs": 19.281408
+    },
+    "3-o256": {
+      "clearMs": 0.296448,
+      "traceDepositMs": 10.607616,
+      "resolveMs": 0.287232,
+      "densityMs": 4.633088,
+      "projectionMs": 0.5964799999999999,
+      "composeMs": 0.0,
+      "receiverCoverageMs": 0.737792,
+      "photonSubstages": {
+        "receiverDemandMs": 0.0,
+        "pilotTraceMs": 0.252928,
+        "guideBuildMs": 0.009216,
+        "mainTraceDepositMs": 7.73888,
+        "continuationTraceDepositMs": 2.535936
+      },
+      "worldBeamSubstages": {
+        "maskMs": 0.022528,
+        "fineMs": 0.002048,
+        "edgeMs": 0.001024,
+        "coarseMs": 0.009216,
+        "terminalReplayMs": 0.001024
+      },
+      "fluxFieldSubstages": {
+        "scatterMs": 3.152896,
+        "prefixMs": 0.720896,
+        "sampleMs": 0.331264
+      },
+      "pipelineGpuMs": 18.809344
+    },
+    "4-receiver-field-active": {
+      "clearMs": 0.1792,
+      "traceDepositMs": 15.251968,
+      "resolveMs": 0.31744,
+      "densityMs": 17.37984,
+      "projectionMs": 0.79104,
+      "composeMs": 0.0,
+      "receiverCoverageMs": 1.6844799999999998,
+      "photonSubstages": {
+        "receiverDemandMs": 0.0,
+        "pilotTraceMs": 0.25190399999999996,
+        "guideBuildMs": 0.009216,
+        "mainTraceDepositMs": 11.248128,
+        "continuationTraceDepositMs": 3.515904
+      },
+      "causticScanlineSubstages": {
+        "totalMs": 14.406144,
+        "receiversAndClearMs": 0.950272,
+        "scatterMs": 9.845759999999999,
+        "scanMs": 0.30463999999999997,
+        "endpointMs": 0.0,
+        "groupingMs": 3.1104
+      },
+      "pipelineGpuMs": 37.18912
+    }
+  },
+  "motion": {
+    "receiver-field-active-combined": {
+      "coldFullRelativeL2": 0.0006872309022583067,
+      "regions": {
+        "wall": {
+          "points": 19008,
+          "meanY": 0.25062820525610835,
+          "movingP95": 0.011101591935455806,
+          "stoppedP95": 6.335973745663637e-09,
+          "freshPoseP95": 4.357236623786509e-06,
+          "movingRms": 0.005398561751407916,
+          "firstStatus": {
+            "1": 169850
+          },
+          "patch9MovingP95": 0.006595642227033762,
+          "patch18MovingP95": 0.002750047742316707
+        },
+        "box": {
+          "points": 3432,
+          "meanY": 0.18592031841502263,
+          "movingP95": 0.0021833226084708875,
+          "stoppedP95": 6.335973717908061e-09,
+          "freshPoseP95": 2.682387828800703e-07,
+          "movingRms": 0.0010997056373910573,
+          "firstStatus": {
+            "1": 30654
+          },
+          "patch9MovingP95": 0.00147821691951818,
+          "patch18MovingP95": 0.0007829639669611246
+        },
+        "floor": {
+          "points": 1309,
+          "meanY": 0.5031876805615246,
+          "movingP95": 0.0182291739463806,
+          "stoppedP95": 4.303455292120617e-09,
+          "freshPoseP95": 1.2443673610706949e-05,
+          "movingRms": 0.010995259731538923,
+          "firstStatus": {
+            "1": 11319
+          },
+          "patch9MovingP95": 0.009244754237433267,
+          "patch18MovingP95": 0.0037147089116689085
+        }
+      }
+    },
+    "receiver-field-active-global": {
+      "coldFullRelativeL2": 0.0006886725313961506,
+      "regions": {
+        "wall": {
+          "points": 19008,
+          "meanY": 0.1343520688055651,
+          "movingP95": 0.001530632968470437,
+          "stoppedP95": 0.0,
+          "freshPoseP95": 1.2684367596271778e-07,
+          "movingRms": 0.000774031977251033,
+          "firstStatus": {
+            "1": 169850
+          },
+          "patch9MovingP95": 0.0010723011736571805,
+          "patch18MovingP95": 0.0006813987901144551
+        },
+        "box": {
+          "points": 3432,
+          "meanY": 0.15532124303602318,
+          "movingP95": 0.0014301632507145326,
+          "stoppedP95": 0.0,
+          "freshPoseP95": 1.3797365127216076e-07,
+          "movingRms": 0.0007196419155853697,
+          "firstStatus": {
+            "1": 30654
+          },
+          "patch9MovingP95": 0.0009964884443167212,
+          "patch18MovingP95": 0.0006402567197051303
+        },
+        "floor": {
+          "points": 1309,
+          "meanY": 0.15528310527342853,
+          "movingP95": 0.0007028967890888582,
+          "stoppedP95": 3.1679868728318183e-09,
+          "freshPoseP95": 2.1276354790211726e-07,
+          "movingRms": 0.00035164526629583275,
+          "firstStatus": {
+            "1": 11319
+          },
+          "patch9MovingP95": 0.00041465955317020203,
+          "patch18MovingP95": 0.00019130454881944879
+        }
+      }
+    },
+    "receiver-field-active-caustic": {
+      "coldFullRelativeL2": 0.0012138232123106718,
+      "regions": {
+        "wall": {
+          "points": 19008,
+          "meanY": 0.1162761364477932,
+          "movingP95": 0.010999666382819392,
+          "stoppedP95": 5.32865523927839e-09,
+          "freshPoseP95": 4.359295815235802e-06,
+          "movingRms": 0.005333108933165437,
+          "firstStatus": {
+            "1": 169850
+          },
+          "patch9MovingP95": 0.006496468971851799,
+          "patch18MovingP95": 0.0026359778867755044
+        },
+        "box": {
+          "points": 3432,
+          "meanY": 0.03059907556928414,
+          "movingP95": 0.0016278799124248345,
+          "stoppedP95": 3.72529029152302e-09,
+          "freshPoseP95": 2.2169139236513612e-07,
+          "movingRms": 0.0007990823363754309,
+          "firstStatus": {
+            "1": 30654
+          },
+          "patch9MovingP95": 0.0010835963123374541,
+          "patch18MovingP95": 0.000620351734177934
+        },
+        "floor": {
+          "points": 1309,
+          "meanY": 0.34790457532997043,
+          "movingP95": 0.018278610217571323,
+          "stoppedP95": 0.0,
+          "freshPoseP95": 1.2608013153081455e-05,
+          "movingRms": 0.010986729855974035,
+          "firstStatus": {
+            "1": 11319
+          },
+          "patch9MovingP95": 0.009239581244024981,
+          "patch18MovingP95": 0.003692731569334863
+        }
+      }
+    },
+    "o256-combined": {
+      "coldFullRelativeL2": 0.0003429634089116007,
+      "regions": {
+        "wall": {
+          "points": 19008,
+          "meanY": 0.2501870578318409,
+          "movingP95": 0.00029560210213064276,
+          "stoppedP95": 2.2776126859525014e-07,
+          "freshPoseP95": 3.2782554631044513e-07,
+          "movingRms": 0.0001763147946597275,
+          "firstStatus": {
+            "289": 169850
+          },
+          "patch9MovingP95": 0.00015935706636972327,
+          "patch18MovingP95": 0.00011175032073838407
+        },
+        "box": {
+          "points": 3432,
+          "meanY": 0.18848184011885089,
+          "movingP95": 0.00031323083184660593,
+          "stoppedP95": 1.065731047855678e-08,
+          "freshPoseP95": 1.3714194297825796e-07,
+          "movingRms": 0.0001788321252480555,
+          "firstStatus": {
+            "289": 30654
+          },
+          "patch9MovingP95": 0.00013755128459798211,
+          "patch18MovingP95": 9.895993599461314e-05
+        },
+        "floor": {
+          "points": 1309,
+          "meanY": 0.5043281140122812,
+          "movingP95": 0.005173622983694032,
+          "stoppedP95": 2.384185791015625e-07,
+          "freshPoseP95": 1.977211713797277e-05,
+          "movingRms": 0.0025760964542750103,
+          "firstStatus": {
+            "289": 11319
+          },
+          "patch9MovingP95": 0.002593702892992187,
+          "patch18MovingP95": 0.0012455900823904404
+        }
+      }
+    },
+    "o256-global": {
+      "coldFullRelativeL2": 8.235061977757141e-05,
+      "regions": {
+        "wall": {
+          "points": 19008,
+          "meanY": 0.13435132198964703,
+          "movingP95": 1.6619212478387317e-05,
+          "stoppedP95": 3.1679868728318183e-09,
+          "freshPoseP95": 5.374699832416674e-08,
+          "movingRms": 7.816720344944455e-06,
+          "firstStatus": {
+            "1": 169850
+          },
+          "patch9MovingP95": 1.0004122157890993e-05,
+          "patch18MovingP95": 6.151918524668193e-06
+        },
+        "box": {
+          "points": 3432,
+          "meanY": 0.1552225306916094,
+          "movingP95": 3.5597217753531574e-05,
+          "stoppedP95": 4.7746300760318885e-09,
+          "freshPoseP95": 7.292687892596072e-08,
+          "movingRms": 1.5357952314458562e-05,
+          "firstStatus": {
+            "1": 30654
+          },
+          "patch9MovingP95": 1.9959045143584647e-05,
+          "patch18MovingP95": 1.3975788125144798e-05
+        },
+        "floor": {
+          "points": 1309,
+          "meanY": 0.15502097764124215,
+          "movingP95": 0.00019921712912619044,
+          "stoppedP95": 1.065731047855678e-08,
+          "freshPoseP95": 2.8812760114848986e-06,
+          "movingRms": 9.31769997585031e-05,
+          "firstStatus": {
+            "1": 11319
+          },
+          "patch9MovingP95": 0.0001330840136607549,
+          "patch18MovingP95": 0.00010558369867503328
+        }
+      }
+    },
+    "o256-caustic": {
+      "coldFullRelativeL2": 0.0013722680741921067,
+      "regions": {
+        "wall": {
+          "points": 19008,
+          "meanY": 0.11583569787934807,
+          "movingP95": 0.0002948460903763814,
+          "stoppedP95": 1.4314502477796864e-07,
+          "freshPoseP95": 3.77789139749396e-07,
+          "movingRms": 0.00017615197413643104,
+          "firstStatus": {
+            "289": 169850
+          },
+          "patch9MovingP95": 0.00015866378052780802,
+          "patch18MovingP95": 0.00011003532073564013
+        },
+        "box": {
+          "points": 3432,
+          "meanY": 0.033259310598899666,
+          "movingP95": 0.0003130856437981048,
+          "stoppedP95": 3.725290305400808e-09,
+          "freshPoseP95": 1.0122690349834146e-07,
+          "movingRms": 0.0001783985966259912,
+          "firstStatus": {
+            "289": 30654
+          },
+          "patch9MovingP95": 0.00013556824118312794,
+          "patch18MovingP95": 0.00010025071218454574
+        },
+        "floor": {
+          "points": 1309,
+          "meanY": 0.3493070572996613,
+          "movingP95": 0.005155326709151226,
+          "stoppedP95": 2.1495223045953082e-07,
+          "freshPoseP95": 1.9367252588342592e-05,
+          "movingRms": 0.002575446203259484,
+          "firstStatus": {
+            "289": 11319
+          },
+          "patch9MovingP95": 0.0025364286307328365,
+          "patch18MovingP95": 0.0013150525471402532
+        }
+      }
+    }
+  },
+  "ablations": {
+    "receiver-field-active-combined": {
+      "coldFullRelativeL2": 0.0006872309022583067,
+      "regions": {
+        "wall": {
+          "points": 19008,
+          "meanY": 0.25062820525610835,
+          "movingP95": 0.011101591935455806,
+          "stoppedP95": 6.335973745663637e-09,
+          "freshPoseP95": 4.357236623786509e-06,
+          "movingRms": 0.005398561751407916,
+          "firstStatus": {
+            "1": 169850
+          },
+          "patch9MovingP95": 0.006595642227033762,
+          "patch18MovingP95": 0.002750047742316707,
+          "relativeRgbL2": {
+            "full": 0.18537057656478736,
+            "firstIndependentHalf": 0.18691829992697637,
+            "secondIndependentHalf": 0.1866275267812549
+          }
+        },
+        "box": {
+          "points": 3432,
+          "meanY": 0.18592031841502263,
+          "movingP95": 0.0021833226084708875,
+          "stoppedP95": 6.335973717908061e-09,
+          "freshPoseP95": 2.682387828800703e-07,
+          "movingRms": 0.0010997056373910573,
+          "firstStatus": {
+            "1": 30654
+          },
+          "patch9MovingP95": 0.00147821691951818,
+          "patch18MovingP95": 0.0007829639669611246,
+          "relativeRgbL2": {
+            "full": 0.1048853458684113,
+            "firstIndependentHalf": 0.11967051458394913,
+            "secondIndependentHalf": 0.12057143720324573
+          }
+        },
+        "floor": {
+          "points": 1309,
+          "meanY": 0.5031876805615246,
+          "movingP95": 0.0182291739463806,
+          "stoppedP95": 4.303455292120617e-09,
+          "freshPoseP95": 1.2443673610706949e-05,
+          "movingRms": 0.010995259731538923,
+          "firstStatus": {
+            "1": 11319
+          },
+          "patch9MovingP95": 0.009244754237433267,
+          "patch18MovingP95": 0.0037147089116689085,
+          "relativeRgbL2": {
+            "full": 0.19928288927274754,
+            "firstIndependentHalf": 0.20028311969837959,
+            "secondIndependentHalf": 0.20036826041776915
+          }
+        }
+      }
+    },
+    "o256-combined": {
+      "coldFullRelativeL2": 0.0003429634089116007,
+      "regions": {
+        "wall": {
+          "points": 19008,
+          "meanY": 0.2501870578318409,
+          "movingP95": 0.00029560210213064276,
+          "stoppedP95": 2.2776126859525014e-07,
+          "freshPoseP95": 3.2782554631044513e-07,
+          "movingRms": 0.0001763147946597275,
+          "firstStatus": {
+            "289": 169850
+          },
+          "patch9MovingP95": 0.00015935706636972327,
+          "patch18MovingP95": 0.00011175032073838407,
+          "relativeRgbL2": {
+            "full": 0.16220042275177568,
+            "firstIndependentHalf": 0.16391900427386522,
+            "secondIndependentHalf": 0.16371012489884657
+          }
+        },
+        "box": {
+          "points": 3432,
+          "meanY": 0.18848184011885089,
+          "movingP95": 0.00031323083184660593,
+          "stoppedP95": 1.065731047855678e-08,
+          "freshPoseP95": 1.3714194297825796e-07,
+          "movingRms": 0.0001788321252480555,
+          "firstStatus": {
+            "289": 30654
+          },
+          "patch9MovingP95": 0.00013755128459798211,
+          "patch18MovingP95": 9.895993599461314e-05,
+          "relativeRgbL2": {
+            "full": 0.09260624685423179,
+            "firstIndependentHalf": 0.1090132022683479,
+            "secondIndependentHalf": 0.11018816576149812
+          }
+        },
+        "floor": {
+          "points": 1309,
+          "meanY": 0.5043281140122812,
+          "movingP95": 0.005173622983694032,
+          "stoppedP95": 2.384185791015625e-07,
+          "freshPoseP95": 1.977211713797277e-05,
+          "movingRms": 0.0025760964542750103,
+          "firstStatus": {
+            "289": 11319
+          },
+          "patch9MovingP95": 0.002593702892992187,
+          "patch18MovingP95": 0.0012455900823904404,
+          "relativeRgbL2": {
+            "full": 0.1515810257535528,
+            "firstIndependentHalf": 0.15291155874269013,
+            "secondIndependentHalf": 0.15303471586688713
+          }
+        }
+      }
+    },
+    "receiver-field8-combined": {
+      "coldFullRelativeL2": 0.0006902703898958862,
+      "regions": {
+        "wall": {
+          "points": 19008,
+          "meanY": 0.2506282052453486,
+          "movingP95": 0.011101591935455806,
+          "stoppedP95": 6.335973745663637e-09,
+          "freshPoseP95": 4.357935935248023e-06,
+          "movingRms": 0.005398561745493557,
+          "firstStatus": {
+            "1": 169850
+          },
+          "patch9MovingP95": 0.006595642515934166,
+          "patch18MovingP95": 0.002750048226757597,
+          "relativeRgbL2": {
+            "full": 0.18537057653687708,
+            "firstIndependentHalf": 0.18691829989782457,
+            "secondIndependentHalf": 0.18662752675503774
+          }
+        },
+        "box": {
+          "points": 3432,
+          "meanY": 0.18592031842834128,
+          "movingP95": 0.0021833226084708875,
+          "stoppedP95": 1.065731047855678e-08,
+          "freshPoseP95": 2.72520482526295e-07,
+          "movingRms": 0.0010997057139628067,
+          "firstStatus": {
+            "1": 30654
+          },
+          "patch9MovingP95": 0.0014782193518016104,
+          "patch18MovingP95": 0.0007829635747915362,
+          "relativeRgbL2": {
+            "full": 0.1048853458826549,
+            "firstIndependentHalf": 0.11967051460861723,
+            "secondIndependentHalf": 0.12057143720343799
+          }
+        },
+        "floor": {
+          "points": 1309,
+          "meanY": 0.5031876805362515,
+          "movingP95": 0.0182291739463806,
+          "stoppedP95": 5.5229663620257975e-09,
+          "freshPoseP95": 1.248284578323487e-05,
+          "movingRms": 0.010995260662877763,
+          "firstStatus": {
+            "1": 11319
+          },
+          "patch9MovingP95": 0.009244760529034654,
+          "patch18MovingP95": 0.003714709618646223,
+          "relativeRgbL2": {
+            "full": 0.19928289031696517,
+            "firstIndependentHalf": 0.20028312073455742,
+            "secondIndependentHalf": 0.2003682614582534
+          }
+        }
+      }
+    },
+    "held-out-hits-combined": {
+      "coldFullRelativeL2": 0.0007222549756988883,
+      "regions": {
+        "wall": {
+          "points": 19008,
+          "meanY": 0.25022735749509656,
+          "movingP95": 0.0059183866919577,
+          "stoppedP95": 2.1314621012624713e-08,
+          "freshPoseP95": 7.832288742015692e-07,
+          "movingRms": 0.003174639323599481,
+          "firstStatus": {
+            "1": 169850
+          },
+          "patch9MovingP95": 0.0022020214746064602,
+          "patch18MovingP95": 0.001242254881564938,
+          "relativeRgbL2": {
+            "full": 0.1330764277209955,
+            "firstIndependentHalf": 0.13517187961744204,
+            "secondIndependentHalf": 0.1349408049892872
+          }
+        },
+        "box": {
+          "points": 3432,
+          "meanY": 0.1857305739860613,
+          "movingP95": 0.0017697152663767536,
+          "stoppedP95": 6.335973745663637e-09,
+          "freshPoseP95": 2.2130072119125284e-07,
+          "movingRms": 0.0008852525153230409,
+          "firstStatus": {
+            "1": 30654
+          },
+          "patch9MovingP95": 0.00110318718597293,
+          "patch18MovingP95": 0.0006887613454937075,
+          "relativeRgbL2": {
+            "full": 0.10490400468145429,
+            "firstIndependentHalf": 0.11968068329862507,
+            "secondIndependentHalf": 0.12059370456993272
+          }
+        },
+        "floor": {
+          "points": 1309,
+          "meanY": 0.5036429579858064,
+          "movingP95": 0.01794134173989298,
+          "stoppedP95": 5.960464477539063e-08,
+          "freshPoseP95": 9.29435729977168e-06,
+          "movingRms": 0.01049327420751917,
+          "firstStatus": {
+            "1": 11319
+          },
+          "patch9MovingP95": 0.00816558874607084,
+          "patch18MovingP95": 0.0037268678245858957,
+          "relativeRgbL2": {
+            "full": 0.16212387277425996,
+            "firstIndependentHalf": 0.16337686121457326,
+            "secondIndependentHalf": 0.1634667666081002
+          }
+        }
+      }
+    },
+    "pixel-combined": {
+      "coldFullRelativeL2": 0.0011710539693012834,
+      "regions": {
+        "wall": {
+          "points": 19008,
+          "meanY": 0.2502154994800035,
+          "movingP95": 0.002950705808699072,
+          "stoppedP95": 2.131462095711356e-08,
+          "freshPoseP95": 9.824261068797034e-07,
+          "movingRms": 0.0017295329519394294,
+          "firstStatus": {
+            "1": 169850
+          },
+          "patch9MovingP95": 0.0015867266165713455,
+          "patch18MovingP95": 0.0009880829017050537,
+          "relativeRgbL2": {
+            "full": 0.12017510284832991,
+            "firstIndependentHalf": 0.1224776204910569,
+            "secondIndependentHalf": 0.12226472156485622
+          }
+        },
+        "box": {
+          "points": 3432,
+          "meanY": 0.18573135604508076,
+          "movingP95": 0.0015973138564825235,
+          "stoppedP95": 3.1679868728318183e-09,
+          "freshPoseP95": 2.3515015838831977e-07,
+          "movingRms": 0.0008053088661555558,
+          "firstStatus": {
+            "1": 30654
+          },
+          "patch9MovingP95": 0.0010504098994036544,
+          "patch18MovingP95": 0.0006902014487526497,
+          "relativeRgbL2": {
+            "full": 0.10344630851738151,
+            "firstIndependentHalf": 0.1183975938185061,
+            "secondIndependentHalf": 0.11934405885140573
+          }
+        },
+        "floor": {
+          "points": 1309,
+          "meanY": 0.5034111418919575,
+          "movingP95": 0.008058548386394915,
+          "stoppedP95": 4.693269728406335e-08,
+          "freshPoseP95": 2.1978826522750505e-05,
+          "movingRms": 0.003941705123348613,
+          "firstStatus": {
+            "1": 11319
+          },
+          "patch9MovingP95": 0.0034257383329338374,
+          "patch18MovingP95": 0.001474784993835626,
+          "relativeRgbL2": {
+            "full": 0.1488243057464748,
+            "firstIndependentHalf": 0.15032199890825093,
+            "secondIndependentHalf": 0.15016424764097056
+          }
+        }
+      }
+    },
+    "receiver-field-stretch8-combined": {
+      "coldFullRelativeL2": 0.0006855062674731016,
+      "regions": {
+        "wall": {
+          "points": 19008,
+          "meanY": 0.25059825889419124,
+          "movingP95": 0.010994787635654228,
+          "stoppedP95": 0.0,
+          "freshPoseP95": 4.612230807547744e-06,
+          "movingRms": 0.005345298238891135,
+          "firstStatus": {
+            "1": 169850
+          },
+          "patch9MovingP95": 0.006563659001804044,
+          "patch18MovingP95": 0.0023576894264771653,
+          "relativeRgbL2": {
+            "full": 0.19270557841470168,
+            "firstIndependentHalf": 0.19418013207519988,
+            "secondIndependentHalf": 0.19392200070926696
+          }
+        },
+        "box": {
+          "points": 3432,
+          "meanY": 0.18880617985564946,
+          "movingP95": 0.006049801856726379,
+          "stoppedP95": 1.0758638424590572e-09,
+          "freshPoseP95": 1.076376587161309e-06,
+          "movingRms": 0.0029027593108065116,
+          "firstStatus": {
+            "1": 30654
+          },
+          "patch9MovingP95": 0.004222840484711852,
+          "patch18MovingP95": 0.0022421733547002072,
+          "relativeRgbL2": {
+            "full": 0.10956712059786529,
+            "firstIndependentHalf": 0.12357977825737515,
+            "secondIndependentHalf": 0.1248506929630698
+          }
+        },
+        "floor": {
+          "points": 1309,
+          "meanY": 0.5036429583176684,
+          "movingP95": 0.017941360962390906,
+          "stoppedP95": 7.22765922667179e-08,
+          "freshPoseP95": 9.25172805779084e-06,
+          "movingRms": 0.010493274162238702,
+          "firstStatus": {
+            "1": 11319
+          },
+          "patch9MovingP95": 0.008165632321006732,
+          "patch18MovingP95": 0.0037268612133752837,
+          "relativeRgbL2": {
+            "full": 0.16212387950848528,
+            "firstIndependentHalf": 0.16337686763308978,
+            "secondIndependentHalf": 0.163466773545224
+          }
+        }
+      }
+    },
+    "bands-fast-combined": {
+      "coldFullRelativeL2": 0.0007087784470058978,
+      "regions": {
+        "wall": {
+          "points": 19008,
+          "meanY": 0.250224909708331,
+          "movingP95": 0.0034562354004382947,
+          "stoppedP95": 2.1314620984869137e-08,
+          "freshPoseP95": 9.557068347820774e-07,
+          "movingRms": 0.0019346083875626937,
+          "firstStatus": {
+            "1": 169850
+          },
+          "patch9MovingP95": 0.0018145195937487675,
+          "patch18MovingP95": 0.0011111226632653018,
+          "relativeRgbL2": {
+            "full": 0.12208009385469533,
+            "firstIndependentHalf": 0.1243454483631366,
+            "secondIndependentHalf": 0.12413753765704763
+          }
+        },
+        "box": {
+          "points": 3432,
+          "meanY": 0.18559582567171132,
+          "movingP95": 0.0017448962259292555,
+          "stoppedP95": 5.32373784917217e-09,
+          "freshPoseP95": 2.319484949178663e-07,
+          "movingRms": 0.000871738239932437,
+          "firstStatus": {
+            "1": 30654
+          },
+          "patch9MovingP95": 0.0010847379704150843,
+          "patch18MovingP95": 0.0006681997662099728,
+          "relativeRgbL2": {
+            "full": 0.1041543163566249,
+            "firstIndependentHalf": 0.11902445120150465,
+            "secondIndependentHalf": 0.1199463116069283
+          }
+        },
+        "floor": {
+          "points": 1309,
+          "meanY": 0.503370367476378,
+          "movingP95": 0.008100748218595952,
+          "stoppedP95": 5.5301189405554396e-08,
+          "freshPoseP95": 2.2101321220313604e-05,
+          "movingRms": 0.003942685069021025,
+          "firstStatus": {
+            "1": 11319
+          },
+          "patch9MovingP95": 0.003406658866835969,
+          "patch18MovingP95": 0.0014895201519959404,
+          "relativeRgbL2": {
+            "full": 0.14886186599872323,
+            "firstIndependentHalf": 0.15035820963672758,
+            "secondIndependentHalf": 0.15020241729982123
+          }
+        }
+      }
+    },
+    "density-filtered-combined": {
+      "coldFullRelativeL2": 0.0007298808195628226,
+      "regions": {
+        "wall": {
+          "points": 19008,
+          "meanY": 0.2502272750868022,
+          "movingP95": 0.005917210355252014,
+          "stoppedP95": 2.1314621012624713e-08,
+          "freshPoseP95": 7.842504978317063e-07,
+          "movingRms": 0.0031703870838996617,
+          "firstStatus": {
+            "1": 169850
+          },
+          "patch9MovingP95": 0.00220202040713694,
+          "patch18MovingP95": 0.001242211530361736,
+          "relativeRgbL2": {
+            "full": 0.13311568293002451,
+            "firstIndependentHalf": 0.13520991533219678,
+            "secondIndependentHalf": 0.1349800883970281
+          }
+        },
+        "box": {
+          "points": 3432,
+          "meanY": 0.18573059074515894,
+          "movingP95": 0.001769714157581348,
+          "stoppedP95": 6.335973745663637e-09,
+          "freshPoseP95": 2.2195413707931635e-07,
+          "movingRms": 0.0008852538712289834,
+          "firstStatus": {
+            "1": 30654
+          },
+          "patch9MovingP95": 0.001103186916642719,
+          "patch18MovingP95": 0.0006887610349286728,
+          "relativeRgbL2": {
+            "full": 0.10490405060533284,
+            "firstIndependentHalf": 0.11968071474200316,
+            "secondIndependentHalf": 0.1205937529991903
+          }
+        },
+        "floor": {
+          "points": 1309,
+          "meanY": 0.5037011596070823,
+          "movingP95": 0.0022325517207384127,
+          "stoppedP95": 7.22765922667179e-08,
+          "freshPoseP95": 5.034343004117759e-06,
+          "movingRms": 0.001511669721239201,
+          "firstStatus": {
+            "1": 11319
+          },
+          "patch9MovingP95": 0.0009027099264661482,
+          "patch18MovingP95": 0.0004189266858829415,
+          "relativeRgbL2": {
+            "full": 0.17288688259537272,
+            "firstIndependentHalf": 0.17411170074064222,
+            "secondIndependentHalf": 0.17408851125680871
+          }
+        }
+      }
+    }
+  },
+  "exteriorReference": {
+    "sppPerAuxiliaryPixel": 8192,
+    "batchSpp": 32,
+    "seed": 170141,
+    "renderer": "Mitsuba 3.9.1",
+    "exteriorCameraRayMaxErrors": [
+      1.1324274851176597e-14,
+      1.5709255007934075e-08,
+      4.8784234318866027e-08
+    ],
+    "regions": {
+      "wall": {
+        "auxiliarySize": [
+          654,
+          601
+        ],
+        "pixels": 169850,
+        "cameraMaxPositionError": 1.095919371139818e-05,
+        "cameraMaxWeightError": 2.9802322387695312e-08,
+        "auxiliaryMaxPositionError": 1.0766024510972763e-06,
+        "halfVsFullL2": 0.023254210129380226,
+        "receiver-field-active": 0.1853705766648457,
+        "o256": 0.16220042285185898
+      },
+      "box": {
+        "auxiliarySize": [
+          202,
+          401
+        ],
+        "pixels": 30654,
+        "cameraMaxPositionError": 1.2566017680489979e-05,
+        "cameraMaxWeightError": 2.9802322387695312e-08,
+        "auxiliaryMaxPositionError": 1.9082797281243946e-07,
+        "halfVsFullL2": 0.05897814780473709,
+        "receiver-field-active": 0.10488534574386094,
+        "o256": 0.09260624672718809
+      },
+      "floor": {
+        "auxiliarySize": [
+          355,
+          801
+        ],
+        "pixels": 11319,
+        "cameraMaxPositionError": 0.00013810397480704058,
+        "cameraMaxWeightError": 2.9802322387695312e-08,
+        "auxiliaryMaxPositionError": 3.6256089987148183e-07,
+        "halfVsFullL2": 0.02083585038781166,
+        "receiver-field-active": 0.1992828890692679,
+        "o256": 0.15158102554246128
+      }
+    }
+  },
+  "near65536spp": {
+    "receiver-field-active": {
+      "relativeL2": 0.1336500644683838,
+      "controlMeanY": 0.5048104653183879,
+      "candidateMeanY": 0.48901197611128844,
+      "p95AbsDeltaY": 0.10290717899411908,
+      "newNearBlackPixels": 0
+    },
+    "o256": {
+      "relativeL2": 0.1452052742242813,
+      "controlMeanY": 0.5048104653183879,
+      "candidateMeanY": 0.49163691708111434,
+      "p95AbsDeltaY": 0.10487014105767013,
+      "newNearBlackPixels": 0
+    }
+  },
+  "screenFrontFrame": {
+    "beams": 2072560,
+    "fullDraws": 7508,
+    "coarseDraws": 897958,
+    "receiverFieldPitch": 8,
+    "fullyBinnedRecords": 1248729,
+    "partlyBinnedRecords": 378808
+  },
+  "firstCameraPath": {
+    "wall": [
+      {
+        "length": 2,
+        "transmissions": 1,
+        "material": 0,
+        "points": 19008
+      }
+    ],
+    "box": [
+      {
+        "length": 2,
+        "transmissions": 1,
+        "material": 0,
+        "points": 3432
+      }
+    ],
+    "floor": [
+      {
+        "length": 2,
+        "transmissions": 1,
+        "material": 0,
+        "points": 1309
+      }
+    ]
+  },
+  "repeatedMotion": {
+    "receiver-field-active-combined": {
+      "coldFullRelativeL2": 0.0006872701342217624,
+      "regions": {
+        "wall": {
+          "points": 19008,
+          "meanY": 0.25062820524536356,
+          "movingP95": 0.011101588450670247,
+          "stoppedP95": 6.335973717908061e-09,
+          "freshPoseP95": 4.357935935248023e-06,
+          "movingRms": 0.005398561742835673,
+          "firstStatus": {
+            "1": 169850
+          },
+          "patch9MovingP95": 0.006595641933431218,
+          "patch18MovingP95": 0.002750047875444095
+        },
+        "box": {
+          "points": 3432,
+          "meanY": 0.18592031842351173,
+          "movingP95": 0.00218332279674706,
+          "stoppedP95": 1.065731047855678e-08,
+          "freshPoseP95": 2.7130424975485523e-07,
+          "movingRms": 0.0010997057152075666,
+          "firstStatus": {
+            "1": 30654
+          },
+          "patch9MovingP95": 0.0014782188918524334,
+          "patch18MovingP95": 0.0007829644743249664
+        },
+        "floor": {
+          "points": 1309,
+          "meanY": 0.5031876807590254,
+          "movingP95": 0.0182291739463806,
+          "stoppedP95": 4.303455292120617e-09,
+          "freshPoseP95": 1.2544138431525017e-05,
+          "movingRms": 0.010995260928304709,
+          "firstStatus": {
+            "1": 11319
+          },
+          "patch9MovingP95": 0.009244754307832974,
+          "patch18MovingP95": 0.003714709415742079
+        }
+      }
+    },
+    "receiver-field-active-global": {
+      "coldFullRelativeL2": 0.0006997905438765883,
+      "regions": {
+        "wall": {
+          "points": 19008,
+          "meanY": 0.13435206880571635,
+          "movingP95": 0.001530632968470437,
+          "stoppedP95": 0.0,
+          "freshPoseP95": 1.268652081692911e-07,
+          "movingRms": 0.0007740319809652961,
+          "firstStatus": {
+            "1": 169850
+          },
+          "patch9MovingP95": 0.0010723011736571805,
+          "patch18MovingP95": 0.0006813986568980741
+        },
+        "box": {
+          "points": 3432,
+          "meanY": 0.155321243037704,
+          "movingP95": 0.0014301632507145326,
+          "stoppedP95": 0.0,
+          "freshPoseP95": 1.3797365127216076e-07,
+          "movingRms": 0.0007196419218169627,
+          "firstStatus": {
+            "1": 30654
+          },
+          "patch9MovingP95": 0.0009964884443167212,
+          "patch18MovingP95": 0.0006402567197051303
+        },
+        "floor": {
+          "points": 1309,
+          "meanY": 0.15528310529849718,
+          "movingP95": 0.0007028967890888582,
+          "stoppedP95": 6.658732898401305e-09,
+          "freshPoseP95": 2.127635478854639e-07,
+          "movingRms": 0.00035164531757337063,
+          "firstStatus": {
+            "1": 11319
+          },
+          "patch9MovingP95": 0.00041465835385024683,
+          "patch18MovingP95": 0.00019130354729584765
+        }
+      }
+    },
+    "receiver-field-active-caustic": {
+      "coldFullRelativeL2": 0.0012138232123106718,
+      "regions": {
+        "wall": {
+          "points": 19008,
+          "meanY": 0.11627613644995455,
+          "movingP95": 0.010999663742855171,
+          "stoppedP95": 5.328655246217284e-09,
+          "freshPoseP95": 4.357236623786509e-06,
+          "movingRms": 0.005333108959056051,
+          "firstStatus": {
+            "1": 169850
+          },
+          "patch9MovingP95": 0.006496469624348812,
+          "patch18MovingP95": 0.002635978092859599
+        },
+        "box": {
+          "points": 3432,
+          "meanY": 0.030599075568052896,
+          "movingP95": 0.0016278811656683704,
+          "stoppedP95": 3.725290298461914e-09,
+          "freshPoseP95": 2.2429451345847007e-07,
+          "movingRms": 0.0007990823311807315,
+          "firstStatus": {
+            "1": 30654
+          },
+          "patch9MovingP95": 0.0010835943102588273,
+          "patch18MovingP95": 0.0006203518710875271
+        },
+        "floor": {
+          "points": 1309,
+          "meanY": 0.3479045752343407,
+          "movingP95": 0.018278610217571323,
+          "stoppedP95": 0.0,
+          "freshPoseP95": 1.2596092224148578e-05,
+          "movingRms": 0.01098672668888054,
+          "firstStatus": {
+            "1": 11319
+          },
+          "patch9MovingP95": 0.009239581244024981,
+          "patch18MovingP95": 0.003692731569334863
+        }
+      }
+    },
+    "o256-combined": {
+      "coldFullRelativeL2": 0.0003429638163652271,
+      "regions": {
+        "wall": {
+          "points": 19008,
+          "meanY": 0.2501871026194719,
+          "movingP95": 0.00029557431772351796,
+          "stoppedP95": 1.2028515333772916e-07,
+          "freshPoseP95": 3.1933784488957784e-07,
+          "movingRms": 0.00017631460149615183,
+          "firstStatus": {
+            "289": 169850
+          },
+          "patch9MovingP95": 0.00015914235923024438,
+          "patch18MovingP95": 0.00011171760891460463
+        },
+        "box": {
+          "points": 3432,
+          "meanY": 0.18848184266261847,
+          "movingP95": 0.00031322261653841666,
+          "stoppedP95": 7.767379282680453e-08,
+          "freshPoseP95": 1.5855044126489302e-07,
+          "movingRms": 0.0001788314989731794,
+          "firstStatus": {
+            "289": 30654
+          },
+          "patch9MovingP95": 0.00013759368033872547,
+          "patch18MovingP95": 9.894681135192066e-05
+        },
+        "floor": {
+          "points": 1309,
+          "meanY": 0.5043280973309081,
+          "movingP95": 0.005173352551460175,
+          "stoppedP95": 4.172325134277344e-07,
+          "freshPoseP95": 1.9827132225069806e-05,
+          "movingRms": 0.0025760968792415233,
+          "firstStatus": {
+            "289": 11319
+          },
+          "patch9MovingP95": 0.002593310776220416,
+          "patch18MovingP95": 0.0012457440381455657
+        }
+      }
+    },
+    "o256-global": {
+      "coldFullRelativeL2": 8.23506125016138e-05,
+      "regions": {
+        "wall": {
+          "points": 19008,
+          "meanY": 0.13435132198416735,
+          "movingP95": 1.6619804203500672e-05,
+          "stoppedP95": 3.1679868728318183e-09,
+          "freshPoseP95": 5.374699832416674e-08,
+          "movingRms": 7.81672608891645e-06,
+          "firstStatus": {
+            "1": 169850
+          },
+          "patch9MovingP95": 1.000435095694292e-05,
+          "patch18MovingP95": 6.152224416533658e-06
+        },
+        "box": {
+          "points": 3432,
+          "meanY": 0.15522253066789582,
+          "movingP95": 3.5597217753531574e-05,
+          "stoppedP95": 3.1679868450762427e-09,
+          "freshPoseP95": 7.28920102055497e-08,
+          "movingRms": 1.5357894916276513e-05,
+          "firstStatus": {
+            "1": 30654
+          },
+          "patch9MovingP95": 1.9959814838232326e-05,
+          "patch18MovingP95": 1.3975891729607575e-05
+        },
+        "floor": {
+          "points": 1309,
+          "meanY": 0.1550209776751045,
+          "movingP95": 0.00019921792112290865,
+          "stoppedP95": 3.1679868728318183e-09,
+          "freshPoseP95": 2.8825432062340316e-06,
+          "movingRms": 9.317698771268317e-05,
+          "firstStatus": {
+            "1": 11319
+          },
+          "patch9MovingP95": 0.0001330857659545221,
+          "patch18MovingP95": 0.00010558372428640396
+        }
+      }
+    },
+    "o256-caustic": {
+      "coldFullRelativeL2": 0.0013722694711759686,
+      "regions": {
+        "wall": {
+          "points": 19008,
+          "meanY": 0.11583574545142787,
+          "movingP95": 0.0002948307498171931,
+          "stoppedP95": 2.4479329586990506e-07,
+          "freshPoseP95": 3.011912107400705e-07,
+          "movingRms": 0.00017615099395464564,
+          "firstStatus": {
+            "289": 169850
+          },
+          "patch9MovingP95": 0.00015879557561749924,
+          "patch18MovingP95": 0.00010976403808841972
+        },
+        "box": {
+          "points": 3432,
+          "meanY": 0.033259310171924156,
+          "movingP95": 0.000313053512983017,
+          "stoppedP95": 4.178453235671707e-09,
+          "freshPoseP95": 1.0122690349521897e-07,
+          "movingRms": 0.00017840010795812426,
+          "firstStatus": {
+            "289": 30654
+          },
+          "patch9MovingP95": 0.00013556910131954497,
+          "patch18MovingP95": 0.00010026519149541798
+        },
+        "floor": {
+          "points": 1309,
+          "meanY": 0.3493071155289221,
+          "movingP95": 0.0051554203391075,
+          "stoppedP95": 5.213207006748985e-07,
+          "freshPoseP95": 1.926203012467819e-05,
+          "movingRms": 0.002575438678431903,
+          "firstStatus": {
+            "289": 11319
+          },
+          "patch9MovingP95": 0.002536800376292754,
+          "patch18MovingP95": 0.0013148779350436336
+        }
+      }
+    }
+  },
+  "motionProtocol": {
+    "frames": [
+      1,
+      6,
+      7,
+      8,
+      13,
+      14,
+      15,
+      16,
+      32
+    ],
+    "movingPairs": [
+      [
+        6,
+        7
+      ],
+      [
+        7,
+        8
+      ],
+      [
+        13,
+        14
+      ],
+      [
+        14,
+        15
+      ]
+    ],
+    "screenAnchorsXYXY": {
+      "wall": [
+        850,
+        435,
+        1280,
+        830
+      ],
+      "box": [
+        690,
+        709,
+        807,
+        971
+      ],
+      "floor": [
+        849,
+        983,
+        1080,
+        1032
+      ]
+    },
+    "anchorStepPixels": 3,
+    "worldRegistrationTolerance": 2e-06,
+    "patch9": "mean signed change of 3x3 anchors sampled at 3-pixel spacing before taking absolute P95"
+  }
+}

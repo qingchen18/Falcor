@@ -1,7 +1,7 @@
 param(
-    [ValidateSet('A', 'B', 'S1', 'Screen')]
-    [string]$Mode = 'Screen',
-    [ValidateSet('Waterbox', 'Lens', 'RingMixed', 'SMS', 'Plane')]
+    [ValidateSet('SSLPM', 'O256', 'DirectionalShare', 'Realtime', 'DenseField', 'A', 'B', 'S1', 'Screen', 'VisibleCells', 'ImpactDensity', 'ResidualPyramid', 'OpticalSpans')]
+    [string]$Mode = 'SSLPM',
+    [ValidateSet('Waterbox', 'Lens', 'Curved', 'RingMixed', 'SMS', 'Plane')]
     [string]$Scene = 'Waterbox',
     [uint32]$Frames = 0,
     [string]$Report,
@@ -24,6 +24,7 @@ if (-not $PSBoundParameters.ContainsKey('Mode') -and $Scene -in @('SMS','Plane')
 $sceneSettings = @{
     Waterbox = @('data/HRender/scenes/water-caustic/waterCausticPhysical.pyscene', '66')
     Lens = @('data/HRender/scenes/caustic-benchmarks/lens-focus.pyscene', '66')
+    Curved = @('data/HRender/scenes/caustic-benchmarks/colored-lens-curved-receiver.pyscene', '66')
     RingMixed = @('data/HRender/scenes/caustic-benchmarks/glass-ring-mixed.pyscene', '66')
     SMS = @('output/SSPM-Paper-Scenes/SMS-2020-Fig18/slab_falcor9.xml', '33.333333981')
     Plane = @('output/SSPM-Paper-Scenes/PSMS-2025-Plane/plane_falcor9.pyscene', '50')
@@ -33,15 +34,27 @@ if (-not (Test-Path -LiteralPath $sceneFile -PathType Leaf)) { throw "Scene asse
 
 $launchArgs = @('--width', '1920', '--height', '1080', '--no-nrd', '--photon-count', '2600000',
     '--photon-max-bounces', '24', '--scene', $sceneFile, '--camera-focal-length', $sceneSettings[$Scene][1])
-if ($Mode -eq 'Screen') {
+if ($Mode -eq 'O256') {
     $launchArgs += @('--renderer', 'sspm-game', '--seed', '1337', '--regenerate-every-frame',
         '--game-surface-boundary', '7', '--game-photon-sequence', '2', '--game-smooth-global',
         '--game-roulette-mode', '3', '--game-consistent-transport', '--sampling-mode', '0',
         '--game-camera-policy', '1', '--game-adaptive-guide', '--game-surface-global', '--game-caustic-footprint',
         '--game-reference-alignment', '3', '--game-world-footprint', '2', '--game-global-refracted-support',
-        '--game-global-page-halo', '--game-photon-split-depth', '6', '--game-photon-work-mode', '48',
+        '--game-global-page-halo', '--game-photon-split-depth', '6', '--game-photon-work-mode', '3376',
         '--game-cache-receiver-geometry', '--game-global-retention', '1', '--game-emission-strata', '1',
-        '--game-split-estimate', '--game-surface-flux', '--game-statistics-mode', '0', '--game-caustic-scanline', '12')
+        '--game-split-estimate', '--game-surface-flux', '--game-statistics-mode', '0',
+        '--game-flux-field', '256', '--game-flux-field-fractional', '--game-flux-field-mode', '11', '--game-terminal-flux-field')
+} elseif ($Mode -in @('SSLPM', 'DirectionalShare', 'Realtime', 'DenseField', 'Screen', 'VisibleCells', 'ImpactDensity', 'ResidualPyramid', 'OpticalSpans')) {
+    $scanlineMode = @{SSLPM='48'; DirectionalShare='45'; Realtime='40'; DenseField='34'; Screen='12'; VisibleCells='17'; ImpactDensity='19'; ResidualPyramid='27'; OpticalSpans='31'}[$Mode]
+    $workMode = if ($Mode -eq 'SSLPM') { '3376' } else { '48' }
+    $launchArgs += @('--renderer', 'sspm-game', '--seed', '1337', '--regenerate-every-frame',
+        '--game-surface-boundary', '7', '--game-photon-sequence', '2', '--game-smooth-global',
+        '--game-roulette-mode', '3', '--game-consistent-transport', '--sampling-mode', '0',
+        '--game-camera-policy', '1', '--game-adaptive-guide', '--game-surface-global', '--game-caustic-footprint',
+        '--game-reference-alignment', '3', '--game-world-footprint', '2', '--game-global-refracted-support',
+        '--game-global-page-halo', '--game-photon-split-depth', '6', '--game-photon-work-mode', $workMode,
+        '--game-cache-receiver-geometry', '--game-global-retention', '1', '--game-emission-strata', '1',
+        '--game-split-estimate', '--game-surface-flux', '--game-statistics-mode', '0', '--game-caustic-scanline', $scanlineMode)
 } else {
     $launchArgs += @('--renderer', 'sspm-realtime', '--realtime-mode', '1', '--quality-no-jitter', '--realtime-camera-policy', '4')
     if ($Scene -eq 'Waterbox') { $launchArgs += @('--camera-target-y', '.990944', '--camera-target-z', '0') }
