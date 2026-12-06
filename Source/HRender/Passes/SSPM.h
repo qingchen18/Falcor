@@ -6,6 +6,8 @@
 #include "PlanarGlobalAtlas.h"
 #include "Core/API/GpuTimer.h"
 #include "Core/Pass/RasterPass.h"
+#include "Rendering/Lights/EnvMapSampler.h"
+#include "Rendering/Lights/EmissivePowerSampler.h"
 #include <nlohmann/json.hpp>
 #include <array>
 #include <filesystem>
@@ -59,6 +61,12 @@ public:
         bool globalRefractedSupport = false; // K：由透射终点的差分决定 Global 表面支持。
         bool globalPageHalo = false; // L：按近景接收块扩展 halo。
         bool fresnelReflection = false; // P3.1：可选首阶平滑电介质菲涅尔反射双分支合成。
+        bool decoupledDirect = false; // 解耦精确首跳直接光（NEE/RIS），光子仅负责焦散与多跳间接光。
+        bool generalPbrGI = false; // 解锁通用 Standard/PBRT 材质、嵌套电介质体积吸收、全光源发射与法线贴图焦散束。
+        bool pureScreenGI = false; // 纯视点驱动屏幕 1/2 网格 + 切向遮挡页多跳间接光（0 B 世界光照贴图，跳过 DXR 边界构建）。
+        bool temporalReuse = false; // 场景更新门控零闪烁稳态时域累积与运动矢量重投影。
+        uint32_t maxStaticHistory = 32u;
+        uint32_t directRisCandidates = 8u;
         uint32_t structuredCaustics = 0; // I 实验：源域网格边长，0 保留 G。
         bool beamAggregation = false; // H：当前帧共面内部核系数合并；有色/溢出完整回退 G。
         uint32_t beamAggregationLimit = 1u << 25; // 诊断可降低有效容量以验证完整回退，不增加实际分配。
@@ -147,6 +155,10 @@ private:
     void bindOpticalGeometry(Falcor::RenderContext* context, const Falcor::ShaderVar& generator);
     void resolveFlux(Falcor::RenderContext* context);
     void splatPhotons(Falcor::RenderContext* context);
+    void preparePureScreenGI(Falcor::RenderContext* context);
+    void resolvePureScreenGI(Falcor::RenderContext* context);
+    void evaluateDirectLighting(Falcor::RenderContext* context);
+    void evaluateTemporalReuse(Falcor::RenderContext* context, bool cameraMoved, bool sceneDynamic);
     void postProcess(Falcor::RenderContext* context);
     void buildReceiverLayer(Falcor::RenderContext* context);
     void buildBoundaryReceivers(Falcor::RenderContext* context);
@@ -177,6 +189,24 @@ private:
     Falcor::ref<Falcor::ComputePass> mpSplat;
     Falcor::ref<Falcor::ComputePass> mpIndirectHorizontal;
     Falcor::ref<Falcor::ComputePass> mpPost;
+    Falcor::ref<Falcor::ComputePass> mpDirectLighting;
+    std::unique_ptr<Falcor::EnvMapSampler> mpEnvMapSampler;
+    std::unique_ptr<Falcor::EmissivePowerSampler> mpEmissiveSampler;
+    Falcor::ref<Falcor::GpuTimer> mpDirectTimer;
+    bool mDirectLightEmissiveActive = false;
+    bool mDirectLightEnvActive = false;
+    Falcor::ref<Falcor::ComputePass> mpPureGiInit, mpPureGiResolve, mpPureGiAtrous, mpPureGiResolveSheets, mpPureGiUpsample;
+    Falcor::ref<Falcor::Texture> mpScreenGiPosArea, mpScreenGiNormInst, mpScreenGiPing, mpScreenGiPong;
+    Falcor::ref<Falcor::Buffer> mpScreenGiFlux, mpSheetGiFlux, mpSheetGiIrrad;
+    Falcor::ref<Falcor::ComputePass> mpTemporalAccumulate, mpDirectSpatialFilter;
+    Falcor::ref<Falcor::Texture> mpDirectFilterPing, mpDirectFilterPong;
+    std::array<Falcor::ref<Falcor::Texture>, 2> mpHistPosW, mpHistNormInst, mpHistIndirect, mpHistCaustic, mpHistDirect, mpHistRefl;
+    Falcor::ref<Falcor::GpuTimer> mpPureGiTimer, mpTemporalTimer;
+    Falcor::uint2 mPureGiDim = {0, 0}, mTemporalDim = {0, 0};
+    uint32_t mTemporalPing = 0u;
+    bool mTemporalHistoryValid = false, mPrevViewProjValid = false, mLastDeterministicDirect = false;
+    Falcor::float4x4 mPrevViewProj = {};
+    Falcor::IScene::UpdateFlags mPendingSceneUpdates = Falcor::IScene::UpdateFlags::None;
     Falcor::ref<Falcor::ComputePass> mpBilateral;
     Falcor::ref<Falcor::ComputePass> mpGameCompose;
     Falcor::ref<Falcor::Sampler> mpSampler;
@@ -242,6 +272,8 @@ private:
     Falcor::ref<Falcor::ComputePass> mpCountTailReceivers;
     Falcor::ref<Falcor::Buffer> mpTailReceiverDemand, mpPhotonPathCounts;
     uint32_t mGuideLightCount=1u, mGuidePilotCount=0u;
+    uint32_t mEnvLightID = ~0u, mGuideEmissiveBase = ~0u, mLogicalSampleExtent = 0u;
+    bool mGenerateEnvActive = false;
     nlohmann::ordered_json mGuideStats;
     nlohmann::ordered_json mBoundaryStats;
     nlohmann::ordered_json mPhotonDiagnostics;

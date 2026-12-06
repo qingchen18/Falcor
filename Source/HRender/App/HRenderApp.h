@@ -60,6 +60,10 @@ struct Options
     bool gameGlobalRefractedSupport = false;
     bool gameGlobalPageHalo = false;
     bool gameFresnelReflection = false;
+    bool gameDecoupledDirect = false;
+    bool gameGeneralPbr = false;
+    bool gamePureScreenGi = false;
+    bool gameTemporalReuse = false;
     float diagnosticBeamScale = 1.f;
     bool gameBeamAggregation = false;
     uint32_t gameBeamAggregationLimit = 1u << 25;
