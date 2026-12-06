@@ -38,12 +38,17 @@ target_sources(HRenderNew PRIVATE
     Passes/ReceiverPatches.h
     Passes/RTPM.cpp
     Passes/RTPM.h
+    Passes/FalcorGraphPass.cpp
+    Passes/FalcorGraphPass.h
+    Passes/SSPMGameGI.cpp
+    Passes/SSPMGameGI.h
     Passes/PhotonAccelerationStructure.cpp
     Passes/PhotonAccelerationStructure.h
     Shaders/PhotonAsProbe.rt.slang
     Shaders/FinalShading.cs.slang
     Shaders/PrepareNRD.cs.slang
     Shaders/DesktopPreview.3d.slang
+    Shaders/DisplayToneMap.ps.slang
     Shaders/ResourceProbe.cs.slang
     Shaders/MaterialProbe.cs.slang
     Shaders/LegacySampling.slang
@@ -62,6 +67,8 @@ file(GLOB_RECURSE hrender_photon_shaders CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/Shaders/SSPMQuality/*.slangh"
     "${CMAKE_CURRENT_SOURCE_DIR}/Shaders/SSPMRealtime/*.slang"
     "${CMAKE_CURRENT_SOURCE_DIR}/Shaders/SSPMRealtime/*.slangh"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Shaders/SSPMGameGI/*.slang"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Shaders/SSPMGameGI/*.slangh"
     "${CMAKE_CURRENT_SOURCE_DIR}/Shaders/RTPM/*.slang")
 target_sources(HRenderNew PRIVATE ${hrender_photon_shaders})
 target_include_directories(HRenderNew PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})

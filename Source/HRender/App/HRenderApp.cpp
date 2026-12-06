@@ -31,34 +31,47 @@ struct ScenePreset
     const char* label;
     const char* path;
 };
-constexpr std::array<ScenePreset, 7> kScenePresets = {{
+constexpr std::array<ScenePreset, 13> kScenePresets = {{
     {"Cornell box / water", kCornellPhysical},
     {"Glass sphere (Lens focus)", "data/HRender/scenes/caustic-benchmarks/lens-focus.pyscene"},
     {"Curved sphere / colored lens", "data/HRender/scenes/caustic-benchmarks/colored-lens-curved-receiver.pyscene"},
     {"Glass ring", "data/HRender/scenes/caustic-benchmarks/glass-ring.pyscene"},
     {"Glass ring / colored light", "data/HRender/scenes/caustic-benchmarks/glass-ring-mixed.pyscene"},
     {"Stepped pool", "data/HRender/scenes/caustic-benchmarks/courtyard-pool.pyscene"},
-    {"Double refraction (paper)", "output/SSPM-Paper-Scenes/SMS-2020-Fig18/slab_falcor9.xml"},
+    {"SMS 2020 Double Slab", "output/SSPM-Paper-Scenes/SMS-2020-Fig18/slab_falcor9.xml"},
+    {"PSMS 2025 Reflective Plane", "output/SSPM-Paper-Scenes/PSMS-2025-Plane/plane_falcor9.pyscene"},
+    {"Arcade (Game GI)", "media/Arcade/Arcade.pyscene"},
+    {"Bistro Interior Wine (ReSTIR)", "D:/Project/Thesis/Unused Scenes/Bistro/BistroInterior_Wine.pyscene"},
+    {"Bistro Exterior (ReSTIR)", "D:/Project/Thesis/Unused Scenes/Bistro/BistroExterior.pyscene"},
+    {"Sun Temple (ReSTIR GI)", "D:/Project/Thesis/Unused Scenes/SunTemple/SunTemple.pyscene"},
+    {"Living Room (ReSTIR)", "D:/Project/Thesis/Unused Scenes/living-room-3/livingRoom.pyscene"},
 }};
 constexpr uint32_t kCornellPreset = 1;
-constexpr uint32_t kPaperPreset = uint32_t(kScenePresets.size());
+constexpr uint32_t kPaperPreset = 7;
+
+std::filesystem::path resolveScenePresetPath(const char* rawPath)
+{
+    std::error_code ec;
+    std::filesystem::path p(rawPath);
+    if (p.is_absolute() && std::filesystem::is_regular_file(p, ec)) return p;
+    for (auto folder = getRuntimeDirectory(); !folder.empty(); folder = folder.parent_path())
+    {
+        auto candidate = folder / p;
+        if (std::filesystem::is_regular_file(candidate, ec)) return candidate;
+        if (folder == folder.root_path()) break;
+    }
+    return {};
+}
 
 const char* cornellScene(const Options& options)
 {
-    return options.gameConsistentTransport || options.renderer == "sspm-quality" || options.renderer == "sspm-realtime" ?
+    return options.gameConsistentTransport || options.renderer == "sspm-gi" || options.renderer == "sspm-quality" || options.renderer == "sspm-realtime" ?
         kCornellPhysical : kCornellLegacy;
 }
 
 std::filesystem::path findPaperScene()
 {
-    for (auto folder = getRuntimeDirectory(); !folder.empty(); folder = folder.parent_path())
-    {
-        auto path = folder / kScenePresets.back().path;
-        std::error_code error;
-        if (std::filesystem::is_regular_file(path, error)) return path;
-        if (folder == folder.root_path()) break;
-    }
-    return {};
+    return resolveScenePresetPath(kScenePresets[kPaperPreset - 1].path);
 }
 
 uint32_t scenePreset(const std::filesystem::path& path)
@@ -196,8 +209,38 @@ void HRenderApp::configurePipeline(RenderContext* context)
     mpRealtime.reset();
     mpReferenceMean.reset();
     mpRTPM.reset();
+    mpFalcorGraph.reset();
+    mpGameGI.reset();
     mpDenoise.reset();
-    if (mOptions.renderer == "sspm-quality")
+    if (!mpDisplayToneMap)
+        mpDisplayToneMap = FullScreenPass::create(getDevice(), "HRender/Shaders/DisplayToneMap.ps.slang");
+    if (mOptions.renderer == "sspm-gi")
+    {
+        mOptions.denoise = false;
+        SSPMGameGI::Settings settings;
+        settings.photonBudget = mOptions.photonCountExplicit ? mOptions.photonCount : 400000u;
+        settings.pilotBudget = std::min(32768u, std::max(4096u, settings.photonBudget / 24u));
+        settings.maxBounces = mOptions.photonMaxBounces;
+        settings.risCandidates = mOptions.giRisCandidates;
+        settings.randomSeed = mOptions.seed;
+        settings.indirectWorldRadius = mOptions.giWorldRadius;
+        settings.causticBeamScale = mOptions.diagnosticBeamScale;
+        settings.enableGlobalGI = mOptions.enableGlobal;
+        settings.enableCaustics = mOptions.enableCaustic;
+        settings.singleFrameMode = mOptions.giSingleFrame;
+        settings.profile = mOptions.profileGpu;
+        mpGameGI = std::make_shared<SSPMGameGI>(settings);
+        mpPipeline->addPass(mpGameGI, context);
+    }
+    else if (mOptions.renderer == "restir-pt" || mOptions.renderer == "restir-pt-nrd" || mOptions.renderer == "pathtracer-gt")
+    {
+        mOptions.denoise = (mOptions.renderer == "restir-pt-nrd");
+        const auto gmode = mOptions.renderer == "restir-pt-nrd" ? FalcorGraphPass::Mode::ReSTIRPT_NRD :
+            (mOptions.renderer == "pathtracer-gt" ? FalcorGraphPass::Mode::PathTracerGT : FalcorGraphPass::Mode::ReSTIRPT);
+        mpFalcorGraph = std::make_shared<FalcorGraphPass>(gmode, mOptions.photonMaxBounces);
+        mpPipeline->addPass(mpFalcorGraph, context);
+    }
+    else if (mOptions.renderer == "sspm-quality")
     {
         auto settings = mOptions.quality;
         settings.photonCount = mOptions.photonCount;
@@ -244,6 +287,8 @@ void HRenderApp::configurePipeline(RenderContext* context)
         mpVBuffer->setConsistentTransport(game && mOptions.gameConsistentTransport);
         mpVBuffer->setCutawayCamera(game && mOptions.gameCutawayCamera);
         mpVBuffer->setGameReceiverMetadata(game && (mOptions.gameSurfaceMode != 0u || mOptions.gameSplitEstimate));
+        mpVBuffer->setMinimalVBuffer(game && mOptions.captureChannels.empty() && mOptions.display == "finalOutput" && mOptions.gameSurfaceMode < 3u);
+        mpVBuffer->setFresnelReflection(game && mOptions.gameFresnelReflection);
         const bool adaptive = mOptions.renderer == "sspm-adaptive" || mOptions.renderer == "sspm-v6";
         mpVBuffer->setAdaptiveSSPM(adaptive);
         mpVBuffer->setEnhancedReceiverCoverage(mOptions.renderer == "sspm-v6");
@@ -285,6 +330,7 @@ void HRenderApp::configurePipeline(RenderContext* context)
             settings.photonTraceOnly = game && mOptions.gamePhotonTraceOnly;
             settings.globalRefractedSupport = game && mOptions.gameGlobalRefractedSupport;
             settings.globalPageHalo = game && mOptions.gameGlobalPageHalo;
+            settings.fresnelReflection = game && mOptions.gameFresnelReflection;
             settings.diagnosticBeamScale = game ? mOptions.diagnosticBeamScale : 1.f;
             settings.globalReplayInstance = game ? mOptions.globalReplayInstance.value_or(~0u) : ~0u;
             settings.beamAggregation = game && mOptions.gameBeamAggregation;
@@ -384,18 +430,18 @@ void HRenderApp::configurePipeline(RenderContext* context)
     mReport["stage"] = mpRealtime ? "SSPM realtime RT0-RT2" : mpQuality ? "SSPM quality Q0-Q6" : ((mpAdaptiveSSPM || mpAdaptiveSSPMV6) ? "SSPM optimization" : (mOptions.renderer == "preview" ? "P0-P2" : "P3-P6"));
     mReport["renderer"] = mOptions.renderer;
     if (mOptions.renderer == "sspm-game") mReport["stage"] = "SSPM game S2 camera and composition";
-    mReport["photonAlgorithmsMigrated"] = bool(mpSSPM || mpRTPM || mpAdaptiveSSPM || mpAdaptiveSSPMV6 || mpQuality || mpRealtime);
+    mReport["photonAlgorithmsMigrated"] = bool(mpSSPM || mpRTPM || mpAdaptiveSSPM || mpAdaptiveSSPMV6 || mpQuality || mpRealtime || mpGameGI);
     mReport["samplingMode"] = mOptions.samplingMode;
-    mReport["denoise"] = (mpAdaptiveSSPM || mpAdaptiveSSPMV6 || mpQuality || mpRealtime) ? false : mOptions.denoise;
+    mReport["denoise"] = (mpAdaptiveSSPM || mpAdaptiveSSPMV6 || mpQuality || mpRealtime || mpGameGI) ? false : mOptions.denoise;
     mReport["seed"] = mOptions.seed;
-    mReport["photonCount"] = mOptions.photonCount;
+    mReport["photonCount"] = mpGameGI ? mpGameGI->getSettings().photonBudget : mOptions.photonCount;
 }
 
 void HRenderApp::loadScene(const std::filesystem::path& path, bool fromPicker)
 {
     const uint32_t preset = scenePreset(path);
     const bool fixedBudget = mOptions.renderer == "sspm-realtime" && mOptions.realtime.density.mode != 0;
-    const bool enterPaper = fromPicker && preset == kPaperPreset && !fixedBudget && !mOptionsBeforePaperScene;
+    const bool enterPaper = fromPicker && preset == kPaperPreset && !fixedBudget && !mpFalcorGraph && !mpGameGI && !mOptionsBeforePaperScene;
     const bool leavePaper = fromPicker && preset != kPaperPreset && mOptionsBeforePaperScene.has_value();
     std::optional<Options> replacement;
     if (enterPaper)
@@ -422,7 +468,10 @@ void HRenderApp::loadScene(const std::filesystem::path& path, bool fromPicker)
     camera->setIsAnimated(false);
     if (!fromPicker || preset <= kCornellPreset)
     {
-        if (options.renderer != "preview") camera->setFocalLength(options.cameraFocalLength);
+        const auto fname = path.filename().string();
+        const bool isWaterCornell = fname == "waterCaustic.pyscene" || fname == "waterCausticPhysical.pyscene";
+        if (options.renderer != "preview" && (options.cameraFocalLengthExplicit || isWaterCornell))
+            camera->setFocalLength(options.cameraFocalLength);
         if (options.cameraTargetY || options.cameraTargetZ)
         {
             auto aim = camera->getTarget();
@@ -632,7 +681,7 @@ void HRenderApp::onFrameRender(RenderContext* context, const ref<Fbo>& target)
         if (mpSceneUpdateTimer) mpSceneUpdateTimer->begin();
         if (mOptions.lightChangeAtFrame && mRenderedFrames + 1 == mOptions.lightChangeAtFrame)
         {
-            require(bool(mpQuality || mpRealtime) || mOptions.renderer == "sspm-game", "controlled light change requires a quality, realtime or game renderer");
+            require(bool(mpQuality || mpRealtime || mpGameGI) || mOptions.renderer == "sspm-game", "controlled light change requires a quality, realtime or game renderer");
             for (uint32_t i=0;i<mpScene->getLightCount();++i)
                 mpScene->getLight(i)->setIntensity(mpScene->getLight(i)->getIntensity()*mOptions.lightScale);
             mReport["controlledLightChange"]={{"frame",mRenderedFrames+1},{"scale",mOptions.lightScale}};
@@ -642,16 +691,19 @@ void HRenderApp::onFrameRender(RenderContext* context, const ref<Fbo>& target)
         // light/material changes for source-quota and history invalidation.
         if (mpQuality) mpQuality->notifySceneUpdates(updates);
         if (mpRealtime) mpRealtime->notifySceneUpdates(updates);
+        if (mpFalcorGraph) mpFalcorGraph->notifySceneUpdates(context, updates);
+        if (mpGameGI) mpGameGI->notifySceneUpdates(context, updates);
         if (mpSSPM && mOptions.renderer == "sspm-game") mpSSPM->notifySceneUpdates(updates);
         if (mOptions.waterChangeAtFrame && mRenderedFrames + 1 >= mOptions.waterChangeAtFrame &&
             (mOptions.waterMotion || mRenderedFrames + 1 == mOptions.waterChangeAtFrame))
         {
-            require(bool(mpQuality || mpRealtime) || mOptions.renderer == "sspm-game", "controlled water deformation requires a quality, realtime or game renderer");
+            require(bool(mpQuality || mpRealtime || mpFalcorGraph || mpGameGI) || mOptions.renderer == "sspm-game", "controlled water deformation requires a quality, realtime or game renderer");
             const float amplitude = mOptions.waterDeformation * (mOptions.waterMotion ?
                 std::cos(float(mRenderedFrames + 1 - mOptions.waterChangeAtFrame)*.12f) : 1.f);
             deformWater(context, amplitude);
             if (mpQuality) mpQuality->refresh();
             if (mpRealtime) mpRealtime->refresh();
+            if (mpGameGI) mpGameGI->refresh();
             mpResources->invalidateHistory();
             mReport["controlledWaterChange"]={{"firstFrame",mOptions.waterChangeAtFrame},{"latestFrame",mRenderedFrames+1},
                 {"amplitude",amplitude},{"continuous",mOptions.waterMotion},{"meshCount",mWaterMeshes.size()},
@@ -659,7 +711,7 @@ void HRenderApp::onFrameRender(RenderContext* context, const ref<Fbo>& target)
                 {"importedAnimationEnabled",mpScene->isAnimated()},
                 {"scope","vertex warp and analytic normal update; not fluid simulation"}};
         }
-        require(bool(mpQuality || mpRealtime) || mOptions.renderer == "sspm-game" || !is_set(updates, IScene::UpdateFlags::GeometryChanged), "static preview geometry changed");
+        require(bool(mpQuality || mpRealtime || mpFalcorGraph || mpGameGI) || mOptions.renderer == "sspm-game" || !is_set(updates, IScene::UpdateFlags::GeometryChanged), "static preview geometry changed");
         const auto historyChanges = IScene::UpdateFlags::MaterialsChanged | IScene::UpdateFlags::EmissiveMaterialsChanged |
             IScene::UpdateFlags::LightsMoved | IScene::UpdateFlags::LightIntensityChanged | IScene::UpdateFlags::LightPropertiesChanged |
             IScene::UpdateFlags::LightCountChanged | IScene::UpdateFlags::LightCollectionChanged | IScene::UpdateFlags::RenderSettingsChanged |
@@ -675,6 +727,7 @@ void HRenderApp::onFrameRender(RenderContext* context, const ref<Fbo>& target)
         if (mpQuality && mOptions.profileGpu) mpQuality->recordTimings();
         if (mpRealtime && mOptions.profileGpu) mpRealtime->recordTimings();
         if (mpSSPM && mOptions.profileGpu) mpSSPM->recordTimings();
+        if (mpGameGI && mOptions.profileGpu) mpGameGI->recordTimings();
         if (mOptions.renderer != "preview")
         {
             const std::string channel = mOptions.referenceFilmMean && mOptions.display == "finalOutput" ? "referenceMean" :
@@ -682,7 +735,34 @@ void HRenderApp::onFrameRender(RenderContext* context, const ref<Fbo>& target)
             auto texture = mpResources->getTexture(channel);
             require(bool(texture), "selected display channel exists: " + channel);
             if (getFormatType(texture->getFormat()) != FormatType::Uint)
-                context->blit(texture->getSRV(), frameTarget->getColorTexture(0)->getRTV());
+            {
+                if (mOptions.tonemapDisplay || std::abs(mOptions.exposureStops) > 1e-5f)
+                {
+                    float scale = std::exp2(mOptions.exposureStops);
+                    if (mOptions.tonemapDisplay && mpScene && mpScene->getCamera())
+                    {
+                        const auto* cam = mpScene->getCamera().get();
+                        const float ap = cam->getApertureRadius();
+                        if (ap > 1e-6f)
+                        {
+                            const float fNum = (cam->getFocalLength() * 0.001f) / (2.f * ap);
+                            const float shutter = std::max(1e-6f, cam->getShutterSpeed());
+                            const float iso = std::max(1.f, cam->getISOSpeed());
+                            const float ev100 = std::log2((fNum * fNum) / shutter * 100.f / iso);
+                            scale *= 1.f / (1.2f * std::exp2(ev100));
+                        }
+                    }
+                    auto tv = mpDisplayToneMap->getRootVar();
+                    tv["gSrc"] = texture;
+                    tv["ToneMapCB"]["exposureScale"] = scale;
+                    tv["ToneMapCB"]["useAces"] = mOptions.tonemapDisplay ? 1u : 0u;
+                    mpDisplayToneMap->execute(context, frameTarget);
+                }
+                else
+                {
+                    context->blit(texture->getSRV(), frameTarget->getColorTexture(0)->getRTV());
+                }
+            }
         }
         const auto& state = mpResources->getFrameState();
         if (mOptions.selfTest)
@@ -1047,7 +1127,7 @@ void HRenderApp::saveEvidence(const ref<Fbo>& target, bool snapshot)
         mReport.erase("composition");
     }
     mReport["photonCount"] = mOptions.photonCount;
-    mReport["denoise"] = (mpAdaptiveSSPM || mpAdaptiveSSPMV6 || mpQuality || mpRealtime) ? false : (mpDenoise ? mpDenoise->isEnabled() : mOptions.denoise);
+    mReport["denoise"] = (mpAdaptiveSSPM || mpAdaptiveSSPMV6 || mpQuality || mpRealtime) ? false : (mpFalcorGraph ? (mOptions.renderer == "restir-pt-nrd") : (mpDenoise ? mpDenoise->isEnabled() : mOptions.denoise));
     mReport["enableGlobal"] = mOptions.enableGlobal;
     mReport["enableCaustic"] = mOptions.enableCaustic;
     if (mpVBuffer)
@@ -1091,6 +1171,7 @@ void HRenderApp::saveEvidence(const ref<Fbo>& target, bool snapshot)
                 {"photonTraceOnly", settings.photonTraceOnly},
                 {"globalRefractedSupport", settings.globalRefractedSupport},
                 {"globalPageHalo", settings.globalPageHalo},
+                {"fresnelReflection", settings.fresnelReflection},
                 {"diagnosticBeamScale", settings.diagnosticBeamScale},
                 {"beamAggregation", settings.beamAggregation},
                 {"receiverModel", settings.consistentTransport ? "PBRTDiffuse Lambert; arrival independent of continuation" : "historical roughness-based receiver"},
@@ -1341,6 +1422,11 @@ void HRenderApp::saveEvidence(const ref<Fbo>& target, bool snapshot)
         mReport["performance"]["sspmStages"] = mpSSPM->getTimings();
         mReport["performance"]["sspmStagesScope"] = "Nested breakdown of SSPM pass; never add to pipelineGpuMs. One pipeline synchronization, no per-stage waits.";
     }
+    if (mpGameGI)
+    {
+        mReport["sspmGameGI"] = mpGameGI->getResourceStats();
+        mReport["performance"]["sspmGameGIStages"] = mpGameGI->getTimings();
+    }
     if (!captureDirectory.empty() && !mOptions.realtime.densityInputsOnly && mOptions.realtime.density.mode != 3)
     {
         std::filesystem::create_directories(captureDirectory);
@@ -1359,7 +1445,7 @@ void HRenderApp::saveEvidence(const ref<Fbo>& target, bool snapshot)
             if (mpQuality || mpRealtime)
                 names = {"finalOutput", "qualityRaw", "qualityCaustic", "qualityGlobal", "qualityDiagnostic",
                     "qualityBatchCaustic", "qualityBatchGlobal"};
-            if (mOptions.renderer == "sspm-game") names = {"finalOutput"};
+            if (mOptions.renderer == "sspm-game" || mpFalcorGraph || mpGameGI) names = {"finalOutput"};
             if (mpReferenceMean) names.push_back("referenceMean");
             if (mpAdaptiveSSPM || mpAdaptiveSSPMV6)
             {
@@ -1478,15 +1564,18 @@ void HRenderApp::onGuiRender(Gui* gui)
     Gui::DropdownList scenes;
     if (mScenePreset == 0) scenes.push_back({0, "Custom scene"});
     for (uint32_t i = 0; i < kScenePresets.size(); ++i)
-        if (i + 1 != kPaperPreset || !mPaperScenePath.empty() || mScenePreset == kPaperPreset)
+    {
+        const auto resolved = resolveScenePresetPath(kScenePresets[i].path);
+        if (!resolved.empty() || mScenePreset == i + 1)
             scenes.push_back({i + 1, kScenePresets[i].label});
+    }
     uint32_t selectedScene = mScenePreset;
     if (window.dropdown("Scene", scenes, selectedScene) && selectedScene != 0)
     {
         const Options& options = mOptionsBeforePaperScene ? *mOptionsBeforePaperScene : mOptions;
-        const auto path = selectedScene == kPaperPreset ? mPaperScenePath : getRuntimeDirectory() /
-            (selectedScene == kCornellPreset ? cornellScene(options) : kScenePresets[selectedScene - 1].path);
-        tryLoadScene(path);
+        const auto path = selectedScene == kCornellPreset ? resolveScenePresetPath(cornellScene(options)) :
+            resolveScenePresetPath(kScenePresets[selectedScene - 1].path);
+        if (!path.empty()) tryLoadScene(path);
     }
     if (window.button("Load scene..."))
     {
@@ -1504,11 +1593,34 @@ void HRenderApp::onGuiRender(Gui* gui)
     constexpr uint32_t kSslpmPreset = 23u;
     constexpr uint32_t kO256NativePreset = 24u;
     constexpr uint32_t kClassicSspmPreset = 100u;
+    constexpr uint32_t kRestirPtPreset = 101u;
+    constexpr uint32_t kRestirPtNrdPreset = 102u;
+    constexpr uint32_t kPathTracerGtPreset = 103u;
+    constexpr uint32_t kSspmGameGiPreset = 104u;
     constexpr uint32_t kRealtimeScreenMode = 40u;
     constexpr uint32_t kDirectionalShareMode = 45u;
     // 版本切换恢复对应的采样和重建参数。
     const auto applyGamePreset = [&](uint32_t version)
     {
+        if (version == kSspmGameGiPreset)
+        {
+            mOptions.renderer = "sspm-gi";
+            mOptions.display = "finalOutput";
+            mOptions.denoise = false;
+            mOptions.gameConsistentTransport = false;
+            configurePipeline(getDevice()->getRenderContext());
+            return;
+        }
+        if (version == kRestirPtPreset || version == kRestirPtNrdPreset || version == kPathTracerGtPreset)
+        {
+            mOptions.renderer = version == kRestirPtNrdPreset ? "restir-pt-nrd" :
+                (version == kPathTracerGtPreset ? "pathtracer-gt" : "restir-pt");
+            mOptions.display = "finalOutput";
+            mOptions.denoise = (version == kRestirPtNrdPreset);
+            mOptions.gameConsistentTransport = false;
+            configurePipeline(getDevice()->getRenderContext());
+            return;
+        }
         if (version == kClassicSspmPreset)
         {
             const auto sceneName = mLoadedScene.filename().string();
@@ -1631,7 +1743,11 @@ void HRenderApp::onGuiRender(Gui* gui)
         if (auto switcher = window.group("SSPM Algorithm Switcher", true))
         {
             uint32_t activeAlgo = 0u;
-            if (mOptions.renderer == "sspm") activeAlgo = kClassicSspmPreset;
+            if (mOptions.renderer == "sspm-gi") activeAlgo = kSspmGameGiPreset;
+            else if (mOptions.renderer == "sspm") activeAlgo = kClassicSspmPreset;
+            else if (mOptions.renderer == "restir-pt") activeAlgo = kRestirPtPreset;
+            else if (mOptions.renderer == "restir-pt-nrd") activeAlgo = kRestirPtNrdPreset;
+            else if (mOptions.renderer == "pathtracer-gt") activeAlgo = kPathTracerGtPreset;
             else if (mOptions.renderer == "sspm-game")
             {
                 if (mOptions.gameCausticScanline == CausticScanline::kLinePyramidMode) activeAlgo = kSslpmPreset;
@@ -1640,16 +1756,37 @@ void HRenderApp::onGuiRender(Gui* gui)
                 else if (mOptions.gamePhotonWorkMode & 1024u) activeAlgo = kO256NativePreset;
             }
             const Gui::RadioButtonGroup algoButtons = {
-                {kSslpmPreset, "SS-LPM: Scale-Space Line Pyramid (New)", false},
-                {kO256NativePreset, "O256: World Planar Prefix-Sum (Baseline)", false},
-                {kDirectionalSharePreset, "Mode 45: Directional Share (Old Raster)", false},
-                {kRealtimeScreenPreset, "Mode 40: Screen Receiver Field (Old Paper)", false},
+                {kSspmGameGiPreset, "SS-SSPM Game GI: Pure Screen-Space GI + Caustics (Ours)", false},
+                {kRestirPtPreset, "ReSTIR PT: Spatiotemporal Path Resampling", false},
+                {kRestirPtNrdPreset, "ReSTIR PT + NRD: Denoised Path Resampling", false},
+                {kPathTracerGtPreset, "PathTracer GT: Progressive Unbiased Reference", false},
+                {kSslpmPreset, "SS-LPM Single-Frame (2.6M Photons, Legacy)", false},
+                {kO256NativePreset, "O256: World Planar Prefix-Sum (Old)", false},
                 {kClassicSspmPreset, "Classic SSPM: Fixed 7x7 Screen Splat", false},
             };
             if (switcher.radioButtons(algoButtons, activeAlgo)) applyGamePreset(activeAlgo);
+            switcher.checkbox("ACES ToneMapper + Camera EV", mOptions.tonemapDisplay);
+            switcher.var("Display Exposure (EV)", mOptions.exposureStops, -12.f, 12.f, 0.1f);
+            if (mOptions.renderer == "sspm-game" && mOptions.gameConsistentTransport)
+            {
+                if (switcher.checkbox("Water / Glass Fresnel Reflection", mOptions.gameFresnelReflection))
+                {
+                    mpVBuffer->setFresnelReflection(mOptions.gameFresnelReflection);
+                    if (mpSSPM)
+                    {
+                        auto s = mpSSPM->getSettings();
+                        s.fresnelReflection = mOptions.gameFresnelReflection;
+                        mpSSPM->setSettings(s);
+                    }
+                }
+            }
         }
     }
 
+    if (mpGameGI)
+    {
+        mpGameGI->renderUI(window);
+    }
     if (mpSSPM)
     {
         mpSSPM->renderUI(window);
@@ -1691,6 +1828,11 @@ void HRenderApp::onGuiRender(Gui* gui)
     }
     if (mpQuality) mpQuality->renderUI(window);
     if (mpRealtime) mpRealtime->renderUI(window);
+    if (mpFalcorGraph)
+    {
+        window.text("Accumulated frames: " + std::to_string(mpFalcorGraph->getAccumulatedFrames()));
+        if (auto fg = window.group("Falcor RenderGraph Settings")) mpFalcorGraph->renderUI(getDevice()->getRenderContext(), fg);
+    }
     if (mpAdaptiveSSPM) { window.text("Native sampling; surface reconstruction; NRD disabled"); mpAdaptiveSSPM->renderUI(window); }
     if (mpAdaptiveSSPMV6)
     {
@@ -1763,7 +1905,12 @@ void HRenderApp::onGuiRender(Gui* gui)
                 if (texture && getFormatType(texture->getFormat()) != FormatType::Uint) channels.push_back({i, mpResources->getTextureName(i)});
             }
             uint32_t selected = uint32_t(mpResources->getTextureIndex(mOptions.display));
-            if (debug.dropdown("Display", channels, selected)) mOptions.display = mpResources->getTextureName(selected);
+            if (debug.dropdown("Display", channels, selected))
+            {
+                mOptions.display = mpResources->getTextureName(selected);
+                if (mOptions.renderer == "sspm-game")
+                    mpVBuffer->setMinimalVBuffer(mOptions.captureChannels.empty() && mOptions.display == "finalOutput" && mOptions.gameSurfaceMode < 3u);
+            }
         }
     }
     if (mpScene)
@@ -1814,6 +1961,7 @@ int runMain(int argc, char** argv)
     args::Flag gamePhotonTraceOnly(parser, "", "Suppress photon deposits for a timing control.", {"game-photon-trace-only"});
     args::Flag gameGlobalRefractedSupport(parser, "", "K experimental near-surface Global for coherent transmitted camera paths.", {"game-global-refracted-support"});
     args::Flag gameGlobalPageHalo(parser, "", "L experimental expansion of near-surface Global halos per chart page.", {"game-global-page-halo"});
+    args::Flag gameFresnelReflection(parser, "", "Opt-in first-order dielectric Fresnel reflection composite on sspm-game.", {"game-fresnel-reflection"});
     args::ValueFlag<uint32_t> gameStructuredCaustics(parser, "resolution", "I experimental source-domain caustic mesh; 0 disabled, 32..1024 grid.", {"game-structured-caustics"}, 0u);
     args::Flag gameBeamAggregation(parser, "", "H experimental interior kernel aggregation; retains G boundary evaluation.", {"game-beam-aggregation"});
     args::ValueFlag<uint32_t> gameBeamAggregationLimit(parser, "capacity", "H diagnostic effective boundary capacity, 1..33554432.", {"game-beam-aggregation-limit"}, 1u<<25);
@@ -1911,9 +2059,14 @@ int runMain(int argc, char** argv)
     args::ValueFlag<float> planeTolerance(parser, "factor", "Adaptive plane tolerance relative to pixel footprint.", {"kernel-plane-tolerance"}, .25f);
     args::ValueFlag<float> cameraStep(parser, "distance", "Translate camera and target along x each frame.", {"camera-step-x"}, 0.f);
     args::ValueFlag<float> cameraFocalLength(parser, "mm", "Camera focal length for photon renderers.", {"camera-focal-length"}, 66.f);
+    args::Flag tonemapDisplay(parser, "", "Apply camera EV + ACES tonemapping to display/PNG preview while keeping linear EXR.", {"tonemap"});
+    args::ValueFlag<float> exposureStops(parser, "stops", "Manual display exposure adjustment in EV stops.", {"exposure"}, 0.f);
+    args::Flag giSingleFrame(parser, "", "Disable temporal reuse in sspm-gi for single-frame ablation.", {"gi-single-frame"});
+    args::ValueFlag<uint32_t> giRisCandidates(parser, "count", "Direct RIS candidate count M in sspm-gi.", {"gi-ris-candidates"}, 8u);
+    args::ValueFlag<float> giWorldRadius(parser, "world", "Override indirect world kernel radius in sspm-gi (0=auto).", {"gi-world-radius"}, 0.f);
     args::ValueFlag<float> cameraTargetY(parser, "height", "Override the camera target world y.", {"camera-target-y"});
     args::ValueFlag<float> cameraTargetZ(parser, "depth", "Override the camera target world z.", {"camera-target-z"});
-    args::ValueFlag<std::string> renderer(parser, "name", "preview, vbuffer, sspm, sspm-game, sspm-adaptive, sspm-v6, sspm-quality, sspm-realtime or rtpm.", {"renderer"}, "preview");
+    args::ValueFlag<std::string> renderer(parser, "name", "preview, vbuffer, sspm, sspm-game, sspm-gi, sspm-adaptive, sspm-v6, sspm-quality, sspm-realtime, rtpm, restir-pt, restir-pt-nrd or pathtracer-gt.", {"renderer"}, "preview");
     args::ValueFlag<std::string> display(parser, "channel", "Displayed resource name.", {"display"}, "finalOutput");
     args::ValueFlag<uint32_t> samplingMode(parser, "mode", "0 native, 1 legacy importance, 2 reference.", {"sampling-mode"}, 1);
     args::ValueFlag<uint32_t> photonCount(parser, "count", "Emitted photon budget.", {"photon-count"}, 3000000);
@@ -1974,6 +2127,9 @@ int runMain(int argc, char** argv)
     options.gamePhotonTraceOnly = bool(gamePhotonTraceOnly);
     options.gameGlobalRefractedSupport = bool(gameGlobalRefractedSupport);
     options.gameGlobalPageHalo = bool(gameGlobalPageHalo);
+    options.gameFresnelReflection = bool(gameFresnelReflection);
+    if (options.gameFresnelReflection && options.renderer != "sspm-game")
+        throw std::invalid_argument("--game-fresnel-reflection requires sspm-game.");
     options.diagnosticBeamScale = args::get(diagnosticBeamScale);
     options.gameBeamAggregation = bool(gameBeamAggregation);
     options.gameBeamAggregationLimit = args::get(gameBeamAggregationLimit);
@@ -2031,9 +2187,9 @@ int runMain(int argc, char** argv)
     {
         const auto pipe=args::get(videoPipe);
         const bool fixedBudget = options.renderer == "sspm-realtime" && args::get(densityGpu) >= 1u && args::get(densityGpu) <= 2u;
-        if(pipe.rfind("\\\\.\\pipe\\",0)!=0u || (!fixedBudget && options.renderer!="sspm-game") ||
+        if(pipe.rfind("\\\\.\\pipe\\",0)!=0u || (!fixedBudget && options.renderer!="sspm-game" && options.renderer!="sspm-gi") ||
             config.windowDesc.width!=1920u || config.windowDesc.height!=1080u)
-            throw std::invalid_argument("Dolly recording requires sspm-game or fixed-budget SSPM, 1920x1080 and a Windows named pipe.");
+            throw std::invalid_argument("Dolly recording requires sspm-game, sspm-gi or fixed-budget SSPM, 1920x1080 and a Windows named pipe.");
         options.videoPipe=pipe;
     }
     options.dollyMotion=args::get(dollyMotion);
@@ -2055,6 +2211,7 @@ int runMain(int argc, char** argv)
     options.display = args::get(display);
     options.samplingMode = args::get(samplingMode);
     options.photonCount = args::get(photonCount);
+    options.photonCountExplicit = bool(photonCount);
     options.seed = args::get(seed);
     options.causticCapacity = args::get(causticCapacity);
     options.globalCapacity = args::get(globalCapacity);
@@ -2125,6 +2282,12 @@ int runMain(int argc, char** argv)
     options.cameraStepYaw = args::get(cameraStepYaw);
     if (!std::isfinite(options.cameraStepYaw)) FALCOR_THROW("Camera yaw step must be finite.");
     options.cameraFocalLength = args::get(cameraFocalLength);
+    options.cameraFocalLengthExplicit = bool(cameraFocalLength);
+    options.tonemapDisplay = bool(tonemapDisplay);
+    options.exposureStops = args::get(exposureStops);
+    options.giSingleFrame = bool(giSingleFrame);
+    options.giRisCandidates = args::get(giRisCandidates);
+    options.giWorldRadius = args::get(giWorldRadius);
     if (cameraTargetY) options.cameraTargetY = args::get(cameraTargetY);
     if (cameraTargetZ) options.cameraTargetZ = args::get(cameraTargetZ);
     if (!std::isfinite(options.cameraFocalLength) || options.cameraFocalLength <= 0.f ||
@@ -2188,7 +2351,7 @@ int runMain(int argc, char** argv)
     if (!std::isfinite(options.cameraOffsetX) || !std::isfinite(options.cameraStepX)) FALCOR_THROW("Camera offset/step must be finite.");
     options.enableGlobal = !causticOnly;
     options.enableCaustic = !globalOnly;
-    if (options.renderer != "preview" && options.renderer != "vbuffer" && options.renderer != "sspm" && options.renderer != "sspm-adaptive" && options.renderer != "sspm-v6" && options.renderer != "rtpm" && options.renderer != "sspm-quality" && options.renderer != "sspm-realtime" && options.renderer != "sspm-game")
+    if (options.renderer != "preview" && options.renderer != "vbuffer" && options.renderer != "sspm" && options.renderer != "sspm-adaptive" && options.renderer != "sspm-v6" && options.renderer != "rtpm" && options.renderer != "sspm-quality" && options.renderer != "sspm-realtime" && options.renderer != "sspm-game" && options.renderer != "sspm-gi" && options.renderer != "restir-pt" && options.renderer != "restir-pt-nrd" && options.renderer != "pathtracer-gt")
         FALCOR_THROW("Unknown renderer '{}'.", options.renderer);
     if (options.samplingMode > 2 || !options.photonCount || (causticOnly && globalOnly))
         FALCOR_THROW("Invalid sampling mode, photon count or mutually exclusive photon selection.");

@@ -12,6 +12,9 @@
 #include "Passes/QualitySSPM.h"
 #include "Passes/RealtimeSSPM.h"
 #include "Passes/RTPM.h"
+#include "Passes/FalcorGraphPass.h"
+#include "Passes/SSPMGameGI.h"
+#include "Core/Pass/FullScreenPass.h"
 #include <nlohmann/json.hpp>
 #include <optional>
 #include <array>
@@ -56,6 +59,7 @@ struct Options
     bool gamePhotonTraceOnly = false;
     bool gameGlobalRefractedSupport = false;
     bool gameGlobalPageHalo = false;
+    bool gameFresnelReflection = false;
     float diagnosticBeamScale = 1.f;
     bool gameBeamAggregation = false;
     uint32_t gameBeamAggregationLimit = 1u << 25;
@@ -117,6 +121,13 @@ struct Options
     float cameraStepX = 0.f;
     float cameraStepYaw = 0.f;
     float cameraFocalLength = 66.f;
+    bool cameraFocalLengthExplicit = false;
+    bool tonemapDisplay = false;
+    float exposureStops = 0.f;
+    bool giSingleFrame = false;
+    uint32_t giRisCandidates = 8;
+    float giWorldRadius = 0.f;
+    bool photonCountExplicit = false;
     std::optional<float> cameraTargetY;
     std::optional<float> cameraTargetZ;
     std::vector<uint32_t> captureFrames;
@@ -173,6 +184,9 @@ private:
     std::shared_ptr<RealtimeSSPM> mpRealtime;
     std::shared_ptr<RenderPass> mpReferenceMean;
     std::shared_ptr<RTPM> mpRTPM;
+    std::shared_ptr<FalcorGraphPass> mpFalcorGraph;
+    std::shared_ptr<SSPMGameGI> mpGameGI;
+    Falcor::ref<Falcor::FullScreenPass> mpDisplayToneMap;
     Falcor::ref<Falcor::Scene> mpScene;
     Falcor::ref<Falcor::RasterPass> mpPreview;
     nlohmann::ordered_json mReport;
