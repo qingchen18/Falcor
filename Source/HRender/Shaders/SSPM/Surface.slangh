@@ -59,10 +59,13 @@ float gameReceiverFootprint(float3 p, float3 n, float4x4 viewProj, float2 pixelS
 bool gameSameSurface(float3 a, float3 na, uint instanceA, float3 b, float3 nb, uint instanceB,
                      float footprint, float supportPixels)
 {
-    if (instanceA != instanceB || dot(na, nb) < .95f) return false;
+    float ndot = dot(na, nb);
+    if (instanceA != instanceB || ndot < .85f) return false;
     float3 d = b - a;
-    float epsilon = max(2e-5f, footprint * .15f);
-    if (abs(dot(d, na)) > epsilon || abs(dot(d, nb)) > epsilon) return false;
-    return dot(d, d) <= footprint * footprint * supportPixels * supportPixels;
+    float d2 = dot(d, d);
+    if (d2 > footprint * footprint * supportPixels * supportPixels) return false;
+    float sinAng = ndot < .9999f ? sqrt(max(0.f, 1.f - min(1.f, ndot * ndot))) : 0.f;
+    float epsilon = max(2e-5f, footprint * .15f) + .65f * sqrt(d2) * sinAng;
+    return abs(dot(d, na)) <= epsilon && abs(dot(d, nb)) <= epsilon;
 }
 #endif

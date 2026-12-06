@@ -10,6 +10,12 @@ import Rendering.Materials.Fresnel;
 #ifndef HRENDER_WEIGHTED_TRANSMISSION
 #define HRENDER_WEIGHTED_TRANSMISSION 0
 #endif
+#ifndef HRENDER_MINIMAL_VBUFFER
+#define HRENDER_MINIMAL_VBUFFER 0
+#endif
+#ifndef HRENDER_FRESNEL_REFLECTION
+#define HRENDER_FRESNEL_REFLECTION 0
+#endif
 
 cbuffer PerFrame
 {
@@ -54,10 +60,20 @@ RWTexture2D<float4> sspmReceiverNormalArea;
 RWTexture2D<uint2> sspmReceiverSurface;
 RWTexture2D<float4> sspmTerminalNormal;
 RWTexture2D<uint2> sspmTerminalSurface;
+#if HRENDER_FRESNEL_REFLECTION
+RWTexture2D<float4> sspmReflPosW;
+RWTexture2D<float4> sspmReflNormal;
+RWTexture2D<uint2> sspmReflSurface;
+RWTexture2D<float4> sspmReflThroughput;
+#endif
 RWStructuredBuffer<uint> gStatistics;
 
 // Statistics layout matches VBufferPM::Statistics, reset on every execute.
-void count(uint index) { InterlockedAdd(gStatistics[index], 1u); }
+void count(uint index)
+{
+    uint n = WaveActiveCountBits(true);
+    if (WaveIsFirstLane()) InterlockedAdd(gStatistics[index], n);
+}
 
 struct RayData
 {
@@ -104,16 +120,37 @@ void writeTerminal(uint2 pixel, TriangleHit hit, VertexData vertex, ShadingData 
         count(7);
         return;
     }
+#if HRENDER_FRESNEL_REFLECTION
+    if ((path.transmissions & 0x80000000u) != 0u)
+    {
+        float3 geoN = sd.getOrientedFaceNormal();
+        float4 projR = mul(gScene.camera.data.viewProjMatNoJitter, float4(vertex.posW, 1.f));
+        float incR = abs(dot(geoN, normalize(gScene.camera.data.posW - vertex.posW)));
+        float fpR = max(1e-6f, length(gGamePixelScale * projR.w) / max(incR, .1f));
+        sspmReflPosW[pixel] = float4(vertex.posW, 1.f);
+        sspmReflNormal[pixel] = float4(geoN, fpR);
+        sspmReflSurface[pixel] = uint2(hit.instanceID.index, uint(sd.materialID));
+        sspmReflThroughput[pixel] = float4(path.throughput * properties.diffuseReflectionAlbedo * (1.f / 3.14159265358979323846f), 1.f);
+        return;
+    }
+#endif
+#if !HRENDER_MINIMAL_VBUFFER
     gVBuffer[pixel] = HitInfo(hit).pack();
     gViewWorld[pixel] = float4(-WorldRayDirection(), 1.f);
+#endif
     gThp[pixel] = float4(path.throughput, 1.f);
     if (gAdaptiveSSPM == 0u && !HRENDER_WEIGHTED_TRANSMISSION) gEmissive[pixel] = float4(properties.emission, 1.f);
     gPosW[pixel] = float4(vertex.posW, 1.f);
+#if !HRENDER_MINIMAL_VBUFFER
     gNormalWRoughnessMaterialID[pixel] = float4(ndir_to_oct_unorm(normal), properties.roughness, 0.f);
+#endif
     gDiffuseRadianceHitDist[pixel] = float4(properties.diffuseReflectionAlbedo, viewZ);
+#if !HRENDER_MINIMAL_VBUFFER
     SVGF_NormalW[pixel] = float4(normal, 1.f);
     SVGF_NormalFwidth[pixel] = {};
+#endif
     gLinDepth[pixel] = viewZ;
+#if !HRENDER_MINIMAL_VBUFFER
     if (gHistoryValid != 0u)
     {
         float3 previous = gScene.getPrevPosW(hit);
@@ -121,10 +158,6 @@ void writeTerminal(uint2 pixel, TriangleHit hit, VertexData vertex, ShadingData 
         float4 currentH = mul(gScene.camera.data.viewProjMatNoJitter, float4(vertex.posW, 1.f));
         if (all(isfinite(previousH)) && all(isfinite(currentH)) && previousH.w > 1e-6f && currentH.w > 1e-6f)
         {
-            // Terminal projection, not primary pixel: refracted/mirror terminal
-            // points need not lie on the original pinhole ray. Subtracting the
-            // current projection removes their static offset. This remains a
-            // terminal-point approximation for moving optical paths.
             float2 pixelCenter = float2(pixel) + 0.5f;
             float2 motion = calcMotionVector(pixelCenter, previousH, DispatchRaysDimensions().xy)
                           - calcMotionVector(pixelCenter, currentH, DispatchRaysDimensions().xy);
@@ -132,6 +165,7 @@ void writeTerminal(uint2 pixel, TriangleHit hit, VertexData vertex, ShadingData 
             else count(7);
         }
     }
+#endif
     gPathInfo[pixel] = float4(float(path.pathLength), path.pathDistance, float(path.transmissions), float(sd.materialID));
     if (gAdaptiveSSPM != 0u || HRENDER_GAME_RECEIVERS)
     {
@@ -141,6 +175,20 @@ void writeTerminal(uint2 pixel, TriangleHit hit, VertexData vertex, ShadingData 
         float4 projected = mul(gScene.camera.data.viewProjMatNoJitter, float4(vertex.posW,1.f));
         float incidence = abs(dot(geometricNormal,normalize(gScene.camera.data.posW-vertex.posW)));
         footprint = max(1e-6f,length(gGamePixelScale*projected.w)/max(incidence,.1f));
+#if HRENDER_MINIMAL_VBUFFER
+        if (path.pathLength == 1u)
+        {
+            float z = projected.z / projected.w;
+            if (isfinite(z))
+            {
+                gDiffuseDepth[pixel] = float4(vertex.posW, z);
+                sspmReceiverNormalArea[pixel] = float4(geometricNormal, footprint);
+                sspmReceiverSurface[pixel] = uint2(hit.instanceID.index, uint(sd.materialID));
+                count(6);
+            }
+            else count(7);
+        }
+#endif
 #endif
         sspmTerminalNormal[pixel] = float4(geometricNormal, footprint);
         sspmTerminalSurface[pixel] = uint2(hit.instanceID.index, uint(sd.materialID));
@@ -199,6 +247,43 @@ void primaryClosestHit(inout RayData path, BuiltInTriangleIntersectionAttributes
         path.terminated = 1;
         return;
     }
+#if HRENDER_FRESNEL_REFLECTION
+    if ((path.transmissions & 0x80000000u) == 0u && path.pathLength == 1u && properties.roughness == 0.f && !sd.mtl.isThinSurface())
+    {
+        float fRefl = 0.f;
+        float3 rDir = 0.f;
+        if (sd.mtl.getMaterialType() == MaterialType::Standard)
+        {
+            let stdInst = setupLegacyStandardInstance(gScene.materials, sd, hints);
+            if (stdInst.data.specularTransmission >= 1.f - 1e-6f)
+            {
+                float3 wi = stdInst.sf.toLocal(sd.V);
+                float cosT;
+                if (wi.z > 0.f) fRefl = evalFresnelDielectric(stdInst.data.eta, wi.z, cosT);
+                rDir = stdInst.sf.fromLocal(float3(-wi.x, -wi.y, wi.z));
+            }
+        }
+        else if (sd.mtl.getMaterialType() == MaterialType::PBRTDielectric)
+        {
+            float eta = transportEta(sd);
+            float cosI = abs(dot(sd.V, properties.guideNormal));
+            float cosT;
+            if (cosI > 0.f) fRefl = evalFresnelDielectric(eta, cosI, cosT);
+            rDir = reflect(-sd.V, properties.guideNormal);
+        }
+        if (fRefl >= 0.004f && fRefl < 1.f)
+        {
+            float3 rOrg = sd.computeRayOrigin(true);
+            if (all(isfinite(rDir)) && all(isfinite(rOrg)))
+            {
+                uint2 px = DispatchRaysIndex().xy;
+                sspmReflPosW[px] = float4(rOrg, -1.f);
+                sspmReflNormal[px] = float4(rDir, 0.f);
+                sspmReflThroughput[px] = float4(path.throughput * fRefl, 0.f);
+            }
+        }
+    }
+#endif
     BSDFSample sample = {};
     bool valid = false;
 #if HRENDER_CONSISTENT_TRANSPORT
@@ -409,8 +494,39 @@ void rayGen()
 #endif
     if (gAdaptiveSSPM == 0u || gUpdateReceiverAtlas != 0u)
     {
-        DepthData depth = {};
-        TraceRay(gScene.rtAccel, RAY_FLAG_FORCE_NON_OPAQUE, 0xff, 1, getRayTypeCount(), 1, cameraRay.toRayDesc(), depth);
-        if (gAdaptiveSSPM != 0u) writeReceiverAtlas(pixel, dimensions, depth);
+#if HRENDER_MINIMAL_VBUFFER
+        if (!(path.terminated == 1u && path.pathLength == 1u))
+#endif
+        {
+            DepthData depth = {};
+            TraceRay(gScene.rtAccel, RAY_FLAG_FORCE_NON_OPAQUE, 0xff, 1, getRayTypeCount(), 1, cameraRay.toRayDesc(), depth);
+            if (gAdaptiveSSPM != 0u) writeReceiverAtlas(pixel, dimensions, depth);
+        }
     }
+#if HRENDER_FRESNEL_REFLECTION
+    float4 pendingRefl = sspmReflPosW[pixel];
+    if (pendingRefl.w < -0.5f)
+    {
+        sspmReflPosW[pixel] = float4(0.f);
+        RayData reflPath = {};
+        reflPath.throughput = sspmReflThroughput[pixel].rgb;
+        reflPath.transmissions = 0x80000000u;
+        reflPath.sg = path.sg;
+        RayDesc rRay;
+        rRay.Origin = pendingRefl.xyz;
+        rRay.Direction = sspmReflNormal[pixel].xyz;
+        rRay.TMin = 0.f;
+        rRay.TMax = cameraRay.tMax;
+        reflPath.origin = rRay.Origin;
+        reflPath.direction = rRay.Direction;
+        for (uint rb = 0u; rb < 3u; ++rb)
+        {
+            TraceRay(gScene.rtAccel, RAY_FLAG_FORCE_NON_OPAQUE, 0xff, 0, getRayTypeCount(), 0, rRay, reflPath);
+            if (reflPath.terminated != 0u) break;
+            rRay.Origin = reflPath.origin;
+            rRay.Direction = reflPath.direction;
+            rRay.TMin = 0.f;
+        }
+    }
+#endif
 }

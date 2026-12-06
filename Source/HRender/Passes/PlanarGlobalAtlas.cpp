@@ -102,7 +102,10 @@ void PlanarGlobalAtlas::prepare(RenderContext* context)
         root["outputFaces"] = mpFaces;
         mpPrepare->execute(context, uint3(mInstances, 1u, 1u));
         for (const auto& buffer : {mpReady, mpState, mpFaces}) context->uavBarrier(buffer.get());
+        const auto finalState = context->readBuffer<uint32_t>(mpState.get());
+        mAllMapped = !finalState.empty() && finalState[0] == 0u;
     }
+    else mAllMapped = (unmapped == 0u);
     mDirty = false;
 }
 

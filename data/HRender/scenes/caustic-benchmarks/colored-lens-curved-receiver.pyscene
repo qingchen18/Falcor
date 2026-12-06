@@ -16,4 +16,4 @@ def colored(builder, name, position, target, intensity, angle):
 lens.__globals__["spotlight"] = colored
 lens(sceneBuilder)
 matte = diffuse("ProbeMatte", (0.57, 0.57, 0.57))
-place(sceneBuilder, "Curved probe", TriangleMesh.createSphere(0.27, 96, 64), matte, (0.44, 0.28, -0.25))
+place(sceneBuilder, "Curved probe", TriangleMesh.createSphere(0.27, 36, 24), matte, (0.44, 0.28, -0.25))

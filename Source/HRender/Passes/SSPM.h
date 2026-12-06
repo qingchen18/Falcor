@@ -58,6 +58,7 @@ public:
         bool photonTraceOnly = false;
         bool globalRefractedSupport = false; // K：由透射终点的差分决定 Global 表面支持。
         bool globalPageHalo = false; // L：按近景接收块扩展 halo。
+        bool fresnelReflection = false; // P3.1：可选首阶平滑电介质菲涅尔反射双分支合成。
         uint32_t structuredCaustics = 0; // I 实验：源域网格边长，0 保留 G。
         bool beamAggregation = false; // H：当前帧共面内部核系数合并；有色/溢出完整回退 G。
         uint32_t beamAggregationLimit = 1u << 25; // 诊断可降低有效容量以验证完整回退，不增加实际分配。
@@ -156,6 +157,7 @@ private:
     void buildBeamAggregation(Falcor::RenderContext* context);
     void resolveBeamAggregation(Falcor::RenderContext* context);
     void bindBeamAggregation(const Falcor::ShaderVar& root) const;
+    bool canSkipLegacyScreenDensity() const;
     Settings mSettings;
     Statistics mStatistics;
     Falcor::ref<Falcor::Program> mpGenerateProgram;

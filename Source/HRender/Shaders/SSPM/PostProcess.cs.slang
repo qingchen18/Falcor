@@ -77,6 +77,15 @@ StructuredBuffer<BoundaryPrimaryTile> gBoundaryPrimaryTiles;
 #if HRENDER_GLOBAL_REFRACTED_SUPPORT
 StructuredBuffer<uint> gBoundaryAllocator;
 #endif
+#if HRENDER_FRESNEL_REFLECTION
+Texture2D<float4> gReflPosW;
+Texture2D<float4> gReflNormal;
+Texture2D<uint2> gReflSurface;
+Texture2D<float4> gReflThroughput;
+#if HRENDER_SSLPM_CAUSTIC
+Texture2D<float4> gReflCaustic;
+#endif
+#endif
 
 #if HRENDER_SURFACE_BOUNDARY
 bool boundarySample(int2 pixel,GameReceiver target,bool useTerminalCaustic,out float4 value,out bool sparse)
@@ -189,6 +198,10 @@ void main(uint3 id : SV_DispatchThreadID)
     terminalCaustic = fieldValue.xxx;
     terminalCausticValid = fieldValue >= 0.f;
 #endif
+#elif HRENDER_SSLPM_CAUSTIC
+    float4 sslpmVal = gBeamFlux[id.xy];
+    terminalCaustic = sslpmVal.rgb;
+    terminalCausticValid = sslpmVal.a > 0.f;
 #endif
     bool completeTerminalCaustic = terminalCausticValid;
 #if HRENDER_PARTIAL_TERMINAL_FIELD
@@ -251,30 +264,7 @@ void main(uint3 id : SV_DispatchThreadID)
                 primaryNarrow/=acceptedWeight;
 #endif
             }
-#if HRENDER_SSLPM_CAUSTIC
-            else
-            {
-                // Refracted disocclusion fallback: borrow only from a nearby pinhole pixel on the exact same physical plane.
-                flux={};status=2u;
-                static const int2 kSearchOffsets[8] = {
-                    int2(-3,0), int2(3,0), int2(0,-3), int2(0,3),
-                    int2(-6,0), int2(6,0), int2(0,-6), int2(0,6)
-                };
-                [unroll] for (uint sIdx = 0u; sIdx < 8u; ++sIdx)
-                {
-                    int2 qs = clamp(center + kSearchOffsets[sIdx], int2(0), int2(screenDim) - 1);
-                    float4 sVal; bool sSparse;
-                    if (boundarySample(qs, terminal, completeTerminalCaustic, sVal, sSparse))
-                    {
-                        flux.rgb = sVal.rgb;
-                        status = 1u | 8u;
-                        break;
-                    }
-                }
-            }
-#else
             else {flux={};status=2u;}
-#endif
 #else
             if (gSurfaceMode < 2u) flux = gPhotonRadianceFinal.SampleLevel(gSampler, coord, 0);
             else
@@ -358,7 +348,7 @@ void main(uint3 id : SV_DispatchThreadID)
     }
 #if HRENDER_SURFACE_BOUNDARY>=3
     float nearWeight=0.f;
-#if HRENDER_SURFACE_BOUNDARY >= 6
+#if HRENDER_SURFACE_BOUNDARY >= 6 && !(HRENDER_SSLPM_CAUSTIC && HRENDER_PLANAR_GLOBAL)
     if(!atlasMapped && position.w>.5f && gCameraPath[id.xy].x<1.5f)
     {
         GameReceiver r=boundaryTerminal(id.y*screenDim.x+id.x,screenDim,gPosW,gTerminalNormal,gTerminalSurface);
@@ -408,7 +398,7 @@ void main(uint3 id : SV_DispatchThreadID)
         if ((status & 1u) == 0u) status = 1u | 32u;
     }
 #endif
-#if HRENDER_FULL_TERMINAL_FIELD
+#if HRENDER_FULL_TERMINAL_FIELD || HRENDER_SSLPM_CAUSTIC
     if (terminalCausticValid)
     {
         flux.rgb += terminalCaustic;
@@ -425,7 +415,48 @@ void main(uint3 id : SV_DispatchThreadID)
 #else
     float3 color = flux.rgb * albedoDepth.rgb * (wGlobal * 0.05f / 3.14159265358979323846f) * gThp[id.xy].rgb;
 #endif
-    color += gEmissive[id.xy].rgb;
+    float3 reflRadiance = 0.f;
+#if HRENDER_FRESNEL_REFLECTION
+    float4 rPos = gReflPosW[id.xy];
+    if (rPos.w > .5f)
+    {
+        float3 rIrrad = 0.f;
+        float4 rNorm = gReflNormal[id.xy];
+        uint rInst = gReflSurface[id.xy].x;
+        bool rMapped = false;
+#if HRENDER_PLANAR_GLOBAL
+        if (rNorm.w > 0.f)
+            rMapped = samplePlanarGlobal(rInst, rPos.xyz, rNorm.xyz, rIrrad);
+#endif
+        if (!rMapped && rNorm.w > 0.f)
+        {
+            float4 rProj = mul(viewProjMat, float4(rPos.xyz, 1.f));
+            if (all(isfinite(rProj)) && rProj.w > 0.f)
+            {
+                float3 rNdc = rProj.xyz / rProj.w;
+                float2 rUv = rNdc.xy * float2(0.5f, -0.5f) + 0.5f;
+                if (all(rUv >= 0.f) && all(rUv <= 1.f) && rNdc.z >= 0.f && rNdc.z <= 1.f)
+                {
+                    int2 rq = clamp(int2(rUv * float2(screenDim)), int2(0), int2(screenDim) - 1);
+                    float4 rn = gReceiverNormal[rq];
+                    if (rn.w > 0.f && gameSameSurface(rPos.xyz, rNorm.xyz, rInst, gReceiverPosition[rq].xyz, rn.xyz, gReceiverSurface[rq].x, rNorm.w, 2.5f))
+                        rIrrad += gPhotonRadianceFinal[rq].rgb;
+                }
+            }
+        }
+#if HRENDER_SSLPM_CAUSTIC
+        float4 rCaustic = gReflCaustic[id.xy];
+        if (rCaustic.w > 0.f) rIrrad += rCaustic.rgb;
+#endif
+#if HRENDER_SURFACE_FLUX
+        float3 rContrib = rIrrad * gReflThroughput[id.xy].rgb;
+#else
+        float3 rContrib = rIrrad * gReflThroughput[id.xy].rgb * (wGlobal * 0.05f);
+#endif
+        if (all(isfinite(rContrib))) reflRadiance = max(0.f, rContrib);
+    }
+#endif
+    color += reflRadiance + gEmissive[id.xy].rgb;
 #if HRENDER_SURFACE_BOUNDARY
     // 仅诊断 alpha 保存几何状态；RGB 是本帧辐亮度，不读取历史或邻域最终颜色。
     gPhotonImage[id.xy] = float4(all(isfinite(color)) ? color : float3(0.f), float(status));
@@ -448,7 +479,8 @@ void main(uint3 id : SV_DispatchThreadID)
         bool valid=position.w>.5f && isfinite(z) && z>0.f && z<10000.f;
 #endif
         float3 radiance=valid ? albedoDepth.rgb*flux.rgb*weight : float3(0.f);
-        if (gWeightedCamera!=0u) radiance=radiance*gThp[id.xy].rgb+gEmissive[id.xy].rgb;
+        if (gWeightedCamera!=0u) radiance=radiance*gThp[id.xy].rgb+reflRadiance+gEmissive[id.xy].rgb;
+        else radiance += reflRadiance;
         finalOutput[id.xy]=float4(radiance,1.f);
     }
 }

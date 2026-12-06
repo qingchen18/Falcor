@@ -186,7 +186,7 @@ RWStructuredBuffer<uint> gPathFolds;
 RWStructuredBuffer<ProjectedCausticBeam> gFilmBeams;
 #endif
 RWByteAddressBuffer gBeamDrawArgs;
-#if HRENDER_WORLD_FOOTPRINT == 2 && !HRENDER_FULL_TERMINAL_FIELD
+#if HRENDER_WORLD_FOOTPRINT == 2 && !HRENDER_FULL_TERMINAL_FIELD && !HRENDER_SSLPM_CAUSTIC
 StructuredBuffer<uint4> gBeamReceiverBounds;
 #endif
 #endif

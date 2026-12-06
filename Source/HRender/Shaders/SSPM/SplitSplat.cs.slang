@@ -98,7 +98,7 @@ void classifyDensityGroup(uint2 tile,uint thread,bool horizontal)
         }
         continuousPlane=same?1u:0u;
 #if HRENDER_SKIP_EMPTY_DENSITY
-        if (center.occupied == 0u) continuousPlane = 2u;
+        if (same && center.occupied == 0u) continuousPlane = 2u;
 #endif
     }
     GroupMemoryBarrierWithGroupSync();

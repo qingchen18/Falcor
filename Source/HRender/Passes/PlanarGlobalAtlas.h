@@ -14,6 +14,7 @@ public:
     void synchronize(Falcor::RenderContext* context);
     void resolve(Falcor::RenderContext* context);
     void bind(const Falcor::ShaderVar& vars) const;
+    bool allReceiversMapped() const { return !mDirty && mAllMapped; }
     nlohmann::ordered_json statistics(Falcor::RenderContext* context) const;
     uint64_t storageBytes() const;
 
@@ -26,6 +27,7 @@ private:
     Falcor::ref<Falcor::Sampler> mpSampler;
     uint32_t mInstances = 0u, mFaces = 0u;
     bool mDirty = true;
+    bool mAllMapped = false;
     bool mProfile;
 };
 }

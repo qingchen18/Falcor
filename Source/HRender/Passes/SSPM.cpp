@@ -214,6 +214,7 @@ void SSPM::setSettings(const Settings& settings)
         mSettings.photonTailPolicy != settings.photonTailPolicy || mSettings.photonPathStats != settings.photonPathStats ||
         mSettings.globalRefractedSupport != settings.globalRefractedSupport ||
         mSettings.globalPageHalo != settings.globalPageHalo ||
+        mSettings.fresnelReflection != settings.fresnelReflection ||
         mSettings.structuredCaustics != settings.structuredCaustics ||
         mSettings.beamAggregation != settings.beamAggregation ||
         ((mSettings.rouletteMode == 5u) != (settings.rouletteMode == 5u)) ||
@@ -346,7 +347,11 @@ void SSPM::updateSurfaceResources()
         (mSettings.surfaceBoundary>=2u?primaryTileCount*4u:1u);
     const auto structured=[&](ref<Buffer>& buffer,uint32_t stride,uint32_t count)
     {
-        if(!buffer || buffer->getSize()!=size_t(stride)*count) buffer=mpResources->createStructuredBuffer(stride,count);
+        if(!buffer || buffer->getSize()!=size_t(stride)*count)
+        {
+            buffer=mpResources->createStructuredBuffer(stride,count);
+            if (&buffer == &mpBoundaryAllocator) mpResources->getDevice()->getRenderContext()->clearUAV(buffer->getUAV().get(), uint4(0));
+        }
     };
     structured(mpBoundaryOwners,4u,tableCount);structured(mpBoundaryPageIDs,4u,tableCount);
     if (mSettings.photonWorkMode & 32u) structured(mpBoundaryDepositKeys, 4u, (tableCount + 3u) / 4u);
@@ -542,6 +547,7 @@ void SSPM::createPrograms()
     defines.add("HRENDER_REFERENCE_ALIGNMENT", std::to_string(mSettings.referenceAlignment));
     defines.add("HRENDER_WORLD_FOOTPRINT", std::to_string(mSettings.worldFootprint));
     defines.add("HRENDER_FULL_TERMINAL_FIELD", mSettings.terminalFluxField ? "1" : "0");
+    defines.add("HRENDER_SSLPM_CAUSTIC", sslpmCaustic ? "1" : "0");
     defines.add("HRENDER_DEFER_TERMINAL_CAUSTIC", deferTerminal ? "1" : "0");
     defines.add("HRENDER_TRACK_NARROW_DEPOSITS", trackNarrowDeposits ? "1" : "0");
     defines.add("HRENDER_HOMOGENEOUS_BEAM_BOUNDS", (mSettings.photonWorkMode & 1u) ? "1" : "0");
@@ -676,6 +682,7 @@ void SSPM::createPrograms()
     densityDefines.add("HRENDER_TRACK_NARROW_DEPOSITS", trackNarrowDeposits ? "1" : "0");
     densityDefines.add("HRENDER_PLANAR_GLOBAL", planarGlobal ? "1" : "0");
     densityDefines.add("HRENDER_SSLPM_CAUSTIC", sslpmCaustic ? "1" : "0");
+    densityDefines.add("HRENDER_FRESNEL_REFLECTION", (mSettings.gameMode && mSettings.fresnelReflection) ? "1" : "0");
     mpReplayTerminalCaustics = (mSettings.terminalFluxField && deferTerminal) ? ComputePass::create(traceDevice,
         std::string(kShaderRoot) + "ReplayTerminalCaustics.cs.slang", "main", densityDefines) : nullptr;
     mpPrepareBoundaryGeometryCache = mSettings.cacheReceiverGeometry ? ComputePass::create(traceDevice,
@@ -1286,12 +1293,24 @@ void SSPM::bindOpticalGeometry(RenderContext* context, const ShaderVar& generato
     generator["gBeamTriangles"] = mpOpticalTriangles;
 }
 
+bool SSPM::canSkipLegacyScreenDensity() const
+{
+    return mSettings.causticScanline == CausticScanline::kLinePyramidMode &&
+        mpPlanarGlobalAtlas && mpPlanarGlobalAtlas->allReceiversMapped() &&
+        !mSettings.photonDiagnostics && mSettings.statisticsMode == 0u &&
+        mSettings.globalReplayInstance == ~0u;
+}
+
 void SSPM::generatePhotons(RenderContext* context)
 {
+    const bool skipLegacyDensity = canSkipLegacyScreenDensity();
     if (mSettings.profile) mTimers[0]->begin();
     if (mpPlanarGlobalAtlas) mpPlanarGlobalAtlas->clear(context);
-    context->clearUAV(mpFluxBits->getUAV().get(), uint4(0));
-    if (mSettings.splitEstimate) context->clearUAV(mpIndirectFluxBits->getUAV().get(),uint4(0));
+    if (!skipLegacyDensity)
+    {
+        context->clearUAV(mpFluxBits->getUAV().get(), uint4(0));
+        if (mSettings.splitEstimate) context->clearUAV(mpIndirectFluxBits->getUAV().get(),uint4(0));
+    }
     if (mpGlobalReplayCount)
     {
         context->clearUAV(mpGlobalReplayCount->getUAV().get(), uint4(0));
@@ -1326,7 +1345,7 @@ void SSPM::generatePhotons(RenderContext* context)
         if (mpFilmBeams) var["gFilmBeams"]=mpFilmBeams;
         if (mpPathFolds) var["gPathFolds"]=mpPathFolds;
         var["gBeamDrawArgs"]=mpBeamDrawArgs;
-        if(mSettings.worldFootprint==2u && !mSettings.terminalFluxField) var["gBeamReceiverBounds"]=mpBeamReceiverBounds;
+        if(mSettings.worldFootprint==2u && !mSettings.terminalFluxField && mSettings.causticScanline != CausticScanline::kLinePyramidMode) var["gBeamReceiverBounds"]=mpBeamReceiverBounds;
     }
     cb["screenDim"] = mpResources->getScreenSize();
     cb["viewProjMat"] = mpResources->getFrameState().viewProjection;
@@ -1518,7 +1537,12 @@ void SSPM::generatePhotons(RenderContext* context)
     }
     synchronizeDeposits();
     if (mSettings.profile) mTimers[1]->end();
-    resolveFlux(context);
+    if (skipLegacyDensity)
+    {
+        if (mSettings.profile) { mTimers[2]->begin(); mTimers[2]->end(); }
+        if (mSettings.causticFootprint && (mSettings.referenceAlignment & 2u) == 0u) rasterizeBeams(context);
+    }
+    else resolveFlux(context);
     ++mStatistics.generatedFrames;
     mStatistics.gpuCountersRead = false;
     mGeneratePending = false;
@@ -1602,7 +1626,8 @@ void SSPM::rasterizeBeams(RenderContext* context)
         if (mpFilmBeams) context->uavBarrier(mpFilmBeams.get());
         if (mpPathFolds) context->uavBarrier(mpPathFolds.get());
         mpCausticScanline->execute(context, mpBeamRecords, mpBeamDrawArgs, flux, mSettings.profile,
-                                  mpFilmBeams, mpPathFolds, mSettings.diagnosticBeamScale);
+                                  mpFilmBeams, mpPathFolds, mSettings.diagnosticBeamScale,
+                                  mSettings.gameMode && mSettings.fresnelReflection);
         return;
     }
     const auto fallbackArgs = mSettings.terminalFluxField ? mpFluxField->fallbackArgs() : nullptr;
@@ -1804,6 +1829,13 @@ void SSPM::resolveFlux(RenderContext* context)
 void SSPM::splatPhotons(RenderContext* context)
 {
     if (mSettings.profile) mTimers[3]->begin();
+    if (canSkipLegacyScreenDensity())
+    {
+        if ((mSettings.referenceAlignment & 2u) != 0u) rasterizeBeams(context);
+        if (mpPlanarGlobalAtlas) mpPlanarGlobalAtlas->resolve(context);
+        if (mSettings.profile) mTimers[3]->end();
+        return;
+    }
     const bool sslpmCaustic = mSettings.causticScanline == CausticScanline::kLinePyramidMode;
     const bool deferCaustic = (mpReplayTerminalCaustics != nullptr) || (sslpmCaustic && !mSettings.photonDiagnostics && mSettings.statisticsMode == 0u);
     const bool trackNarrowDeposits = mSettings.causticScanline >= 33u && !sslpmCaustic && mSettings.splitEstimate;
@@ -1940,6 +1972,15 @@ void SSPM::postProcess(RenderContext* context)
         if (mSettings.globalRefractedSupport) var["gBoundaryAllocator"] = mpBoundaryAllocator;
         if(mSettings.surfaceBoundary>=3u) bindBoundaryChart(var["PerFrame"]);
     }
+    if (mSettings.gameMode && mSettings.fresnelReflection)
+    {
+        var["gReflPosW"] = mpResources->getTexture("sspmReflPosW");
+        var["gReflNormal"] = mpResources->getTexture("sspmReflNormal");
+        var["gReflSurface"] = mpResources->getTexture("sspmReflSurface");
+        var["gReflThroughput"] = mpResources->getTexture("sspmReflThroughput");
+        if (mSettings.causticScanline == CausticScanline::kLinePyramidMode)
+            var["gReflCaustic"] = mpResources->getTexture("sspmReflCaustic");
+    }
     var["PerFrame"]["gWeightedCamera"] = uint32_t(mSettings.weightedCamera);
     var["finalOutput"] = mpResources->getTexture("finalOutput");
     mpPost->execute(context, uint3(mpResources->getScreenSize(), 1));
@@ -2003,9 +2044,10 @@ void SSPM::execute(RenderContext* context)
     }
     if (mSettings.profile) mTimers[6]->begin();
     if (mpPlanarGlobalAtlas) mpPlanarGlobalAtlas->prepare(context);
+    const bool skipLegacyDensity = canSkipLegacyScreenDensity();
     if (mSettings.gameMode && mSettings.surfaceMode >= 3u) buildReceiverLayer(context);
-    if(mSettings.surfaceBoundary>=2u) buildBoundaryReceivers(context);
-    if(mSettings.worldFootprint==2u && !mSettings.terminalFluxField)
+    if(mSettings.surfaceBoundary>=2u && !skipLegacyDensity) buildBoundaryReceivers(context);
+    if(mSettings.worldFootprint==2u && !mSettings.terminalFluxField && mSettings.causticScanline != CausticScanline::kLinePyramidMode)
     {
         const auto size=mpResources->getScreenSize();
         const uint32_t count=uint32_t(mpBeamReceiverBounds->getSize()/16u);

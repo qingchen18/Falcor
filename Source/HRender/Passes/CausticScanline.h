@@ -16,7 +16,8 @@ public:
     CausticScanline(const ResourceManager::SharedPtr& resources, uint32_t mode, uint32_t statisticsMode);
     void execute(Falcor::RenderContext* context, const Falcor::ref<Falcor::Buffer>& beams,
                  const Falcor::ref<Falcor::Buffer>& drawArgs, const Falcor::ref<Falcor::Texture>& flux, bool profile,
-                 const Falcor::ref<Falcor::Buffer>& filmBeams, const Falcor::ref<Falcor::Buffer>& pathFolds, float beamScale);
+                 const Falcor::ref<Falcor::Buffer>& filmBeams, const Falcor::ref<Falcor::Buffer>& pathFolds, float beamScale,
+                 bool fresnelReflection = false);
     void resolveTimers();
     nlohmann::ordered_json timings() const;
     nlohmann::ordered_json statistics(Falcor::RenderContext* context) const;
@@ -63,11 +64,18 @@ private:
     Falcor::ref<Falcor::Buffer> mpImpactCells, mpPyramidMoments, mpImpactCounters;
     std::array<Falcor::uint2, 7> mSslpmDims = {};
     std::array<uint32_t, 7> mSslpmOffsets = {};
+    uint32_t mSslpmTotalCells = 0u;
+    bool mSslpmFresnelReflection = false;
     Falcor::uint2 mSslpmPilotDim = {};
-    Falcor::ref<Falcor::ComputePass> mpInitSslpmLeaves, mpBuildSslpmCoarse, mpCountSslpmPilot, mpSmoothSslpmPilot;
+    Falcor::ref<Falcor::ComputePass> mpInitSslpmLeaves, mpBuildSslpmCoarse, mpMarkSslpmHomog, mpCountSslpmPilot, mpSmoothSslpmPilot;
+    Falcor::ref<Falcor::ComputePass> mpClearSslpmSheets, mpClearSslpmDirtyRgb, mpClearSslpmDirtySheets;
+    Falcor::ref<Falcor::ComputePass> mpDiscoverSslpmSheets, mpFinalizeSslpmSheets, mpMarkSslpmSheetBlocks, mpSmoothSslpmSheets;
     Falcor::ref<Falcor::ComputePass> mpScatterSslpmBeams, mpSmoothSslpmCoarse, mpResolveSslpm;
+    Falcor::ref<Falcor::Buffer> mpSslpmAuxArgs;
     Falcor::ref<Falcor::Buffer> mpSslpmMeta, mpSslpmArea, mpSslpmMonoFlux, mpSslpmFlux, mpSslpmPilotMoments, mpSslpmCoarseIrrad;
-    Falcor::ref<Falcor::Texture> mpSslpmPilotSmooth;
+    Falcor::ref<Falcor::Buffer> mpSslpmSheetControl, mpSslpmSheets, mpSslpmSheetMonoFlux, mpSslpmSheetFlux, mpSslpmSheetCoarseIrrad;
+    Falcor::ref<Falcor::Texture> mpSslpmPilotSmooth, mpSslpmDummyFloat4;
+    Falcor::ref<Falcor::Texture> mpSslpmDummyUint2;
     Falcor::ref<Falcor::ComputePass> mpBuildCellMasks, mpAccumulateCells;
     Falcor::ref<Falcor::Buffer> mpCellMasks, mpCellFlux;
     uint32_t mSpanDirections = 0, mSpanCapacity = 0, mSpanRowCapacity = 0;

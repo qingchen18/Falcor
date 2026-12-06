@@ -30,6 +30,14 @@ bool VBufferPM::initialize(RenderContext* context, const ResourceManager::Shared
     resources->requestTextureResource("sspmReceiverSurface", ResourceFormat::RG32Uint);
     resources->requestTextureResource("sspmTerminalNormal", ResourceFormat::RGBA32Float);
     resources->requestTextureResource("sspmTerminalSurface", ResourceFormat::RG32Uint);
+    const int32_t reflExtent = mFresnelReflection ? -1 : 1;
+    for (const char* name : {"sspmReflPosW", "sspmReflNormal", "sspmReflThroughput", "sspmReflCaustic"})
+    {
+        resources->requestTextureResource(name, ResourceFormat::RGBA32Float, ResourceManager::kDefaultFlags, reflExtent, reflExtent);
+        resources->updateTextureSize(name, reflExtent, reflExtent);
+    }
+    resources->requestTextureResource("sspmReflSurface", ResourceFormat::RG32Uint, ResourceManager::kDefaultFlags, reflExtent, reflExtent);
+    resources->updateTextureSize("sspmReflSurface", reflExtent, reflExtent);
     if (mEnhancedReceiverCoverage)
     {
         for (const char* name : {"sspmV6TerminalTriangle0", "sspmV6TerminalTriangle1", "sspmV6TerminalTriangle2"})
@@ -114,6 +122,32 @@ void VBufferPM::setGameReceiverMetadata(bool enabled)
     refresh();
 }
 
+void VBufferPM::setMinimalVBuffer(bool enabled)
+{
+    if (mMinimalVBuffer == enabled) return;
+    mMinimalVBuffer = enabled;
+    mUnusedChannelsCleared = false;
+    mpProgram = nullptr;
+    mpVars = nullptr;
+    refresh();
+}
+
+void VBufferPM::setFresnelReflection(bool enabled)
+{
+    if (mFresnelReflection == enabled) return;
+    mFresnelReflection = enabled;
+    if (mpResources)
+    {
+        const int32_t reflExtent = mFresnelReflection ? -1 : 1;
+        for (const char* name : {"sspmReflPosW", "sspmReflNormal", "sspmReflThroughput", "sspmReflCaustic", "sspmReflSurface"})
+            mpResources->updateTextureSize(name, reflExtent, reflExtent);
+        mpResources->initializeResources();
+    }
+    mpProgram = nullptr;
+    mpVars = nullptr;
+    refresh();
+}
+
 void VBufferPM::createProgram()
 {
     if (!mpScene) return;
@@ -141,6 +175,8 @@ void VBufferPM::createProgram()
     defines.add("HRENDER_CONSISTENT_TRANSPORT", mConsistentTransport ? "1" : "0");
     defines.add("HRENDER_GAME_RECEIVERS", mGameReceiverMetadata ? "1" : "0");
     defines.add("HRENDER_CAMERA_CUTAWAY", mCutawayCamera ? "1" : "0");
+    defines.add("HRENDER_MINIMAL_VBUFFER", (!mEnhancedReceiverCoverage && !mAdaptiveSSPM && mMinimalVBuffer && mGameReceiverMetadata) ? "1" : "0");
+    defines.add("HRENDER_FRESNEL_REFLECTION", (!mEnhancedReceiverCoverage && mFresnelReflection) ? "1" : "0");
     mCutawayEnclosureCount=0;
     if(mCutawayCamera)
     {
@@ -190,17 +226,31 @@ void VBufferPM::execute(RenderContext* context)
     if (!mpProgram || is_set(mpScene->getUpdates(), IScene::UpdateFlags::RecompileNeeded)) createProgram();
     auto var = mpVars->getRootVar();
     mpScene->bindShaderData(var["gScene"]);
-    for (const char* name : {"gVBuffer", "gViewWorld", "gThp", "gEmissive", "gPosW", "gNormalWRoughnessMaterialID",
-                             "gDiffuseRadianceHitDist", "SVGF_NormalW", "SVGF_NormalFwidth", "gLinDepth", "gMVec", "gPathInfo"})
+    const bool fastMinimal = !mEnhancedReceiverCoverage && !mAdaptiveSSPM && mMinimalVBuffer && mGameReceiverMetadata;
+    const bool needUnusedClear = !fastMinimal || !mUnusedChannelsCleared ||
+        screenSize.x != mReceiverAtlasSize.x || screenSize.y != mReceiverAtlasSize.y;
+    for (const char* name : {"gThp", "gEmissive", "gPosW", "gDiffuseRadianceHitDist", "gLinDepth", "gPathInfo"})
     {
         auto texture = mpResources->getTexture(name);
         mpResources->clearTexture(context, texture, float4(0.f));
         var[name] = texture;
     }
+    for (const char* name : {"gVBuffer", "gViewWorld", "gNormalWRoughnessMaterialID", "SVGF_NormalW", "SVGF_NormalFwidth", "gMVec"})
+    {
+        auto texture = mpResources->getTexture(name);
+        if (needUnusedClear) mpResources->clearTexture(context, texture, float4(0.f));
+        var[name] = texture;
+    }
     auto depth = mpResources->getTexture("gDiffuseDepth");
     if (!mAdaptiveSSPM || updateAtlas) mpResources->clearTexture(context, depth, float4(0.f, 0.f, 0.f, 1.f));
     var["gDiffuseDepth"] = depth;
-    for (const char* name : {"sspmReceiverPosition", "sspmReceiverNormalArea", "sspmReceiverSurface"})
+    {
+        auto recPos = mpResources->getTexture("sspmReceiverPosition");
+        if (updateAtlas || (!fastMinimal && mGameReceiverMetadata) || needUnusedClear)
+            mpResources->clearTexture(context, recPos, float4(0.f));
+        var["sspmReceiverPosition"] = recPos;
+    }
+    for (const char* name : {"sspmReceiverNormalArea", "sspmReceiverSurface"})
     {
         auto texture = mpResources->getTexture(name);
         if (updateAtlas || mGameReceiverMetadata) mpResources->clearTexture(context, texture, float4(0.f));
@@ -211,6 +261,20 @@ void VBufferPM::execute(RenderContext* context)
         auto texture = mpResources->getTexture(name);
         if (mAdaptiveSSPM || mGameReceiverMetadata) mpResources->clearTexture(context, texture, float4(0.f));
         var[name] = texture;
+    }
+    if (!mEnhancedReceiverCoverage && mFresnelReflection)
+    {
+        auto reflPos = mpResources->getTexture("sspmReflPosW");
+        mpResources->clearTexture(context, reflPos, float4(0.f));
+        var["sspmReflPosW"] = reflPos;
+        var["sspmReflNormal"] = mpResources->getTexture("sspmReflNormal");
+        var["sspmReflSurface"] = mpResources->getTexture("sspmReflSurface");
+        var["sspmReflThroughput"] = mpResources->getTexture("sspmReflThroughput");
+    }
+    if (fastMinimal && needUnusedClear)
+    {
+        mUnusedChannelsCleared = true;
+        mReceiverAtlasSize = screenSize;
     }
     if (mEnhancedReceiverCoverage)
         for (const char* name : {"sspmV6TerminalTriangle0", "sspmV6TerminalTriangle1", "sspmV6TerminalTriangle2",

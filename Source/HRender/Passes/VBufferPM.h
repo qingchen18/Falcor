@@ -34,6 +34,8 @@ public:
     void setAdaptiveSSPM(bool enabled);
     void setEnhancedReceiverCoverage(bool enabled);
     void setGameReceiverMetadata(bool enabled);
+    void setMinimalVBuffer(bool enabled);
+    void setFresnelReflection(bool enabled);
     uint32_t getSamplingMode() const { return mSamplingMode; }
     uint32_t getCutawayEnclosureCount() const { return mCutawayEnclosureCount; }
     void setMaxPathLength(uint32_t value);
@@ -57,6 +59,9 @@ private:
     bool mCutawayCamera = false;
     bool mEnhancedReceiverCoverage = false;
     bool mGameReceiverMetadata = false;
+    bool mMinimalVBuffer = false;
+    bool mFresnelReflection = false;
+    bool mUnusedChannelsCleared = false;
     bool mReceiverAtlasDirty = true;
     Falcor::uint2 mReceiverAtlasSize = {};
     Falcor::float4x4 mReceiverAtlasViewProjection = Falcor::float4x4::identity();
