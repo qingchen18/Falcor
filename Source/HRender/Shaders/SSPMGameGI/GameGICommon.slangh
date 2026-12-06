@@ -1,0 +1,424 @@
+// Pure Screen-Space Scale-Space Photon Mapping Game GI (SS-SSPM Game GI)
+// Shared constants, ray differentials (with normal-map support), 8-level bilateral pyramid keys,
+// and view-driven Screen-Disocclusion Pixel Micro-Hash.
+#pragma once
+
+#ifndef GAME_GI_NATIVE_ATOMIC
+#define GAME_GI_NATIVE_ATOMIC 0
+#endif
+#if GAME_GI_NATIVE_ATOMIC
+#include "Utils/NVAPI.slangh"
+#endif
+
+static const float kGiPi      = 3.14159265358979323846f;
+static const float kGiInvPi   = 0.31830988618379067154f;
+static const float kGiTwoPi   = 6.28318530717958647692f;
+static const float kGiInv4Pi  = 0.07957747154594766788f;
+
+static const uint kGiPyramidLevels = 8u;   // L0 (full) .. L7 (1/128)
+static const uint kGiCausticLevels = 7u;   // L0 .. L6
+static const uint kGiIndirectMinLv = 2u;   // L2 (1/4) .. L7 (1/128)
+static const uint kGiMaxLineTaps   = 7u;
+
+static const uint kGiKeyValidBit     = 1u;
+static const uint kGiKeyHomogQuadBit = 2u;
+
+static const uint kDisoccSlots    = 262144u; // 2^18 open-addressed slots (~6 MiB)
+static const uint kDisoccMask     = 262143u;
+static const uint kDisoccMaxProbe = 8u;
+
+static const uint kGuideBinsPerLight = 1024u; // 32x32 directional bins per guided emitter group
+static const uint kMaxGuidedGroups   = 32u;   // Up to 24 analytic lights + 8 spatial emissive clusters
+
+struct GameGIFrameCB
+{
+    uint2   screenDim;
+    float2  invScreenDim;
+    float4x4 viewProj;
+    float4x4 prevViewProj;
+    float4x4 viewMat;
+    float3  cameraPos;
+    float   pixelWorldScale;
+    float3  cameraU;
+    float   nearZ;
+    float3  cameraV;
+    float   farZ;
+    float3  cameraW;
+    float   indirectWorldRadius;
+
+    uint4   pyrOffsets0;    // L0, L1, L2, L3
+    uint4   pyrOffsets1;    // L4, L5, L6, L7
+    uint4   giOffsets0;     // GI compact offsets for L2, L3, L4, L5
+    uint2   giOffsets1;     // GI compact offsets for L6, L7
+    uint2   pilotDim;       // screenDim / 2
+
+    uint4   pyrDims01;      // W0, H0, W1, H1
+    uint4   pyrDims23;      // W2, H2, W3, H3
+    uint4   pyrDims45;      // W4, H4, W5, H5
+    uint4   pyrDims67;      // W6, H6, W7, H7
+
+    uint    totalPyrCells;
+    uint    totalGiCells;
+    uint    photonBudget;
+    uint    pilotBudget;
+
+    uint    frameIndex;
+    uint    randomSeed;
+    uint    maxBounces;
+    uint    singleFrameMode;
+
+    float   causticBeamScale;
+    float   gtaoStrength;
+    float   temporalGiAlpha;
+    float   temporalCausticAlpha;
+
+    uint    enableCaustics;
+    uint    enableGlobalGI;
+    uint    risCandidates;
+    uint    activeAnalyticCount;
+
+    float3  sceneCenter;
+    float   sceneRadius;
+
+    float   probAnalytic;
+    float   probEmissive;
+    float   probEnv;
+    uint    guidedGroupCount;
+};
+
+struct GiCausticBeamRecord
+{
+    float3 center;
+    float  fluxLum;
+    float3 major;
+    float  planeDist;
+    float3 minor;
+    uint   flags;
+    float3 normal;
+    uint   pad0;
+    float3 flux;
+    uint   pad1;
+};
+
+uint giHash(uint x)
+{
+    x ^= x >> 16u;
+    x *= 0x7feb352du;
+    x ^= x >> 15u;
+    x *= 0x846ca68bu;
+    x ^= x >> 16u;
+    return x;
+}
+
+uint giOrderedFloat(float value)
+{
+    uint bits = asuint(value);
+    return (bits & 0x80000000u) != 0u ? ~bits : (bits ^ 0x80000000u);
+}
+
+float giUnorderedFloat(uint value)
+{
+    return asfloat((value & 0x80000000u) != 0u ? (value ^ 0x80000000u) : ~value);
+}
+
+void giMakeTangents(float3 n, out float3 tu, out float3 tv)
+{
+    float3 up = abs(n.y) < 0.9f ? float3(0.f, 1.f, 0.f) : float3(1.f, 0.f, 0.f);
+    tu = normalize(cross(up, n));
+    tv = cross(n, tu);
+}
+
+float3 giCameraRay(const GameGIFrameCB cb, float2 filmPos)
+{
+    float2 ndc = filmPos * cb.invScreenDim * float2(2.f, -2.f) + float2(-1.f, 1.f);
+    return ndc.x * cb.cameraU + ndc.y * cb.cameraV + cb.cameraW;
+}
+
+uint giPyrOffset(const GameGIFrameCB cb, uint l)
+{
+    return l < 4u ? cb.pyrOffsets0[l] : cb.pyrOffsets1[l - 4u];
+}
+
+uint giCompactOffset(const GameGIFrameCB cb, uint l)
+{
+    uint idx = l >= 2u ? (l - 2u) : 0u;
+    return idx < 4u ? cb.giOffsets0[idx] : cb.giOffsets1[idx - 4u];
+}
+
+uint2 giPyrDim(const GameGIFrameCB cb, uint l)
+{
+    if (l == 0u) return cb.pyrDims01.xy;
+    if (l == 1u) return cb.pyrDims01.zw;
+    if (l == 2u) return cb.pyrDims23.xy;
+    if (l == 3u) return cb.pyrDims23.zw;
+    if (l == 4u) return cb.pyrDims45.xy;
+    if (l == 5u) return cb.pyrDims45.zw;
+    if (l == 6u) return cb.pyrDims67.xy;
+    return cb.pyrDims67.zw;
+}
+
+// 15-bit octahedral normal + exact reconstructed plane distance key (seamless across modular meshes!)
+uint2 giPackSurfaceKey(float3 normal, float3 relPos)
+{
+    float3 n = normal / (abs(normal.x) + abs(normal.y) + abs(normal.z) + 1e-12f);
+    float2 oct = (n.z >= 0.f) ? n.xy : ((1.f - abs(n.yx)) * float2(n.x >= 0.f ? 1.f : -1.f, n.y >= 0.f ? 1.f : -1.f));
+    uint2 q = uint2(clamp(round((oct * 0.5f + 0.5f) * 32767.f), 0.f, 32767.f));
+    uint packedX = kGiKeyValidBit | (q.x << 2u) | (q.y << 17u);
+
+    float2 f = (float2(q) / 32767.f) * 2.f - 1.f;
+    float3 uNorm = float3(f.x, f.y, 1.f - abs(f.x) - abs(f.y));
+    float t = saturate(-uNorm.z);
+    uNorm.xy += float2(uNorm.x >= 0.f ? -t : t, uNorm.y >= 0.f ? -t : t);
+    uNorm = normalize(uNorm);
+    return uint2(packedX, asuint(dot(relPos, uNorm)));
+}
+
+bool giUnpackSurfaceKey(uint2 key, out float3 normal, out float h)
+{
+    if ((key.x & kGiKeyValidBit) == 0u)
+    {
+        normal = 0.f;
+        h = 0.f;
+        return false;
+    }
+    uint2 q = uint2((key.x >> 2u) & 0x7FFFu, (key.x >> 17u) & 0x7FFFu);
+    float2 f = (float2(q) / 32767.f) * 2.f - 1.f;
+    float3 n = float3(f.x, f.y, 1.f - abs(f.x) - abs(f.y));
+    float t = saturate(-n.z);
+    n.xy += float2(n.x >= 0.f ? -t : t, n.y >= 0.f ? -t : t);
+    normal = normalize(n);
+    h = asfloat(key.y);
+    return true;
+}
+
+float3 giReconstructRelPos(const GameGIFrameCB cb, uint2 cellCoord, uint l, float3 normal, float h)
+{
+    float2 filmCenter = (float2(cellCoord) + 0.5f) * float(1u << l);
+    float3 ray = giCameraRay(cb, filmCenter);
+    float denom = dot(ray, normal);
+    return ray * (h / (abs(denom) > 1e-6f ? denom : (denom >= 0.f ? 1e-6f : -1e-6f)));
+}
+
+float giCellTol(const GameGIFrameCB cb, float3 relPos, float3 normal, uint l)
+{
+    float dist = length(relPos);
+    float cosTheta = max(0.12f, abs(dot(relPos, normal)) / max(dist, 1e-6f));
+    return (1.9f * dist * cb.pixelWorldScale / cosTheta) * float(1u << l) + 2e-4f * max(cb.sceneRadius, 1.f);
+}
+
+bool giPointMatchesCell(const GameGIFrameCB cb, float3 relPtW, float3 normW, float tapTol, uint2 cellCoord, uint2 cellKey, uint l)
+{
+    float3 cNorm;
+    float cH;
+    if (!giUnpackSurfaceKey(cellKey, cNorm, cH)) return false;
+    float ndot = dot(normW, cNorm);
+    if (ndot < 0.72f) return false;
+    float3 cRel = giReconstructRelPos(cb, cellCoord, l, cNorm, cH);
+    float3 d = relPtW - cRel;
+    float tol = tapTol * float(1u << l);
+    float dLen = length(d);
+    if (dLen > 2.4f * tol) return false;
+    float maxDist = max(abs(dot(d, normW)), abs(dot(d, cNorm)));
+    float sinAng = sqrt(max(0.f, 1.f - min(1.f, ndot * ndot)));
+    return maxDist <= 1.25f * dLen * sinAng + tol;
+}
+
+bool giCellsCoplanar(float3 relA, float3 na, float tolA, float3 relB, float3 nb, float tolB)
+{
+    float ndot = dot(na, nb);
+    if (ndot < 0.72f) return false;
+    float3 d = relB - relA;
+    float tol = max(tolA, tolB);
+    float maxDist = max(abs(dot(d, na)), abs(dot(d, nb)));
+    float sinAng = sqrt(max(0.f, 1.f - min(1.f, ndot * ndot)));
+    return maxDist <= 1.25f * length(d) * sinAng + tol;
+}
+
+void giAtomicAddF32(RWByteAddressBuffer buf, uint byteAddress, float val)
+{
+    if (!(abs(val) > 0.f) || !isfinite(val)) return;
+#if GAME_GI_NATIVE_ATOMIC
+    buf.InterlockedAddF32(byteAddress, val);
+#else
+    uint old = buf.Load(byteAddress), expected;
+    do
+    {
+        expected = old;
+        buf.InterlockedCompareExchange(byteAddress, expected, asuint(asfloat(expected) + val), old);
+    } while (old != expected);
+#endif
+}
+
+float giScaleVariance(uint l)
+{
+    float b = (l == 0u) ? 1.05f : (2.15f * float(1u << l));
+    return b * b;
+}
+
+// ============================================================================
+// Ray-Differential Caustic Beam (Point, Spot, Area Triangle, Directional + Normal Maps)
+// ============================================================================
+struct GiRayBeam
+{
+    float3 originU;
+    float3 originV;
+    float3 directionU;
+    float3 directionV;
+    bool   active;
+};
+
+GiRayBeam giEmittedPointBeam(float3 dir, float solidAngle)
+{
+    GiRayBeam b = {};
+    b.active = solidAngle > 0.f && isfinite(solidAngle);
+    if (!b.active) return b;
+    float3 u = normalize(cross(dir, abs(dir.z) < 0.9f ? float3(0, 0, 1) : float3(0, 1, 0)));
+    float w = sqrt(solidAngle);
+    b.directionU = u * w;
+    b.directionV = cross(dir, u) * w;
+    b.originU = 0.005f * b.directionU;
+    b.originV = 0.005f * b.directionV;
+    return b;
+}
+
+GiRayBeam giEmittedAreaBeam(float3 normal, float3 dir, float areaPerPhoton, float solidAngle)
+{
+    GiRayBeam b = {};
+    b.active = (areaPerPhoton > 0.f || solidAngle > 0.f) && isfinite(areaPerPhoton) && isfinite(solidAngle);
+    if (!b.active) return b;
+    float3 tu, tv;
+    giMakeTangents(normal, tu, tv);
+    float rSpatial = sqrt(max(areaPerPhoton * kGiInvPi, 0.f));
+    b.originU = tu * rSpatial;
+    b.originV = tv * rSpatial;
+
+    float3 du = normalize(cross(dir, abs(dir.z) < 0.9f ? float3(0, 0, 1) : float3(0, 1, 0)));
+    float wAng = sqrt(clamp(solidAngle, 0.f, 0.25f));
+    b.directionU = du * wAng;
+    b.directionV = cross(dir, du) * wAng;
+    return b;
+}
+
+GiRayBeam giEmittedDirectionalBeam(float3 dir, float diskRadius, float photonCount)
+{
+    GiRayBeam b = {};
+    b.active = diskRadius > 0.f && photonCount > 0.f;
+    if (!b.active) return b;
+    float3 tu, tv;
+    giMakeTangents(dir, tu, tv);
+    float r = diskRadius / sqrt(max(photonCount, 1.f));
+    b.originU = tu * r;
+    b.originV = tv * r;
+    b.directionU = 0.f;
+    b.directionV = 0.f;
+    return b;
+}
+
+void giIntersectBeam(inout GiRayBeam b, float3 dir, float dist, float3 faceNormal)
+{
+    float inc = dot(faceNormal, dir);
+    if (abs(inc) < 1e-5f) { b.active = false; return; }
+    b.originU += dist * b.directionU;
+    b.originV += dist * b.directionV;
+    b.originU -= dir * (dot(faceNormal, b.originU) / inc);
+    b.originV -= dir * (dot(faceNormal, b.originV) / inc);
+}
+
+float3 giScatterDiff(float3 dI, float3 dP, float3 dN1, float3 dN2, float3 grad1, float3 grad2,
+                     float3 incident, float3 n, float eta, float root, bool transmission)
+{
+    float3 dN = dN1 * dot(grad1, dP) + dN2 * dot(grad2, dP);
+    float c = dot(incident, n);
+    float dc = dot(dI, n) + dot(incident, dN);
+    if (!transmission) return dI - 2.f * (n * dc + c * dN);
+    return eta * dI - (eta * c + root) * dN - (eta + eta * eta * c / root) * dc * n;
+}
+
+// ============================================================================
+// Screen-Disocclusion Pixel Micro-Hash (View-Driven, Zero 10-Sheet Limit)
+// ============================================================================
+int giQuantizeScaleExp(float worldCellSize)
+{
+    return clamp(int(floor(log2(max(worldCellSize, 5e-4f)))), -11, 4);
+}
+
+float giScaleExpToSize(int scaleExp)
+{
+    return exp2(float(scaleExp));
+}
+
+int giDisoccCausticScaleExp(const GameGIFrameCB cb)
+{
+    return giQuantizeScaleExp(clamp(cb.indirectWorldRadius * 0.12f, 0.008f, 0.045f));
+}
+
+int giDisoccGiScaleExp(const GameGIFrameCB cb)
+{
+    return giQuantizeScaleExp(clamp(cb.indirectWorldRadius * 0.65f, 0.045f, 0.38f));
+}
+
+// Dominant-axis 2D+1D tangent projection with dual-slab overlap (zero boundary seams on curved/tilted surfaces!)
+void giDisoccProject(
+    float3 relScene,
+    float3 normW,
+    float cellSize,
+    out float2 uvGrid,
+    out int sliceZMain,
+    out int sliceZAdj,
+    out uint axisId,
+    out float cellArea)
+{
+    float3 an = abs(normW);
+    float invCell = 1.f / cellSize;
+    float maxComp;
+    float axisCoord;
+    if (an.y >= an.x && an.y >= an.z)
+    {
+        axisId = 1u;
+        uvGrid = relScene.xz * invCell;
+        axisCoord = relScene.y;
+        maxComp = max(an.y, 0.577f);
+    }
+    else if (an.x >= an.z)
+    {
+        axisId = 0u;
+        uvGrid = relScene.yz * invCell;
+        axisCoord = relScene.x;
+        maxComp = max(an.x, 0.577f);
+    }
+    else
+    {
+        axisId = 2u;
+        uvGrid = relScene.xy * invCell;
+        axisCoord = relScene.z;
+        maxComp = max(an.z, 0.577f);
+    }
+    float zCont = axisCoord / (2.5f * cellSize);
+    sliceZMain = int(floor(zCont + 0.5f));
+    sliceZAdj  = (zCont >= float(sliceZMain)) ? (sliceZMain + 1) : (sliceZMain - 1);
+    cellArea   = (cellSize * cellSize) / maxComp;
+}
+
+uint2 giPackDisoccKey2D(int2 uvCell, int sliceZ, uint axisId, bool frontSign, int scaleExp, bool isCaustic)
+{
+    uint expCode = uint(scaleExp + 11) & 0xFu;          // 4 bits
+    uint ux = uint(uvCell.x + 131072) & 0x3FFFFu;       // 18 bits
+    uint uy = uint(uvCell.y + 131072) & 0x3FFFFu;       // 18 bits
+    uint uz = uint(sliceZ + 32768) & 0xFFFFu;           // 16 bits
+    uint orient = ((axisId & 3u) << 1u) | (frontSign ? 1u : 0u); // 3 bits
+
+    uint lo = ux | ((uy & 0x1FFFu) << 18u) | ((isCaustic ? 1u : 0u) << 31u);
+    uint hi = ((uy >> 13u) & 0x1Fu) | (uz << 5u) | (orient << 21u) | (expCode << 27u) | 0x80000000u;
+    return uint2(lo, hi);
+}
+
+uint giDisoccHashSlot(uint2 key)
+{
+    return giHash(key.x ^ giHash(key.y ^ 0x9e3779b9u)) & kDisoccMask;
+}
+
+uint giDisoccBloomBit(int3 coarseRegion)
+{
+    uint h = giHash(uint(coarseRegion.x) ^ giHash(uint(coarseRegion.y) ^ (uint(coarseRegion.z) * 0x85ebca6bu)));
+    return h & 255u; // 8 uint32 words = 256-bit spatial Bloom filter
+}
