@@ -1,0 +1,131 @@
+// Pure View-Driven Screen + Disoccluded Tangent-Sheet Multi-Bounce Indirect GI Deposit (0 B World Lightmap).
+// Included inside Generate.rt.slang when HRENDER_PURE_SCREEN_GI == 1.
+#pragma once
+
+#if HRENDER_PURE_SCREEN_GI_NATIVE_ATOMIC
+#include "Utils/NVAPI.slangh"
+#endif
+
+static const uint kPureGiSheetDim = 64u;
+static const uint kPureGiSheetCells = 4096u;
+
+struct PureGiSheetInfo
+{
+    float3 normal;
+    float planeD;
+    float3 tu;
+    float originU;
+    float3 tv;
+    float originV;
+    float invCellSize;
+    float cellArea;
+    float planeTol;
+    uint owner;
+};
+
+Texture2D<float4> gScreenGiPosArea;
+Texture2D<float4> gScreenGiNormInst;
+RWByteAddressBuffer gScreenGiFlux;
+StructuredBuffer<uint> gPureGiSheetControl;
+StructuredBuffer<PureGiSheetInfo> gPureGiSheets;
+RWByteAddressBuffer gSheetGiFlux;
+
+void pureGiAtomicAdd3(RWByteAddressBuffer buf, uint byteAddr, float3 val)
+{
+    if (!all(isfinite(val)) || all(val <= 0.f)) return;
+    [unroll] for (uint c = 0u; c < 3u; ++c)
+    {
+        float v = val[c];
+        if (!(v > 0.f)) continue;
+        uint a = byteAddr + c * 4u;
+#if HRENDER_PURE_SCREEN_GI_NATIVE_ATOMIC
+        buf.InterlockedAddF32(a, v);
+#else
+        uint old = buf.Load(a), expected;
+        do
+        {
+            expected = old;
+            buf.InterlockedCompareExchange(a, expected, asuint(asfloat(expected) + v), old);
+        } while (old != expected);
+#endif
+    }
+}
+
+bool pureGiMatchScreenCell(int2 q, uint2 giDim, float3 posW, float3 normW, out float dist2)
+{
+    dist2 = 1e30f;
+    if (any(q < 0) || any(q >= int2(giDim))) return false;
+    float4 pa = gScreenGiPosArea[q];
+    if (!(pa.w > 0.f)) return false;
+    float3 cNorm = gScreenGiNormInst[q].xyz;
+    float ndot = dot(normW, cNorm);
+    if (ndot < 0.65f) return false;
+
+    float tileR = sqrt(max(pa.w, 1e-10f));
+    float3 d = posW - pa.xyz;
+    float dLen2 = dot(d, d);
+    float maxRange = max(3.2f * tileR, 0.045f);
+    if (dLen2 > maxRange * maxRange) return false;
+
+    float dLen = sqrt(dLen2);
+    float sinHalf = sqrt(max(0.f, 0.5f * (1.f - min(1.f, ndot))));
+    float planeErr = max(abs(dot(d, cNorm)), abs(dot(d, normW))) - 1.25f * dLen * sinHalf;
+    if (planeErr > max(1.8f * tileR, 0.015f)) return false;
+
+    dist2 = dLen2;
+    return true;
+}
+
+void depositPureScreenGI(uint arrivalInst, float3 posW, float3 normW, float3 flux, uint2 giDim, float3 sceneCenter, float4x4 vpMat)
+{
+    if (!all(isfinite(flux)) || all(flux <= 0.f)) return;
+
+    // 1. Primary 1/2-res Screen Receiver Grid deposit (with 2x2 silhouette fallback)
+    float4 proj = mul(vpMat, float4(posW, 1.f));
+    if (all(isfinite(proj)) && proj.w > 0.f)
+    {
+        float3 ndc = proj.xyz / proj.w;
+        float2 uv = ndc.xy * float2(0.5f, -0.5f) + 0.5f;
+        if (ndc.z >= 0.f && ndc.z <= 1.f && all(uv >= 0.f) && all(uv < 1.f))
+        {
+            int2 cCenter = int2(uv * float2(giDim));
+            float d2Best = 1e30f;
+            if (pureGiMatchScreenCell(cCenter, giDim, posW, normW, d2Best))
+            {
+                uint addr = (uint(cCenter.y) * giDim.x + uint(cCenter.x)) * 12u;
+                pureGiAtomicAdd3(gScreenGiFlux, addr, flux);
+            }
+        }
+    }
+
+    // 2. Disoccluded World-Locked 64x64 Tangent-Sheet GI deposit (shared with SS-LPM sslpmSheets)
+    uint ownerBit = 1u << (arrivalInst & 31u);
+    if ((gPureGiSheetControl[1] & ownerBit) != 0u)
+    {
+        uint numSheets = gPureGiSheetControl[0];
+        float3 rel = posW - sceneCenter;
+        [loop] for (uint s = 0u; s < numSheets; ++s)
+        {
+            PureGiSheetInfo sh = gPureGiSheets[s];
+            if (sh.owner != arrivalInst) continue;
+            if (dot(sh.normal, normW) < 0.965f) continue;
+            if (abs(dot(rel, sh.normal) - sh.planeD) > sh.planeTol) continue;
+
+            float2 chart64 = ((float2(dot(rel, sh.tu), dot(rel, sh.tv)) - float2(sh.originU, sh.originV)) * sh.invCellSize) * 0.125f;
+            if (any(chart64 < 0.f) || any(chart64 >= float(kPureGiSheetDim))) continue;
+
+            float2 g = chart64 - 0.5f;
+            int2 b = int2(floor(g));
+            float2 f = clamp(g - float2(b), 0.f, 1.f);
+            uint sheetBase = s * kPureGiSheetCells;
+            [unroll] for (uint k = 0u; k < 4u; ++k)
+            {
+                int2 q = clamp(b + int2(int(k & 1u), int(k >> 1u)), int2(0), int(kPureGiSheetDim) - 1);
+                float w = ((k & 1u) ? f.x : (1.f - f.x)) * ((k & 2u) ? f.y : (1.f - f.y));
+                if (w > 1e-4f)
+                    pureGiAtomicAdd3(gSheetGiFlux, (sheetBase + uint(q.y) * kPureGiSheetDim + uint(q.x)) * 12u, flux * w);
+            }
+            break;
+        }
+    }
+}

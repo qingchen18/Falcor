@@ -77,13 +77,34 @@ StructuredBuffer<BoundaryPrimaryTile> gBoundaryPrimaryTiles;
 #if HRENDER_GLOBAL_REFRACTED_SUPPORT
 StructuredBuffer<uint> gBoundaryAllocator;
 #endif
+#ifndef HRENDER_PURE_SCREEN_GI
+#define HRENDER_PURE_SCREEN_GI 0
+#endif
+#ifndef HRENDER_TEMPORAL_REUSE
+#define HRENDER_TEMPORAL_REUSE 0
+#endif
+#if HRENDER_PURE_SCREEN_GI
+Texture2D<float4> gPureIndirect;
+#endif
+#if HRENDER_DECOUPLED_DIRECT
+Texture2D<float4> gDirectRadiance;
+#endif
 #if HRENDER_FRESNEL_REFLECTION
 Texture2D<float4> gReflPosW;
 Texture2D<float4> gReflNormal;
 Texture2D<uint2> gReflSurface;
 Texture2D<float4> gReflThroughput;
+#if HRENDER_PURE_SCREEN_GI
+Texture2D<float4> gReflIndirect;
+#endif
+#if HRENDER_TEMPORAL_REUSE
+Texture2D<float4> gTemporalReflIrrad;
+#endif
 #if HRENDER_SSLPM_CAUSTIC
 Texture2D<float4> gReflCaustic;
+#endif
+#if HRENDER_DECOUPLED_DIRECT
+Texture2D<float4> gReflDirectIrrad;
 #endif
 #endif
 
@@ -213,7 +234,14 @@ void main(uint3 id : SV_DispatchThreadID)
     uint status = position.w > .5f ? 4u : 0u;
     bool atlasMapped = false;
     float3 planarFlux = 0.f;
-#if HRENDER_PLANAR_GLOBAL
+#if HRENDER_PURE_SCREEN_GI
+    if (position.w > .5f)
+    {
+        float4 pureInd = gPureIndirect[id.xy];
+        planarFlux = pureInd.rgb;
+        atlasMapped = pureInd.a > 0.f;
+    }
+#elif HRENDER_PLANAR_GLOBAL
     if (position.w > .5f)
     {
         float4 normal = gTerminalNormal[id.xy];
@@ -391,7 +419,7 @@ void main(uint3 id : SV_DispatchThreadID)
         else {flux={};status=2u;}
     }
 #endif
-#if HRENDER_PLANAR_GLOBAL
+#if HRENDER_PLANAR_GLOBAL || HRENDER_PURE_SCREEN_GI
     if (atlasMapped)
     {
         flux.rgb += planarFlux;
@@ -415,16 +443,28 @@ void main(uint3 id : SV_DispatchThreadID)
 #else
     float3 color = flux.rgb * albedoDepth.rgb * (wGlobal * 0.05f / 3.14159265358979323846f) * gThp[id.xy].rgb;
 #endif
+    float3 rawDirect = 0.f;
+#if HRENDER_DECOUPLED_DIRECT
+    if (position.w > .5f) rawDirect = gDirectRadiance[id.xy].rgb;
+    color += rawDirect * gThp[id.xy].rgb;
+#endif
     float3 reflRadiance = 0.f;
 #if HRENDER_FRESNEL_REFLECTION
     float4 rPos = gReflPosW[id.xy];
     if (rPos.w > .5f)
     {
         float3 rIrrad = 0.f;
+#if HRENDER_TEMPORAL_REUSE
+        rIrrad = gTemporalReflIrrad[id.xy].rgb;
+#else
         float4 rNorm = gReflNormal[id.xy];
         uint rInst = gReflSurface[id.xy].x;
         bool rMapped = false;
-#if HRENDER_PLANAR_GLOBAL
+#if HRENDER_PURE_SCREEN_GI
+        float4 rPure = gReflIndirect[id.xy];
+        rIrrad = rPure.rgb;
+        rMapped = rPure.a > 0.f;
+#elif HRENDER_PLANAR_GLOBAL
         if (rNorm.w > 0.f)
             rMapped = samplePlanarGlobal(rInst, rPos.xyz, rNorm.xyz, rIrrad);
 #endif
@@ -447,6 +487,10 @@ void main(uint3 id : SV_DispatchThreadID)
 #if HRENDER_SSLPM_CAUSTIC
         float4 rCaustic = gReflCaustic[id.xy];
         if (rCaustic.w > 0.f) rIrrad += rCaustic.rgb;
+#endif
+#if HRENDER_DECOUPLED_DIRECT
+        rIrrad += gReflDirectIrrad[id.xy].rgb;
+#endif
 #endif
 #if HRENDER_SURFACE_FLUX
         float3 rContrib = rIrrad * gReflThroughput[id.xy].rgb;
@@ -479,8 +523,9 @@ void main(uint3 id : SV_DispatchThreadID)
         bool valid=position.w>.5f && isfinite(z) && z>0.f && z<10000.f;
 #endif
         float3 radiance=valid ? albedoDepth.rgb*flux.rgb*weight : float3(0.f);
-        if (gWeightedCamera!=0u) radiance=radiance*gThp[id.xy].rgb+reflRadiance+gEmissive[id.xy].rgb;
-        else radiance += reflRadiance;
+        float3 directTerm=valid ? rawDirect : float3(0.f);
+        if (gWeightedCamera!=0u) radiance=(radiance+directTerm)*gThp[id.xy].rgb+reflRadiance+gEmissive[id.xy].rgb;
+        else radiance += directTerm + reflRadiance;
         finalOutput[id.xy]=float4(radiance,1.f);
     }
 }
