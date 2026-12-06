@@ -148,6 +148,24 @@ void VBufferPM::setFresnelReflection(bool enabled)
     refresh();
 }
 
+void VBufferPM::setWriteHitInfo(bool enabled)
+{
+    if (mWriteHitInfo == enabled) return;
+    mWriteHitInfo = enabled;
+    mpProgram = nullptr;
+    mpVars = nullptr;
+    refresh();
+}
+
+void VBufferPM::setGeneralPbr(bool enabled)
+{
+    if (mGeneralPbr == enabled) return;
+    mGeneralPbr = enabled;
+    mpProgram = nullptr;
+    mpVars = nullptr;
+    refresh();
+}
+
 void VBufferPM::createProgram()
 {
     if (!mpScene) return;
@@ -158,7 +176,7 @@ void VBufferPM::createProgram()
     desc.addShaderLibrary(mEnhancedReceiverCoverage ? "HRender/Shaders/VBufferPMV6/VBufferPM.rt.slang"
                                                    : "HRender/Shaders/VBufferPM/VBufferPM.rt.slang");
     desc.addTypeConformances(mpScene->getTypeConformances());
-    desc.setMaxPayloadSize(80);
+    desc.setMaxPayloadSize(mGeneralPbr ? 96u : 80u);
     desc.setMaxAttributeSize(mpScene->getRaytracingMaxAttributeSize());
     desc.setMaxTraceRecursionDepth(1); // The path loop is in ray generation.
     auto table = RtBindingTable::create(2, 2, mpScene->getGeometryCount());
@@ -177,6 +195,11 @@ void VBufferPM::createProgram()
     defines.add("HRENDER_CAMERA_CUTAWAY", mCutawayCamera ? "1" : "0");
     defines.add("HRENDER_MINIMAL_VBUFFER", (!mEnhancedReceiverCoverage && !mAdaptiveSSPM && mMinimalVBuffer && mGameReceiverMetadata) ? "1" : "0");
     defines.add("HRENDER_FRESNEL_REFLECTION", (!mEnhancedReceiverCoverage && mFresnelReflection) ? "1" : "0");
+    defines.add("HRENDER_WRITE_VBUFFER_HIT", mWriteHitInfo ? "1" : "0");
+    defines.add("HRENDER_GENERAL_PBR", mGeneralPbr ? "1" : "0");
+    const bool hasEnvBg = (mpScene->useEnvBackground() || mpScene->useEnvLight()) && mpScene->getEnvMap() != nullptr;
+    defines.add("USE_ENV_LIGHT", (mpScene->useEnvLight() && mpScene->getEnvMap() != nullptr) ? "1" : "0");
+    defines.add("USE_ENV_BACKGROUND", hasEnvBg ? "1" : "0");
     mCutawayEnclosureCount=0;
     if(mCutawayCamera)
     {
@@ -223,7 +246,7 @@ void VBufferPM::execute(RenderContext* context)
         screenSize.x != mReceiverAtlasSize.x || screenSize.y != mReceiverAtlasSize.y ||
         std::memcmp(&frame.viewProjection, &mReceiverAtlasViewProjection, sizeof(float4x4)) != 0 ||
         is_set(mpScene->getUpdates(), atlasUpdates));
-    if (!mpProgram || is_set(mpScene->getUpdates(), IScene::UpdateFlags::RecompileNeeded)) createProgram();
+    if (!mpProgram || is_set(mpScene->getUpdates(), IScene::UpdateFlags::RecompileNeeded | IScene::UpdateFlags::EnvMapChanged | IScene::UpdateFlags::RenderSettingsChanged)) createProgram();
     auto var = mpVars->getRootVar();
     mpScene->bindShaderData(var["gScene"]);
     const bool fastMinimal = !mEnhancedReceiverCoverage && !mAdaptiveSSPM && mMinimalVBuffer && mGameReceiverMetadata;

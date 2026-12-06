@@ -1,4 +1,5 @@
 // HRender desktop VBufferPM: specular transport followed by a rough terminal hit.
+#include "Scene/SceneDefines.slangh"
 import Scene.Raytracing;
 import Scene.Material.MaterialFactory;
 import Utils.Sampling.UniformSampleGenerator;
@@ -15,6 +16,15 @@ import Rendering.Materials.Fresnel;
 #endif
 #ifndef HRENDER_FRESNEL_REFLECTION
 #define HRENDER_FRESNEL_REFLECTION 0
+#endif
+#ifndef HRENDER_WRITE_VBUFFER_HIT
+#define HRENDER_WRITE_VBUFFER_HIT 0
+#endif
+#ifndef HRENDER_GENERAL_PBR
+#define HRENDER_GENERAL_PBR 0
+#endif
+#if HRENDER_GENERAL_PBR
+import Rendering.Materials.InteriorListHelpers;
 #endif
 
 cbuffer PerFrame
@@ -85,6 +95,10 @@ struct RayData
     float pathDistance;
     uint transmissions;
     UniformSampleGenerator sg;
+#if HRENDER_GENERAL_PBR
+    InteriorList interiorList;
+    uint rejectedHits;
+#endif
 };
 
 struct DepthData
@@ -120,6 +134,11 @@ void writeTerminal(uint2 pixel, TriangleHit hit, VertexData vertex, ShadingData 
         count(7);
         return;
     }
+    float3 receiverAlbedo = properties.diffuseReflectionAlbedo;
+#if HRENDER_GENERAL_PBR
+    if (any(properties.specularReflectionAlbedo > 0.08f))
+        receiverAlbedo += properties.specularReflectionAlbedo * smoothstep(0.06f, 0.25f, properties.roughness) * 0.65f;
+#endif
 #if HRENDER_FRESNEL_REFLECTION
     if ((path.transmissions & 0x80000000u) != 0u)
     {
@@ -130,11 +149,11 @@ void writeTerminal(uint2 pixel, TriangleHit hit, VertexData vertex, ShadingData 
         sspmReflPosW[pixel] = float4(vertex.posW, 1.f);
         sspmReflNormal[pixel] = float4(geoN, fpR);
         sspmReflSurface[pixel] = uint2(hit.instanceID.index, uint(sd.materialID));
-        sspmReflThroughput[pixel] = float4(path.throughput * properties.diffuseReflectionAlbedo * (1.f / 3.14159265358979323846f), 1.f);
+        sspmReflThroughput[pixel] = float4(path.throughput * receiverAlbedo * (1.f / 3.14159265358979323846f), 1.f);
         return;
     }
 #endif
-#if !HRENDER_MINIMAL_VBUFFER
+#if !HRENDER_MINIMAL_VBUFFER || HRENDER_WRITE_VBUFFER_HIT
     gVBuffer[pixel] = HitInfo(hit).pack();
     gViewWorld[pixel] = float4(-WorldRayDirection(), 1.f);
 #endif
@@ -144,13 +163,14 @@ void writeTerminal(uint2 pixel, TriangleHit hit, VertexData vertex, ShadingData 
 #if !HRENDER_MINIMAL_VBUFFER
     gNormalWRoughnessMaterialID[pixel] = float4(ndir_to_oct_unorm(normal), properties.roughness, 0.f);
 #endif
-    gDiffuseRadianceHitDist[pixel] = float4(properties.diffuseReflectionAlbedo, viewZ);
+    gDiffuseRadianceHitDist[pixel] = float4(receiverAlbedo, viewZ);
 #if !HRENDER_MINIMAL_VBUFFER
     SVGF_NormalW[pixel] = float4(normal, 1.f);
     SVGF_NormalFwidth[pixel] = {};
 #endif
     gLinDepth[pixel] = viewZ;
-#if !HRENDER_MINIMAL_VBUFFER
+#if !HRENDER_MINIMAL_VBUFFER || HRENDER_WRITE_VBUFFER_HIT
+    float2 motionOut = 0.f;
     if (gHistoryValid != 0u)
     {
         float3 previous = gScene.getPrevPosW(hit);
@@ -161,10 +181,11 @@ void writeTerminal(uint2 pixel, TriangleHit hit, VertexData vertex, ShadingData 
             float2 pixelCenter = float2(pixel) + 0.5f;
             float2 motion = calcMotionVector(pixelCenter, previousH, DispatchRaysDimensions().xy)
                           - calcMotionVector(pixelCenter, currentH, DispatchRaysDimensions().xy);
-            if (all(isfinite(motion))) gMVec[pixel] = motion;
+            if (all(isfinite(motion))) motionOut = motion;
             else count(7);
         }
     }
+    gMVec[pixel] = motionOut;
 #endif
     gPathInfo[pixel] = float4(float(path.pathLength), path.pathDistance, float(path.transmissions), float(sd.materialID));
     if (gAdaptiveSSPM != 0u || HRENDER_GAME_RECEIVERS)
@@ -199,6 +220,11 @@ void writeTerminal(uint2 pixel, TriangleHit hit, VertexData vertex, ShadingData 
 [shader("miss")]
 void primaryMiss(inout RayData path)
 {
+#if HRENDER_GENERAL_PBR && (USE_ENV_LIGHT || USE_ENV_BACKGROUND)
+    float3 envRad = path.throughput * gScene.envMap.eval(WorldRayDirection());
+    if (all(isfinite(envRad)))
+        gEmissive[DispatchRaysIndex().xy] += float4(envRad, 0.f);
+#endif
     path.terminated = 2; // Miss; success is 1, rejected BSDF is 3, nonfinite is 4.
     count(1);
 }
@@ -225,7 +251,30 @@ void primaryClosestHit(inout RayData path, BuiltInTriangleIntersectionAttributes
 {
     TriangleHit hit = currentTriangle(attributes);
     VertexData vertex = gScene.getVertexData(hit);
-    ShadingData sd = gScene.materials.prepareShadingData(vertex, gScene.getMaterialID(hit.instanceID), -WorldRayDirection());
+    uint materialID = gScene.getMaterialID(hit.instanceID);
+    ShadingData sd = gScene.materials.prepareShadingData(vertex, materialID, -WorldRayDirection());
+#if HRENDER_GENERAL_PBR
+    if (!path.interiorList.isEmpty())
+    {
+        uint topMatID = path.interiorList.getTopMaterialID();
+        let topMtl = gScene.materials.getMaterial(topMatID);
+        let vp = topMtl.getHomogeneousVolumeProperties(gScene.materials, topMatID);
+        path.throughput *= exp(-(vp.sigmaA + vp.sigmaS) * RayTCurrent());
+    }
+    uint nestedPriority = sd.mtl.getNestedPriority();
+    if (!path.interiorList.isTrueIntersection(nestedPriority))
+    {
+        if (path.rejectedHits < 8u)
+        {
+            path.rejectedHits++;
+            path.interiorList.handleIntersection(sd.materialID, nestedPriority, sd.frontFacing);
+            path.origin = sd.computeRayOrigin(false);
+        }
+        else path.terminated = 3;
+        return;
+    }
+    sd.IoR = computeOutsideIoR(path.interiorList, sd.materialID, sd.frontFacing);
+#endif
     uint hints = (uint)MaterialInstanceHints::AdjustShadingNormal;
     let material = gScene.materials.getMaterialInstance(sd, ExplicitLodTextureSampler(0.f), hints);
     let properties = material.getProperties(sd);
@@ -240,22 +289,24 @@ void primaryClosestHit(inout RayData path, BuiltInTriangleIntersectionAttributes
     }
     // A rough terminal surface is a receiver, even if its outgoing BSDF has no
     // valid sample. Do not scatter past it or consume uninitialized sample data.
-    if (HRENDER_CONSISTENT_TRANSPORT ? isTransportReceiver(sd) :
-        (gAdaptiveSSPM != 0u ? isDiffuseReceiver(properties) : properties.roughness > gRoughnessCutoff))
+    if (HRENDER_GENERAL_PBR ? isGeneralPbrReceiver(sd, properties) :
+        (HRENDER_CONSISTENT_TRANSPORT ? isTransportReceiver(sd) :
+        (gAdaptiveSSPM != 0u ? isDiffuseReceiver(properties) : properties.roughness > gRoughnessCutoff)))
     {
         writeTerminal(DispatchRaysIndex().xy, hit, vertex, sd, properties, path);
         path.terminated = 1;
         return;
     }
 #if HRENDER_FRESNEL_REFLECTION
-    if ((path.transmissions & 0x80000000u) == 0u && path.pathLength == 1u && properties.roughness == 0.f && !sd.mtl.isThinSurface())
+    if ((path.transmissions & 0x80000000u) == 0u && path.pathLength == 1u &&
+        properties.roughness <= (HRENDER_GENERAL_PBR ? 0.08f : 0.f) && !sd.mtl.isThinSurface())
     {
         float fRefl = 0.f;
         float3 rDir = 0.f;
         if (sd.mtl.getMaterialType() == MaterialType::Standard)
         {
             let stdInst = setupLegacyStandardInstance(gScene.materials, sd, hints);
-            if (stdInst.data.specularTransmission >= 1.f - 1e-6f)
+            if (stdInst.data.specularTransmission >= (HRENDER_GENERAL_PBR ? 0.5f : (1.f - 1e-6f)))
             {
                 float3 wi = stdInst.sf.toLocal(sd.V);
                 float cosT;
@@ -288,7 +339,7 @@ void primaryClosestHit(inout RayData path, BuiltInTriangleIntersectionAttributes
     bool valid = false;
 #if HRENDER_CONSISTENT_TRANSPORT
     bool handled = false;
-    if (HRENDER_WEIGHTED_TRANSMISSION == 1)
+    if (HRENDER_WEIGHTED_TRANSMISSION == 1 && (!HRENDER_GENERAL_PBR || (sd.mtl.getNestedPriority() == 0u && sd.IoR == 1.f)))
         handled = sampleWeightedTransmission(gScene.materials, sd, properties, hints, sample, valid);
     if (!handled) valid = sampleTransportMaterial(sd, material, path.sg, sample, true);
 #elif HRENDER_WEIGHTED_TRANSMISSION
@@ -348,7 +399,15 @@ void primaryClosestHit(inout RayData path, BuiltInTriangleIntersectionAttributes
     }
     path.throughput *= sample.weight;
     if (!all(isfinite(path.throughput))) { path.terminated = 4; count(7); return; }
-    if (sample.isLobe(LobeType::Transmission)) { count(2); path.transmissions++; }
+    if (sample.isLobe(LobeType::Transmission))
+    {
+        count(2);
+        path.transmissions++;
+#if HRENDER_GENERAL_PBR
+        if (!sd.mtl.isThinSurface())
+            path.interiorList.handleIntersection(sd.materialID, sd.mtl.getNestedPriority(), sd.frontFacing);
+#endif
+    }
     else count(3);
     path.origin = sd.computeRayOrigin(sample.isLobe(LobeType::Reflection));
     path.direction = sample.wo;
@@ -371,8 +430,9 @@ void depthAnyHit(inout DepthData depth, BuiltInTriangleIntersectionAttributes at
     ShadingData sd = gScene.materials.prepareShadingData(vertex, materialID, -WorldRayDirection());
     let material = gScene.materials.getMaterialInstance(sd, ExplicitLodTextureSampler(0.f));
     let properties = material.getProperties(sd);
-    if (HRENDER_CONSISTENT_TRANSPORT ? !isTransportReceiver(sd) :
-        (gAdaptiveSSPM != 0u ? !isDiffuseReceiver(properties) : properties.roughness <= gRoughnessCutoff)) IgnoreHit();
+    if (HRENDER_GENERAL_PBR ? !isGeneralPbrReceiver(sd, properties) :
+        (HRENDER_CONSISTENT_TRANSPORT ? !isTransportReceiver(sd) :
+        (gAdaptiveSSPM != 0u ? !isDiffuseReceiver(properties) : properties.roughness <= gRoughnessCutoff))) IgnoreHit();
 #if HRENDER_CAMERA_CUTAWAY
     if(cutawayBackface(vertex,instance) && !properties.isTransmissive) IgnoreHit();
 #endif

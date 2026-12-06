@@ -7,7 +7,7 @@ namespace hrender
 class PlanarGlobalAtlas
 {
 public:
-    PlanarGlobalAtlas(ResourceManager::SharedPtr resources, bool smoothKernel, bool profile);
+    PlanarGlobalAtlas(ResourceManager::SharedPtr resources, bool smoothKernel, bool profile, bool generalPbr = false);
     void invalidate() { mDirty = true; }
     void prepare(Falcor::RenderContext* context);
     void clear(Falcor::RenderContext* context);
@@ -29,5 +29,6 @@ private:
     bool mDirty = true;
     bool mAllMapped = false;
     bool mProfile;
+    bool mGeneralPbr = false;
 };
 }

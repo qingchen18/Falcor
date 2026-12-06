@@ -19,6 +19,35 @@ CausticBeam emittedBeam(float3 direction, float solidAngle)
     return b;
 }
 
+CausticBeam emittedParallelBeam(float3 direction, float spatialRadius)
+{
+    CausticBeam b={};
+    b.active = spatialRadius > 0.f && isfinite(spatialRadius);
+    if (!b.active) return b;
+    float3 u = normalize(cross(direction, abs(direction.z) < .9f ? float3(0, 0, 1) : float3(0, 1, 0)));
+    float3 v = cross(direction, u);
+    b.originU = u * spatialRadius;
+    b.originV = v * spatialRadius;
+    b.directionU = 0.f;
+    b.directionV = 0.f;
+    return b;
+}
+
+CausticBeam emittedAreaBeam(float3 direction, float spatialRadius, float solidAngle)
+{
+    CausticBeam b={};
+    b.active = (spatialRadius > 0.f || solidAngle > 0.f) && isfinite(spatialRadius) && isfinite(solidAngle);
+    if (!b.active) return b;
+    float3 u = normalize(cross(direction, abs(direction.z) < .9f ? float3(0, 0, 1) : float3(0, 1, 0)));
+    float3 v = cross(direction, u);
+    float angularWidth = sqrt(max(0.f, solidAngle));
+    b.originU = u * max(0.f, spatialRadius);
+    b.originV = v * max(0.f, spatialRadius);
+    b.directionU = u * angularWidth;
+    b.directionV = v * angularWidth;
+    return b;
+}
+
 void intersectBeam(inout CausticBeam b, float3 direction, float distance, float3 faceNormal)
 {
     float incidence=dot(faceNormal,direction);
@@ -87,7 +116,44 @@ void scatterBeam(inout CausticBeam b, GeometryInstanceID instance,uint primitive
     float root=sqrt(max(0.f,root2));
     float3 nominal=transmission ? eta*incident-(eta*c+root)*n : reflect(incident,n);
     // 实际 BSDF 方向若与插值法线的理想镜面不符，不传播该局部模型。
-    if (dot(nominal,outgoing)<.9999f) {b.active=false;return;}
+    if (dot(nominal,outgoing)<.9999f)
+    {
+#if HRENDER_GENERAL_PBR
+        // Finite-difference normal-map differential (e.g. PSMS-2025 normal-mapped mirror / water)
+        const float eps = 2e-3f;
+        uint matID = gScene.getMaterialID(instance);
+        uint hints = (uint)MaterialInstanceHints::AdjustShadingNormal;
+        BuiltInTriangleIntersectionAttributes a0 = { bary };
+        BuiltInTriangleIntersectionAttributes a1 = { bary + float2(eps, 0.f) };
+        BuiltInTriangleIntersectionAttributes a2 = { bary + float2(0.f, eps) };
+        ShadingData sd0 = gScene.materials.prepareShadingData(getVertexData(instance, primitive, a0), matID, -incident);
+        ShadingData sd1 = gScene.materials.prepareShadingData(getVertexData(instance, primitive, a1), matID, -incident);
+        ShadingData sd2 = gScene.materials.prepareShadingData(getVertexData(instance, primitive, a2), matID, -incident);
+        float3 ns0 = gScene.materials.getMaterialInstance(sd0, ExplicitLodTextureSampler(0.f), hints).getProperties(sd0).guideNormal;
+        float3 ns1 = gScene.materials.getMaterialInstance(sd1, ExplicitLodTextureSampler(0.f), hints).getProperties(sd1).guideNormal;
+        float3 ns2 = gScene.materials.getMaterialInstance(sd2, ExplicitLodTextureSampler(0.f), hints).getProperties(sd2).guideNormal;
+        ns0 = dot(incident, ns0) < 0.f ? ns0 : -ns0;
+        ns1 = dot(incident, ns1) < 0.f ? ns1 : -ns1;
+        ns2 = dot(incident, ns2) < 0.f ? ns2 : -ns2;
+        float cm = dot(incident, ns0);
+        float rm2 = 1.f - eta * eta * (1.f - cm * cm);
+        if (transmission && rm2 < 1e-4f) { b.active = false; return; }
+        float rm = sqrt(max(0.f, rm2));
+        float3 nomMap = transmission ? eta * incident - (eta * cm + rm) * ns0 : reflect(incident, ns0);
+        if (dot(nomMap, outgoing) < .995f) { b.active = false; return; }
+        float3 mapDn1 = (ns1 - ns0) * (1.f / eps);
+        float3 mapDn2 = (ns2 - ns0) * (1.f / eps);
+        mapDn1 -= ns0 * dot(ns0, mapDn1);
+        mapDn2 -= ns0 * dot(ns0, mapDn2);
+        b.directionU = scatterDifferential(b.directionU, b.originU, mapDn1, mapDn2, triangle.grad1, triangle.grad2, incident, ns0, eta, rm, transmission);
+        b.directionV = scatterDifferential(b.directionV, b.originV, mapDn1, mapDn2, triangle.grad1, triangle.grad2, incident, ns0, eta, rm, transmission);
+        b.active = all(isfinite(b.directionU)) && all(isfinite(b.directionV));
+        return;
+#else
+        b.active=false;
+        return;
+#endif
+    }
     float signedScale=sign(dot(raw,n))/norm;
     dn1=(dn1-n*dot(n,dn1))*signedScale;
     dn2=(dn2-n*dot(n,dn2))*signedScale;

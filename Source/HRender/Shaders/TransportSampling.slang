@@ -14,6 +14,26 @@ bool isTransportReceiver(const ShadingData sd)
     return sd.mtl.getMaterialType() == MaterialType::PBRTDiffuse;
 }
 
+bool isGeneralPbrSpecularCaster(const ShadingData sd, const BSDFProperties properties)
+{
+    if (properties.isTransmissive && properties.roughness <= 0.12f)
+        return true;
+    if (!properties.isTransmissive && properties.roughness <= 0.06f &&
+        all(properties.diffuseReflectionAlbedo <= 1e-4f) && any(properties.specularReflectionAlbedo > 0.02f))
+        return true;
+    return false;
+}
+
+bool isGeneralPbrReceiver(const ShadingData sd, const BSDFProperties properties)
+{
+    if (isGeneralPbrSpecularCaster(sd, properties))
+        return false;
+    if (!properties.isTransmissive && all(properties.diffuseReflectionAlbedo <= 1e-6f) &&
+        all(properties.specularReflectionAlbedo <= 1e-6f))
+        return false;
+    return true;
+}
+
 float transportEta(const ShadingData sd)
 {
     float ior = float(sd.mtl.getIoR());
@@ -49,6 +69,29 @@ bool sampleTransportMaterial<S : ISampleGenerator>(
         if (denominator == 0.f) return false;
         result.weight *= numerator / denominator;
     }
+    return all(isfinite(result.weight)) && all(result.weight >= 0.f) && all(isfinite(result.wo));
+}
+
+bool sampleGeneralPbrPhotonMaterial<S : ISampleGenerator>(
+    const ShadingData sd, const IMaterialInstance material, const BSDFProperties properties,
+    bool isReceiver, inout S sg, out BSDFSample result)
+{
+    result = {};
+    BSDFSample nativeSample = {};
+    if (!material.sample(sd, sg, nativeSample, true)) return false;
+    result = nativeSample;
+    float eta = transportEta(sd);
+    bool specularTransmission = result.isLobe(LobeType::SpecularTransmission) || result.isLobe(LobeType::DeltaTransmission);
+    if (specularTransmission && sd.mtl.getMaterialType() == MaterialType::Standard && !sd.mtl.isThinSurface())
+        result.weight /= max(1e-4f, eta * eta);
+
+    float3 ns = properties.guideNormal;
+    float denom = abs(dot(sd.V, sd.faceN) * dot(result.wo, ns));
+    if (denom <= 1e-7f) return false;
+    float numer = abs(dot(sd.V, ns) * dot(result.wo, sd.faceN));
+    float adjoint = numer / denom;
+    // Bound grazing normal-map singularities on rough PBR surfaces while keeping smooth optics accurate.
+    result.weight *= isReceiver ? min(adjoint, 2.f) : min(adjoint, 8.f);
     return all(isfinite(result.weight)) && all(result.weight >= 0.f) && all(isfinite(result.wo));
 }
 

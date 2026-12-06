@@ -36,6 +36,8 @@ public:
     void setGameReceiverMetadata(bool enabled);
     void setMinimalVBuffer(bool enabled);
     void setFresnelReflection(bool enabled);
+    void setWriteHitInfo(bool enabled);
+    void setGeneralPbr(bool enabled);
     uint32_t getSamplingMode() const { return mSamplingMode; }
     uint32_t getCutawayEnclosureCount() const { return mCutawayEnclosureCount; }
     void setMaxPathLength(uint32_t value);
@@ -61,6 +63,8 @@ private:
     bool mGameReceiverMetadata = false;
     bool mMinimalVBuffer = false;
     bool mFresnelReflection = false;
+    bool mWriteHitInfo = false;
+    bool mGeneralPbr = false;
     bool mUnusedChannelsCleared = false;
     bool mReceiverAtlasDirty = true;
     Falcor::uint2 mReceiverAtlasSize = {};

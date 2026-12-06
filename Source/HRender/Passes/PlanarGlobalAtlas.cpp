@@ -1,5 +1,6 @@
 #include "PlanarGlobalAtlas.h"
 #include "Scene/Material/Material.h"
+#include "Scene/Material/StandardMaterial.h"
 #include <algorithm>
 
 using namespace Falcor;
@@ -14,8 +15,8 @@ constexpr uint32_t kMaxInstances = 4096u;
 constexpr uint32_t kMaxTrianglesPerInstance = 12u;
 }
 
-PlanarGlobalAtlas::PlanarGlobalAtlas(ResourceManager::SharedPtr resources, bool smoothKernel, bool profile)
-    : mpResources(std::move(resources)), mProfile(profile)
+PlanarGlobalAtlas::PlanarGlobalAtlas(ResourceManager::SharedPtr resources, bool smoothKernel, bool profile, bool generalPbr)
+    : mpResources(std::move(resources)), mProfile(profile), mGeneralPbr(generalPbr)
 {
     auto device = mpResources->getDevice();
     auto scene = mpResources->getScene();
@@ -56,7 +57,21 @@ void PlanarGlobalAtlas::prepare(RenderContext* context)
             continue;
         }
         const auto& material = scene->getMaterial(MaterialID{instance.materialID});
-        if (material->getType() != MaterialType::PBRTDiffuse) continue;
+        if (!mGeneralPbr)
+        {
+            if (material->getType() != MaterialType::PBRTDiffuse) continue;
+        }
+        else
+        {
+            if (material->getType() == MaterialType::PBRTDielectric || material->getType() == MaterialType::PBRTConductor)
+                continue;
+            if (auto stdMat = dynamic_ref_cast<StandardMaterial>(material))
+            {
+                if (stdMat->getSpecularTransmission() > 0.f && stdMat->getRoughness() <= 0.12f) continue;
+                if (stdMat->getMetallic() >= 0.99f && stdMat->getRoughness() <= 0.06f) continue;
+                if (stdMat->isEmissive() && all(stdMat->getBaseColor().xyz() <= float3(1e-5f))) continue;
+            }
+        }
         const uint32_t triangles = instance.getType() == Scene::GeometryType::TriangleMesh
             ? scene->getMesh(MeshID{instance.geometryID}).getTriangleCount() : 0u;
         if (i >= mInstances || instance.isDynamic() || !material->isOpaque() || triangles < 2u || triangles > kMaxTrianglesPerInstance ||

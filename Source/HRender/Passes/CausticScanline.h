@@ -14,10 +14,15 @@ class CausticScanline
 public:
     static constexpr uint32_t kLinePyramidMode = 48u;
     CausticScanline(const ResourceManager::SharedPtr& resources, uint32_t mode, uint32_t statisticsMode);
+    void prepareLinePyramid(Falcor::RenderContext* context, bool profile, bool fresnelReflection = false);
     void execute(Falcor::RenderContext* context, const Falcor::ref<Falcor::Buffer>& beams,
                  const Falcor::ref<Falcor::Buffer>& drawArgs, const Falcor::ref<Falcor::Texture>& flux, bool profile,
                  const Falcor::ref<Falcor::Buffer>& filmBeams, const Falcor::ref<Falcor::Buffer>& pathFolds, float beamScale,
                  bool fresnelReflection = false);
+    const Falcor::ref<Falcor::Buffer>& sslpmMeta() const { return mpSslpmMeta; }
+    const Falcor::ref<Falcor::Buffer>& sslpmArea() const { return mpSslpmArea; }
+    const Falcor::ref<Falcor::Buffer>& sslpmSheetControl() const { return mpSslpmSheetControl; }
+    const Falcor::ref<Falcor::Buffer>& sslpmSheets() const { return mpSslpmSheets; }
     void resolveTimers();
     nlohmann::ordered_json timings() const;
     nlohmann::ordered_json statistics(Falcor::RenderContext* context) const;
@@ -66,6 +71,8 @@ private:
     std::array<uint32_t, 7> mSslpmOffsets = {};
     uint32_t mSslpmTotalCells = 0u;
     bool mSslpmFresnelReflection = false;
+    bool mSslpmGeometryPrepared = false;
+    bool mSslpmPreparedSplit = false;
     Falcor::uint2 mSslpmPilotDim = {};
     Falcor::ref<Falcor::ComputePass> mpInitSslpmLeaves, mpBuildSslpmCoarse, mpMarkSslpmHomog, mpCountSslpmPilot, mpSmoothSslpmPilot;
     Falcor::ref<Falcor::ComputePass> mpClearSslpmSheets, mpClearSslpmDirtyRgb, mpClearSslpmDirtySheets;

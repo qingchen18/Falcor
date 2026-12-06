@@ -10,7 +10,10 @@ static const uint kSslpmInvalidOwner = 0x7FFu;
 static const uint kSslpmHomogQuadBit = 0x800u;
 static const float kSslpmPi = 3.14159265358979323846f;
 
-static const uint kSslpmMaxSheets = 10u;
+static const uint kSslpmMaxSheets = 24u;
+static const uint kSslpmSheetWinnerBase = 4u;      // [4 .. 27] (24 uints)
+static const uint kSslpmSheetBoundsBase = 32u;     // [32 .. 127] (96 uints)
+static const uint kSslpmSheetMaskBase = 128u;      // [128 .. 319] (192 uints)
 static const uint kSslpmSheetLevels = 6u;          // 512, 256, 128, 64, 32, 16
 static const uint kSslpmSheetBaseDim = 512u;
 static const uint kSslpmSheetCells = 349440u;      // 512^2 + 256^2 + 128^2 + 64^2 + 32^2 + 16^2
@@ -133,9 +136,14 @@ float sslpmUnorderedFloat(uint value)
     return asfloat((value & 0x80000000u) != 0u ? (value ^ 0x80000000u) : ~value);
 }
 
+uint sslpmHashOwner(uint owner)
+{
+    return owner < (kSslpmInvalidOwner - 1u) ? owner : (((owner * 0x9e3779b9u) % (kSslpmInvalidOwner - 2u)) + 1u);
+}
+
 uint2 sslpmPackKey(uint owner, float3 normal, float3 relPos)
 {
-    uint o = min(owner, kSslpmInvalidOwner - 1u);
+    uint o = sslpmHashOwner(owner);
     float3 n = normal / (abs(normal.x) + abs(normal.y) + abs(normal.z) + 1e-12f);
     float2 oct = (n.z >= 0.f) ? n.xy : ((1.f - abs(n.yx)) * float2(n.x >= 0.f ? 1.f : -1.f, n.y >= 0.f ? 1.f : -1.f));
     uint2 q = uint2(clamp(round((oct * 0.5f + 0.5f) * 1023.f), 0.f, 1023.f));
@@ -186,7 +194,7 @@ bool sslpmPointMatchesCell(float3 relPtW, float3 normW, uint owner, float tapTol
     uint cOwner;
     float3 cNorm;
     float cH;
-    if (!sslpmUnpackKey(cellKey, cOwner, cNorm, cH) || cOwner != min(owner, kSslpmInvalidOwner - 1u))
+    if (!sslpmUnpackKey(cellKey, cOwner, cNorm, cH) || cOwner != sslpmHashOwner(owner))
         return false;
     float ndot = dot(normW, cNorm);
     if (ndot < 0.70f) return false;
@@ -336,16 +344,16 @@ void clearSslpmSheets(uint3 id : SV_DispatchThreadID)
     }
     if (t < kSslpmMaxSheets)
     {
-        sslpmSheetControl[4u + t] = 0u;
-        uint b = 16u + t * 4u;
+        sslpmSheetControl[kSslpmSheetWinnerBase + t] = 0u;
+        uint b = kSslpmSheetBoundsBase + t * 4u;
         sslpmSheetControl[b + 0u] = 0xFFFFFFFFu;
         sslpmSheetControl[b + 1u] = 0u;
         sslpmSheetControl[b + 2u] = 0xFFFFFFFFu;
         sslpmSheetControl[b + 3u] = 0u;
     }
-    // Clear all 80 active-block bitmask words [64 .. 143]
-    if (t < 64u) sslpmSheetControl[64u + t] = 0u;
-    if (t < 16u) sslpmSheetControl[128u + t] = 0u;
+    // Clear all 192 active-block bitmask words [128 .. 319]
+    [unroll] for (uint k = 0u; k < 3u; ++k)
+        sslpmSheetControl[kSslpmSheetMaskBase + k * 64u + t] = 0u;
 }
 
 [numthreads(256, 1, 1)]
@@ -429,9 +437,6 @@ void sslpmRegisterDisoccludedPoint(uint2 px, float4 pos4, float4 norm4, uint own
 {
     if (pos4.w <= 0.5f || norm4.w <= 0.f || !all(isfinite(pos4.xyz)) || !all(isfinite(norm4.xyz))) return;
     float3 normW = normalize(norm4.xyz);
-    float2 filmPos;
-    float tapTol;
-    if (sslpmEvalPrimaryTrust(pos4.xyz, normW, owner, filmPos, tapTol) >= 0.999f) return;
 
     uint packedPx = 0x80000000u | (fromRefl ? 0x40000000u : 0u) | (px.y << 16u) | px.x;
     uint matchedSlot = 0xFFFFFFFFu;
@@ -439,11 +444,11 @@ void sslpmRegisterDisoccludedPoint(uint2 px, float4 pos4, float4 norm4, uint own
 
     [loop] for (uint s = 0u; s < kSslpmMaxSheets; ++s)
     {
-        uint existing = sslpmSheetControl[4u + s];
+        uint existing = sslpmSheetControl[kSslpmSheetWinnerBase + s];
         if (existing == 0u)
         {
             uint prev = 0u;
-            InterlockedCompareExchange(sslpmSheetControl[4u + s], 0u, packedPx, prev);
+            InterlockedCompareExchange(sslpmSheetControl[kSslpmSheetWinnerBase + s], 0u, packedPx, prev);
             if (prev == 0u)
             {
                 matchedSlot = s;
@@ -472,7 +477,7 @@ void sslpmRegisterDisoccludedPoint(uint2 px, float4 pos4, float4 norm4, uint own
     float3 rel = pos4.xyz - sceneCenter;
     uint uOrd = sslpmOrderedFloat(dot(rel, tu));
     uint vOrd = sslpmOrderedFloat(dot(rel, tv));
-    uint b = 16u + matchedSlot * 4u;
+    uint b = kSslpmSheetBoundsBase + matchedSlot * 4u;
 
     if (WaveActiveAllEqual(matchedSlot))
     {
@@ -514,9 +519,9 @@ void finalizeSslpmSheets()
     uint ownerMask = 0u;
     [unroll] for (uint s = 0u; s < kSslpmMaxSheets; ++s)
     {
-        uint existing = sslpmSheetControl[4u + s];
+        uint existing = sslpmSheetControl[kSslpmSheetWinnerBase + s];
         if (existing == 0u) break;
-        uint b = 16u + s * 4u;
+        uint b = kSslpmSheetBoundsBase + s * 4u;
         if (sslpmSheetControl[b + 0u] > sslpmSheetControl[b + 1u]) break;
 
         uint wOwner;
@@ -554,7 +559,7 @@ void finalizeSslpmSheets()
         info.planeTol = max(0.02f, 2.5f * cellSize);
         info.owner = wOwner;
         sslpmSheets[count] = info;
-        ownerMask |= (1u << min(wOwner, 31u));
+        ownerMask |= (1u << (wOwner & 31u));
         ++count;
     }
     sslpmSheetControl[0] = count;
@@ -593,7 +598,7 @@ void sslpmMarkPointOnSheets(float4 pos4, float4 norm4, uint owner, uint numSheet
         int bx0 = max(0, blk.x - 1);
         int bx1 = min(15, blk.x + 1);
         uint xMask16 = ((2u << uint(bx1)) - 1u) & ~((1u << uint(bx0)) - 1u);
-        uint maskBase = 64u + s * 8u;
+        uint maskBase = kSslpmSheetMaskBase + s * 8u;
         [loop] for (int by = max(0, blk.y - 1); by <= min(15, blk.y + 1); ++by)
         {
             uint halfShift = (uint(by) & 1u) * 16u;
@@ -907,7 +912,7 @@ void depositSslpmSheetLevel(uint sheetIdx, uint l, float2 chartPos, float3 flx, 
 
 void scatterBeamToDisoccludedSheets(CausticBeamRecord beam, float3 uw, float3 vw, bool isMono)
 {
-    if ((sslpmSheetControl[1] & (1u << min(beam.instanceID, 31u))) == 0u) return;
+    if ((sslpmSheetControl[1] & (1u << (beam.instanceID & 31u))) == 0u) return;
     uint numSheets = sslpmSheetControl[0];
 
     float3 relScene = beam.center - sceneCenter;
@@ -924,7 +929,7 @@ void scatterBeamToDisoccludedSheets(CausticBeamRecord beam, float3 uw, float3 vw
             chartC.y + maxWorldR < 0.f || chartC.y - maxWorldR >= float(kSslpmSheetBaseDim))
             continue;
 
-        uint maskBase = 64u + s * 8u;
+        uint maskBase = kSslpmSheetMaskBase + s * 8u;
         if (maxWorldR <= 32.f)
         {
             // Fast 1-bit test: markSslpmSheetBlocks already padded every disoccluded pixel by +-1 block (>= 32 cells)!
@@ -1455,7 +1460,7 @@ float3 sslpmResolveIndirectPoint(uint2 px, float3 posW, float3 normT, uint owner
     bool validPrim = false;
     if (trust > 0.f)
     {
-        primE = sslpmSamplePrimaryPyramid(filmPos, relT, normT, ownerT, tapTol, false, px, hasColor, validPrim);
+        primE = sslpmSamplePrimaryPyramid(filmPos, relT, normT, sslpmHashOwner(ownerT), tapTol, false, px, hasColor, validPrim);
         if (!validPrim) trust = 0.f;
     }
 
@@ -1509,7 +1514,7 @@ void resolveSslpm(uint3 id : SV_DispatchThreadID)
         float cosPin = max(0.12f, abs(dot(-relT, normT)) / max(distT, 1e-6f));
         float tapTol = 2.2f * distT * sslpmPixelWorldScale / cosPin + 2.5f / planeCellScale;
         bool validPrim = false;
-        float3 primE = sslpmSamplePrimaryPyramid(float2(id.xy) + 0.5f, relT, normT, ownerT, tapTol, true, id.xy, hasColor, validPrim);
+        float3 primE = sslpmSamplePrimaryPyramid(float2(id.xy) + 0.5f, relT, normT, sslpmHashOwner(ownerT), tapTol, true, id.xy, hasColor, validPrim);
         outputFlux[id.xy] = float4(primE, 1.f);
         return;
     }
