@@ -7,7 +7,7 @@
 #include "Core/API/GpuTimer.h"
 #include "Core/Pass/RasterPass.h"
 #include "Rendering/Lights/EnvMapSampler.h"
-#include "Rendering/Lights/EmissivePowerSampler.h"
+#include "Rendering/Lights/LightBVHSampler.h"
 #include <nlohmann/json.hpp>
 #include <array>
 #include <filesystem>
@@ -157,8 +157,8 @@ private:
     void splatPhotons(Falcor::RenderContext* context);
     void preparePureScreenGI(Falcor::RenderContext* context);
     void resolvePureScreenGI(Falcor::RenderContext* context);
-    void evaluateDirectLighting(Falcor::RenderContext* context);
-    void evaluateTemporalReuse(Falcor::RenderContext* context, bool cameraMoved, bool sceneDynamic, const Falcor::float4x4& currVp, const Falcor::float4x4& prevVp);
+    void evaluateDirectLighting(Falcor::RenderContext* context, bool sceneDynamic);
+    void evaluateTemporalReuse(Falcor::RenderContext* context, bool cameraMoved, bool sceneDynamic);
     void postProcess(Falcor::RenderContext* context);
     void buildReceiverLayer(Falcor::RenderContext* context);
     void buildBoundaryReceivers(Falcor::RenderContext* context);
@@ -189,23 +189,32 @@ private:
     Falcor::ref<Falcor::ComputePass> mpSplat;
     Falcor::ref<Falcor::ComputePass> mpIndirectHorizontal;
     Falcor::ref<Falcor::ComputePass> mpPost;
-    Falcor::ref<Falcor::ComputePass> mpDirectLighting;
+    Falcor::ref<Falcor::ComputePass> mpDirectLighting, mpDirectSpatialShade;
     std::unique_ptr<Falcor::EnvMapSampler> mpEnvMapSampler;
-    std::unique_ptr<Falcor::EmissivePowerSampler> mpEmissiveSampler;
+    std::unique_ptr<Falcor::LightBVHSampler> mpEmissiveSampler;
+    std::array<Falcor::ref<Falcor::Buffer>, 2> mpDiReservoirs;
+    Falcor::ref<Falcor::Buffer> mpDiMidReservoirs;
+    Falcor::uint2 mDiReservoirDim = {0, 0};
+    uint32_t mDiPing = 0u;
+    bool mDiHistoryValid = false;
     Falcor::ref<Falcor::GpuTimer> mpDirectTimer;
     bool mDirectLightEmissiveActive = false;
     bool mDirectLightEnvActive = false;
+    Falcor::float3 mLastQuotaFocusPos = {0.f, 0.f, 0.f};
+    bool mQuotaFocusValid = false;
     Falcor::ref<Falcor::ComputePass> mpPureGiInit, mpPureGiResolve, mpPureGiAtrous, mpPureGiResolveSheets, mpPureGiUpsample;
-    Falcor::ref<Falcor::Texture> mpScreenGiPosArea, mpScreenGiNormInst, mpScreenGiPing, mpScreenGiPong;
-    Falcor::ref<Falcor::Buffer> mpScreenGiFlux, mpSheetGiFlux, mpSheetGiIrrad;
-    Falcor::ref<Falcor::ComputePass> mpTemporalAccumulate;
-    std::array<Falcor::ref<Falcor::Texture>, 2> mpHistPosW, mpHistNormInst, mpHistIndirect, mpHistCaustic, mpHistDirect, mpHistRefl, mpHistReflPos;
+    Falcor::ref<Falcor::Texture> mpScreenGiPosArea, mpScreenGiNormInst, mpScreenGiPing, mpScreenGiPong, mpScreenGiDirPing, mpScreenGiDirPong;
+    Falcor::ref<Falcor::Buffer> mpScreenGiFlux, mpScreenGiDirFlux, mpSheetGiFlux, mpSheetGiIrrad;
+    Falcor::ref<Falcor::ComputePass> mpTemporalAccumulate, mpFinalTaa;
+    Falcor::ref<Falcor::Texture> mpFinalTaaInput;
+    std::array<Falcor::ref<Falcor::Texture>, 2> mpFinalTaaHist;
+    std::array<Falcor::ref<Falcor::Texture>, 2> mpHistPosW, mpHistNormInst, mpHistIndirect, mpHistCaustic, mpHistDirect, mpHistRefl;
     Falcor::ref<Falcor::GpuTimer> mpPureGiTimer, mpTemporalTimer;
     Falcor::uint2 mPureGiDim = {0, 0}, mTemporalDim = {0, 0};
-    uint32_t mTemporalPing = 0u;
+    uint32_t mTemporalPing = 0u, mFinalTaaPing = 0u;
     uint32_t mStaticPhotonOrdinal = 0u;
     bool mCameraMovedThisFrame = false, mSceneDynamicThisFrame = false;
-    bool mTemporalHistoryValid = false, mPrevViewProjValid = false, mLastDeterministicDirect = false;
+    bool mTemporalHistoryValid = false, mFinalTaaHistoryValid = false, mPrevViewProjValid = false, mLastDeterministicDirect = false;
     Falcor::float4x4 mPrevViewProj = {};
     Falcor::IScene::UpdateFlags mPendingSceneUpdates = Falcor::IScene::UpdateFlags::None;
     Falcor::ref<Falcor::ComputePass> mpBilateral;

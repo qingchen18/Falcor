@@ -38,6 +38,7 @@ public:
     void setFresnelReflection(bool enabled);
     void setWriteHitInfo(bool enabled);
     void setGeneralPbr(bool enabled);
+    void setTemporalJitter(bool enabled);
     uint32_t getSamplingMode() const { return mSamplingMode; }
     uint32_t getCutawayEnclosureCount() const { return mCutawayEnclosureCount; }
     void setMaxPathLength(uint32_t value);
@@ -65,6 +66,11 @@ private:
     bool mFresnelReflection = false;
     bool mWriteHitInfo = false;
     bool mGeneralPbr = false;
+    bool mTemporalJitter = false;
+    uint32_t mJitterFrameIndex = 0;
+    uint32_t mStaticJitterCount = 0;
+    bool mPrevCamValid = false;
+    Falcor::float4x4 mPrevCamVpNoJitter = Falcor::float4x4::identity();
     bool mUnusedChannelsCleared = false;
     bool mReceiverAtlasDirty = true;
     Falcor::uint2 mReceiverAtlasSize = {};

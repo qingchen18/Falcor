@@ -1,8 +1,7 @@
 // Pure View-Driven Screen + Disoccluded Tangent-Sheet Multi-Bounce Indirect GI Reconstruction.
-// Replaces PlanarGlobalAtlas (89 MB+) and DXR BoundaryBuild (3.8 ms+) with:
-// 1. Exact 1/2-res Screen Receiver Grid + 4-iteration Curvature-Compensated Bilateral A-Trous Wavelet Filter.
-// 2. Shared SS-LPM 24-sheet 64x64 Disoccluded Tangent-Sheet GI with bounds-aware edge-preserving tent smoothing.
-// 3. Seamless trust-feathered terminal & Fresnel-reflection full-resolution upsample.
+// - Exact 1/2-res Area-Weighted Flux Density A-Trous Wavelet Filter + SH1 Dominant Direction Field for 4K Normal-Map Relief.
+// - Shared SS-LPM 48-sheet Deterministic Planar Disoccluded Tangent-Sheet GI.
+// - Foliage Canopy Cluster Smooth Envelope Support.
 
 #include "Utils/Math/MathConstants.slangh"
 
@@ -12,7 +11,7 @@
 
 static const uint kGiSheetDim = 64u;
 static const uint kGiSheetCells = 4096u;
-static const uint kSslpmSheetBoundsBase = 32u;
+static const uint kSslpmSheetBoundsBase = 100u;
 
 struct PureGiSheetInfo
 {
@@ -50,6 +49,7 @@ Texture2D<float4> gTerminalPos;
 Texture2D<float4> gTerminalNorm;
 Texture2D<uint2>  gTerminalSurf;
 Texture2D<float4> gCameraPath;
+Texture2D<float4> gShadingNorm;
 
 #if HRENDER_FRESNEL_REFLECTION
 Texture2D<float4> gReflPos;
@@ -64,8 +64,11 @@ RWTexture2D<float4> gScreenGiNormInstOut;
 Texture2D<float4>   gScreenGiPosArea;
 Texture2D<float4>   gScreenGiNormInst;
 ByteAddressBuffer   gScreenGiFluxIn;
+ByteAddressBuffer   gScreenGiDirFluxIn;
 Texture2D<float4>   gScreenGiIrradIn;
+Texture2D<float4>   gScreenGiDirIrradIn;
 RWTexture2D<float4> gScreenGiIrradOut;
+RWTexture2D<float4> gScreenGiDirIrradOut;
 
 // 64x64 Disoccluded Sheet GI buffers
 StructuredBuffer<uint> gSheetControl;
@@ -94,8 +97,30 @@ float3 pureGiReadFlux3(ByteAddressBuffer buf, uint cellIdx)
     return all(isfinite(v)) ? max(0.f, v) : 0.f;
 }
 
-float pureGiPairWeight(float3 posP, float3 nP, float radiusP, float3 posQ, float3 nQ)
+float4 pureGiReadDirFlux4(ByteAddressBuffer buf, uint cellIdx)
 {
+    uint4 bits = buf.Load4(cellIdx * 16u);
+    float4 v = asfloat(bits);
+    return all(isfinite(v)) ? v : 0.f;
+}
+
+float pureGiPairWeight(float3 posP, float3 nP, uint instFlagP, float radiusP, float3 posQ, float3 nQ, uint instFlagQ)
+{
+    bool folP = (instFlagP & 0x80000000u) != 0u;
+    bool folQ = (instFlagQ & 0x80000000u) != 0u;
+    uint idP = instFlagP & 0x7FFFFFFFu;
+    uint idQ = instFlagQ & 0x7FFFFFFFu;
+
+    if (folP && folQ && idP != 0u && idP == idQ)
+    {
+        float nd = dot(nP, nQ);
+        if (nd <= 0.35f) return 0.f;
+        float dLen = distance(posQ, posP);
+        float sigmaF = min(max(1.6f * radiusP, 0.025f), 0.055f);
+        float wDist = exp(-(dLen * dLen) / (2.f * sigmaF * sigmaF));
+        return wDist * pow(saturate(nd), 3.f);
+    }
+
     float ndot = dot(nP, nQ);
     if (ndot <= 0.25f) return 0.f;
     float wNorm = pow(saturate(ndot), 16.f);
@@ -119,6 +144,7 @@ void csInitScreenGiGrid(uint3 id : SV_DispatchThreadID)
     float3 repPos = 0.f;
     float3 repNorm = float3(0.f, 1.f, 0.f);
     uint repInst = 0u;
+    bool repFol = false;
     float repFoot = 0.01f;
 
     [unroll] for (uint ky = 0u; ky < 2u; ++ky)
@@ -130,10 +156,12 @@ void csInitScreenGiGrid(uint3 id : SV_DispatchThreadID)
             float leafA = gSslpmLeafArea[px.y * gScreenDim.x + px.x];
             if (!found && n4.w > 0.f && leafA > 1e-16f)
             {
+                uint2 s2 = gReceiverSurf[px];
                 repPos = gReceiverPos[px].xyz;
                 repNorm = normalize(n4.xyz);
                 repFoot = n4.w;
-                repInst = gReceiverSurf[px].x;
+                repInst = s2.x;
+                repFol = (s2.y & 0x80000000u) != 0u;
                 found = true;
             }
         }
@@ -159,14 +187,28 @@ void csInitScreenGiGrid(uint3 id : SV_DispatchThreadID)
             float4 n4 = gReceiverNorm[px];
             float leafA = gSslpmLeafArea[px.y * gScreenDim.x + px.x];
             if (!(n4.w > 0.f) || !(leafA > 1e-16f)) continue;
+            uint2 s2 = gReceiverSurf[px];
             float3 n = normalize(n4.xyz);
             float3 p = gReceiverPos[px].xyz;
-            float ndot = dot(n, repNorm);
-            if (ndot < 0.70f) continue;
-            float3 d = p - repPos;
-            float dLen = length(d);
-            float sinHalf = sqrt(max(0.f, 0.5f * (1.f - min(1.f, ndot))));
-            if (abs(dot(d, repNorm)) <= 1.25f * dLen * sinHalf + max(2.5f * repFoot, 0.01f))
+
+            bool accept = false;
+            if (repFol && s2.x == repInst)
+            {
+                accept = distance(p, repPos) <= max(3.0f * repFoot, 0.09f) && dot(n, repNorm) >= 0.30f;
+            }
+            else
+            {
+                float ndot = dot(n, repNorm);
+                if (ndot >= 0.70f)
+                {
+                    float3 d = p - repPos;
+                    float dLen = length(d);
+                    float sinHalf = sqrt(max(0.f, 0.5f * (1.f - min(1.f, ndot))));
+                    accept = abs(dot(d, repNorm)) <= 1.25f * dLen * sinHalf + max(2.5f * repFoot, 0.01f);
+                }
+            }
+
+            if (accept)
             {
                 areaSum += leafA;
                 posSum += p;
@@ -178,8 +220,10 @@ void csInitScreenGiGrid(uint3 id : SV_DispatchThreadID)
 
     if (wCnt > 0.f && areaSum > 1e-16f)
     {
+        uint packedInst = (repInst + 1u) | (repFol ? 0x80000000u : 0u);
+        float3 nAvg = dot(normSum, normSum) > 1e-12f ? normalize(normSum) : repNorm;
         gScreenGiPosAreaOut[id.xy] = float4(posSum / wCnt, areaSum);
-        gScreenGiNormInstOut[id.xy] = float4(normalize(normSum), asfloat(repInst + 1u));
+        gScreenGiNormInstOut[id.xy] = float4(nAvg, asfloat(packedInst));
     }
     else
     {
@@ -196,44 +240,23 @@ void csResolveScreenGi(uint3 id : SV_DispatchThreadID)
     if (!(pa.w > 1e-16f))
     {
         gScreenGiIrradOut[id.xy] = 0.f;
+        gScreenGiDirIrradOut[id.xy] = 0.f;
         return;
     }
 
+    float camDist = max(length(pa.xyz - gCameraPos), 0.12f);
+    float pxSide = max(gPixelWorldScale, 5e-4f) * camDist;
+    float effArea = max(pa.w, max(pxSide * pxSide, 1e-7f));
+
     uint selfIdx = id.y * gGiDim.x + id.x;
-    float3 selfE = pureGiReadFlux3(gScreenGiFluxIn, selfIdx) / pa.w;
-    float3 nP = gScreenGiNormInst[id.xy].xyz;
-    float tileR = sqrt(pa.w);
+    float3 selfE = pureGiReadFlux3(gScreenGiFluxIn, selfIdx) / effArea;
+    if (!all(isfinite(selfE))) selfE = 0.f;
 
-    // Firefly outlier suppression relative to compatible 3x3 local support
-    float lumSum = 0.f;
-    uint validCnt = 0u;
-    [unroll] for (int dy = -1; dy <= 1; ++dy)
-    {
-        [unroll] for (int dx = -1; dx <= 1; ++dx)
-        {
-            if (dx == 0 && dy == 0) continue;
-            int2 q = int2(id.xy) + int2(dx, dy);
-            if (any(q < 0) || any(q >= int2(gGiDim))) continue;
-            float4 qa = gScreenGiPosArea[q];
-            if (!(qa.w > 1e-16f)) continue;
-            float3 nQ = gScreenGiNormInst[q].xyz;
-            if (pureGiPairWeight(pa.xyz, nP, tileR * 1.5f, qa.xyz, nQ) > 0.25f)
-            {
-                float3 qE = pureGiReadFlux3(gScreenGiFluxIn, uint(q.y) * gGiDim.x + uint(q.x)) / qa.w;
-                lumSum += pureGiLum(qE);
-                ++validCnt;
-            }
-        }
-    }
-    if (validCnt >= 3u)
-    {
-        float selfLum = pureGiLum(selfE);
-        float capLum = max((lumSum / float(validCnt)) * 8.f, 1.5f);
-        if (selfLum > capLum && selfLum > 1e-6f)
-            selfE *= (capLum / selfLum);
-    }
+    float4 dirF = pureGiReadDirFlux4(gScreenGiDirFluxIn, selfIdx);
+    float3 avgWi = (dirF.w > 1e-10f) ? clamp(dirF.xyz / dirF.w, -1.f, 1.f) : 0.f;
 
-    gScreenGiIrradOut[id.xy] = float4(selfE, 1.f);
+    gScreenGiIrradOut[id.xy] = float4(max(0.f, selfE), effArea);
+    gScreenGiDirIrradOut[id.xy] = float4(avgWi, dirF.w > 1e-10f ? 1.f : 0.f);
 }
 
 [numthreads(8, 8, 1)]
@@ -244,16 +267,21 @@ void csAtrousScreenGi(uint3 id : SV_DispatchThreadID)
     if (!(pa.w > 1e-16f))
     {
         gScreenGiIrradOut[id.xy] = 0.f;
+        gScreenGiDirIrradOut[id.xy] = 0.f;
         return;
     }
 
     float3 posP = pa.xyz;
-    float3 nP = gScreenGiNormInst[id.xy].xyz;
+    float4 niP = gScreenGiNormInst[id.xy];
+    float3 nP = niP.xyz;
+    uint instP = asuint(niP.w);
     float radiusP = sqrt(pa.w) * float(gAtrousStep);
 
     static const float kw[3] = { 0.25f, 0.5f, 0.25f };
-    float3 sumE = 0.f;
-    float wSum = 0.f;
+    float3 sumFlux = 0.f;
+    float sumArea = 0.f;
+    float3 sumDir = 0.f;
+    float sumDirLum = 0.f;
 
     [unroll] for (int dy = -1; dy <= 1; ++dy)
     {
@@ -264,17 +292,37 @@ void csAtrousScreenGi(uint3 id : SV_DispatchThreadID)
             float4 qa = gScreenGiPosArea[q];
             if (!(qa.w > 1e-16f)) continue;
             float4 qIrrad = gScreenGiIrradIn[q];
-            if (!(qIrrad.a > 0.f)) continue;
+            if (!(qIrrad.a > 1e-16f)) continue;
 
+            float4 niQ = gScreenGiNormInst[q];
             float wSpatial = kw[dx + 1] * kw[dy + 1];
-            float wEdge = (dx == 0 && dy == 0) ? 1.f : pureGiPairWeight(posP, nP, radiusP, qa.xyz, gScreenGiNormInst[q].xyz);
+            float wEdge = (dx == 0 && dy == 0) ? 1.f : pureGiPairWeight(posP, nP, instP, radiusP, qa.xyz, niQ.xyz, asuint(niQ.w));
             float w = wSpatial * wEdge;
-            sumE += w * qIrrad.rgb;
-            wSum += w;
+            float wArea = w * qIrrad.a;
+            float3 qFlx = wArea * qIrrad.rgb;
+            sumFlux += qFlx;
+            sumArea += wArea;
+
+            float4 qDir = gScreenGiDirIrradIn[q];
+            float qLum = pureGiLum(qFlx);
+            if (qDir.w > 0.f && qLum > 1e-12f)
+            {
+                sumDir += qDir.xyz * qLum;
+                sumDirLum += qLum;
+            }
         }
     }
 
-    gScreenGiIrradOut[id.xy] = float4(wSum > 1e-6f ? (sumE / wSum) : 0.f, 1.f);
+    if (!(sumArea > 1e-16f))
+    {
+        gScreenGiIrradOut[id.xy] = 0.f;
+        gScreenGiDirIrradOut[id.xy] = 0.f;
+        return;
+    }
+
+    gScreenGiIrradOut[id.xy] = float4(sumFlux / sumArea, sumArea);
+    float3 outWi = (sumDirLum > 1e-12f) ? clamp(sumDir / sumDirLum, -1.f, 1.f) : 0.f;
+    gScreenGiDirIrradOut[id.xy] = float4(outWi, sumDirLum > 1e-12f ? 1.f : 0.f);
 }
 
 [numthreads(8, 8, 1)]
@@ -285,7 +333,6 @@ void csResolveSheetGi(uint3 id : SV_DispatchThreadID)
 
     PureGiSheetInfo sh = gSheets[s];
     uint b = kSslpmSheetBoundsBase + s * 4u;
-    // Unpadded physical surface bounds prevent halo darkening outside box/wall edges!
     float uMinRaw = pureGiUnorderedFloat(gSheetControl[b + 0u]);
     float uMaxRaw = pureGiUnorderedFloat(gSheetControl[b + 1u]);
     float vMinRaw = pureGiUnorderedFloat(gSheetControl[b + 2u]);
@@ -364,8 +411,9 @@ bool pureGiSampleSheet(float3 posW, float3 normT, uint ownerT, out float3 sheetE
     return false;
 }
 
-float3 pureGiSampleScreen(float3 posW, float3 normT, bool isPrimary, out float trustOut)
+float3 pureGiSampleScreen(float3 posW, float3 normT, uint instFlagT, bool isPrimary, out float3 avgWiOut, out float trustOut)
 {
+    avgWiOut = 0.f;
     trustOut = 0.f;
     float4 proj = mul(gViewProj, float4(posW, 1.f));
     if (!all(isfinite(proj)) || proj.w <= 1e-5f) return 0.f;
@@ -383,7 +431,9 @@ float3 pureGiSampleScreen(float3 posW, float3 normT, bool isPrimary, out float t
     float2 f = clamp(g - float2(b), 0.f, 1.f);
 
     float3 sumE = 0.f;
+    float3 sumWi = 0.f;
     float wSum = 0.f;
+    float wWiSum = 0.f;
     float matchWeight = 0.f;
     [unroll] for (uint k = 0u; k < 4u; ++k)
     {
@@ -393,19 +443,25 @@ float3 pureGiSampleScreen(float3 posW, float3 normT, bool isPrimary, out float t
         float4 qIr = gScreenGiIrradIn[q];
         if (qa.w > 1e-16f && qIr.a > 0.f)
         {
-            float wEdge = pureGiPairWeight(posW, normT, refRadius, qa.xyz, gScreenGiNormInst[q].xyz);
+            float4 niQ = gScreenGiNormInst[q];
+            float wEdge = pureGiPairWeight(posW, normT, instFlagT, refRadius, qa.xyz, niQ.xyz, asuint(niQ.w));
             if (wEdge > 0.05f)
             {
                 float w = wBilin * wEdge;
                 sumE += w * qIr.rgb;
                 wSum += w;
+                float4 qDir = gScreenGiDirIrradIn[q];
+                if (qDir.w > 0.f)
+                {
+                    sumWi += w * qDir.xyz;
+                    wWiSum += w;
+                }
                 matchWeight += wBilin * saturate(wEdge * 1.5f);
             }
         }
     }
 
-    // 3x3 fallback for thin 1px primary silhouettes ONLY
-    if (isPrimary && wSum <= 1e-5f)
+    if (wSum <= 1e-5f)
     {
         int2 c = clamp(int2(uv * float2(gGiDim)), int2(0), int2(gGiDim) - 1);
         [unroll] for (int dy = -1; dy <= 1; ++dy)
@@ -417,11 +473,18 @@ float3 pureGiSampleScreen(float3 posW, float3 normT, bool isPrimary, out float t
                 float4 qIr = gScreenGiIrradIn[q];
                 if (qa.w > 1e-16f && qIr.a > 0.f)
                 {
-                    float wEdge = pureGiPairWeight(posW, normT, refRadius * 1.5f, qa.xyz, gScreenGiNormInst[q].xyz);
+                    float4 niQ = gScreenGiNormInst[q];
+                    float wEdge = pureGiPairWeight(posW, normT, instFlagT, refRadius * 1.6f, qa.xyz, niQ.xyz, asuint(niQ.w));
                     if (wEdge > 0.05f)
                     {
                         sumE += wEdge * qIr.rgb;
                         wSum += wEdge;
+                        float4 qDir = gScreenGiDirIrradIn[q];
+                        if (qDir.w > 0.f)
+                        {
+                            sumWi += wEdge * qDir.xyz;
+                            wWiSum += wEdge;
+                        }
                         matchWeight = max(matchWeight, 0.5f * wEdge);
                     }
                 }
@@ -430,21 +493,68 @@ float3 pureGiSampleScreen(float3 posW, float3 normT, bool isPrimary, out float t
     }
 
     if (wSum <= 1e-5f) return 0.f;
+    if (wWiSum > 1e-5f) avgWiOut = sumWi / wWiSum;
     float edgeFade = min(min(uv.x, 1.f - uv.x) * float(gScreenDim.x), min(uv.y, 1.f - uv.y) * float(gScreenDim.y));
     trustOut = saturate(matchWeight) * saturate((edgeFade - 1.f) / 8.f);
     return max(0.f, sumE / wSum);
 }
 
-float3 pureGiResolvePoint(float3 posW, float3 normT, uint ownerT, bool isPrimary)
+// Smooth local room ambient fallback ONLY for curved/non-sheet disoccluded objects behind glass (prevents 0.0 black holes)
+float3 pureGiSampleAmbientFallback(float3 posW, float3 normT)
 {
-    if (!isPrimary)
+    float4 proj = mul(gViewProj, float4(posW, 1.f));
+    float2 uv = (all(isfinite(proj)) && proj.w > 1e-5f)
+        ? clamp((proj.xy / proj.w) * float2(0.5f, -0.5f) + 0.5f, 0.01f, 0.99f)
+        : float2(0.5f, 0.5f);
+    int2 c = clamp(int2(uv * float2(gGiDim)), int2(0), int2(gGiDim) - 1);
+    float3 sumE = 0.f;
+    float wSum = 0.f;
+    [unroll] for (int dy = -2; dy <= 2; ++dy)
+    {
+        [unroll] for (int dx = -2; dx <= 2; ++dx)
+        {
+            int2 q = clamp(c + int2(dx, dy) * 6, int2(0), int2(gGiDim) - 1);
+            float4 qa = gScreenGiPosArea[q];
+            float4 qIr = gScreenGiIrradIn[q];
+            if (qa.w > 1e-16f && qIr.a > 0.f)
+            {
+                float3 nQ = gScreenGiNormInst[q].xyz;
+                float d = distance(qa.xyz, posW);
+                float w = (0.35f + 0.65f * saturate(dot(normT, nQ))) * exp(-(d * d) / (2.f * 2.5f * 2.5f));
+                sumE += w * qIr.rgb;
+                wSum += w;
+            }
+        }
+    }
+    return (wSum > 1e-6f) ? max(0.f, sumE / wSum) : 0.f;
+}
+
+float3 pureGiResolvePoint(float3 posW, float3 normT, uint2 surfT, bool isPrimary, out float3 avgWiOut)
+{
+    avgWiOut = 0.f;
+    uint ownerT = surfT.x;
+    bool isFol = (surfT.y & 0x80000000u) != 0u;
+    uint instFlagT = (ownerT + 1u) | (isFol ? 0x80000000u : 0u);
+
+    float trust = 0.f;
+    float3 screenE = pureGiSampleScreen(posW, normT, instFlagT, isPrimary, avgWiOut, trust);
+    if (isPrimary || trust >= 0.999f)
+        return screenE;
+
+    float3 finalE = screenE;
+    bool hasSheet = false;
+    if (!isFol)
     {
         float3 sheetE;
         if (pureGiSampleSheet(posW, normT, ownerT, sheetE))
-            return sheetE;
+        {
+            hasSheet = true;
+            finalE = (trust > 0.f) ? lerp(sheetE, screenE, trust) : sheetE;
+        }
     }
-    float trust = 0.f;
-    return pureGiSampleScreen(posW, normT, isPrimary, trust);
+    if (!hasSheet && trust <= 1e-4f)
+        finalE = pureGiSampleAmbientFallback(posW, normT);
+    return max(0.f, finalE);
 }
 
 [numthreads(8, 8, 1)]
@@ -457,8 +567,9 @@ void csUpsamplePureGi(uint3 id : SV_DispatchThreadID)
     {
         float4 rPos = gReflPos[id.xy];
         float4 rNorm = gReflNorm[id.xy];
+        float3 dummyWi;
         if (rPos.w > 0.5f && rNorm.w > 0.f && all(isfinite(rPos.xyz)) && all(isfinite(rNorm.xyz)))
-            gReflIndirectOut[id.xy] = float4(pureGiResolvePoint(rPos.xyz, normalize(rNorm.xyz), gReflSurf[id.xy].x, false), 1.f);
+            gReflIndirectOut[id.xy] = float4(pureGiResolvePoint(rPos.xyz, normalize(rNorm.xyz), gReflSurf[id.xy], false, dummyWi), 1.f);
         else
             gReflIndirectOut[id.xy] = 0.f;
     }
@@ -468,11 +579,56 @@ void csUpsamplePureGi(uint3 id : SV_DispatchThreadID)
     float4 norm4 = gTerminalNorm[id.xy];
     if (pos4.w <= 0.5f || norm4.w <= 0.f || !all(isfinite(pos4.xyz)) || !all(isfinite(norm4.xyz)))
     {
-        gPureIndirectOut[id.xy] = 0.f;
+        // If a ray entered curved indoor glass (pathLength >= 3) and escaped through an unmodeled window gap or hit max internal bounces,
+        // supply smooth local room ambient irradiance in alpha=0.5 mode when surrounded by indoor geometry so PostProcess avoids 0.0 void pinholes.
+        if (gCameraPath[id.xy].x >= 2.5f)
+        {
+            float2 uvPx = (float2(id.xy) + 0.5f) / float2(gScreenDim);
+            int2 c = clamp(int2(uvPx * float2(gGiDim)), int2(0), int2(gGiDim) - 1);
+            float3 amb = 0.f; float wA = 0.f;
+            [unroll] for (int dy = -2; dy <= 2; ++dy)
+            {
+                [unroll] for (int dx = -2; dx <= 2; ++dx)
+                {
+                    int2 q = clamp(c + int2(dx, dy) * 8, int2(0), int2(gGiDim) - 1);
+                    float4 qIr = gScreenGiIrradIn[q];
+                    if (qIr.a > 0.f) { amb += qIr.rgb; wA += 1.f; }
+                }
+            }
+            gPureIndirectOut[id.xy] = (wA >= 18.f) ? float4(max(0.f, amb / wA) * 0.28f, 0.5f) : float4(0.f);
+        }
+        else
+        {
+            gPureIndirectOut[id.xy] = 0.f;
+        }
         return;
     }
 
+    uint2 surf2 = gTerminalSurf[id.xy];
+    bool isFoliage = (surf2.y & 0x80000000u) != 0u;
     bool isPrimary = gCameraPath[id.xy].x < 1.5f;
-    float3 irrad = pureGiResolvePoint(pos4.xyz, normalize(norm4.xyz), gTerminalSurf[id.xy].x, isPrimary);
+    float3 geoN = normalize(norm4.xyz);
+    float3 avgWi = 0.f;
+    float3 irrad = pureGiResolvePoint(pos4.xyz, geoN, surf2, isPrimary, avgWi);
+
+    // SH1 (ZH1) normal-map directional indirect relief: restores 4K normal-map depth on cobblestones, plaster & carvings
+    // while reducing identically to 1.0 when shadingNormal == geometricNormal (e.g. Waterbox).
+    if (isPrimary && !isFoliage && any(irrad > 1e-5f))
+    {
+        float3 shadeN = gShadingNorm[id.xy].xyz;
+        float sLen = length(shadeN);
+        float wiLen = length(avgWi);
+        if (sLen > 0.5f && wiLen > 0.06f && all(isfinite(shadeN)))
+        {
+            shadeN /= sLen;
+            float3 wiDir = avgWi / wiLen;
+            float dirality = saturate(wiLen * 1.25f);
+            float shShade = max(0.10f, 0.5f + 0.5f * dirality * dot(shadeN, wiDir));
+            float shGeo   = max(0.22f, 0.5f + 0.5f * dirality * dot(geoN,   wiDir));
+            float ratio   = clamp(shShade / shGeo, 0.42f, 1.65f);
+            irrad *= ratio;
+        }
+    }
+
     gPureIndirectOut[id.xy] = float4(irrad, 1.f);
 }

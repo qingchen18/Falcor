@@ -26,6 +26,7 @@ struct PureGiSheetInfo
 Texture2D<float4> gScreenGiPosArea;
 Texture2D<float4> gScreenGiNormInst;
 RWByteAddressBuffer gScreenGiFlux;
+RWByteAddressBuffer gScreenGiDirFlux;
 StructuredBuffer<uint> gPureGiSheetControl;
 StructuredBuffer<PureGiSheetInfo> gPureGiSheets;
 RWByteAddressBuffer gSheetGiFlux;
@@ -51,19 +52,54 @@ void pureGiAtomicAdd3(RWByteAddressBuffer buf, uint byteAddr, float3 val)
     }
 }
 
-bool pureGiMatchScreenCell(int2 q, uint2 giDim, float3 posW, float3 normW, out float dist2)
+void pureGiAtomicAddSigned4(RWByteAddressBuffer buf, uint byteAddr, float4 val)
+{
+    if (!all(isfinite(val))) return;
+    [unroll] for (uint c = 0u; c < 4u; ++c)
+    {
+        float v = val[c];
+        if (abs(v) <= 1e-12f) continue;
+        uint a = byteAddr + c * 4u;
+#if HRENDER_PURE_SCREEN_GI_NATIVE_ATOMIC
+        buf.InterlockedAddF32(a, v);
+#else
+        uint old = buf.Load(a), expected;
+        do
+        {
+            expected = old;
+            buf.InterlockedCompareExchange(a, expected, asuint(asfloat(expected) + v), old);
+        } while (old != expected);
+#endif
+    }
+}
+
+bool pureGiMatchScreenCell(int2 q, uint2 giDim, float3 posW, float3 normW, uint arrivalInst, out float dist2)
 {
     dist2 = 1e30f;
     if (any(q < 0) || any(q >= int2(giDim))) return false;
     float4 pa = gScreenGiPosArea[q];
     if (!(pa.w > 0.f)) return false;
-    float3 cNorm = gScreenGiNormInst[q].xyz;
-    float ndot = dot(normW, cNorm);
-    if (ndot < 0.65f) return false;
+    float4 ni = gScreenGiNormInst[q];
+    float3 cNorm = ni.xyz;
+    uint packedInst = asuint(ni.w);
+    bool cellFoliage = (packedInst & 0x80000000u) != 0u;
+    uint cellInst = (packedInst & 0x7FFFFFFFu);
 
     float tileR = sqrt(max(pa.w, 1e-10f));
     float3 d = posW - pa.xyz;
     float dLen2 = dot(d, d);
+
+    if (cellFoliage && cellInst == (arrivalInst + 1u))
+    {
+        float folRange = max(3.0f * tileR, 0.09f);
+        if (dLen2 > folRange * folRange || dot(normW, cNorm) < 0.30f) return false;
+        dist2 = dLen2;
+        return true;
+    }
+
+    float ndot = dot(normW, cNorm);
+    if (ndot < 0.65f) return false;
+
     float maxRange = max(3.2f * tileR, 0.045f);
     if (dLen2 > maxRange * maxRange) return false;
 
@@ -76,11 +112,11 @@ bool pureGiMatchScreenCell(int2 q, uint2 giDim, float3 posW, float3 normW, out f
     return true;
 }
 
-void depositPureScreenGI(uint arrivalInst, float3 posW, float3 normW, float3 flux, uint2 giDim, float3 sceneCenter, float4x4 vpMat)
+void depositPureScreenGI(uint arrivalInst, float3 posW, float3 normW, float3 incomingWi, float3 flux, uint2 giDim, float3 sceneCenter, float4x4 vpMat)
 {
     if (!all(isfinite(flux)) || all(flux <= 0.f)) return;
 
-    // 1. Primary 1/2-res Screen Receiver Grid deposit (with 2x2 silhouette fallback)
+    // 1. Primary 1/2-res Screen Receiver Grid deposit (RGB flux + SH1 incident direction moment)
     float4 proj = mul(vpMat, float4(posW, 1.f));
     if (all(isfinite(proj)) && proj.w > 0.f)
     {
@@ -90,10 +126,17 @@ void depositPureScreenGI(uint arrivalInst, float3 posW, float3 normW, float3 flu
         {
             int2 cCenter = int2(uv * float2(giDim));
             float d2Best = 1e30f;
-            if (pureGiMatchScreenCell(cCenter, giDim, posW, normW, d2Best))
+            if (pureGiMatchScreenCell(cCenter, giDim, posW, normW, arrivalInst, d2Best))
             {
-                uint addr = (uint(cCenter.y) * giDim.x + uint(cCenter.x)) * 12u;
-                pureGiAtomicAdd3(gScreenGiFlux, addr, flux);
+                uint cellLinear = uint(cCenter.y) * giDim.x + uint(cCenter.x);
+                pureGiAtomicAdd3(gScreenGiFlux, cellLinear * 12u, flux);
+                float fLum = 0.2126f * flux.r + 0.7152f * flux.g + 0.0722f * flux.b;
+                float wiLen = length(incomingWi);
+                if (fLum > 1e-10f && wiLen > 1e-6f && all(isfinite(incomingWi)))
+                {
+                    float3 wi = incomingWi / wiLen;
+                    pureGiAtomicAddSigned4(gScreenGiDirFlux, cellLinear * 16u, float4(wi * fLum, fLum));
+                }
             }
         }
     }

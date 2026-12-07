@@ -307,6 +307,7 @@ void HRenderApp::configurePipeline(RenderContext* context)
         mpVBuffer->setFresnelReflection(game && mOptions.gameFresnelReflection);
         mpVBuffer->setWriteHitInfo(game && mOptions.gameDecoupledDirect);
         mpVBuffer->setGeneralPbr(game && mOptions.gameGeneralPbr);
+        mpVBuffer->setTemporalJitter(game && mOptions.gameGeneralPbr && mOptions.gameTemporalReuse);
         const bool adaptive = mOptions.renderer == "sspm-adaptive" || mOptions.renderer == "sspm-v6";
         mpVBuffer->setAdaptiveSSPM(adaptive);
         mpVBuffer->setEnhancedReceiverCoverage(mOptions.renderer == "sspm-v6");
@@ -852,12 +853,42 @@ void HRenderApp::onFrameRender(RenderContext* context, const ref<Fbo>& target)
             saveEvidence(frameTarget);shutdown();return;
         }
     }
+    if (!mOptions.videoRawOut.empty() &&
+        mRenderedFrames >= std::max(1u, mOptions.videoStartFrame) &&
+        (!mOptions.videoEndFrame || mRenderedFrames <= mOptions.videoEndFrame))
+    {
+        if (!mFastVideoFp)
+        {
+            const auto outStr = mOptions.videoRawOut.wstring();
+            if (outStr.rfind(L"\\\\.\\pipe\\", 0) != 0 && !mOptions.videoRawOut.parent_path().empty())
+                std::filesystem::create_directories(mOptions.videoRawOut.parent_path());
+            mFastVideoFp = _wfopen(outStr.c_str(), L"wb");
+            require(mFastVideoFp != nullptr, "open --video-raw-out stream");
+            mFastVideoIoBuf.resize(16u * 1024u * 1024u);
+            std::setvbuf(mFastVideoFp, mFastVideoIoBuf.data(), _IOFBF, mFastVideoIoBuf.size());
+        }
+        const auto pixels = context->readTextureSubresource(frameTarget->getColorTexture(0).get(), 0);
+        const size_t expectedBytes = size_t(frameTarget->getWidth()) * size_t(frameTarget->getHeight()) * 4u;
+        require(pixels.size() == expectedBytes, "fast video BGRA8 framebuffer size");
+        const size_t written = std::fwrite(pixels.data(), 1, pixels.size(), mFastVideoFp);
+        require(written == pixels.size(), "write --video-raw-out frame");
+    }
     if (!mOptions.captureDirectory.empty() && std::find(mOptions.captureFrames.begin(), mOptions.captureFrames.end(), mRenderedFrames) != mOptions.captureFrames.end())
         saveEvidence(frameTarget, true);
     if (mOptions.frames && mRenderedFrames >= mOptions.frames)
     {
+        if (mFastVideoFp)
+        {
+            std::fflush(mFastVideoFp);
+            std::fclose(mFastVideoFp);
+            mFastVideoFp = nullptr;
+        }
         mCompleted = true;
-        saveEvidence(frameTarget);
+        if (!mOptions.captureDirectory.empty() || !mOptions.report.empty() ||
+            mOptions.selfTest || mOptions.transportProbe || mOptions.auxiliaryPrecisionProbe || mOptions.asProbe)
+        {
+            saveEvidence(frameTarget);
+        }
         shutdown();
     }
 }
@@ -1839,6 +1870,7 @@ void HRenderApp::onGuiRender(Gui* gui)
         {
             const auto& settings = mpSSPM->getSettings();
             mOptions.giSingleFrame = !settings.temporalReuse;
+            if (mpVBuffer) mpVBuffer->setTemporalJitter(settings.generalPbrGI && settings.temporalReuse);
             mOptions.giRisCandidates = settings.directRisCandidates;
             mOptions.enableGlobal = settings.enableGlobal;
             mOptions.enableCaustic = settings.enableCaustic;
@@ -1965,7 +1997,16 @@ void HRenderApp::onGuiRender(Gui* gui)
 }
 bool HRenderApp::onKeyEvent(const KeyboardEvent& event) { return mpScene && mpScene->onKeyEvent(event); }
 bool HRenderApp::onMouseEvent(const MouseEvent& event) { return mpScene && mpScene->onMouseEvent(event); }
-void HRenderApp::onShutdown() { if (!mCompleted && !mOptions.report.empty()) saveEvidence(getTargetFbo()); }
+void HRenderApp::onShutdown()
+{
+    if (mFastVideoFp)
+    {
+        std::fflush(mFastVideoFp);
+        std::fclose(mFastVideoFp);
+        mFastVideoFp = nullptr;
+    }
+    if (!mCompleted && !mOptions.report.empty()) saveEvidence(getTargetFbo());
+}
 } // namespace hrender
 
 int runMain(int argc, char** argv)
@@ -2047,6 +2088,9 @@ int runMain(int argc, char** argv)
     args::ValueFlag<uint32_t> gameSurfaceBoundary(parser,"boundary","0 C1, 1 strict, 2 C2, 3 V1 charts, 4 narrow chart detail, 5 all-component scale experiment, 6 near-field support control, 7 guided near-field photons.",{"game-surface-boundary"},0u);
     args::ValueFlag<std::string> gameEvidenceSeeds(parser,"seeds","Headless quality diagnostics: independent photon seeds, reset sample index each frame.",{"game-evidence-seeds"});
     args::ValueFlag<std::string> videoPipe(parser,"pipe","Stream an eight-second dolly to a Windows named pipe.",{"dolly-video-pipe"});
+    args::ValueFlag<std::string> videoRawOut(parser,"path","Fast BGRA8 framebuffer stream output (file or Windows named pipe; bypasses per-frame EXR/PNG/JSON overhead).",{"video-raw-out"});
+    args::ValueFlag<uint32_t> videoStartFrame(parser,"frame","First 1-based frame written to --video-raw-out (default 1).",{"video-start-frame"},1u);
+    args::ValueFlag<uint32_t> videoEndFrame(parser,"frame","Last 1-based frame written to --video-raw-out (0 = up to --frames).",{"video-end-frame"},0u);
     args::ValueFlag<uint32_t> dollyMotion(parser,"motion","0 cosine dolly, 1 translation with stops, 2 yaw with stops.",{"dolly-motion-mode"},0u);
     args::ValueFlag<uint32_t> gameIndirectRadius(parser,"pixels","Indirect Global support radius 3..7.",{"game-indirect-radius"},7u);
     args::Flag asProbe(parser, "", "Run the independent photon acceleration-structure GPU probe.", {"as-probe"});
@@ -2254,6 +2298,15 @@ int runMain(int argc, char** argv)
             config.windowDesc.width!=1920u || config.windowDesc.height!=1080u)
             throw std::invalid_argument("Dolly recording requires sspm-game, sspm-gi or fixed-budget SSPM, 1920x1080 and a Windows named pipe.");
         options.videoPipe=pipe;
+    }
+    if (videoRawOut)
+    {
+        const auto rawStr = args::get(videoRawOut);
+        options.videoRawOut = (rawStr.rfind("\\\\.\\pipe\\", 0) == 0u)
+            ? std::filesystem::path(rawStr)
+            : std::filesystem::absolute(rawStr);
+        options.videoStartFrame = std::max(1u, args::get(videoStartFrame));
+        options.videoEndFrame = args::get(videoEndFrame);
     }
     options.dollyMotion=args::get(dollyMotion);
     if(options.dollyMotion>2u || (bool(dollyMotion) && !videoPipe))

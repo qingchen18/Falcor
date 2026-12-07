@@ -500,7 +500,17 @@ void main(uint3 id : SV_DispatchThreadID)
         if (all(isfinite(rContrib))) reflRadiance = max(0.f, rContrib);
     }
 #endif
-    color += reflRadiance + gEmissive[id.xy].rgb;
+    float3 glassMissFill = 0.f;
+#if HRENDER_PURE_SCREEN_GI
+    // Fill indoor open-window / max-bounce glass refraction misses (where scene has no envMap and gEmissive==0) with soft room ambient instead of 0.0 black holes
+    if (position.w <= 0.5f && gCameraPath[id.xy].x >= 2.5f && all(gEmissive[id.xy].rgb <= 1e-5f))
+    {
+        float4 amb4 = gPureIndirect[id.xy];
+        if (amb4.a > 0.f && all(isfinite(amb4.rgb)))
+            glassMissFill = amb4.rgb * (1.f / 3.14159265358979323846f) * clamp(gThp[id.xy].rgb, 0.12f, 1.f);
+    }
+#endif
+    color += reflRadiance + gEmissive[id.xy].rgb + glassMissFill;
 #if HRENDER_SURFACE_BOUNDARY
     // 仅诊断 alpha 保存几何状态；RGB 是本帧辐亮度，不读取历史或邻域最终颜色。
     gPhotonImage[id.xy] = float4(all(isfinite(color)) ? color : float3(0.f), float(status));
@@ -524,8 +534,8 @@ void main(uint3 id : SV_DispatchThreadID)
 #endif
         float3 radiance=valid ? albedoDepth.rgb*flux.rgb*weight : float3(0.f);
         float3 directTerm=valid ? rawDirect : float3(0.f);
-        if (gWeightedCamera!=0u) radiance=(radiance+directTerm)*gThp[id.xy].rgb+reflRadiance+gEmissive[id.xy].rgb;
-        else radiance += directTerm + reflRadiance;
+        if (gWeightedCamera!=0u) radiance=(radiance+directTerm)*gThp[id.xy].rgb+reflRadiance+gEmissive[id.xy].rgb+glassMissFill;
+        else radiance += directTerm + reflRadiance + glassMissFill;
         finalOutput[id.xy]=float4(radiance,1.f);
     }
 }

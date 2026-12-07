@@ -1512,7 +1512,7 @@ void rayGen()
 #if HRENDER_PURE_SCREEN_GI
             if (!wasSpecular && gEnableGlobal && globalSelected)
             {
-                depositPureScreenGI(data.diffuseHit - 1u, data.origin, data.normal, photonFlux / gGlobalRejection,
+                depositPureScreenGI(data.diffuseHit - 1u, data.origin, data.normal, -ray.Direction, photonFlux / gGlobalRejection,
                     gGiDim, gPureGiSceneCenter, viewProjMat);
                 storedPlanarGlobal = true;
             }

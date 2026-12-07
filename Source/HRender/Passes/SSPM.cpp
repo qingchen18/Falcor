@@ -225,7 +225,10 @@ void SSPM::setSettings(const Settings& settings)
         ((mSettings.rouletteMode == 5u) != (settings.rouletteMode == 5u)) ||
         mSettings.samplingMode != settings.samplingMode || mSettings.rejectionProbability != settings.rejectionProbability;
     mTemporalHistoryValid = false;
+    mFinalTaaHistoryValid = false;
+    mDiHistoryValid = false;
     mGuideHistoryValid = false;
+    mQuotaFocusValid = false;
     mSettings = settings;
     mPhotonPrefixReady = false;
     if (mSettings.gameMode)
@@ -299,12 +302,16 @@ void SSPM::setScene(const ref<Scene>& scene)
     mpGenerateProgram.reset();
     mpGenerateVars.reset();
     mpDirectLighting.reset();
+    mpDirectSpatialShade.reset();
     mpEnvMapSampler.reset();
     mpEmissiveSampler.reset();
     mpBoundaryGeometryCache.reset();
     mPhotonPrefixReady = false;
     mTemporalHistoryValid = false;
+    mFinalTaaHistoryValid = false;
+    mDiHistoryValid = false;
     mGuideHistoryValid = false;
+    mQuotaFocusValid = false;
     mStaticPhotonOrdinal = 0u;
     mPrevViewProjValid = false;
     mPendingSceneUpdates = IScene::UpdateFlags::None;
@@ -323,6 +330,8 @@ void SSPM::refresh()
 void SSPM::resize(uint32_t width, uint32_t height)
 {
     mTemporalHistoryValid = false;
+    mFinalTaaHistoryValid = false;
+    mDiHistoryValid = false;
     mPrevViewProjValid = false;
     if (width && height && mpResources) createScreenBuffer();
     refresh();
@@ -364,6 +373,26 @@ void SSPM::updateSurfaceResources()
     mpResources->updateTextureSize("sspmDirectRadiance", useDecoupledDirect ? -1 : 1, useDecoupledDirect ? -1 : 1);
     mpResources->updateTextureSize("sspmReflDirectIrrad", (useDecoupledDirect && mSettings.fresnelReflection) ? -1 : 1,
                                    (useDecoupledDirect && mSettings.fresnelReflection) ? -1 : 1);
+    if (useDecoupledDirect)
+    {
+        if (any(size != mDiReservoirDim) || !mpDiReservoirs[0] || !mpDiMidReservoirs)
+        {
+            mDiReservoirDim = size;
+            mDiHistoryValid = false;
+            const uint32_t pxCount = size.x * size.y;
+            for (uint32_t i = 0u; i < 2u; ++i)
+                mpDiReservoirs[i] = mpResources->createStructuredBuffer(32u, pxCount);
+            mpDiMidReservoirs = mpResources->createStructuredBuffer(32u, pxCount);
+        }
+    }
+    else
+    {
+        mpDiReservoirs[0].reset();
+        mpDiReservoirs[1].reset();
+        mpDiMidReservoirs.reset();
+        mDiReservoirDim = {0, 0};
+        mDiHistoryValid = false;
+    }
     const bool usePureGi = mSettings.gameMode && mSettings.pureScreenGI;
     mpResources->updateTextureSize("sspmPureIndirect", usePureGi ? -1 : 1, usePureGi ? -1 : 1);
     mpResources->updateTextureSize("sspmReflIndirect", (usePureGi && mSettings.fresnelReflection) ? -1 : 1,
@@ -378,17 +407,21 @@ void SSPM::updateSurfaceResources()
             const auto texFlags = ResourceBindFlags::ShaderResource | ResourceBindFlags::UnorderedAccess;
             mpScreenGiPosArea  = device->createTexture2D(giDim.x, giDim.y, ResourceFormat::RGBA32Float, 1, 1, nullptr, texFlags);
             mpScreenGiNormInst = device->createTexture2D(giDim.x, giDim.y, ResourceFormat::RGBA32Float, 1, 1, nullptr, texFlags);
-            mpScreenGiPing     = device->createTexture2D(giDim.x, giDim.y, ResourceFormat::RGBA16Float, 1, 1, nullptr, texFlags);
-            mpScreenGiPong     = device->createTexture2D(giDim.x, giDim.y, ResourceFormat::RGBA16Float, 1, 1, nullptr, texFlags);
+            mpScreenGiPing     = device->createTexture2D(giDim.x, giDim.y, ResourceFormat::RGBA32Float, 1, 1, nullptr, texFlags);
+            mpScreenGiPong     = device->createTexture2D(giDim.x, giDim.y, ResourceFormat::RGBA32Float, 1, 1, nullptr, texFlags);
+            mpScreenGiDirPing  = device->createTexture2D(giDim.x, giDim.y, ResourceFormat::RGBA16Float, 1, 1, nullptr, texFlags);
+            mpScreenGiDirPong  = device->createTexture2D(giDim.x, giDim.y, ResourceFormat::RGBA16Float, 1, 1, nullptr, texFlags);
             mpScreenGiFlux     = mpResources->createBuffer(size_t(giDim.x) * giDim.y * 12u);
-            mpSheetGiFlux      = mpResources->createBuffer(24u * 4096u * 12u);
-            mpSheetGiIrrad     = mpResources->createStructuredBuffer(16u, 24u * 4096u);
+            mpScreenGiDirFlux  = mpResources->createBuffer(size_t(giDim.x) * giDim.y * 16u);
+            mpSheetGiFlux      = mpResources->createBuffer(48u * 4096u * 12u);
+            mpSheetGiIrrad     = mpResources->createStructuredBuffer(16u, 48u * 4096u);
         }
     }
     else
     {
         mpScreenGiPosArea.reset(); mpScreenGiNormInst.reset(); mpScreenGiPing.reset(); mpScreenGiPong.reset();
-        mpScreenGiFlux.reset(); mpSheetGiFlux.reset(); mpSheetGiIrrad.reset();
+        mpScreenGiDirPing.reset(); mpScreenGiDirPong.reset();
+        mpScreenGiFlux.reset(); mpScreenGiDirFlux.reset(); mpSheetGiFlux.reset(); mpSheetGiIrrad.reset();
         mPureGiDim = {0, 0};
     }
     const bool useTemporal = mSettings.gameMode && mSettings.temporalReuse;
@@ -398,10 +431,13 @@ void SSPM::updateSurfaceResources()
         {
             mTemporalDim = size;
             mTemporalHistoryValid = false;
+            mFinalTaaHistoryValid = false;
             auto device = mpResources->getDevice();
             const auto texFlags = ResourceBindFlags::ShaderResource | ResourceBindFlags::UnorderedAccess;
+            mpFinalTaaInput = device->createTexture2D(size.x, size.y, ResourceFormat::RGBA32Float, 1, 1, nullptr, texFlags);
             for (uint32_t i = 0; i < 2u; ++i)
             {
+                mpFinalTaaHist[i] = device->createTexture2D(size.x, size.y, ResourceFormat::RGBA32Float, 1, 1, nullptr, texFlags);
                 mpHistPosW[i]     = device->createTexture2D(size.x, size.y, ResourceFormat::RGBA32Float, 1, 1, nullptr, texFlags);
                 mpHistNormInst[i] = device->createTexture2D(size.x, size.y, ResourceFormat::RGBA32Float, 1, 1, nullptr, texFlags);
                 mpHistIndirect[i] = device->createTexture2D(size.x, size.y, ResourceFormat::RGBA32Float, 1, 1, nullptr, texFlags);
@@ -410,31 +446,28 @@ void SSPM::updateSurfaceResources()
                 mpHistRefl[i]     = mSettings.fresnelReflection
                     ? device->createTexture2D(size.x, size.y, ResourceFormat::RGBA32Float, 1, 1, nullptr, texFlags)
                     : nullptr;
-                mpHistReflPos[i]  = mSettings.fresnelReflection
-                    ? device->createTexture2D(size.x, size.y, ResourceFormat::RGBA32Float, 1, 1, nullptr, texFlags)
-                    : nullptr;
             }
         }
-        else if (mSettings.fresnelReflection && (!mpHistRefl[0] || !mpHistReflPos[0]))
+        else if (mSettings.fresnelReflection && !mpHistRefl[0])
         {
             auto device = mpResources->getDevice();
             const auto texFlags = ResourceBindFlags::ShaderResource | ResourceBindFlags::UnorderedAccess;
             for (uint32_t i = 0; i < 2u; ++i)
-            {
-                mpHistRefl[i]    = device->createTexture2D(size.x, size.y, ResourceFormat::RGBA32Float, 1, 1, nullptr, texFlags);
-                mpHistReflPos[i] = device->createTexture2D(size.x, size.y, ResourceFormat::RGBA32Float, 1, 1, nullptr, texFlags);
-            }
+                mpHistRefl[i] = device->createTexture2D(size.x, size.y, ResourceFormat::RGBA32Float, 1, 1, nullptr, texFlags);
         }
     }
     else
     {
         for (uint32_t i = 0; i < 2u; ++i)
         {
+            mpFinalTaaHist[i].reset();
             mpHistPosW[i].reset(); mpHistNormInst[i].reset(); mpHistIndirect[i].reset();
-            mpHistCaustic[i].reset(); mpHistDirect[i].reset(); mpHistRefl[i].reset(); mpHistReflPos[i].reset();
+            mpHistCaustic[i].reset(); mpHistDirect[i].reset(); mpHistRefl[i].reset();
         }
+        mpFinalTaaInput.reset();
         mTemporalDim = {0, 0};
         mTemporalHistoryValid = false;
+        mFinalTaaHistoryValid = false;
     }
     const size_t boundaryBytes=mSettings.gameMode && mSettings.splitEstimate && mSettings.densityMode==2u ? size_t(size.x)*size.y*12u : 12u;
     if(!mpBoundaryHorizontal || mpBoundaryHorizontal->getSize()!=boundaryBytes)
@@ -582,11 +615,11 @@ nlohmann::ordered_json SSPM::getSurfaceResourceUsage() const
     if(mpStructuredCaustics) bytes+=mpStructuredCaustics->storageBytes();
     if(mpFluxField) bytes+=mpFluxField->storageBytes();
     if (mpPlanarGlobalAtlas) bytes += mpPlanarGlobalAtlas->storageBytes();
-    for (const auto& buffer : {mpScreenGiFlux, mpSheetGiFlux, mpSheetGiIrrad})
+    for (const auto& buffer : {mpScreenGiFlux, mpScreenGiDirFlux, mpSheetGiFlux, mpSheetGiIrrad})
         if (buffer) bytes += buffer->getSize();
-    for (const auto& tex : {mpScreenGiPosArea, mpScreenGiNormInst})
+    for (const auto& tex : {mpScreenGiPosArea, mpScreenGiNormInst, mpScreenGiPing, mpScreenGiPong})
         if (tex) bytes += uint64_t(tex->getWidth()) * tex->getHeight() * 16u;
-    for (const auto& tex : {mpScreenGiPing, mpScreenGiPong})
+    for (const auto& tex : {mpScreenGiDirPing, mpScreenGiDirPong})
         if (tex) bytes += uint64_t(tex->getWidth()) * tex->getHeight() * 8u;
     for (const auto& buffer : {mpBoundaryGeometryCache, mpBoundaryCacheFlags, mpBoundaryCacheCounters})
         if (buffer) bytes += buffer->getSize();
@@ -823,6 +856,7 @@ void SSPM::createPrograms()
         mpPureGiUpsample      = makeGiPass("csUpsamplePureGi");
     }
     mpTemporalAccumulate.reset();
+    mpFinalTaa.reset();
     if (temporalReuse)
     {
         ProgramDesc tDesc;
@@ -830,8 +864,16 @@ void SSPM::createPrograms()
         DefineList tDefs;
         tDefs.add("HRENDER_FRESNEL_REFLECTION", mSettings.fresnelReflection ? "1" : "0");
         mpTemporalAccumulate = ComputePass::create(traceDevice, tDesc, tDefs);
+
+        if (mSettings.generalPbrGI)
+        {
+            ProgramDesc fDesc;
+            fDesc.addShaderLibrary(std::string(kShaderRoot) + "FinalTAA.cs.slang").csEntry("main").setShaderModel(ShaderModel::SM6_6);
+            mpFinalTaa = ComputePass::create(traceDevice, fDesc);
+        }
     }
     mpDirectLighting.reset();
+    mpDirectSpatialShade.reset();
     mpEnvMapSampler.reset();
     mDirectLightEnvActive = false;
     mDirectLightEmissiveActive = false;
@@ -853,17 +895,12 @@ void SSPM::createPrograms()
                 {
                     mDirectLightEmissiveActive = true;
                     if (!mpEmissiveSampler)
-                        mpEmissiveSampler = std::make_unique<EmissivePowerSampler>(rc, lc);
+                        mpEmissiveSampler = std::make_unique<LightBVHSampler>(rc, lc);
                     mpEmissiveSampler->update(rc, lc);
                 }
             }
         }
         if (!mDirectLightEmissiveActive) mpEmissiveSampler.reset();
-        ProgramDesc directDesc;
-        directDesc.addShaderModules(mpScene->getShaderModules());
-        directDesc.addShaderLibrary(std::string(kShaderRoot) + "DirectLighting.cs.slang").csEntry("main");
-        directDesc.addTypeConformances(sceneConformances);
-        directDesc.setShaderModel(ShaderModel::SM6_6);
         auto directDefines = mpScene->getSceneDefines();
         directDefines.add("PAD_RANDOM_NUMBERS", "0");
         directDefines.add("HRENDER_FRESNEL_REFLECTION", mSettings.fresnelReflection ? "1" : "0");
@@ -871,7 +908,17 @@ void SSPM::createPrograms()
         directDefines.add("HRENDER_USE_EMISSIVE_SAMPLER", mDirectLightEmissiveActive ? "1" : "0");
         if (mDirectLightEmissiveActive && mpEmissiveSampler)
             directDefines.add(mpEmissiveSampler->getDefines());
-        mpDirectLighting = ComputePass::create(traceDevice, directDesc, directDefines);
+        auto makeDiPass = [&](const char* entry)
+        {
+            ProgramDesc d;
+            d.addShaderModules(mpScene->getShaderModules());
+            d.addShaderLibrary(std::string(kShaderRoot) + "DirectLighting.cs.slang").csEntry(entry);
+            d.addTypeConformances(sceneConformances);
+            d.setShaderModel(ShaderModel::SM6_6);
+            return ComputePass::create(traceDevice, d, directDefines);
+        };
+        mpDirectLighting     = makeDiPass("csInitialAndTemporalDI");
+        mpDirectSpatialShade = makeDiPass("csSpatialReuseAndShadeDI");
     }
     mpReplayTerminalCaustics = (mSettings.terminalFluxField && deferTerminal) ? ComputePass::create(traceDevice,
         std::string(kShaderRoot) + "ReplayTerminalCaustics.cs.slang", "main", densityDefines) : nullptr;
@@ -1233,6 +1280,7 @@ void SSPM::estimateBoundaryDensity(RenderContext* context)
         var["gScreenGiPosArea"] = mpScreenGiPosArea;
         var["gScreenGiNormInst"] = mpScreenGiNormInst;
         var["gScreenGiFlux"] = mpScreenGiFlux;
+        var["gScreenGiDirFlux"] = mpScreenGiDirFlux;
         var["gPureGiSheetControl"] = mpCausticScanline->sslpmSheetControl();
         var["gPureGiSheets"] = mpCausticScanline->sslpmSheets();
         var["gSheetGiFlux"] = mpSheetGiFlux;
@@ -1272,7 +1320,7 @@ void SSPM::createLightSamples(RenderContext* context)
 
     const auto& sceneBounds = mpScene->getSceneBounds();
     const float sceneRadius = std::max(0.5f, 0.5f * length(sceneBounds.extent()));
-    const float targetR = std::min(sceneRadius * 1.05f, 22.f);
+    const float targetR = std::min(sceneRadius * 1.05f, 28.f);
     const float diskArea = float(M_PI) * targetR * targetR;
     const auto lum3 = [](const float3& c) { return 0.2126f * c.x + 0.7152f * c.y + 0.0722f * c.z; };
     double analyticPower = 0.0;
@@ -1368,9 +1416,10 @@ void SSPM::createLightSamples(RenderContext* context)
         }
         else
         {
-            const double emissivePower = totalFlux * std::max(0.f, mSettings.emissiveScale);
+            const bool hasEnvSky = mEnvLightID != ~0u;
+            const double emissivePower = totalFlux * std::max(0.f, mSettings.emissiveScale) * (hasEnvSky && sceneRadius > 28.f ? 0.15 : 1.0);
             const double frac = (analyticPower + emissivePower > 0.0)
-                ? std::clamp(analyticPower / (analyticPower + emissivePower), 0.25, 0.85)
+                ? std::clamp(analyticPower / (analyticPower + emissivePower), 0.25, hasEnvSky ? 0.92 : 0.85)
                 : 0.5;
             provisional = static_cast<uint32_t>(double(photonBudget) * frac);
         }
@@ -1381,12 +1430,54 @@ void SSPM::createLightSamples(RenderContext* context)
     std::vector<uint32_t> photonsPerTriangle(std::max<size_t>(1, triangles.size()), 0);
     uint32_t emissiveCount = 0;
     if (totalFlux > 0.0 && emissiveBudget)
-        for (const auto id : triangleIds)
+    {
+        const bool useViewProximity = generalPbr && sceneRadius > 14.f && mpScene->getCamera() && triangleIds.size() > 64u;
+        if (useViewProximity)
         {
-            const auto count = std::max(1u, static_cast<uint32_t>(std::ceil(double(emissiveBudget) * triangles[id].flux / totalFlux)));
-            photonsPerTriangle[id] = count;
-            emissiveCount += count;
+            const auto& camData = mpScene->getCamera()->getData();
+            const float3 camFwd = length(camData.cameraW) > 1e-6f ? normalize(camData.cameraW) : float3(0.f, 0.f, -1.f);
+            const float3 focusPos = clamp(camData.posW + camFwd * 6.0f, sceneBounds.minPoint, sceneBounds.maxPoint);
+            mLastQuotaFocusPos = focusPos;
+            mQuotaFocusValid = true;
+
+            std::vector<double> weights(triangleIds.size(), 0.0);
+            double weightSum = 0.0;
+            for (size_t idx = 0; idx < triangleIds.size(); ++idx)
+            {
+                const auto& tri = triangles[triangleIds[idx]];
+                const float3 c = tri.getCenter();
+                const float3 toFocus = focusPos - c;
+                const double dist2 = std::max(6.0, double(dot(toFocus, toFocus)));
+                const double frustumW = (dot(c - camData.posW, camFwd) > -2.5f) ? 2.0 : 0.25;
+                const double orientW = (dot(tri.normal, toFocus) > -0.25f * std::sqrt(float(dist2))) ? 1.0 : 0.35;
+                const double w = (double(tri.flux) / dist2) * frustumW * orientW;
+                weights[idx] = w;
+                weightSum += w;
+            }
+            for (size_t idx = 0; idx < triangleIds.size(); ++idx)
+            {
+                const uint32_t id = triangleIds[idx];
+                const double uniformShare = double(triangles[id].flux) / totalFlux;
+                const double viewShare = (weightSum > 0.0) ? (weights[idx] / weightSum) : uniformShare;
+                // 防御性混合分布 (75% 视域邻近重要度 + 25% 全局功率均匀下界)：
+                // 既将约四分之三光子预算聚焦于相机视锥邻域，又严格将远端/背向高功率面光源的单光子最大能量上界限制在均匀配额的 4 倍以内，避免单帧极高权重光子斑点。
+                const double mixedShare = 0.75 * viewShare + 0.25 * uniformShare;
+                const uint32_t count = std::max(1u, static_cast<uint32_t>(std::llround(double(emissiveBudget) * mixedShare)));
+                photonsPerTriangle[id] = count;
+                emissiveCount += count;
+            }
         }
+        else
+        {
+            mQuotaFocusValid = false;
+            for (const auto id : triangleIds)
+            {
+                const auto count = std::max(1u, static_cast<uint32_t>(std::ceil(double(emissiveBudget) * triangles[id].flux / totalFlux)));
+                photonsPerTriangle[id] = count;
+                emissiveCount += count;
+            }
+        }
+    }
     const uint32_t allocated = analyticCount + emissiveCount;
     // 面光源整数取整可能略超用户预算，主批启动前仍保证每条光路有容量。
     if(mSettings.worldFootprint>=2u && mpBeamRecords->getSize()<size_t(allocated)*64u)
@@ -1640,6 +1731,7 @@ void SSPM::generatePhotons(RenderContext* context)
         setRoot("gScreenGiPosArea", mpScreenGiPosArea);
         setRoot("gScreenGiNormInst", mpScreenGiNormInst);
         setRoot("gScreenGiFlux", mpScreenGiFlux);
+        setRoot("gScreenGiDirFlux", mpScreenGiDirFlux);
         setRoot("gPureGiSheetControl", mpCausticScanline->sslpmSheetControl());
         setRoot("gPureGiSheets", mpCausticScanline->sslpmSheets());
         setRoot("gSheetGiFlux", mpSheetGiFlux);
@@ -1729,12 +1821,12 @@ void SSPM::generatePhotons(RenderContext* context)
         const float sceneRadius = std::max(0.5f, 0.5f * length(bounds.extent()));
         float3 targetCenter = bounds.center();
         float targetR = sceneRadius * 1.05f;
-        if (sceneRadius > 22.f && mpScene->getCamera())
+        if (sceneRadius > 28.f && mpScene->getCamera())
         {
             const auto& camData = mpScene->getCamera()->getData();
             float3 fwd = length(camData.cameraW) > 1e-6f ? normalize(camData.cameraW) : float3(0.f, 0.f, -1.f);
-            targetCenter = clamp(camData.posW + fwd * 12.f, bounds.minPoint, bounds.maxPoint);
-            targetR = 22.f;
+            targetCenter = clamp(camData.posW + fwd * 18.f, bounds.minPoint, bounds.maxPoint);
+            targetR = 28.f;
         }
         cb["gTargetSphere"] = float4(targetCenter, targetR);
         cb["gParallelStandoff"] = std::max(2.f * targetR, 2.f * sceneRadius + 1.f);
@@ -1880,6 +1972,7 @@ void SSPM::generatePhotons(RenderContext* context)
         if (mSettings.gameMode && mSettings.pureScreenGI)
         {
             context->uavBarrier(mpScreenGiFlux.get());
+            context->uavBarrier(mpScreenGiDirFlux.get());
             context->uavBarrier(mpSheetGiFlux.get());
         }
         context->uavBarrier(mpFluxBits.get());
@@ -2301,8 +2394,10 @@ void SSPM::preparePureScreenGI(RenderContext* context)
 {
     if (!mpPureGiInit || !mpCausticScanline) return;
     context->clearUAV(mpScreenGiFlux->getUAV().get(), uint4(0u));
+    context->clearUAV(mpScreenGiDirFlux->getUAV().get(), uint4(0u));
     context->clearUAV(mpSheetGiFlux->getUAV().get(), uint4(0u));
     context->uavBarrier(mpScreenGiFlux.get());
+    context->uavBarrier(mpScreenGiDirFlux.get());
     context->uavBarrier(mpSheetGiFlux.get());
 
     const auto size = mpResources->getScreenSize();
@@ -2348,32 +2443,42 @@ void SSPM::resolvePureScreenGI(RenderContext* context)
         set("gHasRefl", mSettings.fresnelReflection ? 1u : 0u);
     };
 
-    // 1. Resolve raw 1/2-res flux / area with outlier suppression -> mpScreenGiPing
+    // 1. Resolve raw 1/2-res flux / area + SH1 incident direction -> mpScreenGiPing & mpScreenGiDirPing
     {
         auto v = mpPureGiResolve->getRootVar();
         bindGiCB(v);
         v["gScreenGiPosArea"] = mpScreenGiPosArea;
         v["gScreenGiNormInst"] = mpScreenGiNormInst;
         v["gScreenGiFluxIn"] = mpScreenGiFlux;
+        v["gScreenGiDirFluxIn"] = mpScreenGiDirFlux;
         v["gScreenGiIrradOut"] = mpScreenGiPing;
+        v["gScreenGiDirIrradOut"] = mpScreenGiDirPing;
         mpPureGiResolve->execute(context, uint3(mPureGiDim, 1u));
         context->uavBarrier(mpScreenGiPing.get());
+        context->uavBarrier(mpScreenGiDirPing.get());
     }
 
-    // 2. Curvature-compensated bilateral A-Trous wavelet filter (4 passes on deterministic scenes, 6 passes on general PBR/sky scenes -> final in mpScreenGiPing)
-    const uint32_t atrousPasses = mLastDeterministicDirect ? 4u : 6u;
+    // 2. Curvature-compensated bilateral A-Trous wavelet filter (4 passes on simple analytic scenes, 6 passes on general PBR/sky scenes -> final in Ping)
+    const bool isManyOrEnv = (mpScene->useEnvLight() && mpScene->getEnvMap() != nullptr) ||
+        mpScene->useEmissiveLights() || (mpScene->useAnalyticLights() && mpScene->getLightCount() > 4u);
+    const uint32_t atrousPasses = isManyOrEnv ? 6u : 4u;
     for (uint32_t pass = 0u; pass < atrousPasses; ++pass)
     {
         const auto& src = (pass & 1u) == 0u ? mpScreenGiPing : mpScreenGiPong;
         const auto& dst = (pass & 1u) == 0u ? mpScreenGiPong : mpScreenGiPing;
+        const auto& dSrc = (pass & 1u) == 0u ? mpScreenGiDirPing : mpScreenGiDirPong;
+        const auto& dDst = (pass & 1u) == 0u ? mpScreenGiDirPong : mpScreenGiDirPing;
         auto v = mpPureGiAtrous->getRootVar();
         bindGiCB(v, 1u << pass);
         v["gScreenGiPosArea"] = mpScreenGiPosArea;
         v["gScreenGiNormInst"] = mpScreenGiNormInst;
         v["gScreenGiIrradIn"] = src;
+        v["gScreenGiDirIrradIn"] = dSrc;
         v["gScreenGiIrradOut"] = dst;
+        v["gScreenGiDirIrradOut"] = dDst;
         mpPureGiAtrous->execute(context, uint3(mPureGiDim, 1u));
         context->uavBarrier(dst.get());
+        context->uavBarrier(dDst.get());
     }
 
     // 3. Smooth 64x64 disoccluded tangent sheets with surface-bounds halo clamping
@@ -2384,17 +2489,18 @@ void SSPM::resolvePureScreenGI(RenderContext* context)
         v["gSheets"] = mpCausticScanline->sslpmSheets();
         v["gSheetGiFluxIn"] = mpSheetGiFlux;
         v["gSheetGiIrradOut"] = mpSheetGiIrrad;
-        mpPureGiResolveSheets->execute(context, uint3(64u, 64u, 24u));
+        mpPureGiResolveSheets->execute(context, uint3(64u, 64u, 48u));
         context->uavBarrier(mpSheetGiIrrad.get());
     }
 
-    // 4. Full-res trust-feathered terminal + Fresnel reflection upsample
+    // 4. Full-res trust-feathered terminal + SH1 normal-map relief + Fresnel reflection upsample
     {
         auto v = mpPureGiUpsample->getRootVar();
         bindGiCB(v);
         v["gScreenGiPosArea"] = mpScreenGiPosArea;
         v["gScreenGiNormInst"] = mpScreenGiNormInst;
         v["gScreenGiIrradIn"] = mpScreenGiPing;
+        v["gScreenGiDirIrradIn"] = mpScreenGiDirPing;
         v["gSheetControl"] = mpCausticScanline->sslpmSheetControl();
         v["gSheets"] = mpCausticScanline->sslpmSheets();
         v["gSheetGiIrradIn"] = mpSheetGiIrrad;
@@ -2402,6 +2508,7 @@ void SSPM::resolvePureScreenGI(RenderContext* context)
         v["gTerminalNorm"] = mpResources->getTexture("sspmTerminalNormal");
         v["gTerminalSurf"] = mpResources->getTexture("sspmTerminalSurface");
         v["gCameraPath"] = mpResources->getTexture("gPathInfo");
+        v["gShadingNorm"] = mpResources->getTexture("SVGF_NormalW");
         auto pureInd = mpResources->getTexture("sspmPureIndirect");
         v["gPureIndirectOut"] = pureInd;
         ref<Texture> reflInd;
@@ -2421,7 +2528,7 @@ void SSPM::resolvePureScreenGI(RenderContext* context)
     if (mSettings.profile) mpPureGiTimer->end();
 }
 
-void SSPM::evaluateDirectLighting(RenderContext* context)
+void SSPM::evaluateDirectLighting(RenderContext* context, bool sceneDynamic)
 {
     if (!mpDirectLighting) return;
     if (mSettings.profile) mpDirectTimer->begin();
@@ -2440,12 +2547,12 @@ void SSPM::evaluateDirectLighting(RenderContext* context)
     uint32_t activeEmissiveTris = 0u;
     if (mDirectLightEmissiveActive)
     {
-        auto lc = mpScene->getLightCollection(context);
+        auto lc = mpScene->getILightCollection(context);
         activeEmissiveTris = lc ? lc->getActiveLightCount(context) : 0u;
         if (activeEmissiveTris > 0u)
         {
             if (!mpEmissiveSampler)
-                mpEmissiveSampler = std::make_unique<EmissivePowerSampler>(context, lc);
+                mpEmissiveSampler = std::make_unique<LightBVHSampler>(context, lc);
             mpEmissiveSampler->update(context, lc);
         }
     }
@@ -2467,46 +2574,128 @@ void SSPM::evaluateDirectLighting(RenderContext* context)
 
     mLastDeterministicDirect = deterministicOnly;
     const auto size = mpResources->getScreenSize();
-    auto var = mpDirectLighting->getRootVar();
-    mpScene->bindShaderData(var["gScene"]);
-    mpScene->bindShaderDataForRaytracing(context, var["gScene"]);
-    auto cb = var["DirectLightingCB"];
-    if (mDirectLightEnvActive && mpEnvMapSampler)
-        mpEnvMapSampler->bindShaderData(cb["gEnvMapSampler"]);
-    if (mDirectLightEmissiveActive && mpEmissiveSampler && activeEmissiveTris > 0u)
-        mpEmissiveSampler->bindShaderData(cb["gEmissiveSampler"]);
-    cb["gScreenDim"] = size;
     const uint32_t seedOrd = (mSettings.photonSequence == 2u && !(mSettings.gameMode && mSettings.temporalReuse)) ? 0u : uint32_t(mExecutedFrames);
-    cb["gFrameSeed"] = pathSequenceHash(mSettings.randomSeed ^ (seedOrd * 0x9e3779b9u));
-    cb["gRisCandidates"] = std::max(1u, mSettings.directRisCandidates);
-    cb["gEnableDirect"] = (mSettings.enableGlobal && mSettings.globalComponent != 2u) ? 1u : 0u;
-    cb["gDeterministicAnalyticOnly"] = deterministicOnly ? 1u : 0u;
-    cb["gAnalyticCount"] = analyticCount;
-    cb["gEmissiveScale"] = mSettings.emissiveScale;
+    const uint32_t frameSeed = pathSequenceHash(mSettings.randomSeed ^ (seedOrd * 0x9e3779b9u));
+    const uint32_t enableDirect = (mSettings.enableGlobal && mSettings.globalComponent != 2u) ? 1u : 0u;
+    const bool diTemporalValid = !deterministicOnly && mSettings.temporalReuse && mDiHistoryValid && mTemporalHistoryValid && mpHistPosW[mTemporalPing] != nullptr;
 
-    var["gVBuffer"] = mpResources->getTexture("gVBuffer");
-    var["gPosW"] = mpResources->getTexture("gPosW");
-    var["gViewWorld"] = mpResources->getTexture("gViewWorld");
+    const auto& camData = mpScene->getCamera()->getData();
+    const float lenU = std::sqrt(camData.cameraU.x * camData.cameraU.x + camData.cameraU.y * camData.cameraU.y + camData.cameraU.z * camData.cameraU.z);
+    const float lenW = std::max(1e-6f, std::sqrt(camData.cameraW.x * camData.cameraW.y * 0.f + camData.cameraW.x * camData.cameraW.x + camData.cameraW.y * camData.cameraW.y + camData.cameraW.z * camData.cameraW.z));
+    const float pixelWorldScale = (2.f * lenU) / (lenW * float(std::max(1u, size.x)));
+    const bool hasIndirectGi = !deterministicOnly && mSettings.pureScreenGI && mpScreenGiPing != nullptr;
+
     auto directTex = mpResources->getTexture("sspmDirectRadiance");
-    var["gDirectOut"] = directTex;
+    auto pureIndTex = mSettings.pureScreenGI ? mpResources->getTexture("sspmPureIndirect") : nullptr;
+    ref<Texture> reflDirectTex = mSettings.fresnelReflection ? mpResources->getTexture("sspmReflDirectIrrad") : nullptr;
 
-    ref<Texture> reflDirectTex;
-    if (mSettings.fresnelReflection)
+    auto bindCommonDi = [&](const ShaderVar& var)
     {
-        var["gReflPosW"] = mpResources->getTexture("sspmReflPosW");
-        var["gReflNormal"] = mpResources->getTexture("sspmReflNormal");
-        reflDirectTex = mpResources->getTexture("sspmReflDirectIrrad");
-        var["gReflDirectOut"] = reflDirectTex;
-    }
+        mpScene->bindShaderData(var["gScene"]);
+        mpScene->bindShaderDataForRaytracing(context, var["gScene"]);
+        auto cb = var["DirectLightingCB"];
+        if (mDirectLightEnvActive && mpEnvMapSampler)
+            mpEnvMapSampler->bindShaderData(cb["gEnvMapSampler"]);
+        if (mDirectLightEmissiveActive && mpEmissiveSampler && activeEmissiveTris > 0u)
+            mpEmissiveSampler->bindShaderData(cb["gEmissiveSampler"]);
+        cb["gScreenDim"] = size;
+        cb["gFrameSeed"] = frameSeed;
+        cb["gRisCandidates"] = std::max(1u, mSettings.directRisCandidates);
+        cb["gEnableDirect"] = enableDirect;
+        cb["gDeterministicAnalyticOnly"] = deterministicOnly ? 1u : 0u;
+        cb["gAnalyticCount"] = analyticCount;
+        cb["gEmissiveScale"] = mSettings.emissiveScale;
+        cb["gTemporalValid"] = diTemporalValid ? 1u : 0u;
+        cb["gCameraMoved"] = mCameraMovedThisFrame ? 1u : 0u;
+        cb["gSceneDynamic"] = sceneDynamic ? 1u : 0u;
+        cb["gPixelWorldScale"] = pixelWorldScale;
+        cb["gHasIndirectGi"] = hasIndirectGi ? 1u : 0u;
+        cb["gViewProj"] = mpResources->getFrameState().viewProjection;
+        var["gVBuffer"] = mpResources->getTexture("gVBuffer");
+        var["gPosW"] = mpResources->getTexture("gPosW");
+        var["gViewWorld"] = mpResources->getTexture("gViewWorld");
+        var["gCameraPath"] = mpResources->getTexture("gPathInfo");
+    };
 
-    mpDirectLighting->execute(context, uint3(size, 1u));
-    context->uavBarrier(directTex.get());
-    if (reflDirectTex) context->uavBarrier(reflDirectTex.get());
+    if (deterministicOnly || !mpDirectSpatialShade || !mpDiReservoirs[0] || !mpDiMidReservoirs)
+    {
+        auto v1 = mpDirectLighting->getRootVar();
+        bindCommonDi(v1);
+        v1["gDirectOut"] = directTex;
+        if (mSettings.fresnelReflection)
+        {
+            v1["gReflPosW"] = mpResources->getTexture("sspmReflPosW");
+            v1["gReflNormal"] = mpResources->getTexture("sspmReflNormal");
+            v1["gReflDirectOut"] = reflDirectTex;
+        }
+        mpDirectLighting->execute(context, uint3(size, 1u));
+        context->uavBarrier(directTex.get());
+        if (reflDirectTex) context->uavBarrier(reflDirectTex.get());
+        mDiHistoryValid = false;
+    }
+    else
+    {
+        mDiPing ^= 1u;
+        const uint32_t diPrev = mDiPing ^ 1u;
+        const uint32_t diCurr = mDiPing;
+
+        // Pass 1: Canonical MIS Initial Reservoir + Primary Temporal Reservoir Reuse
+        {
+            auto v1 = mpDirectLighting->getRootVar();
+            bindCommonDi(v1);
+            v1["gTerminalNorm"]     = mpResources->getTexture("sspmTerminalNormal");
+            v1["gTerminalSurf"]     = mpResources->getTexture("sspmTerminalSurface");
+            v1["gCameraPath"]       = mpResources->getTexture("gPathInfo");
+            v1["gMVec"]             = mpResources->getTexture("gMVec");
+            v1["gPrevPosW"]         = diTemporalValid ? mpHistPosW[mTemporalPing] : mpResources->getTexture("gPosW");
+            v1["gPrevNormInst"]     = diTemporalValid ? mpHistNormInst[mTemporalPing] : mpResources->getTexture("sspmTerminalNormal");
+            v1["gPrevReservoirs"]   = mpDiReservoirs[diPrev];
+            v1["gMidReservoirsOut"] = mpDiMidReservoirs;
+            v1["gDirectOut"]        = directTex;
+            if (mSettings.fresnelReflection)
+            {
+                v1["gReflPosW"]      = mpResources->getTexture("sspmReflPosW");
+                v1["gReflNormal"]    = mpResources->getTexture("sspmReflNormal");
+                v1["gReflDirectOut"] = reflDirectTex;
+            }
+            mpDirectLighting->execute(context, uint3(size, 1u));
+            context->uavBarrier(mpDiMidReservoirs.get());
+        }
+
+        // Pass 2: Spatial Reservoir Reuse + Rao-Blackwellized Shading + Glossy/Contact Indirect
+        {
+            auto v2 = mpDirectSpatialShade->getRootVar();
+            bindCommonDi(v2);
+            v2["gTerminalNorm"]      = mpResources->getTexture("sspmTerminalNormal");
+            v2["gTerminalSurf"]      = mpResources->getTexture("sspmTerminalSurface");
+            v2["gDiffuseAlbedoTex"]  = mpResources->getTexture("gDiffuseRadianceHitDist");
+            if (hasIndirectGi)
+            {
+                v2["gScreenGiIrrad"]  = mpScreenGiPing;
+                v2["gPureIndirectIo"] = pureIndTex;
+            }
+            v2["gMidReservoirsIn"]   = mpDiMidReservoirs;
+            v2["gCurrReservoirsOut"] = mpDiReservoirs[diCurr];
+            v2["gDirectOut"]         = directTex;
+            if (mSettings.fresnelReflection)
+            {
+                v2["gReflPosW"]      = mpResources->getTexture("sspmReflPosW");
+                v2["gReflNormal"]    = mpResources->getTexture("sspmReflNormal");
+                v2["gReflDirectOut"] = reflDirectTex;
+            }
+            mpDirectSpatialShade->execute(context, uint3(size, 1u));
+            context->uavBarrier(mpDiReservoirs[diCurr].get());
+            context->uavBarrier(directTex.get());
+            if (hasIndirectGi && pureIndTex) context->uavBarrier(pureIndTex.get());
+            if (reflDirectTex) context->uavBarrier(reflDirectTex.get());
+        }
+        mDiHistoryValid = mSettings.temporalReuse && (enableDirect != 0u);
+    }
 
     if (mSettings.profile) mpDirectTimer->end();
 }
 
-void SSPM::evaluateTemporalReuse(RenderContext* context, bool cameraMoved, bool sceneDynamic, const float4x4& currVp, const float4x4& prevVp)
+void SSPM::evaluateTemporalReuse(RenderContext* context, bool cameraMoved, bool sceneDynamic)
 {
     if (!mpTemporalAccumulate) return;
     if (mSettings.profile) mpTemporalTimer->begin();
@@ -2517,14 +2706,14 @@ void SSPM::evaluateTemporalReuse(RenderContext* context, bool cameraMoved, bool 
 
     auto var = mpTemporalAccumulate->getRootVar();
     auto cb = var["TemporalCB"];
+    const bool deferStaticToFinalTaa = mSettings.gameMode && mSettings.generalPbrGI && mSettings.temporalReuse && mpFinalTaa != nullptr && mpFinalTaaInput != nullptr;
     cb["gScreenDim"] = size;
     cb["gHistoryValid"] = mTemporalHistoryValid ? 1u : 0u;
     cb["gCameraMoved"] = cameraMoved ? 1u : 0u;
     cb["gSceneDynamic"] = sceneDynamic ? 1u : 0u;
     cb["gDeterministicDirect"] = mLastDeterministicDirect ? 1u : 0u;
+    cb["gDeferStaticToFinalTaa"] = deferStaticToFinalTaa ? 1u : 0u;
     cb["gMaxStaticFrames"] = float(std::max(1u, mSettings.maxStaticHistory));
-    cb["gCurrViewProj"] = currVp;
-    cb["gPrevViewProj"] = prevVp;
 
     var["gTerminalPos"]  = mpResources->getTexture("gPosW");
     var["gTerminalNorm"] = mpResources->getTexture("sspmTerminalNormal");
@@ -2554,9 +2743,7 @@ void SSPM::evaluateTemporalReuse(RenderContext* context, bool cameraMoved, bool 
         var["gCurrReflIndirect"] = mpResources->getTexture("sspmReflIndirect");
         var["gCurrReflCaustic"]  = mpResources->getTexture("sspmReflCaustic");
         var["gCurrReflDirect"]   = mpResources->getTexture("sspmReflDirectIrrad");
-        var["gHistReflPosIn"]    = mpHistReflPos[prev];
         var["gHistReflIn"]       = mpHistRefl[prev];
-        var["gHistReflPosOut"]   = mpHistReflPos[curr];
         var["gHistReflOut"]      = mpHistRefl[curr];
     }
 
@@ -2567,10 +2754,7 @@ void SSPM::evaluateTemporalReuse(RenderContext* context, bool cameraMoved, bool 
     context->uavBarrier(mpHistCaustic[curr].get());
     context->uavBarrier(mpHistDirect[curr].get());
     if (mSettings.fresnelReflection && mpHistRefl[curr])
-    {
-        context->uavBarrier(mpHistReflPos[curr].get());
         context->uavBarrier(mpHistRefl[curr].get());
-    }
 
     mTemporalHistoryValid = true;
     if (mSettings.profile) mpTemporalTimer->end();
@@ -2642,10 +2826,42 @@ void SSPM::postProcess(RenderContext* context)
         if (mSettings.decoupledDirect)
             var["gReflDirectIrrad"] = mpResources->getTexture("sspmReflDirectIrrad");
     }
+    const bool runFinalTaa = mSettings.gameMode && mSettings.generalPbrGI && mSettings.temporalReuse &&
+                             mpFinalTaa != nullptr && mpFinalTaaInput != nullptr && mpFinalTaaHist[0] != nullptr;
     var["PerFrame"]["gWeightedCamera"] = uint32_t(mSettings.weightedCamera);
-    var["finalOutput"] = mpResources->getTexture("finalOutput");
+    var["finalOutput"] = runFinalTaa ? mpFinalTaaInput : mpResources->getTexture("finalOutput");
     mpPost->execute(context, uint3(mpResources->getScreenSize(), 1));
-    if (mSettings.gameMode && (mSettings.surfaceMode>=3u || mSettings.splitEstimate)) context->uavBarrier(mpResources->getTexture("finalOutput").get());
+    if (runFinalTaa)
+    {
+        context->uavBarrier(mpFinalTaaInput.get());
+        mFinalTaaPing ^= 1u;
+        const uint32_t tPrev = mFinalTaaPing ^ 1u;
+        const uint32_t tCurr = mFinalTaaPing;
+        const auto size = mpResources->getScreenSize();
+        auto tv = mpFinalTaa->getRootVar();
+        auto tcb = tv["FinalTaaCB"];
+        tcb["gScreenDim"] = size;
+        tcb["gHistoryValid"] = mFinalTaaHistoryValid ? 1u : 0u;
+        tcb["gCameraMoved"] = mCameraMovedThisFrame ? 1u : 0u;
+        tcb["gSceneDynamic"] = mSceneDynamicThisFrame ? 1u : 0u;
+        tcb["gJitterMotionActive"] = mLastDeterministicDirect ? 0u : 1u;
+        tcb["gMaxStaticFrames"] = float(std::max(1u, mSettings.maxStaticHistory));
+        tv["gCurrFinalIn"] = mpFinalTaaInput;
+        tv["gMVec"] = mpResources->getTexture("gMVec");
+        tv["gCameraPath"] = mpResources->getTexture("gPathInfo");
+        tv["gTerminalSurf"] = mpResources->getTexture("sspmTerminalSurface");
+        tv["gTaaHistIn"] = mpFinalTaaHist[tPrev];
+        tv["gTaaHistOut"] = mpFinalTaaHist[tCurr];
+        tv["gFinalOut"] = mpResources->getTexture("finalOutput");
+        mpFinalTaa->execute(context, uint3(size, 1u));
+        context->uavBarrier(mpFinalTaaHist[tCurr].get());
+        context->uavBarrier(mpResources->getTexture("finalOutput").get());
+        mFinalTaaHistoryValid = true;
+    }
+    else if (mSettings.gameMode && (mSettings.surfaceMode>=3u || mSettings.splitEstimate))
+    {
+        context->uavBarrier(mpResources->getTexture("finalOutput").get());
+    }
     context->uavBarrier(mpResources->getTexture("gSpecularRadianceHitDist").get());
     context->uavBarrier(mpResources->getTexture("gPhotonImage").get());
     if (mSettings.useBilateralFilter)
@@ -2694,7 +2910,6 @@ void SSPM::execute(RenderContext* context)
                 if (std::abs(curVp[r][c] - mPrevViewProj[r][c]) > 1e-6f)
                     vpChanged = true;
     }
-    const float4x4 prevVpForShader = mPrevViewProjValid ? mPrevViewProj : curVp;
     mPrevViewProj = curVp;
     mPrevViewProjValid = true;
     const auto dynamicSceneFlags = kReceiverGeometryChanges | IScene::UpdateFlags::MaterialsChanged |
@@ -2707,7 +2922,23 @@ void SSPM::execute(RenderContext* context)
     const bool cameraMoved = vpChanged || is_set(updates, IScene::UpdateFlags::CameraMoved | IScene::UpdateFlags::CameraSwitched);
     mCameraMovedThisFrame = cameraMoved;
     mSceneDynamicThisFrame = sceneDynamic;
-    if (is_set(updates, IScene::UpdateFlags::CameraSwitched)) mTemporalHistoryValid = false;
+    if (is_set(updates, IScene::UpdateFlags::CameraSwitched))
+    {
+        mTemporalHistoryValid = false;
+        mFinalTaaHistoryValid = false;
+        mDiHistoryValid = false;
+        mQuotaFocusValid = false;
+        mLightsDirty = true;
+    }
+    if (mSettings.gameMode && mSettings.generalPbrGI && mQuotaFocusValid && mpScene->getCamera())
+    {
+        const auto& camData = mpScene->getCamera()->getData();
+        const float3 camFwd = length(camData.cameraW) > 1e-6f ? normalize(camData.cameraW) : float3(0.f, 0.f, -1.f);
+        const auto& bnd = mpScene->getSceneBounds();
+        const float3 curFocus = clamp(camData.posW + camFwd * 6.0f, bnd.minPoint, bnd.maxPoint);
+        if (length(curFocus - mLastQuotaFocusPos) > 4.0f)
+            mLightsDirty = true;
+    }
     if (is_set(updates, kReceiverGeometryChanges))
     {
         mPhotonPrefixReady = false;
@@ -2766,12 +2997,12 @@ void SSPM::execute(RenderContext* context)
     if (mSettings.profile) mTimers[6]->end();
     mGeneratedThisFrame = mGeneratePending || mSettings.regenerateEveryFrame;
     if (mGeneratedThisFrame) generatePhotons(context);
-    if (mSettings.gameMode && mSettings.decoupledDirect) evaluateDirectLighting(context);
     splatPhotons(context);
+    if (mSettings.gameMode && mSettings.decoupledDirect) evaluateDirectLighting(context, sceneDynamic);
     if (mSettings.gameMode && mSettings.temporalReuse)
     {
         mTemporalPing ^= 1u;
-        evaluateTemporalReuse(context, cameraMoved, sceneDynamic, curVp, prevVpForShader);
+        evaluateTemporalReuse(context, cameraMoved, sceneDynamic);
     }
     postProcess(context);
     if (mSettings.profile) mTimers[5]->begin();

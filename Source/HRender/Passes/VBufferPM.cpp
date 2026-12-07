@@ -56,6 +56,9 @@ void VBufferPM::setScene(const ref<Scene>& scene)
     mpProgram = nullptr;
     mpVars = nullptr;
     mReceiverAtlasDirty = true;
+    mJitterFrameIndex = 0;
+    mStaticJitterCount = 0;
+    mPrevCamValid = false;
 }
 
 void VBufferPM::setSamplingMode(uint32_t mode)
@@ -163,6 +166,16 @@ void VBufferPM::setGeneralPbr(bool enabled)
     mGeneralPbr = enabled;
     mpProgram = nullptr;
     mpVars = nullptr;
+    refresh();
+}
+
+void VBufferPM::setTemporalJitter(bool enabled)
+{
+    if (mTemporalJitter == enabled) return;
+    mTemporalJitter = enabled;
+    mJitterFrameIndex = 0;
+    mStaticJitterCount = 0;
+    mPrevCamValid = false;
     refresh();
 }
 
@@ -313,9 +326,12 @@ void VBufferPM::execute(RenderContext* context)
     // The preserved v5 path keeps its native policy. V6 can explicitly
     // reproduce the original camera choices without changing photon transport.
     cb["gSamplingMode"] = mAdaptiveSSPM && !mEnhancedReceiverCoverage ? 0u : mSamplingMode;
-    cb["gMaxPathLength"] = mGeneralPbr ? std::max(mMaxPathLength, 20u) : mMaxPathLength;
+    cb["gMaxPathLength"] = mGeneralPbr ? std::max(mMaxPathLength, 32u) : mMaxPathLength;
     cb["gRoughnessCutoff"] = 0.5f;
-    cb["gHistoryValid"] = mpResources->getFrameState().historyValid ? 1u : 0u;
+    const bool mvecHistoryValid = mGeneralPbr
+        ? (mPrevCamValid && !is_set(mpScene->getUpdates(), IScene::UpdateFlags::CameraSwitched | IScene::UpdateFlags::RecompileNeeded))
+        : mpResources->getFrameState().historyValid;
+    cb["gHistoryValid"] = mvecHistoryValid ? 1u : 0u;
     cb["gAdaptiveSSPM"] = mAdaptiveSSPM ? 1u : 0u;
     cb["gUpdateReceiverAtlas"] = updateAtlas ? 1u : 0u;
     if(mCutawayCamera)
@@ -327,6 +343,73 @@ void VBufferPM::execute(RenderContext* context)
     {
         const auto p = mpScene->getCamera()->getProjMatrix();
         cb["gGamePixelScale"] = float2(2.f/(std::abs(p[0][0])*screenSize.x), 2.f/(std::abs(p[1][1])*screenSize.y));
+    }
+    {
+        const auto& camData = mpScene->getCamera()->getData();
+        const float lenU = std::sqrt(camData.cameraU.x * camData.cameraU.x + camData.cameraU.y * camData.cameraU.y + camData.cameraU.z * camData.cameraU.z);
+        const float lenW = std::max(1e-6f, std::sqrt(camData.cameraW.x * camData.cameraW.x + camData.cameraW.y * camData.cameraW.y + camData.cameraW.z * camData.cameraW.z));
+        const float pixelSpreadTan = (2.f * lenU) / (lenW * float(std::max(1u, screenSize.x)));
+        cb["gPixelSpreadTan"] = mGeneralPbr ? pixelSpreadTan : 0.f;
+
+        float2 jitterPx = float2(0.f, 0.f);
+        uint32_t motionJitterActive = 0u;
+        if (mGeneralPbr && mTemporalJitter)
+        {
+            const float4x4 curVp = camData.viewProjMatNoJitter;
+            bool camMoved = false;
+            if (mPrevCamValid)
+            {
+                for (uint32_t r = 0u; r < 4u && !camMoved; ++r)
+                    for (uint32_t c = 0u; c < 4u; ++c)
+                        if (std::abs(curVp[r][c] - mPrevCamVpNoJitter[r][c]) > 1e-6f)
+                            camMoved = true;
+            }
+            mPrevCamVpNoJitter = curVp;
+            mPrevCamValid = true;
+            const bool dyn = is_set(mpScene->getUpdates(), atlasUpdates | IScene::UpdateFlags::LightsMoved | IScene::UpdateFlags::LightIntensityChanged);
+            auto halton = [](uint32_t index, uint32_t base) -> float
+            {
+                float f = 1.f, res = 0.f;
+                while (index > 0u)
+                {
+                    f /= float(base);
+                    res += f * float(index % base);
+                    index /= base;
+                }
+                return res;
+            };
+            const bool hasManyOrEnv = (mpScene->useEnvLight() && mpScene->getEnvMap() != nullptr) ||
+                mpScene->useEmissiveLights() || (mpScene->useAnalyticLights() && mpScene->getLightCount() > 4u);
+
+            if (camMoved)
+            {
+                mStaticJitterCount = 0u;
+                if (hasManyOrEnv)
+                {
+                    const uint32_t phase = (mJitterFrameIndex % 16u) + 1u;
+                    jitterPx = (float2(halton(phase, 2u), halton(phase, 3u)) - 0.5f) * 0.88f;
+                    motionJitterActive = 1u;
+                }
+            }
+            else
+            {
+                if (dyn)
+                    mStaticJitterCount = (mStaticJitterCount % 256u) + 1u;
+                else if (mStaticJitterCount < 256u)
+                    ++mStaticJitterCount;
+
+                // Stationary camera: index 1 is exact pixel center (0, 0) for clean N=1 single-frame captures;
+                // indices 2..256 sweep 256-sample Halton(2,3) supersampling and freeze at 256 on static scenes for 0.000000 steady RMS.
+                if (mStaticJitterCount > 1u)
+                {
+                    const uint32_t idx = std::min(mStaticJitterCount - 1u, 255u);
+                    jitterPx = float2(halton(idx, 2u), halton(idx, 3u)) - 0.5f;
+                }
+            }
+            ++mJitterFrameIndex;
+        }
+        cb["gCameraJitter"] = jitterPx;
+        cb["gMotionJitterActive"] = motionJitterActive;
     }
     mpScene->raytrace(context, mpProgram.get(), mpVars, uint3(mpResources->getScreenSize(), 1));
     if (updateAtlas)

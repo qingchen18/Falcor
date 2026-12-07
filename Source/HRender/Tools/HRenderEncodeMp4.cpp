@@ -1,0 +1,158 @@
+// Hardware-accelerated Windows Media Foundation H.264 MP4 encoder for HRenderNew.
+// Supports streaming raw BGRA8 (width * height * 4 bytes/frame) from stdin ("-") or a binary file.
+#include <windows.h>
+#include <mfapi.h>
+#include <mfidl.h>
+#include <mfreadwrite.h>
+#include <mferror.h>
+#include <codecapi.h>
+#include <wrl/client.h>
+#include <fcntl.h>
+#include <io.h>
+#include <cstdio>
+#include <cstdint>
+#include <cstdlib>
+#include <cwchar>
+#include <vector>
+
+#pragma comment(lib, "mfplat.lib")
+#pragma comment(lib, "mfreadwrite.lib")
+#pragma comment(lib, "mfuuid.lib")
+#pragma comment(lib, "ole32.lib")
+
+using Microsoft::WRL::ComPtr;
+
+namespace
+{
+void checkHr(HRESULT hr, const char* step)
+{
+    if (FAILED(hr))
+    {
+        std::fprintf(stderr, "HRenderEncodeMp4 error at %s: 0x%08X\n", step, unsigned(hr));
+        std::exit(1);
+    }
+}
+
+size_t readExact(FILE* fp, uint8_t* dst, size_t totalBytes)
+{
+    size_t got = 0;
+    while (got < totalBytes)
+    {
+        const size_t n = std::fread(dst + got, 1, totalBytes - got, fp);
+        if (n == 0)
+            break;
+        got += n;
+    }
+    return got;
+}
+} // namespace
+
+int wmain(int argc, wchar_t** argv)
+{
+    if (argc < 6)
+    {
+        std::fprintf(stderr, "Usage: HRenderEncodeMp4.exe <out.mp4> <width> <height> <fps> <raw_bgra_file_or_-> [bitrate_mbps]\n");
+        return 1;
+    }
+    const wchar_t* outPath = argv[1];
+    const UINT32 width = UINT32(_wtoi(argv[2]));
+    const UINT32 height = UINT32(_wtoi(argv[3]));
+    const UINT32 fps = UINT32(_wtoi(argv[4]));
+    const wchar_t* rawPath = argv[5];
+    const UINT32 bitrateMbps = (argc >= 7 && _wtoi(argv[6]) > 0) ? UINT32(_wtoi(argv[6])) : 24u;
+
+    const bool useStdin = ( std::wcscmp(rawPath, L"-") == 0 );
+    FILE* fp = nullptr;
+    if (useStdin)
+    {
+        _setmode(_fileno(stdin), _O_BINARY);
+        fp = stdin;
+    }
+    else
+    {
+        fp = _wfopen(rawPath, L"rb");
+        if (!fp)
+        {
+            std::fprintf(stderr, "HRenderEncodeMp4: failed to open input '%ls'.\n", rawPath);
+            return 1;
+        }
+    }
+    std::setvbuf(fp, nullptr, _IOFBF, 16 * 1024 * 1024);
+
+    checkHr(CoInitializeEx(nullptr, COINIT_MULTITHREADED), "CoInitializeEx");
+    checkHr(MFStartup(MF_VERSION), "MFStartup");
+
+    {
+        ComPtr<IMFAttributes> attrs;
+        checkHr(MFCreateAttributes(&attrs, 2), "MFCreateAttributes");
+        checkHr(attrs->SetUINT32(MF_READWRITE_ENABLE_HARDWARE_TRANSFORMS, TRUE), "EnableHardwareTransforms");
+
+        ComPtr<IMFSinkWriter> writer;
+        checkHr(MFCreateSinkWriterFromURL(outPath, nullptr, attrs.Get(), &writer), "MFCreateSinkWriterFromURL");
+
+        ComPtr<IMFMediaType> mediaOut;
+        checkHr(MFCreateMediaType(&mediaOut), "MFCreateMediaType out");
+        checkHr(mediaOut->SetGUID(MF_MT_MAJOR_TYPE, MFMediaType_Video), "Out Major");
+        checkHr(mediaOut->SetGUID(MF_MT_SUBTYPE, MFVideoFormat_H264), "Out Subtype H264");
+        checkHr(mediaOut->SetUINT32(MF_MT_AVG_BITRATE, bitrateMbps * 1000000u), "Out Bitrate");
+        checkHr(mediaOut->SetUINT32(MF_MT_INTERLACE_MODE, MFVideoInterlace_Progressive), "Out Progressive");
+        checkHr(MFSetAttributeSize(mediaOut.Get(), MF_MT_FRAME_SIZE, width, height), "Out Size");
+        checkHr(MFSetAttributeRatio(mediaOut.Get(), MF_MT_FRAME_RATE, fps, 1u), "Out FPS");
+        checkHr(MFSetAttributeRatio(mediaOut.Get(), MF_MT_PIXEL_ASPECT_RATIO, 1u, 1u), "Out PAR");
+        checkHr(mediaOut->SetUINT32(MF_MT_MPEG2_PROFILE, eAVEncH264VProfile_High), "Out Profile High");
+
+        DWORD streamIndex = 0;
+        checkHr(writer->AddStream(mediaOut.Get(), &streamIndex), "AddStream");
+
+        ComPtr<IMFMediaType> mediaIn;
+        checkHr(MFCreateMediaType(&mediaIn), "MFCreateMediaType in");
+        checkHr(mediaIn->SetGUID(MF_MT_MAJOR_TYPE, MFMediaType_Video), "In Major");
+        checkHr(mediaIn->SetGUID(MF_MT_SUBTYPE, MFVideoFormat_RGB32), "In Subtype RGB32");
+        checkHr(mediaIn->SetUINT32(MF_MT_INTERLACE_MODE, MFVideoInterlace_Progressive), "In Progressive");
+        checkHr(MFSetAttributeSize(mediaIn.Get(), MF_MT_FRAME_SIZE, width, height), "In Size");
+        checkHr(MFSetAttributeRatio(mediaIn.Get(), MF_MT_FRAME_RATE, fps, 1u), "In FPS");
+        checkHr(MFSetAttributeRatio(mediaIn.Get(), MF_MT_PIXEL_ASPECT_RATIO, 1u, 1u), "In PAR");
+
+        checkHr(writer->SetInputMediaType(streamIndex, mediaIn.Get(), nullptr), "SetInputMediaType");
+        checkHr(writer->BeginWriting(), "BeginWriting");
+
+        const DWORD frameBytes = width * height * 4u;
+        const LONGLONG frameDuration = 10000000LL / LONGLONG(fps);
+        std::vector<uint8_t> rowBuf(frameBytes);
+        LONGLONG rtStart = 0;
+        uint32_t frameCount = 0;
+        const size_t pitch = size_t(width) * 4u;
+
+        while (readExact(fp, rowBuf.data(), frameBytes) == frameBytes)
+        {
+            ComPtr<IMFMediaBuffer> buffer;
+            checkHr(MFCreateMemoryBuffer(frameBytes, &buffer), "MFCreateMemoryBuffer");
+            BYTE* dst = nullptr;
+            checkHr(buffer->Lock(&dst, nullptr, nullptr), "Buffer Lock");
+            // Standard bottom-up RGB32 layout ensures every H.264 hardware/software MFT encodes upright frames.
+            for (UINT32 y = 0; y < height; ++y)
+                std::memcpy(dst + size_t(y) * pitch, rowBuf.data() + size_t(height - 1u - y) * pitch, pitch);
+            checkHr(buffer->Unlock(), "Buffer Unlock");
+            checkHr(buffer->SetCurrentLength(frameBytes), "SetCurrentLength");
+
+            ComPtr<IMFSample> sample;
+            checkHr(MFCreateSample(&sample), "MFCreateSample");
+            checkHr(sample->AddBuffer(buffer.Get()), "AddBuffer");
+            checkHr(sample->SetSampleTime(rtStart), "SetSampleTime");
+            checkHr(sample->SetSampleDuration(frameDuration), "SetSampleDuration");
+            checkHr(writer->WriteSample(streamIndex, sample.Get()), "WriteSample");
+
+            rtStart += frameDuration;
+            ++frameCount;
+        }
+        checkHr(writer->Finalize(), "Finalize");
+        std::printf("HRenderEncodeMp4: encoded %u frames (%.2f s @ %u fps) -> %ls\n",
+                    frameCount, double(frameCount) / double(fps), fps, outPath);
+    }
+
+    if (!useStdin && fp)
+        std::fclose(fp);
+    MFShutdown();
+    CoUninitialize();
+    return 0;
+}

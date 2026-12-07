@@ -86,3 +86,16 @@ add_custom_command(TARGET HRenderNew POST_BUILD
         ${CMAKE_SOURCE_DIR}/data/HRender $<TARGET_FILE_DIR:HRenderNew>/data/HRender
     COMMENT "Deploying HRender desktop assets"
 )
+
+if(WIN32)
+    add_executable(HRenderEncodeMp4 Tools/HRenderEncodeMp4.cpp)
+    target_compile_features(HRenderEncodeMp4 PRIVATE cxx_std_17)
+    target_link_libraries(HRenderEncodeMp4 PRIVATE mfplat mfreadwrite mfuuid ole32)
+    set_target_properties(HRenderEncodeMp4 PROPERTIES
+        FOLDER "HRender"
+        RUNTIME_OUTPUT_DIRECTORY "${FALCOR_OUTPUT_DIRECTORY}"
+        RUNTIME_OUTPUT_DIRECTORY_RELEASE "${FALCOR_OUTPUT_DIRECTORY}"
+        RUNTIME_OUTPUT_DIRECTORY_DEBUG "${FALCOR_OUTPUT_DIRECTORY}"
+    )
+    add_dependencies(HRenderNew HRenderEncodeMp4)
+endif()

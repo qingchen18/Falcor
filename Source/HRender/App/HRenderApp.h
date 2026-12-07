@@ -29,6 +29,9 @@ struct Options
     std::filesystem::path report;
     std::filesystem::path captureDirectory;
     std::filesystem::path videoPipe; // Optional bounded stream; no raw-frame files.
+    std::filesystem::path videoRawOut; // Fast zero-EXR/zero-PNG BGRA8 framebuffer stream (file or named pipe).
+    uint32_t videoStartFrame = 1;
+    uint32_t videoEndFrame = 0;
     uint32_t dollyMotion = 0; // 0 原往返；1 平移并停止；2 转向并停止。
     uint32_t frames = 0;
     bool clearOnly = false;
@@ -203,6 +206,8 @@ private:
     uint32_t mScenePreset = 0;
     bool mSceneLoadFailed = false;
     std::ofstream mVideoStream;
+    FILE* mFastVideoFp = nullptr;
+    std::vector<char> mFastVideoIoBuf;
     bool mVideoActive=false;
     std::chrono::steady_clock::time_point mVideoStart;
     Falcor::float3 mVideoBasePosition={},mVideoBaseTarget={};
