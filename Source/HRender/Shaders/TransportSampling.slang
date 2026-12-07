@@ -16,7 +16,9 @@ bool isTransportReceiver(const ShadingData sd)
 
 bool isGeneralPbrSpecularCaster(const ShadingData sd, const BSDFProperties properties)
 {
-    if (properties.isTransmissive && properties.roughness <= 0.12f)
+    if (properties.isTransmissive && properties.roughness <= 0.12f &&
+        all(properties.diffuseTransmissionAlbedo <= 1e-3f) &&
+        all(properties.diffuseReflectionAlbedo <= 0.08f))
         return true;
     if (!properties.isTransmissive && properties.roughness <= 0.06f &&
         all(properties.diffuseReflectionAlbedo <= 1e-4f) && any(properties.specularReflectionAlbedo > 0.02f))
@@ -118,4 +120,93 @@ bool sampleWeightedTransmission(const MaterialSystem ms, const ShadingData sd,
     result.lobeType = (uint)(reflection ? LobeType::DeltaReflection : LobeType::DeltaTransmission);
     valid = wi.z > 0.f && all(isfinite(result.wo)) && all(isfinite(result.weight));
     return true;
+}
+
+// 通用 PBR 相机镜面/电介质确定性传输（覆盖嵌套电介质优先级、非单位外介质 IoR、薄片玻璃与 <=0.12 微粗糙透射表面）。
+bool sampleGeneralPbrCameraCaster(
+    const MaterialSystem ms, const ShadingData sd, const BSDFProperties properties,
+    uint hints, out BSDFSample result, out bool valid, out float fReflOut, out float3 rDirOut)
+{
+    result = {};
+    valid = false;
+    fReflOut = 0.f;
+    rDirOut = 0.f;
+    if (!isGeneralPbrSpecularCaster(sd, properties))
+        return false;
+
+    if (properties.isTransmissive)
+    {
+        if (sd.mtl.getMaterialType() == MaterialType::Standard)
+        {
+            let instance = setupLegacyStandardInstance(ms, sd, hints);
+            if (instance.data.specularTransmission < 0.5f)
+                return false;
+            float3 wi = instance.sf.toLocal(sd.V);
+            if (wi.z <= 1e-5f)
+                return true;
+            rDirOut = instance.sf.fromLocal(float3(-wi.x, -wi.y, wi.z));
+            if (sd.mtl.isThinSurface())
+            {
+                float thinEta = 1.f / max(1.0001f, float(sd.mtl.getIoR()));
+                float cosT;
+                float F1 = evalFresnelDielectric(thinEta, wi.z, cosT);
+                float fThin = (2.f * F1) / max(1e-6f, 1.f + F1);
+                fReflOut = fThin * instance.data.specularTransmission;
+                result.wo = -sd.V;
+                result.weight = max(0.f, instance.data.transmission) * ((1.f - fThin) * instance.data.specularTransmission);
+                result.pdf = 1.f;
+                result.lobeType = (uint)LobeType::DeltaTransmission;
+                valid = all(isfinite(result.wo)) && all(isfinite(result.weight));
+                return true;
+            }
+            float cosT;
+            float eta = instance.data.eta;
+            float F = evalFresnelDielectric(eta, wi.z, cosT);
+            fReflOut = F * instance.data.specularTransmission;
+            bool reflection = F >= 1.f - 1e-6f;
+            float3 wo = reflection ? float3(-wi.x, -wi.y, wi.z) : float3(-eta * wi.x, -eta * wi.y, -cosT);
+            float3 transTint = sqrt(max(0.f, instance.data.transmission));
+            result.wo = instance.sf.fromLocal(wo);
+            result.weight = reflection ? float3(1.f) : transTint * ((1.f - F) * eta * eta * instance.data.specularTransmission);
+            result.pdf = 1.f;
+            result.lobeType = (uint)(reflection ? LobeType::DeltaReflection : LobeType::DeltaTransmission);
+            valid = all(isfinite(result.wo)) && all(isfinite(result.weight));
+            return true;
+        }
+        else if (sd.mtl.getMaterialType() == MaterialType::PBRTDielectric)
+        {
+            float3 N = properties.guideNormal;
+            if (dot(N, sd.V) < 0.f) N = -N;
+            float cosI = dot(sd.V, N);
+            if (cosI <= 1e-5f)
+                return true;
+            float eta = transportEta(sd);
+            float cosT;
+            float F = evalFresnelDielectric(eta, cosI, cosT);
+            rDirOut = reflect(-sd.V, N);
+            fReflOut = F;
+            bool reflection = F >= 1.f - 1e-6f;
+            result.wo = reflection ? rDirOut : normalize((eta * cosI - cosT) * N - eta * sd.V);
+            result.weight = reflection ? float3(1.f) : float3((1.f - F) * eta * eta);
+            result.pdf = 1.f;
+            result.lobeType = (uint)(reflection ? LobeType::DeltaReflection : LobeType::DeltaTransmission);
+            valid = all(isfinite(result.wo)) && all(isfinite(result.weight));
+            return true;
+        }
+    }
+    else
+    {
+        float3 N = properties.guideNormal;
+        if (dot(N, sd.V) < 0.f) N = -N;
+        float cosI = saturate(dot(sd.V, N));
+        if (cosI <= 1e-5f)
+            return true;
+        result.wo = reflect(-sd.V, N);
+        result.weight = evalFresnelSchlick(properties.specularReflectance, float3(1.f), cosI);
+        result.pdf = 1.f;
+        result.lobeType = (uint)LobeType::DeltaReflection;
+        valid = all(isfinite(result.wo)) && all(isfinite(result.weight));
+        return true;
+    }
+    return false;
 }

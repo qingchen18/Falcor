@@ -65,7 +65,7 @@ public:
         bool generalPbrGI = false; // 解锁通用 Standard/PBRT 材质、嵌套电介质体积吸收、全光源发射与法线贴图焦散束。
         bool pureScreenGI = false; // 纯视点驱动屏幕 1/2 网格 + 切向遮挡页多跳间接光（0 B 世界光照贴图，跳过 DXR 边界构建）。
         bool temporalReuse = false; // 场景更新门控零闪烁稳态时域累积与运动矢量重投影。
-        uint32_t maxStaticHistory = 32u;
+        uint32_t maxStaticHistory = 256u;
         uint32_t directRisCandidates = 8u;
         uint32_t structuredCaustics = 0; // I 实验：源域网格边长，0 保留 G。
         bool beamAggregation = false; // H：当前帧共面内部核系数合并；有色/溢出完整回退 G。
@@ -158,7 +158,7 @@ private:
     void preparePureScreenGI(Falcor::RenderContext* context);
     void resolvePureScreenGI(Falcor::RenderContext* context);
     void evaluateDirectLighting(Falcor::RenderContext* context);
-    void evaluateTemporalReuse(Falcor::RenderContext* context, bool cameraMoved, bool sceneDynamic);
+    void evaluateTemporalReuse(Falcor::RenderContext* context, bool cameraMoved, bool sceneDynamic, const Falcor::float4x4& currVp, const Falcor::float4x4& prevVp);
     void postProcess(Falcor::RenderContext* context);
     void buildReceiverLayer(Falcor::RenderContext* context);
     void buildBoundaryReceivers(Falcor::RenderContext* context);
@@ -198,12 +198,13 @@ private:
     Falcor::ref<Falcor::ComputePass> mpPureGiInit, mpPureGiResolve, mpPureGiAtrous, mpPureGiResolveSheets, mpPureGiUpsample;
     Falcor::ref<Falcor::Texture> mpScreenGiPosArea, mpScreenGiNormInst, mpScreenGiPing, mpScreenGiPong;
     Falcor::ref<Falcor::Buffer> mpScreenGiFlux, mpSheetGiFlux, mpSheetGiIrrad;
-    Falcor::ref<Falcor::ComputePass> mpTemporalAccumulate, mpDirectSpatialFilter;
-    Falcor::ref<Falcor::Texture> mpDirectFilterPing, mpDirectFilterPong;
-    std::array<Falcor::ref<Falcor::Texture>, 2> mpHistPosW, mpHistNormInst, mpHistIndirect, mpHistCaustic, mpHistDirect, mpHistRefl;
+    Falcor::ref<Falcor::ComputePass> mpTemporalAccumulate;
+    std::array<Falcor::ref<Falcor::Texture>, 2> mpHistPosW, mpHistNormInst, mpHistIndirect, mpHistCaustic, mpHistDirect, mpHistRefl, mpHistReflPos;
     Falcor::ref<Falcor::GpuTimer> mpPureGiTimer, mpTemporalTimer;
     Falcor::uint2 mPureGiDim = {0, 0}, mTemporalDim = {0, 0};
     uint32_t mTemporalPing = 0u;
+    uint32_t mStaticPhotonOrdinal = 0u;
+    bool mCameraMovedThisFrame = false, mSceneDynamicThisFrame = false;
     bool mTemporalHistoryValid = false, mPrevViewProjValid = false, mLastDeterministicDirect = false;
     Falcor::float4x4 mPrevViewProj = {};
     Falcor::IScene::UpdateFlags mPendingSceneUpdates = Falcor::IScene::UpdateFlags::None;
@@ -267,8 +268,9 @@ private:
     Falcor::ref<Falcor::Buffer> mpBoundaryPatches, mpBoundaryCells, mpBoundaryFinal;
     Falcor::ref<Falcor::ComputePass> mpBoundaryClassify;
     Falcor::ref<Falcor::Buffer> mpBoundaryDemand, mpBoundaryPrimaryTiles;
-    Falcor::ref<Falcor::ComputePass> mpGuideBuild;
+    Falcor::ref<Falcor::ComputePass> mpGuideBuild, mpGuideDecay;
     Falcor::ref<Falcor::Buffer> mpGuideHistogram, mpGuideCdf;
+    bool mGuideHistoryValid = false;
     Falcor::ref<Falcor::ComputePass> mpCountTailReceivers;
     Falcor::ref<Falcor::Buffer> mpTailReceiverDemand, mpPhotonPathCounts;
     uint32_t mGuideLightCount=1u, mGuidePilotCount=0u;

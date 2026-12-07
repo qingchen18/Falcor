@@ -313,7 +313,7 @@ void VBufferPM::execute(RenderContext* context)
     // The preserved v5 path keeps its native policy. V6 can explicitly
     // reproduce the original camera choices without changing photon transport.
     cb["gSamplingMode"] = mAdaptiveSSPM && !mEnhancedReceiverCoverage ? 0u : mSamplingMode;
-    cb["gMaxPathLength"] = mMaxPathLength;
+    cb["gMaxPathLength"] = mGeneralPbr ? std::max(mMaxPathLength, 20u) : mMaxPathLength;
     cb["gRoughnessCutoff"] = 0.5f;
     cb["gHistoryValid"] = mpResources->getFrameState().historyValid ? 1u : 0u;
     cb["gAdaptiveSSPM"] = mAdaptiveSSPM ? 1u : 0u;

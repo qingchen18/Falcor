@@ -528,6 +528,10 @@ void finalizeSslpmSheets()
         float3 wNorm, wPos;
         sslpmReadWinnerPixel(existing, wOwner, wNorm, wPos);
 
+        // 规范化面法线与平面截距量化，消除多线程原子竞争导致的切向基与平面偏移逐帧微扰。
+        float3 qNorm = round(wNorm * 4096.f);
+        if (dot(qNorm, qNorm) > 1e-6f) wNorm = normalize(qNorm);
+
         float3 tu, tv;
         sslpmMakeTangents(wNorm, tu, tv);
 
@@ -547,9 +551,12 @@ void finalizeSslpmSheets()
         float originU = floor((midU - 0.5f * span) / quantum + 0.5f) * quantum;
         float originV = floor((midV - 0.5f * span) / quantum + 0.5f) * quantum;
 
+        float rawPlaneD = dot(wPos - sceneCenter, wNorm);
+        float planeQuantum = 0.025f * cellSize;
+
         SslpmSheetInfo info;
         info.normal = wNorm;
-        info.planeD = dot(wPos - sceneCenter, wNorm);
+        info.planeD = floor(rawPlaneD / planeQuantum + 0.5f) * planeQuantum;
         info.tu = tu;
         info.originU = originU;
         info.tv = tv;

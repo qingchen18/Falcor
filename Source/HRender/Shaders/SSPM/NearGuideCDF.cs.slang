@@ -1,5 +1,6 @@
 cbuffer PerFrame { uint lightCount; };
 StructuredBuffer<uint> gHistogram;
+RWStructuredBuffer<uint> gHistogramRW;
 #if HRENDER_ADAPTIVE_GUIDE
 #if !HRENDER_CAUSTIC_FOOTPRINT
 StructuredBuffer<uint> gBoundaryAllocator;
@@ -9,6 +10,14 @@ groupshared uint occupiedBins;
 RWStructuredBuffer<float> gCdf;
 groupshared uint prefix[4096];
 groupshared uint total;
+
+[numthreads(256,1,1)]
+void decayHistogram(uint3 id:SV_DispatchThreadID)
+{
+    if(id.x>=lightCount*8192u) return;
+    // 静态场景与光照下对先导计数执行 7/8 整数指数平滑，等效 8 倍先导样本以抑制方向箱密度跳变。
+    gHistogramRW[id.x]=(gHistogramRW[id.x]*7u)>>3u;
+}
 
 void guideScan(uint thread)
 {

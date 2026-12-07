@@ -355,63 +355,58 @@ float3 evaluateTerminalDirect(uint2 pixel, inout UniformSampleGenerator sg)
         }
     }
 
-    // 3. Checkerboarded Glossy BSDF Sample with Balance-Heuristic MIS for Area & Sky Specular Highlights
+    // 3. Glossy BSDF Sample with Balance-Heuristic MIS for Area & Sky Specular Highlights
 #if HRENDER_USE_EMISSIVE_SAMPLER || HRENDER_USE_ENVMAP_SAMPLER
     if (doBsdfMis)
     {
-        bool runChecker = (props.roughness < 0.06f) || (((pixel.x ^ pixel.y ^ gFrameSeed) & 1u) == 0u);
-        float checkerWeight = (props.roughness < 0.06f) ? 1.f : 2.f;
-        if (runChecker)
+        BSDFSample bs = {};
+        if (material.sample(sd, sg, bs, true) && bs.pdf > 1e-6f && !bs.isLobe(LobeType::Delta))
         {
-            BSDFSample bs = {};
-            if (material.sample(sd, sg, bs, true) && bs.pdf > 1e-6f && !bs.isLobe(LobeType::Delta))
+            Ray bRay = Ray(sd.computeRayOrigin(!bs.isLobe(LobeType::Transmission)), bs.wo, 1e-4f, kMaxLightDistance);
+            SceneRayQuery<1> rq;
+            float bHitT = 0.f;
+            HitInfo bHit = rq.traceRay(bRay, bHitT, RAY_FLAG_NONE, 0xffu);
+            if (!bHit.isValid())
             {
-                Ray bRay = Ray(sd.computeRayOrigin(!bs.isLobe(LobeType::Transmission)), bs.wo, 1e-4f, kMaxLightDistance);
-                SceneRayQuery<1> rq;
-                float bHitT = 0.f;
-                HitInfo bHit = rq.traceRay(bRay, bHitT, RAY_FLAG_NONE, 0xffu);
-                if (!bHit.isValid())
-                {
 #if HRENDER_USE_ENVMAP_SAMPLER
-                    if (hasEnv)
-                    {
-                        float3 Le = gScene.envMap.eval(bs.wo);
-                        if (any(Le > 1e-6f))
-                        {
-                            float lightPdf = gEnvMapSampler.evalPdf(bs.wo);
-                            float mis = misBalanceWeight(bs.pdf, lightPdf);
-                            totalDirect += bs.weight * Le * (mis * checkerWeight);
-                        }
-                    }
-#endif
-                }
-                else if (bHit.getType() == HitType::Triangle)
+                if (hasEnv)
                 {
-#if HRENDER_USE_EMISSIVE_SAMPLER
-                    if (hasEmissive && wStochTotal > 0.f)
+                    float3 Le = gScene.envMap.eval(bs.wo);
+                    if (any(Le > 1e-6f))
                     {
-                        TriangleHit bTri = bHit.getTriangleHit();
-                        uint triIdx = gScene.lightCollection.getTriangleIndex(bTri.instanceID, bTri.primitiveIndex);
-                        if (triIdx != LightCollection::kInvalidIndex)
+                        float lightPdf = gEnvMapSampler.evalPdf(bs.wo);
+                        float mis = misBalanceWeight(bs.pdf, lightPdf);
+                        totalDirect += bs.weight * Le * mis;
+                    }
+                }
+#endif
+            }
+            else if (bHit.getType() == HitType::Triangle)
+            {
+#if HRENDER_USE_EMISSIVE_SAMPLER
+                if (hasEmissive && wStochTotal > 0.f)
+                {
+                    TriangleHit bTri = bHit.getTriangleHit();
+                    uint triIdx = gScene.lightCollection.getTriangleIndex(bTri.instanceID, bTri.primitiveIndex);
+                    if (triIdx != LightCollection::kInvalidIndex)
+                    {
+                        VertexData bv = gScene.getVertexData(bTri);
+                        uint bMat = gScene.getMaterialID(bTri.instanceID);
+                        float3 Le = gScene.materials.evalEmissive(bMat, bv.texC) * gEmissiveScale;
+                        if (any(Le > 1e-6f) && dot(bv.faceNormalW, -bs.wo) > 0.f)
                         {
-                            VertexData bv = gScene.getVertexData(bTri);
-                            uint bMat = gScene.getMaterialID(bTri.instanceID);
-                            float3 Le = gScene.materials.evalEmissive(bMat, bv.texC) * gEmissiveScale;
-                            if (any(Le > 1e-6f) && dot(bv.faceNormalW, -bs.wo) > 0.f)
-                            {
-                                TriangleLightHit tlh;
-                                tlh.triangleIndex = triIdx;
-                                tlh.posW = bv.posW;
-                                tlh.normalW = bv.faceNormalW;
-                                float pEmi = wEmi / wStochTotal;
-                                float lightPdf = gEmissiveSampler.evalPdf(sd.posW, geoN, true, tlh) * pEmi;
-                                float mis = misBalanceWeight(bs.pdf, lightPdf);
-                                totalDirect += bs.weight * Le * (mis * checkerWeight);
-                            }
+                            TriangleLightHit tlh;
+                            tlh.triangleIndex = triIdx;
+                            tlh.posW = bv.posW;
+                            tlh.normalW = bv.faceNormalW;
+                            float pEmi = wEmi / wStochTotal;
+                            float lightPdf = gEmissiveSampler.evalPdf(sd.posW, geoN, true, tlh) * pEmi;
+                            float mis = misBalanceWeight(bs.pdf, lightPdf);
+                            totalDirect += bs.weight * Le * mis;
                         }
                     }
-#endif
                 }
+#endif
             }
         }
     }

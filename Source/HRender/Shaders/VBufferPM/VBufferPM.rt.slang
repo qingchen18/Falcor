@@ -264,7 +264,7 @@ void primaryClosestHit(inout RayData path, BuiltInTriangleIntersectionAttributes
     uint nestedPriority = sd.mtl.getNestedPriority();
     if (!path.interiorList.isTrueIntersection(nestedPriority))
     {
-        if (path.rejectedHits < 8u)
+        if (path.rejectedHits < 16u)
         {
             path.rejectedHits++;
             path.interiorList.handleIntersection(sd.materialID, nestedPriority, sd.frontFacing);
@@ -297,16 +297,38 @@ void primaryClosestHit(inout RayData path, BuiltInTriangleIntersectionAttributes
         path.terminated = 1;
         return;
     }
+    BSDFSample sample = {};
+    bool valid = false;
+#if HRENDER_GENERAL_PBR && HRENDER_WEIGHTED_TRANSMISSION == 1
+    float fRefl = 0.f;
+    float3 rDir = 0.f;
+    bool handled = sampleGeneralPbrCameraCaster(gScene.materials, sd, properties, hints, sample, valid, fRefl, rDir);
+#if HRENDER_FRESNEL_REFLECTION
+    if (handled && (path.transmissions & 0x80000000u) == 0u && path.pathLength == 1u &&
+        fRefl >= 0.004f && fRefl < 1.f - 1e-6f)
+    {
+        float3 rOrg = sd.computeRayOrigin(true);
+        if (all(isfinite(rDir)) && all(isfinite(rOrg)))
+        {
+            uint2 px = DispatchRaysIndex().xy;
+            sspmReflPosW[px] = float4(rOrg, -1.f);
+            sspmReflNormal[px] = float4(rDir, 0.f);
+            sspmReflThroughput[px] = float4(path.throughput * fRefl, 0.f);
+        }
+    }
+#endif
+    if (!handled) valid = sampleTransportMaterial(sd, material, path.sg, sample, true);
+#else
 #if HRENDER_FRESNEL_REFLECTION
     if ((path.transmissions & 0x80000000u) == 0u && path.pathLength == 1u &&
-        properties.roughness <= (HRENDER_GENERAL_PBR ? 0.08f : 0.f) && !sd.mtl.isThinSurface())
+        properties.roughness <= 0.f && !sd.mtl.isThinSurface())
     {
         float fRefl = 0.f;
         float3 rDir = 0.f;
         if (sd.mtl.getMaterialType() == MaterialType::Standard)
         {
             let stdInst = setupLegacyStandardInstance(gScene.materials, sd, hints);
-            if (stdInst.data.specularTransmission >= (HRENDER_GENERAL_PBR ? 0.5f : (1.f - 1e-6f)))
+            if (stdInst.data.specularTransmission >= 1.f - 1e-6f)
             {
                 float3 wi = stdInst.sf.toLocal(sd.V);
                 float cosT;
@@ -335,11 +357,9 @@ void primaryClosestHit(inout RayData path, BuiltInTriangleIntersectionAttributes
         }
     }
 #endif
-    BSDFSample sample = {};
-    bool valid = false;
 #if HRENDER_CONSISTENT_TRANSPORT
     bool handled = false;
-    if (HRENDER_WEIGHTED_TRANSMISSION == 1 && (!HRENDER_GENERAL_PBR || (sd.mtl.getNestedPriority() == 0u && sd.IoR == 1.f)))
+    if (HRENDER_WEIGHTED_TRANSMISSION == 1)
         handled = sampleWeightedTransmission(gScene.materials, sd, properties, hints, sample, valid);
     if (!handled) valid = sampleTransportMaterial(sd, material, path.sg, sample, true);
 #elif HRENDER_WEIGHTED_TRANSMISSION
@@ -384,6 +404,7 @@ void primaryClosestHit(inout RayData path, BuiltInTriangleIntersectionAttributes
     }
 #else
     valid = sampleHRenderMaterial(gScene.materials, sd, material, path.sg, sample, gSamplingMode, hints);
+#endif
 #endif
     if (!valid)
     {
@@ -579,7 +600,7 @@ void rayGen()
         rRay.TMax = cameraRay.tMax;
         reflPath.origin = rRay.Origin;
         reflPath.direction = rRay.Direction;
-        for (uint rb = 0u; rb < 3u; ++rb)
+        for (uint rb = 0u; rb < (HRENDER_GENERAL_PBR ? 8u : 3u); ++rb)
         {
             TraceRay(gScene.rtAccel, RAY_FLAG_FORCE_NON_OPAQUE, 0xff, 0, getRayTypeCount(), 0, rRay, reflPath);
             if (reflPath.terminated != 0u) break;
