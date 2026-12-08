@@ -585,10 +585,7 @@ public:
      * @param[in] programDefines Optional list of macro definitions to set into the program.
      * @return A new object, or an exception is thrown if creation failed.
      */
-    static ref<Program> create(ref<Device> pDevice, ProgramDesc desc, DefineList programDefines = {})
-    {
-        return make_ref<Program>(std::move(pDevice), std::move(desc), std::move(programDefines));
-    }
+    static ref<Program> create(ref<Device> pDevice, ProgramDesc desc, DefineList programDefines = {});
 
     /**
      * Create a new compute program from file.
@@ -754,6 +751,10 @@ public:
     }
 
     void breakStrongReferenceToDevice();
+    bool hasCachedVersion(const DefineList& dl, const TypeConformanceList& tcl) const
+    {
+        return mProgramVersions.find(ProgramVersionKey{dl, tcl}) != mProgramVersions.end();
+    }
 
     ref<RtStateObject> getRtso(RtProgramVars* pVars);
 
@@ -766,6 +767,7 @@ protected:
     bool link() const;
 
     BreakableReference<Device> mpDevice;
+    bool mDeviceRefBroken = false;
 
     // The description used to create this program
     // TODO we should make this const again

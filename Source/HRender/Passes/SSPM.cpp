@@ -237,6 +237,7 @@ void SSPM::setSettings(const Settings& settings)
         mSettings.useBilateralFilter = false;
     }
     mLightsDirty = true;
+    if (mpResources) updateSurfaceResources();
     refresh();
 }
 
@@ -278,16 +279,6 @@ bool SSPM::initialize(RenderContext* context, const ResourceManager::SharedPtr& 
     sampler.setFilterMode(TextureFilteringMode::Linear, TextureFilteringMode::Linear, TextureFilteringMode::Point);
     sampler.addressModeU = sampler.addressModeV = sampler.addressModeW = TextureAddressingMode::Clamp;
     mpSampler = resources->getDevice()->createSampler(sampler);
-    mpResolve = ComputePass::create(resources->getDevice(), std::string(kShaderRoot) + "ResolveFlux.cs.slang");
-    mpSplat = ComputePass::create(resources->getDevice(), std::string(kShaderRoot) + "Splat.cs.slang");
-    mpPost = ComputePass::create(resources->getDevice(), std::string(kShaderRoot) + "PostProcess.cs.slang");
-    mpReceiverLayer = ComputePass::create(resources->getDevice(), std::string(kShaderRoot) + "ReceiverLayer.cs.slang");
-    mpResolveReceiverLayer = ComputePass::create(resources->getDevice(), std::string(kShaderRoot) + "ResolveReceiverLayer.cs.slang");
-    mpSparseReceiverTag=ComputePass::create(resources->getDevice(),std::string(kShaderRoot)+"SparseReceiverTag.cs.slang");
-    mpResolveSparseReceivers=ComputePass::create(resources->getDevice(),std::string(kShaderRoot)+"ResolveSparseReceivers.cs.slang");
-    mpBilateral = ComputePass::create(resources->getDevice(), std::string(kShaderRoot) + "Bilateral.cs.slang");
-    if (mSettings.gameMode)
-        mpGameCompose = ComputePass::create(resources->getDevice(), std::string(kShaderRoot) + "GameCompose.cs.slang");
     createScreenBuffer();
     return true;
 }
@@ -295,7 +286,7 @@ bool SSPM::initialize(RenderContext* context, const ResourceManager::SharedPtr& 
 void SSPM::setScene(const ref<Scene>& scene)
 {
     RenderPass::setScene(scene);
-    mProgramsDirty = true;
+    mSceneProgramsDirty = true;
     mLightsDirty = true;
     mLightLayoutValid = false;
     mLightLayoutBuilds = mLightLayoutReuses = 0;
@@ -727,7 +718,8 @@ void SSPM::createPrograms()
     defines.add("HRENDER_PURE_SCREEN_GI_NATIVE_ATOMIC", (pureScreenGi && nativeFloatAtomic) ? "1" : "0");
     defines.add("HRENDER_GENERAL_PBR", generalPbr ? "1" : "0");
     defines.add("HRENDER_USE_ENVMAP_SAMPLER", mGenerateEnvActive ? "1" : "0");
-    mpPlanarGlobalAtlas = planarGlobal ? std::make_unique<PlanarGlobalAtlas>(mpResources, mSettings.smoothGlobal, mSettings.profile, generalPbr) : nullptr;
+    if (mProgramsDirty)
+        mpPlanarGlobalAtlas = planarGlobal ? std::make_unique<PlanarGlobalAtlas>(mpResources, mSettings.smoothGlobal, mSettings.profile, generalPbr) : nullptr;
     mpBuildOpticalGeometry.reset();
     mpOpticalRanges.reset();
     mpOpticalBlocks.reset();
@@ -809,6 +801,88 @@ void SSPM::createPrograms()
     mpGenerateProgram = Program::create(mpResources->getDevice(), desc, defines);
     mpGenerateVars = RtProgramVars::create(mpResources->getDevice(), mpGenerateProgram, sbt);
     mpSampleGenerator->bindShaderData(mpGenerateVars->getRootVar());
+
+    mpDirectLighting.reset();
+    mpDirectSpatialShade.reset();
+    mpEnvMapSampler.reset();
+    mDirectLightEnvActive = false;
+    mDirectLightEmissiveActive = false;
+    const bool needEnvSampler = mGenerateEnvActive || (mSettings.gameMode && mSettings.decoupledDirect && mpScene->useEnvLight() && mpScene->getEnvMap() != nullptr);
+    if (needEnvSampler)
+        mpEnvMapSampler = std::make_unique<EnvMapSampler>(traceDevice, mpScene->getEnvMap());
+    if (mSettings.gameMode && mSettings.decoupledDirect)
+    {
+        auto* rc = traceDevice->getRenderContext();
+        mDirectLightEnvActive = mpScene->useEnvLight() && mpScene->getEnvMap() != nullptr;
+        mDirectLightEmissiveActive = false;
+        if (mpScene->getRenderSettings().useEmissiveLights)
+        {
+            auto lc = mpScene->getILightCollection(rc);
+            if (lc)
+            {
+                lc->update(rc);
+                if (mpScene->useEmissiveLights() && lc->getActiveLightCount(rc) > 0u)
+                {
+                    mDirectLightEmissiveActive = true;
+                    if (!mpEmissiveSampler)
+                        mpEmissiveSampler = std::make_unique<LightBVHSampler>(rc, lc);
+                    mpEmissiveSampler->update(rc, lc);
+                }
+            }
+        }
+        if (!mDirectLightEmissiveActive) mpEmissiveSampler.reset();
+        auto directDefines = mpScene->getSceneDefines();
+        directDefines.add("PAD_RANDOM_NUMBERS", "0");
+        directDefines.add("HRENDER_FRESNEL_REFLECTION", mSettings.fresnelReflection ? "1" : "0");
+        directDefines.add("HRENDER_USE_ENVMAP_SAMPLER", mDirectLightEnvActive ? "1" : "0");
+        directDefines.add("HRENDER_USE_EMISSIVE_SAMPLER", mDirectLightEmissiveActive ? "1" : "0");
+        if (mDirectLightEmissiveActive && mpEmissiveSampler)
+            directDefines.add(mpEmissiveSampler->getDefines());
+        auto makeDiPass = [&](const char* entry)
+        {
+            ProgramDesc d;
+            d.addShaderModules(mpScene->getShaderModules());
+            d.addShaderLibrary(std::string(kShaderRoot) + "DirectLighting.cs.slang").csEntry(entry);
+            d.addTypeConformances(sceneConformances);
+            d.setShaderModel(ShaderModel::SM6_6);
+            return ComputePass::create(traceDevice, d, directDefines);
+        };
+        mpDirectLighting     = makeDiPass("csInitialAndTemporalDI");
+        mpDirectSpatialShade = makeDiPass("csSpatialReuseAndShadeDI");
+    }
+
+    if (mSettings.surfaceBoundary >= 2u && !pureScreenGi)
+    {
+        ProgramDesc boundary;
+        boundary.addShaderModules(mpScene->getShaderModules());
+        boundary.addShaderLibrary(std::string(kShaderRoot) + "BoundaryBuild.rt.slang");
+        boundary.addTypeConformances(mpScene->getTypeConformances());
+        boundary.setMaxPayloadSize(32); boundary.setMaxAttributeSize(mpScene->getRaytracingMaxAttributeSize());
+        boundary.setMaxTraceRecursionDepth(1);
+        auto table = RtBindingTable::create(1, 1, mpScene->getGeometryCount());
+        table->setRayGen(boundary.addRayGen("rayGen")); table->setMiss(0, boundary.addMiss("miss"));
+        table->setHitGroup(0, mpScene->getGeometryIDs(Scene::GeometryType::TriangleMesh), boundary.addHitGroup("closestHit", "anyHit"));
+        auto boundaryDefines = mpScene->getSceneDefines();
+        boundaryDefines.add("HRENDER_SURFACE_BOUNDARY", std::to_string(mSettings.surfaceBoundary));
+        boundaryDefines.add("HRENDER_CAUSTIC_FOOTPRINT", mSettings.causticFootprint ? "1" : "0");
+        boundaryDefines.add("HRENDER_BOUNDARY_GEOMETRY_CACHE", mSettings.cacheReceiverGeometry ? "1" : "0");
+        mpBoundaryBuild = Program::create(mpResources->getDevice(), boundary, boundaryDefines);
+        mpBoundaryVars = RtProgramVars::create(mpResources->getDevice(), mpBoundaryBuild, table);
+    }
+    else
+    {
+        mpBoundaryBuild.reset();
+        mpBoundaryVars.reset();
+    }
+    if (mSettings.structuredCaustics)
+        mpStructuredCaustics = std::make_unique<StructuredCaustics>(mpResources, mpScene, mSettings.structuredCaustics);
+    else
+        mpStructuredCaustics.reset();
+
+    mSceneProgramsDirty = false;
+    if (!mProgramsDirty)
+        return;
+
     DefineList densityDefines;
     densityDefines.add("HRENDER_FAST_DENSITY",mSettings.fastDensity?"1":"0");
     densityDefines.add("HRENDER_DENSITY_MODE",std::to_string(mSettings.densityMode));
@@ -872,57 +946,9 @@ void SSPM::createPrograms()
             mpFinalTaa = ComputePass::create(traceDevice, fDesc);
         }
     }
-    mpDirectLighting.reset();
-    mpDirectSpatialShade.reset();
-    mpEnvMapSampler.reset();
-    mDirectLightEnvActive = false;
-    mDirectLightEmissiveActive = false;
-    const bool needEnvSampler = mGenerateEnvActive || (mSettings.gameMode && mSettings.decoupledDirect && mpScene->useEnvLight() && mpScene->getEnvMap() != nullptr);
-    if (needEnvSampler)
-        mpEnvMapSampler = std::make_unique<EnvMapSampler>(traceDevice, mpScene->getEnvMap());
-    if (mSettings.gameMode && mSettings.decoupledDirect)
-    {
-        auto* rc = traceDevice->getRenderContext();
-        mDirectLightEnvActive = mpScene->useEnvLight() && mpScene->getEnvMap() != nullptr;
-        mDirectLightEmissiveActive = false;
-        if (mpScene->getRenderSettings().useEmissiveLights)
-        {
-            auto lc = mpScene->getILightCollection(rc);
-            if (lc)
-            {
-                lc->update(rc);
-                if (mpScene->useEmissiveLights() && lc->getActiveLightCount(rc) > 0u)
-                {
-                    mDirectLightEmissiveActive = true;
-                    if (!mpEmissiveSampler)
-                        mpEmissiveSampler = std::make_unique<LightBVHSampler>(rc, lc);
-                    mpEmissiveSampler->update(rc, lc);
-                }
-            }
-        }
-        if (!mDirectLightEmissiveActive) mpEmissiveSampler.reset();
-        auto directDefines = mpScene->getSceneDefines();
-        directDefines.add("PAD_RANDOM_NUMBERS", "0");
-        directDefines.add("HRENDER_FRESNEL_REFLECTION", mSettings.fresnelReflection ? "1" : "0");
-        directDefines.add("HRENDER_USE_ENVMAP_SAMPLER", mDirectLightEnvActive ? "1" : "0");
-        directDefines.add("HRENDER_USE_EMISSIVE_SAMPLER", mDirectLightEmissiveActive ? "1" : "0");
-        if (mDirectLightEmissiveActive && mpEmissiveSampler)
-            directDefines.add(mpEmissiveSampler->getDefines());
-        auto makeDiPass = [&](const char* entry)
-        {
-            ProgramDesc d;
-            d.addShaderModules(mpScene->getShaderModules());
-            d.addShaderLibrary(std::string(kShaderRoot) + "DirectLighting.cs.slang").csEntry(entry);
-            d.addTypeConformances(sceneConformances);
-            d.setShaderModel(ShaderModel::SM6_6);
-            return ComputePass::create(traceDevice, d, directDefines);
-        };
-        mpDirectLighting     = makeDiPass("csInitialAndTemporalDI");
-        mpDirectSpatialShade = makeDiPass("csSpatialReuseAndShadeDI");
-    }
     mpReplayTerminalCaustics = (mSettings.terminalFluxField && deferTerminal) ? ComputePass::create(traceDevice,
         std::string(kShaderRoot) + "ReplayTerminalCaustics.cs.slang", "main", densityDefines) : nullptr;
-    mpPrepareBoundaryGeometryCache = mSettings.cacheReceiverGeometry ? ComputePass::create(traceDevice,
+    mpPrepareBoundaryGeometryCache = (mSettings.cacheReceiverGeometry && !pureScreenGi) ? ComputePass::create(traceDevice,
         std::string(kShaderRoot) + "BoundaryTag.cs.slang", "prepareGeometryCache", densityDefines) : nullptr;
     if (!mpPrepareBoundaryGeometryCache)
     {
@@ -931,18 +957,30 @@ void SSPM::createPrograms()
         mpBoundaryCacheCounters.reset();
     }
     densityDefines.add("HRENDER_MONO_FLUX",mSettings.worldFootprint==2u?"1":"0");
-    mpResolve=ComputePass::create(mpResources->getDevice(),std::string(kShaderRoot)+"ResolveFlux.cs.slang","main",densityDefines);
+    const bool skipScreenDensityPasses = sslpmCaustic && pureScreenGi &&
+        !mSettings.photonDiagnostics && mSettings.statisticsMode == 0u && mSettings.globalReplayInstance == ~0u &&
+        !mSettings.terminalFluxField;
     mpPost=ComputePass::create(mpResources->getDevice(),std::string(kShaderRoot)+"PostProcess.cs.slang","main",densityDefines);
     mpGuideBuild=mSettings.surfaceBoundary==7u?
         ComputePass::create(mpResources->getDevice(),std::string(kShaderRoot)+"NearGuideCDF.cs.slang","main",densityDefines):nullptr;
     mpGuideDecay=mSettings.surfaceBoundary==7u?
         ComputePass::create(mpResources->getDevice(),std::string(kShaderRoot)+"NearGuideCDF.cs.slang","decayHistogram",densityDefines):nullptr;
-    mpSplat = ComputePass::create(mpResources->getDevice(), std::string(kShaderRoot) +
-        (mSettings.gameMode && mSettings.splitEstimate ? "SplitSplat.cs.slang" :
-        (mSettings.gameMode && mSettings.surfaceMode>=2u ? "SurfaceSplat.cs.slang" : "Splat.cs.slang")),"main",densityDefines);
-    if (mSettings.splitEstimate)
-        mpIndirectHorizontal=ComputePass::create(mpResources->getDevice(),std::string(kShaderRoot)+"SplitSplat.cs.slang","horizontal",densityDefines);
-    else mpIndirectHorizontal.reset();
+    if (!skipScreenDensityPasses)
+    {
+        mpResolve=ComputePass::create(mpResources->getDevice(),std::string(kShaderRoot)+"ResolveFlux.cs.slang","main",densityDefines);
+        mpSplat = ComputePass::create(mpResources->getDevice(), std::string(kShaderRoot) +
+            (mSettings.gameMode && mSettings.splitEstimate ? "SplitSplat.cs.slang" :
+            (mSettings.gameMode && mSettings.surfaceMode>=2u ? "SurfaceSplat.cs.slang" : "Splat.cs.slang")),"main",densityDefines);
+        if (mSettings.splitEstimate)
+            mpIndirectHorizontal=ComputePass::create(mpResources->getDevice(),std::string(kShaderRoot)+"SplitSplat.cs.slang","horizontal",densityDefines);
+        else mpIndirectHorizontal.reset();
+    }
+    else
+    {
+        mpResolve.reset();
+        mpSplat.reset();
+        mpIndirectHorizontal.reset();
+    }
     if (mSettings.surfaceBoundary >= 2u && !pureScreenGi)
     {
         mpBoundaryClassify=ComputePass::create(mpResources->getDevice(),std::string(kShaderRoot)+"BoundaryClassify.cs.slang");
@@ -959,27 +997,12 @@ void SSPM::createPrograms()
         }
         else mpBoundaryWorldDensity.reset();
         mpBoundaryDensity=ComputePass::create(mpResources->getDevice(),std::string(kShaderRoot)+"BoundaryDensity.cs.slang","main",screenDefines);
-        ProgramDesc boundary;
-        boundary.addShaderModules(mpScene->getShaderModules());
-        boundary.addShaderLibrary(std::string(kShaderRoot)+"BoundaryBuild.rt.slang");
-        boundary.addTypeConformances(mpScene->getTypeConformances());
-        boundary.setMaxPayloadSize(32);boundary.setMaxAttributeSize(mpScene->getRaytracingMaxAttributeSize());
-        boundary.setMaxTraceRecursionDepth(1);
-        auto table=RtBindingTable::create(1,1,mpScene->getGeometryCount());
-        table->setRayGen(boundary.addRayGen("rayGen"));table->setMiss(0,boundary.addMiss("miss"));
-        table->setHitGroup(0,mpScene->getGeometryIDs(Scene::GeometryType::TriangleMesh),boundary.addHitGroup("closestHit","anyHit"));
-        auto boundaryDefines=mpScene->getSceneDefines();
-        boundaryDefines.add("HRENDER_SURFACE_BOUNDARY",std::to_string(mSettings.surfaceBoundary));
-        boundaryDefines.add("HRENDER_CAUSTIC_FOOTPRINT",mSettings.causticFootprint?"1":"0");
-        boundaryDefines.add("HRENDER_BOUNDARY_GEOMETRY_CACHE", mSettings.cacheReceiverGeometry ? "1" : "0");
-        mpBoundaryBuild=Program::create(mpResources->getDevice(),boundary,boundaryDefines);
-        mpBoundaryVars=RtProgramVars::create(mpResources->getDevice(),mpBoundaryBuild,table);
     }
-    else {mpBoundaryClassify.reset();mpBoundaryTag.reset();mpBoundaryAllocate.reset();mpBoundaryDensity.reset();mpBoundaryWorldDensity.reset();mpBoundaryBuild.reset();mpBoundaryVars.reset();}
-    mpBoundaryExpandNear = mSettings.globalPageHalo
+    else {mpBoundaryClassify.reset();mpBoundaryTag.reset();mpBoundaryAllocate.reset();mpBoundaryDensity.reset();mpBoundaryWorldDensity.reset();}
+    mpBoundaryExpandNear = (mSettings.globalPageHalo && !pureScreenGi)
         ? ComputePass::create(mpResources->getDevice(), std::string(kShaderRoot) + "BoundaryTag.cs.slang", "expandNear", densityDefines)
         : nullptr;
-    if (mSettings.surfaceGlobal)
+    if (mSettings.surfaceGlobal && !skipScreenDensityPasses)
         mpPoolGlobal = ComputePass::create(mpResources->getDevice(), std::string(kShaderRoot) + "SurfaceGlobal.cs.slang", "pool", densityDefines);
     else mpPoolGlobal.reset();
     if (mSettings.causticFootprint)
@@ -987,67 +1010,82 @@ void SSPM::createPrograms()
         auto device=mpResources->getDevice();
         const auto path=std::string(kShaderRoot)+"CausticBeamSplat.slang";
         mpPrepareBeamDraw=ComputePass::create(device,path,"prepareDraw",densityDefines);
-        mpBeamSplat=RasterPass::create(device,path,"vsMain","psMain",densityDefines);
-        if(mSettings.worldFootprint==2u)
+        if (mSettings.causticScanline == 0u)
         {
-            auto colorDefines=densityDefines;colorDefines.add("HRENDER_MONO_FLUX","0");
-            mpBeamColorSplat=RasterPass::create(device,path,"vsMain","psMain",colorDefines);
-            mpClassifyBeamFlux=ComputePass::create(device,path,"classifyFlux",densityDefines);
-            mpPrepareBeamClasses=ComputePass::create(device,path,"prepareClasses",densityDefines);
-            const auto boundsPath=std::string(kShaderRoot)+"WorldBeamGrid.slang";
-            mpClearBeamBounds=ComputePass::create(device,boundsPath,"clearBounds",densityDefines);
-            mpGatherBeamBounds=ComputePass::create(device,boundsPath,"gatherBounds",densityDefines);
-        }
-        else {mpBeamColorSplat.reset();mpClassifyBeamFlux.reset();mpPrepareBeamClasses.reset();mpClearBeamBounds.reset();mpGatherBeamBounds.reset();}
-        mpBeamFbo=Fbo::create(device);
-        mpBeamNoDepth=DepthStencilState::create(DepthStencilState::Desc().setDepthEnabled(false).setDepthWriteMask(false));
-        for(auto pass:{mpBeamSplat,mpBeamColorSplat}) if(pass)
-        {
-            auto state=pass->getState();
-            state->setVao(Vao::create(Vao::Topology::TriangleStrip,VertexLayout::create()));
-            state->setRasterizerState(RasterizerState::create(RasterizerState::Desc().setCullMode(RasterizerState::CullMode::None)));
-            state->setDepthStencilState(mpBeamNoDepth);
-            BlendState::Desc blend;
-            blend.setRtBlend(0,true).setRtParams(0,BlendState::BlendOp::Add,BlendState::BlendOp::Add,
-                BlendState::BlendFunc::One,BlendState::BlendFunc::One,BlendState::BlendFunc::Zero,BlendState::BlendFunc::One);
-            blend.setRenderTargetWriteMask(0,true,true,true,false);
-            if(mSettings.worldFootprint==2u && pass==mpBeamSplat)
-            {
-                blend.setRtParams(0,BlendState::BlendOp::Add,BlendState::BlendOp::Add,
-                    BlendState::BlendFunc::One,BlendState::BlendFunc::One,BlendState::BlendFunc::One,BlendState::BlendFunc::One);
-                blend.setRenderTargetWriteMask(0,true,true,true,true);
-            }
-            state->setBlendState(BlendState::create(blend));
-        }
-        if(mSettings.worldFootprint)
-        {
-            const auto coarsePath=std::string(kShaderRoot)+"WorldBeamGrid.slang";
-            mpBeamMask=RasterPass::create(device,coarsePath,"maskVertex","maskPixel",densityDefines);
+            mpBeamSplat=RasterPass::create(device,path,"vsMain","psMain",densityDefines);
             if(mSettings.worldFootprint==2u)
             {
-                mpBeamVisibilityDepth=RasterPass::create(device,coarsePath,"maskVertex","visibilityDepth",densityDefines);
-                auto depthState=mpBeamVisibilityDepth->getState();
-                depthState->setVao(Vao::create(Vao::Topology::TriangleList,VertexLayout::create()));
-                depthState->setRasterizerState(RasterizerState::create(RasterizerState::Desc().setCullMode(RasterizerState::CullMode::None)));
-                depthState->setDepthStencilState(DepthStencilState::create(DepthStencilState::Desc()
-                    .setDepthEnabled(true).setDepthWriteMask(true).setDepthFunc(ComparisonFunc::Always)));
-                mpBeamVisibleDepth=DepthStencilState::create(DepthStencilState::Desc()
-                    .setDepthEnabled(true).setDepthWriteMask(false).setDepthFunc(ComparisonFunc::LessEqual));
+                auto colorDefines=densityDefines;colorDefines.add("HRENDER_MONO_FLUX","0");
+                mpBeamColorSplat=RasterPass::create(device,path,"vsMain","psMain",colorDefines);
+                mpClassifyBeamFlux=ComputePass::create(device,path,"classifyFlux",densityDefines);
+                mpPrepareBeamClasses=ComputePass::create(device,path,"prepareClasses",densityDefines);
+                const auto boundsPath=std::string(kShaderRoot)+"WorldBeamGrid.slang";
+                mpClearBeamBounds=ComputePass::create(device,boundsPath,"clearBounds",densityDefines);
+                mpGatherBeamBounds=ComputePass::create(device,boundsPath,"gatherBounds",densityDefines);
             }
-            else {mpBeamVisibilityDepth.reset();mpBeamVisibleDepth.reset();}
-            mpBeamUpsample=ComputePass::create(device,coarsePath,"reconstruct",densityDefines);
-            mpBeamMaskFbo=Fbo::create(device);
-            auto maskState=mpBeamMask->getState();
-            maskState->setVao(Vao::create(Vao::Topology::TriangleList,VertexLayout::create()));
-            maskState->setRasterizerState(RasterizerState::create(RasterizerState::Desc().setCullMode(RasterizerState::CullMode::None)));
-            using Face=DepthStencilState::Face;using Op=DepthStencilState::StencilOp;
-            // 使用零参考值和递增，避免依赖后端未绑定的非零动态 stencil reference。
-            maskState->setDepthStencilState(DepthStencilState::create(DepthStencilState::Desc()
-                .setDepthEnabled(false).setDepthWriteMask(false).setStencilEnabled(true)
-                .setStencilFunc(Face::FrontAndBack,ComparisonFunc::Always).setStencilOp(Face::FrontAndBack,Op::Keep,Op::Keep,Op::IncreaseSaturate)));
-            mpBeamEdgeDepth=DepthStencilState::create(DepthStencilState::Desc()
-                .setDepthEnabled(mSettings.worldFootprint==2u).setDepthWriteMask(false).setDepthFunc(ComparisonFunc::LessEqual).setStencilEnabled(true)
-                .setStencilWriteMask(0).setStencilFunc(Face::FrontAndBack,ComparisonFunc::NotEqual));
+            else {mpBeamColorSplat.reset();mpClassifyBeamFlux.reset();mpPrepareBeamClasses.reset();mpClearBeamBounds.reset();mpGatherBeamBounds.reset();}
+            mpBeamFbo=Fbo::create(device);
+            mpBeamNoDepth=DepthStencilState::create(DepthStencilState::Desc().setDepthEnabled(false).setDepthWriteMask(false));
+            for(auto pass:{mpBeamSplat,mpBeamColorSplat}) if(pass)
+            {
+                auto state=pass->getState();
+                state->setVao(Vao::create(Vao::Topology::TriangleStrip,VertexLayout::create()));
+                state->setRasterizerState(RasterizerState::create(RasterizerState::Desc().setCullMode(RasterizerState::CullMode::None)));
+                state->setDepthStencilState(mpBeamNoDepth);
+                BlendState::Desc blend;
+                blend.setRtBlend(0,true).setRtParams(0,BlendState::BlendOp::Add,BlendState::BlendOp::Add,
+                    BlendState::BlendFunc::One,BlendState::BlendFunc::One,BlendState::BlendFunc::Zero,BlendState::BlendFunc::One);
+                blend.setRenderTargetWriteMask(0,true,true,true,false);
+                if(mSettings.worldFootprint==2u && pass==mpBeamSplat)
+                {
+                    blend.setRtParams(0,BlendState::BlendOp::Add,BlendState::BlendOp::Add,
+                        BlendState::BlendFunc::One,BlendState::BlendFunc::One,BlendState::BlendFunc::One,BlendState::BlendFunc::One);
+                    blend.setRenderTargetWriteMask(0,true,true,true,true);
+                }
+                state->setBlendState(BlendState::create(blend));
+            }
+            if(mSettings.worldFootprint)
+            {
+                const auto coarsePath=std::string(kShaderRoot)+"WorldBeamGrid.slang";
+                mpBeamMask=RasterPass::create(device,coarsePath,"maskVertex","maskPixel",densityDefines);
+                if(mSettings.worldFootprint==2u)
+                {
+                    mpBeamVisibilityDepth=RasterPass::create(device,coarsePath,"maskVertex","visibilityDepth",densityDefines);
+                    auto depthState=mpBeamVisibilityDepth->getState();
+                    depthState->setVao(Vao::create(Vao::Topology::TriangleList,VertexLayout::create()));
+                    depthState->setRasterizerState(RasterizerState::create(RasterizerState::Desc().setCullMode(RasterizerState::CullMode::None)));
+                    depthState->setDepthStencilState(DepthStencilState::create(DepthStencilState::Desc()
+                        .setDepthEnabled(true).setDepthWriteMask(true).setDepthFunc(ComparisonFunc::Always)));
+                    mpBeamVisibleDepth=DepthStencilState::create(DepthStencilState::Desc()
+                        .setDepthEnabled(true).setDepthWriteMask(false).setDepthFunc(ComparisonFunc::LessEqual));
+                }
+                else {mpBeamVisibilityDepth.reset();mpBeamVisibleDepth.reset();}
+                mpBeamUpsample=ComputePass::create(device,coarsePath,"reconstruct",densityDefines);
+                mpBeamMaskFbo=Fbo::create(device);
+                auto maskState=mpBeamMask->getState();
+                maskState->setVao(Vao::create(Vao::Topology::TriangleList,VertexLayout::create()));
+                maskState->setRasterizerState(RasterizerState::create(RasterizerState::Desc().setCullMode(RasterizerState::CullMode::None)));
+                using Face=DepthStencilState::Face;using Op=DepthStencilState::StencilOp;
+                maskState->setDepthStencilState(DepthStencilState::create(DepthStencilState::Desc()
+                    .setDepthEnabled(false).setDepthWriteMask(false).setStencilEnabled(true)
+                    .setStencilFunc(Face::FrontAndBack,ComparisonFunc::Always).setStencilOp(Face::FrontAndBack,Op::Keep,Op::Keep,Op::IncreaseSaturate)));
+                mpBeamEdgeDepth=DepthStencilState::create(DepthStencilState::Desc()
+                    .setDepthEnabled(mSettings.worldFootprint==2u).setDepthWriteMask(false).setDepthFunc(ComparisonFunc::LessEqual).setStencilEnabled(true)
+                    .setStencilWriteMask(0).setStencilFunc(Face::FrontAndBack,ComparisonFunc::NotEqual));
+            }
+        }
+        else
+        {
+            mpBeamSplat.reset();mpBeamFbo.reset();mpBeamColorSplat.reset();mpClassifyBeamFlux.reset();mpPrepareBeamClasses.reset();
+            mpBeamMask.reset();mpBeamUpsample.reset();mpBeamMaskFbo.reset();mpBeamEdgeDepth.reset();
+            mpBeamVisibilityDepth.reset();mpBeamVisibleDepth.reset();mpClearBeamBounds.reset();mpGatherBeamBounds.reset();
+        }
+        if (mSettings.worldFootprint == 2u && !mSettings.terminalFluxField && mSettings.causticScanline != 0u &&
+            mSettings.causticScanline != CausticScanline::kLinePyramidMode)
+        {
+            const auto boundsPath = std::string(kShaderRoot) + "WorldBeamGrid.slang";
+            mpClearBeamBounds = ComputePass::create(device, boundsPath, "clearBounds", densityDefines);
+            mpGatherBeamBounds = ComputePass::create(device, boundsPath, "gatherBounds", densityDefines);
         }
     }
     else {mpPrepareBeamDraw.reset();mpBeamSplat.reset();mpBeamFbo.reset();mpBeamColorSplat.reset();mpClassifyBeamFlux.reset();mpPrepareBeamClasses.reset();}
@@ -1078,15 +1116,24 @@ void SSPM::createPrograms()
     else {mpAggregateBuild.reset();mpAggregatePrepare.reset();mpAggregateResolve.reset();mpAggregateSplat.reset();mpAggregateBoundarySplat.reset();mpAggregateFbo.reset();}
     if(!mSettings.worldFootprint) {mpBeamMask.reset();mpBeamUpsample.reset();mpBeamMaskFbo.reset();mpBeamEdgeDepth.reset();}
     if(mSettings.worldFootprint!=2u) {mpBeamVisibilityDepth.reset();mpBeamVisibleDepth.reset();mpClearBeamBounds.reset();mpGatherBeamBounds.reset();}
-    if(mSettings.structuredCaustics)
-        mpStructuredCaustics=std::make_unique<StructuredCaustics>(mpResources,mpScene,mSettings.structuredCaustics);
-    else mpStructuredCaustics.reset();
     if (mSettings.fluxField)
         mpFluxField = std::make_unique<SurfaceFluxField>(mpResources, mSettings.fluxField, mSettings.fluxFieldFractional,
             mSettings.fluxFieldMode, mSettings.terminalFluxField);
     else mpFluxField.reset();
-    mpCausticScanline = mSettings.causticScanline ? std::make_unique<CausticScanline>(mpResources,
-        mSettings.causticScanline, mSettings.statisticsMode) : nullptr;
+    if (mSettings.causticScanline)
+    {
+        if (!mpCausticScanline || mCompiledScanlineMode != mSettings.causticScanline || mCompiledScanlineStats != mSettings.statisticsMode)
+        {
+            mpCausticScanline = std::make_unique<CausticScanline>(mpResources, mSettings.causticScanline, mSettings.statisticsMode);
+            mCompiledScanlineMode = mSettings.causticScanline;
+            mCompiledScanlineStats = mSettings.statisticsMode;
+        }
+    }
+    else
+    {
+        mpCausticScanline.reset();
+        mCompiledScanlineMode = 0u;
+    }
     mpScaleReplay=mSettings.diagnosticBeamScale!=1.f ? ComputePass::create(mpResources->getDevice(),
         std::string(kShaderRoot)+"SurfaceFluxField.cs.slang","scaleReplay",DefineList{{"FIELD_SIDE","512"}}) : nullptr;
     mProgramsDirty = false;
@@ -1558,6 +1605,10 @@ nlohmann::ordered_json SSPM::getLightLayoutStats() const
 
 void SSPM::buildReceiverLayer(RenderContext* context)
 {
+    if (!mpReceiverLayer)
+        mpReceiverLayer = ComputePass::create(mpResources->getDevice(), std::string(kShaderRoot) + "ReceiverLayer.cs.slang");
+    if (!mpResolveReceiverLayer)
+        mpResolveReceiverLayer = ComputePass::create(mpResources->getDevice(), std::string(kShaderRoot) + "ResolveReceiverLayer.cs.slang");
     auto owners = mpResources->getTexture("sspmGameReceiverOwners");
     context->clearUAV(owners->getUAV().get(), uint4(0xffffffffu));
     auto var = mpReceiverLayer->getRootVar();
@@ -1592,6 +1643,10 @@ void SSPM::buildReceiverLayer(RenderContext* context)
     context->uavBarrier(mpResources->getTexture("sspmReceiverPosition").get());
     if(mSettings.surfaceMode>=4u)
     {
+        if (!mpSparseReceiverTag)
+            mpSparseReceiverTag = ComputePass::create(mpResources->getDevice(), std::string(kShaderRoot) + "SparseReceiverTag.cs.slang");
+        if (!mpResolveSparseReceivers)
+            mpResolveSparseReceivers = ComputePass::create(mpResources->getDevice(), std::string(kShaderRoot) + "ResolveSparseReceivers.cs.slang");
         auto rareOwners=mpResources->getTexture("sspmGameRareOwners");
         context->clearUAV(rareOwners->getUAV().get(),uint4(0xffffffffu));
         context->clearUAV(mpRareAllocator->getUAV().get(),uint4(0));
@@ -2537,6 +2592,7 @@ void SSPM::evaluateDirectLighting(RenderContext* context, bool sceneDynamic)
     const bool curEmissive = mpScene->useEmissiveLights();
     if (curEnv != mDirectLightEnvActive || curEmissive != mDirectLightEmissiveActive)
     {
+        mSceneProgramsDirty = true;
         createPrograms();
     }
     if (mDirectLightEnvActive && (!mpEnvMapSampler || mpEnvMapSampler->getEnvMap() != mpScene->getEnvMap()))
@@ -2866,6 +2922,8 @@ void SSPM::postProcess(RenderContext* context)
     context->uavBarrier(mpResources->getTexture("gPhotonImage").get());
     if (mSettings.useBilateralFilter)
     {
+        if (!mpBilateral)
+            mpBilateral = ComputePass::create(mpResources->getDevice(), std::string(kShaderRoot) + "Bilateral.cs.slang");
         auto filter = mpBilateral->getRootVar();
         filter["PerFrame"]["screenDim"] = mpResources->getScreenSize();
         filter["PerFrame"]["sigma"] = mSettings.bilateralSigma;
@@ -2963,9 +3021,9 @@ void SSPM::execute(RenderContext* context)
     if (mSettings.gameMode && mSettings.generalPbrGI)
     {
         const bool curEnv = mpScene->useEnvLight() && mpScene->getEnvMap() != nullptr;
-        if (curEnv != mGenerateEnvActive) mProgramsDirty = true;
+        if (curEnv != mGenerateEnvActive) mSceneProgramsDirty = true;
     }
-    if (mProgramsDirty) { createPrograms(); refresh(); }
+    if (mProgramsDirty || mSceneProgramsDirty) { createPrograms(); refresh(); }
     if (mSettings.profile) mTimers[6]->begin();
     if (mSettings.gameMode && mSettings.pureScreenGI && mpCausticScanline)
     {
@@ -3006,8 +3064,10 @@ void SSPM::execute(RenderContext* context)
     }
     postProcess(context);
     if (mSettings.profile) mTimers[5]->begin();
-    if (mpGameCompose && mSettings.surfaceMode<3u && !mSettings.splitEstimate)
+    if (mSettings.gameMode && mSettings.surfaceMode<3u && !mSettings.splitEstimate)
     {
+        if (!mpGameCompose)
+            mpGameCompose = ComputePass::create(mpResources->getDevice(), std::string(kShaderRoot) + "GameCompose.cs.slang");
         auto var = mpGameCompose->getRootVar();
         var["PerFrame"]["weightedCamera"] = uint32_t(mSettings.weightedCamera);
         for (const char* name : {"gSpecularRadianceHitDist", "gDiffuseRadianceHitDist", "gPosW", "gLinDepth", "gThp", "gEmissive", "finalOutput"})

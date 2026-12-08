@@ -220,11 +220,11 @@ void writeTerminal(uint2 pixel, TriangleHit hit, VertexData vertex, ShadingData 
     {
         float3 geometricNormal = sd.getOrientedFaceNormal();
         float footprint = 1.f;
+        uint matFlags = uint(sd.materialID);
 #if HRENDER_GAME_RECEIVERS
         float4 projected = mul(gScene.camera.data.viewProjMatNoJitter, float4(vertex.posW,1.f));
         float incidence = abs(dot(geometricNormal,normalize(gScene.camera.data.posW-vertex.posW)));
         footprint = max(1e-6f,length(gGamePixelScale*projected.w)/max(incidence,.1f));
-        uint matFlags = uint(sd.materialID);
 #if HRENDER_GENERAL_PBR
         if (sd.mtl.getAlphaMode() == AlphaMode::Mask || any(properties.diffuseTransmissionAlbedo > 1e-3f))
             matFlags |= 0x80000000u;

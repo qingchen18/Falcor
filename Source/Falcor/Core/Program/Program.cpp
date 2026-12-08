@@ -56,6 +56,14 @@ void ProgramDesc::finalize()
             entryPoint.globalIndex = globalIndex++;
 }
 
+ref<Program> Program::create(ref<Device> pDevice, ProgramDesc desc, DefineList programDefines)
+{
+    FALCOR_CHECK(pDevice != nullptr, "'pDevice' must not be null");
+    if (auto* pm = pDevice->getProgramManager())
+        return pm->acquireProgram(std::move(desc), std::move(programDefines));
+    return make_ref<Program>(std::move(pDevice), std::move(desc), std::move(programDefines));
+}
+
 Program::Program(ref<Device> pDevice, ProgramDesc desc, DefineList defineList)
     : mpDevice(std::move(pDevice)), mDesc(std::move(desc)), mDefineList(std::move(defineList)), mTypeConformanceList(mDesc.typeConformances)
 {
@@ -355,6 +363,7 @@ void Program::reset()
 
 void Program::breakStrongReferenceToDevice()
 {
+    mDeviceRefBroken = true;
     mpDevice.breakStrongReference();
 }
 
@@ -383,6 +392,8 @@ ref<RtStateObject> Program::getRtso(RtProgramVars* pVars)
         else
         {
             pRtso = mpDevice->createRtStateObject(desc);
+            if (mDeviceRefBroken && pRtso)
+                pRtso->breakStrongReferenceToDevice();
             mRtsoGraph.setCurrentNodeData(pRtso);
         }
     }

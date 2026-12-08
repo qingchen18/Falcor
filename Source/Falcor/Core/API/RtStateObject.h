@@ -67,9 +67,10 @@ public:
     uint32_t getMaxTraceRecursionDepth() const { return mDesc.maxTraceRecursionDepth; }
     void const* getShaderIdentifier(uint32_t index) const { return mEntryPointGroupExportNames[index].c_str(); }
     const RtStateObjectDesc& getDesc() const { return mDesc; }
+    void breakStrongReferenceToDevice();
 
 private:
-    ref<Device> mpDevice;
+    BreakableReference<Device> mpDevice;
     RtStateObjectDesc mDesc;
     Slang::ComPtr<gfx::IPipelineState> mGfxPipelineState;
     std::vector<std::string> mEntryPointGroupExportNames;

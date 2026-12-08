@@ -143,7 +143,7 @@ public:
         bool enableAftermath = false;
 
         /// The maximum number of entries allowable in the shader cache. A value of 0 indicates no limit.
-        uint32_t maxShaderCacheEntryCount = 1000;
+        uint32_t maxShaderCacheEntryCount = 0;
 
         /// The full path to the root directory for the shader cache. An empty string will disable the cache.
         std::string shaderCachePath = (getRuntimeDirectory() / ".shadercache").string();

@@ -293,6 +293,9 @@ private:
     Falcor::uint2 mDispatch = {0, 0};
     float mAnalyticInversePdf = 0.f;
     bool mProgramsDirty = true;
+    bool mSceneProgramsDirty = true;
+    uint32_t mCompiledScanlineMode = 0u;
+    uint32_t mCompiledScanlineStats = ~0u;
     bool mLightsDirty = true;
     bool mLightLayoutValid = false;
     uint32_t mCachedAnalyticCount = 0, mCachedPhotonBudget = 0;

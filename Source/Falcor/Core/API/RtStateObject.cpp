@@ -85,4 +85,9 @@ RtStateObject::~RtStateObject()
     mpDevice->releaseResource(mGfxPipelineState);
 }
 
+void RtStateObject::breakStrongReferenceToDevice()
+{
+    mpDevice.breakStrongReference();
+}
+
 } // namespace Falcor

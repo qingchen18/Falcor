@@ -2,10 +2,12 @@
 #include <cstring>
 #include "Core/AssetResolver.h"
 #include "Core/Pass/ComputePass.h"
+#include "Core/Program/ProgramManager.h"
 #include "Utils/Timing/Clock.h"
 #include "Passes/PhotonAccelerationStructure.h"
 #include "Scene/Material/BasicMaterial.h"
 #include "Scene/Material/StandardMaterial.h"
+#include "Scene/SceneBuilder.h"
 #include <args.hxx>
 #include <algorithm>
 #include <array>
@@ -199,19 +201,32 @@ void HRenderApp::onLoad(RenderContext* context)
 
 void HRenderApp::configurePipeline(RenderContext* context)
 {
-    mpPipeline = std::make_unique<RenderingPipeline>(mpResources);
-    mpPipeline->setProfilingEnabled(mOptions.profileGpu);
-    mpVBuffer.reset();
-    mpSSPM.reset();
-    mpAdaptiveSSPM.reset();
-    mpAdaptiveSSPMV6.reset();
-    mpQuality.reset();
-    mpRealtime.reset();
-    mpReferenceMean.reset();
-    mpRTPM.reset();
-    mpFalcorGraph.reset();
-    mpGameGI.reset();
-    mpDenoise.reset();
+    const bool isGiPreset = mOptions.renderer == "sspm-gi";
+    const bool game = mOptions.renderer == "sspm-game" || isGiPreset;
+    const bool canUpdateGameInPlace = game && !mOptions.referenceFilmMean &&
+        mpPipeline && mpVBuffer && mpSSPM && !mpDenoise && !mpAdaptiveSSPM && !mpAdaptiveSSPMV6 &&
+        !mpQuality && !mpRealtime && !mpReferenceMean && !mpRTPM && !mpFalcorGraph && !mpGameGI;
+
+    if (!canUpdateGameInPlace)
+    {
+        mpPipeline = std::make_unique<RenderingPipeline>(mpResources);
+        mpPipeline->setProfilingEnabled(mOptions.profileGpu);
+        mpVBuffer.reset();
+        mpSSPM.reset();
+        mpAdaptiveSSPM.reset();
+        mpAdaptiveSSPMV6.reset();
+        mpQuality.reset();
+        mpRealtime.reset();
+        mpReferenceMean.reset();
+        mpRTPM.reset();
+        mpFalcorGraph.reset();
+        mpGameGI.reset();
+        mpDenoise.reset();
+    }
+    else
+    {
+        mpPipeline->setProfilingEnabled(mOptions.profileGpu);
+    }
     if (!mpDisplayToneMap)
         mpDisplayToneMap = FullScreenPass::create(getDevice(), "HRender/Shaders/DisplayToneMap.ps.slang");
     if (mOptions.renderer == "restir-pt" || mOptions.renderer == "restir-pt-nrd" || mOptions.renderer == "pathtracer-gt")
@@ -256,15 +271,22 @@ void HRenderApp::configurePipeline(RenderContext* context)
         mpPipeline->addPass(std::make_shared<PreviewPass>([this](RenderContext* renderContext)
         {
             if (!mpScene) return;
+            if (!mpPreview)
+            {
+                ProgramDesc desc;
+                desc.addShaderModules(mpScene->getShaderModules());
+                desc.addShaderLibrary("HRender/Shaders/DesktopPreview.3d.slang").vsEntry("vsMain").psEntry("psMain");
+                desc.addTypeConformances(mpScene->getTypeConformances());
+                mpPreview = RasterPass::create(getDevice(), desc, mpScene->getSceneDefines());
+            }
             mpPreview->getState()->setFbo(getTargetFbo());
             mpScene->rasterize(renderContext, mpPreview->getState().get(), mpPreview->getVars().get());
         }), context);
     }
     else
     {
-        mpVBuffer = std::make_shared<VBufferPM>(getDevice());
-        const bool isGiPreset = mOptions.renderer == "sspm-gi";
-        const bool game = mOptions.renderer == "sspm-game" || isGiPreset;
+        if (!canUpdateGameInPlace)
+            mpVBuffer = std::make_shared<VBufferPM>(getDevice());
         if (isGiPreset)
         {
             if (!mOptions.photonCountExplicit && mOptions.photonCount == 3000000u)
@@ -297,6 +319,28 @@ void HRenderApp::configurePipeline(RenderContext* context)
             mOptions.gameEmissionStrata = 1u;
             mOptions.gameStatisticsMode = 0u;
             mOptions.gameSurfaceMode = 0u;
+            mOptions.gameBeamAggregation = false;
+            mOptions.gameStructuredCaustics = 0u;
+            mOptions.gameFluxField = 0u;
+            mOptions.gameFluxFieldFractional = false;
+            mOptions.gameFluxFieldMode = 0u;
+            mOptions.gameTerminalFluxField = false;
+            mOptions.gameCacheReceiverGeometry = false;
+            mOptions.gamePhotonTailPolicy = 0u;
+            mOptions.gamePhotonPathStats = false;
+            mOptions.gamePhotonTraceOnly = false;
+            mOptions.gameGlobalRefractedSupport = false;
+            mOptions.gameGlobalPageHalo = false;
+            mOptions.gameIndependentDeposit = false;
+            mOptions.gameGlobalComponent = 0u;
+            mOptions.gamePhotonDiagnostics = false;
+            mOptions.gameScatterSampling = 0u;
+            mOptions.gameIndirectRadius = 7u;
+            mOptions.gameDepositMode = 0u;
+            mOptions.gameDensityMode = 0u;
+            mOptions.gameTraceMode = 0u;
+            mOptions.gameFastDensity = false;
+            mOptions.gameCacheLightLayout = false;
         }
         if (game) { mOptions.denoise = false; mOptions.bilateral = false; mOptions.regenerateEveryFrame = true; }
         mpVBuffer->setTransmissionPolicy(game ? mOptions.gameCameraPolicy : 0u);
@@ -313,7 +357,8 @@ void HRenderApp::configurePipeline(RenderContext* context)
         mpVBuffer->setEnhancedReceiverCoverage(mOptions.renderer == "sspm-v6");
         if (adaptive) mOptions.samplingMode = 0;
         mpVBuffer->setSamplingMode(mOptions.renderer == "sspm-v6" && mOptions.legacyCameraSampling ? 1u : mOptions.samplingMode);
-        mpPipeline->addPass(mpVBuffer, context);
+        if (!canUpdateGameInPlace)
+            mpPipeline->addPass(mpVBuffer, context);
         if (mOptions.renderer == "sspm" || game)
         {
             SSPM::Settings settings;
@@ -383,8 +428,15 @@ void HRenderApp::configurePipeline(RenderContext* context)
                 settings.surfaceBoundary=mOptions.gameSurfaceBoundary;
                 settings.independentDeposit = mOptions.gameIndependentDeposit;
             }
-            mpSSPM = std::make_shared<SSPM>(settings);
-            mpPipeline->addPass(mpSSPM, context);
+            if (canUpdateGameInPlace)
+            {
+                mpSSPM->setSettings(settings);
+            }
+            else
+            {
+                mpSSPM = std::make_shared<SSPM>(settings);
+                mpPipeline->addPass(mpSSPM, context);
+            }
         }
         if (mOptions.renderer == "sspm-adaptive")
         {
@@ -449,7 +501,7 @@ void HRenderApp::configurePipeline(RenderContext* context)
         mpPipeline->addPass(mpReferenceMean, context);
     }
     mpResources->clearAll(context); // Includes channels newly requested while initializing passes.
-    if (mpScene) mpPipeline->setScene(mpScene);
+    if (mpScene && !canUpdateGameInPlace) mpPipeline->setScene(mpScene);
     mpResources->invalidateHistory();
     mReport["stage"] = mpRealtime ? "SSPM realtime RT0-RT2" : mpQuality ? "SSPM quality Q0-Q6" : ((mpAdaptiveSSPM || mpAdaptiveSSPMV6) ? "SSPM optimization" : (mOptions.renderer == "preview" ? "P0-P2" : "P3-P6"));
     mReport["renderer"] = mOptions.renderer;
@@ -483,9 +535,29 @@ void HRenderApp::loadScene(const std::filesystem::path& path, bool fromPicker)
     }
     else if (leavePaper) replacement = mOptionsBeforePaperScene;
 
+    if (fromPicker && mpScene && !mLoadedScene.empty() && !enterPaper && !leavePaper)
+    {
+        std::error_code sameEc;
+        if (std::filesystem::equivalent(path, mLoadedScene, sameEc) && !sameEc)
+            return;
+    }
+
     const auto& options = replacement ? *replacement : mOptions;
-    // Import and validate before replacing the displayed scene or renderer.
-    auto scene = Scene::create(getDevice(), path);
+    // Import (using binary SceneCache for non-temporary assets) and validate before replacing the displayed scene or renderer.
+    SceneBuilder::Flags buildFlags = SceneBuilder::Flags::Default;
+    {
+        std::error_code tmpEc;
+        const auto absScene = std::filesystem::weakly_canonical(path, tmpEc);
+        const auto tmpRoot = std::filesystem::weakly_canonical(std::filesystem::temp_directory_path(tmpEc), tmpEc);
+        std::string absStr = absScene.generic_string();
+        std::string tmpStr = tmpRoot.generic_string();
+        std::transform(absStr.begin(), absStr.end(), absStr.begin(), [](unsigned char c) { return char(std::tolower(c)); });
+        std::transform(tmpStr.begin(), tmpStr.end(), tmpStr.begin(), [](unsigned char c) { return char(std::tolower(c)); });
+        const bool inTempDir = !tmpStr.empty() && absStr.rfind(tmpStr, 0) == 0;
+        if (!inTempDir && !options.selfTest && !options.exerciseLifecycle)
+            buildFlags |= SceneBuilder::Flags::UseCache;
+    }
+    auto scene = SceneBuilder(getDevice(), path, Settings(), buildFlags).getScene();
     if (options.gameConsistentTransport && !options.gameGeneralPbr && options.renderer != "sspm-gi") validateTransportMaterials(scene);
     auto camera = scene->getCamera();
     camera->setAspectRatio(float(getTargetFbo()->getWidth()) / getTargetFbo()->getHeight());
@@ -512,11 +584,15 @@ void HRenderApp::loadScene(const std::filesystem::path& path, bool fromPicker)
     }
     scene->setCameraController(Scene::CameraControllerType::FirstPerson);
     scene->setCameraSpeed(std::max(0.1f, scene->getSceneBounds().radius() * 0.25f));
-    ProgramDesc desc;
-    desc.addShaderModules(scene->getShaderModules());
-    desc.addShaderLibrary("HRender/Shaders/DesktopPreview.3d.slang").vsEntry("vsMain").psEntry("psMain");
-    desc.addTypeConformances(scene->getTypeConformances());
-    auto preview = RasterPass::create(getDevice(), desc, scene->getSceneDefines());
+    ref<RasterPass> preview;
+    if (options.renderer == "preview")
+    {
+        ProgramDesc desc;
+        desc.addShaderModules(scene->getShaderModules());
+        desc.addShaderLibrary("HRender/Shaders/DesktopPreview.3d.slang").vsEntry("vsMain").psEntry("psMain");
+        desc.addTypeConformances(scene->getTypeConformances());
+        preview = RasterPass::create(getDevice(), desc, scene->getSceneDefines());
+    }
     const auto previousScene = mpScene;
     if (replacement) std::swap(mOptions, *replacement);
     const auto setPipelineScene = [&](const ref<Scene>& target)
@@ -835,6 +911,13 @@ void HRenderApp::onFrameRender(RenderContext* context, const ref<Fbo>& target)
         mReport["photonRoiScope"]="CPU-only linear HDR samples, x=750..1249 y=450..699 stride=16; no rendering feedback or timing evidence";
     }
     ++mRenderedFrames;
+    if (!mOptions.switchBenchOut.empty() && mRenderedFrames == 1u)
+    {
+        runSwitchingBenchmark(context);
+        mCompleted = true;
+        shutdown();
+        return;
+    }
     if (mVideoActive)
     {
         const auto pixels=context->readTextureSubresource(frameTarget->getColorTexture(0).get(),0);
@@ -1598,6 +1681,302 @@ void HRenderApp::saveEvidence(const ref<Fbo>& target, bool snapshot)
     if (mpRealtime) require(mReport["realtimeSspm"]["valid"].get<bool>(), "realtime failure; raw evidence and counters saved");
 }
 
+void HRenderApp::applyGamePreset(uint32_t version)
+{
+    constexpr uint32_t kRgbCausticsPreset = 19u;
+    constexpr uint32_t kScreenCausticsPreset = 20u;
+    constexpr uint32_t kRealtimeScreenPreset = 21u;
+    constexpr uint32_t kDirectionalSharePreset = 22u;
+    constexpr uint32_t kSslpmPreset = 23u;
+    constexpr uint32_t kO256NativePreset = 24u;
+    constexpr uint32_t kClassicSspmPreset = 100u;
+    constexpr uint32_t kRestirPtPreset = 101u;
+    constexpr uint32_t kRestirPtNrdPreset = 102u;
+    constexpr uint32_t kPathTracerGtPreset = 103u;
+    constexpr uint32_t kSspmGameGiPreset = 104u;
+    constexpr uint32_t kRealtimeScreenMode = 40u;
+    constexpr uint32_t kDirectionalShareMode = 45u;
+
+    if (version == kSspmGameGiPreset)
+    {
+        const auto sceneName = mLoadedScene.filename().string();
+        const bool reloadPhysWater = sceneName == "waterCaustic.pyscene";
+        const auto oldCamera = mpScene ? mpScene->getCamera() : nullptr;
+        const float3 position = oldCamera ? oldCamera->getPosition() : float3(0);
+        const float3 target = oldCamera ? oldCamera->getTarget() : float3(0);
+        const float3 up = oldCamera ? oldCamera->getUpVector() : float3(0, 1, 0);
+        const float focal = oldCamera ? oldCamera->getFocalLength() : 66.f;
+        mOptions.renderer = "sspm-gi";
+        mOptions.display = "finalOutput";
+        mOptions.denoise = false;
+        mOptions.photonCount = 650000u;
+        mOptions.photonMaxBounces = 8u;
+        mOptions.giSingleFrame = false;
+        if (reloadPhysWater) mpScene.reset();
+        configurePipeline(getDevice()->getRenderContext());
+        if (reloadPhysWater)
+        {
+            loadScene(mLoadedScene.parent_path() / "waterCausticPhysical.pyscene");
+            auto camera = mpScene->getCamera();
+            camera->setPosition(position); camera->setTarget(target); camera->setUpVector(up); camera->setFocalLength(focal);
+        }
+        return;
+    }
+    if (version == kRestirPtPreset || version == kRestirPtNrdPreset || version == kPathTracerGtPreset)
+    {
+        mOptions.renderer = version == kRestirPtNrdPreset ? "restir-pt-nrd" :
+            (version == kPathTracerGtPreset ? "pathtracer-gt" : "restir-pt");
+        mOptions.display = "finalOutput";
+        mOptions.denoise = (version == kRestirPtNrdPreset);
+        mOptions.gameConsistentTransport = false;
+        configurePipeline(getDevice()->getRenderContext());
+        return;
+    }
+    if (version == kClassicSspmPreset)
+    {
+        const auto sceneName = mLoadedScene.filename().string();
+        const bool bundledWater = sceneName == "waterCaustic.pyscene" || sceneName == "waterCausticPhysical.pyscene";
+        const bool reloadLegacyWater = sceneName == "waterCausticPhysical.pyscene";
+        const auto oldCamera = mpScene ? mpScene->getCamera() : nullptr;
+        const float3 position = oldCamera ? oldCamera->getPosition() : float3(0);
+        const float3 target = oldCamera ? oldCamera->getTarget() : float3(0);
+        const float3 up = oldCamera ? oldCamera->getUpVector() : float3(0, 1, 0);
+        const float focal = oldCamera ? oldCamera->getFocalLength() : 66.f;
+        mOptions.renderer = "sspm";
+        mOptions.display = "finalOutput";
+        mOptions.denoise = false;
+        mOptions.bilateral = false;
+        mOptions.referenceFilmMean = false;
+        mOptions.regenerateEveryFrame = true;
+        mOptions.enableGlobal = mOptions.enableCaustic = true;
+        mOptions.photonCount = 2600000;
+        mOptions.photonMaxBounces = 24u;
+        mOptions.samplingMode = bundledWater ? 1u : 0u;
+        mOptions.gameConsistentTransport = false;
+        mOptions.gameAdaptiveGuide = false;
+        mOptions.gameSurfaceGlobal = false;
+        mOptions.gameCausticFootprint = false;
+        mOptions.gameReferenceAlignment = 0u;
+        mOptions.gameWorldFootprint = 0u;
+        if (reloadLegacyWater) mpScene.reset();
+        configurePipeline(getDevice()->getRenderContext());
+        if (reloadLegacyWater)
+        {
+            loadScene(mLoadedScene.parent_path() / "waterCaustic.pyscene");
+            auto camera = mpScene->getCamera();
+            camera->setPosition(position); camera->setTarget(target); camera->setUpVector(up); camera->setFocalLength(focal);
+        }
+        return;
+    }
+    const bool sslpm = version == kSslpmPreset;
+    const bool o256Native = version == kO256NativePreset;
+    const bool directionalShare = version == kDirectionalSharePreset;
+    const bool realtimeScreen = version == kRealtimeScreenPreset;
+    const bool screenCaustics = sslpm || directionalShare || realtimeScreen || version == kScreenCausticsPreset;
+    if (screenCaustics) version = 14u; // Screen estimators consume G's world-space photon footprints.
+    if (o256Native) version = 17u;
+    const bool consistent = version >= 8u;
+    const bool rgbCaustics = version == kRgbCausticsPreset;
+    const bool planar = version == 17u || rgbCaustics;
+    const bool fractional = planar || version == 18u;
+    const auto sceneName = mLoadedScene.filename().string();
+    const bool bundledWater = sceneName == "waterCaustic.pyscene" || sceneName == "waterCausticPhysical.pyscene";
+    const bool reloadWater = bundledWater && consistent != mOptions.gameConsistentTransport;
+    if (consistent && !mOptions.gameGeneralPbr && !bundledWater && mpScene) validateTransportMaterials(mpScene);
+    const auto oldCamera = mpScene ? mpScene->getCamera() : nullptr;
+    const float3 position = oldCamera ? oldCamera->getPosition() : float3(0);
+    const float3 target = oldCamera ? oldCamera->getTarget() : float3(0);
+    const float3 up = oldCamera ? oldCamera->getUpVector() : float3(0,1,0);
+    const float focal = oldCamera ? oldCamera->getFocalLength() : 66.f;
+    mOptions.renderer = "sspm-game";
+    mOptions.display = "finalOutput";
+    mOptions.denoise = false;
+    mOptions.bilateral = false;
+    mOptions.referenceFilmMean = false;
+    mOptions.regenerateEveryFrame = true;
+    mOptions.enableGlobal = mOptions.enableCaustic = true;
+    mOptions.photonCount = 2600000;
+    mOptions.photonMaxBounces = version >= 12u ? 24u : 10u;
+    mOptions.gameConsistentTransport = consistent;
+    mOptions.gameAdaptiveGuide = version >= 9u;
+    mOptions.gameSurfaceGlobal = version >= 10u;
+    mOptions.gameCausticFootprint = version >= 11u;
+    mOptions.gameReferenceAlignment = version >= 12u ? 3u : 0u;
+    mOptions.gameWorldFootprint = version >= 14u ? 2u : version >= 13u ? 1u : 0u;
+    mOptions.gameBeamAggregation = false;
+    mOptions.gameStructuredCaustics = 0u;
+    mOptions.gameFluxField = planar ? 256u : version == 16u ? 1024u : version >= 15u ? 512u : 0u;
+    mOptions.gameFluxFieldFractional = fractional;
+    mOptions.gameFluxFieldMode = rgbCaustics ? SurfaceFluxField::kRgbTerminalMode : o256Native ? 11u : planar ? 8u : 0u;
+    mOptions.gameCausticScanline = sslpm ? CausticScanline::kLinePyramidMode : directionalShare ? kDirectionalShareMode :
+        realtimeScreen ? kRealtimeScreenMode : screenCaustics ? 12u : 0u;
+    mOptions.gameTerminalFluxField = planar;
+    mOptions.gameCacheReceiverGeometry = planar || screenCaustics;
+    mOptions.gamePhotonWorkMode = (planar || sslpm) ? (1024u | 256u | 32u | 16u) : 0u;
+    if (screenCaustics && !sslpm) mOptions.gamePhotonWorkMode = 32u | 16u;
+    if (rgbCaustics || o256Native || sslpm) mOptions.gamePhotonWorkMode |= 2048u;
+    mOptions.gamePhotonSplitDepth = planar || screenCaustics ? 6u : 0u;
+    mOptions.gamePhotonTailPolicy = 0u;
+    mOptions.gamePhotonPathStats = mOptions.gamePhotonTraceOnly = false;
+    mOptions.gameGlobalRefractedSupport = fractional || screenCaustics;
+    mOptions.gameGlobalPageHalo = fractional || screenCaustics;
+    mOptions.gameFresnelReflection = sslpm;
+    mOptions.gameDecoupledDirect = false;
+    mOptions.gameGeneralPbr = false;
+    mOptions.gamePureScreenGi = false;
+    mOptions.gameTemporalReuse = false;
+    mOptions.diagnosticBeamScale = 1.f;
+    mOptions.samplingMode = consistent ? 0u : 1u;
+    mOptions.gameCameraPolicy = consistent ? 1u : 2u;
+    mOptions.gameCutawayCamera = false;
+    mOptions.gamePhotonSequence = 2;
+    mOptions.gameGlobalRetention = 1.f;
+    mOptions.gameRouletteMode = 3;
+    mOptions.gameEmissionStrata = 1;
+    mOptions.gameStatisticsMode = 0;
+    mOptions.gameSurfaceMode = 0;
+    mOptions.gameIndependentDeposit = false;
+    mOptions.gameGlobalComponent = 0;
+    mOptions.gamePhotonDiagnostics = false;
+    mOptions.gameScatterSampling = 0;
+    mOptions.gameScatterCellSize = .05f;
+    mOptions.gameSplitEstimate = true;
+    mOptions.gameIndirectRadius = 7;
+    mOptions.gameDepositMode = mOptions.gameDensityMode = mOptions.gameTraceMode = 0;
+    mOptions.gameFastDensity = mOptions.gameCacheLightLayout = false;
+    mOptions.gameSurfaceFlux = mOptions.gameSmoothGlobal = true;
+    mOptions.gameSurfaceBoundary = consistent ? 7u : version;
+    if (reloadWater) mpScene.reset();
+    configurePipeline(getDevice()->getRenderContext());
+    if (reloadWater)
+    {
+        loadScene(mLoadedScene.parent_path() / (consistent ? "waterCausticPhysical.pyscene" : "waterCaustic.pyscene"));
+        auto camera = mpScene->getCamera();
+        camera->setPosition(position);camera->setTarget(target);camera->setUpVector(up);camera->setFocalLength(focal);
+    }
+}
+
+void HRenderApp::runSwitchingBenchmark(RenderContext* context)
+{
+    using ClockT = std::chrono::steady_clock;
+    auto msBetween = [](ClockT::time_point a, ClockT::time_point b) {
+        return std::chrono::duration<double, std::milli>(b - a).count();
+    };
+    auto* pm = getDevice()->getProgramManager();
+    context->submit(true);
+
+    auto runOneRenderedFrame = [&]() {
+        const auto updates = mpScene->update(context, getGlobalClock().getTime());
+        if (mpQuality) mpQuality->notifySceneUpdates(updates);
+        if (mpRealtime) mpRealtime->notifySceneUpdates(updates);
+        if (mpFalcorGraph) mpFalcorGraph->notifySceneUpdates(context, updates);
+        if (mpGameGI) mpGameGI->notifySceneUpdates(context, updates);
+        if (mpSSPM && (mOptions.renderer == "sspm-game" || mOptions.renderer == "sspm-gi")) mpSSPM->notifySceneUpdates(updates);
+        mpPipeline->execute(context, ++mRenderedFrames);
+        context->submit(true);
+    };
+
+    nlohmann::ordered_json bench;
+    const auto startupStats = pm->getCompilationStats();
+    bench["startup"] = {
+        {"slangVersions", startupStats.programVersionCount},
+        {"slangKernels", startupStats.programKernelsCount},
+        {"slangVersionSec", startupStats.programVersionTotalTime},
+        {"slangKernelsSec", startupStats.programKernelsTotalTime},
+    };
+    bench["algorithmSwitches"] = nlohmann::ordered_json::array();
+    bench["sceneSwitches"] = nlohmann::ordered_json::array();
+
+    struct AlgoStep { uint32_t preset; const char* label; };
+    const std::array<AlgoStep, 8> algoSteps = {{
+        {100u, "Classic SSPM (1st switch)"},
+        {104u, "SS-LPM Game GI (revisit)"},
+        {103u, "PathTracer GT (1st switch)"},
+        {104u, "SS-LPM Game GI (revisit 2)"},
+        {103u, "PathTracer GT (revisit)"},
+        {23u,  "SS-LPM Single-Frame (1st switch)"},
+        {24u,  "O256 Planar Global (1st switch)"},
+        {23u,  "SS-LPM Single-Frame (revisit)"},
+    }};
+
+    for (const auto& step : algoSteps)
+    {
+        const auto s0 = pm->getCompilationStats();
+        const auto t0 = ClockT::now();
+        applyGamePreset(step.preset);
+        context->submit(true);
+        const auto t1 = ClockT::now();
+        runOneRenderedFrame();
+        const auto t2 = ClockT::now();
+        const auto s1 = pm->getCompilationStats();
+        const double swMs = msBetween(t0, t1);
+        const double f1Ms = msBetween(t1, t2);
+        logInfo("[SwitchBench][Algo] {}: switch={:.1f}ms, firstFrame={:.1f}ms, total={:.1f}ms, slangVer={}, kernels={}",
+                step.label, swMs, f1Ms, swMs + f1Ms,
+                s1.programVersionCount - s0.programVersionCount,
+                s1.programKernelsCount - s0.programKernelsCount);
+        bench["algorithmSwitches"].push_back({
+            {"label", step.label},
+            {"preset", step.preset},
+            {"switchMs", swMs},
+            {"firstFrameMs", f1Ms},
+            {"totalMs", swMs + f1Ms},
+            {"slangVersions", s1.programVersionCount - s0.programVersionCount},
+            {"slangKernels", s1.programKernelsCount - s0.programKernelsCount},
+        });
+    }
+
+    // Restore default SS-LPM Game GI mode before measuring scene switches (matching baseline benchmark).
+    applyGamePreset(104u);
+    context->submit(true);
+    runOneRenderedFrame();
+
+    struct SceneStep { uint32_t presetIdx; const char* label; };
+    const std::array<SceneStep, 5> sceneSteps = {{
+        {6u,  "Stepped pool (1st load)"},
+        {10u, "Bistro Interior Wine (1st load)"},
+        {1u,  "Cornell box / water (revisit)"},
+        {6u,  "Stepped pool (revisit)"},
+        {10u, "Bistro Interior Wine (revisit)"},
+    }};
+
+    for (const auto& step : sceneSteps)
+    {
+        const auto path = step.presetIdx == kCornellPreset
+            ? resolveScenePresetPath(cornellScene(mOptions))
+            : resolveScenePresetPath(kScenePresets[step.presetIdx - 1u].path);
+        if (path.empty()) continue;
+        const auto s0 = pm->getCompilationStats();
+        const auto t0 = ClockT::now();
+        loadScene(path, true);
+        context->submit(true);
+        const auto t1 = ClockT::now();
+        runOneRenderedFrame();
+        const auto t2 = ClockT::now();
+        const auto s1 = pm->getCompilationStats();
+        const double ldMs = msBetween(t0, t1);
+        const double f1Ms = msBetween(t1, t2);
+        logInfo("[SwitchBench][Scene] {}: load={:.1f}ms, firstFrame={:.1f}ms, total={:.1f}ms, slangVer={}, kernels={}",
+                step.label, ldMs, f1Ms, ldMs + f1Ms,
+                s1.programVersionCount - s0.programVersionCount,
+                s1.programKernelsCount - s0.programKernelsCount);
+        bench["sceneSwitches"].push_back({
+            {"label", step.label},
+            {"presetIdx", step.presetIdx},
+            {"loadMs", ldMs},
+            {"firstFrameMs", f1Ms},
+            {"totalMs", ldMs + f1Ms},
+            {"slangVersions", s1.programVersionCount - s0.programVersionCount},
+            {"slangKernels", s1.programKernelsCount - s0.programKernelsCount},
+        });
+    }
+
+    if (!mOptions.switchBenchOut.parent_path().empty())
+        std::filesystem::create_directories(mOptions.switchBenchOut.parent_path());
+    std::ofstream out(mOptions.switchBenchOut);
+    out << bench.dump(2) << '\n';
+}
+
 void HRenderApp::onGuiRender(Gui* gui)
 {
     Gui::Window window(gui, "HRenderNew", {420, 540}, {10, 10});
@@ -1655,164 +2034,6 @@ void HRenderApp::onGuiRender(Gui* gui)
     constexpr uint32_t kSspmGameGiPreset = 104u;
     constexpr uint32_t kRealtimeScreenMode = 40u;
     constexpr uint32_t kDirectionalShareMode = 45u;
-    // 版本切换恢复对应的采样和重建参数。
-    const auto applyGamePreset = [&](uint32_t version)
-    {
-        if (version == kSspmGameGiPreset)
-        {
-            const auto sceneName = mLoadedScene.filename().string();
-            const bool reloadPhysWater = sceneName == "waterCaustic.pyscene";
-            const auto oldCamera = mpScene ? mpScene->getCamera() : nullptr;
-            const float3 position = oldCamera ? oldCamera->getPosition() : float3(0);
-            const float3 target = oldCamera ? oldCamera->getTarget() : float3(0);
-            const float3 up = oldCamera ? oldCamera->getUpVector() : float3(0, 1, 0);
-            const float focal = oldCamera ? oldCamera->getFocalLength() : 66.f;
-            mOptions.renderer = "sspm-gi";
-            mOptions.display = "finalOutput";
-            mOptions.denoise = false;
-            mOptions.photonCount = 650000u;
-            mOptions.photonMaxBounces = 8u;
-            mOptions.giSingleFrame = false;
-            configurePipeline(getDevice()->getRenderContext());
-            if (reloadPhysWater)
-            {
-                loadScene(mLoadedScene.parent_path() / "waterCausticPhysical.pyscene");
-                auto camera = mpScene->getCamera();
-                camera->setPosition(position); camera->setTarget(target); camera->setUpVector(up); camera->setFocalLength(focal);
-            }
-            return;
-        }
-        if (version == kRestirPtPreset || version == kRestirPtNrdPreset || version == kPathTracerGtPreset)
-        {
-            mOptions.renderer = version == kRestirPtNrdPreset ? "restir-pt-nrd" :
-                (version == kPathTracerGtPreset ? "pathtracer-gt" : "restir-pt");
-            mOptions.display = "finalOutput";
-            mOptions.denoise = (version == kRestirPtNrdPreset);
-            mOptions.gameConsistentTransport = false;
-            configurePipeline(getDevice()->getRenderContext());
-            return;
-        }
-        if (version == kClassicSspmPreset)
-        {
-            const auto sceneName = mLoadedScene.filename().string();
-            const bool bundledWater = sceneName == "waterCaustic.pyscene" || sceneName == "waterCausticPhysical.pyscene";
-            const bool reloadLegacyWater = sceneName == "waterCausticPhysical.pyscene";
-            const auto oldCamera = mpScene ? mpScene->getCamera() : nullptr;
-            const float3 position = oldCamera ? oldCamera->getPosition() : float3(0);
-            const float3 target = oldCamera ? oldCamera->getTarget() : float3(0);
-            const float3 up = oldCamera ? oldCamera->getUpVector() : float3(0, 1, 0);
-            const float focal = oldCamera ? oldCamera->getFocalLength() : 66.f;
-            mOptions.renderer = "sspm";
-            mOptions.display = "finalOutput";
-            mOptions.denoise = false;
-            mOptions.bilateral = false;
-            mOptions.referenceFilmMean = false;
-            mOptions.regenerateEveryFrame = true;
-            mOptions.enableGlobal = mOptions.enableCaustic = true;
-            mOptions.photonCount = 2600000;
-            mOptions.photonMaxBounces = 24u;
-            mOptions.samplingMode = bundledWater ? 1u : 0u;
-            mOptions.gameConsistentTransport = false;
-            mOptions.gameAdaptiveGuide = false;
-            mOptions.gameSurfaceGlobal = false;
-            mOptions.gameCausticFootprint = false;
-            mOptions.gameReferenceAlignment = 0u;
-            mOptions.gameWorldFootprint = 0u;
-            configurePipeline(getDevice()->getRenderContext());
-            if (reloadLegacyWater)
-            {
-                loadScene(mLoadedScene.parent_path() / "waterCaustic.pyscene");
-                auto camera = mpScene->getCamera();
-                camera->setPosition(position); camera->setTarget(target); camera->setUpVector(up); camera->setFocalLength(focal);
-            }
-            return;
-        }
-        const bool sslpm = version == kSslpmPreset;
-        const bool o256Native = version == kO256NativePreset;
-        const bool directionalShare = version == kDirectionalSharePreset;
-        const bool realtimeScreen = version == kRealtimeScreenPreset;
-        const bool screenCaustics = sslpm || directionalShare || realtimeScreen || version == kScreenCausticsPreset;
-        if (screenCaustics) version = 14u; // Screen estimators consume G's world-space photon footprints.
-        if (o256Native) version = 17u;
-        const bool consistent = version >= 8u;
-        const bool rgbCaustics = version == kRgbCausticsPreset;
-        const bool planar = version == 17u || rgbCaustics;
-        const bool fractional = planar || version == 18u;
-        const auto sceneName = mLoadedScene.filename().string();
-        const bool bundledWater = sceneName == "waterCaustic.pyscene" || sceneName == "waterCausticPhysical.pyscene";
-        const bool reloadWater = bundledWater && consistent != mOptions.gameConsistentTransport;
-        if (consistent && !mOptions.gameGeneralPbr && !bundledWater && mpScene) validateTransportMaterials(mpScene);
-        const auto oldCamera = mpScene ? mpScene->getCamera() : nullptr;
-        const float3 position = oldCamera ? oldCamera->getPosition() : float3(0);
-        const float3 target = oldCamera ? oldCamera->getTarget() : float3(0);
-        const float3 up = oldCamera ? oldCamera->getUpVector() : float3(0,1,0);
-        const float focal = oldCamera ? oldCamera->getFocalLength() : 66.f;
-        mOptions.renderer = "sspm-game";
-        mOptions.display = "finalOutput";
-        mOptions.denoise = false;
-        mOptions.bilateral = false;
-        mOptions.referenceFilmMean = false;
-        mOptions.regenerateEveryFrame = true;
-        mOptions.enableGlobal = mOptions.enableCaustic = true;
-        mOptions.photonCount = 2600000;
-        mOptions.photonMaxBounces = version >= 12u ? 24u : 10u;
-        mOptions.gameConsistentTransport = consistent;
-        mOptions.gameAdaptiveGuide = version >= 9u;
-        mOptions.gameSurfaceGlobal = version >= 10u;
-        mOptions.gameCausticFootprint = version >= 11u;
-        mOptions.gameReferenceAlignment = version >= 12u ? 3u : 0u;
-        mOptions.gameWorldFootprint = version >= 14u ? 2u : version >= 13u ? 1u : 0u;
-        mOptions.gameBeamAggregation = false;
-        mOptions.gameStructuredCaustics = 0u;
-        mOptions.gameFluxField = planar ? 256u : version == 16u ? 1024u : version >= 15u ? 512u : 0u;
-        mOptions.gameFluxFieldFractional = fractional;
-        mOptions.gameFluxFieldMode = rgbCaustics ? SurfaceFluxField::kRgbTerminalMode : o256Native ? 11u : planar ? 8u : 0u;
-        mOptions.gameCausticScanline = sslpm ? CausticScanline::kLinePyramidMode : directionalShare ? kDirectionalShareMode :
-            realtimeScreen ? kRealtimeScreenMode : screenCaustics ? 12u : 0u;
-        mOptions.gameTerminalFluxField = planar;
-        mOptions.gameCacheReceiverGeometry = planar || screenCaustics;
-        mOptions.gamePhotonWorkMode = (planar || sslpm) ? (1024u | 256u | 32u | 16u) : 0u;
-        if (screenCaustics && !sslpm) mOptions.gamePhotonWorkMode = 32u | 16u;
-        if (rgbCaustics || o256Native || sslpm) mOptions.gamePhotonWorkMode |= 2048u;
-        mOptions.gamePhotonSplitDepth = planar || screenCaustics ? 6u : 0u;
-        mOptions.gamePhotonTailPolicy = 0u;
-        mOptions.gamePhotonPathStats = mOptions.gamePhotonTraceOnly = false;
-        mOptions.gameGlobalRefractedSupport = fractional || screenCaustics;
-        mOptions.gameGlobalPageHalo = fractional || screenCaustics;
-        mOptions.gameFresnelReflection = sslpm;
-        mOptions.gameDecoupledDirect = false;
-        mOptions.gameGeneralPbr = false;
-        mOptions.gamePureScreenGi = false;
-        mOptions.gameTemporalReuse = false;
-        mOptions.diagnosticBeamScale = 1.f;
-        mOptions.samplingMode = consistent ? 0u : 1u;
-        mOptions.gameCameraPolicy = consistent ? 1u : 2u;
-        mOptions.gameCutawayCamera = false;
-        mOptions.gamePhotonSequence = 2;
-        mOptions.gameGlobalRetention = 1.f;
-        mOptions.gameRouletteMode = 3;
-        mOptions.gameEmissionStrata = 1;
-        mOptions.gameStatisticsMode = 0;
-        mOptions.gameSurfaceMode = 0;
-        mOptions.gameIndependentDeposit = false;
-        mOptions.gameGlobalComponent = 0;
-        mOptions.gamePhotonDiagnostics = false;
-        mOptions.gameScatterSampling = 0;
-        mOptions.gameScatterCellSize = .05f;
-        mOptions.gameSplitEstimate = true;
-        mOptions.gameIndirectRadius = 7;
-        mOptions.gameDepositMode = mOptions.gameDensityMode = mOptions.gameTraceMode = 0;
-        mOptions.gameFastDensity = mOptions.gameCacheLightLayout = false;
-        mOptions.gameSurfaceFlux = mOptions.gameSmoothGlobal = true;
-        mOptions.gameSurfaceBoundary = consistent ? 7u : version;
-        configurePipeline(getDevice()->getRenderContext());
-        if (reloadWater)
-        {
-            loadScene(mLoadedScene.parent_path() / (consistent ? "waterCausticPhysical.pyscene" : "waterCaustic.pyscene"));
-            auto camera = mpScene->getCamera();
-            camera->setPosition(position);camera->setTarget(target);camera->setUpVector(up);camera->setFocalLength(focal);
-        }
-    };
 
     if (!mOptionsBeforePaperScene)
     {
@@ -2091,6 +2312,7 @@ int runMain(int argc, char** argv)
     args::ValueFlag<std::string> videoRawOut(parser,"path","Fast BGRA8 framebuffer stream output (file or Windows named pipe; bypasses per-frame EXR/PNG/JSON overhead).",{"video-raw-out"});
     args::ValueFlag<uint32_t> videoStartFrame(parser,"frame","First 1-based frame written to --video-raw-out (default 1).",{"video-start-frame"},1u);
     args::ValueFlag<uint32_t> videoEndFrame(parser,"frame","Last 1-based frame written to --video-raw-out (0 = up to --frames).",{"video-end-frame"},0u);
+    args::ValueFlag<std::string> switchBenchOut(parser,"path","Run in-process algorithm & scene switching latency benchmark and write JSON.",{"switch-bench"});
     args::ValueFlag<uint32_t> dollyMotion(parser,"motion","0 cosine dolly, 1 translation with stops, 2 yaw with stops.",{"dolly-motion-mode"},0u);
     args::ValueFlag<uint32_t> gameIndirectRadius(parser,"pixels","Indirect Global support radius 3..7.",{"game-indirect-radius"},7u);
     args::Flag asProbe(parser, "", "Run the independent photon acceleration-structure GPU probe.", {"as-probe"});
@@ -2308,6 +2530,8 @@ int runMain(int argc, char** argv)
         options.videoStartFrame = std::max(1u, args::get(videoStartFrame));
         options.videoEndFrame = args::get(videoEndFrame);
     }
+    if (switchBenchOut)
+        options.switchBenchOut = std::filesystem::absolute(args::get(switchBenchOut));
     options.dollyMotion=args::get(dollyMotion);
     if(options.dollyMotion>2u || (bool(dollyMotion) && !videoPipe))
         throw std::invalid_argument("Dolly motion mode 0..2 requires a recording pipe.");

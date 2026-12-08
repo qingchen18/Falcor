@@ -218,7 +218,8 @@ namespace Falcor
                     {
                         mpSamplerState = pMaterial->getDefaultTextureSampler();
                     }
-                    else if (mpSamplerState != pMaterial->getDefaultTextureSampler())
+                    else if (mpSamplerState != pMaterial->getDefaultTextureSampler() &&
+                             (!pMaterial->getDefaultTextureSampler() || mpSamplerState->getDesc() != pMaterial->getDefaultTextureSampler()->getDesc()))
                     {
                         FALCOR_THROW("Material '{}' is using a different sampler.", pMaterial->getName());
                     }

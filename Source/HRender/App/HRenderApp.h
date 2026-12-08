@@ -32,6 +32,7 @@ struct Options
     std::filesystem::path videoRawOut; // Fast zero-EXR/zero-PNG BGRA8 framebuffer stream (file or named pipe).
     uint32_t videoStartFrame = 1;
     uint32_t videoEndFrame = 0;
+    std::filesystem::path switchBenchOut; // Optional in-process scene & algorithm switching latency benchmark JSON.
     uint32_t dollyMotion = 0; // 0 原往返；1 平移并停止；2 转向并停止。
     uint32_t frames = 0;
     bool clearOnly = false;
@@ -162,6 +163,8 @@ public:
 private:
     void loadScene(const std::filesystem::path& path, bool fromPicker = false);
     void configurePipeline(Falcor::RenderContext* context);
+    void applyGamePreset(uint32_t version);
+    void runSwitchingBenchmark(Falcor::RenderContext* context);
     void validateResources(Falcor::RenderContext* context);
     void validateMaterials(Falcor::RenderContext* context);
     void validateTransport(Falcor::RenderContext* context);

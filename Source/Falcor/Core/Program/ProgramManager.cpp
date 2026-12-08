@@ -561,6 +561,93 @@ void ProgramManager::setHlslLanguagePrelude(const std::string& prelude)
     mpDevice->getSlangGlobalSession()->setLanguagePrelude(SLANG_SOURCE_LANGUAGE_HLSL, prelude.c_str());
 }
 
+namespace
+{
+bool sameEntryPoint(const ProgramDesc::EntryPoint& a, const ProgramDesc::EntryPoint& b)
+{
+    return a.type == b.type && a.name == b.name && a.exportName == b.exportName && a.globalIndex == b.globalIndex;
+}
+
+bool sameEntryPointGroup(const ProgramDesc::EntryPointGroup& a, const ProgramDesc::EntryPointGroup& b)
+{
+    if (a.shaderModuleIndex != b.shaderModuleIndex || a.typeConformances != b.typeConformances ||
+        a.entryPoints.size() != b.entryPoints.size())
+        return false;
+    for (size_t i = 0; i < a.entryPoints.size(); ++i)
+        if (!sameEntryPoint(a.entryPoints[i], b.entryPoints[i]))
+            return false;
+    return true;
+}
+
+bool sameReusableProgramDesc(const ProgramDesc& a, const ProgramDesc& b)
+{
+    if (a.shaderModel != b.shaderModel ||
+        a.compilerFlags != b.compilerFlags ||
+        a.maxTraceRecursionDepth != b.maxTraceRecursionDepth ||
+        a.maxPayloadSize != b.maxPayloadSize ||
+        a.maxAttributeSize != b.maxAttributeSize ||
+        a.rtPipelineFlags != b.rtPipelineFlags ||
+        a.useSPIRVBackend != b.useSPIRVBackend ||
+        a.compilerArguments != b.compilerArguments ||
+        a.shaderModules != b.shaderModules ||
+        a.entryPointGroups.size() != b.entryPointGroups.size())
+        return false;
+    for (size_t i = 0; i < a.entryPointGroups.size(); ++i)
+        if (!sameEntryPointGroup(a.entryPointGroups[i], b.entryPointGroups[i]))
+            return false;
+    return true;
+}
+} // namespace
+
+ref<Program> ProgramManager::acquireProgram(ProgramDesc desc, DefineList programDefines)
+{
+    desc.finalize();
+    if (desc.shaderModel == ShaderModel::Unknown)
+        desc.shaderModel = mpDevice->getDefaultShaderModel();
+
+    {
+        std::lock_guard<std::mutex> lock(mProgramPoolMutex);
+        ref<Program> fallbackMatch;
+        for (const auto& candidate : mProgramPool)
+        {
+            if (candidate->refCount() != 1u)
+                continue;
+            if (!sameReusableProgramDesc(candidate->getDesc(), desc))
+                continue;
+            if (candidate->hasCachedVersion(programDefines, desc.typeConformances))
+            {
+                candidate->mDesc.typeConformances = desc.typeConformances;
+                candidate->setTypeConformances(desc.typeConformances);
+                candidate->setDefines(programDefines);
+                return candidate;
+            }
+            if (!fallbackMatch)
+                fallbackMatch = candidate;
+        }
+        if (fallbackMatch)
+        {
+            fallbackMatch->mDesc.typeConformances = desc.typeConformances;
+            fallbackMatch->setTypeConformances(desc.typeConformances);
+            fallbackMatch->setDefines(programDefines);
+            return fallbackMatch;
+        }
+    }
+
+    auto pProg = make_ref<Program>(ref<Device>(mpDevice), std::move(desc), std::move(programDefines));
+    pProg->breakStrongReferenceToDevice();
+    {
+        std::lock_guard<std::mutex> lock(mProgramPoolMutex);
+        mProgramPool.push_back(pProg);
+    }
+    return pProg;
+}
+
+void ProgramManager::clearProgramPool()
+{
+    std::lock_guard<std::mutex> lock(mProgramPoolMutex);
+    mProgramPool.clear();
+}
+
 void ProgramManager::registerProgramForReload(Program* program)
 {
     mLoadedPrograms.push_back(program);

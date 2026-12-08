@@ -135,6 +135,8 @@ SampleApp::~SampleApp()
 
     mpSwapchain.reset();
     mpWindow.reset();
+    if (mpDevice && mpDevice->getProgramManager())
+        mpDevice->getProgramManager()->clearProgramPool();
 #if FALCOR_ENABLE_OBJECT_TRACKING
     Object::dumpAliveObjects();
 #endif

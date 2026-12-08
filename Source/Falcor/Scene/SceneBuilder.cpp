@@ -197,8 +197,16 @@ namespace Falcor
             auto pathStr = path.string();
             sha1.update(pathStr.data(), pathStr.size());
             sha1.update(&cacheFlags, sizeof(cacheFlags));
+            std::error_code ec;
+            const auto fsize = std::filesystem::file_size(path, ec);
+            if (!ec) sha1.update(&fsize, sizeof(fsize));
+            const auto mtime = std::filesystem::last_write_time(path, ec);
+            if (!ec)
+            {
+                const auto ticks = mtime.time_since_epoch().count();
+                sha1.update(&ticks, sizeof(ticks));
+            }
             return sha1.finalize();
-
         }
     }
 
@@ -238,7 +246,8 @@ namespace Falcor
             }
             catch (const std::exception& e)
             {
-                throw ImporterError(resolvedPath, "Failed to load scene cache: {}", e.what());
+                logWarning("Scene cache invalid or outdated for '{}', re-importing: {}", resolvedPath, e.what());
+                mWriteSceneCache = true;
             }
         }
 
@@ -390,11 +399,25 @@ namespace Falcor
 
         mSceneData.useCompressedHitInfo = is_set(mFlags, Flags::UseCompressedHitInfo);
 
-        // Write scene cache if requested.
-        if (mWriteSceneCache)
+        // Write scene cache if requested and all materials derive from BasicMaterial.
+        if (mWriteSceneCache && mSceneData.pMaterials)
         {
-            SceneCache::writeCache(mSceneData, mSceneCacheKey);
-            timeReport.measure("Writing cache");
+            bool cacheableMaterials = true;
+            const uint32_t matCount = mSceneData.pMaterials->getMaterialCount();
+            for (MaterialID mid{0}; mid.get() < matCount; ++mid)
+            {
+                const auto& pMat = mSceneData.pMaterials->getMaterial(mid);
+                if (!pMat || !pMat->toBasicMaterial())
+                {
+                    cacheableMaterials = false;
+                    break;
+                }
+            }
+            if (cacheableMaterials)
+            {
+                SceneCache::writeCache(mSceneData, mSceneCacheKey);
+                timeReport.measure("Writing cache");
+            }
         }
 
         // Create the scene object.

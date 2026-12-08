@@ -31,6 +31,8 @@
 #include "Core/API/fwd.h"
 
 #include <memory>
+#include <mutex>
+#include <vector>
 
 namespace Falcor
 {
@@ -61,6 +63,8 @@ public:
     };
 
     ProgramDesc applyForcedCompilerFlags(ProgramDesc desc) const;
+    ref<Program> acquireProgram(ProgramDesc desc, DefineList programDefines);
+    void clearProgramPool();
     void registerProgramForReload(Program* program);
     void unregisterProgramForReload(Program* program);
 
@@ -150,6 +154,8 @@ private:
     Device* mpDevice;
 
     std::vector<Program*> mLoadedPrograms;
+    std::vector<ref<Program>> mProgramPool;
+    mutable std::mutex mProgramPoolMutex;
     mutable CompilationStats mCompilationStats;
 
     DefineList mGlobalDefineList;
