@@ -32,6 +32,8 @@
 
 #include <memory>
 #include <mutex>
+#include <string>
+#include <unordered_map>
 #include <vector>
 
 namespace Falcor
@@ -155,6 +157,7 @@ private:
 
     std::vector<Program*> mLoadedPrograms;
     std::vector<ref<Program>> mProgramPool;
+    mutable std::unordered_map<std::string, Slang::ComPtr<slang::ISession>> mSlangSessionCache;
     mutable std::mutex mProgramPoolMutex;
     mutable CompilationStats mCompilationStats;
 

@@ -160,13 +160,177 @@ void validateTransportMaterials(const ref<Scene>& scene)
 
 HRenderApp::HRenderApp(const SampleAppConfig& config, Options options) : SampleApp(config), mOptions(std::move(options))
 {
+    mBatchBaseOptions = mOptions;
+    mBatchBaseOptions.batchJobsPath.clear();
     mReport = {{"stage", "P0-P2"}, {"renderer", "desktop-raster-material-preview"}, {"photonAlgorithmsMigrated", false},
                {"vrEnabled", false}, {"success", false}, {"sceneLoads", 0}, {"resizeEvents", 0}};
 }
 
+void HRenderApp::applyCameraOptionsToScene(const ref<Scene>& scene, const Options& options, bool restoreInitialPose)
+{
+    if (!scene || !scene->getCamera()) return;
+    auto camera = scene->getCamera();
+    if (restoreInitialPose)
+    {
+        camera->setPosition(mSceneInitialCamPos);
+        camera->setTarget(mSceneInitialCamTarget);
+        camera->setUpVector(mSceneInitialCamUp);
+        camera->setFocalLength(mSceneInitialCamFocal);
+    }
+    const auto fname = mLoadedScene.empty() ? options.scene.filename().string() : mLoadedScene.filename().string();
+    const bool isWaterCornell = fname == "waterCaustic.pyscene" || fname == "waterCausticPhysical.pyscene";
+    if (options.renderer != "preview" && (options.cameraFocalLengthExplicit || isWaterCornell))
+        camera->setFocalLength(options.cameraFocalLength);
+    if (options.cameraPosOverride)
+        camera->setPosition(*options.cameraPosOverride);
+    if (options.cameraTargetOverride)
+        camera->setTarget(*options.cameraTargetOverride);
+    if (options.cameraTargetY || options.cameraTargetZ)
+    {
+        auto aim = camera->getTarget();
+        if (options.cameraTargetY) aim.y = *options.cameraTargetY;
+        if (options.cameraTargetZ) aim.z = *options.cameraTargetZ;
+        camera->setTarget(aim);
+    }
+    if (options.cameraOffsetX != 0.f || options.cameraOffsetZ != 0.f)
+    {
+        const float3 offset(options.cameraOffsetX, 0, options.cameraOffsetZ);
+        camera->setPosition(camera->getPosition() + offset);
+        camera->setTarget(camera->getTarget() + offset);
+    }
+}
+
+void HRenderApp::startBatchJob(RenderContext* context, const nlohmann::json& job, bool isInitialLoad)
+{
+    if (!isInitialLoad) context->submit(true);
+
+    Options next = mBatchBaseOptions;
+    mCurrentBatchJobName = job.value("name", "job_" + std::to_string(mBatchJobIndex));
+    if (job.contains("renderer")) next.renderer = job.at("renderer").get<std::string>();
+    else if (next.renderer == "preview") next.renderer = "sspm-gi";
+    if (job.contains("scene")) next.scene = job.at("scene").get<std::string>();
+    next.frames = job.value("frames", 64u);
+    if (job.contains("photonCount"))
+    {
+        next.photonCount = job.at("photonCount").get<uint32_t>();
+        next.photonCountExplicit = true;
+    }
+    if (job.contains("photonMaxBounces")) next.photonMaxBounces = job.at("photonMaxBounces").get<uint32_t>();
+    if (job.contains("giRisCandidates")) next.giRisCandidates = job.at("giRisCandidates").get<uint32_t>();
+    if (job.contains("giSingleFrame")) next.giSingleFrame = job.at("giSingleFrame").get<bool>();
+    if (job.contains("seed")) next.seed = job.at("seed").get<uint32_t>();
+    next.profileGpu = job.value("profileGpu", false);
+    if (next.profileGpu && !mpSceneUpdateTimer)
+        mpSceneUpdateTimer = GpuTimer::create(getDevice());
+    next.tonemapDisplay = job.value("tonemap", false);
+    next.exposureStops = job.value("exposureStops", 0.f);
+    next.gameCutawayCamera = job.value("cutawayCamera", false);
+    next.animateSceneProps = job.value("animateProps", false);
+    next.waterChangeAtFrame = job.value("waterChangeAtFrame", 0u);
+    next.waterMotion = job.value("waterMotion", false);
+    next.waterDeformation = job.value("waterDeformation", 0.025f);
+    if (job.contains("cameraFocalLength"))
+    {
+        next.cameraFocalLength = job.at("cameraFocalLength").get<float>();
+        next.cameraFocalLengthExplicit = true;
+    }
+    if (job.contains("cameraPos") && job.at("cameraPos").is_array() && job.at("cameraPos").size() == 3u)
+    {
+        const auto& a = job.at("cameraPos");
+        next.cameraPosOverride = float3(a[0].get<float>(), a[1].get<float>(), a[2].get<float>());
+    }
+    if (job.contains("cameraTarget") && job.at("cameraTarget").is_array() && job.at("cameraTarget").size() == 3u)
+    {
+        const auto& a = job.at("cameraTarget");
+        next.cameraTargetOverride = float3(a[0].get<float>(), a[1].get<float>(), a[2].get<float>());
+    }
+    next.cameraOffsetX = job.value("cameraOffsetX", 0.f);
+    next.cameraOffsetZ = job.value("cameraOffsetZ", 0.f);
+    next.cameraStepX = job.value("cameraStepX", 0.f);
+    next.cameraStepZ = job.value("cameraStepZ", 0.f);
+    next.cameraStepYaw = job.value("cameraStepYaw", 0.f);
+    next.cameraMotionStart = job.value("cameraMotionStart", 0u);
+    next.cameraMotionEnd = job.value("cameraMotionEnd", 0u);
+    if (job.contains("videoRawOut") && !job.at("videoRawOut").get<std::string>().empty())
+    {
+        const auto rawStr = job.at("videoRawOut").get<std::string>();
+        next.videoRawOut = (rawStr.rfind("\\\\.\\pipe\\", 0) == 0u)
+            ? std::filesystem::path(rawStr)
+            : std::filesystem::absolute(rawStr);
+        next.videoStartFrame = std::max(1u, job.value("videoStartFrame", 1u));
+        next.videoEndFrame = job.value("videoEndFrame", 0u);
+    }
+    if (job.contains("report") && !job.at("report").get<std::string>().empty())
+        next.report = std::filesystem::absolute(job.at("report").get<std::string>());
+    if (job.contains("screenshotOut") && !job.at("screenshotOut").get<std::string>().empty())
+        next.screenshotOut = std::filesystem::absolute(job.at("screenshotOut").get<std::string>());
+    if (job.contains("captureDir") && !job.at("captureDir").get<std::string>().empty())
+        next.captureDirectory = std::filesystem::absolute(job.at("captureDir").get<std::string>());
+    if (job.contains("captureNoRaw"))
+        next.captureRaw = !job.at("captureNoRaw").get<bool>();
+
+    mOptions = std::move(next);
+    mRenderedFrames = 0;
+    mCompleted = false;
+    mSceneTimings = nlohmann::ordered_json::array();
+    mAppFrameIntervals = nlohmann::ordered_json::array();
+    mBatchJobStartTime = std::chrono::steady_clock::now();
+
+    if (isInitialLoad) return;
+
+    configurePipeline(context);
+
+    auto resolveTargetScene = [&](const std::filesystem::path& p) -> std::filesystem::path {
+        const std::string raw = p.empty() ? std::string(cornellScene(mOptions)) : p.string();
+        std::error_code ec;
+        if (std::filesystem::is_regular_file(p, ec)) return p;
+        const auto resolved = resolveScenePresetPath(raw.c_str());
+        return resolved.empty() ? std::filesystem::path(raw) : resolved;
+    };
+    const auto desiredPath = resolveTargetScene(mOptions.scene);
+    const auto loadedResolved = resolveTargetScene(mLoadedScene);
+    std::error_code sameEc;
+    const bool sameLoadedScene = mpScene && !mLoadedScene.empty() &&
+        std::filesystem::exists(desiredPath, sameEc) && std::filesystem::exists(loadedResolved, sameEc) &&
+        std::filesystem::equivalent(desiredPath, loadedResolved, sameEc) && !sameEc &&
+        !(mSceneWaterDeformed && mOptions.waterChangeAtFrame == 0u);
+
+    if (sameLoadedScene)
+    {
+        mpScene->toggleAnimations(mOptions.animateSceneProps);
+        mpScene->getCamera()->setIsAnimated(false);
+        applyCameraOptionsToScene(mpScene, mOptions, true);
+    }
+    else
+    {
+        if (mSceneWaterDeformed) mLoadedScene.clear();
+        loadScene(desiredPath, false);
+    }
+
+    if (mpPipeline) mpPipeline->clearTimings();
+    if (mpVBuffer) mpVBuffer->resetTemporalState();
+    if (mpSSPM) mpSSPM->resetEpisodeState(true);
+    if (mpResources) mpResources->invalidateHistory();
+}
+
 void HRenderApp::onLoad(RenderContext* context)
 {
-    if (mOptions.profileGpu) mpSceneUpdateTimer = GpuTimer::create(getDevice());
+    if (!mOptions.batchJobsPath.empty())
+    {
+        std::ifstream jf(mOptions.batchJobsPath);
+        require(jf.good(), "open --batch-jobs JSON file");
+        nlohmann::json parsed;
+        jf >> parsed;
+        mBatchJobs = parsed.is_object() && parsed.contains("jobs") ? parsed.at("jobs") : parsed;
+        require(mBatchJobs.is_array() && !mBatchJobs.empty(), "--batch-jobs requires a non-empty JSON array of jobs");
+        mBatchJobIndex = 0;
+        startBatchJob(context, mBatchJobs[0], true);
+    }
+    else
+    {
+        mBatchJobStartTime = std::chrono::steady_clock::now();
+    }
+    if (mOptions.profileGpu && !mpSceneUpdateTimer) mpSceneUpdateTimer = GpuTimer::create(getDevice());
     auto& resolver = AssetResolver::getDefaultResolver();
     resolver.addSearchPath(getRuntimeDirectory());
     resolver.addSearchPath(getRuntimeDirectory() / "data");
@@ -561,13 +725,23 @@ void HRenderApp::loadScene(const std::filesystem::path& path, bool fromPicker)
     if (options.gameConsistentTransport && !options.gameGeneralPbr && options.renderer != "sspm-gi") validateTransportMaterials(scene);
     auto camera = scene->getCamera();
     camera->setAspectRatio(float(getTargetFbo()->getWidth()) / getTargetFbo()->getHeight());
+    scene->toggleAnimations(options.animateSceneProps);
     camera->setIsAnimated(false);
+    mSceneInitialCamPos = camera->getPosition();
+    mSceneInitialCamTarget = camera->getTarget();
+    mSceneInitialCamUp = camera->getUpVector();
+    mSceneInitialCamFocal = camera->getFocalLength();
+    mSceneWaterDeformed = false;
     if (!fromPicker || preset <= kCornellPreset)
     {
         const auto fname = path.filename().string();
         const bool isWaterCornell = fname == "waterCaustic.pyscene" || fname == "waterCausticPhysical.pyscene";
         if (options.renderer != "preview" && (options.cameraFocalLengthExplicit || isWaterCornell))
             camera->setFocalLength(options.cameraFocalLength);
+        if (options.cameraPosOverride)
+            camera->setPosition(*options.cameraPosOverride);
+        if (options.cameraTargetOverride)
+            camera->setTarget(*options.cameraTargetOverride);
         if (options.cameraTargetY || options.cameraTargetZ)
         {
             auto aim = camera->getTarget();
@@ -679,6 +853,7 @@ void HRenderApp::deformWater(RenderContext* context, float amplitude)
         mpScene->setMeshVertices(MeshID{data.id},output);
         data.initialized=true;
     }
+    mSceneWaterDeformed = true;
 }
 
 void HRenderApp::onResize(uint32_t width, uint32_t height)
@@ -820,7 +995,7 @@ void HRenderApp::onFrameRender(RenderContext* context, const ref<Fbo>& target)
             IScene::UpdateFlags::GeometryMoved | IScene::UpdateFlags::MeshesChanged |
             IScene::UpdateFlags::CameraSwitched | IScene::UpdateFlags::RecompileNeeded;
         if (is_set(updates, historyChanges)) mpResources->invalidateHistory();
-        if (mpSceneUpdateTimer) { mpSceneUpdateTimer->end();mpSceneUpdateTimer->resolve(); }
+        if (mpSceneUpdateTimer) { context->submit(false); mpSceneUpdateTimer->end(); mpSceneUpdateTimer->resolve(); }
         if(mpSSPM && !mOptions.gameEvidenceSeeds.empty())
             mpSSPM->setEvidenceSeed(mOptions.gameEvidenceSeeds.at(mRenderedFrames));
         mpPipeline->execute(context, mRenderedFrames);
@@ -967,10 +1142,29 @@ void HRenderApp::onFrameRender(RenderContext* context, const ref<Fbo>& target)
             mFastVideoFp = nullptr;
         }
         mCompleted = true;
+        if (!mOptions.screenshotOut.empty())
+        {
+            if (!mOptions.screenshotOut.parent_path().empty())
+                std::filesystem::create_directories(mOptions.screenshotOut.parent_path());
+            frameTarget->getColorTexture(0)->captureToFile(0, 0, mOptions.screenshotOut, Bitmap::FileFormat::PngFile,
+                                                           Bitmap::ExportFlags::None, false);
+        }
         if (!mOptions.captureDirectory.empty() || !mOptions.report.empty() ||
             mOptions.selfTest || mOptions.transportProbe || mOptions.auxiliaryPrecisionProbe || mOptions.asProbe)
         {
             saveEvidence(frameTarget);
+        }
+        if (!mBatchJobs.empty())
+        {
+            const double jobSec = std::chrono::duration<double>(std::chrono::steady_clock::now() - mBatchJobStartTime).count();
+            logInfo("[BatchJob] {}/{} '{}' finished ({} frames in {:.2f}s)",
+                    mBatchJobIndex + 1u, mBatchJobs.size(), mCurrentBatchJobName, mRenderedFrames, jobSec);
+            if (mBatchJobIndex + 1u < mBatchJobs.size())
+            {
+                ++mBatchJobIndex;
+                startBatchJob(context, mBatchJobs[mBatchJobIndex], false);
+                return;
+            }
         }
         shutdown();
     }
@@ -2064,6 +2258,14 @@ void HRenderApp::onGuiRender(Gui* gui)
             if (switcher.radioButtons(algoButtons, activeAlgo)) applyGamePreset(activeAlgo);
             switcher.checkbox("ACES ToneMapper + Camera EV", mOptions.tonemapDisplay);
             switcher.var("Display Exposure (EV)", mOptions.exposureStops, -12.f, 12.f, 0.1f);
+            if (mpScene && mpScene->getAnimationController() && mpScene->getAnimationController()->hasAnimations())
+            {
+                if (switcher.checkbox("Animate Scene Props", mOptions.animateSceneProps))
+                {
+                    mpScene->toggleAnimations(mOptions.animateSceneProps);
+                    mpScene->getCamera()->setIsAnimated(false);
+                }
+            }
             if ((mOptions.renderer == "sspm-game" || mOptions.renderer == "sspm-gi") && mOptions.gameConsistentTransport)
             {
                 if (switcher.checkbox("Water / Glass Fresnel Reflection", mOptions.gameFresnelReflection))
@@ -2313,6 +2515,8 @@ int runMain(int argc, char** argv)
     args::ValueFlag<uint32_t> videoStartFrame(parser,"frame","First 1-based frame written to --video-raw-out (default 1).",{"video-start-frame"},1u);
     args::ValueFlag<uint32_t> videoEndFrame(parser,"frame","Last 1-based frame written to --video-raw-out (0 = up to --frames).",{"video-end-frame"},0u);
     args::ValueFlag<std::string> switchBenchOut(parser,"path","Run in-process algorithm & scene switching latency benchmark and write JSON.",{"switch-bench"});
+    args::ValueFlag<std::string> batchJobs(parser,"path","Run multiple verification/video jobs in one process from a JSON job array.",{"batch-jobs"});
+    args::ValueFlag<std::string> screenshotOut(parser,"path","Save final display frame to PNG without full EXR/stats dump.",{"screenshot-out"});
     args::ValueFlag<uint32_t> dollyMotion(parser,"motion","0 cosine dolly, 1 translation with stops, 2 yaw with stops.",{"dolly-motion-mode"},0u);
     args::ValueFlag<uint32_t> gameIndirectRadius(parser,"pixels","Indirect Global support radius 3..7.",{"game-indirect-radius"},7u);
     args::Flag asProbe(parser, "", "Run the independent photon acceleration-structure GPU probe.", {"as-probe"});
@@ -2378,6 +2582,7 @@ int runMain(int argc, char** argv)
     args::ValueFlag<float> cameraFocalLength(parser, "mm", "Camera focal length for photon renderers.", {"camera-focal-length"}, 66.f);
     args::Flag tonemapDisplay(parser, "", "Apply camera EV + ACES tonemapping to display/PNG preview while keeping linear EXR.", {"tonemap"});
     args::ValueFlag<float> exposureStops(parser, "stops", "Manual display exposure adjustment in EV stops.", {"exposure"}, 0.f);
+    args::Flag animateProps(parser, "", "Enable imported scene prop animations each frame.", {"animate-props"});
     args::Flag giSingleFrame(parser, "", "Disable temporal reuse in sspm-gi for single-frame ablation.", {"gi-single-frame"});
     args::ValueFlag<uint32_t> giRisCandidates(parser, "count", "Direct RIS candidate count M in sspm-gi.", {"gi-ris-candidates"}, 8u);
     args::ValueFlag<float> giWorldRadius(parser, "world", "Override indirect world kernel radius in sspm-gi (0=auto).", {"gi-world-radius"}, 0.f);
@@ -2532,6 +2737,10 @@ int runMain(int argc, char** argv)
     }
     if (switchBenchOut)
         options.switchBenchOut = std::filesystem::absolute(args::get(switchBenchOut));
+    if (batchJobs)
+        options.batchJobsPath = std::filesystem::absolute(args::get(batchJobs));
+    if (screenshotOut)
+        options.screenshotOut = std::filesystem::absolute(args::get(screenshotOut));
     options.dollyMotion=args::get(dollyMotion);
     if(options.dollyMotion>2u || (bool(dollyMotion) && !videoPipe))
         throw std::invalid_argument("Dolly motion mode 0..2 requires a recording pipe.");
@@ -2625,6 +2834,7 @@ int runMain(int argc, char** argv)
     options.cameraFocalLengthExplicit = bool(cameraFocalLength);
     options.tonemapDisplay = bool(tonemapDisplay);
     options.exposureStops = args::get(exposureStops);
+    options.animateSceneProps = bool(animateProps);
     options.giSingleFrame = bool(giSingleFrame);
     options.giRisCandidates = args::get(giRisCandidates);
     options.giWorldRadius = args::get(giWorldRadius);

@@ -106,7 +106,7 @@ CausticScanline::CausticScanline(const ResourceManager::SharedPtr& resources, ui
         mpSmoothSslpmCoarse = compute("smoothSslpmCoarseLevel");
         mpSmoothSslpmSheets = compute("smoothSslpmSheetCoarse");
         mpResolveSslpm = compute("resolveSslpm");
-        mpDispatchArgs = resources->createBuffer(32u,
+        mpDispatchArgs = resources->createBuffer(48u,
             ResourceBindFlags::ShaderResource | ResourceBindFlags::UnorderedAccess | ResourceBindFlags::IndirectArg);
         mpSslpmAuxArgs = resources->createBuffer(112u,
             ResourceBindFlags::ShaderResource | ResourceBindFlags::UnorderedAccess | ResourceBindFlags::IndirectArg);
@@ -783,6 +783,7 @@ void CausticScanline::bindSslpm(const ShaderVar& root, uint32_t currentLevel) co
     cb["sslpmDims45"] = uint4(mSslpmDims[4].x, mSslpmDims[4].y, mSslpmDims[5].x, mSslpmDims[5].y);
     cb["sslpmDim6"] = mSslpmDims[6];
     cb["sslpmPilotDim"] = mSslpmPilotDim;
+    cb["sslpmTileDim"] = mSslpmTileDim;
     cb["sslpmBeamScale"] = mBeamScale;
     cb["sslpmPixelWorldScale"] = pixelWorldScale;
     cb["sslpmCurrentLevel"] = currentLevel;
@@ -804,6 +805,7 @@ void CausticScanline::prepareLinePyramid(RenderContext* context, bool profile, b
     {
         mDimensions = size;
         mSslpmPilotDim = uint2((size.x + 1u) / 2u, (size.y + 1u) / 2u);
+        mSslpmTileDim = uint2((size.x + 15u) / 16u, (size.y + 15u) / 16u);
         uint32_t totalCells = 0u;
         for (uint32_t l = 0u; l < 7u; ++l)
         {
@@ -818,6 +820,7 @@ void CausticScanline::prepareLinePyramid(RenderContext* context, bool profile, b
         mpSslpmArea = mpResources->createStructuredBuffer(4u, totalCells);
         mpSslpmMonoFlux = mpResources->createBuffer(size_t(totalCells) * 4u);
         mpSslpmFlux = mpResources->createBuffer(size_t(totalCells) * 12u);
+        mpSslpmActiveTiles = mpResources->createBuffer(size_t(mSslpmTileDim.x) * mSslpmTileDim.y * 4u);
         mpSslpmPilotMoments = mpResources->createBuffer(size_t(mSslpmPilotDim.x) * mSslpmPilotDim.y * 16u);
         mpSslpmPilotSmooth = device->createTexture2D(mSslpmPilotDim.x, mSslpmPilotDim.y, ResourceFormat::RGBA32Float, 1, 1, nullptr,
             ResourceBindFlags::UnorderedAccess | ResourceBindFlags::ShaderResource);
@@ -853,9 +856,11 @@ void CausticScanline::prepareLinePyramid(RenderContext* context, bool profile, b
     if (profile) mTimers[1]->begin();
     context->clearUAV(mpSslpmMonoFlux->getUAV().get(), uint4(0u));
     context->clearUAV(mpSslpmPilotMoments->getUAV().get(), uint4(0u));
+    context->clearUAV(mpSslpmActiveTiles->getUAV().get(), uint4(0u));
     if (mDiagnostics) context->clearUAV(mpImpactCounters->getUAV().get(), uint4(0u));
     context->uavBarrier(mpSslpmMonoFlux.get());
     context->uavBarrier(mpSslpmPilotMoments.get());
+    context->uavBarrier(mpSslpmActiveTiles.get());
     if (mDiagnostics) context->uavBarrier(mpImpactCounters.get());
 
     auto clrSh = mpClearSslpmSheets->getRootVar();
@@ -889,13 +894,6 @@ void CausticScanline::prepareLinePyramid(RenderContext* context, bool profile, b
     mpInitSslpmLeaves->execute(context, uint3(size, 1u));
     context->uavBarrier(mpSslpmMeta.get());
     context->uavBarrier(mpSslpmArea.get());
-    {
-        auto hm0 = mpMarkSslpmHomog->getRootVar();
-        bindSslpm(hm0, 0u);
-        hm0["sslpmMeta"] = mpSslpmMeta;
-        mpMarkSslpmHomog->execute(context, uint3(size, 1u));
-        context->uavBarrier(mpSslpmMeta.get());
-    }
 
     auto disc = mpDiscoverSslpmSheets->getRootVar();
     bindSslpm(disc);
@@ -926,37 +924,6 @@ void CausticScanline::prepareLinePyramid(RenderContext* context, bool profile, b
     context->uavBarrier(mpSslpmSheetControl.get());
     context->uavBarrier(mpSslpmSheets.get());
     context->uavBarrier(mpSslpmAuxArgs.get());
-
-    auto mark = mpMarkSslpmSheetBlocks->getRootVar();
-    bindSslpm(mark);
-    mark["sslpmMeta"] = mpSslpmMeta;
-    mark["terminalPosition"] = termPos;
-    mark["terminalNormal"] = termNorm;
-    mark["terminalSurface"] = termSurf;
-    mark["cameraPath"] = camPath;
-    mark["reflPosition"] = reflPos;
-    mark["reflNormal"] = reflNorm;
-    mark["reflSurface"] = reflSurf;
-    mark["sslpmSheetControl"] = mpSslpmSheetControl;
-    mark["sslpmSheets"] = mpSslpmSheets;
-    mpMarkSslpmSheetBlocks->execute(context, uint3((size + uint2(1u)) / 2u, 1u));
-    context->uavBarrier(mpSslpmSheetControl.get());
-
-    for (uint32_t l = 1u; l < 7u; ++l)
-    {
-        auto coarse = mpBuildSslpmCoarse->getRootVar();
-        bindSslpm(coarse, l);
-        coarse["sslpmMeta"] = mpSslpmMeta;
-        coarse["sslpmArea"] = mpSslpmArea;
-        mpBuildSslpmCoarse->execute(context, uint3(mSslpmDims[l], 1u));
-        context->uavBarrier(mpSslpmMeta.get());
-        context->uavBarrier(mpSslpmArea.get());
-        auto hml = mpMarkSslpmHomog->getRootVar();
-        bindSslpm(hml, l);
-        hml["sslpmMeta"] = mpSslpmMeta;
-        mpMarkSslpmHomog->execute(context, uint3(mSslpmDims[l], 1u));
-        context->uavBarrier(mpSslpmMeta.get());
-    }
     context->uavBarrier(mpSslpmFlux.get());
     context->uavBarrier(mpSslpmSheetMonoFlux.get());
     context->uavBarrier(mpSslpmSheetFlux.get());
@@ -990,6 +957,51 @@ void CausticScanline::renderLinePyramid(RenderContext* context, const ref<Textur
         context->uavBarrier(mpSslpmFlux.get());
         context->uavBarrier(mpSslpmSheetMonoFlux.get());
         context->uavBarrier(mpSslpmSheetFlux.get());
+
+        {
+            auto hm0 = mpMarkSslpmHomog->getRootVar();
+            bindSslpm(hm0, 0u);
+            hm0["sslpmInputArgs"] = mpDrawArgs;
+            hm0["sslpmMeta"] = mpSslpmMeta;
+            mpMarkSslpmHomog->execute(context, uint3(size, 1u));
+            context->uavBarrier(mpSslpmMeta.get());
+        }
+
+        {
+            auto mark = mpMarkSslpmSheetBlocks->getRootVar();
+            bindSslpm(mark);
+            mark["sslpmInputArgs"] = mpDrawArgs;
+            mark["sslpmMeta"] = mpSslpmMeta;
+            mark["terminalPosition"] = termPos;
+            mark["terminalNormal"] = termNorm;
+            mark["terminalSurface"] = termSurf;
+            mark["cameraPath"] = camPath;
+            mark["reflPosition"] = reflPos;
+            mark["reflNormal"] = reflNorm;
+            mark["reflSurface"] = reflSurf;
+            mark["sslpmSheetControl"] = mpSslpmSheetControl;
+            mark["sslpmSheets"] = mpSslpmSheets;
+            mpMarkSslpmSheetBlocks->execute(context, uint3((size + uint2(1u)) / 2u, 1u));
+            context->uavBarrier(mpSslpmSheetControl.get());
+        }
+
+        for (uint32_t l = 1u; l < 7u; ++l)
+        {
+            auto coarse = mpBuildSslpmCoarse->getRootVar();
+            bindSslpm(coarse, l);
+            coarse["sslpmInputArgs"] = mpDrawArgs;
+            coarse["sslpmMeta"] = mpSslpmMeta;
+            coarse["sslpmArea"] = mpSslpmArea;
+            mpBuildSslpmCoarse->execute(context, uint3(mSslpmDims[l], 1u));
+            context->uavBarrier(mpSslpmMeta.get());
+            context->uavBarrier(mpSslpmArea.get());
+            auto hml = mpMarkSslpmHomog->getRootVar();
+            bindSslpm(hml, l);
+            hml["sslpmInputArgs"] = mpDrawArgs;
+            hml["sslpmMeta"] = mpSslpmMeta;
+            mpMarkSslpmHomog->execute(context, uint3(mSslpmDims[l], 1u));
+            context->uavBarrier(mpSslpmMeta.get());
+        }
     }
 
     {
@@ -1004,6 +1016,7 @@ void CausticScanline::renderLinePyramid(RenderContext* context, const ref<Textur
 
         auto smPilot = mpSmoothSslpmPilot->getRootVar();
         bindSslpm(smPilot);
+        smPilot["sslpmInputArgs"] = mpDrawArgs;
         smPilot["sslpmPilotMoments"] = mpSslpmPilotMoments;
         smPilot["sslpmPilotSmoothOut"] = mpSslpmPilotSmooth;
         mpSmoothSslpmPilot->execute(context, uint3(mSslpmPilotDim, 1u));
@@ -1013,6 +1026,7 @@ void CausticScanline::renderLinePyramid(RenderContext* context, const ref<Textur
         bindSslpm(scatter);
         scatter["sslpmInputArgs"] = mpDrawArgs;
         scatter["sslpmDispatchArgs"] = mpDispatchArgs;
+        scatter["sslpmActiveTiles"] = mpSslpmActiveTiles;
         scatter["beams"] = mpBeams;
         scatter["sslpmMeta"] = mpSslpmMeta;
         scatter["sslpmMonoFlux"] = mpSslpmMonoFlux;
@@ -1030,6 +1044,7 @@ void CausticScanline::renderLinePyramid(RenderContext* context, const ref<Textur
         context->uavBarrier(mpSslpmSheetMonoFlux.get());
         context->uavBarrier(mpSslpmSheetFlux.get());
         context->uavBarrier(mpDispatchArgs.get());
+        context->uavBarrier(mpSslpmActiveTiles.get());
     }
     if (profile) { mTimers[2]->end(); mTimers[3]->begin(); }
 
@@ -1039,6 +1054,7 @@ void CausticScanline::renderLinePyramid(RenderContext* context, const ref<Textur
             auto sm = mpSmoothSslpmCoarse->getRootVar();
             bindSslpm(sm, l);
             sm["sslpmDispatchArgs"] = mpDispatchArgs;
+            sm["sslpmActiveTiles"] = mpSslpmActiveTiles;
             sm["sslpmMeta"] = mpSslpmMeta;
             sm["sslpmArea"] = mpSslpmArea;
             sm["sslpmMonoFlux"] = mpSslpmMonoFlux;
@@ -1064,6 +1080,7 @@ void CausticScanline::renderLinePyramid(RenderContext* context, const ref<Textur
         auto res = mpResolveSslpm->getRootVar();
         bindSslpm(res);
         res["sslpmDispatchArgs"] = mpDispatchArgs;
+        res["sslpmActiveTiles"] = mpSslpmActiveTiles;
         res["sslpmMeta"] = mpSslpmMeta;
         res["sslpmArea"] = mpSslpmArea;
         res["sslpmMonoFlux"] = mpSslpmMonoFlux;

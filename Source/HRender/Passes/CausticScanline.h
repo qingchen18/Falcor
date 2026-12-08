@@ -73,12 +73,12 @@ private:
     bool mSslpmFresnelReflection = false;
     bool mSslpmGeometryPrepared = false;
     bool mSslpmPreparedSplit = false;
-    Falcor::uint2 mSslpmPilotDim = {};
+    Falcor::uint2 mSslpmPilotDim = {}, mSslpmTileDim = {};
     Falcor::ref<Falcor::ComputePass> mpInitSslpmLeaves, mpBuildSslpmCoarse, mpMarkSslpmHomog, mpCountSslpmPilot, mpSmoothSslpmPilot;
     Falcor::ref<Falcor::ComputePass> mpClearSslpmSheets, mpClearSslpmDirtyRgb, mpClearSslpmDirtySheets;
     Falcor::ref<Falcor::ComputePass> mpDiscoverSslpmSheets, mpFinalizeSslpmSheets, mpMarkSslpmSheetBlocks, mpSmoothSslpmSheets;
     Falcor::ref<Falcor::ComputePass> mpScatterSslpmBeams, mpSmoothSslpmCoarse, mpResolveSslpm;
-    Falcor::ref<Falcor::Buffer> mpSslpmAuxArgs;
+    Falcor::ref<Falcor::Buffer> mpSslpmAuxArgs, mpSslpmActiveTiles;
     Falcor::ref<Falcor::Buffer> mpSslpmMeta, mpSslpmArea, mpSslpmMonoFlux, mpSslpmFlux, mpSslpmPilotMoments, mpSslpmCoarseIrrad;
     Falcor::ref<Falcor::Buffer> mpSslpmSheetControl, mpSslpmSheets, mpSslpmSheetMonoFlux, mpSslpmSheetFlux, mpSslpmSheetCoarseIrrad;
     Falcor::ref<Falcor::Texture> mpSslpmPilotSmooth, mpSslpmDummyFloat4;

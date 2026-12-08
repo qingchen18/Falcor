@@ -39,6 +39,14 @@ public:
     void setWriteHitInfo(bool enabled);
     void setGeneralPbr(bool enabled);
     void setTemporalJitter(bool enabled);
+    void resetTemporalState()
+    {
+        mJitterFrameIndex = 0;
+        mStaticJitterCount = 0;
+        mPrevCamValid = false;
+        mReceiverAtlasDirty = true;
+        refresh();
+    }
     uint32_t getSamplingMode() const { return mSamplingMode; }
     uint32_t getCutawayEnclosureCount() const { return mCutawayEnclosureCount; }
     void setMaxPathLength(uint32_t value);

@@ -646,6 +646,7 @@ void ProgramManager::clearProgramPool()
 {
     std::lock_guard<std::mutex> lock(mProgramPoolMutex);
     mProgramPool.clear();
+    mSlangSessionCache.clear();
 }
 
 void ProgramManager::registerProgramForReload(Program* program)
@@ -661,11 +662,15 @@ void ProgramManager::unregisterProgramForReload(Program* program)
 bool ProgramManager::reloadAllPrograms(bool forceReload)
 {
     bool hasReloaded = false;
+    if (forceReload)
+        mSlangSessionCache.clear();
 
     for (auto program : mLoadedPrograms)
     {
         if (program->checkIfFilesChanged() || forceReload)
         {
+            if (!forceReload)
+                mSlangSessionCache.clear();
             program->reset();
             hasReloaded = true;
         }
@@ -846,9 +851,42 @@ SlangCompileRequest* ProgramManager::createSlangCompileRequest(const Program& pr
     sessionDesc.compilerOptionEntries = compilerOptionEntries.data();
     sessionDesc.compilerOptionEntryCount = (uint32_t)compilerOptionEntries.size();
 
+    std::string sessionKey;
+    sessionKey.reserve(1024);
+    sessionKey += fmt::format("t={};p={};fp={};ml={};",
+        (int)targetDesc.format, (int)targetDesc.profile, (int)targetDesc.floatingPointMode, (int)sessionDesc.defaultMatrixLayoutMode);
+    for (const auto& sp : searchPaths)
+    {
+        sessionKey += sp;
+        sessionKey.push_back('|');
+    }
+    for (const auto& opt : compilerOptionEntries)
+    {
+        sessionKey += fmt::format("o{}:{}:{}:{};", (int)opt.name, (int)opt.value.kind, opt.value.intValue0,
+            opt.value.stringValue0 ? opt.value.stringValue0 : "");
+    }
+    for (const auto& def : slangDefines)
+    {
+        sessionKey += def.name;
+        sessionKey.push_back('=');
+        sessionKey += def.value;
+        sessionKey.push_back(';');
+    }
+
     Slang::ComPtr<slang::ISession> pSlangSession;
-    pSlangGlobalSession->createSession(sessionDesc, pSlangSession.writeRef());
-    FALCOR_ASSERT(pSlangSession);
+    {
+        auto it = mSlangSessionCache.find(sessionKey);
+        if (it != mSlangSessionCache.end())
+        {
+            pSlangSession = it->second;
+        }
+        else
+        {
+            pSlangGlobalSession->createSession(sessionDesc, pSlangSession.writeRef());
+            FALCOR_ASSERT(pSlangSession);
+            mSlangSessionCache.emplace(std::move(sessionKey), pSlangSession);
+        }
+    }
 
     program.mFileTimeMap.clear(); // TODO @skallweit
 

@@ -158,11 +158,7 @@ void writeTerminal(uint2 pixel, TriangleHit hit, VertexData vertex, ShadingData 
         float f90 = saturate(50.0f * max(properties.specularReflectionAlbedo.r,
                              max(properties.specularReflectionAlbedo.g, properties.specularReflectionAlbedo.b)));
         float3 rSpec = saturate(properties.specularReflectionAlbedo * ab.x + f90 * ab.y);
-        // Primary glossy surfaces (roughness <= 0.55, non-foliage) trace an explicit directional GGX indirect ray in DirectLighting;
-        // refracted/reflected terminals and very rough surfaces fold split-sum rSpec into isotropic receiverAlbedo.
-        bool hasExplicitSpecRay = ((path.transmissions & 0x80000000u) == 0u) && (path.pathLength == 1u);
-        float isoSpecWeight = hasExplicitSpecRay ? smoothstep(0.38f, 0.55f, properties.roughness) : 1.0f;
-        receiverAlbedo = properties.diffuseReflectionAlbedo * (1.0f - rSpec) + rSpec * isoSpecWeight;
+        receiverAlbedo = properties.diffuseReflectionAlbedo * (1.0f - rSpec) + rSpec;
     }
 #endif
 #if HRENDER_FRESNEL_REFLECTION
@@ -186,7 +182,13 @@ void writeTerminal(uint2 pixel, TriangleHit hit, VertexData vertex, ShadingData 
     gThp[pixel] = float4(path.throughput, 1.f);
     if (gAdaptiveSSPM == 0u && !HRENDER_WEIGHTED_TRANSMISSION) gEmissive[pixel] = float4(properties.emission, 1.f);
     gPosW[pixel] = float4(vertex.posW, 1.f);
-#if !HRENDER_MINIMAL_VBUFFER
+#if HRENDER_GENERAL_PBR
+    uint packedSpecF0 = uint(saturate(properties.specularReflectionAlbedo.x) * 255.0f + 0.5f)
+                      | (uint(saturate(properties.specularReflectionAlbedo.y) * 255.0f + 0.5f) << 8u)
+                      | (uint(saturate(properties.specularReflectionAlbedo.z) * 255.0f + 0.5f) << 16u)
+                      | (uint(saturate(max(properties.diffuseTransmissionAlbedo.x, max(properties.diffuseTransmissionAlbedo.y, properties.diffuseTransmissionAlbedo.z))) * 255.0f + 0.5f) << 24u);
+    gNormalWRoughnessMaterialID[pixel] = float4(properties.diffuseReflectionAlbedo, asfloat(packedSpecF0));
+#elif !HRENDER_MINIMAL_VBUFFER
     gNormalWRoughnessMaterialID[pixel] = float4(ndir_to_oct_unorm(normal), properties.roughness, 0.f);
 #endif
     gDiffuseRadianceHitDist[pixel] = float4(receiverAlbedo, viewZ);
@@ -197,7 +199,7 @@ void writeTerminal(uint2 pixel, TriangleHit hit, VertexData vertex, ShadingData 
     SVGF_NormalFwidth[pixel] = {};
 #endif
     gLinDepth[pixel] = viewZ;
-#if !HRENDER_MINIMAL_VBUFFER || HRENDER_WRITE_VBUFFER_HIT
+#if (!HRENDER_MINIMAL_VBUFFER || HRENDER_WRITE_VBUFFER_HIT) && !HRENDER_GENERAL_PBR
     float2 motionOut = 0.f;
     if (gHistoryValid != 0u)
     {
@@ -215,7 +217,7 @@ void writeTerminal(uint2 pixel, TriangleHit hit, VertexData vertex, ShadingData 
     }
     gMVec[pixel] = motionOut;
 #endif
-    gPathInfo[pixel] = float4(float(path.pathLength), path.pathDistance, float(path.transmissions), float(sd.materialID));
+    gPathInfo[pixel] = float4(float(path.pathLength), path.pathDistance, float(path.transmissions & 0x3FFFFFFFu), float(sd.materialID));
     if (gAdaptiveSSPM != 0u || HRENDER_GAME_RECEIVERS)
     {
         float3 geometricNormal = sd.getOrientedFaceNormal();
@@ -228,6 +230,8 @@ void writeTerminal(uint2 pixel, TriangleHit hit, VertexData vertex, ShadingData 
 #if HRENDER_GENERAL_PBR
         if (sd.mtl.getAlphaMode() == AlphaMode::Mask || any(properties.diffuseTransmissionAlbedo > 1e-3f))
             matFlags |= 0x80000000u;
+        if ((path.transmissions & 0x40000000u) != 0u)
+            matFlags |= 0x40000000u;
 #endif
 #if HRENDER_MINIMAL_VBUFFER
         if (path.pathLength == 1u)
@@ -312,6 +316,35 @@ void primaryClosestHit(inout RayData path, BuiltInTriangleIntersectionAttributes
     path.pathLength++;
     path.pathDistance += RayTCurrent();
 #if HRENDER_GENERAL_PBR
+    if ((path.transmissions & 0x80000000u) == 0u)
+    {
+        if (gHistoryValid != 0u)
+        {
+            float3 prevHitPos = gScene.getPrevPosW(hit);
+            if (all(isfinite(prevHitPos)) && dot(prevHitPos - vertex.posW, prevHitPos - vertex.posW) > 1e-7f)
+                path.transmissions |= 0x40000000u;
+            if (path.pathLength == 1u)
+            {
+                uint2 px = DispatchRaysIndex().xy;
+                float2 motionOut = 0.f;
+                float4 previousH = mul(gScene.camera.data.prevViewProjMatNoJitter, float4(prevHitPos, 1.f));
+                float4 currentH = mul(gScene.camera.data.viewProjMatNoJitter, float4(vertex.posW, 1.f));
+                if (all(isfinite(previousH)) && all(isfinite(currentH)) && previousH.w > 1e-6f && currentH.w > 1e-6f)
+                {
+                    float2 pixelCenter = float2(px) + 0.5f;
+                    float2 motion = calcMotionVector(pixelCenter, previousH, DispatchRaysDimensions().xy)
+                                  - calcMotionVector(pixelCenter, currentH, DispatchRaysDimensions().xy);
+                    if (all(isfinite(motion))) motionOut = motion;
+                    else count(7);
+                }
+                gMVec[px] = motionOut;
+            }
+        }
+        else if (path.pathLength == 1u)
+        {
+            gMVec[DispatchRaysIndex().xy] = 0.f;
+        }
+    }
     ExplicitGradientTextureSampler rayConeLod = ExplicitGradientTextureSampler(0.f, 0.f);
     if (gPixelSpreadTan > 0.f && gScene.materials.getMaterialHeader(materialID).getAlphaMode() != AlphaMode::Mask)
     {
@@ -594,7 +627,8 @@ void writeReceiverAtlas(uint2 pixel, uint2 dimensions, DepthData center)
         if (!isfinite(t) || t < ray.TMin || t > ray.TMax) { fullCoverage = false; break; }
         corners[i] = ray.Origin + t * ray.Direction;
         DepthData corner = {};
-        TraceRay(gScene.rtAccel, RAY_FLAG_FORCE_NON_OPAQUE, 0xff, 1, getRayTypeCount(), 1, ray, corner);
+        const uint kCornerRayFlags = HRENDER_CAMERA_CUTAWAY ? RAY_FLAG_FORCE_NON_OPAQUE : RAY_FLAG_NONE;
+        TraceRay(gScene.rtAccel, kCornerRayFlags, 0xff, 1, getRayTypeCount(), 1, ray, corner);
         float planeTolerance = max(1e-6f, length(corners[i] - center.position) * 1e-3f);
         if (corner.hit == 0u || any(corner.surface != center.surface) || dot(corner.normal, center.normal) < 0.999f ||
             abs(dot(center.normal, corner.position - center.position)) > planeTolerance)
@@ -627,32 +661,10 @@ void rayGen()
         : cameraRay.toRayDesc();
     path.origin = ray.Origin;
     path.direction = ray.Direction;
-    bool unjitteredSpecularRetry = false;
+    const uint kPrimaryRayFlags = HRENDER_CAMERA_CUTAWAY ? RAY_FLAG_FORCE_NON_OPAQUE : RAY_FLAG_NONE;
     for (uint bounce = 0; bounce < gMaxPathLength; ++bounce)
     {
-        TraceRay(gScene.rtAccel, RAY_FLAG_FORCE_NON_OPAQUE, 0xff, 0, getRayTypeCount(), 0, ray, path);
-#if HRENDER_GENERAL_PBR
-        // During camera motion, !isPrimary (curved glass/ice refraction) outputs N=1 without temporal un-jittering.
-        // Restarting specular casters from the unjittered pinhole ray avoids +-6 px magnified refractive jitter while keeping full TAA on opaque surfaces.
-        if (bounce == 0u && path.terminated == 0u && jitteredStart && gMotionJitterActive != 0u && !unjitteredSpecularRetry)
-        {
-            unjitteredSpecularRetry = true;
-            gEmissive[pixel] = float4(0.f);
-#if HRENDER_FRESNEL_REFLECTION
-            sspmReflPosW[pixel] = float4(0.f);
-#endif
-            RayData fresh = {};
-            fresh.throughput = float3(1.f);
-            fresh.sg = UniformSampleGenerator(pixel, 0u);
-            sampleNext2D(fresh.sg);
-            sampleNext2D(fresh.sg);
-            ray = cameraRay.toRayDesc();
-            fresh.origin = ray.Origin;
-            fresh.direction = ray.Direction;
-            path = fresh;
-            TraceRay(gScene.rtAccel, RAY_FLAG_FORCE_NON_OPAQUE, 0xff, 0, getRayTypeCount(), 0, ray, path);
-        }
-#endif
+        TraceRay(gScene.rtAccel, kPrimaryRayFlags, 0xff, 0, getRayTypeCount(), 0, ray, path);
         if (path.terminated != 0u) break;
         ray.Origin = path.origin;
         ray.Direction = path.direction;
@@ -661,7 +673,7 @@ void rayGen()
     if (path.terminated == 0u) count(5);
 #if HRENDER_WEIGHTED_TRANSMISSION
     if (gPosW[pixel].w == 0.f)
-        gPathInfo[pixel] = float4(float(path.pathLength), path.pathDistance, float(path.transmissions),
+        gPathInfo[pixel] = float4(float(path.pathLength), path.pathDistance, float(path.transmissions & 0x3FFFFFFFu),
                                 -float(path.terminated == 0u ? 5u : path.terminated));
 #endif
     if (gAdaptiveSSPM == 0u || gUpdateReceiverAtlas != 0u)
@@ -693,7 +705,7 @@ void rayGen()
         reflPath.direction = rRay.Direction;
         for (uint rb = 0u; rb < (HRENDER_GENERAL_PBR ? 20u : 3u); ++rb)
         {
-            TraceRay(gScene.rtAccel, RAY_FLAG_FORCE_NON_OPAQUE, 0xff, 0, getRayTypeCount(), 0, rRay, reflPath);
+            TraceRay(gScene.rtAccel, kPrimaryRayFlags, 0xff, 0, getRayTypeCount(), 0, rRay, reflPath);
             if (reflPath.terminated != 0u) break;
             rRay.Origin = reflPath.origin;
             rRay.Direction = reflPath.direction;

@@ -92,6 +92,7 @@ void main(uint3 id : SV_DispatchThreadID)
     uint2 surf2 = gTerminalSurf[id.xy];
     uint currInst = surf2.x;
     bool isFoliage = (surf2.y & 0x80000000u) != 0u;
+    bool isDynSurf = (gSceneDynamic != 0u) || ((surf2.y & 0x40000000u) != 0u);
     bool validCurr = pos4.w > 0.5f && norm4.w > 0.f && all(isfinite(pos4.xyz)) && all(isfinite(norm4.xyz));
     float3 currN = validCurr ? normalize(norm4.xyz) : float3(0.f, 1.f, 0.f);
     float footprint = validCurr ? norm4.w : 0.01f;
@@ -106,6 +107,12 @@ void main(uint3 id : SV_DispatchThreadID)
     if (!all(isfinite(cCau))) cCau = 0.f;
     if (!all(isfinite(cDir))) cDir = 0.f;
 
+    bool isPrimary = gCameraPath[id.xy].x < 1.5f;
+    float2 mvec = gMVec[id.xy];
+    if (!all(isfinite(mvec))) mvec = 0.f;
+    float2 prevUv = (float2(id.xy) + 0.5f) / float2(gScreenDim) + mvec;
+    bool prevUvValid = all(prevUv >= 0.f) && all(prevUv < 1.f);
+
 #if HRENDER_FRESNEL_REFLECTION
     float4 rPos4 = gReflPos[id.xy];
     bool validRefl = rPos4.w > 0.5f && all(isfinite(rPos4.xyz));
@@ -117,31 +124,70 @@ void main(uint3 id : SV_DispatchThreadID)
         if (rc.w > 0.f) cRefl += max(0.f, rc.rgb);
         if (!all(isfinite(cRefl))) cRefl = 0.f;
     }
-    if (!validRefl || gHistoryValid == 0u || gCameraMoved != 0u || gSceneDynamic != 0u || gDeferStaticToFinalTaa != 0u)
+    if (!validRefl || gHistoryValid == 0u)
     {
         gHistReflOut[id.xy] = float4(cRefl, validRefl ? 1.f : 0.f);
     }
-    else
+    else if (gCameraMoved == 0u && !isDynSurf)
     {
-        float4 prevRefl = gHistReflIn[id.xy];
-        if (prevRefl.a >= gMaxStaticFrames && all(isfinite(prevRefl.rgb)))
+        if (gDeferStaticToFinalTaa != 0u)
         {
-            gHistReflOut[id.xy] = prevRefl;
+            gHistReflOut[id.xy] = float4(cRefl, 1.f);
         }
-        else if (prevRefl.a > 0.f && all(isfinite(prevRefl.rgb)))
+        else
         {
-            float nR = min(prevRefl.a + 1.f, gMaxStaticFrames);
-            gHistReflOut[id.xy] = float4(lerp(prevRefl.rgb, cRefl, 1.f / nR), nR);
+            float4 prevRefl = gHistReflIn[id.xy];
+            if (prevRefl.a >= gMaxStaticFrames && all(isfinite(prevRefl.rgb)))
+                gHistReflOut[id.xy] = prevRefl;
+            else if (prevRefl.a > 0.f && all(isfinite(prevRefl.rgb)))
+            {
+                float nR = min(prevRefl.a + 1.f, gMaxStaticFrames);
+                gHistReflOut[id.xy] = float4(lerp(prevRefl.rgb, cRefl, 1.f / nR), nR);
+            }
+            else
+                gHistReflOut[id.xy] = float4(cRefl, 1.f);
+        }
+    }
+    else if (gDeterministicDirect == 0u && !isDynSurf && prevUvValid)
+    {
+        int2 qR = clamp(int2(prevUv * float2(gScreenDim)), int2(0), int2(gScreenDim) - 1);
+        float4 prevRefl = gHistReflIn[qR];
+        if (prevRefl.a > 0.5f && all(isfinite(prevRefl.rgb)))
+        {
+            float3 m1R = 0.f, m2R = 0.f;
+            [unroll] for (int dy = -1; dy <= 1; ++dy)
+            {
+                [unroll] for (int dx = -1; dx <= 1; ++dx)
+                {
+                    int2 qN = clamp(int2(id.xy) + int2(dx, dy), int2(0), int2(gScreenDim) - 1);
+                    float3 nR = max(0.f, gCurrReflIndirect[qN].rgb) + max(0.f, gCurrReflDirect[qN].rgb);
+                    float4 rcN = gCurrReflCaustic[qN];
+                    if (rcN.w > 0.f) nR += max(0.f, rcN.rgb);
+                    float3 yccR = rgbToYCoCg(nR);
+                    m1R += yccR;
+                    m2R += yccR * yccR;
+                }
+            }
+            float3 muR = m1R * (1.f / 9.f);
+            float3 sigR = sqrt(max(0.f, m2R * (1.f / 9.f) - muR * muR));
+            float3 clampedR = yCoCgToRgb(clamp(rgbToYCoCg(max(0.f, prevRefl.rgb)), muR - 1.5f * sigR, muR + 1.5f * sigR));
+            float nR = min(prevRefl.a + 1.f, 6.f);
+            gHistReflOut[id.xy] = float4(lerp(clampedR, cRefl, 1.f / nR), nR);
         }
         else
         {
             gHistReflOut[id.xy] = float4(cRefl, 1.f);
         }
     }
+    else
+    {
+        gHistReflOut[id.xy] = float4(cRefl, 1.f);
+    }
 #endif
 
+    float encodedInst = float(currInst + 1u) * (isPrimary ? 1.f : -1.f);
     gHistPosOut[id.xy] = validCurr ? float4(pos4.xyz, 1.f) : float4(0.f);
-    gHistNormInstOut[id.xy] = validCurr ? float4(currN, float(currInst + 1u)) : float4(0.f);
+    gHistNormInstOut[id.xy] = validCurr ? float4(currN, encodedInst) : float4(0.f);
 
     if (!validCurr || gHistoryValid == 0u)
     {
@@ -154,7 +200,7 @@ void main(uint3 id : SV_DispatchThreadID)
 
     // Regime 1: Static Camera & Static Scene -> When FinalTAA handles 256x Halton SSAA on finalOutput, avoid cascaded 1/N double-averaging;
     // otherwise perform pixel-exact in-place 1/N convergence up to gMaxStaticFrames, then lock.
-    if (gCameraMoved == 0u && gSceneDynamic == 0u)
+    if (gCameraMoved == 0u && !isDynSurf)
     {
         if (gDeferStaticToFinalTaa != 0u)
         {
@@ -165,8 +211,8 @@ void main(uint3 id : SV_DispatchThreadID)
         }
         float4 pPos = gHistPosIn[id.xy];
         float4 pNI  = gHistNormInstIn[id.xy];
-        uint pInst = pNI.w > 0.5f ? uint(pNI.w + 0.5f) : 0u;
-        bool sameSurf = pPos.w > 0.5f && pInst == (currInst + 1u) && dot(pNI.xyz, currN) >= 0.985f &&
+        uint pInst = abs(pNI.w) > 0.5f ? uint(abs(pNI.w) + 0.5f) : 0u;
+        bool sameSurf = pPos.w > 0.5f && ((pNI.w > 0.f) == isPrimary) && pInst == (currInst + 1u) && dot(pNI.xyz, currN) >= 0.985f &&
                         distance(pPos.xyz, pos4.xyz) <= max(2e-3f, 0.75f * footprint);
         if (sameSurf)
         {
@@ -191,21 +237,58 @@ void main(uint3 id : SV_DispatchThreadID)
         }
     }
 
-    // Regime 2: Moving Camera or Dynamic Scene -> Non-primary (refracted/reflected) outputs clean 1-frame directly
-    bool isPrimary = gCameraPath[id.xy].x < 1.5f;
+    // Regime 2: Moving Camera or Dynamic Scene
+    // Deterministic caustic scenes (WaterBox, Courtyard Pool, Glass Lens) keep N = 1 on !isPrimary;
+    // Stochastic many-light / envmap scenes reproject !isPrimary along the exact front-interface gMVec with YCoCg variance clamping.
     if (!isPrimary)
     {
-        gHistIndirectOut[id.xy] = float4(cInd, 1.f);
-        gHistCausticOut[id.xy]  = float4(cCau, 1.f);
-        gHistDirectOut[id.xy]   = float4(cDir, 1.f);
+        gHistCausticOut[id.xy] = float4(cCau, 1.f);
+        if (gDeterministicDirect != 0u || isDynSurf || !prevUvValid)
+        {
+            gHistIndirectOut[id.xy] = float4(cInd, 1.f);
+            gHistDirectOut[id.xy]   = float4(cDir, 1.f);
+            return;
+        }
+
+        float2 gG = prevUv * float2(gScreenDim) - 0.5f;
+        int2 bG = int2(floor(gG));
+        float2 fG = clamp(gG - float2(bG), 0.f, 1.f);
+        float3 accIndG = 0.f, accDirG = 0.f;
+        float lenIndG = 0.f, lenDirG = 0.f, wSumG = 0.f;
+        [unroll] for (uint k = 0u; k < 4u; ++k)
+        {
+            int2 q = clamp(bG + int2(int(k & 1u), int(k >> 1u)), int2(0), int2(gScreenDim) - 1);
+            float4 pPos = gHistPosIn[q];
+            float4 pNI  = gHistNormInstIn[q];
+            if (pPos.w > 0.5f && pNI.w < -0.5f)
+            {
+                float w = ((k & 1u) ? fG.x : (1.f - fG.x)) * ((k & 2u) ? fG.y : (1.f - fG.y));
+                float4 hI = gHistIndirectIn[q];
+                float4 hD = gHistDirectIn[q];
+                accIndG += w * hI.rgb; lenIndG += w * hI.a;
+                accDirG += w * hD.rgb; lenDirG += w * hD.a;
+                wSumG += w;
+            }
+        }
+        if (wSumG <= 1e-4f)
+        {
+            gHistIndirectOut[id.xy] = float4(cInd, 1.f);
+            gHistDirectOut[id.xy]   = float4(cDir, 1.f);
+            return;
+        }
+        accIndG /= wSumG; lenIndG /= wSumG;
+        accDirG /= wSumG; lenDirG /= wSumG;
+        float3 clampedIndG = clampNeighborhoodYCoCg(gCurrIndirect, int2(id.xy), gScreenDim, accIndG, 1.6f);
+        float3 clampedDirG = clampNeighborhoodYCoCg(gCurrDirect, int2(id.xy), gScreenDim, accDirG, 1.45f);
+        float nIG = min(lenIndG + 1.f, 10.f);
+        float nDG = min(lenDirG + 1.f, 6.f);
+        gHistIndirectOut[id.xy] = float4(lerp(clampedIndG, cInd, 1.f / nIG), nIG);
+        gHistDirectOut[id.xy]   = float4(lerp(clampedDirG, cDir, 1.f / nDG), nDG);
         return;
     }
 
     // Primary-view surfaces: standard 4-tap gMVec surface-validated bilinear reprojection
-    float2 mvec = gMVec[id.xy];
-    if (!all(isfinite(mvec))) mvec = 0.f;
-    float2 prevUv = (float2(id.xy) + 0.5f) / float2(gScreenDim) + mvec;
-    if (any(prevUv < 0.f) || any(prevUv >= 1.f))
+    if (!prevUvValid)
     {
         gHistIndirectOut[id.xy] = float4(cInd, 1.f);
         gHistCausticOut[id.xy]  = float4(cCau, 1.f);
@@ -233,7 +316,7 @@ void main(uint3 id : SV_DispatchThreadID)
         bool normalAndPlaneOk = isFoliage
             ? (dot(pNI.xyz, currN) >= 0.65f && distW <= max(2.2f * footprint, 0.035f))
             : (dot(pNI.xyz, currN) >= 0.88f && abs(dot(pos4.xyz - pPos.xyz, currN)) <= planeLimit &&
-               (gSceneDynamic != 0u || distW <= worldLimit));
+               (isDynSurf || distW <= worldLimit));
         bool geomMatch = pPos.w > 0.5f && pInst == (currInst + 1u) && normalAndPlaneOk;
         if (geomMatch)
         {
@@ -262,19 +345,19 @@ void main(uint3 id : SV_DispatchThreadID)
 
     // Dense caustics (Waterbox / Courtyard Pool, neff >= 32) stay 1-frame razor-sharp;
     // ultra-sparse many-light caustics on primary surfaces (Bistro plates/shelves, neff < 32) use bounded gMVec stabilization.
-    if (gSceneDynamic != 0u || isFoliage || cCauNeff >= 32.f)
+    if (isDynSurf || isFoliage || cCauNeff >= 32.f)
     {
         gHistCausticOut[id.xy] = float4(cCau, 1.f);
     }
     else
     {
-        float maxNCau = lerp(10.f, 1.f, saturate(cCauNeff / 32.f));
+        float maxNCau = lerp(12.f, 1.f, saturate(cCauNeff / 32.f));
         float3 clampedCau = clampNeighborhoodYCoCg(gCurrCaustic, int2(id.xy), gScreenDim, accCau, 2.6f);
         float nC = min(lenCau + 1.f, maxNCau);
         gHistCausticOut[id.xy] = float4(lerp(clampedCau, cCau, 1.f / nC), nC);
     }
 
-    if (gSceneDynamic != 0u)
+    if (isDynSurf)
     {
         float3 clampedInd = clampNeighborhoodYCoCg(gCurrIndirect, int2(id.xy), gScreenDim, accInd, 1.5f);
         float nI = min(lenInd + 1.f, 3.f);
@@ -292,7 +375,7 @@ void main(uint3 id : SV_DispatchThreadID)
     }
     else
     {
-        float nI = min(lenInd + 1.f, 20.f);
+        float nI = min(lenInd + 1.f, 24.f);
         gHistIndirectOut[id.xy] = float4(lerp(accInd, cInd, 1.f / nI), nI);
         if (gDeterministicDirect != 0u)
         {
@@ -301,7 +384,7 @@ void main(uint3 id : SV_DispatchThreadID)
         else
         {
             float3 clampedDir = clampNeighborhoodYCoCg(gCurrDirect, int2(id.xy), gScreenDim, accDir, isFoliage ? 2.2f : 3.5f);
-            float nD = min(lenDir + 1.f, 8.f);
+            float nD = min(lenDir + 1.f, 10.f);
             gHistDirectOut[id.xy] = float4(lerp(clampedDir, cDir, 1.f / nD), nD);
         }
     }

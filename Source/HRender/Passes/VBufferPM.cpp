@@ -384,12 +384,6 @@ void VBufferPM::execute(RenderContext* context)
             if (camMoved)
             {
                 mStaticJitterCount = 0u;
-                if (hasManyOrEnv)
-                {
-                    const uint32_t phase = (mJitterFrameIndex % 16u) + 1u;
-                    jitterPx = (float2(halton(phase, 2u), halton(phase, 3u)) - 0.5f) * 0.88f;
-                    motionJitterActive = 1u;
-                }
             }
             else
             {
@@ -412,6 +406,7 @@ void VBufferPM::execute(RenderContext* context)
         cb["gMotionJitterActive"] = motionJitterActive;
     }
     mpScene->raytrace(context, mpProgram.get(), mpVars, uint3(mpResources->getScreenSize(), 1));
+    context->submit(false);
     if (updateAtlas)
     {
         mReceiverAtlasDirty = false;

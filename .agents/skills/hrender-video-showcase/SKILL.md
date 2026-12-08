@@ -1,13 +1,13 @@
 ---
 name: hrender-video-showcase
 description: >-
-  Fast zero-disk-IO hardware-accelerated 1080p 30fps H.264 MP4 camera-motion video recording
-  and milestone video-document delivery workflow for HRenderNew. Always activate this skill
-  whenever recording camera-motion showcase videos or preparing milestone deliverables in
-  HRenderNew.
+  Fast single-process zero-disk-IO hardware-accelerated 1080p 30fps H.264 MP4 camera-motion video
+  recording, unified batch verification, and milestone video-document delivery workflow for
+  HRenderNew. Always activate this skill whenever running multi-scene verification, recording
+  camera-motion showcase videos, or preparing milestone deliverables in HRenderNew.
 ---
 
-# HRenderNew 高速相机运动视频录制与阶段文档交付规范
+# HRenderNew 单进程高速验证、相机运动视频录制与阶段文档交付规范
 
 ## 一、固定阶段性交付标准
 
@@ -19,41 +19,52 @@ description: >-
 
 ---
 
-## 二、严禁使用 `--capture-frames` 录制视频序列
+## 二、严禁多进程冷启动串行测试与 `--capture-frames` 录制视频
 
-- **原因**：`--capture-frames` 逐帧触发 `HRenderApp::saveEvidence()`，每帧同步执行 `33 MB` FP32 `finalOutput.exr` OpenEXR 压缩、`desktop-preview.png` zlib 压缩、GPU 计数器同步回读以及数千行 `result.json` 序列化（单帧耗时约 `3.6 s`，录制 `555` 帧耗时超过 `30` 分钟）。
-- **`--capture-frames` 仅限用于**：少量离散诊断帧（如 5 帧闪烁分析或单帧/双帧原始通道回读）。
+- **严禁在测试脚本中对同一批次任务反复调用 `subprocess.run([HRenderNew.exe, ...])`**：
+  多进程重启会反复销毁内存中的 `ProgramManager::mProgramPool`、`slang::ISession` 模块缓存以及已构建的百万三角面 BLAS，导致十余次子进程累计空耗十余分钟于重复前端编译与场景重载。所有多任务验证与多镜头录制必须通过 `--batch-jobs <json>`（由 `scripts/fast_verify_and_record.py` 与 `scripts/record_showcase_video.py` 自动驱动）在**单个 `HRenderNew.exe` 进程内**完成。
+- **严禁使用 `%TEMP%` 临时 `.pyscene` 包装脚本**：临时目录下的 `.pyscene` 会绕过 Falcor `SceneCache`，应直接使用工作区固定场景配合 `--batch-jobs` 中的 `"cameraPos"`、`"cameraTarget"`、`"cameraFocalLength"` 覆写相机姿态，并使用 `--screenshot-out` 导出单张 PNG 替代 `33 MB` OpenEXR 全量落盘。
+- **严禁使用 `--capture-frames` 录制视频序列**：`--capture-frames` 逐帧触发 `33 MB` OpenEXR + PNG + JSON 同步回读（单帧约 `3.6 s`），仅限极少量离线单帧原始缓冲诊断使用。
 
 ---
 
-## 三、标准高速视频录制管线（内存命名管道 + NVENC 硬件编码，全流程 < 1 分钟）
+## 三、单进程批处理验证与硬件视频录制管线
 
-工程已在 C++ 端与脚本端内置零磁盘中间文件的流式硬件编码管线：
+工程在 C++ 端与脚本端内置了单进程多任务批处理调度与零中间文件流式硬件编码管线：
 
-1. **引擎端原生流式帧输出（`Source/HRender/App/HRenderApp.cpp`）**：
-   - `--video-raw-out=<file_or_named_pipe>`：仅在 `[--video-start-frame, --video-end-frame]` 区间回读 `8.29 MB` `BGRA8` 显示帧缓冲并写入目标文件或 Win32 命名管道 `\\.\pipe\...`，完全跳过 `.exr`、`.png`、逐帧 `.json` 及结束时的冗余 `saveEvidence`。
-2. **独立硬件 H.264 编码器（`Source/HRender/Tools/HRenderEncodeMp4.cpp` -> `bin/Release/HRenderEncodeMp4.exe`）**：
-   - 由 CMake 随 `HRenderNew` 自动构建，启用 `MF_READWRITE_ENABLE_HARDWARE_TRANSFORMS`（GPU NVENC 硬件编码），支持从标准输入管道 `"-"` 边渲染边编码输出 High Profile MP4。
-3. **一键多镜头分镜与局部 HUD 合成脚本（`scripts/record_showcase_video.py`）**：
-   - 预渲染 `92×1132` 局部 HUD 贴片并在内存中仅对该 5% 区域做 NumPy 原位混合（`~0.08 ms/帧`），同步在内存中提取关键帧拼合 `3×2` 分镜图，无需落盘任何单帧文件。
+1. **单进程多任务批处理与会话缓存（`ProgramManager.cpp` + `HRenderApp.cpp`）**：
+   - `ProgramManager` 按编译配置缓存 `slang::ISession`，避免相同宏配置下的重复模块前端解析。
+   - `HRenderNew.exe --batch-jobs <jobs.json>` 在单进程内按场景分组连续执行任意数量的帧率统计、闪烁原始流捕获、`--screenshot-out` 收敛截图与多镜头视频管道流输出；同一场景下的连续任务零场景重载、零着色器重编译。
+2. **内存命名管道 + GPU NVENC 硬件 H.264 编码（`HRenderEncodeMp4.exe`）**：
+   - 预先建立多路 Win32 命名管道 `\\.\pipe\...`，单进程渲染器按序流式输出 `BGRA8` 帧，Python 在内存中完成 `92×1132` 局部 HUD 混合与关键帧分镜提取并实时送入 `HRenderEncodeMp4.exe` 硬件编码。
 
 ### 标准调用命令
 
-- **录制完整五镜头实机演示视频与六宫格分镜图（555 帧 / 18.5 秒，约 50–75 秒完成）**：
+- **一键单进程完成全量定量验证（FPS + 运动闪烁 + PSNR + WaterBox 稳态）与五镜头 1080p30 视频录制（推荐阶段交付直接调用）**：
+  ```powershell
+  python "d:\Thesis\HRenderNew\scripts\fast_verify_and_record.py" `
+    --mode full `
+    --out-dir "<ArtifactDir>\scratch\fast_suite" `
+    --gt-root "<ArtifactDir>\scratch\step5_full_benchmark" `
+    --out-mp4 "<ArtifactDir>\sspm_<milestone>_showcase.mp4" `
+    --copy-mp4 "d:\Thesis\HRenderNew\local_data\sspm_<milestone>_showcase.mp4" `
+    --out-storyboard "<ArtifactDir>\sspm_<milestone>_storyboard.png"
+  ```
+
+- **日常开发内循环快速定量冒烟 / 完整定量验证（不录视频，单进程秒级迭代）**：
+  ```powershell
+  # 快速内循环（WaterBox 稳态/黑面 + Bistro Interior 帧率与运动闪烁）：
+  python "d:\Thesis\HRenderNew\scripts\fast_verify_and_record.py" --mode quick --out-dir "<ArtifactDir>\scratch\quick_check"
+
+  # 完整定量验证（WaterBox + Bistro Interior + Bistro Exterior 全指标）：
+  python "d:\Thesis\HRenderNew\scripts\fast_verify_and_record.py" --mode verify --out-dir "<ArtifactDir>\scratch\verify_check" --gt-root "<ArtifactDir>\scratch\step5_full_benchmark"
+  ```
+
+- **单独录制五镜头实机演示视频（单进程 `--batch-jobs` 模式）**：
   ```powershell
   python "d:\Thesis\HRenderNew\scripts\record_showcase_video.py" `
     --preset full `
-    --out-mp4 "<ArtifactDir>\sspm_game_gi_<milestone>_showcase.mp4" `
-    --copy-mp4 "d:\Thesis\HRenderNew\local_data\sspm_game_gi_<milestone>_showcase.mp4" `
-    --out-storyboard "<ArtifactDir>\sspm_game_gi_<milestone>_storyboard.png"
+    --out-mp4 "<ArtifactDir>\sspm_<milestone>_showcase.mp4" `
+    --copy-mp4 "d:\Thesis\HRenderNew\local_data\sspm_<milestone>_showcase.mp4" `
+    --out-storyboard "<ArtifactDir>\sspm_<milestone>_storyboard.png"
   ```
-
-- **单镜头快速冒烟验证（`Waterbox` 120 帧移动→驻停，约 5 秒完成）**：
-  ```powershell
-  python "d:\Thesis\HRenderNew\scripts\record_showcase_video.py" `
-    --preset waterbox-bench `
-    --out-mp4 "<ArtifactDir>\scratch\waterbox_fast_smoke.mp4"
-  ```
-
-- **自定义分镜序列**：
-  在 Python 脚本中 `from scripts.record_showcase_video import ShotSpec, record_shots`，构造 `ShotSpec` 列表并调用 `record_shots(...)` 即可。

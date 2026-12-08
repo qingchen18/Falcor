@@ -50,6 +50,8 @@ Texture2D<float4> gTerminalNorm;
 Texture2D<uint2>  gTerminalSurf;
 Texture2D<float4> gCameraPath;
 Texture2D<float4> gShadingNorm;
+Texture2D<float4> gViewWorld;
+Texture2D<float4> gCompactMat;
 
 #if HRENDER_FRESNEL_REFLECTION
 Texture2D<float4> gReflPos;
@@ -104,7 +106,16 @@ float4 pureGiReadDirFlux4(ByteAddressBuffer buf, uint cellIdx)
     return all(isfinite(v)) ? v : 0.f;
 }
 
-float pureGiPairWeight(float3 posP, float3 nP, uint instFlagP, float radiusP, float3 posQ, float3 nQ, uint instFlagQ)
+float2 pureGiSplitSumEnvBrdf(float roughness, float NoV)
+{
+    const float4 c0 = float4(-1.0f, -0.0275f, -0.572f, 0.022f);
+    const float4 c1 = float4(1.0f, 0.0425f, 1.04f, -0.04f);
+    float4 r = roughness * c0 + c1;
+    float a004 = min(r.x * r.x, exp2(-9.28f * NoV)) * r.x + r.y;
+    return clamp(float2(-1.04f, 1.04f) * a004 + r.zw, 0.0f, 1.0f);
+}
+
+float pureGiPairWeight(float3 posP, float3 nP, uint instFlagP, float cellSideP, uint stepScale, float3 posQ, float3 nQ, uint instFlagQ)
 {
     bool folP = (instFlagP & 0x80000000u) != 0u;
     bool folQ = (instFlagQ & 0x80000000u) != 0u;
@@ -116,7 +127,7 @@ float pureGiPairWeight(float3 posP, float3 nP, uint instFlagP, float radiusP, fl
         float nd = dot(nP, nQ);
         if (nd <= 0.35f) return 0.f;
         float dLen = distance(posQ, posP);
-        float sigmaF = min(max(1.6f * radiusP, 0.025f), 0.055f);
+        float sigmaF = min(max(1.6f * cellSideP * float(stepScale), 0.025f), 0.055f);
         float wDist = exp(-(dLen * dLen) / (2.f * sigmaF * sigmaF));
         return wDist * pow(saturate(nd), 3.f);
     }
@@ -129,9 +140,11 @@ float pureGiPairWeight(float3 posP, float3 nP, uint instFlagP, float radiusP, fl
     float dLen = length(d);
     float sinHalf = sqrt(max(0.f, 0.5f * (1.f - min(1.f, ndot))));
     float planeErr = max(0.f, max(abs(dot(d, nP)), abs(dot(d, nQ))) - 1.15f * dLen * sinHalf);
-    float sigmaP = max(2.0f * radiusP, 0.010f);
+    // Intrinsic manifold thickness bound scales sub-linearly with wavelet step, preserving forward-photon contact shadows across object steps
+    float sigmaP = clamp(2.0f * cellSideP * sqrt(float(max(1u, stepScale))), 0.005f, 0.026f);
     float wPlane = exp(-(planeErr * planeErr) / (2.f * sigmaP * sigmaP));
-    return wNorm * wPlane;
+    float wInst = (idP == idQ || stepScale <= 2u) ? 1.f : 0.15f;
+    return wNorm * wPlane * wInst;
 }
 
 [numthreads(8, 8, 1)]
@@ -275,7 +288,7 @@ void csAtrousScreenGi(uint3 id : SV_DispatchThreadID)
     float4 niP = gScreenGiNormInst[id.xy];
     float3 nP = niP.xyz;
     uint instP = asuint(niP.w);
-    float radiusP = sqrt(pa.w) * float(gAtrousStep);
+    float cellSideP = sqrt(pa.w);
 
     static const float kw[3] = { 0.25f, 0.5f, 0.25f };
     float3 sumFlux = 0.f;
@@ -296,7 +309,7 @@ void csAtrousScreenGi(uint3 id : SV_DispatchThreadID)
 
             float4 niQ = gScreenGiNormInst[q];
             float wSpatial = kw[dx + 1] * kw[dy + 1];
-            float wEdge = (dx == 0 && dy == 0) ? 1.f : pureGiPairWeight(posP, nP, instP, radiusP, qa.xyz, niQ.xyz, asuint(niQ.w));
+            float wEdge = (dx == 0 && dy == 0) ? 1.f : pureGiPairWeight(posP, nP, instP, cellSideP, gAtrousStep, qa.xyz, niQ.xyz, asuint(niQ.w));
             float w = wSpatial * wEdge;
             float wArea = w * qIrrad.a;
             float3 qFlx = wArea * qIrrad.rgb;
@@ -444,7 +457,7 @@ float3 pureGiSampleScreen(float3 posW, float3 normT, uint instFlagT, bool isPrim
         if (qa.w > 1e-16f && qIr.a > 0.f)
         {
             float4 niQ = gScreenGiNormInst[q];
-            float wEdge = pureGiPairWeight(posW, normT, instFlagT, refRadius, qa.xyz, niQ.xyz, asuint(niQ.w));
+            float wEdge = pureGiPairWeight(posW, normT, instFlagT, refRadius, 1u, qa.xyz, niQ.xyz, asuint(niQ.w));
             if (wEdge > 0.05f)
             {
                 float w = wBilin * wEdge;
@@ -474,7 +487,7 @@ float3 pureGiSampleScreen(float3 posW, float3 normT, uint instFlagT, bool isPrim
                 if (qa.w > 1e-16f && qIr.a > 0.f)
                 {
                     float4 niQ = gScreenGiNormInst[q];
-                    float wEdge = pureGiPairWeight(posW, normT, instFlagT, refRadius * 1.6f, qa.xyz, niQ.xyz, asuint(niQ.w));
+                    float wEdge = pureGiPairWeight(posW, normT, instFlagT, refRadius * 1.6f, 2u, qa.xyz, niQ.xyz, asuint(niQ.w));
                     if (wEdge > 0.05f)
                     {
                         sumE += wEdge * qIr.rgb;
@@ -611,22 +624,64 @@ void csUpsamplePureGi(uint3 id : SV_DispatchThreadID)
     float3 avgWi = 0.f;
     float3 irrad = pureGiResolvePoint(pos4.xyz, geoN, surf2, isPrimary, avgWi);
 
-    // SH1 (ZH1) normal-map directional indirect relief: restores 4K normal-map depth on cobblestones, plaster & carvings
-    // while reducing identically to 1.0 when shadingNormal == geometricNormal (e.g. Waterbox).
+    // Spherical-Gaussian (vMF / SH1) directional photon reconstruction:
+    // Evaluates both normal-map diffuse relief and view-dependent GGX glossy convolution directly from the
+    // forward-photon first-order directional moment avgWi (zero backward rays, exact hemispherical energy conservation,
+    // and reduces identically to 1.0 when avgWi -> 0 or on flat Lambertian surfaces such as Waterbox).
     if (isPrimary && !isFoliage && any(irrad > 1e-5f))
     {
-        float3 shadeN = gShadingNorm[id.xy].xyz;
+        float4 sn4 = gShadingNorm[id.xy];
+        float3 shadeN = sn4.xyz;
+        float roughness = saturate(sn4.w);
         float sLen = length(shadeN);
-        float wiLen = length(avgWi);
-        if (sLen > 0.5f && wiLen > 0.06f && all(isfinite(shadeN)))
+        float wiLen = min(length(avgWi), 0.94f);
+        if (sLen > 0.5f && wiLen > 0.05f && all(isfinite(shadeN)))
         {
             shadeN /= sLen;
-            float3 wiDir = avgWi / wiLen;
+            float3 wiDir = avgWi / max(length(avgWi), 1e-5f);
             float dirality = saturate(wiLen * 1.25f);
             float shShade = max(0.10f, 0.5f + 0.5f * dirality * dot(shadeN, wiDir));
             float shGeo   = max(0.22f, 0.5f + 0.5f * dirality * dot(geoN,   wiDir));
-            float ratio   = clamp(shShade / shGeo, 0.42f, 1.65f);
-            irrad *= ratio;
+            float gammaDiff = clamp(shShade / shGeo, 0.42f, 1.65f);
+
+            float gammaTotal = gammaDiff;
+            float4 mat4 = gCompactMat[id.xy];
+            uint packedF0 = asuint(mat4.w);
+            if (packedF0 != 0u)
+            {
+                float3 specF0 = float3(packedF0 & 0xFFu, (packedF0 >> 8u) & 0xFFu, (packedF0 >> 16u) & 0xFFu) * (1.f / 255.f);
+                if (any(specF0 > 1e-3f))
+                {
+                    float3 V = gViewWorld[id.xy].xyz;
+                    float vLen = length(V);
+                    V = vLen > 1e-6f ? (V / vLen) : normalize(gCameraPos - pos4.xyz);
+                    float NoV = saturate(dot(shadeN, V));
+                    float2 ab = pureGiSplitSumEnvBrdf(roughness, NoV);
+                    float f90 = saturate(50.0f * max(specF0.r, max(specF0.g, specF0.b)));
+                    float3 rSpec = saturate(specF0 * ab.x + f90 * ab.y);
+                    float3 diffPart = max(0.f, mat4.xyz) * (1.f - rSpec);
+                    float specLum = pureGiLum(rSpec);
+                    float totLum  = pureGiLum(diffPart) + specLum;
+                    float specShare = (totLum > 1e-5f) ? saturate(specLum / totLum) : 0.f;
+
+                    if (specShare > 1e-3f)
+                    {
+                        // Banerjee vMF concentration lambdaP convolved with Wang et al. Spherical Gaussian GGX lobe lambdaS:
+                        // Unit-hemisphere normalized gain: int_0^1 (lambdaEff / (1 - exp(-lambdaEff))) * exp(lambdaEff*(c - 1)) dc == 1
+                        float lambdaP = (wiLen * (3.f - wiLen * wiLen)) / max(0.08f, 1.f - wiLen * wiLen);
+                        float alpha = max(0.04f, roughness * roughness);
+                        float lambdaS = 2.f / max(0.01f, alpha * alpha * max(4.f * NoV, 0.35f));
+                        float lambdaEff = min((lambdaP * lambdaS) / max(1e-4f, lambdaP + lambdaS), 8.0f);
+                        float3 reflDir = reflect(-V, shadeN);
+                        float alignR = saturate(dot(reflDir, wiDir));
+                        float gammaSpec = (lambdaEff > 1e-3f)
+                            ? ((lambdaEff / max(1e-5f, 1.f - exp(-lambdaEff))) * exp(lambdaEff * (alignR - 1.f)))
+                            : 1.f;
+                        gammaTotal = lerp(gammaDiff, clamp(gammaSpec, 0.25f, 3.2f), specShare);
+                    }
+                }
+            }
+            irrad *= gammaTotal;
         }
     }
 

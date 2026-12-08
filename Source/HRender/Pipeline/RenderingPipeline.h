@@ -22,6 +22,7 @@ public:
         double totalMs = 0.;
     };
     void setProfilingEnabled(bool enabled) { mProfilingEnabled = enabled; }
+    void clearTimings() { mFrameTimings.clear(); }
     const std::vector<FrameTiming>& getFrameTimings() const { return mFrameTimings; }
 private:
     ResourceManager::SharedPtr mpResources;

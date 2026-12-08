@@ -138,6 +138,7 @@ public:
     bool isIndependentDepositCompiled() const { return mIndependentDepositCompiled; }
     void recordTimings(); // Called after the pipeline's single benchmark synchronization.
     const nlohmann::ordered_json& getTimings() const { return mTimings; }
+    void resetEpisodeState(bool clearTimings = true);
     /** Explicit synchronization for diagnostics; not performed in the normal frame loop. */
     void readbackStats(Falcor::RenderContext* context);
     nlohmann::ordered_json writeSurfaceReplayInputs(Falcor::RenderContext* context, const std::filesystem::path& directory) const;

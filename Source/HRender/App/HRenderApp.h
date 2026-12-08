@@ -32,6 +32,8 @@ struct Options
     std::filesystem::path videoRawOut; // Fast zero-EXR/zero-PNG BGRA8 framebuffer stream (file or named pipe).
     uint32_t videoStartFrame = 1;
     uint32_t videoEndFrame = 0;
+    std::filesystem::path batchJobsPath; // Single-process multi-job JSON script (eliminates multi-process startup & reload overhead).
+    std::filesystem::path screenshotOut; // Lightweight final-frame PNG-only capture (skips 33 MB OpenEXR dump).
     std::filesystem::path switchBenchOut; // Optional in-process scene & algorithm switching latency benchmark JSON.
     uint32_t dollyMotion = 0; // 0 原往返；1 平移并停止；2 转向并停止。
     uint32_t frames = 0;
@@ -132,12 +134,15 @@ struct Options
     bool cameraFocalLengthExplicit = false;
     bool tonemapDisplay = false;
     float exposureStops = 0.f;
+    bool animateSceneProps = false;
     bool giSingleFrame = false;
     uint32_t giRisCandidates = 8;
     float giWorldRadius = 0.f;
     bool photonCountExplicit = false;
     std::optional<float> cameraTargetY;
     std::optional<float> cameraTargetZ;
+    std::optional<Falcor::float3> cameraPosOverride;
+    std::optional<Falcor::float3> cameraTargetOverride;
     std::vector<uint32_t> captureFrames;
     std::vector<std::string> captureChannels;
     QualitySSPM::Settings quality;
@@ -162,6 +167,8 @@ public:
 
 private:
     void loadScene(const std::filesystem::path& path, bool fromPicker = false);
+    void applyCameraOptionsToScene(const Falcor::ref<Falcor::Scene>& scene, const Options& options, bool restoreInitialPose);
+    void startBatchJob(Falcor::RenderContext* context, const nlohmann::json& job, bool isInitialLoad);
     void configurePipeline(Falcor::RenderContext* context);
     void applyGamePreset(uint32_t version);
     void runSwitchingBenchmark(Falcor::RenderContext* context);
@@ -216,5 +223,13 @@ private:
     Falcor::float3 mVideoBasePosition={},mVideoBaseTarget={};
     double mVideoPoseSeconds=0.;
     float mVideoOffset=0.f;
+    Options mBatchBaseOptions;
+    nlohmann::json mBatchJobs = nlohmann::json::array();
+    size_t mBatchJobIndex = 0;
+    std::string mCurrentBatchJobName;
+    std::chrono::steady_clock::time_point mBatchJobStartTime;
+    Falcor::float3 mSceneInitialCamPos = {}, mSceneInitialCamTarget = {}, mSceneInitialCamUp = {0.f, 1.f, 0.f};
+    float mSceneInitialCamFocal = 66.f;
+    bool mSceneWaterDeformed = false;
 };
 } // namespace hrender

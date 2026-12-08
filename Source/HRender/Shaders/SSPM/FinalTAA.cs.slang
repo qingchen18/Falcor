@@ -117,21 +117,37 @@ void main(uint3 id : SV_DispatchThreadID)
         return;
     }
 
-    // Regime 1: Stationary Camera & Static Scene -> True 256-sample Halton supersampled 1/N convergence, then steady lock
-    if (gCameraMoved == 0u && gSceneDynamic == 0u)
+    uint surfFlags = gTerminalSurf[id.xy].y;
+    bool isFoliage = (surfFlags & 0x80000000u) != 0u;
+    bool isDynSurf = (gSceneDynamic != 0u) || ((surfFlags & 0x40000000u) != 0u);
+
+    // Regime 1: Stationary Camera & Locally Static Surface -> True 256-sample Halton supersampled 1/N convergence, then steady lock
+    if (gCameraMoved == 0u && !isDynSurf)
     {
-        float4 prev4 = gTaaHistIn[id.xy];
-        if (prev4.a >= gMaxStaticFrames && all(isfinite(prev4.rgb)))
+        bool nbrMoving = false;
+        [unroll] for (int dy = -1; dy <= 1; ++dy)
         {
-            gTaaHistOut[id.xy] = prev4;
-            gFinalOut[id.xy] = float4(prev4.rgb, curr4.a);
+            [unroll] for (int dx = -1; dx <= 1; ++dx)
+            {
+                int2 q = clamp(int2(id.xy) + int2(dx, dy), int2(0), int2(gScreenDim) - 1);
+                if ((gTerminalSurf[q].y & 0x40000000u) != 0u) nbrMoving = true;
+            }
+        }
+        if (!nbrMoving)
+        {
+            float4 prev4 = gTaaHistIn[id.xy];
+            if (prev4.a >= gMaxStaticFrames && all(isfinite(prev4.rgb)))
+            {
+                gTaaHistOut[id.xy] = prev4;
+                gFinalOut[id.xy] = float4(prev4.rgb, curr4.a);
+                return;
+            }
+            float nS = min(max(prev4.a, 0.f) + 1.f, gMaxStaticFrames);
+            float3 accumRgb = (prev4.a > 0.f && all(isfinite(prev4.rgb))) ? lerp(prev4.rgb, currRgb, 1.f / nS) : currRgb;
+            gTaaHistOut[id.xy] = float4(accumRgb, nS);
+            gFinalOut[id.xy] = float4(accumRgb, curr4.a);
             return;
         }
-        float nS = min(max(prev4.a, 0.f) + 1.f, gMaxStaticFrames);
-        float3 accumRgb = (prev4.a > 0.f && all(isfinite(prev4.rgb))) ? lerp(prev4.rgb, currRgb, 1.f / nS) : currRgb;
-        gTaaHistOut[id.xy] = float4(accumRgb, nS);
-        gFinalOut[id.xy] = float4(accumRgb, curr4.a);
-        return;
     }
 
     // Regime 2: Moving Camera or Dynamic Scene
@@ -143,25 +159,6 @@ void main(uint3 id : SV_DispatchThreadID)
     }
 
     bool isPrimary = gCameraPath[id.xy].x < 1.5f;
-    bool isFoliage = (gTerminalSurf[id.xy].y & 0x80000000u) != 0u;
-    if (!isPrimary)
-    {
-        // Check if pixel lies on a 1-pixel outer glass silhouette border (adjacent to primary room surface);
-        // interior refracted pixels pass straight through at N = 1 to preserve crisp internal optics.
-        bool onGlassBorder = false;
-        static const int2 kNbr[4] = { int2(-1, 0), int2(1, 0), int2(0, -1), int2(0, 1) };
-        [unroll] for (uint k = 0u; k < 4u; ++k)
-        {
-            int2 q = clamp(int2(id.xy) + kNbr[k], int2(0), int2(gScreenDim) - 1);
-            if (gCameraPath[q].x < 1.5f) onGlassBorder = true;
-        }
-        if (!onGlassBorder)
-        {
-            gTaaHistOut[id.xy] = float4(currRgb, 1.f);
-            gFinalOut[id.xy] = float4(currRgb, curr4.a);
-            return;
-        }
-    }
 
     float2 mvec = gMVec[id.xy];
     if (!all(isfinite(mvec))) mvec = 0.f;
@@ -219,7 +216,7 @@ void main(uint3 id : SV_DispatchThreadID)
     float3 sigma = sqrt(max(0.f, m2 * (1.f / 9.f) - mu * mu));
     float gamma = shearOrCutout
         ? 0.72f
-        : ((gSceneDynamic != 0u) ? 1.15f : (isPrimary ? 1.35f : 0.90f));
+        : (isDynSurf ? 1.15f : (isPrimary ? 1.35f : 0.90f));
 
     float3 histYcc = clamp(hdrToPerceptualYCoCg(histSample.rgb), mu - gamma * sigma, mu + gamma * sigma);
     float3 currYcc = hdrToPerceptualYCoCg(currRgb);
@@ -227,7 +224,7 @@ void main(uint3 id : SV_DispatchThreadID)
     float motionPx = length(mvec * float2(gScreenDim));
     float alpha = shearOrCutout
         ? 0.32f
-        : ((gSceneDynamic != 0u) ? 0.20f : lerp(0.11f, 0.20f, saturate(motionPx / 12.f)));
+        : (isDynSurf ? 0.20f : lerp(0.11f, 0.20f, saturate(motionPx / 12.f)));
     if (!isPrimary) alpha = max(alpha, 0.28f);
 
     float3 blendedYcc = lerp(histYcc, currYcc, alpha);

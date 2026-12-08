@@ -1483,8 +1483,9 @@ void SSPM::createLightSamples(RenderContext* context)
         {
             const auto& camData = mpScene->getCamera()->getData();
             const float3 camFwd = length(camData.cameraW) > 1e-6f ? normalize(camData.cameraW) : float3(0.f, 0.f, -1.f);
-            const float3 focusPos = clamp(camData.posW + camFwd * 6.0f, sceneBounds.minPoint, sceneBounds.maxPoint);
-            mLastQuotaFocusPos = focusPos;
+            const float3 nearFocus = clamp(camData.posW + camFwd * 1.8f, sceneBounds.minPoint, sceneBounds.maxPoint);
+            const float3 midFocus  = clamp(camData.posW + camFwd * 5.8f, sceneBounds.minPoint, sceneBounds.maxPoint);
+            mLastQuotaFocusPos = midFocus;
             mQuotaFocusValid = true;
 
             std::vector<double> weights(triangleIds.size(), 0.0);
@@ -1493,11 +1494,15 @@ void SSPM::createLightSamples(RenderContext* context)
             {
                 const auto& tri = triangles[triangleIds[idx]];
                 const float3 c = tri.getCenter();
-                const float3 toFocus = focusPos - c;
-                const double dist2 = std::max(6.0, double(dot(toFocus, toFocus)));
+                const float3 toNear = nearFocus - c;
+                const float3 toMid  = midFocus - c;
+                const double dist2Near = std::max(1.8, double(dot(toNear, toNear)));
+                const double dist2Mid  = std::max(6.0, double(dot(toMid, toMid)));
                 const double frustumW = (dot(c - camData.posW, camFwd) > -2.5f) ? 2.0 : 0.25;
-                const double orientW = (dot(tri.normal, toFocus) > -0.25f * std::sqrt(float(dist2))) ? 1.0 : 0.35;
-                const double w = (double(tri.flux) / dist2) * frustumW * orientW;
+                const double orientNear = (dot(tri.normal, toNear) > -0.25f * std::sqrt(float(dist2Near))) ? 1.0 : 0.35;
+                const double orientMid  = (dot(tri.normal, toMid)  > -0.25f * std::sqrt(float(dist2Mid)))  ? 1.0 : 0.35;
+                const double invDistMix = 0.55 * (orientNear / dist2Near) + 0.45 * (orientMid / dist2Mid);
+                const double w = double(tri.flux) * invDistMix * frustumW;
                 weights[idx] = w;
                 weightSum += w;
             }
@@ -2485,17 +2490,15 @@ void SSPM::resolvePureScreenGI(RenderContext* context)
 
     auto bindGiCB = [&](const ShaderVar& root, uint32_t step = 1u)
     {
-        if (!root.hasMember("PureGiCB")) return;
         auto cb = root["PureGiCB"];
-        auto set = [&](const char* k, const auto& val) { if (cb.hasMember(k)) cb[k] = val; };
-        set("gScreenDim", size);
-        set("gGiDim", mPureGiDim);
-        set("gViewProj", vp);
-        set("gCameraPos", camData.posW);
-        set("gPixelWorldScale", pixelWorldScale);
-        set("gSceneCenter", sceneCenter);
-        set("gAtrousStep", step);
-        set("gHasRefl", mSettings.fresnelReflection ? 1u : 0u);
+        cb["gScreenDim"] = size;
+        cb["gGiDim"] = mPureGiDim;
+        cb["gViewProj"] = vp;
+        cb["gCameraPos"] = camData.posW;
+        cb["gPixelWorldScale"] = pixelWorldScale;
+        cb["gSceneCenter"] = sceneCenter;
+        cb["gAtrousStep"] = step;
+        cb["gHasRefl"] = mSettings.fresnelReflection ? 1u : 0u;
     };
 
     // 1. Resolve raw 1/2-res flux / area + SH1 incident direction -> mpScreenGiPing & mpScreenGiDirPing
@@ -2564,6 +2567,8 @@ void SSPM::resolvePureScreenGI(RenderContext* context)
         v["gTerminalSurf"] = mpResources->getTexture("sspmTerminalSurface");
         v["gCameraPath"] = mpResources->getTexture("gPathInfo");
         v["gShadingNorm"] = mpResources->getTexture("SVGF_NormalW");
+        v["gViewWorld"] = mpResources->getTexture("gViewWorld");
+        v["gCompactMat"] = mpResources->getTexture("gNormalWRoughnessMaterialID");
         auto pureInd = mpResources->getTexture("sspmPureIndirect");
         v["gPureIndirectOut"] = pureInd;
         ref<Texture> reflInd;
@@ -2610,6 +2615,8 @@ void SSPM::evaluateDirectLighting(RenderContext* context, bool sceneDynamic)
             if (!mpEmissiveSampler)
                 mpEmissiveSampler = std::make_unique<LightBVHSampler>(context, lc);
             mpEmissiveSampler->update(context, lc);
+            if (mStatistics.activeEmissiveTriangles != 0u && activeEmissiveTris != mStatistics.activeEmissiveTriangles)
+                mLightsDirty = true;
         }
     }
 
@@ -2665,11 +2672,12 @@ void SSPM::evaluateDirectLighting(RenderContext* context, bool sceneDynamic)
         cb["gCameraMoved"] = mCameraMovedThisFrame ? 1u : 0u;
         cb["gSceneDynamic"] = sceneDynamic ? 1u : 0u;
         cb["gPixelWorldScale"] = pixelWorldScale;
-        cb["gHasIndirectGi"] = hasIndirectGi ? 1u : 0u;
         cb["gViewProj"] = mpResources->getFrameState().viewProjection;
         var["gVBuffer"] = mpResources->getTexture("gVBuffer");
         var["gPosW"] = mpResources->getTexture("gPosW");
         var["gViewWorld"] = mpResources->getTexture("gViewWorld");
+        var["gShadingNormRough"] = mpResources->getTexture("SVGF_NormalW");
+        var["gCompactMat"] = mpResources->getTexture("gNormalWRoughnessMaterialID");
         var["gCameraPath"] = mpResources->getTexture("gPathInfo");
     };
 
@@ -2724,12 +2732,6 @@ void SSPM::evaluateDirectLighting(RenderContext* context, bool sceneDynamic)
             bindCommonDi(v2);
             v2["gTerminalNorm"]      = mpResources->getTexture("sspmTerminalNormal");
             v2["gTerminalSurf"]      = mpResources->getTexture("sspmTerminalSurface");
-            v2["gDiffuseAlbedoTex"]  = mpResources->getTexture("gDiffuseRadianceHitDist");
-            if (hasIndirectGi)
-            {
-                v2["gScreenGiIrrad"]  = mpScreenGiPing;
-                v2["gPureIndirectIo"] = pureIndTex;
-            }
             v2["gMidReservoirsIn"]   = mpDiMidReservoirs;
             v2["gCurrReservoirsOut"] = mpDiReservoirs[diCurr];
             v2["gDirectOut"]         = directTex;
@@ -2948,9 +2950,13 @@ void SSPM::notifySceneUpdates(IScene::UpdateFlags updates)
         if (mpPlanarGlobalAtlas) mpPlanarGlobalAtlas->invalidate();
     }
     if (mSettings.independentDeposit && is_set(updates, IScene::UpdateFlags::MaterialsChanged)) mProgramsDirty=true;
-    const auto lightUpdates = IScene::UpdateFlags::LightsMoved | IScene::UpdateFlags::LightIntensityChanged | IScene::UpdateFlags::LightPropertiesChanged |
-        IScene::UpdateFlags::LightCollectionChanged | IScene::UpdateFlags::LightCountChanged | IScene::UpdateFlags::EmissiveMaterialsChanged | IScene::UpdateFlags::RenderSettingsChanged;
-    if (is_set(updates, lightUpdates)) { mLightsDirty = true; mGuideHistoryValid = false; refresh(); }
+    const auto structuralLightUpdates = IScene::UpdateFlags::LightIntensityChanged | IScene::UpdateFlags::LightPropertiesChanged |
+        IScene::UpdateFlags::LightCountChanged | IScene::UpdateFlags::EmissiveMaterialsChanged |
+        IScene::UpdateFlags::EnvMapChanged | IScene::UpdateFlags::RenderSettingsChanged;
+    if (is_set(updates, structuralLightUpdates))
+        mLightsDirty = true;
+    const auto anyLightUpdates = structuralLightUpdates | IScene::UpdateFlags::LightsMoved | IScene::UpdateFlags::LightCollectionChanged;
+    if (is_set(updates, anyLightUpdates)) { mGuideHistoryValid = false; refresh(); }
 }
 
 void SSPM::execute(RenderContext* context)
@@ -2970,13 +2976,18 @@ void SSPM::execute(RenderContext* context)
     }
     mPrevViewProj = curVp;
     mPrevViewProjValid = true;
-    const auto dynamicSceneFlags = kReceiverGeometryChanges | IScene::UpdateFlags::MaterialsChanged |
-        IScene::UpdateFlags::LightsMoved | IScene::UpdateFlags::LightIntensityChanged |
-        IScene::UpdateFlags::LightPropertiesChanged | IScene::UpdateFlags::LightCollectionChanged |
+    const auto globalDynamicFlags = IScene::UpdateFlags::MaterialsChanged | IScene::UpdateFlags::GeometryChanged |
+        IScene::UpdateFlags::MeshesChanged | IScene::UpdateFlags::DisplacementChanged |
+        IScene::UpdateFlags::LightIntensityChanged | IScene::UpdateFlags::LightPropertiesChanged |
         IScene::UpdateFlags::LightCountChanged | IScene::UpdateFlags::EmissiveMaterialsChanged |
         IScene::UpdateFlags::EnvMapChanged | IScene::UpdateFlags::RenderSettingsChanged;
-    const bool sceneDynamic = is_set(updates, dynamicSceneFlags);
-    if (sceneDynamic) mGuideHistoryValid = false;
+    const bool hasAnyMotionUpdate = is_set(updates, kReceiverGeometryChanges | IScene::UpdateFlags::LightsMoved | IScene::UpdateFlags::LightCollectionChanged);
+    if (is_set(updates, globalDynamicFlags) || hasAnyMotionUpdate)
+        mGuideHistoryValid = false;
+    // In generalPbrGI mode, localized node/prop animations (GeometryMoved / LightsMoved) are tracked per-pixel via
+    // sspmTerminalSurface[px].y bit 30 (0x40000000u), keeping full temporal accumulation and world-coherent dielectric sampling on static geometry.
+    const bool sceneDynamic = is_set(updates, globalDynamicFlags) ||
+        (!(mSettings.gameMode && mSettings.generalPbrGI) && hasAnyMotionUpdate);
     const bool cameraMoved = vpChanged || is_set(updates, IScene::UpdateFlags::CameraMoved | IScene::UpdateFlags::CameraSwitched);
     mCameraMovedThisFrame = cameraMoved;
     mSceneDynamicThisFrame = sceneDynamic;
@@ -2993,7 +3004,7 @@ void SSPM::execute(RenderContext* context)
         const auto& camData = mpScene->getCamera()->getData();
         const float3 camFwd = length(camData.cameraW) > 1e-6f ? normalize(camData.cameraW) : float3(0.f, 0.f, -1.f);
         const auto& bnd = mpScene->getSceneBounds();
-        const float3 curFocus = clamp(camData.posW + camFwd * 6.0f, bnd.minPoint, bnd.maxPoint);
+        const float3 curFocus = clamp(camData.posW + camFwd * 5.8f, bnd.minPoint, bnd.maxPoint);
         if (length(curFocus - mLastQuotaFocusPos) > 4.0f)
             mLightsDirty = true;
     }
@@ -3005,9 +3016,13 @@ void SSPM::execute(RenderContext* context)
     }
     if (is_set(updates, IScene::UpdateFlags::RecompileNeeded)) mProgramsDirty = true;
     if (mSettings.gameMode && mSettings.independentDeposit && is_set(updates, IScene::UpdateFlags::MaterialsChanged)) mProgramsDirty = true;
-    const auto lightUpdates = IScene::UpdateFlags::LightsMoved | IScene::UpdateFlags::LightIntensityChanged | IScene::UpdateFlags::LightPropertiesChanged |
-        IScene::UpdateFlags::LightCollectionChanged | IScene::UpdateFlags::LightCountChanged | IScene::UpdateFlags::EmissiveMaterialsChanged | IScene::UpdateFlags::RenderSettingsChanged;
-    if (is_set(updates, lightUpdates)) { mLightsDirty = true; mGuideHistoryValid = false; refresh(); }
+    const auto structuralLightUpdates = IScene::UpdateFlags::LightIntensityChanged | IScene::UpdateFlags::LightPropertiesChanged |
+        IScene::UpdateFlags::LightCountChanged | IScene::UpdateFlags::EmissiveMaterialsChanged |
+        IScene::UpdateFlags::EnvMapChanged | IScene::UpdateFlags::RenderSettingsChanged;
+    if (is_set(updates, structuralLightUpdates))
+        mLightsDirty = true;
+    const auto anyLightUpdates = structuralLightUpdates | IScene::UpdateFlags::LightsMoved | IScene::UpdateFlags::LightCollectionChanged;
+    if (is_set(updates, anyLightUpdates)) { mGuideHistoryValid = false; refresh(); }
     const auto imageUpdates = IScene::UpdateFlags::CameraMoved | IScene::UpdateFlags::CameraSwitched |
         IScene::UpdateFlags::MaterialsChanged | IScene::UpdateFlags::GeometryMoved | IScene::UpdateFlags::MeshesChanged;
     mStatistics.cameraRefresh=is_set(updates,IScene::UpdateFlags::CameraMoved | IScene::UpdateFlags::CameraSwitched);
@@ -3472,6 +3487,23 @@ void SSPM::readbackStats(RenderContext* context)
         if(!mSettings.worldFootprint) mBoundaryStats["clampedBeamArrivals"]=values[15];
     }
     mStatistics.gpuCountersRead = true;
+}
+
+void SSPM::resetEpisodeState(bool clearTimings)
+{
+    if (clearTimings) mTimings = nlohmann::ordered_json::array();
+    mExecutedFrames = 0;
+    mStaticPhotonOrdinal = 0;
+    mStatistics.frameSinceReset = 0;
+    mTemporalHistoryValid = false;
+    mFinalTaaHistoryValid = false;
+    mDiHistoryValid = false;
+    mPrevViewProjValid = false;
+    mGuideHistoryValid = false;
+    mPhotonPrefixReady = false;
+    mQuotaFocusValid = false;
+    mLightsDirty = true;
+    refresh();
 }
 
 void SSPM::recordTimings()

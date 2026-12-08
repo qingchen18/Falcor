@@ -15,6 +15,7 @@ static const uint kSslpmSheetKeyBase = 4u;         // [4 .. 51] (48 uints: canon
 static const uint kSslpmSheetRepBase = 52u;        // [52 .. 99] (48 uints: InterlockedMin canonical pixel)
 static const uint kSslpmSheetBoundsBase = 100u;    // [100 .. 291] (192 uints: uMin,uMax,vMin,vMax)
 static const uint kSslpmSheetMaskBase = 292u;      // [292 .. 675] (384 uints: 16x16 active block bitmasks)
+static const uint kSslpmPrevSheetMaskBase = 676u;  // [676 .. 677] (2 uints: previous-frame touched sheet mask)
 static const uint kSslpmSheetLevels = 6u;          // 512, 256, 128, 64, 32, 16
 static const uint kSslpmSheetBaseDim = 512u;
 static const uint kSslpmSheetCells = 349440u;      // 512^2 + 256^2 + 128^2 + 64^2 + 32^2 + 16^2
@@ -44,6 +45,7 @@ cbuffer SslpmCB
     uint4 sslpmDims45;   // (W4, H4, W5, H5)
     uint2 sslpmDim6;     // (W6, H6)
     uint2 sslpmPilotDim; // (W0/2, H0/2)
+    uint2 sslpmTileDim;  // (ceil(W0/16), ceil(H0/16))
     float sslpmBeamScale;
     float sslpmPixelWorldScale;
     uint sslpmCurrentLevel;
@@ -52,8 +54,9 @@ cbuffer SslpmCB
 };
 
 ByteAddressBuffer sslpmInputArgs;
-RWByteAddressBuffer sslpmDispatchArgs; // [0..11]: full beams, [16..27]: 1/2 pilot, [28]: hasColoredFlux
+RWByteAddressBuffer sslpmDispatchArgs; // [0..11]: full beams, [12]: hasScreenBeams, [16..27]: 1/2 pilot, [28]: hasColoredFlux, [32]: hasSheetBeams
 RWByteAddressBuffer sslpmAuxArgs;      // [0..11]: clearRgb, [16..27]: clearSheets, [32..107]: smoothSheets l=1..5
+RWByteAddressBuffer sslpmActiveTiles;  // Exact L4 (16x16) pyramid subtree occupancy mask
 RWStructuredBuffer<uint2> sslpmMeta;   // .x: owner12 | octX10<<12 | octY10<<22, .y: asuint(dot(pos-camPos, normal))
 RWStructuredBuffer<float> sslpmArea;
 RWByteAddressBuffer sslpmMonoFlux;     // 4 bytes/cell (monochromatic fast path)
@@ -317,13 +320,17 @@ void clearSslpmSheets(uint3 id : SV_DispatchThreadID)
     if (t == 0u)
     {
         uint prevSheets = min(sslpmSheetControl[0], kSslpmMaxSheets);
+        uint prevHasScreen = sslpmDispatchArgs.Load(12u);
         uint prevHasColor = sslpmDispatchArgs.Load(28u);
+        uint2 prevSheetMask = sslpmDispatchArgs.Load2(40u);
         sslpmSheetControl[0] = 0u;
         sslpmSheetControl[1] = 0u;
         sslpmSheetControl[2] = prevHasColor;
         sslpmSheetControl[3] = prevSheets;
+        sslpmSheetControl[kSslpmPrevSheetMaskBase + 0u] = prevSheetMask.x;
+        sslpmSheetControl[kSslpmPrevSheetMaskBase + 1u] = prevSheetMask.y;
 
-        if (prevHasColor != 0u)
+        if (prevHasColor != 0u && prevHasScreen != 0u)
         {
             uint rgbGroups = (sslpmTotalCells + 255u) / 256u;
             sslpmAuxArgs.Store3(0u, uint3(min(rgbGroups, 4096u), (rgbGroups + 4095u) / 4096u, 1u));
@@ -333,7 +340,7 @@ void clearSslpmSheets(uint3 id : SV_DispatchThreadID)
             sslpmAuxArgs.Store3(0u, uint3(0u, 0u, 0u));
         }
 
-        if (prevSheets > 0u)
+        if (prevSheets > 0u && (prevSheetMask.x | prevSheetMask.y) != 0u)
         {
             uint sheetGroups = (kSslpmSheetCells + 255u) / 256u;
             sslpmAuxArgs.Store3(16u, uint3(sheetGroups, prevSheets, 1u));
@@ -369,6 +376,8 @@ void clearSslpmDirtyRgb(uint3 group : SV_GroupID, uint lane : SV_GroupIndex)
 [numthreads(256, 1, 1)]
 void clearSslpmDirtySheets(uint3 group : SV_GroupID, uint lane : SV_GroupIndex)
 {
+    uint maskWord = sslpmSheetControl[kSslpmPrevSheetMaskBase + (group.y < 32u ? 0u : 1u)];
+    if ((maskWord & (1u << (group.y & 31u))) == 0u) return;
     uint cell = group.x * 256u + lane;
     if (cell >= kSslpmSheetCells) return;
     uint idx = group.y * kSslpmSheetCells + cell;
@@ -384,8 +393,12 @@ void prepareSslpmDispatch()
     uint groups = (count + 63u) / 64u;
     uint pilotGroups = (((count + 7u) / 8u) + 63u) / 64u;
     sslpmDispatchArgs.Store3(0u, uint3(min(groups, 4096u), (groups + 4095u) / 4096u, 1u));
+    sslpmDispatchArgs.Store(12u, 0u);
     sslpmDispatchArgs.Store3(16u, uint3(min(pilotGroups, 4096u), (pilotGroups + 4095u) / 4096u, 1u));
     sslpmDispatchArgs.Store(28u, 0u);
+    sslpmDispatchArgs.Store(32u, 0u);
+    sslpmDispatchArgs.Store(36u, count);
+    sslpmDispatchArgs.Store2(40u, uint2(0u, 0u));
 }
 
 [numthreads(8, 8, 1)]
@@ -672,6 +685,7 @@ void sslpmMarkPointOnSheets(float4 pos4, float4 norm4, uint owner, uint numSheet
 [numthreads(8, 8, 1)]
 void markSslpmSheetBlocks(uint3 id : SV_DispatchThreadID)
 {
+    if (sslpmInputArgs.Load(4u) == 0u) return;
     uint numSheets = sslpmSheetControl[0];
     if (numSheets == 0u) return;
     uint2 basePx = id.xy * 2u;
@@ -693,6 +707,7 @@ void markSslpmSheetBlocks(uint3 id : SV_DispatchThreadID)
 [numthreads(8, 8, 1)]
 void buildSslpmCoarseMeta(uint3 id : SV_DispatchThreadID)
 {
+    if (sslpmInputArgs.Load(4u) == 0u) return;
     uint l = sslpmCurrentLevel;
     uint2 dstDim = sslpmLevelDim(l);
     if (any(id.xy >= dstDim)) return;
@@ -758,6 +773,7 @@ void buildSslpmCoarseMeta(uint3 id : SV_DispatchThreadID)
 [numthreads(8, 8, 1)]
 void markSslpmHomogQuads(uint3 id : SV_DispatchThreadID)
 {
+    if (sslpmInputArgs.Load(4u) == 0u) return;
     uint l = sslpmCurrentLevel;
     uint2 dim = sslpmLevelDim(l);
     if (id.x + 1u >= dim.x || id.y + 1u >= dim.y) return;
@@ -821,6 +837,11 @@ void countSslpmPilotHits(uint3 group : SV_GroupID, uint lane : SV_GroupIndex)
 void smoothSslpmPilot(uint3 id : SV_DispatchThreadID)
 {
     if (any(id.xy >= sslpmPilotDim)) return;
+    if (sslpmInputArgs.Load(4u) == 0u)
+    {
+        sslpmPilotSmoothOut[id.xy] = 0.f;
+        return;
+    }
     static const float kw[3] = { 0.20f, 0.60f, 0.20f };
     float4 sumM = 0.f;
     [unroll] for (int dy = -1; dy <= 1; ++dy)
@@ -836,6 +857,20 @@ void smoothSslpmPilot(uint3 id : SV_DispatchThreadID)
         }
     }
     sslpmPilotSmoothOut[id.xy] = sumM;
+}
+
+void sslpmMarkActiveScreenTiles(uint l, int2 base)
+{
+    sslpmDispatchArgs.Store(12u, 1u);
+    int2 maxTile = int2(sslpmTileDim) - 1;
+    int2 tileLo = clamp(((base - 2) << int(l)) >> 4, int2(0), maxTile);
+    int2 tileHi = clamp((((base + 4) << int(l)) - 1) >> 4, int2(0), maxTile);
+    [loop] for (int ty = tileLo.y; ty <= tileHi.y; ++ty)
+    {
+        uint rowOff = uint(ty) * sslpmTileDim.x;
+        [loop] for (int tx = tileLo.x; tx <= tileHi.x; ++tx)
+            sslpmActiveTiles.Store((rowOff + uint(tx)) * 4u, 1u);
+    }
 }
 
 void depositSslpmLevel(uint l, float2 filmPos, float3 relPtW, float3 normW, uint owner, float tapTol, float3 flx, bool isMono)
@@ -867,6 +902,7 @@ void depositSslpmLevel(uint l, float2 filmPos, float3 relPtW, float3 normW, uint
                 rawSum += cw[k];
             }
             if (rawSum <= 1e-5f) return;
+            sslpmMarkActiveScreenTiles(l, base);
             float invWh = 1.f / rawSum;
             if (isMono)
             {
@@ -907,6 +943,7 @@ void depositSslpmLevel(uint l, float2 filmPos, float3 relPtW, float3 normW, uint
     }
 
     if (rawSum <= 1e-5f) return;
+    sslpmMarkActiveScreenTiles(l, base);
     float invW = 1.f / rawSum;
     if (isMono)
     {
@@ -956,6 +993,9 @@ void depositSslpmSheetLevel(uint sheetIdx, uint l, float2 chartPos, float3 flx, 
         rawSum += w;
     }
     if (rawSum <= 1e-5f) return;
+    sslpmDispatchArgs.Store(32u, 1u);
+    uint dummyPrevSheet;
+    sslpmDispatchArgs.InterlockedOr(sheetIdx < 32u ? 40u : 44u, 1u << (sheetIdx & 31u), dummyPrevSheet);
     float invW = 1.f / rawSum;
     if (isMono)
     {
@@ -1304,6 +1344,13 @@ void smoothSslpmCoarseLevel(uint3 id : SV_DispatchThreadID)
     uint coarseBase = sslpmOffsets1.w;
     uint selfIdx = off + id.y * dim.x + id.x;
 
+    uint2 tileCoord = min((id.xy << l) >> 4u, sslpmTileDim - 1u);
+    if (sslpmDispatchArgs.Load(12u) == 0u || sslpmActiveTiles.Load((tileCoord.y * sslpmTileDim.x + tileCoord.x) * 4u) == 0u)
+    {
+        sslpmCoarseIrrad[selfIdx - coarseBase] = 0.f;
+        return;
+    }
+
     uint cOwner; float3 cNorm; float cH;
     if (!sslpmUnpackKey(sslpmMeta[selfIdx], cOwner, cNorm, cH))
     {
@@ -1358,10 +1405,16 @@ void smoothSslpmSheetCoarse(uint3 id : SV_DispatchThreadID)
     uint dim = sslpmSheetLevelDim(l);
     if (any(id.xy >= dim)) return;
 
+    uint outIdx = s * kSslpmSheetCoarseCells + (sslpmSheetLevelOffset(l) - kSslpmSheetCoarseBase) + id.y * dim + id.x;
+    if ((sslpmDispatchArgs.Load(s < 32u ? 40u : 44u) & (1u << (s & 31u))) == 0u)
+    {
+        sslpmSheetCoarseIrrad[outIdx] = 0.f;
+        return;
+    }
+
     SslpmSheetInfo sh = sslpmSheets[s];
     bool hasColor = sslpmDispatchArgs.Load(28u) != 0u;
     uint lvlBase = s * kSslpmSheetCells + sslpmSheetLevelOffset(l);
-    uint outIdx = s * kSslpmSheetCoarseCells + (sslpmSheetLevelOffset(l) - kSslpmSheetCoarseBase) + id.y * dim + id.x;
 
     static const float kw[3] = { 0.25f, 0.5f, 0.25f };
     float3 smFlux = 0.f;
@@ -1479,10 +1532,13 @@ bool sslpmSampleSheetPyramid(float3 posW, float3 normT, uint ownerT, bool hasCol
     sheetE = 0.f;
     uint numSheets = sslpmSheetControl[0];
     if (numSheets == 0u) return false;
+    uint2 activeSheetMask = sslpmDispatchArgs.Load2(40u);
+    if ((activeSheetMask.x | activeSheetMask.y) == 0u) return false;
 
     float3 relScene = posW - sceneCenter;
     [loop] for (uint s = 0u; s < numSheets; ++s)
     {
+        if (((s < 32u ? activeSheetMask.x : activeSheetMask.y) & (1u << (s & 31u))) == 0u) continue;
         SslpmSheetInfo sh = sslpmSheets[s];
         if (sh.owner != ownerT) continue;
         if (dot(sh.normal, normT) < 0.965f) continue;
@@ -1532,23 +1588,31 @@ bool sslpmSampleSheetPyramid(float3 posW, float3 normT, uint ownerT, bool hasCol
     return false;
 }
 
-float3 sslpmResolveIndirectPoint(uint2 px, float3 posW, float3 normT, uint ownerT, bool hasColor)
+float3 sslpmResolveIndirectPoint(uint2 px, float3 posW, float3 normT, uint ownerT, bool hasColor, bool hasScreen, bool hasSheets)
 {
     float2 filmPos;
     float tapTol;
-    float trust = sslpmEvalPrimaryTrust(posW, normT, ownerT, filmPos, tapTol);
+    float trust = hasScreen ? sslpmEvalPrimaryTrust(posW, normT, ownerT, filmPos, tapTol) : 0.f;
     float3 relT = posW - cameraPosition;
 
     float3 primE = 0.f;
     bool validPrim = false;
     if (trust > 0.f)
     {
-        primE = sslpmSamplePrimaryPyramid(filmPos, relT, normT, sslpmHashOwner(ownerT), tapTol, false, px, hasColor, validPrim);
-        if (!validPrim) trust = 0.f;
+        uint2 fTile = min(uint2(max(filmPos, 0.f)) >> 4u, sslpmTileDim - 1u);
+        if (sslpmActiveTiles.Load((fTile.y * sslpmTileDim.x + fTile.x) * 4u) != 0u)
+        {
+            primE = sslpmSamplePrimaryPyramid(filmPos, relT, normT, sslpmHashOwner(ownerT), tapTol, false, px, hasColor, validPrim);
+            if (!validPrim) trust = 0.f;
+        }
+        else
+        {
+            validPrim = true;
+        }
     }
 
     float3 finalE = primE;
-    if (trust < 0.999f)
+    if (hasSheets && trust < 0.999f)
     {
         float3 sheetE;
         if (sslpmSampleSheetPyramid(posW, normT, ownerT, hasColor, sheetE))
@@ -1562,6 +1626,18 @@ void resolveSslpm(uint3 id : SV_DispatchThreadID)
 {
     if (any(id.xy >= screenDim)) return;
 
+    bool hasScreen = sslpmDispatchArgs.Load(12u) != 0u;
+    bool hasSheets = sslpmDispatchArgs.Load(32u) != 0u;
+    if (!hasScreen && !hasSheets)
+    {
+        if (sslpmHasRefl != 0u) outputReflFlux[id.xy] = 0.f;
+        float4 p4 = terminalPosition[id.xy];
+        float4 n4 = terminalNormal[id.xy];
+        bool ok = p4.w > 0.5f && n4.w > 0.f && all(isfinite(p4.xyz)) && all(isfinite(n4.xyz));
+        outputFlux[id.xy] = ok ? float4(0.f, 0.f, 0.f, 1.f) : float4(0.f);
+        return;
+    }
+
     bool hasColor = sslpmDispatchArgs.Load(28u) != 0u;
 
     if (sslpmHasRefl != 0u)
@@ -1570,7 +1646,7 @@ void resolveSslpm(uint3 id : SV_DispatchThreadID)
         float4 rNorm = reflNormal[id.xy];
         if (rPos.w > 0.5f && rNorm.w > 0.f && all(isfinite(rPos.xyz)) && all(isfinite(rNorm.xyz)))
         {
-            float3 rE = sslpmResolveIndirectPoint(id.xy, rPos.xyz, normalize(rNorm.xyz), reflSurface[id.xy].x, hasColor);
+            float3 rE = sslpmResolveIndirectPoint(id.xy, rPos.xyz, normalize(rNorm.xyz), reflSurface[id.xy].x, hasColor, hasScreen, hasSheets);
             outputReflFlux[id.xy] = float4(rE, 1.f);
         }
         else
@@ -1592,6 +1668,12 @@ void resolveSslpm(uint3 id : SV_DispatchThreadID)
 
     if (cameraPath[id.xy].x < 1.5f)
     {
+        uint2 tile = min(id.xy >> 4u, sslpmTileDim - 1u);
+        if (!hasScreen || sslpmActiveTiles.Load((tile.y * sslpmTileDim.x + tile.x) * 4u) == 0u)
+        {
+            outputFlux[id.xy] = float4(0.f, 0.f, 0.f, 1.f);
+            return;
+        }
         float3 relT = pos4.xyz - cameraPosition;
         float distT = length(relT);
         float cosPin = max(0.12f, abs(dot(-relT, normT)) / max(distT, 1e-6f));
@@ -1606,5 +1688,5 @@ void resolveSslpm(uint3 id : SV_DispatchThreadID)
         return;
     }
 
-    outputFlux[id.xy] = float4(sslpmResolveIndirectPoint(id.xy, pos4.xyz, normT, ownerT, hasColor), 1.f);
+    outputFlux[id.xy] = float4(sslpmResolveIndirectPoint(id.xy, pos4.xyz, normT, ownerT, hasColor, hasScreen, hasSheets), 1.f);
 }
