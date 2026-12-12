@@ -100,7 +100,7 @@ bool pureGiMatchScreenCell(int2 q, uint2 giDim, float3 posW, float3 normW, uint 
     float ndot = dot(normW, cNorm);
     if (ndot < 0.65f) return false;
 
-    float maxRange = max(3.2f * tileR, 0.045f);
+    float maxRange = max(6.5f * tileR, 0.09f);
     if (dLen2 > maxRange * maxRange) return false;
 
     float dLen = sqrt(dLen2);
@@ -116,7 +116,8 @@ void depositPureScreenGI(uint arrivalInst, float3 posW, float3 normW, float3 inc
 {
     if (!all(isfinite(flux)) || all(flux <= 0.f)) return;
 
-    // 1. Primary 1/2-res Screen Receiver Grid deposit (RGB flux + SH1 incident direction moment)
+    // 1. Primary 1/2-res Screen Receiver Grid deposit: 2x2 bilinear surface-matched flux-conserving splat
+    //    eliminates cell-boundary snapping and molding-edge photon dropouts during camera motion.
     float4 proj = mul(vpMat, float4(posW, 1.f));
     if (all(isfinite(proj)) && proj.w > 0.f)
     {
@@ -124,18 +125,41 @@ void depositPureScreenGI(uint arrivalInst, float3 posW, float3 normW, float3 inc
         float2 uv = ndc.xy * float2(0.5f, -0.5f) + 0.5f;
         if (ndc.z >= 0.f && ndc.z <= 1.f && all(uv >= 0.f) && all(uv < 1.f))
         {
-            int2 cCenter = int2(uv * float2(giDim));
-            float d2Best = 1e30f;
-            if (pureGiMatchScreenCell(cCenter, giDim, posW, normW, arrivalInst, d2Best))
+            float2 g = uv * float2(giDim) - 0.5f;
+            int2 b = int2(floor(g));
+            float2 f = clamp(g - float2(b), 0.f, 1.f);
+            float wMatch[4] = { 0.f, 0.f, 0.f, 0.f };
+            uint  cLin[4]   = { 0u, 0u, 0u, 0u };
+            float wSum = 0.f;
+            [unroll] for (uint k = 0u; k < 4u; ++k)
             {
-                uint cellLinear = uint(cCenter.y) * giDim.x + uint(cCenter.x);
-                pureGiAtomicAdd3(gScreenGiFlux, cellLinear * 12u, flux);
+                int2 q = b + int2(int(k & 1u), int(k >> 1u));
+                float d2 = 1e30f;
+                if (pureGiMatchScreenCell(q, giDim, posW, normW, arrivalInst, d2))
+                {
+                    float wk = ((k & 1u) ? f.x : (1.f - f.x)) * ((k & 2u) ? f.y : (1.f - f.y));
+                    wk = max(wk, 0.04f);
+                    wMatch[k] = wk;
+                    cLin[k] = uint(q.y) * giDim.x + uint(q.x);
+                    wSum += wk;
+                }
+            }
+            if (wSum > 1e-6f)
+            {
+                float invW = 1.f / wSum;
                 float fLum = 0.2126f * flux.r + 0.7152f * flux.g + 0.0722f * flux.b;
                 float wiLen = length(incomingWi);
-                if (fLum > 1e-10f && wiLen > 1e-6f && all(isfinite(incomingWi)))
+                bool validDir = (fLum > 1e-10f && wiLen > 1e-6f && all(isfinite(incomingWi)));
+                float3 wi = validDir ? (incomingWi / wiLen) : 0.f;
+                [unroll] for (uint k = 0u; k < 4u; ++k)
                 {
-                    float3 wi = incomingWi / wiLen;
-                    pureGiAtomicAddSigned4(gScreenGiDirFlux, cellLinear * 16u, float4(wi * fLum, fLum));
+                    if (wMatch[k] > 0.f)
+                    {
+                        float share = wMatch[k] * invW;
+                        pureGiAtomicAdd3(gScreenGiFlux, cLin[k] * 12u, flux * share);
+                        if (validDir)
+                            pureGiAtomicAddSigned4(gScreenGiDirFlux, cLin[k] * 16u, float4(wi * (fLum * share), fLum * share));
+                    }
                 }
             }
         }

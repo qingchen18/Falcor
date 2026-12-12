@@ -301,7 +301,12 @@ void csAtrousScreenGi(uint3 id : SV_DispatchThreadID)
         [unroll] for (int dx = -1; dx <= 1; ++dx)
         {
             int2 q = int2(id.xy) + int2(dx, dy) * int(gAtrousStep);
-            if (any(q < 0) || any(q >= int2(gGiDim))) continue;
+            // Mirror out-of-bounds wavelet taps back into the frustum; pureGiPairWeight strictly validates 3D surface coplanarity
+            if (q.x < 0) q.x = -q.x;
+            else if (q.x >= int(gGiDim.x)) q.x = 2 * int(gGiDim.x) - 2 - q.x;
+            if (q.y < 0) q.y = -q.y;
+            else if (q.y >= int(gGiDim.y)) q.y = 2 * int(gGiDim.y) - 2 - q.y;
+            q = clamp(q, int2(0), int2(gGiDim) - 1);
             float4 qa = gScreenGiPosArea[q];
             if (!(qa.w > 1e-16f)) continue;
             float4 qIrrad = gScreenGiIrradIn[q];
@@ -507,12 +512,11 @@ float3 pureGiSampleScreen(float3 posW, float3 normT, uint instFlagT, bool isPrim
 
     if (wSum <= 1e-5f) return 0.f;
     if (wWiSum > 1e-5f) avgWiOut = sumWi / wWiSum;
-    float edgeFade = min(min(uv.x, 1.f - uv.x) * float(gScreenDim.x), min(uv.y, 1.f - uv.y) * float(gScreenDim.y));
-    trustOut = saturate(matchWeight) * saturate((edgeFade - 1.f) / 8.f);
+    trustOut = saturate(matchWeight);
     return max(0.f, sumE / wSum);
 }
 
-// Smooth local room ambient fallback ONLY for curved/non-sheet disoccluded objects behind glass (prevents 0.0 black holes)
+// Smooth local room ambient fallback ONLY for curved/non-sheet disoccluded objects behind glass or 1/2-res silhouette cracks (prevents 0.0 black holes)
 float3 pureGiSampleAmbientFallback(float3 posW, float3 normT)
 {
     float4 proj = mul(gViewProj, float4(posW, 1.f));
@@ -549,9 +553,27 @@ float3 pureGiResolvePoint(float3 posW, float3 normT, uint2 surfT, bool isPrimary
     bool isFol = (surfT.y & 0x80000000u) != 0u;
     uint instFlagT = (ownerT + 1u) | (isFol ? 0x80000000u : 0u);
 
-    float trust = 0.f;
-    float3 screenE = pureGiSampleScreen(posW, normT, instFlagT, isPrimary, avgWiOut, trust);
-    if (isPrimary || trust >= 0.999f)
+    float matchTrust = 0.f;
+    float3 screenE = pureGiSampleScreen(posW, normT, instFlagT, isPrimary, avgWiOut, matchTrust);
+    // Primary camera-visible surfaces already reside in the mirror-padded 1/2-res screen GI grid;
+    // never mix coarse whole-instance 64x64 sheets onto lit primary geometry (prevents sunlit/shaded mesh averaging),
+    // and only fall back when a 1-pixel silhouette sliver had zero matching 1/2-res cells.
+    if (isPrimary && matchTrust > 1e-4f)
+        return screenE;
+
+    float edgeTrust = 0.f;
+    float4 proj = mul(gViewProj, float4(posW, 1.f));
+    if (all(isfinite(proj)) && proj.w > 1e-5f)
+    {
+        float2 uv = (proj.xy / proj.w) * float2(0.5f, -0.5f) + 0.5f;
+        if (all(uv >= 0.f) && all(uv < 1.f))
+        {
+            float edgePx = min(min(uv.x, 1.f - uv.x) * float(gScreenDim.x), min(uv.y, 1.f - uv.y) * float(gScreenDim.y));
+            edgeTrust = saturate(edgePx / 12.f);
+        }
+    }
+    float sheetTrust = isPrimary ? 0.f : (matchTrust * edgeTrust);
+    if (sheetTrust >= 0.999f)
         return screenE;
 
     float3 finalE = screenE;
@@ -562,10 +584,10 @@ float3 pureGiResolvePoint(float3 posW, float3 normT, uint2 surfT, bool isPrimary
         if (pureGiSampleSheet(posW, normT, ownerT, sheetE))
         {
             hasSheet = true;
-            finalE = (trust > 0.f) ? lerp(sheetE, screenE, trust) : sheetE;
+            finalE = (sheetTrust > 0.f) ? lerp(sheetE, screenE, sheetTrust) : sheetE;
         }
     }
-    if (!hasSheet && trust <= 1e-4f)
+    if (!hasSheet && matchTrust <= 1e-4f)
         finalE = pureGiSampleAmbientFallback(posW, normT);
     return max(0.f, finalE);
 }

@@ -477,7 +477,7 @@ void HRenderApp::configurePipeline(RenderContext* context)
             mOptions.gameGeneralPbr = true;
             mOptions.gamePureScreenGi = true;
             mOptions.gameTemporalReuse = !mOptions.giSingleFrame;
-            mOptions.gamePhotonSequence = mOptions.gameTemporalReuse ? 1u : 2u;
+            mOptions.gamePhotonSequence = 2u;
             mOptions.gameGlobalRetention = 1.f;
             mOptions.gameRouletteMode = 3u;
             mOptions.gameEmissionStrata = 1u;

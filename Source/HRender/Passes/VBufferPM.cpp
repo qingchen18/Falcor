@@ -353,7 +353,7 @@ void VBufferPM::execute(RenderContext* context)
 
         float2 jitterPx = float2(0.f, 0.f);
         uint32_t motionJitterActive = 0u;
-        if (mGeneralPbr && mTemporalJitter)
+        if (mGeneralPbr)
         {
             const float4x4 curVp = camData.viewProjMatNoJitter;
             bool camMoved = false;
@@ -366,41 +366,39 @@ void VBufferPM::execute(RenderContext* context)
             }
             mPrevCamVpNoJitter = curVp;
             mPrevCamValid = true;
-            const bool dyn = is_set(mpScene->getUpdates(), atlasUpdates | IScene::UpdateFlags::LightsMoved | IScene::UpdateFlags::LightIntensityChanged);
-            auto halton = [](uint32_t index, uint32_t base) -> float
-            {
-                float f = 1.f, res = 0.f;
-                while (index > 0u)
-                {
-                    f /= float(base);
-                    res += f * float(index % base);
-                    index /= base;
-                }
-                return res;
-            };
+
             const bool hasManyOrEnv = (mpScene->useEnvLight() && mpScene->getEnvMap() != nullptr) ||
                 mpScene->useEmissiveLights() || (mpScene->useAnalyticLights() && mpScene->getLightCount() > 4u);
-
-            if (camMoved)
+            if (mTemporalJitter && hasManyOrEnv)
             {
-                mStaticJitterCount = 0u;
-            }
-            else
-            {
-                if (dyn)
-                    mStaticJitterCount = (mStaticJitterCount % 256u) + 1u;
-                else if (mStaticJitterCount < 256u)
-                    ++mStaticJitterCount;
-
-                // Stationary camera: index 1 is exact pixel center (0, 0) for clean N=1 single-frame captures;
-                // indices 2..256 sweep 256-sample Halton(2,3) supersampling and freeze at 256 on static scenes for 0.000000 steady RMS.
-                if (mStaticJitterCount > 1u)
+                auto halton = [](uint32_t index, uint32_t base) -> float
                 {
-                    const uint32_t idx = std::min(mStaticJitterCount - 1u, 255u);
-                    jitterPx = float2(halton(idx, 2u), halton(idx, 3u)) - 0.5f;
+                    float f = 1.f, res = 0.f;
+                    while (index > 0u)
+                    {
+                        f /= float(base);
+                        res += f * float(index % base);
+                        index /= base;
+                    }
+                    return res;
+                };
+                const bool dyn = is_set(mpScene->getUpdates(), atlasUpdates | IScene::UpdateFlags::LightsMoved | IScene::UpdateFlags::LightIntensityChanged);
+                if (camMoved || dyn)
+                {
+                    mStaticJitterCount = 0u;
+                    ++mJitterFrameIndex;
                 }
+                else if (mStaticJitterCount < 5u)
+                {
+                    ++mStaticJitterCount;
+                    ++mJitterFrameIndex;
+                }
+                // Short 8-point Halton(2,3) sub-pixel anti-aliasing sequence (±0.36 px), identical during motion
+                // and freezing after the 5-frame short window when static so steady frames lock at RMS = 0.0 without 256-frame morphing.
+                const uint32_t idx = (mJitterFrameIndex % 8u) + 1u;
+                jitterPx = (float2(halton(idx, 2u), halton(idx, 3u)) - 0.5f) * 0.72f;
+                motionJitterActive = 1u;
             }
-            ++mJitterFrameIndex;
         }
         cb["gCameraJitter"] = jitterPx;
         cb["gMotionJitterActive"] = motionJitterActive;

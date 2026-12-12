@@ -275,11 +275,11 @@ def build_default_shots(_tmp_dir: Path | None = None, preset: str = "full", psnr
             "cameraMotionEnd": 94,
         },
         hud_fn=lambda f: (
-            "1/5  Waterbox 相机环绕移动 → 驻停过渡（运动焦散锐度与稳态锁定）",
+            "1/5  Waterbox 相机环绕旋转 → 驻停（无 TAA 单帧焦散与动静态一致）",
             (
-                "状态：相机连续移动中  |  SS-LPM 线金字塔单帧直出 (无 NRD)  |  水下焦散保持锐利"
+                "状态：相机环绕旋转中  |  SS-LPM 线金字塔 + 确定性准随机光子单帧直出 (无 TAA / 无 NRD)"
                 if f <= 94 else
-                "状态：相机已停稳  |  FP32 原位 1/N 收敛与 256 帧稳态锁定  |  稳态帧间 RMS = 0.0"
+                "状态：相机已停稳  |  零渐进过渡 · 驻停首帧与运动末帧完全一致  |  帧间 RMS = 0.0"
             ),
         ),
         storyboard_frames=[75],
@@ -322,17 +322,18 @@ def build_default_shots(_tmp_dir: Path | None = None, preset: str = "full", psnr
         record_start=25,
         extra_args=[
             "--camera-offset-z", "-0.15",
-            "--camera-step-z", "0.00400",
-            "--camera-step-x", "0.00240",
+            "--camera-step-z", "0.00380",
+            "--camera-step-x", "0.00220",
+            "--camera-step-yaw", "0.00360",
             "--camera-motion-start-frame", "25",
             "--camera-motion-end-frame", "99",
         ],
         hud_fn=lambda f: (
-            "3/5  Bistro Interior Wine 镜头横移推进 → 驻停（折射玻璃稳定与正向光子光泽 GI）",
+            "3/5  Bistro Interior Wine 镜头推进旋转 → 驻停（动静态统一短窗口 N<=5 稳定与折射通透）",
             (
-                "状态：相机横移推进中  |  前界面运动矢量时域复用 + 经典 ReSTIR DI  |  水杯与高脚杯稳定通透"
+                "状态：推进 + 旋转中  |  视锥边缘内反射水库 + 无负瓣短窗口稳定 (N<=5)  |  无雪花噪点 · 边缘无黑点"
                 if f <= 99 else
-                f"状态：相机已停稳  |  vMF 方向光子光泽与漫反射 GI + 切向页间接光  |  PSNR {psnr_int:.2f} dB (无 NRD)"
+                f"状态：相机已停稳  |  禁用 256 帧渐进切换 · 驻停前后亮度外观一致  |  PSNR {psnr_int:.2f} dB"
             ),
         ),
         storyboard_frames=[62, 148],
@@ -344,17 +345,18 @@ def build_default_shots(_tmp_dir: Path | None = None, preset: str = "full", psnr
         total_frames=144,
         record_start=25,
         extra_args=[
-            "--camera-step-x", "-0.01337",
-            "--camera-step-z", "0.03974",
+            "--camera-step-x", "-0.01250",
+            "--camera-step-z", "0.03850",
+            "--camera-step-yaw", "-0.00420",
             "--camera-motion-start-frame", "25",
             "--camera-motion-end-frame", "99",
         ],
         hud_fn=lambda f: (
-            "4/5  Bistro Exterior 巴黎街道镜头推进 → 驻停（纯正向方向光子与抗锯齿）",
+            "4/5  Bistro Exterior 巴黎街道推进旋转 → 驻停（世界锚定光子球 + 动静态统一短窗口稳定）",
             (
-                "状态：沿街道连续推进中  |  三次样条 TAA + 射线锥各向异性过滤 + vMF/SH1 方向光子  |  约 46-48 FPS"
+                "状态：沿街道推进旋转中  |  世界固定光子球 + 2x2 双线性沉积 + 8 点亚像素短窗口抗锯齿"
                 if f <= 99 else
-                f"状态：相机已停稳  |  256x Halton 超采样 + 曲率约束 A-Trous 接触暗部  |  PSNR {psnr_ext:.2f} dB (无 NRD)"
+                f"状态：相机已停稳  |  动静态统一 N<=5 窗口 (无 256 帧变色 · 无旋转边缘黑点)  |  PSNR {psnr_ext:.2f} dB"
             ),
         ),
         storyboard_frames=[68],

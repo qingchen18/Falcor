@@ -149,12 +149,16 @@ void writeTerminal(uint2 pixel, TriangleHit hit, VertexData vertex, ShadingData 
         return;
     }
     float3 receiverAlbedo = properties.diffuseReflectionAlbedo;
+    float effRoughness = properties.roughness;
 #if HRENDER_GENERAL_PBR
+    // Ray-cone angular footprint specular anti-aliasing prevents unresolved distant sub-pixel microfacet glints from strobing
+    float coneRough = clamp(path.pathDistance * gPixelSpreadTan * 1.15f, 0.f, 0.14f);
+    effRoughness = saturate(sqrt(effRoughness * effRoughness + coneRough * coneRough));
     bool isFoliageCard = (sd.mtl.getAlphaMode() == AlphaMode::Mask) || any(properties.diffuseTransmissionAlbedo > 1e-3f);
     if (!isFoliageCard && any(properties.specularReflectionAlbedo > 1e-5f))
     {
         float NoV = saturate(dot(normal, sd.V));
-        float2 ab = evalSplitSumEnvBrdf(properties.roughness, NoV);
+        float2 ab = evalSplitSumEnvBrdf(effRoughness, NoV);
         float f90 = saturate(50.0f * max(properties.specularReflectionAlbedo.r,
                              max(properties.specularReflectionAlbedo.g, properties.specularReflectionAlbedo.b)));
         float3 rSpec = saturate(properties.specularReflectionAlbedo * ab.x + f90 * ab.y);
@@ -193,7 +197,7 @@ void writeTerminal(uint2 pixel, TriangleHit hit, VertexData vertex, ShadingData 
 #endif
     gDiffuseRadianceHitDist[pixel] = float4(receiverAlbedo, viewZ);
 #if !HRENDER_MINIMAL_VBUFFER || HRENDER_GENERAL_PBR
-    SVGF_NormalW[pixel] = float4(normal, properties.roughness);
+    SVGF_NormalW[pixel] = float4(normal, effRoughness);
 #endif
 #if !HRENDER_MINIMAL_VBUFFER
     SVGF_NormalFwidth[pixel] = {};

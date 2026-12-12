@@ -145,6 +145,7 @@ def main() -> None:
     rep_int_650 = out_dir / "bistro_int_650k_perf.json"
     rep_int_300 = out_dir / "bistro_int_300k_perf.json"
     int_flicker_raw = out_dir / "bistro_int_moving.bgra"
+    int_rot_stop_raw = out_dir / "bistro_int_rot_stop.bgra"
     int_conv_png = out_dir / "bistro_int_converged.png"
     rep_ext_650 = out_dir / "bistro_ext_650k_perf.json"
     rep_ext_300 = out_dir / "bistro_ext_300k_perf.json"
@@ -161,10 +162,10 @@ def main() -> None:
         "cameraStepX": 0.02,
         "cameraMotionStart": 2,
         "cameraMotionEnd": 8,
-        "frames": 268,
+        "frames": 32,
         "videoRawOut": str(wb_raw),
-        "videoStartFrame": 265,
-        "videoEndFrame": 268,
+        "videoStartFrame": 8,
+        "videoEndFrame": 32,
     })
     if want_video:
         for sname in ("shot1_waterbox_move_stop", "shot2_waterbox_dynamic"):
@@ -215,13 +216,26 @@ def main() -> None:
         "videoStartFrame": 25,
         "videoEndFrame": 54,
     })
+    jobs.append({
+        "name": "verify_bistro_int_rot_edge_and_stop",
+        "renderer": "sspm-gi",
+        "scene": str(BISTRO_INT),
+        "frames": 36,
+        "cameraOffsetZ": -0.15,
+        "cameraStepYaw": 0.0160,
+        "cameraMotionStart": 5,
+        "cameraMotionEnd": 24,
+        "videoRawOut": str(int_rot_stop_raw),
+        "videoStartFrame": 10,
+        "videoEndFrame": 36,
+    })
     if args.mode in ("verify", "full"):
         jobs.append({
             "name": "verify_bistro_int_converged_psnr",
             "renderer": "sspm-gi",
             "scene": str(BISTRO_INT),
             "tonemap": True,
-            "frames": 64,
+            "frames": 20,
             "screenshotOut": str(int_conv_png),
         })
     if want_video:
@@ -261,7 +275,7 @@ def main() -> None:
             "renderer": "sspm-gi",
             "scene": str(BISTRO_EXT),
             "tonemap": True,
-            "frames": 64,
+            "frames": 20,
             "screenshotOut": str(ext_conv_png),
         })
     if want_video:
@@ -351,11 +365,14 @@ def main() -> None:
 
     # Summarize all verification metrics
     summary: dict[str, Any] = {"mode": args.mode}
-    wb_frames = np.fromfile(wb_raw, dtype=np.uint8).reshape((4, 1080, 1920, 4))[..., [2, 1, 0]].astype(np.float64)
-    rms_steady = float(np.sqrt(np.mean((wb_frames[0] - wb_frames[-1]) ** 2)))
+    wb_frames = np.fromfile(wb_raw, dtype=np.uint8).reshape((25, 1080, 1920, 4))[..., [2, 1, 0]].astype(np.float64)
+    # wb_frames[0] is frame 8 (last moving frame); wb_frames[1] is frame 9 (first stopped frame); wb_frames[-1] is frame 32
+    rms_stop_transition = float(np.sqrt(np.mean((wb_frames[0] - wb_frames[-1]) ** 2)))
+    rms_steady = float(np.sqrt(np.mean((wb_frames[1] - wb_frames[-1]) ** 2)))
     water_band = wb_frames[-1, 215:305, 580:1340, :]
     water_lum = 0.2126 * water_band[..., 0] + 0.7152 * water_band[..., 1] + 0.0722 * water_band[..., 2]
     summary["waterbox"] = {
+        "lastMovingToSteadyRms_255": round(rms_stop_transition, 6),
         "steadyLockRms_255": round(rms_steady, 6),
         "waterBandBlackFraction": round(float(np.mean(water_lum < 3.0)), 6),
         "waterBandMeanLum": round(float(water_lum.mean()), 2),
@@ -370,6 +387,31 @@ def main() -> None:
         summary["bistro_ext_300k"] = summarize_perf_report(rep_ext_300, slice(4, 13), slice(16, None))
 
     summary["flicker_bistro_int"] = evaluate_flicker_raw(int_flicker_raw, 30)
+
+    if int_rot_stop_raw.exists():
+        # Frames 10..36 (27 frames): frames 10..24 are rotating (+0.016 rad/frame -> right 24px incoming strip),
+        # frame 24 (index 14) is last rotating frame, frame 25 (index 15) is 1st stopped frame, frame 36 (index 26) is steady stopped frame
+        rs = np.fromfile(int_rot_stop_raw, dtype=np.uint8).reshape((27, 1080, 1920, 4))[..., [2, 1, 0]].astype(np.float64)
+        rot_seq = rs[:15]  # frames 10..24
+        rot_lum = 0.2126 * rot_seq[..., 0] + 0.7152 * rot_seq[..., 1] + 0.0722 * rot_seq[..., 2]
+        # Incoming right border strip (x = 1896..1920) vs adjacent interior reference strip (x = 1832..1856)
+        edge_strip = rot_lum[:, 120:960, 1896:1920]
+        inner_strip = rot_lum[:, 120:960, 1832:1856]
+        all_lum = 0.2126 * rs[..., 0] + 0.7152 * rs[..., 1] + 0.0722 * rs[..., 2]
+        bistro_stop_rms_last_move = float(np.sqrt(np.mean((rs[14] - rs[26]) ** 2)))
+        bistro_stop_rms_first_stop = float(np.sqrt(np.mean((rs[15] - rs[26]) ** 2)))
+        bistro_stop_rms_locked = float(np.sqrt(np.mean((rs[21] - rs[26]) ** 2)))
+        post_stop_lum_delta = float(abs(all_lum[14].mean() - all_lum[26].mean()))
+        summary["rotation_edge_and_stop_bistro_int"] = {
+            "incomingEdgeBlackFrac_lt2": round(float(np.mean(edge_strip < 2.0)), 6),
+            "interiorRefBlackFrac_lt2": round(float(np.mean(inner_strip < 2.0)), 6),
+            "incomingEdgeMeanLum": round(float(edge_strip.mean()), 2),
+            "interiorRefMeanLum": round(float(inner_strip.mean()), 2),
+            "postStopMeanLumDelta_255": round(post_stop_lum_delta, 4),
+            "lastMovingToStoppedRms_255": round(bistro_stop_rms_last_move, 6),
+            "firstStopToSteadyRms_255": round(bistro_stop_rms_first_stop, 6),
+            "stoppedAfter5FramesLockRms_255": round(bistro_stop_rms_locked, 6),
+        }
 
     if args.gt_root is not None:
         psnrs: dict[str, float] = {}

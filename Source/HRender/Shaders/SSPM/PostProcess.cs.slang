@@ -80,9 +80,6 @@ StructuredBuffer<uint> gBoundaryAllocator;
 #ifndef HRENDER_PURE_SCREEN_GI
 #define HRENDER_PURE_SCREEN_GI 0
 #endif
-#ifndef HRENDER_TEMPORAL_REUSE
-#define HRENDER_TEMPORAL_REUSE 0
-#endif
 #if HRENDER_PURE_SCREEN_GI
 Texture2D<float4> gPureIndirect;
 #endif
@@ -96,9 +93,6 @@ Texture2D<uint2> gReflSurface;
 Texture2D<float4> gReflThroughput;
 #if HRENDER_PURE_SCREEN_GI
 Texture2D<float4> gReflIndirect;
-#endif
-#if HRENDER_TEMPORAL_REUSE
-Texture2D<float4> gTemporalReflIrrad;
 #endif
 #if HRENDER_SSLPM_CAUSTIC
 Texture2D<float4> gReflCaustic;
@@ -454,9 +448,6 @@ void main(uint3 id : SV_DispatchThreadID)
     if (rPos.w > .5f)
     {
         float3 rIrrad = 0.f;
-#if HRENDER_TEMPORAL_REUSE
-        rIrrad = gTemporalReflIrrad[id.xy].rgb;
-#else
         float4 rNorm = gReflNormal[id.xy];
         uint rInst = gReflSurface[id.xy].x;
         bool rMapped = false;
@@ -490,7 +481,6 @@ void main(uint3 id : SV_DispatchThreadID)
 #endif
 #if HRENDER_DECOUPLED_DIRECT
         rIrrad += gReflDirectIrrad[id.xy].rgb;
-#endif
 #endif
 #if HRENDER_SURFACE_FLUX
         float3 rContrib = rIrrad * gReflThroughput[id.xy].rgb;
