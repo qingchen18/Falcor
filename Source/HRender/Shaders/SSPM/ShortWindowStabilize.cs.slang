@@ -1,9 +1,5 @@
-// Motion-Invariant Unified Short-Window (N <= 5) Temporal Stabilizer & Sub-Pixel Anti-Aliasing.
-// - Identical bounded window (gMaxWindow = 5) and identical soft-perceptual mapping during both camera motion and stationary poses:
-//   * Zero 1 -> 256 stationary progressive morphing or post-stop brightness/contrast shift.
-//   * Zero Catmull-Rom negative-lobe ringing (strictly non-negative bilinear history reprojection prevents 0.0 black edge undershoots).
-//   * Coplanar surface-normal spatial pre-filtering on newly rotated-in frustum-border pixels (!prevUvValid) eliminates border grain & black dots.
-//   * Freezes cleanly once the 5-frame window completes on a static pose (steady RMS = 0.000000).
+// Short-memory temporal reconstruction. The sample count caps the blend
+// weight. Camera motion and stationary updates share the same estimator.
 
 cbuffer ShortStabilizeCB
 {
@@ -75,7 +71,7 @@ void main(uint3 id : SV_DispatchThreadID)
     if (gActive == 0u || gHistoryValid == 0u)
     {
         gHistOut[id.xy] = float4(currRgb, 1.f);
-        gFinalOut[id.xy] = float4(currRgb, curr4.a);
+        gFinalOut[id.xy] = float4(currRgb, 1.f);
         return;
     }
 
@@ -83,7 +79,7 @@ void main(uint3 id : SV_DispatchThreadID)
     bool isFoliage = (surf2.y & 0x80000000u) != 0u;
     bool isDynSurf = (surf2.y & 0x40000000u) != 0u;
 
-    // Static lock after completing the exact same 5-frame short window (RMS = 0.000000, zero 256-frame drift)
+    // Reuse the settled result while the camera and local geometry are static.
     if (gStaticLock != 0u && !isDynSurf)
     {
         bool nbrMoving = false;
@@ -101,7 +97,7 @@ void main(uint3 id : SV_DispatchThreadID)
             if (prev4.a > 0.f && all(isfinite(prev4.rgb)))
             {
                 gHistOut[id.xy] = prev4;
-                gFinalOut[id.xy] = float4(prev4.rgb, curr4.a);
+                gFinalOut[id.xy] = float4(prev4.rgb, 1.f);
                 return;
             }
         }
@@ -117,7 +113,8 @@ void main(uint3 id : SV_DispatchThreadID)
     float2 prevUv = (float2(id.xy) + 0.5f) / float2(gScreenDim) + mvec;
     bool prevUvValid = all(prevUv >= 0.f) && all(prevUv < 1.f);
 
-    float3 m1 = 0.f, m2 = 0.f;
+    float4 m1 = 0.f, m2 = 0.f;
+    float3 crossMoment = 0.f;
     float mvecSpreadPx = 0.f;
     float3 coplanarYccSum = 0.f;
     float coplanarWSum = 0.f;
@@ -127,11 +124,12 @@ void main(uint3 id : SV_DispatchThreadID)
         [unroll] for (int dx = -1; dx <= 1; ++dx)
         {
             int2 q = clamp(int2(id.xy) + int2(dx, dy), int2(0), int2(gScreenDim) - 1);
-            float3 qRgb = gCurrIn[q].rgb;
-            qRgb = all(isfinite(qRgb)) ? max(0.f, qRgb) : 0.f;
-            float3 ycc = hdrToSoftYCoCg(qRgb);
-            m1 += ycc;
-            m2 += ycc * ycc;
+            float4 qIn = gCurrIn[q];
+            float3 ycc = hdrToSoftYCoCg(all(isfinite(qIn.rgb)) ? qIn.rgb : 0.f);
+            float4 obs = float4(ycc, qIn.a);
+            m1 += obs;
+            m2 += obs * obs;
+            crossMoment += ycc * qIn.a;
 
             float2 qMv = gMVec[q];
             if (all(isfinite(qMv)))
@@ -157,13 +155,13 @@ void main(uint3 id : SV_DispatchThreadID)
         }
     }
 
-    // Newly rotated-in frustum-border pixels (!prevUvValid): coplanar 3x3 spatial filter matches interior smoothness with zero black dots
+    // Newly visible border pixels do not have a reprojected sample.
     if (!prevUvValid)
     {
         float3 borderRgb = (coplanarWSum > 2.5f) ? softYCoCgToHdr(coplanarYccSum / coplanarWSum) : currRgb;
         if (!all(isfinite(borderRgb))) borderRgb = currRgb;
         gHistOut[id.xy] = float4(borderRgb, 2.f);
-        gFinalOut[id.xy] = float4(borderRgb, curr4.a);
+        gFinalOut[id.xy] = float4(borderRgb, 1.f);
         return;
     }
 
@@ -171,17 +169,30 @@ void main(uint3 id : SV_DispatchThreadID)
     if (!all(isfinite(histSample.rgb)))
     {
         gHistOut[id.xy] = float4(currRgb, 1.f);
-        gFinalOut[id.xy] = float4(currRgb, curr4.a);
+        gFinalOut[id.xy] = float4(currRgb, 1.f);
         return;
     }
 
     bool shearOrCutout = isFoliage || isDynSurf || (mvecSpreadPx >= 0.65f);
-    float3 mu = m1 * (1.f / 9.f);
-    float3 sigma = sqrt(max(0.f, m2 * (1.f / 9.f) - mu * mu));
+    float4 mean = m1 * (1.f / 9.f);
+    float4 variance = max(0.f, m2 * (1.f / 9.f) - mean * mean);
+    float3 mu = mean.xyz;
+    float3 sigma = sqrt(variance.xyz);
     float gamma = shearOrCutout ? 1.15f : (isPrimary ? 1.65f : 1.35f);
 
     float3 clampedHistYcc = clamp(hdrToSoftYCoCg(histSample.rgb), mu - gamma * sigma, mu + gamma * sigma);
     float3 currYcc = hdrToSoftYCoCg(currRgb);
+
+    // Predict the local color from the diffuse texture. Bound the fit
+    // between the center and mean so it cannot create a new extremum.
+    float3 cov = crossMoment * (1.f / 9.f) - mu * mean.w;
+    const float guideEps = 1.f / (255.f * 255.f);
+    float offset = isPrimary ? (curr4.a - mean.w) / (variance.w + guideEps) : 0.f;
+    float3 fit = clamp(mu + cov * offset, min(mu, currYcc), max(mu, currYcc));
+    float3 delta = currYcc - clampedHistYcc;
+    float residual = dot(delta, delta);
+    float spatial = residual / (residual + 0.25f * dot(variance.xyz, float3(1.f)) + 1e-6f);
+    currYcc = lerp(currYcc, fit, spatial);
 
     float nNext = min(max(histSample.a, 1.f) + 1.f, max(1.f, gMaxWindow));
     float minAlpha = shearOrCutout ? 0.24f : (isPrimary ? (1.f / max(1.f, gMaxWindow)) : 0.22f);
@@ -191,5 +202,5 @@ void main(uint3 id : SV_DispatchThreadID)
     if (!all(isfinite(outRgb))) outRgb = currRgb;
 
     gHistOut[id.xy] = float4(outRgb, nNext);
-    gFinalOut[id.xy] = float4(outRgb, curr4.a);
+    gFinalOut[id.xy] = float4(outRgb, 1.f);
 }

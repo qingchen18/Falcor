@@ -210,6 +210,26 @@ void HRenderApp::startBatchJob(RenderContext* context, const nlohmann::json& job
     else if (next.renderer == "preview") next.renderer = "sspm-gi";
     if (job.contains("scene")) next.scene = job.at("scene").get<std::string>();
     next.frames = job.value("frames", 64u);
+    // A pose supplied at scene load also changes the initial photon anchor.
+    // A later cut reproduces moving from the launch view to an inspected view.
+    mBatchCameraCut = {};
+    if (job.contains("cameraCut"))
+    {
+        const auto& cut = job.at("cameraCut");
+        auto vector3 = [&](const char* name) {
+            const auto& a = cut.at(name);
+            require(a.is_array() && a.size() == 3, "cameraCut expects three-component vectors");
+            return float3(a[0].get<float>(), a[1].get<float>(), a[2].get<float>());
+        };
+        auto& pose = mBatchCameraCut;
+        pose.frame = cut.at("frame").get<uint32_t>();
+        pose.position = vector3("position");
+        pose.target = vector3("target");
+        pose.up = vector3("up");
+        require(pose.frame > 0 && pose.frame <= next.frames, "cameraCut frame outside batch job");
+        const float basis = length(cross(pose.target - pose.position, pose.up));
+        require(std::isfinite(basis) && basis > 1e-8f, "degenerate cameraCut pose");
+    }
     if (job.contains("photonCount"))
     {
         next.photonCount = job.at("photonCount").get<uint32_t>();
@@ -914,7 +934,14 @@ void HRenderApp::onFrameRender(RenderContext* context, const ref<Fbo>& target)
     }
     if (mRenderedFrames && mAppFrameIntervals.size() < 10000 && previousAppSeconds > 0. && std::isfinite(previousAppSeconds))
         mAppFrameIntervals.push_back({{"completedFrame",mRenderedFrames},{"appFrameMs",previousAppSeconds*1000.}});
-    if (mpScene && (mOptions.cameraStepX != 0.f || mOptions.cameraStepZ != 0.f || mOptions.cameraStepYaw != 0.f) && mRenderedFrames > 0 &&
+    if (mpScene && mBatchCameraCut.frame == mRenderedFrames + 1)
+    {
+        auto camera = mpScene->getCamera();
+        camera->setPosition(mBatchCameraCut.position);
+        camera->setTarget(mBatchCameraCut.target);
+        camera->setUpVector(mBatchCameraCut.up);
+    }
+    else if (mpScene && (mOptions.cameraStepX != 0.f || mOptions.cameraStepZ != 0.f || mOptions.cameraStepYaw != 0.f) && mRenderedFrames > 0 &&
         (!mOptions.cameraMotionStart || mRenderedFrames+1>=mOptions.cameraMotionStart) &&
         (!mOptions.cameraMotionEnd || mRenderedFrames+1<=mOptions.cameraMotionEnd))
     {

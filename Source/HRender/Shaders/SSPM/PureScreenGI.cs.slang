@@ -1,5 +1,5 @@
 // Pure View-Driven Screen + Disoccluded Tangent-Sheet Multi-Bounce Indirect GI Reconstruction.
-// - Exact 1/2-res Area-Weighted Flux Density A-Trous Wavelet Filter + SH1 Dominant Direction Field for 4K Normal-Map Relief.
+// - Half-resolution, area-weighted a-trous filter with local support for thin receivers and an SH1 direction field.
 // - Shared SS-LPM 48-sheet Deterministic Planar Disoccluded Tangent-Sheet GI.
 // - Foliage Canopy Cluster Smooth Envelope Support.
 
@@ -134,7 +134,11 @@ float pureGiPairWeight(float3 posP, float3 nP, uint instFlagP, float cellSideP, 
 
     float ndot = dot(nP, nQ);
     if (ndot <= 0.25f) return 0.f;
-    float wNorm = pow(saturate(ndot), 16.f);
+    // Adjacent facets can support each other at the finest two scales.
+    // Keep the tighter angular kernel for nonlocal wavelet taps.
+    float n2 = saturate(ndot) * saturate(ndot);
+    float n4 = n2 * n2;
+    float wNorm = stepScale <= 2u ? n4 : n4 * n4;
 
     float3 d = posQ - posP;
     float dLen = length(d);
@@ -272,6 +276,46 @@ void csResolveScreenGi(uint3 id : SV_DispatchThreadID)
     gScreenGiDirIrradOut[id.xy] = float4(avgWi, dirF.w > 1e-10f ? 1.f : 0.f);
 }
 
+// Interpolate flux and surface area together at every scale, including
+// the final half-to-full-resolution step. A partially supported cell is
+// not as reliable as a full one, and a dark cell carries no direction.
+void pureGiAccumulate(float w, float4 irrad, float4 dir, inout float4 fluxArea, inout float4 moment)
+{
+    float area = w * irrad.a;
+    float3 flux = area * irrad.rgb;
+    fluxArea += float4(flux, area);
+    if (dir.w > 0.f)
+        moment += float4(dir.xyz, 1.f) * pureGiLum(flux);
+}
+
+// Measure distance to the true image boundary before mirroring the primary
+// kernel. A reflected tap is not independent evidence on a nearby facet.
+float pureGiBorderWeight(int2 q)
+{
+    int2 border = min(q, int2(gGiDim) - 1 - q);
+    return saturate(float(min(border.x, border.y)) / float(gAtrousStep));
+}
+
+void pureGiNearby(float w, float3 posP, float3 nP, uint instP, float invRadiusSq, float matchedArea,
+    float3 posQ, float4 niQ, float4 qIrrad, float4 qDir, inout float4 nearFlux, inout float4 nearMoment)
+{
+    if ((asuint(niQ.w) & 0x80000000u) != 0u) return;
+    // Tilted facets only share part of their incident hemisphere. Tighten
+    // the spatial kernel between instances and across separated planes.
+    float3 d = posQ - posP;
+    float angle = saturate(0.5f + 0.5f * dot(nP, niQ.xyz));
+    float gap = dot(d, nP + niQ.xyz);
+    float scale = asuint(niQ.w) == instP ? 1.f : 4.f;
+    float radial = saturate(1.f - (dot(d, d) + gap * gap) * invRadiusSq * scale);
+    // Reorient the first-order lobe without amplifying grazing arrivals.
+    float projected = (1.f + dot(nP, qDir.xyz)) / max(1.f + dot(niQ.xyz, qDir.xyz), 1e-5f);
+    qIrrad.rgb *= saturate(projected);
+    // Pair the two supported areas harmonically so that a large, oblique
+    // cell cannot dominate a thin receiver by its projected area alone.
+    float influence = matchedArea / max(matchedArea + qIrrad.a, 1e-16f);
+    pureGiAccumulate(w * angle * radial * influence, qIrrad, qDir, nearFlux, nearMoment);
+}
+
 [numthreads(8, 8, 1)]
 void csAtrousScreenGi(uint3 id : SV_DispatchThreadID)
 {
@@ -290,18 +334,23 @@ void csAtrousScreenGi(uint3 id : SV_DispatchThreadID)
     uint instP = asuint(niP.w);
     float cellSideP = sqrt(pa.w);
 
+    // Only the two coarsest scales use the wider estimate. The final
+    // short strides must not gather from the outer ring again.
+    bool coarse = gAtrousStep >= 16u && (instP & 0x80000000u) == 0u;
+    float invRadiusSq = rcp(min(16.f * pa.w * float(gAtrousStep * gAtrousStep), 2.5f * 2.5f));
+    float matchedArea = coarse ? gScreenGiIrradIn[id.xy].a : 0.f;
+
     static const float kw[3] = { 0.25f, 0.5f, 0.25f };
-    float3 sumFlux = 0.f;
-    float sumArea = 0.f;
-    float3 sumDir = 0.f;
-    float sumDirLum = 0.f;
+    float4 fluxArea = 0.f, moment = 0.f;
+    float4 nearFlux = 0.f, nearMoment = 0.f;
 
     [unroll] for (int dy = -1; dy <= 1; ++dy)
     {
         [unroll] for (int dx = -1; dx <= 1; ++dx)
         {
-            int2 q = int2(id.xy) + int2(dx, dy) * int(gAtrousStep);
-            // Mirror out-of-bounds wavelet taps back into the frustum; pureGiPairWeight strictly validates 3D surface coplanarity
+            int2 tap = int2(id.xy) + int2(dx, dy) * int(gAtrousStep);
+            int2 q = tap;
+            // Mirror the primary kernel across the boundary.
             if (q.x < 0) q.x = -q.x;
             else if (q.x >= int(gGiDim.x)) q.x = 2 * int(gGiDim.x) - 2 - q.x;
             if (q.y < 0) q.y = -q.y;
@@ -315,32 +364,56 @@ void csAtrousScreenGi(uint3 id : SV_DispatchThreadID)
             float4 niQ = gScreenGiNormInst[q];
             float wSpatial = kw[dx + 1] * kw[dy + 1];
             float wEdge = (dx == 0 && dy == 0) ? 1.f : pureGiPairWeight(posP, nP, instP, cellSideP, gAtrousStep, qa.xyz, niQ.xyz, asuint(niQ.w));
-            float w = wSpatial * wEdge;
-            float wArea = w * qIrrad.a;
-            float3 qFlx = wArea * qIrrad.rgb;
-            sumFlux += qFlx;
-            sumArea += wArea;
-
             float4 qDir = gScreenGiDirIrradIn[q];
-            float qLum = pureGiLum(qFlx);
-            if (qDir.w > 0.f && qLum > 1e-12f)
-            {
-                sumDir += qDir.xyz * qLum;
-                sumDirLum += qLum;
-            }
+            pureGiAccumulate(wSpatial * wEdge, qIrrad, qDir, fluxArea, moment);
+            if (coarse && (dx != 0 || dy != 0))
+                pureGiNearby(0.5f * wSpatial * pureGiBorderWeight(tap), posP, nP, instP, invRadiusSq, matchedArea,
+                    qa.xyz, niQ, qIrrad, qDir, nearFlux, nearMoment);
         }
     }
 
-    if (!(sumArea > 1e-16f))
+    if (!(fluxArea.w > 1e-16f))
     {
         gScreenGiIrradOut[id.xy] = 0.f;
         gScreenGiDirIrradOut[id.xy] = 0.f;
         return;
     }
 
-    gScreenGiIrradOut[id.xy] = float4(sumFlux / sumArea, sumArea);
-    float3 outWi = (sumDirLum > 1e-12f) ? clamp(sumDir / sumDirLum, -1.f, 1.f) : 0.f;
-    gScreenGiDirIrradOut[id.xy] = float4(outWi, sumDirLum > 1e-12f ? 1.f : 0.f);
+    // The tent center carries 1/4 of a full footprint. Below that level,
+    // complete the outer ring with eight half-step taps to limit aliasing.
+    const float centerWeight = 0.25f;
+    float support = fluxArea.w / pa.w;
+    if (coarse && support < centerWeight)
+    {
+        int h = int(gAtrousStep / 2u);
+        [unroll] for (int i = 0; i < 8; ++i)
+        {
+            int2 offset = int2((i & 1) ? 1 : -1, (i & 2) ? 2 : -2);
+            int2 q = int2(id.xy) + (i < 4 ? offset : offset.yx) * h;
+            float w = pureGiBorderWeight(q);
+            if (w <= 0.f) continue;
+            float4 qa = gScreenGiPosArea[q];
+            if (!(qa.w > 1e-16f)) continue;
+            pureGiNearby(0.0625f * w, posP, nP, instP, invRadiusSq, matchedArea, qa.xyz,
+                gScreenGiNormInst[q], gScreenGiIrradIn[q], gScreenGiDirIrradIn[q], nearFlux, nearMoment);
+        }
+
+        // Normalize to the matched area before mixing. Do not propagate
+        // borrowed area, or an edge can acquire false confidence. Limit
+        // light leaking from a bright ring into a darker contact shadow.
+        // Fade out a nearly empty ring relative to the matched kernel.
+        float coverage = nearFlux.w / (nearFlux.w + 0.025f * fluxArea.w);
+        float correction = fluxArea.w / max(nearFlux.w, 1e-16f);
+        float own = pureGiLum(fluxArea.rgb);
+        float nearby = pureGiLum(nearFlux.rgb) * correction;
+        float trust = (own + 0.125f * nearby) / max(own + 0.5f * nearby, 1e-16f);
+        float a = (1.f - smoothstep(0.f, centerWeight, support)) * coverage * trust;
+        fluxArea.rgb = lerp(fluxArea.rgb, nearFlux.rgb * correction, a);
+        moment = lerp(moment, nearMoment * correction, a);
+    }
+    gScreenGiIrradOut[id.xy] = float4(fluxArea.rgb / fluxArea.w, fluxArea.w);
+    float3 outWi = (moment.w > 1e-12f) ? clamp(moment.xyz / moment.w, -1.f, 1.f) : 0.f;
+    gScreenGiDirIrradOut[id.xy] = float4(outWi, moment.w > 1e-12f ? 1.f : 0.f);
 }
 
 [numthreads(8, 8, 1)]
@@ -448,10 +521,7 @@ float3 pureGiSampleScreen(float3 posW, float3 normT, uint instFlagT, bool isPrim
     int2 b = int2(floor(g));
     float2 f = clamp(g - float2(b), 0.f, 1.f);
 
-    float3 sumE = 0.f;
-    float3 sumWi = 0.f;
-    float wSum = 0.f;
-    float wWiSum = 0.f;
+    float4 fluxArea = 0.f, moment = 0.f;
     float matchWeight = 0.f;
     [unroll] for (uint k = 0u; k < 4u; ++k)
     {
@@ -465,21 +535,13 @@ float3 pureGiSampleScreen(float3 posW, float3 normT, uint instFlagT, bool isPrim
             float wEdge = pureGiPairWeight(posW, normT, instFlagT, refRadius, 1u, qa.xyz, niQ.xyz, asuint(niQ.w));
             if (wEdge > 0.05f)
             {
-                float w = wBilin * wEdge;
-                sumE += w * qIr.rgb;
-                wSum += w;
-                float4 qDir = gScreenGiDirIrradIn[q];
-                if (qDir.w > 0.f)
-                {
-                    sumWi += w * qDir.xyz;
-                    wWiSum += w;
-                }
+                pureGiAccumulate(wBilin * wEdge, qIr, gScreenGiDirIrradIn[q], fluxArea, moment);
                 matchWeight += wBilin * saturate(wEdge * 1.5f);
             }
         }
     }
 
-    if (wSum <= 1e-5f)
+    if (fluxArea.w <= 1e-16f)
     {
         int2 c = clamp(int2(uv * float2(gGiDim)), int2(0), int2(gGiDim) - 1);
         [unroll] for (int dy = -1; dy <= 1; ++dy)
@@ -495,14 +557,7 @@ float3 pureGiSampleScreen(float3 posW, float3 normT, uint instFlagT, bool isPrim
                     float wEdge = pureGiPairWeight(posW, normT, instFlagT, refRadius * 1.6f, 2u, qa.xyz, niQ.xyz, asuint(niQ.w));
                     if (wEdge > 0.05f)
                     {
-                        sumE += wEdge * qIr.rgb;
-                        wSum += wEdge;
-                        float4 qDir = gScreenGiDirIrradIn[q];
-                        if (qDir.w > 0.f)
-                        {
-                            sumWi += wEdge * qDir.xyz;
-                            wWiSum += wEdge;
-                        }
+                        pureGiAccumulate(wEdge, qIr, gScreenGiDirIrradIn[q], fluxArea, moment);
                         matchWeight = max(matchWeight, 0.5f * wEdge);
                     }
                 }
@@ -510,10 +565,10 @@ float3 pureGiSampleScreen(float3 posW, float3 normT, uint instFlagT, bool isPrim
         }
     }
 
-    if (wSum <= 1e-5f) return 0.f;
-    if (wWiSum > 1e-5f) avgWiOut = sumWi / wWiSum;
+    if (fluxArea.w <= 1e-16f) return 0.f;
+    if (moment.w > 1e-12f) avgWiOut = moment.xyz / moment.w;
     trustOut = saturate(matchWeight);
-    return max(0.f, sumE / wSum);
+    return max(0.f, fluxArea.rgb / fluxArea.w);
 }
 
 // Smooth local room ambient fallback ONLY for curved/non-sheet disoccluded objects behind glass or 1/2-res silhouette cracks (prevents 0.0 black holes)

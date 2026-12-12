@@ -1392,7 +1392,13 @@ void smoothSslpmCoarseLevel(uint3 id : SV_DispatchThreadID)
             }
         }
     }
-    float3 irrad = (smArea > 1e-18f) ? (smFlux / smArea) : float3(0.f);
+    // At an occlusion boundary a coarse node may represent only one leaf.
+    // The beam still covers a full filter footprint. Do not concentrate its
+    // flux into the visible sliver as the quadtree moves across the surface.
+    float viewDepth = abs(dot(cRel, normalize(cameraW)));
+    float cellWidth = viewDepth * sslpmPixelWorldScale * float(1u << l);
+    float footprintArea = cellWidth * cellWidth;
+    float3 irrad = smFlux / max(max(smArea, footprintArea), 1e-18f);
     sslpmCoarseIrrad[selfIdx - coarseBase] = float4(irrad, smArea > 1e-18f ? 1.f : 0.f);
 }
 

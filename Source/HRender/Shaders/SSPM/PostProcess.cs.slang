@@ -15,6 +15,7 @@ cbuffer PerFrame
     uint gWeightedCamera;
     float3 chartCenter;
     float chartSide;
+    uint gWriteStabilizeGuide;
 };
 Texture2D<float4> gPosW;
 Texture2D<float4> gThp;
@@ -526,6 +527,9 @@ void main(uint3 id : SV_DispatchThreadID)
         float3 directTerm=valid ? rawDirect : float3(0.f);
         if (gWeightedCamera!=0u) radiance=(radiance+directTerm)*gThp[id.xy].rgb+reflRadiance+gEmissive[id.xy].rgb+glassMissFill;
         else radiance += directTerm + reflRadiance + glassMissFill;
-        finalOutput[id.xy]=float4(radiance,1.f);
+        // The stabilizer's private input can carry the diffuse texture
+        // guide in alpha without a second neighborhood texture fetch.
+        float guide = dot(albedoDepth.rgb, float3(0.2126f, 0.7152f, 0.0722f));
+        finalOutput[id.xy] = float4(radiance, gWriteStabilizeGuide != 0u ? saturate(guide) : 1.f);
     }
 }

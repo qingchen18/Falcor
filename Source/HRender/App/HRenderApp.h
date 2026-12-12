@@ -226,6 +226,11 @@ private:
     Options mBatchBaseOptions;
     nlohmann::json mBatchJobs = nlohmann::json::array();
     size_t mBatchJobIndex = 0;
+    struct BatchCameraCut
+    {
+        uint32_t frame = 0;
+        Falcor::float3 position, target, up;
+    } mBatchCameraCut;
     std::string mCurrentBatchJobName;
     std::chrono::steady_clock::time_point mBatchJobStartTime;
     Falcor::float3 mSceneInitialCamPos = {}, mSceneInitialCamTarget = {}, mSceneInitialCamUp = {0.f, 1.f, 0.f};

@@ -2483,10 +2483,13 @@ void SSPM::resolvePureScreenGI(RenderContext* context)
         context->uavBarrier(mpScreenGiDirPing.get());
     }
 
-    // 2. Curvature-compensated bilateral A-Trous wavelet filter (4 passes on simple analytic scenes, 6 passes on general PBR/sky scenes -> final in Ping)
+    // 2. Reconnect the interleaved samples after the wide a-trous passes.
+    // Odd strides cross the even grid phases. Keep both schedules even in
+    // length so the resolved irradiance and direction are left in Ping.
     const bool isManyOrEnv = (mpScene->useEnvLight() && mpScene->getEnvMap() != nullptr) ||
         mpScene->useEmissiveLights() || (mpScene->useAnalyticLights() && mpScene->getLightCount() > 4u);
-    const uint32_t atrousPasses = isManyOrEnv ? 6u : 4u;
+    constexpr uint32_t steps[] = {1u, 2u, 4u, 8u, 16u, 32u, 3u, 1u};
+    const uint32_t atrousPasses = isManyOrEnv ? uint32_t(std::size(steps)) : 4u;
     for (uint32_t pass = 0u; pass < atrousPasses; ++pass)
     {
         const auto& src = (pass & 1u) == 0u ? mpScreenGiPing : mpScreenGiPong;
@@ -2494,7 +2497,7 @@ void SSPM::resolvePureScreenGI(RenderContext* context)
         const auto& dSrc = (pass & 1u) == 0u ? mpScreenGiDirPing : mpScreenGiDirPong;
         const auto& dDst = (pass & 1u) == 0u ? mpScreenGiDirPong : mpScreenGiDirPing;
         auto v = mpPureGiAtrous->getRootVar();
-        bindGiCB(v, 1u << pass);
+        bindGiCB(v, steps[pass]);
         v["gScreenGiPosArea"] = mpScreenGiPosArea;
         v["gScreenGiNormInst"] = mpScreenGiNormInst;
         v["gScreenGiIrradIn"] = src;
@@ -2811,6 +2814,7 @@ void SSPM::postProcess(RenderContext* context)
     const bool runShortStabilize = mSettings.gameMode && mSettings.pureScreenGI && mSettings.temporalReuse &&
                                    mpShortStabilize != nullptr && mpStabilizeInput != nullptr && mpStabilizeHist[0] != nullptr;
     var["PerFrame"]["gWeightedCamera"] = uint32_t(mSettings.weightedCamera);
+    var["PerFrame"]["gWriteStabilizeGuide"] = uint32_t(runShortStabilize);
     var["finalOutput"] = runShortStabilize ? mpStabilizeInput : mpResources->getTexture("finalOutput");
     mpPost->execute(context, uint3(mpResources->getScreenSize(), 1));
     if (runShortStabilize)

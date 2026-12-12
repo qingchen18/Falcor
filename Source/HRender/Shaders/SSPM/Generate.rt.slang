@@ -1049,6 +1049,11 @@ void rayGen()
             if (gGuideEmissiveBase != ~0u) guideSlot = gGuideEmissiveBase + lightID;
         }
 
+#if HRENDER_SURFACE_BOUNDARY == 7
+        // Pilot paths only populate the sampling histogram. Emitters
+        // without a guide slot cannot contribute to that distribution.
+        if (gGuidePhase == 1u && guideSlot == ~0u) return;
+#endif
         const bool useEmissionStrata = (HRENDER_REFERENCE_ALIGNMENT & 1) == 0 && gStratifiedEmission != 0u && analytic &&
             gPhotonsPerAnalytic > 1u && (emitKind == 0u || (emitKind == 2u && penumbraAngle == 0.f) || emitKind == 3u);
         float3 random;
