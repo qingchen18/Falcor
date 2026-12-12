@@ -4,7 +4,7 @@
 当前游戏路线保留论文的屏幕沉积与局部查询，研究单帧采样、BSDF 相机路径和接收面质量。
 主要验收分辨率为 **1920×1080**，不实现 VR。
 
-**当前是研究候选，尚未通过整体游戏画质与 60 FPS 验收。** 游戏模式不运行 NRD、图像降噪、历史光照或静态累积；旧版可选 NRD 及其他重建实验保留供对照。
+**当前是研究候选，尚未通过整体游戏画质与 60 FPS 验收。** 默认的 SS-LPM Game GI 关闭 NRD，动静态共用上限为 5 的短窗口稳定器，直接光保留时空采样复用。
 
 ## 构建与启动
 
@@ -19,8 +19,18 @@ cd SSPM
 ```
 
 默认构建位置为 `build/windows-vs2022/bin/Release/HRenderNew.exe`。
-双击根目录 **`启动HRender-最新版.bat`** 默认运行 **O256**。O256 在支持的矩形接收面上直接沉积 Global 光子，使用 256 内部焦散网格。输出为 1920×1080，每帧发射 260 万条光路，最多追踪 24 段。实测数据与命令见 [O256 阶段验收](docs/delivery/sspm-o256/README.md)。
-阶段 D 的光子引导每帧依据场景和灯光重建，同一种子下的发射分布在相机运动时保持一致。间接 Global 的粗层积分采用射线验证的真实表面面积，降低屏幕分块和遮挡切换造成的跳变。近景残余彩色斑块、局部亮点及折射后的接收表示仍需改进，验收数据分别记录单帧误差与运动波动。
+双击根目录 **`启动HRender-最新版.bat`** 运行 **SS-LPM Game GI**（`sspm-gi`，近景 F 版）。默认分辨率为 1920×1080，每帧请求 65 万光子，最多反弹 8 次。光路在反弹处额外连接一个可见表面候选点，并在世界空间检查遮挡。屏幕网格记录光通量、能量平方和入射方向，用于选择重建范围并计算粗糙表面的间接光响应。
+
+Bistro 资产需另行准备。启动器默认在 `D:\Project\Thesis\Unused Scenes\Bistro` 查找场景，也可将环境变量 `HRENDER_BISTRO_DIR` 设为包含 `BistroExterior.pyscene` 和 `BistroInterior_Wine.pyscene` 的目录。找到外景后，默认在第 3 帧切到石墙近景，以保留场景加载时的光子球锚点。未指定场景且找不到外景时，自动打开内置水箱。
+
+```powershell
+.\启动HRender-最新版.bat -Scene Street
+.\启动HRender-最新版.bat -Scene Default
+.\启动HRender-最新版.bat -Scene Wall -Headless -FrameLimit 20 -Report wall.json -ScreenshotOut wall.png
+```
+
+`-Scene` 支持外景机位 `Wall`、`Door`、`Books`、`Lintel`、`Street`，室内 `Interior`，内置水箱 `Default` 及基准场景 `Lens`、`Curved`、`Ring`、`RingMixed`、`Pool`。可用 `-PhotonCount` 和 `-MaxBounces` 覆盖默认预算。早期实验见 [O256 阶段验收](docs/delivery/sspm-o256/README.md)。
+
 展开 `Version comparisons` 可在同一镜头下切换 O256、L、J512、J1024 和 G。G 的独立入口为 [15-G-足量焦散对照.bat](历史启动入口/15-G-足量焦散对照.bat)，其他旧版见[历史启动入口](历史启动入口/README.md)。
 主面板保留当前版本、FPS、Global/Caustic与光子预算；版本对照、诊断、场景和相机设置默认折叠。早期V3表面支持实验不再作为普通菜单选项。
 启动脚本也可从项目外目录调用；依赖和场景路径按项目位置解析。
@@ -39,7 +49,8 @@ cd SSPM
 | `sspm-v6` | 接收面覆盖、交叉拟合带宽与性能研究 | 不使用 NRD；历史模式与失败边界见对应报告 |
 | `sspm-quality` | Q0–Q6 质量与物理参考实验 | 部分配置含重建、静态累积或历史；不是游戏主线 |
 | `sspm-realtime` | RT0–RT2 单帧与 BSDF 消融 | 无 NRD；足迹实验未通过质量和性能目标 |
-| `sspm-game` | 逐帧光子主线，默认 BAT 启用 J512 | 逐帧新光子，无 NRD、图像降噪和历史光照 |
+| `sspm-gi` | 最新版 BAT，正向光路连接与屏幕空间密度估计 | 无 NRD，短窗口稳定，直接光时空复用 |
+| `sspm-game` | 历史游戏预设与对照实验 | 逐帧新光子，无 NRD、图像降噪和历史光照 |
 
 ## 文档与验证
 

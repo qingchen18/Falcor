@@ -1,5 +1,6 @@
 [CmdletBinding(PositionalBinding = $false)]
 param(
+    [switch]$GameGI,
     [ValidateSet('ThesisControl', 'WeightedTransmission', 'DeterministicThesis', 'FullBSDF')][string]$Camera = 'DeterministicThesis',
     [ValidateSet('Legacy', 'Consistent')][string]$Transport = 'Legacy',
     [switch]$AdaptiveGuide,
@@ -26,16 +27,70 @@ param(
     [ValidateRange(1, 64)][int]$MaxBounces = 10,
     [ValidateRange(0, 2)][int]$StatisticsMode = 1,
     [ValidateRange(1, 16000000)][int]$PhotonCount = 3000000,
-    [ValidateSet('Default', 'Lens', 'Curved', 'Ring', 'RingMixed', 'Pool')][string]$Scene = 'Default',
+    [ValidateSet('Default', 'Lens', 'Curved', 'Ring', 'RingMixed', 'Pool', 'Wall', 'Door', 'Books', 'Lintel', 'Street', 'Interior')][string]$Scene = 'Default',
     [ValidateRange(0, 100000000)][int]$FrameLimit = 0,
     [switch]$Headless,
-    [string]$Report = ''
+    [string]$Report = '',
+    [string]$ScreenshotOut = ''
 )
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
 $runtime = Join-Path $projectRoot 'build/windows-vs2022/bin/Release'
 $exe = Join-Path $runtime 'HRenderNew.exe'
 if (!(Test-Path -LiteralPath $exe -PathType Leaf)) { throw 'Build HRenderNew first.' }
+$benchmarkScenes = @{ Lens = 'lens-focus.pyscene'; Curved = 'colored-lens-curved-receiver.pyscene'; Ring = 'glass-ring.pyscene'; RingMixed = 'glass-ring-mixed.pyscene'; Pool = 'courtyard-pool.pyscene' }
+
+if ($GameGI) {
+    # Cut after scene initialization so the world anchor matches the moving-camera demo.
+    $poses = @{
+        Wall   = @{position=@(22.2792,2.7660,-46.3700); target=@(23.1499,2.6810,-45.8855); up=@(0,1,0)}
+        Door   = @{position=@(22.2640,2.9764,-43.9469); target=@(23.1411,2.9977,-43.4671); up=@(-0.0016,1,-0.0009)}
+        Books  = @{position=@(15.4103,3.3095,-40.9863); target=@(16.2649,3.2303,-40.4730); up=@(0,1,0)}
+        Lintel = @{position=@(21.3810,5.6728,-48.2346); target=@(21.6733,5.9039,-47.3066); up=@(0.0003,1,0.0009)}
+        Street = @{position=@(23.5557,2.7794,-62.9660); target=@(23.3112,2.8186,-61.9971); up=@(0,1,0)}
+    }
+    $bistro = $env:HRENDER_BISTRO_DIR
+    if (!$bistro) { $bistro = 'D:\Project\Thesis\Unused Scenes\Bistro' }
+    $exterior = [IO.Path]::Combine($bistro, 'BistroExterior.pyscene')
+    if (!$PSBoundParameters.ContainsKey('Scene')) {
+        if (Test-Path -LiteralPath $exterior -PathType Leaf) { $Scene = 'Wall' }
+        else { Write-Warning 'Bistro not found. Set HRENDER_BISTRO_DIR to use it. Loading the bundled water scene.' }
+    }
+    if (!$PSBoundParameters.ContainsKey('PhotonCount')) { $PhotonCount = 650000 }
+    if (!$PSBoundParameters.ContainsKey('MaxBounces')) { $MaxBounces = 8 }
+    if (!$FrameLimit) { $FrameLimit = if ($Headless) { 8 } else { [int]::MaxValue } }
+    $job = @{
+        name = $Scene; renderer = 'sspm-gi'; frames = $FrameLimit; seed = 1337
+        photonCount = $PhotonCount; photonMaxBounces = $MaxBounces; giRisCandidates = 8
+        tonemap = $true; cutawayCamera = [bool]$CutawayCamera
+    }
+    if ($poses.ContainsKey($Scene)) {
+        $job.scene = $exterior
+        $job.cameraFocalLength = 35
+        $job.cameraCut = $poses[$Scene] + @{frame = [Math]::Min(3, $FrameLimit)}
+    } elseif ($Scene -eq 'Interior') {
+        $job.scene = [IO.Path]::Combine($bistro, 'BistroInterior_Wine.pyscene')
+    } elseif ($Scene -eq 'Default') {
+        $job.scene = Join-Path $projectRoot 'data/HRender/scenes/water-caustic/waterCausticPhysical.pyscene'
+    } else {
+        $job.scene = Join-Path $projectRoot ('data/HRender/scenes/caustic-benchmarks/' + $benchmarkScenes[$Scene])
+    }
+    if (!(Test-Path -LiteralPath $job.scene -PathType Leaf)) { throw "Scene not found: $($job.scene)" }
+    $job.scene = (Resolve-Path -LiteralPath $job.scene).Path
+    if ($Report) { $job.report = [IO.Path]::GetFullPath($Report) }
+    if ($ScreenshotOut) { $job.screenshotOut = [IO.Path]::GetFullPath($ScreenshotOut) }
+    $manifest = [IO.Path]::GetTempFileName()
+    try {
+        $json = ConvertTo-Json -InputObject @($job) -Depth 5
+        [IO.File]::WriteAllText($manifest, $json, [Text.UTF8Encoding]::new($false))
+        $options = @('--renderer', 'sspm-gi', '--width', '1920', '--height', '1080', '--no-nrd', '--seed', '1337', '--batch-jobs', $manifest)
+        if ($Headless) { $options += '--headless' }
+        Push-Location $runtime
+        try { & $exe @options; $result = $LASTEXITCODE } finally { Pop-Location }
+    } finally { Remove-Item -LiteralPath $manifest }
+    exit $result
+}
+if ($Scene -ne 'Default' -and !$benchmarkScenes.ContainsKey($Scene)) { throw 'Bistro views require -GameGI.' }
 if ($Transport -eq 'Consistent' -and !$PSBoundParameters.ContainsKey('Camera')) { $Camera = 'WeightedTransmission' }
 $cameraPolicy = @{ThesisControl='0'; WeightedTransmission='1'; DeterministicThesis='2'; FullBSDF='3'}[$Camera]
 $samplingMode = '1'
@@ -93,7 +148,6 @@ if ($Estimate -in @('ViewStability', 'ViewQuality', 'NearField') -and !$PSBoundP
 if ($SmoothGlobal -and $Estimate -notin @('SurfaceFlux', 'SurfaceBoundary', 'ViewStability', 'ViewQuality', 'NearField')) { throw 'Smooth Global requires a surface-flux estimate.' }
 $scenePath = Join-Path $projectRoot ('data/HRender/scenes/water-caustic/' + $sceneName)
 if ($Scene -ne 'Default') {
-    $benchmarkScenes = @{ Lens = 'lens-focus.pyscene'; Curved = 'colored-lens-curved-receiver.pyscene'; Ring = 'glass-ring.pyscene'; RingMixed = 'glass-ring-mixed.pyscene'; Pool = 'courtyard-pool.pyscene' }
     $scenePath = Join-Path $projectRoot ('data/HRender/scenes/caustic-benchmarks/' + $benchmarkScenes[$Scene])
 }
 $applicationOptions = @('--renderer', 'sspm-game', '--game-camera-policy', $cameraPolicy,
@@ -137,6 +191,7 @@ if ($SmoothGlobal) { $applicationOptions += '--game-smooth-global' }
 if ($FrameLimit -gt 0) { $applicationOptions += @('--frames', [string]$FrameLimit) }
 if ($Headless) { $applicationOptions += '--headless' }
 if ($Report) { $applicationOptions += @('--report', [IO.Path]::GetFullPath($Report)) }
+if ($ScreenshotOut) { $applicationOptions += @('--screenshot-out', [IO.Path]::GetFullPath($ScreenshotOut)) }
 Push-Location $runtime
 try { & $exe @applicationOptions; $result = $LASTEXITCODE } finally { Pop-Location }
 exit $result

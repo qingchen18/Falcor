@@ -52,25 +52,28 @@ void pureGiAtomicAdd3(RWByteAddressBuffer buf, uint byteAddr, float3 val)
     }
 }
 
-void pureGiAtomicAddSigned4(RWByteAddressBuffer buf, uint byteAddr, float4 val)
+// Track luminance-weighted direction and power. The power statistic
+// counts an arrival once before the bilinear split, not as four arrivals.
+void giRecord(uint cell, float3 flux, float3 wi, float fraction)
 {
-    if (!all(isfinite(val))) return;
-    [unroll] for (uint c = 0u; c < 4u; ++c)
-    {
-        float v = val[c];
-        if (abs(v) <= 1e-12f) continue;
-        uint a = byteAddr + c * 4u;
+    uint base=cell*16u;
+    float energy=dot(flux,float3(.2126f,.7152f,.0722f));
+    if (!(energy>0.f) || !(fraction>0.f) || !isfinite(energy)) return;
+    pureGiAtomicAdd3(gScreenGiFlux,cell*12u,flux*fraction);
+    float v=energy*fraction;
+    pureGiAtomicAdd3(gScreenGiDirFlux,base,saturate(.5f+.5f*wi)*v);
+    float s=energy*v;
+    if (!isfinite(s)) return;
 #if HRENDER_PURE_SCREEN_GI_NATIVE_ATOMIC
-        buf.InterlockedAddF32(a, v);
+    gScreenGiDirFlux.InterlockedAddF32(base+12u,s);
 #else
-        uint old = buf.Load(a), expected;
-        do
-        {
-            expected = old;
-            buf.InterlockedCompareExchange(a, expected, asuint(asfloat(expected) + v), old);
-        } while (old != expected);
+    uint old=gScreenGiDirFlux.Load(base+12u),expected;
+    do
+    {
+        expected=old;
+        gScreenGiDirFlux.InterlockedCompareExchange(base+12u,expected,asuint(asfloat(expected)+s),old);
+    } while(old!=expected);
 #endif
-    }
 }
 
 bool pureGiMatchScreenCell(int2 q, uint2 giDim, float3 posW, float3 normW, uint arrivalInst, out float dist2)
@@ -112,7 +115,7 @@ bool pureGiMatchScreenCell(int2 q, uint2 giDim, float3 posW, float3 normW, uint 
     return true;
 }
 
-void depositPureScreenGI(uint arrivalInst, float3 posW, float3 normW, float3 incomingWi, float3 flux, uint2 giDim, float3 sceneCenter, float4x4 vpMat)
+void depositPureScreenGI(bool hasReceiverSample, float edgeLengthSq, uint arrivalInst, float3 posW, float3 normW, float3 incomingWi, float3 flux, uint2 giDim, float3 sceneCenter, float4x4 vpMat)
 {
     if (!all(isfinite(flux)) || all(flux <= 0.f)) return;
 
@@ -156,9 +159,15 @@ void depositPureScreenGI(uint arrivalInst, float3 posW, float3 normW, float3 inc
                     if (wMatch[k] > 0.f)
                     {
                         float share = wMatch[k] * invW;
-                        pureGiAtomicAdd3(gScreenGiFlux, cLin[k] * 12u, flux * share);
-                        if (validDir)
-                            pureGiAtomicAddSigned4(gScreenGiDirFlux, cLin[k] * 16u, float4(wi * (fLum * share), fLum * share));
+                        // Complementary partition on the last edge only. Sheets retain their full contribution.
+                        if (hasReceiverSample)
+                        {
+                            uint2 dst=uint2(cLin[k]%giDim.x,cLin[k]/giDim.x);
+                            float projected=gScreenGiPosArea[dst].w*float(giDim.x*giDim.y)*saturate(dot(gScreenGiNormInst[dst].xyz,wi));
+                            float term=projected*0.3183098861837907f;
+                            share*=term/max(edgeLengthSq+term,1e-16f);
+                        }
+                        giRecord(cLin[k],flux,wi,share);
                     }
                 }
             }

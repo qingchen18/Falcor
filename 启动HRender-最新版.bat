@@ -1,5 +1,5 @@
 @echo off
 setlocal
-rem Latest: SS-LPM (Bilateral Scale-Space Line Pyramid) + Planar Global Native Atomics, with live GUI algorithm switcher.
-call "%~dp0tools\start-hrender.bat" -Estimate NearField -Transport Consistent -AdaptiveGuide -SurfaceGlobal -CausticFootprint -ReferenceAlignment -WorldFootprint -EfficientWorld -ScaleSpaceLinePyramid %*
+rem SS-LPM Game GI with visible receiver connections. Use -Scene Default for the bundled water scene.
+call "%~dp0tools\start-hrender.bat" -GameGI %*
 exit /b %ERRORLEVEL%

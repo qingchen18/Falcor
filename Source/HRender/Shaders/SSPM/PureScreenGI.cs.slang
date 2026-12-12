@@ -1,7 +1,5 @@
-// Pure View-Driven Screen + Disoccluded Tangent-Sheet Multi-Bounce Indirect GI Reconstruction.
-// - Half-resolution, area-weighted a-trous filter with local support for thin receivers and an SH1 direction field.
-// - Shared SS-LPM 48-sheet Deterministic Planar Disoccluded Tangent-Sheet GI.
-// - Foliage Canopy Cluster Smooth Envelope Support.
+// SS-LPM projected area and directional photon quadrature.
+#define GI_NODES 4u
 
 #include "Utils/Math/MathConstants.slangh"
 
@@ -99,20 +97,33 @@ float3 pureGiReadFlux3(ByteAddressBuffer buf, uint cellIdx)
     return all(isfinite(v)) ? max(0.f, v) : 0.f;
 }
 
-float4 pureGiReadDirFlux4(ByteAddressBuffer buf, uint cellIdx)
+// The grid stores irradiance and area in RGBA32. The second field
+// stores mean direction and sqrt(sum of squared powers / total power).
+struct TravelSum
 {
-    uint4 bits = buf.Load4(cellIdx * 16u);
-    float4 v = asfloat(bits);
-    return all(isfinite(v)) ? v : 0.f;
+    float3 light;
+    float support;
+};
+void giGather(float w,float4 ir,float4 field,inout float4 fluxArea,inout TravelSum range)
+{
+    float a=w*ir.w;
+    float3 flux=a*ir.rgb;
+    fluxArea+=float4(flux,a);
+    float energy=pureGiLum(flux);
+    range.light+=energy*field.rgb;
+    range.support+=energy*field.a*field.a;
 }
-
-float2 pureGiSplitSumEnvBrdf(float roughness, float NoV)
+struct SurfaceLookup
 {
-    const float4 c0 = float4(-1.0f, -0.0275f, -0.572f, 0.022f);
-    const float4 c1 = float4(1.0f, 0.0425f, 1.04f, -0.04f);
-    float4 r = roughness * c0 + c1;
-    float a004 = min(r.x * r.x, exp2(-9.28f * NoV)) * r.x + r.y;
-    return clamp(float2(-1.04f, 1.04f) * a004 + r.zw, 0.0f, 1.0f);
+    float4 light;
+    float3 direction;
+};
+void giRead(float w,float4 ir,float4 field,inout SurfaceLookup sum)
+{
+    float a=w*ir.w;
+    float3 flux=a*ir.rgb;
+    sum.light+=float4(flux,a);
+    sum.direction+=field.rgb*pureGiLum(flux);
 }
 
 float pureGiPairWeight(float3 posP, float3 nP, uint instFlagP, float cellSideP, uint stepScale, float3 posQ, float3 nQ, uint instFlagQ)
@@ -269,23 +280,65 @@ void csResolveScreenGi(uint3 id : SV_DispatchThreadID)
     float3 selfE = pureGiReadFlux3(gScreenGiFluxIn, selfIdx) / effArea;
     if (!all(isfinite(selfE))) selfE = 0.f;
 
-    float4 dirF = pureGiReadDirFlux4(gScreenGiDirFluxIn, selfIdx);
-    float3 avgWi = (dirF.w > 1e-10f) ? clamp(dirF.xyz / dirF.w, -1.f, 1.f) : 0.f;
 
-    gScreenGiIrradOut[id.xy] = float4(max(0.f, selfE), effArea);
-    gScreenGiDirIrradOut[id.xy] = float4(avgWi, dirF.w > 1e-10f ? 1.f : 0.f);
+
+    uint4 data=gScreenGiDirFluxIn.Load4(16u*selfIdx);
+    float y=max(pureGiLum(selfE)*effArea,1e-25f);
+    float3 wi=pureGiLum(selfE)>0.f ? (asfloat(data.xyz)*(2.f/y)-1.f) : 0.f;
+    gScreenGiIrradOut[id.xy]=float4(selfE,effArea);
+    gScreenGiDirIrradOut[id.xy]=float4(wi,sqrt(max(0.f,asfloat(data.w)/y)));
 }
 
-// Interpolate flux and surface area together at every scale, including
-// the final half-to-full-resolution step. A partially supported cell is
-// not as reliable as a full one, and a dark cell carries no direction.
-void pureGiAccumulate(float w, float4 irrad, float4 dir, inout float4 fluxArea, inout float4 moment)
+// Statistical bandwidth choice after six dyadic tent passes.
+// An interior tent is 64 cells wide in radius. The central kernel mass
+// 1/64^2 bounds the second-moment estimate on a regular plane.
+// Area loss narrows the effective footprint at folds and silhouettes.
+void adaptiveBandwidth(uint2 id, float4 pa, float4 ni)
 {
-    float area = w * irrad.a;
-    float3 flux = area * irrad.rgb;
-    fluxArea += float4(flux, area);
-    if (dir.w > 0.f)
-        moment += float4(dir.xyz, 1.f) * pureGiLum(flux);
+    const int radius=64;
+    float4 center=gScreenGiIrradIn[id];
+    float4 cDir=gScreenGiDirIrradIn[id];
+    float4 total=0.f;
+    TravelSum info={};
+    float l2=0.f;
+    float shot=0.f;
+    [unroll] for (int j=-1;j<=1;j++)
+    {
+        [unroll] for(int i=-1;i<=1;i++)
+        {
+            int2 xy=int2(id)+int2(i,j)*radius;
+            if (any(xy<0)||any(xy>=int2(gGiDim))) continue;
+            float4 ir=gScreenGiIrradIn[xy];
+            if (!(ir.a>1e-16f)) continue;
+            float4 qa=gScreenGiPosArea[xy];
+            float4 ng=gScreenGiNormInst[xy];
+            if(asuint(ni.w)!=asuint(ng.w)) continue;
+            float edge=pureGiPairWeight(pa.xyz,ni.xyz,asuint(ni.w),sqrt(pa.w),radius,qa.xyz,ng.xyz,asuint(ng.w));
+            float w=((i==0)?2.f:1.f)*((j==0)?2.f:1.f)*edge;
+            float4 field=gScreenGiDirIrradIn[xy];
+            float y=pureGiLum(ir.rgb);
+            giGather(w,ir,field,total,info);
+            l2+=w*ir.a*y*y;
+            shot+=w*y*(field.a*field.a)*(1.f/4096.f);
+        }
+    }
+    if(total.a>1e-16f)
+    {
+        float mean=pureGiLum(total.rgb)/total.a;
+        float signal=max(0.f,(l2-shot)/total.a-mean*mean);
+        float variance=max(shot/total.a,pureGiLum(center.rgb)*cDir.a*cDir.a/(4096.f*center.a));
+        float retain=signal/max(signal+variance,1e-18f);
+        float rescale=(1.f-retain)*center.a/total.a;
+        total*=rescale;
+        info.light*=rescale;
+        info.support*=rescale;
+        giGather(retain,center,cDir,total,info);
+        float denom=max(pureGiLum(total.rgb),1e-25f);
+        center.rgb=total.rgb/center.a;
+        cDir=float4(info.light/denom,sqrt(max(info.support/denom,0.f)));
+    }
+    gScreenGiIrradOut[id]=center;
+    gScreenGiDirIrradOut[id]=cDir;
 }
 
 // Measure distance to the true image boundary before mirroring the primary
@@ -297,7 +350,7 @@ float pureGiBorderWeight(int2 q)
 }
 
 void pureGiNearby(float w, float3 posP, float3 nP, uint instP, float invRadiusSq, float matchedArea,
-    float3 posQ, float4 niQ, float4 qIrrad, float4 qDir, inout float4 nearFlux, inout float4 nearMoment)
+    float3 posQ, float4 niQ, float4 qIrrad, float4 qDir, inout float4 nearFlux, inout TravelSum nearMoment)
 {
     if ((asuint(niQ.w) & 0x80000000u) != 0u) return;
     // Tilted facets only share part of their incident hemisphere. Tighten
@@ -307,13 +360,15 @@ void pureGiNearby(float w, float3 posP, float3 nP, uint instP, float invRadiusSq
     float gap = dot(d, nP + niQ.xyz);
     float scale = asuint(niQ.w) == instP ? 1.f : 4.f;
     float radial = saturate(1.f - (dot(d, d) + gap * gap) * invRadiusSq * scale);
-    // Reorient the first-order lobe without amplifying grazing arrivals.
-    float projected = (1.f + dot(nP, qDir.xyz)) / max(1.f + dot(niQ.xyz, qDir.xyz), 1e-5f);
-    qIrrad.rgb *= saturate(projected);
+
+
+    // Carry the four coefficients in the respective local frames. An
+    // oblique tap contributes in proportion to its angular overlap.
+
     // Pair the two supported areas harmonically so that a large, oblique
     // cell cannot dominate a thin receiver by its projected area alone.
     float influence = matchedArea / max(matchedArea + qIrrad.a, 1e-16f);
-    pureGiAccumulate(w * angle * radial * influence, qIrrad, qDir, nearFlux, nearMoment);
+    giGather(w * angle * radial * influence, qIrrad, qDir, nearFlux, nearMoment);
 }
 
 [numthreads(8, 8, 1)]
@@ -328,6 +383,11 @@ void csAtrousScreenGi(uint3 id : SV_DispatchThreadID)
         return;
     }
 
+    if(gAtrousStep==3u)
+    {
+        adaptiveBandwidth(id.xy,pa,gScreenGiNormInst[id.xy]);
+        return;
+    }
     float3 posP = pa.xyz;
     float4 niP = gScreenGiNormInst[id.xy];
     float3 nP = niP.xyz;
@@ -341,8 +401,10 @@ void csAtrousScreenGi(uint3 id : SV_DispatchThreadID)
     float matchedArea = coarse ? gScreenGiIrradIn[id.xy].a : 0.f;
 
     static const float kw[3] = { 0.25f, 0.5f, 0.25f };
-    float4 fluxArea = 0.f, moment = 0.f;
-    float4 nearFlux = 0.f, nearMoment = 0.f;
+    float4 fluxArea=0.f;
+    TravelSum moment={};
+    float4 nearFlux = 0.f;
+    TravelSum nearMoment={};
 
     [unroll] for (int dy = -1; dy <= 1; ++dy)
     {
@@ -365,7 +427,7 @@ void csAtrousScreenGi(uint3 id : SV_DispatchThreadID)
             float wSpatial = kw[dx + 1] * kw[dy + 1];
             float wEdge = (dx == 0 && dy == 0) ? 1.f : pureGiPairWeight(posP, nP, instP, cellSideP, gAtrousStep, qa.xyz, niQ.xyz, asuint(niQ.w));
             float4 qDir = gScreenGiDirIrradIn[q];
-            pureGiAccumulate(wSpatial * wEdge, qIrrad, qDir, fluxArea, moment);
+            giGather(wSpatial * wEdge, qIrrad, qDir, fluxArea, moment);
             if (coarse && (dx != 0 || dy != 0))
                 pureGiNearby(0.5f * wSpatial * pureGiBorderWeight(tap), posP, nP, instP, invRadiusSq, matchedArea,
                     qa.xyz, niQ, qIrrad, qDir, nearFlux, nearMoment);
@@ -409,11 +471,15 @@ void csAtrousScreenGi(uint3 id : SV_DispatchThreadID)
         float trust = (own + 0.125f * nearby) / max(own + 0.5f * nearby, 1e-16f);
         float a = (1.f - smoothstep(0.f, centerWeight, support)) * coverage * trust;
         fluxArea.rgb = lerp(fluxArea.rgb, nearFlux.rgb * correction, a);
-        moment = lerp(moment, nearMoment * correction, a);
+
+        moment.light=lerp(moment.light,nearMoment.light*correction,a);
+        moment.support=lerp(moment.support,nearMoment.support*correction,a);
     }
-    gScreenGiIrradOut[id.xy] = float4(fluxArea.rgb / fluxArea.w, fluxArea.w);
-    float3 outWi = (moment.w > 1e-12f) ? clamp(moment.xyz / moment.w, -1.f, 1.f) : 0.f;
-    gScreenGiDirIrradOut[id.xy] = float4(outWi, moment.w > 1e-12f ? 1.f : 0.f);
+
+
+    float denom=max(pureGiLum(fluxArea.rgb),1e-25f);
+    gScreenGiIrradOut[id.xy]=float4(fluxArea.rgb/fluxArea.w,fluxArea.w);
+    gScreenGiDirIrradOut[id.xy]=float4(moment.light/denom,sqrt(max(moment.support/denom,0.f)));
 }
 
 [numthreads(8, 8, 1)]
@@ -502,7 +568,7 @@ bool pureGiSampleSheet(float3 posW, float3 normT, uint ownerT, out float3 sheetE
     return false;
 }
 
-float3 pureGiSampleScreen(float3 posW, float3 normT, uint instFlagT, bool isPrimary, out float3 avgWiOut, out float trustOut)
+float3 pureGiSampleScreen(float3 posW, float3 normT, uint instFlagT, bool isPrimary, out float4 avgWiOut, out float trustOut)
 {
     avgWiOut = 0.f;
     trustOut = 0.f;
@@ -521,7 +587,7 @@ float3 pureGiSampleScreen(float3 posW, float3 normT, uint instFlagT, bool isPrim
     int2 b = int2(floor(g));
     float2 f = clamp(g - float2(b), 0.f, 1.f);
 
-    float4 fluxArea = 0.f, moment = 0.f;
+    SurfaceLookup sum={};
     float matchWeight = 0.f;
     [unroll] for (uint k = 0u; k < 4u; ++k)
     {
@@ -535,13 +601,13 @@ float3 pureGiSampleScreen(float3 posW, float3 normT, uint instFlagT, bool isPrim
             float wEdge = pureGiPairWeight(posW, normT, instFlagT, refRadius, 1u, qa.xyz, niQ.xyz, asuint(niQ.w));
             if (wEdge > 0.05f)
             {
-                pureGiAccumulate(wBilin * wEdge, qIr, gScreenGiDirIrradIn[q], fluxArea, moment);
+                giRead(wBilin * wEdge, qIr, gScreenGiDirIrradIn[q], sum);
                 matchWeight += wBilin * saturate(wEdge * 1.5f);
             }
         }
     }
 
-    if (fluxArea.w <= 1e-16f)
+    if (sum.light.w <= 1e-16f)
     {
         int2 c = clamp(int2(uv * float2(gGiDim)), int2(0), int2(gGiDim) - 1);
         [unroll] for (int dy = -1; dy <= 1; ++dy)
@@ -557,7 +623,7 @@ float3 pureGiSampleScreen(float3 posW, float3 normT, uint instFlagT, bool isPrim
                     float wEdge = pureGiPairWeight(posW, normT, instFlagT, refRadius * 1.6f, 2u, qa.xyz, niQ.xyz, asuint(niQ.w));
                     if (wEdge > 0.05f)
                     {
-                        pureGiAccumulate(wEdge, qIr, gScreenGiDirIrradIn[q], fluxArea, moment);
+                        giRead(wEdge, qIr, gScreenGiDirIrradIn[q], sum);
                         matchWeight = max(matchWeight, 0.5f * wEdge);
                     }
                 }
@@ -565,10 +631,12 @@ float3 pureGiSampleScreen(float3 posW, float3 normT, uint instFlagT, bool isPrim
         }
     }
 
-    if (fluxArea.w <= 1e-16f) return 0.f;
-    if (moment.w > 1e-12f) avgWiOut = moment.xyz / moment.w;
-    trustOut = saturate(matchWeight);
-    return max(0.f, fluxArea.rgb / fluxArea.w);
+
+    if (sum.light.w<=1e-16f) return 0.f;
+    trustOut=saturate(matchWeight);
+
+    avgWiOut=float4(sum.direction/max(pureGiLum(sum.light.rgb),1e-25f),1.f);
+    return max(0.f,sum.light.rgb/sum.light.w);
 }
 
 // Smooth local room ambient fallback ONLY for curved/non-sheet disoccluded objects behind glass or 1/2-res silhouette cracks (prevents 0.0 black holes)
@@ -601,7 +669,57 @@ float3 pureGiSampleAmbientFallback(float3 posW, float3 normT)
     return (wSum > 1e-6f) ? max(0.f, sumE / wSum) : 0.f;
 }
 
-float3 pureGiResolvePoint(float3 posW, float3 normT, uint2 surfT, bool isPrimary, out float3 avgWiOut)
+// Fit nonnegative incident radiance L(w)=a*(1+b.w) over the
+// geometric hemisphere. Under cosine sampling E[w_t] = b_t/4.
+// Integrate max(0,Ns.w) over the intersection of the two hemispheres.
+float normalResponse(float3 ng, float3 ns, float3 b)
+{
+    float c=clamp(dot(ns,ng),-1.f,1.f);
+    return max(0.f,0.5f*(1.f+c)+(2.f/3.f)*(1.f-acos(c)*M_1_PI)*dot(b,ns));
+}
+
+// Falcor Frostbite diffuse integrated over an incident lobe 1+b.w.
+// u=Ns.w, d=fd90-1=a+c*u+r*dot(V_t,w_t). The cosine-weighted
+// moments E[u^i*(1-u)^5] are 2*Beta(i+2,6), i=0,1,2,3.
+// Geometric horizon clipping is handled separately by normalResponse.
+float integratedFrostbite(float r, float nv, float z)
+{
+    float a=1.5f*r-1.f, c=r*nv;
+    float p=1.f-nv, x=p*p*p*p*p;
+    const float m0=1.f/21.f, m1=1.f/84.f, m2=1.f/252.f, m3=1.f/630.f;
+    float d=a+(2.f/3.f)*c+.25f*r*z;
+    float d5=a*m0+c*m1+.5f*r*z*(m0-m2);
+    float dd5=a*a*m0+2.f*a*c*m1+c*c*m2+.5f*r*r*(1.f-nv*nv)*(m0-m2)
+              +r*z*(a*(m0-m2)+c*(m1-m3));
+    return lerp(1.f,1.f/1.51f,r)*(1.f+x*d+d5+x*dd5);
+}
+
+// The shared V-buffer precombines diffuse and a split-sum specular term.
+// Undo that combination only for diffuse GI at a primary receiver.
+// This leaves the caustic buffer, direct light and separate reflection intact.
+float3 primaryResponse(uint2 pixel, float3 ng, float3 ns, float3 v, float3 meanWi, float rough)
+{
+    float nv=saturate(dot(ns,v));
+    if (nv<=0.f) return 0.f;
+    float3 b=4.f*(meanWi-dot(meanWi,ng)*ng);
+    b*=rsqrt(max(1.f,dot(b,b)));
+    float h=normalResponse(ng,ns,b);
+    float4 mat=gCompactMat[pixel];
+    float3 kd=mat.xyz;
+    if (!any(kd>0.f) || !all(isfinite(kd))) return h;
+    float3 f0=float3(asuint(mat.w)&255u,(asuint(mat.w)>>8u)&255u,(asuint(mat.w)>>16u)&255u)/255.f;
+    // Reproduce evalSplitSumEnvBrdf in VBufferPM.rt.slang.
+    float4 t=float4(-1.f,-.0275f,-.572f,.022f)*rough+float4(1.f,.0425f,1.04f,-.04f);
+    float a004=min(t.x*t.x,exp2(-9.28f*nv))*t.x+t.y;
+    float2 ab=saturate(float2(-1.04f,1.04f)*a004+t.zw);
+    float edge=saturate(50.f*max(f0.x,max(f0.y,f0.z)));
+    float3 ks=saturate(f0*ab.x+edge*ab.y);
+    float3 encoded=kd*(1.f-ks)+ks;
+    float diff=integratedFrostbite(rough,nv,dot(b,v-ns*nv));
+    return h*(kd*diff+ks)/max(encoded,1e-10f);
+}
+
+float3 pureGiResolvePoint(float3 posW, float3 normT, uint2 surfT, bool isPrimary, out float4 avgWiOut)
 {
     avgWiOut = 0.f;
     uint ownerT = surfT.x;
@@ -657,7 +775,7 @@ void csUpsamplePureGi(uint3 id : SV_DispatchThreadID)
     {
         float4 rPos = gReflPos[id.xy];
         float4 rNorm = gReflNorm[id.xy];
-        float3 dummyWi;
+        float4 dummyWi;
         if (rPos.w > 0.5f && rNorm.w > 0.f && all(isfinite(rPos.xyz)) && all(isfinite(rNorm.xyz)))
             gReflIndirectOut[id.xy] = float4(pureGiResolvePoint(rPos.xyz, normalize(rNorm.xyz), gReflSurf[id.xy], false, dummyWi), 1.f);
         else
@@ -698,69 +816,15 @@ void csUpsamplePureGi(uint3 id : SV_DispatchThreadID)
     bool isFoliage = (surf2.y & 0x80000000u) != 0u;
     bool isPrimary = gCameraPath[id.xy].x < 1.5f;
     float3 geoN = normalize(norm4.xyz);
-    float3 avgWi = 0.f;
-    float3 irrad = pureGiResolvePoint(pos4.xyz, geoN, surf2, isPrimary, avgWi);
+    float4 angles=0.f;
+    float3 irrad = pureGiResolvePoint(pos4.xyz, geoN, surf2, isPrimary, angles);
 
-    // Spherical-Gaussian (vMF / SH1) directional photon reconstruction:
-    // Evaluates both normal-map diffuse relief and view-dependent GGX glossy convolution directly from the
-    // forward-photon first-order directional moment avgWi (zero backward rays, exact hemispherical energy conservation,
-    // and reduces identically to 1.0 when avgWi -> 0 or on flat Lambertian surfaces such as Waterbox).
-    if (isPrimary && !isFoliage && any(irrad > 1e-5f))
+    if (isPrimary && angles.w>0.f && !isFoliage)
     {
-        float4 sn4 = gShadingNorm[id.xy];
-        float3 shadeN = sn4.xyz;
-        float roughness = saturate(sn4.w);
-        float sLen = length(shadeN);
-        float wiLen = min(length(avgWi), 0.94f);
-        if (sLen > 0.5f && wiLen > 0.05f && all(isfinite(shadeN)))
-        {
-            shadeN /= sLen;
-            float3 wiDir = avgWi / max(length(avgWi), 1e-5f);
-            float dirality = saturate(wiLen * 1.25f);
-            float shShade = max(0.10f, 0.5f + 0.5f * dirality * dot(shadeN, wiDir));
-            float shGeo   = max(0.22f, 0.5f + 0.5f * dirality * dot(geoN,   wiDir));
-            float gammaDiff = clamp(shShade / shGeo, 0.42f, 1.65f);
-
-            float gammaTotal = gammaDiff;
-            float4 mat4 = gCompactMat[id.xy];
-            uint packedF0 = asuint(mat4.w);
-            if (packedF0 != 0u)
-            {
-                float3 specF0 = float3(packedF0 & 0xFFu, (packedF0 >> 8u) & 0xFFu, (packedF0 >> 16u) & 0xFFu) * (1.f / 255.f);
-                if (any(specF0 > 1e-3f))
-                {
-                    float3 V = gViewWorld[id.xy].xyz;
-                    float vLen = length(V);
-                    V = vLen > 1e-6f ? (V / vLen) : normalize(gCameraPos - pos4.xyz);
-                    float NoV = saturate(dot(shadeN, V));
-                    float2 ab = pureGiSplitSumEnvBrdf(roughness, NoV);
-                    float f90 = saturate(50.0f * max(specF0.r, max(specF0.g, specF0.b)));
-                    float3 rSpec = saturate(specF0 * ab.x + f90 * ab.y);
-                    float3 diffPart = max(0.f, mat4.xyz) * (1.f - rSpec);
-                    float specLum = pureGiLum(rSpec);
-                    float totLum  = pureGiLum(diffPart) + specLum;
-                    float specShare = (totLum > 1e-5f) ? saturate(specLum / totLum) : 0.f;
-
-                    if (specShare > 1e-3f)
-                    {
-                        // Banerjee vMF concentration lambdaP convolved with Wang et al. Spherical Gaussian GGX lobe lambdaS:
-                        // Unit-hemisphere normalized gain: int_0^1 (lambdaEff / (1 - exp(-lambdaEff))) * exp(lambdaEff*(c - 1)) dc == 1
-                        float lambdaP = (wiLen * (3.f - wiLen * wiLen)) / max(0.08f, 1.f - wiLen * wiLen);
-                        float alpha = max(0.04f, roughness * roughness);
-                        float lambdaS = 2.f / max(0.01f, alpha * alpha * max(4.f * NoV, 0.35f));
-                        float lambdaEff = min((lambdaP * lambdaS) / max(1e-4f, lambdaP + lambdaS), 8.0f);
-                        float3 reflDir = reflect(-V, shadeN);
-                        float alignR = saturate(dot(reflDir, wiDir));
-                        float gammaSpec = (lambdaEff > 1e-3f)
-                            ? ((lambdaEff / max(1e-5f, 1.f - exp(-lambdaEff))) * exp(lambdaEff * (alignR - 1.f)))
-                            : 1.f;
-                        gammaTotal = lerp(gammaDiff, clamp(gammaSpec, 0.25f, 3.2f), specShare);
-                    }
-                }
-            }
-            irrad *= gammaTotal;
-        }
+        float4 surface=gShadingNorm[id.xy];
+        float3 v=gViewWorld[id.xy].xyz;
+        if (dot(surface.xyz,surface.xyz)>0.5f && all(isfinite(surface)) && dot(v,v)>1e-10f)
+            irrad*=primaryResponse(id.xy, geoN, normalize(surface.xyz), normalize(v), angles.xyz, saturate(surface.w));
     }
-
-    gPureIndirectOut[id.xy] = float4(irrad, 1.f);
+    gPureIndirectOut[id.xy]=float4(irrad,1.f);
 }

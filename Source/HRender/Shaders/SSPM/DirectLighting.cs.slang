@@ -243,8 +243,6 @@ bool loadFastPbrSurface(uint2 pixel, out FastPbrSurface s)
 
     float4 sn4 = gShadingNormRough[pixel];
     s.N = (dot(sn4.xyz, sn4.xyz) > 1e-8f && all(isfinite(sn4.xyz))) ? normalize(sn4.xyz) : s.geoN;
-    if (dot(s.N, s.V) < 0.f && dot(s.geoN, s.V) >= 0.f)
-        s.N = normalize(s.N - 2.f * min(0.f, dot(s.N, s.V)) * s.V);
     s.roughness = saturate(isfinite(sn4.w) ? sn4.w : 0.5f);
 
     float4 mat4 = gCompactMat[pixel];
@@ -980,10 +978,29 @@ void csInitialAndTemporalDI(uint3 id : SV_DispatchThreadID)
 
     // 1B. Sky EnvMap Proposals
 #if HRENDER_USE_ENVMAP_SAMPLER
-    [loop] for (uint me = 0u; me < M_env; ++me)
+    const bool useCosine=isPrimary && !s.isFoliage && !useBsdfMis;
+    [loop] for (uint me = 0u; me < M_env+uint(useCosine); ++me)
     {
         EnvMapSample els;
-        if (gEnvMapSampler.sample(sampleNext2D(sg), els) && els.pdf > 1e-7f && dot(els.dir, s.geoN) > 0.f)
+        bool valid;
+        if (me < M_env)
+        {
+            valid = gEnvMapSampler.sample(sampleNext2D(sg), els) && els.pdf > 1e-7f;
+        }
+        else
+        {
+            // Randomly shifted 4x4 strata. Share the shift but not the direction.
+            UniformSampleGenerator rotation = UniformSampleGenerator(id.xy >> 2u,gFrameSeed^0x1bc776f5u);
+            float2 xi=frac(float2(id.xy & 3u)*.25f+sampleNext2D(rotation));
+            float3 n=s.geoN;
+            float3 t=normalize(cross(abs(n.y)<.9f?float3(0,1,0):float3(1,0,0),n));
+            float angle=M_2PI*xi.x;
+            els.dir=sqrt(1.f-xi.y)*n+sqrt(xi.y)*(cos(angle)*t+sin(angle)*cross(n,t));
+            els.pdf=gEnvMapSampler.evalPdf(els.dir);
+            els.Le=gScene.envMap.eval(els.dir);
+            valid=true;
+        }
+        if (valid && dot(els.dir, s.geoN) > 0.f)
         {
             float3 fCos = evalFastPbrBrdfCos(s, els.dir);
             float3 contrib = fCos * els.Le;
@@ -991,7 +1008,8 @@ void csInitialAndTemporalDI(uint3 id : SV_DispatchThreadID)
             if (pHat > 1e-20f && all(isfinite(contrib)))
             {
                 float bsdfPdf = useBsdfMis ? evalFastGgxPdf(s, els.dir) : 0.f;
-                float denom = float(M_env) * els.pdf + bsdfPdf;
+                float cosinePdf=useCosine?max(0.f,dot(s.geoN,els.dir))*M_1_PI:0.f;
+                float denom = float(M_env)*els.pdf + bsdfPdf + cosinePdf;
                 float wi = denom > 1e-12f ? (pHat / denom) : 0.f;
                 if (wi > 0.f && isfinite(wi))
                 {
