@@ -58,16 +58,18 @@ if ($GameGI) {
     }
     if (!$PSBoundParameters.ContainsKey('PhotonCount')) { $PhotonCount = 650000 }
     if (!$PSBoundParameters.ContainsKey('MaxBounces')) { $MaxBounces = 8 }
-    if (!$FrameLimit) { $FrameLimit = if ($Headless) { 8 } else { [int]::MaxValue } }
+    # Keep the interactive batch duration separate from the validated CLI limit.
+    # A camera cut requires a positive frame count even in the interactive viewer.
+    $jobFrames = if ($FrameLimit -gt 0) { $FrameLimit } elseif ($Headless) { 8 } else { [int]::MaxValue }
     $job = @{
-        name = $Scene; renderer = 'sspm-gi'; frames = $FrameLimit; seed = 1337
+        name = $Scene; renderer = 'sspm-gi'; frames = $jobFrames; seed = 1337
         photonCount = $PhotonCount; photonMaxBounces = $MaxBounces; giRisCandidates = 8
         tonemap = $true; cutawayCamera = [bool]$CutawayCamera
     }
     if ($poses.ContainsKey($Scene)) {
         $job.scene = $exterior
         $job.cameraFocalLength = 35
-        $job.cameraCut = $poses[$Scene] + @{frame = [Math]::Min(3, $FrameLimit)}
+        $job.cameraCut = $poses[$Scene] + @{frame = [Math]::Min(3, $jobFrames)}
     } elseif ($Scene -eq 'Interior') {
         $job.scene = [IO.Path]::Combine($bistro, 'BistroInterior_Wine.pyscene')
     } elseif ($Scene -eq 'Default') {
