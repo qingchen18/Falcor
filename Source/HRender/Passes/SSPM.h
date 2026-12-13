@@ -189,7 +189,7 @@ private:
     Falcor::ref<Falcor::ComputePass> mpSplat;
     Falcor::ref<Falcor::ComputePass> mpIndirectHorizontal;
     Falcor::ref<Falcor::ComputePass> mpPost;
-    Falcor::ref<Falcor::ComputePass> mpDirectLighting, mpDirectSpatialShade, mpDirectFilterStoch;
+    Falcor::ref<Falcor::ComputePass> mpDirectLighting, mpDirectSpatialShade, mpDirectFilterStoch, mpDirectComposite;
     std::unique_ptr<Falcor::EnvMapSampler> mpEnvMapSampler;
     std::unique_ptr<Falcor::LightBVHSampler> mpEmissiveSampler;
     std::array<Falcor::ref<Falcor::Buffer>, 2> mpDiReservoirs;
@@ -202,6 +202,7 @@ private:
     uint32_t mDiWarmFrames = 0u;
     bool mDiHistoryValid = false;
     Falcor::ref<Falcor::GpuTimer> mpDirectTimer;
+    std::array<Falcor::ref<Falcor::GpuTimer>, 3> mDiSubTimers;
     bool mDirectLightEmissiveActive = false;
     bool mDirectLightEnvActive = false;
     Falcor::float3 mLastQuotaFocusPos = {0.f, 0.f, 0.f};
@@ -225,6 +226,7 @@ private:
     Falcor::ref<Falcor::Buffer> mpPhotonEmitters, mpPhotonEmitterCount, mpDenseBricksL456, mpFineBrickHash, mpVoxelHash, mpClusterKeys, mpClusterData, mpBakedClusters;
     Falcor::ref<Falcor::Buffer> mpCoarseL7Slots, mpCoarseL7Count;
     Falcor::ref<Falcor::GpuTimer> mpPureGiTimer;
+    std::array<Falcor::ref<Falcor::GpuTimer>, 5> mGiSubTimers;
     Falcor::uint2 mPureGiDim = {0, 0};
     uint32_t mStaticPhotonOrdinal = 0u;
     bool mCameraMovedThisFrame = false, mSceneDynamicThisFrame = false;

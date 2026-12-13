@@ -158,7 +158,7 @@ bool pureGiMatchFacetCell(float4 pa, float4 ni, float3 posW, float3 normW, uint 
 
     if (cellFoliage && cellInst == ((arrivalInst + 1u) & 0x00FFFFFFu))
     {
-        float folRange = max(3.0f * tileR, 0.09f);
+        float folRange = max(3.5f * tileR, 0.11f);
         return (dLen2 <= folRange * folRange) && (dot(normW, cNorm) >= 0.30f);
     }
 
@@ -182,9 +182,8 @@ void depositPureScreenGI(
 {
     if (!all(isfinite(flux)) || all(flux <= 0.f)) return;
 
-    // Exact VCM short-range merging complement: w_merge(r) = r0^2 / (r^2 + r0^2).
-    // Only paired short-range emitter bounces merge onto the tight 1/2-res screen grid;
-    // unpaired L-D-S-D specular-intervening bounces still accumulate into 64x64 world sheets below without single-cell screen spikes.
+    // Exact VCM short-range merging complement: w_merge(r) = r0^2 / (r^2 + r0^2) when paired with a 3D emitter parent;
+    // unpaired L-...-D-S+-D bounces accumulate smoothly into 64x64 disoccluded sheets without single-cell primary spikes.
     float partition = 0.f;
     if (hasEmitterParent)
     {

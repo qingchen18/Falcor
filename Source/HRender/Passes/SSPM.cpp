@@ -276,7 +276,9 @@ bool SSPM::initialize(RenderContext* context, const ResourceManager::SharedPtr& 
     for (auto& timer : mPhotonTimers) timer = GpuTimer::create(resources->getDevice());
     for (auto& timer : mBeamTimers) timer = GpuTimer::create(resources->getDevice());
     mpDirectTimer = GpuTimer::create(resources->getDevice());
+    for (auto& timer : mDiSubTimers) timer = GpuTimer::create(resources->getDevice());
     mpPureGiTimer = GpuTimer::create(resources->getDevice());
+    for (auto& timer : mGiSubTimers) timer = GpuTimer::create(resources->getDevice());
     context->clearUAV(mpCounters->getUAV().get(), uint4(0));
     Sampler::Desc sampler;
     sampler.setFilterMode(TextureFilteringMode::Linear, TextureFilteringMode::Linear, TextureFilteringMode::Point);
@@ -298,6 +300,7 @@ void SSPM::setScene(const ref<Scene>& scene)
     mpDirectLighting.reset();
     mpDirectSpatialShade.reset();
     mpDirectFilterStoch.reset();
+    mpDirectComposite.reset();
     mpEnvMapSampler.reset();
     mpEmissiveSampler.reset();
     mpBoundaryGeometryCache.reset();
@@ -375,21 +378,22 @@ void SSPM::updateSurfaceResources()
                                    (useDecoupledDirect && mSettings.fresnelReflection) ? -1 : 1);
     if (useDecoupledDirect)
     {
-        if (any(size != mDiReservoirDim) || !mpDiReservoirs[0] || !mpDiMidReservoirs || !mpDiPrevPosW[0] || !mpDiStochPing || !mpDiStochPong)
+        const uint2 diDim = uint2((size.x + 1u) / 2u, (size.y + 1u) / 2u);
+        if (any(diDim != mDiReservoirDim) || !mpDiReservoirs[0] || !mpDiMidReservoirs || !mpDiPrevPosW[0] || !mpDiStochPing || !mpDiStochPong)
         {
-            mDiReservoirDim = size;
+            mDiReservoirDim = diDim;
             mDiHistoryValid = false;
-            const uint32_t pxCount = size.x * size.y;
+            const uint32_t pxCount = diDim.x * diDim.y;
             auto device = mpResources->getDevice();
             const auto texFlags = ResourceBindFlags::ShaderResource | ResourceBindFlags::UnorderedAccess;
             for (uint32_t i = 0u; i < 2u; ++i)
             {
                 mpDiReservoirs[i]   = mpResources->createStructuredBuffer(32u, pxCount);
-                mpDiPrevPosW[i]     = device->createTexture2D(size.x, size.y, ResourceFormat::RGBA32Float, 1, 1, nullptr, texFlags);
-                mpDiPrevNormInst[i] = device->createTexture2D(size.x, size.y, ResourceFormat::RGBA32Float, 1, 1, nullptr, texFlags);
+                mpDiPrevPosW[i]     = device->createTexture2D(diDim.x, diDim.y, ResourceFormat::RGBA32Float, 1, 1, nullptr, texFlags);
+                mpDiPrevNormInst[i] = device->createTexture2D(diDim.x, diDim.y, ResourceFormat::RGBA32Float, 1, 1, nullptr, texFlags);
             }
-            mpDiStochPing     = device->createTexture2D(size.x, size.y, ResourceFormat::RGBA16Float, 1, 1, nullptr, texFlags);
-            mpDiStochPong     = device->createTexture2D(size.x, size.y, ResourceFormat::RGBA16Float, 1, 1, nullptr, texFlags);
+            mpDiStochPing     = device->createTexture2D(diDim.x, diDim.y, ResourceFormat::RGBA16Float, 1, 1, nullptr, texFlags);
+            mpDiStochPong     = device->createTexture2D(diDim.x, diDim.y, ResourceFormat::RGBA16Float, 1, 1, nullptr, texFlags);
             mpDiMidReservoirs = mpResources->createStructuredBuffer(32u, pxCount);
         }
     }
@@ -413,7 +417,7 @@ void SSPM::updateSurfaceResources()
                                    (usePureGi && mSettings.fresnelReflection) ? -1 : 1);
     if (usePureGi)
     {
-        const uint2 giDim = uint2((size.x + 2u) / 3u, (size.y + 2u) / 3u);
+        const uint2 giDim = uint2((size.x + 3u) / 4u, (size.y + 3u) / 4u);
         if (any(giDim != mPureGiDim) || !mpScreenGiPosArea || !mpScreenGiSecPosArea)
         {
             mPureGiDim = giDim;
@@ -444,13 +448,13 @@ void SSPM::updateSurfaceResources()
         {
             mpPhotonEmitters     = mpResources->createStructuredBuffer(32u, 1048576u);
             mpPhotonEmitterCount = mpResources->createBuffer(4u);
-            mpDenseBricksL456    = mpResources->createBuffer(1172u * 8u);
+            mpDenseBricksL456    = mpResources->createBuffer(9364u * 8u);
             mpFineBrickHash      = mpResources->createBuffer(262144u * 16u);
             mpVoxelHash          = mpResources->createBuffer(1048576u * 8u);
             mpClusterKeys        = mpResources->createBuffer(1048576u * 4u);
             mpClusterData        = mpResources->createBuffer(1048576u * 16u);
             mpBakedClusters      = mpResources->createStructuredBuffer(32u, 1048576u);
-            mpCoarseL7Slots      = mpResources->createStructuredBuffer(4u, 512u);
+            mpCoarseL7Slots      = mpResources->createStructuredBuffer(4u, 1024u);
             mpCoarseL7Count      = mpResources->createBuffer(4u);
         }
     }
@@ -841,6 +845,7 @@ void SSPM::createPrograms()
     mpDirectLighting.reset();
     mpDirectSpatialShade.reset();
     mpDirectFilterStoch.reset();
+    mpDirectComposite.reset();
     mpEnvMapSampler.reset();
     mDirectLightEnvActive = false;
     mDirectLightEmissiveActive = false;
@@ -868,11 +873,27 @@ void SSPM::createPrograms()
             }
         }
         if (!mDirectLightEmissiveActive) mpEmissiveSampler.reset();
+        const uint32_t initAnalyticCount = mpScene->useAnalyticLights() ? mpScene->getLightCount() : 0u;
+        bool initDetOnly = !mDirectLightEnvActive && !mDirectLightEmissiveActive && (initAnalyticCount <= 4u);
+        if (initDetOnly)
+        {
+            for (uint32_t i = 0u; i < initAnalyticCount; ++i)
+            {
+                const auto t = mpScene->getLight(i)->getType();
+                if (t != LightType::Point && t != LightType::Directional)
+                {
+                    initDetOnly = false;
+                    break;
+                }
+            }
+        }
+        mLastDeterministicDirect = initDetOnly;
         auto directDefines = mpScene->getSceneDefines();
         directDefines.add("PAD_RANDOM_NUMBERS", "0");
         directDefines.add("HRENDER_FRESNEL_REFLECTION", mSettings.fresnelReflection ? "1" : "0");
         directDefines.add("HRENDER_USE_ENVMAP_SAMPLER", mDirectLightEnvActive ? "1" : "0");
         directDefines.add("HRENDER_USE_EMISSIVE_SAMPLER", mDirectLightEmissiveActive ? "1" : "0");
+        directDefines.add("HRENDER_DETERMINISTIC_ANALYTIC_ONLY", initDetOnly ? "1" : "0");
         if (mDirectLightEmissiveActive && mpEmissiveSampler)
             directDefines.add(mpEmissiveSampler->getDefines());
         auto makeDiPass = [&](const char* entry)
@@ -885,8 +906,16 @@ void SSPM::createPrograms()
             return ComputePass::create(traceDevice, d, directDefines);
         };
         mpDirectLighting     = makeDiPass("csInitialAndTemporalDI");
-        mpDirectSpatialShade = makeDiPass("csSpatialReuseAndShadeDI");
-        mpDirectFilterStoch  = makeDiPass("csFilterStochasticDI");
+        mpDirectSpatialShade = initDetOnly ? nullptr : makeDiPass("csSpatialReuseAndShadeDI");
+        mpDirectComposite    = initDetOnly ? nullptr : makeDiPass("csCompositeFullResDI");
+        {
+            DefineList filterDefs;
+            filterDefs.add("HRENDER_DI_FILTER_ONLY", "1");
+            filterDefs.add("HRENDER_FRESNEL_REFLECTION", "0");
+            ProgramDesc df;
+            df.addShaderLibrary(std::string(kShaderRoot) + "DirectLighting.cs.slang").csEntry("csFilterStochasticDI").setShaderModel(ShaderModel::SM6_6);
+            mpDirectFilterStoch = ComputePass::create(traceDevice, df, filterDefs);
+        }
     }
 
     mpPureGiInit.reset(); mpPureGiBinEmitters.reset(); mpPureGiMipClusters.reset(); mpPureGiBakeClusters.reset();
@@ -2529,12 +2558,14 @@ void SSPM::splatPhotons(RenderContext* context)
 void SSPM::preparePureScreenGI(RenderContext* context)
 {
     if (!mpPureGiInit || !mpCausticScanline) return;
-    for (const auto& buf : {mpScreenGiFlux, mpScreenGiDirFlux, mpScreenGiSecFlux, mpScreenGiSecDirFlux, mpSheetGiFlux,
-                            mpPhotonEmitterCount, mpDenseBricksL456, mpFineBrickHash, mpVoxelHash, mpClusterKeys, mpClusterData, mpCoarseL7Count})
-    {
+    const std::initializer_list<ref<Buffer>> clearBufs = {
+        mpScreenGiFlux, mpScreenGiDirFlux, mpScreenGiSecFlux, mpScreenGiSecDirFlux, mpSheetGiFlux,
+        mpPhotonEmitterCount, mpDenseBricksL456, mpFineBrickHash, mpVoxelHash, mpClusterKeys, mpClusterData, mpCoarseL7Count
+    };
+    for (const auto& buf : clearBufs)
         context->clearUAV(buf->getUAV().get(), uint4(0u));
+    for (const auto& buf : clearBufs)
         context->uavBarrier(buf.get());
-    }
 
     const auto size = mpResources->getScreenSize();
     auto var = mpPureGiInit->getRootVar();
@@ -2604,6 +2635,7 @@ void SSPM::resolvePureScreenGI(RenderContext* context)
     };
 
     // 1. Bin current-frame forward photon bounce vertices into 7-level 3D Emitter Tree & pre-bake 32B clusters
+    if (mSettings.profile) mGiSubTimers[0]->begin();
     {
         auto v = mpPureGiBinEmitters->getRootVar();
         bindGiCB(v);
@@ -2614,7 +2646,8 @@ void SSPM::resolvePureScreenGI(RenderContext* context)
         v["gVoxelHashOut"] = mpVoxelHash;
         v["gClusterKeysOut"] = mpClusterKeys;
         v["gClusterDataOut"] = mpClusterData;
-        mpPureGiBinEmitters->execute(context, uint3(1048576u, 1u, 1u));
+        const uint32_t binThreads = std::min(1048576u, std::max(65536u, mSettings.photonCount * 2u));
+        mpPureGiBinEmitters->execute(context, uint3(binThreads, 1u, 1u));
         for (const auto& buf : {mpDenseBricksL456, mpFineBrickHash, mpVoxelHash, mpClusterKeys, mpClusterData})
             context->uavBarrier(buf.get());
 
@@ -2646,6 +2679,7 @@ void SSPM::resolvePureScreenGI(RenderContext* context)
         context->uavBarrier(mpCoarseL7Slots.get());
         context->uavBarrier(mpCoarseL7Count.get());
     }
+    if (mSettings.profile) { mGiSubTimers[0]->end(); mGiSubTimers[1]->begin(); }
 
     // 2a. Low-VGPR Multi-Scale Baked Emitter Tree Cut & Stratified Reservoir Selection
     {
@@ -2668,6 +2702,7 @@ void SSPM::resolvePureScreenGI(RenderContext* context)
         context->uavBarrier(mpGiResPick.get());
         context->uavBarrier(mpGiResWeight.get());
     }
+    if (mSettings.profile) { mGiSubTimers[1]->end(); mGiSubTimers[2]->begin(); }
 
     // 2b. Slim Single-RayQuery Visibility Trace + Short-Range VCM Merge
     {
@@ -2696,8 +2731,9 @@ void SSPM::resolvePureScreenGI(RenderContext* context)
         context->uavBarrier(mpScreenGiSecPing.get());
         context->uavBarrier(mpScreenGiSecDirPing.get());
     }
+    if (mSettings.profile) { mGiSubTimers[2]->end(); mGiSubTimers[3]->begin(); }
 
-    // 3. Hit-distance (hitT) guided 6-pass strict coplanar two-layer manifold filter (even pass count keeps output in Ping)
+    // 3. Hit-distance (hitT) guided 6-pass coplanar two-layer manifold filter (eliminates 1/4-res grid impulse spots; even pass count keeps output in Ping)
     constexpr uint32_t steps[] = {1u, 2u, 4u, 8u, 12u, 1u};
     for (uint32_t pass = 0u; pass < uint32_t(std::size(steps)); ++pass)
     {
@@ -2743,6 +2779,7 @@ void SSPM::resolvePureScreenGI(RenderContext* context)
         mpPureGiResolveSheets->execute(context, uint3(64u, 64u, 48u));
         context->uavBarrier(mpSheetGiIrrad.get());
     }
+    if (mSettings.profile) { mGiSubTimers[3]->end(); mGiSubTimers[4]->begin(); }
 
     // 5. Full-res dual-facet upsample + directional diffuse/metallic response + behind-glass 3D coarse baked-cluster query
     {
@@ -2789,7 +2826,7 @@ void SSPM::resolvePureScreenGI(RenderContext* context)
         if (reflInd) context->uavBarrier(reflInd.get());
     }
 
-    if (mSettings.profile) mpPureGiTimer->end();
+    if (mSettings.profile) { mGiSubTimers[4]->end(); mpPureGiTimer->end(); }
 }
 
 void SSPM::evaluateDirectLighting(RenderContext* context, bool sceneDynamic, bool hasAnyMotionUpdate)
@@ -2844,6 +2881,12 @@ void SSPM::evaluateDirectLighting(RenderContext* context, bool sceneDynamic, boo
         }
     }
 
+    if (deterministicOnly != mLastDeterministicDirect)
+    {
+        mSceneProgramsDirty = true;
+        mDiHistoryValid = false;
+        createPrograms();
+    }
     mLastDeterministicDirect = deterministicOnly;
     const uint32_t enableDirect = (mSettings.enableGlobal && mSettings.globalComponent != 2u) ? 1u : 0u;
     if (!mDiHistoryValid) mDiWarmFrames = 0u;
@@ -2888,6 +2931,7 @@ void SSPM::evaluateDirectLighting(RenderContext* context, bool sceneDynamic, boo
         if (mDirectLightEmissiveActive && mpEmissiveSampler && activeEmissiveTris > 0u)
             mpEmissiveSampler->bindShaderData(cb["gEmissiveSampler"]);
         cb["gScreenDim"] = size;
+        cb["gDiDim"] = mDiReservoirDim;
         cb["gFrameSeed"] = frameSeed;
         cb["gRisCandidates"] = std::max(1u, mSettings.directRisCandidates);
         cb["gEnableDirect"] = enableDirect;
@@ -2900,7 +2944,9 @@ void SSPM::evaluateDirectLighting(RenderContext* context, bool sceneDynamic, boo
         cb["gStaticHold"] = staticHold ? 1u : 0u;
         cb["gPixelWorldScale"] = pixelWorldScale;
         cb["gViewProj"] = mpResources->getFrameState().viewProjection;
-        var["gVBuffer"] = mpResources->getTexture("gVBuffer");
+        cb["gCameraPos"] = camData.posW;
+        if (deterministicOnly)
+            var["gVBuffer"] = mpResources->getTexture("gVBuffer");
         var["gPosW"] = mpResources->getTexture("gPosW");
         var["gViewWorld"] = mpResources->getTexture("gViewWorld");
         var["gShadingNormRough"] = mpResources->getTexture("SVGF_NormalW");
@@ -2908,7 +2954,7 @@ void SSPM::evaluateDirectLighting(RenderContext* context, bool sceneDynamic, boo
         var["gCameraPath"] = mpResources->getTexture("gPathInfo");
     };
 
-    if (deterministicOnly || !mpDirectSpatialShade || !mpDirectFilterStoch || !mpDiReservoirs[0] || !mpDiMidReservoirs || !mpDiPrevPosW[0] || !mpDiStochPing || !mpDiStochPong)
+    if (deterministicOnly || !mpDirectSpatialShade || !mpDirectFilterStoch || !mpDirectComposite || !mpDiReservoirs[0] || !mpDiMidReservoirs || !mpDiPrevPosW[0] || !mpDiStochPing || !mpDiStochPong)
     {
         auto v1 = mpDirectLighting->getRootVar();
         bindCommonDi(v1);
@@ -2926,7 +2972,8 @@ void SSPM::evaluateDirectLighting(RenderContext* context, bool sceneDynamic, boo
     }
     else
     {
-        // Pass 1: Disocclusion-Boosted Initial Canonical MIS + Surface-Validated Temporal Reservoir Reuse
+        // Pass 1 (1/2-res 960x540): Disocclusion-Boosted Initial Canonical MIS + Surface-Validated Temporal Reservoir Reuse
+        if (mSettings.profile) mDiSubTimers[0]->begin();
         {
             auto v1 = mpDirectLighting->getRootVar();
             bindCommonDi(v1);
@@ -2934,22 +2981,16 @@ void SSPM::evaluateDirectLighting(RenderContext* context, bool sceneDynamic, boo
             v1["gTerminalSurf"]     = mpResources->getTexture("sspmTerminalSurface");
             v1["gCameraPath"]       = mpResources->getTexture("gPathInfo");
             v1["gMVec"]             = mpResources->getTexture("gMVec");
-            v1["gPrevPosW"]         = diTemporalValid ? mpDiPrevPosW[diPrev] : mpResources->getTexture("gPosW");
-            v1["gPrevNormInst"]     = diTemporalValid ? mpDiPrevNormInst[diPrev] : mpResources->getTexture("sspmTerminalNormal");
+            v1["gPrevPosW"]         = diTemporalValid ? mpDiPrevPosW[diPrev] : mpDiPrevPosW[diCurr];
+            v1["gPrevNormInst"]     = diTemporalValid ? mpDiPrevNormInst[diPrev] : mpDiPrevNormInst[diCurr];
             v1["gPrevReservoirs"]   = mpDiReservoirs[diPrev];
             v1["gMidReservoirsOut"] = mpDiMidReservoirs;
-            v1["gDirectOut"]        = directTex;
-            if (mSettings.fresnelReflection)
-            {
-                v1["gReflPosW"]      = mpResources->getTexture("sspmReflPosW");
-                v1["gReflNormal"]    = mpResources->getTexture("sspmReflNormal");
-                v1["gReflDirectOut"] = reflDirectTex;
-            }
-            mpDirectLighting->execute(context, uint3(size, 1u));
+            mpDirectLighting->execute(context, uint3(mDiReservoirDim, 1u));
             context->uavBarrier(mpDiMidReservoirs.get());
         }
+        if (mSettings.profile) { mDiSubTimers[0]->end(); mDiSubTimers[1]->begin(); }
 
-        // Pass 2: Inward-Reflected Spatial Reservoir Reuse + Exact Rao-Blackwellized Multi-Reservoir Shading
+        // Pass 2 (1/2-res 960x540): Inward-Reflected Spatial Reservoir Reuse + Demodulated Stochastic Sky/Emissive Shading
         {
             auto v2 = mpDirectSpatialShade->getRootVar();
             bindCommonDi(v2);
@@ -2961,49 +3002,64 @@ void SSPM::evaluateDirectLighting(RenderContext* context, bool sceneDynamic, boo
             v2["gCurrPosOut"]        = mpDiPrevPosW[diCurr];
             v2["gCurrNormInstOut"]   = mpDiPrevNormInst[diCurr];
             v2["gStochDiOut"]        = mpDiStochPing;
-            v2["gDirectOut"]         = directTex;
-            if (mSettings.fresnelReflection)
-            {
-                v2["gReflPosW"]      = mpResources->getTexture("sspmReflPosW");
-                v2["gReflNormal"]    = mpResources->getTexture("sspmReflNormal");
-                v2["gReflDirectOut"] = reflDirectTex;
-            }
-            mpDirectSpatialShade->execute(context, uint3(size, 1u));
+            mpDirectSpatialShade->execute(context, uint3(mDiReservoirDim, 1u));
             context->uavBarrier(mpDiReservoirs[diCurr].get());
             context->uavBarrier(mpDiPrevPosW[diCurr].get());
             context->uavBarrier(mpDiPrevNormInst[diCurr].get());
             context->uavBarrier(mpDiStochPing.get());
-            context->uavBarrier(directTex.get());
-            if (reflDirectTex) context->uavBarrier(reflDirectTex.get());
         }
+        if (mSettings.profile) { mDiSubTimers[1]->end(); mDiSubTimers[2]->begin(); }
 
-        // Pass 3: 3-pass (steps = 1, 2, 4) Demodulated Coplanar Manifold Filter on Stochastic Sky/Emissive Direct + Crisp Sun Re-composition
+        // Pass 3 (1/2-res 960x540): 3-pass dyadic (steps = 1 -> 3 -> 8 half-res = 49x49 full-res) Demodulated Coplanar Manifold Filter
         {
+            const auto texPosW = mpResources->getTexture("gPosW");
+            const auto texTermNorm = mpResources->getTexture("sspmTerminalNormal");
+            const auto texTermSurf = mpResources->getTexture("sspmTerminalSurface");
             constexpr uint32_t kDiSteps[] = {1u, 2u, 4u};
             for (uint32_t fp = 0u; fp < 3u; ++fp)
             {
                 const bool even = (fp & 1u) == 0u;
-                const bool isFinal = (fp == 2u);
                 const auto& sIn  = even ? mpDiStochPing : mpDiStochPong;
                 const auto& sOut = even ? mpDiStochPong : mpDiStochPing;
 
                 auto vf = mpDirectFilterStoch->getRootVar();
-                bindCommonDi(vf);
-                vf["DirectLightingCB"]["gDiFilterStep"]  = kDiSteps[fp];
-                vf["DirectLightingCB"]["gDiFilterFinal"] = isFinal ? 1u : 0u;
-                vf["gTerminalNorm"] = mpResources->getTexture("sspmTerminalNormal");
-                vf["gTerminalSurf"] = mpResources->getTexture("sspmTerminalSurface");
+                auto fcb = vf["DirectLightingCB"];
+                fcb["gScreenDim"]       = size;
+                fcb["gDiDim"]           = mDiReservoirDim;
+                fcb["gEnableDirect"]    = enableDirect;
+                fcb["gPixelWorldScale"] = pixelWorldScale;
+                fcb["gCameraPos"]       = camData.posW;
+                fcb["gDiFilterStep"]    = kDiSteps[fp];
+                fcb["gDiFilterFinal"]   = 0u;
+                vf["gPosW"]         = texPosW;
+                vf["gTerminalNorm"] = texTermNorm;
+                vf["gTerminalSurf"] = texTermSurf;
                 vf["gStochDiIn"]    = sIn;
                 vf["gStochDiOut"]   = sOut;
-                vf["gDirectOut"]    = directTex;
-                mpDirectFilterStoch->execute(context, uint3(size, 1u));
-                if (isFinal)
-                    context->uavBarrier(directTex.get());
-                else
-                    context->uavBarrier(sOut.get());
+                mpDirectFilterStoch->execute(context, uint3(mDiReservoirDim, 1u));
+                context->uavBarrier(sOut.get());
             }
+
+            // Pass 4 (Full-res 1920x1080): Exact Per-Pixel Sun Shadow + Normal-Mapped GGX/Frostbite + Coplanar Bilateral Stochastic DI Upsample
+            auto vc = mpDirectComposite->getRootVar();
+            bindCommonDi(vc);
+            vc["gTerminalNorm"]    = texTermNorm;
+            vc["gTerminalSurf"]    = texTermSurf;
+            vc["gMidReservoirsIn"] = mpDiMidReservoirs;
+            vc["gStochDiIn"]       = mpDiStochPong;
+            vc["gDirectOut"]       = directTex;
+            if (mSettings.fresnelReflection)
+            {
+                vc["gReflPosW"]      = mpResources->getTexture("sspmReflPosW");
+                vc["gReflNormal"]    = mpResources->getTexture("sspmReflNormal");
+                vc["gReflDirectOut"] = reflDirectTex;
+            }
+            mpDirectComposite->execute(context, uint3(size, 1u));
+            context->uavBarrier(directTex.get());
+            if (reflDirectTex) context->uavBarrier(reflDirectTex.get());
             if (hasIndirectGi && pureIndTex) context->uavBarrier(pureIndTex.get());
         }
+        if (mSettings.profile) mDiSubTimers[2]->end();
         mDiHistoryValid = (enableDirect != 0u);
         if (mDiHistoryValid && mDiWarmFrames < 1000u) ++mDiWarmFrames;
     }
@@ -3287,8 +3343,16 @@ void SSPM::execute(RenderContext* context)
         mTimers[5]->end();
         for (auto& timer : mTimers) timer->resolve();
         for (auto& timer : mPhotonTimers) timer->resolve();
-        if (mSettings.gameMode && mSettings.decoupledDirect && mpDirectTimer) mpDirectTimer->resolve();
-        if (mSettings.gameMode && mSettings.pureScreenGI && mpPureGiTimer) mpPureGiTimer->resolve();
+        if (mSettings.gameMode && mSettings.decoupledDirect && mpDirectTimer)
+        {
+            mpDirectTimer->resolve();
+            for (auto& t : mDiSubTimers) if (t) t->resolve();
+        }
+        if (mSettings.gameMode && mSettings.pureScreenGI && mpPureGiTimer)
+        {
+            mpPureGiTimer->resolve();
+            for (auto& t : mGiSubTimers) if (t) t->resolve();
+        }
         if (mpCausticScanline) mpCausticScanline->resolveTimers();
         else if(mSettings.worldFootprint) for(auto& timer:mBeamTimers) timer->resolve();
         if(mpStructuredCaustics) mpStructuredCaustics->resolveTimers();
@@ -3709,9 +3773,21 @@ void SSPM::recordTimings()
     for (size_t i = 0; i < mTimers.size(); ++i)
         row[names[i]] = i < 3 && !mGeneratedThisFrame ? 0. : mTimers[i]->getElapsedTime();
     if (mSettings.gameMode && mSettings.decoupledDirect && mpDirectTimer)
+    {
         row["directLightingMs"] = mpDirectTimer->getElapsedTime();
+        row["diInitTempMs"] = mDiSubTimers[0]->getElapsedTime();
+        row["diSpatialMs"]  = mDiSubTimers[1]->getElapsedTime();
+        row["diFilterMs"]   = mDiSubTimers[2]->getElapsedTime();
+    }
     if (mSettings.gameMode && mSettings.pureScreenGI && mpPureGiTimer)
+    {
         row["pureScreenGiMs"] = mpPureGiTimer->getElapsedTime();
+        row["giBinMipBakeMs"] = mGiSubTimers[0]->getElapsedTime();
+        row["giSelectMs"]     = mGiSubTimers[1]->getElapsedTime();
+        row["giTraceMs"]      = mGiSubTimers[2]->getElapsedTime();
+        row["giAtrousMs"]     = mGiSubTimers[3]->getElapsedTime();
+        row["giUpsampleMs"]   = mGiSubTimers[4]->getElapsedTime();
+    }
     row["temporalMs"] = 0.0;
     if (mGeneratedThisFrame)
     {

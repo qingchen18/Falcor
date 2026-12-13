@@ -386,18 +386,22 @@ void VBufferPM::execute(RenderContext* context)
                 if (camMoved || dyn)
                 {
                     mStaticJitterCount = 0u;
-                    ++mJitterFrameIndex;
+                    jitterPx = float2(0.f);
+                    motionJitterActive = 0u;
                 }
-                else if (mStaticJitterCount < 5u)
+                else
                 {
-                    ++mStaticJitterCount;
-                    ++mJitterFrameIndex;
+                    if (mStaticJitterCount < 5u)
+                    {
+                        ++mStaticJitterCount;
+                        ++mJitterFrameIndex;
+                    }
+                    // Short 8-point Halton(2,3) sub-pixel anti-aliasing sequence (±0.36 px) integrated across the 5-frame static lock ramp,
+                    // avoiding 1-pixel foliage/molding/text shimmering during active camera motion while locking at RMS = 0.0 when stationary.
+                    const uint32_t idx = (mJitterFrameIndex % 8u) + 1u;
+                    jitterPx = (float2(halton(idx, 2u), halton(idx, 3u)) - 0.5f) * 0.72f;
+                    motionJitterActive = 1u;
                 }
-                // Short 8-point Halton(2,3) sub-pixel anti-aliasing sequence (±0.36 px), identical during motion
-                // and freezing after the 5-frame short window when static so steady frames lock at RMS = 0.0 without 256-frame morphing.
-                const uint32_t idx = (mJitterFrameIndex % 8u) + 1u;
-                jitterPx = (float2(halton(idx, 2u), halton(idx, 3u)) - 0.5f) * 0.72f;
-                motionJitterActive = 1u;
             }
         }
         cb["gCameraJitter"] = jitterPx;

@@ -790,7 +790,7 @@ void shadePhotonHit(inout RayData data, GeometryInstanceID instanceID, uint prim
 #if HRENDER_GENERAL_PBR
 #if HRENDER_RECEIVER_CONNECTION
     if (data.receiverDepth > 0u && independentReceiver &&
-        all(properties.specularTransmissionAlbedo <= 0.05f) && data.interiorList.isEmpty())
+        all(properties.specularTransmissionAlbedo <= 0.05f))
     {
         if (!recordPhotonEmitterVertex(
                 data.receiverFlux, vertex.posW, data.normal, sd.V,

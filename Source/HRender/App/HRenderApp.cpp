@@ -726,6 +726,29 @@ void HRenderApp::loadScene(const std::filesystem::path& path, bool fromPicker)
             return;
     }
 
+    if (fromPicker)
+    {
+        auto clearSceneCamOverrides = [](Options& opt)
+        {
+            opt.cameraFocalLength = 66.f;
+            opt.cameraFocalLengthExplicit = false;
+            opt.cameraPosOverride.reset();
+            opt.cameraTargetOverride.reset();
+            opt.cameraTargetY.reset();
+            opt.cameraTargetZ.reset();
+            opt.cameraOffsetX = 0.f;
+            opt.cameraOffsetZ = 0.f;
+            opt.cameraStepX = 0.f;
+            opt.cameraStepZ = 0.f;
+            opt.cameraStepYaw = 0.f;
+            opt.cameraMotionStart = 0;
+            opt.cameraMotionEnd = 0;
+        };
+        clearSceneCamOverrides(mOptions);
+        if (replacement) clearSceneCamOverrides(*replacement);
+        mBatchCameraCut.frame = 0;
+    }
+
     const auto& options = replacement ? *replacement : mOptions;
     // Import (using binary SceneCache for non-temporary assets) and validate before replacing the displayed scene or renderer.
     SceneBuilder::Flags buildFlags = SceneBuilder::Flags::Default;
@@ -2241,14 +2264,15 @@ void HRenderApp::onGuiRender(Gui* gui)
     if (mpScene && mLoadedScene.filename() == "BistroExterior.pyscene")
     {
         struct BistroPresetPose { const char* label; float3 pos; float3 target; float3 up; float focal; };
-        static const std::array<BistroPresetPose, 7> kBistroPoses = {{
-            {"1. Shop: Bookcase, Pillars & Gate (35mm)",       {10.814481f, 2.135926f, -43.372235f}, {11.663462f, 2.173274f, -42.845133f}, {-0.031792f, 0.999302f, -0.019601f}, 35.f},
-            {"2. Right: Wooden Cornice Bevel & C V TES (52mm)",{12.671600f, 3.157000f, -46.073700f}, {11.820843f, 3.284100f, -45.548898f}, { 0.000000f, 1.000000f,  0.000000f}, 52.f},
-            {"3. Left: Boulangerie Cyan Storefront (52mm)",    {12.671600f, 3.157000f, -46.073700f}, {12.358043f, 3.196100f, -45.124549f}, { 0.000000f, 1.000000f,  0.000000f}, 52.f},
-            {"4. Windows: Stone Facade & Shutters (35mm)",     {17.886580f, 2.940000f, -55.855990f}, {18.744886f, 2.940000f, -55.342852f}, { 0.000000f, 1.000000f,  0.000000f}, 35.f},
-            {"5. Side: Street Perspective & Doors (35mm)",     {22.005530f, 2.483871f, -66.150004f}, {22.163314f, 2.514335f, -65.163001f}, {-0.004819f, 0.999536f, -0.030081f}, 35.f},
-            {"6. Lintel: Carved Stone Brackets (35mm)",        {21.381000f, 5.672800f, -48.234600f}, {21.673300f, 5.903900f, -47.306600f}, { 0.000300f, 1.000000f,  0.000900f}, 35.f},
-            {"7. Tree: Street Canyon & Foliage (35mm)",        {12.671600f, 3.157000f, -46.073700f}, {12.039900f, 3.129100f, -45.299000f}, { 0.000600f, 1.000000f, -0.000700f}, 35.f},
+        const std::array<BistroPresetPose, 8> kBistroPoses = {{
+            {"1. Classic Street: Librairie, Cobblestone & Pine", mSceneInitialCamPos, mSceneInitialCamTarget, mSceneInitialCamUp, mSceneInitialCamFocal},
+            {"2. Shop: Bookcase, Pillars & Gate (35mm)",         {10.814481f, 2.135926f, -43.372235f}, {11.663462f, 2.173274f, -42.845133f}, {-0.031792f, 0.999302f, -0.019601f}, 35.f},
+            {"3. Right: Wooden Cornice Bevel & C V TES (52mm)",  {12.671600f, 3.157000f, -46.073700f}, {11.820843f, 3.284100f, -45.548898f}, { 0.000000f, 1.000000f,  0.000000f}, 52.f},
+            {"4. Left: Boulangerie Cyan Storefront (52mm)",      {12.671600f, 3.157000f, -46.073700f}, {12.358043f, 3.196100f, -45.124549f}, { 0.000000f, 1.000000f,  0.000000f}, 52.f},
+            {"5. Windows: Stone Facade & Shutters (35mm)",       {17.886580f, 2.940000f, -55.855990f}, {18.744886f, 2.940000f, -55.342852f}, { 0.000000f, 1.000000f,  0.000000f}, 35.f},
+            {"6. Side: Street Perspective & Doors (35mm)",       {22.005530f, 2.483871f, -66.150004f}, {22.163314f, 2.514335f, -65.163001f}, {-0.004819f, 0.999536f, -0.030081f}, 35.f},
+            {"7. Lintel: Carved Stone Brackets (35mm)",          {21.381000f, 5.672800f, -48.234600f}, {21.673300f, 5.903900f, -47.306600f}, { 0.000300f, 1.000000f,  0.000900f}, 35.f},
+            {"8. Tree: Street Canyon & Foliage (35mm)",          {12.671600f, 3.157000f, -46.073700f}, {12.039900f, 3.129100f, -45.299000f}, { 0.000600f, 1.000000f, -0.000700f}, 35.f},
         }};
         auto cam = mpScene->getCamera();
         uint32_t curView = 0u;
@@ -2266,16 +2290,18 @@ void HRenderApp::onGuiRender(Gui* gui)
             }
         }
         Gui::DropdownList viewList;
-        if (curView == 0u) viewList.push_back({0u, "Free Camera (WASD + Right Mouse)"});
+        viewList.push_back({0u, "Free Camera (WASD + Right Mouse)"});
         for (uint32_t i = 0u; i < uint32_t(kBistroPoses.size()); ++i)
             viewList.push_back({i + 1u, kBistroPoses[i].label});
-        if (window.dropdown("Bistro View", viewList, curView) && curView >= 1u && curView <= uint32_t(kBistroPoses.size()) && cam)
+        uint32_t pickedView = curView;
+        if (window.dropdown("Bistro View", viewList, pickedView) && pickedView >= 1u && pickedView <= uint32_t(kBistroPoses.size()) && cam)
         {
-            const auto& vp = kBistroPoses[curView - 1u];
+            const auto& vp = kBistroPoses[pickedView - 1u];
             cam->setPosition(vp.pos);
             cam->setTarget(vp.target);
             cam->setUpVector(vp.up);
             cam->setFocalLength(vp.focal);
+            mBatchCameraCut.frame = 0;
             if (mpVBuffer) mpVBuffer->resetTemporalState();
             if (mpSSPM) mpSSPM->resetEpisodeState(false);
             if (mpFalcorGraph) mpFalcorGraph->notifySceneUpdates(getDevice()->getRenderContext(), IScene::UpdateFlags::CameraSwitched);

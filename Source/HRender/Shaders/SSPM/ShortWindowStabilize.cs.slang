@@ -173,7 +173,7 @@ void main(uint3 id : SV_DispatchThreadID)
         return;
     }
 
-    bool shearOrCutout = isFoliage || isDynSurf || (mvecSpreadPx >= 0.65f);
+    bool shearOrCutout = isDynSurf || (mvecSpreadPx >= 0.65f);
     float4 mean = m1 * (1.f / 9.f);
     float4 variance = max(0.f, m2 * (1.f / 9.f) - mean * mean);
     float3 mu = mean.xyz;

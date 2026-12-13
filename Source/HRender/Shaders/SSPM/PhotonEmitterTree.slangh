@@ -6,22 +6,25 @@ static const uint kMaxPhotonEmitters    = 1048576u; // 2^20 (20-bit index in Gum
 static const uint kEmitterLevels        = 8u;       // L = 0..7 (h_L = h0 * 2^L)
 static const uint kVoxelHashSize        = 1048576u; // 2^20 disjoint per-level open-addressed voxel slots across L=0..6
 static const uint kClusterHashSize      = 1048576u; // 2^20 disjoint per-level active (voxel, face) cluster slots
+static const uint kDenseL7ClusterBase   = 1040384u; // [1040384..1041407] collision-free dense L=7 (8x2x8x8) slice
 static const uint kValidClusterSlotLimit= 1041408u; // [0..1040383] L=0..6 + [1040384..1041407] dense L=7 (< 2^20)
-static const uint kFineBrickHashSize    = 262144u;  // 2^18 disjoint per-level 4x4x4 occupancy bricks for L=0..3
-static const uint kMaxCoarseL7Clusters  = 512u;     // Max active L=7 (8x2x8x8) global scene clusters
+static const uint kFineBrickHashSize    = 262144u;  // Disjoint 4x4x4 occupancy bricks for L=0..3
+static const uint kMaxCoarseL7Clusters  = 1024u;    // Max active L=7 (8x2x8x8) global scene clusters (never drops low-power physical units)
 static const float kEmitterRadialKappa  = 1.00f;    // Continuous radial scale factor (partition of unity across L=0..7)
 
-// Dense 4x4x4 occupancy bricks for coarse levels L=4, 5, 6, 7:
+// Dense 4x4x4 occupancy bricks for coarse levels L=3, 4, 5, 6, 7 (74.9 KB total, 100% L2-resident):
 // At L=0: grid is 1024 x 256 x 1024 voxels -> 256 x 64 x 256 bricks.
-// At L=4: grid is 64 x 16 x 64 voxels     -> 16 x 4 x 16 = 1024 bricks (base 0).
-// At L=5: grid is 32 x 8 x 32 voxels      -> 8 x 2 x 8   = 128 bricks  (base 1024).
-// At L=6: grid is 16 x 4 x 16 voxels      -> 4 x 1 x 4   = 16 bricks   (base 1152).
-// At L=7: grid is 8 x 2 x 8 voxels        -> 2 x 1 x 2   = 4 bricks    (base 1168).
-static const uint kDenseBricksL4Base    = 0u;
-static const uint kDenseBricksL5Base    = 1024u;
-static const uint kDenseBricksL6Base    = 1152u;
-static const uint kDenseBricksL7Base    = 1168u;
-static const uint kDenseBricksTotal     = 1172u;
+// At L=3: grid is 128 x 32 x 128 voxels   -> 32 x 8 x 32  = 8192 bricks (base 0).
+// At L=4: grid is 64 x 16 x 64 voxels     -> 16 x 4 x 16  = 1024 bricks (base 8192).
+// At L=5: grid is 32 x 8 x 32 voxels      -> 8 x 2 x 8    = 128 bricks  (base 9216).
+// At L=6: grid is 16 x 4 x 16 voxels      -> 4 x 1 x 4    = 16 bricks   (base 9344).
+// At L=7: grid is 8 x 2 x 8 voxels        -> 2 x 1 x 2    = 4 bricks    (base 9360).
+static const uint kDenseBricksL3Base    = 0u;
+static const uint kDenseBricksL4Base    = 8192u;
+static const uint kDenseBricksL5Base    = 9216u;
+static const uint kDenseBricksL6Base    = 9344u;
+static const uint kDenseBricksL7Base    = 9360u;
+static const uint kDenseBricksTotal     = 9364u;
 
 // 32-byte cache-aligned forward photon bounce emitter record.
 struct PhotonEmitterVertex
@@ -187,7 +190,7 @@ uint emitterClusterLevelMask(uint level)
 
 uint emitterDenseL7ClusterSlot(uint3 c, uint face)
 {
-    return 1040384u + (((((c.z & 7u) * 2u + (c.y & 1u)) * 8u + (c.x & 7u)) * 8u) | (face & 7u));
+    return kDenseL7ClusterBase + (((((c.z & 7u) * 2u + (c.y & 1u)) * 8u + (c.x & 7u)) * 8u) | (face & 7u));
 }
 
 // Pack (c in [0..1023, 0..255, 0..1023], face in 0..7) into non-zero 32-bit key (level is implicit in slice).
@@ -198,8 +201,9 @@ uint emitterPackClusterKey(uint3 c, uint face)
 
 uint emitterDenseBrickIndex(uint level, uint3 b)
 {
-    if (level == 4u) return kDenseBricksL4Base + ((b.z * 4u + b.y) * 16u + b.x);
-    if (level == 5u) return kDenseBricksL5Base + ((b.z * 2u + b.y) * 8u + b.x);
+    if (level == 3u) return kDenseBricksL3Base + ((b.z * 8u  + b.y) * 32u + b.x);
+    if (level == 4u) return kDenseBricksL4Base + ((b.z * 4u  + b.y) * 16u + b.x);
+    if (level == 5u) return kDenseBricksL5Base + ((b.z * 2u  + b.y) * 8u  + b.x);
     if (level == 6u) return kDenseBricksL6Base + (b.z * 4u + b.x);
     return                  kDenseBricksL7Base + (b.z * 2u + b.x);
 }
