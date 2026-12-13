@@ -1,6 +1,9 @@
-// Pure View-Driven Screen + Disoccluded Tangent-Sheet Multi-Bounce Indirect GI Deposit (0 B World Lightmap).
+// Pure View-Driven Screen (Primary + Edge-Secondary Dual Facet) Short-Range VCM Merging
+// + World-Space Multi-Scale Forward Photon Emitter Recording (0 B Persistent World Lightmap).
 // Included inside Generate.rt.slang when HRENDER_PURE_SCREEN_GI == 1.
 #pragma once
+
+#include "PhotonEmitterTree.slangh"
 
 #if HRENDER_PURE_SCREEN_GI_NATIVE_ATOMIC
 #include "Utils/NVAPI.slangh"
@@ -25,11 +28,18 @@ struct PureGiSheetInfo
 
 Texture2D<float4> gScreenGiPosArea;
 Texture2D<float4> gScreenGiNormInst;
+Texture2D<float4> gScreenGiSecPosArea;
+Texture2D<float4> gScreenGiSecNormInst;
 RWByteAddressBuffer gScreenGiFlux;
 RWByteAddressBuffer gScreenGiDirFlux;
+RWByteAddressBuffer gScreenGiSecFlux;
+RWByteAddressBuffer gScreenGiSecDirFlux;
 StructuredBuffer<uint> gPureGiSheetControl;
 StructuredBuffer<PureGiSheetInfo> gPureGiSheets;
 RWByteAddressBuffer gSheetGiFlux;
+
+RWStructuredBuffer<PhotonEmitterVertex> gPhotonEmitters;
+RWByteAddressBuffer gPhotonEmitterCount;
 
 void pureGiAtomicAdd3(RWByteAddressBuffer buf, uint byteAddr, float3 val)
 {
@@ -52,129 +62,196 @@ void pureGiAtomicAdd3(RWByteAddressBuffer buf, uint byteAddr, float3 val)
     }
 }
 
-// Track luminance-weighted direction and power. The power statistic
-// counts an arrival once before the bilinear split, not as four arrivals.
-void giRecord(uint cell, float3 flux, float3 wi, float fraction)
+void giRecordToBuffers(RWByteAddressBuffer fluxBuf, RWByteAddressBuffer dirBuf, uint cell, float3 flux, float3 wi, float fraction)
 {
-    uint base=cell*16u;
-    float energy=dot(flux,float3(.2126f,.7152f,.0722f));
-    if (!(energy>0.f) || !(fraction>0.f) || !isfinite(energy)) return;
-    pureGiAtomicAdd3(gScreenGiFlux,cell*12u,flux*fraction);
-    float v=energy*fraction;
-    pureGiAtomicAdd3(gScreenGiDirFlux,base,saturate(.5f+.5f*wi)*v);
-    float s=energy*v;
+    uint base = cell * 16u;
+    float energy = dot(flux, float3(0.2126f, 0.7152f, 0.0722f));
+    if (!(energy > 0.f) || !(fraction > 0.f) || !isfinite(energy)) return;
+    pureGiAtomicAdd3(fluxBuf, cell * 12u, flux * fraction);
+    float v = energy * fraction;
+    pureGiAtomicAdd3(dirBuf, base, saturate(0.5f + 0.5f * wi) * v);
+    float s = energy * v;
     if (!isfinite(s)) return;
 #if HRENDER_PURE_SCREEN_GI_NATIVE_ATOMIC
-    gScreenGiDirFlux.InterlockedAddF32(base+12u,s);
+    dirBuf.InterlockedAddF32(base + 12u, s);
 #else
-    uint old=gScreenGiDirFlux.Load(base+12u),expected;
+    uint old = dirBuf.Load(base + 12u), expected;
     do
     {
-        expected=old;
-        gScreenGiDirFlux.InterlockedCompareExchange(base+12u,expected,asuint(asfloat(expected)+s),old);
-    } while(old!=expected);
+        expected = old;
+        dirBuf.InterlockedCompareExchange(base + 12u, expected, asuint(asfloat(expected) + s), old);
+    } while (old != expected);
 #endif
 }
 
-bool pureGiMatchScreenCell(int2 q, uint2 giDim, float3 posW, float3 normW, uint arrivalInst, out float dist2)
+// Record an eligible forward-photon bounce vertex into the current-frame 3D emitter buffer.
+bool recordPhotonEmitterVertex(
+    float3 arrivingFlux, float3 posW, float3 geoN, float3 incomingWi,
+    float3 shadeN, float3 kd, float3 kt, float3 f0, float roughness)
 {
-    dist2 = 1e30f;
-    if (any(q < 0) || any(q >= int2(giDim))) return false;
-    float4 pa = gScreenGiPosArea[q];
+    if (!all(isfinite(arrivingFlux)) || all(arrivingFlux <= 0.f) || !all(isfinite(posW)) || !all(isfinite(geoN)))
+        return false;
+
+    float3 sN = (dot(shadeN, shadeN) > 1e-8f && all(isfinite(shadeN))) ? normalize(shadeN) : geoN;
+    if (dot(sN, geoN) < 0.f) sN = -sN;
+
+    float cosWiG = abs(dot(incomingWi, geoN));
+    float cosWiS = abs(dot(incomingWi, sN));
+    float adjIn = (cosWiG > 1e-5f) ? min(cosWiS / cosWiG, 2.f) : 1.f;
+
+    float3 rSpec = 0.f;
+    bool isFoliageCard = any(kt > 1e-3f);
+    float rough = saturate(roughness);
+    if (!isFoliageCard && any(f0 > 1e-5f))
+    {
+        float NoV = saturate(dot(sN, incomingWi));
+        float4 t = float4(-1.f, -0.0275f, -0.572f, 0.022f) * rough + float4(1.f, 0.0425f, 1.04f, -0.04f);
+        float a004 = min(t.x * t.x, exp2(-9.28f * NoV)) * t.x + t.y;
+        float2 ab = saturate(float2(-1.04f, 1.04f) * a004 + t.zw);
+        float f90 = saturate(50.f * max(f0.x, max(f0.y, f0.z)));
+        rSpec = saturate(f0 * ab.x + f90 * ab.y);
+    }
+
+    static const float kInvPi = 0.3183098861837907f;
+    float3 scaledFlux = arrivingFlux * adjIn;
+    float3 psiDiff  = scaledFlux * (max(0.f, kd) * (1.f - rSpec)) * kInvPi;
+    float3 psiSpec  = scaledFlux * rSpec;
+    float3 psiTrans = scaledFlux * max(0.f, kt) * kInvPi;
+
+    float totalImportance = dot(psiDiff + psiTrans + psiSpec * kInvPi, float3(0.2126f, 0.7152f, 0.0722f));
+    if (!(totalImportance > 1e-9f) || !isfinite(totalImportance))
+        return false;
+
+    float3 reflDir = reflect(-incomingWi, sN);
+    if (dot(reflDir, geoN) <= 1e-3f)
+        reflDir = reflect(-incomingWi, geoN);
+
+    PhotonEmitterVertex ev;
+    ev.posW             = posW;
+    ev.packedGeoN       = emitterPackOctNorm16(geoN);
+    ev.diffPowerRgb9e5  = emitterPackRgb9e5(psiDiff);
+    ev.specPowerRgb9e5  = emitterPackRgb9e5(psiSpec);
+    ev.packedReflRough  = emitterPackReflRough(reflDir, rough);
+    ev.transPowerRgb9e5 = emitterPackRgb9e5(psiTrans);
+
+    uint first = 0u;
+    uint count = WaveActiveCountBits(true);
+    if (WaveIsFirstLane())
+        gPhotonEmitterCount.InterlockedAdd(0u, count, first);
+    uint slot = WaveReadLaneFirst(first) + WavePrefixCountBits(true);
+    if (slot < kMaxPhotonEmitters)
+        gPhotonEmitters[slot] = ev;
+    return true;
+}
+
+bool pureGiMatchFacetCell(float4 pa, float4 ni, float3 posW, float3 normW, uint arrivalInst)
+{
     if (!(pa.w > 0.f)) return false;
-    float4 ni = gScreenGiNormInst[q];
     float3 cNorm = ni.xyz;
     uint packedInst = asuint(ni.w);
     bool cellFoliage = (packedInst & 0x80000000u) != 0u;
-    uint cellInst = (packedInst & 0x7FFFFFFFu);
+    uint cellInst = (packedInst & 0x00FFFFFFu);
 
     float tileR = sqrt(max(pa.w, 1e-10f));
     float3 d = posW - pa.xyz;
     float dLen2 = dot(d, d);
 
-    if (cellFoliage && cellInst == (arrivalInst + 1u))
+    if (cellFoliage && cellInst == ((arrivalInst + 1u) & 0x00FFFFFFu))
     {
         float folRange = max(3.0f * tileR, 0.09f);
-        if (dLen2 > folRange * folRange || dot(normW, cNorm) < 0.30f) return false;
-        dist2 = dLen2;
-        return true;
+        return (dLen2 <= folRange * folRange) && (dot(normW, cNorm) >= 0.30f);
     }
 
+    // Strict normal match (>= 0.90) prevents cross-bevel photon contamination on grooves.
     float ndot = dot(normW, cNorm);
-    if (ndot < 0.65f) return false;
+    if (ndot < 0.90f) return false;
 
-    float maxRange = max(6.5f * tileR, 0.09f);
+    float maxRange = max(5.0f * tileR, 0.06f);
     if (dLen2 > maxRange * maxRange) return false;
 
     float dLen = sqrt(dLen2);
     float sinHalf = sqrt(max(0.f, 0.5f * (1.f - min(1.f, ndot))));
-    float planeErr = max(abs(dot(d, cNorm)), abs(dot(d, normW))) - 1.25f * dLen * sinHalf;
-    if (planeErr > max(1.8f * tileR, 0.015f)) return false;
-
-    dist2 = dLen2;
-    return true;
+    float planeErr = max(abs(dot(d, cNorm)), abs(dot(d, normW))) - 1.15f * dLen * sinHalf;
+    return planeErr <= max(1.5f * tileR, 0.012f);
 }
 
-void depositPureScreenGI(bool hasReceiverSample, float edgeLengthSq, uint arrivalInst, float3 posW, float3 normW, float3 incomingWi, float3 flux, uint2 giDim, float3 sceneCenter, float4x4 vpMat)
+void depositPureScreenGI(
+    bool hasEmitterParent, float edgeLengthSq, uint arrivalInst,
+    float3 posW, float3 normW, float3 incomingWi, float3 flux,
+    uint2 giDim, float3 sceneCenter, float3 camPos, float4x4 vpMat)
 {
     if (!all(isfinite(flux)) || all(flux <= 0.f)) return;
 
-    // 1. Primary 1/2-res Screen Receiver Grid deposit: 2x2 bilinear surface-matched flux-conserving splat
-    //    eliminates cell-boundary snapping and molding-edge photon dropouts during camera motion.
-    float4 proj = mul(vpMat, float4(posW, 1.f));
-    if (all(isfinite(proj)) && proj.w > 0.f)
+    // Exact VCM short-range merging complement: w_merge(r) = r0^2 / (r^2 + r0^2).
+    // Only paired short-range emitter bounces merge onto the tight 1/2-res screen grid;
+    // unpaired L-D-S-D specular-intervening bounces still accumulate into 64x64 world sheets below without single-cell screen spikes.
+    float partition = 0.f;
+    if (hasEmitterParent)
     {
-        float3 ndc = proj.xyz / proj.w;
-        float2 uv = ndc.xy * float2(0.5f, -0.5f) + 0.5f;
-        if (ndc.z >= 0.f && ndc.z <= 1.f && all(uv >= 0.f) && all(uv < 1.f))
+        float r0 = emitterVcmRadius(posW, camPos);
+        float r0Sq = r0 * r0;
+        partition = r0Sq / max(edgeLengthSq + r0Sq, 1e-16f);
+    }
+
+    // 1. Primary & Secondary Dual-Facet 1/2-res Screen Receiver Grid deposit (skip negligible far natural arrivals)
+    float3 partFlux = flux * partition;
+    if (partition > 5e-4f && any(partFlux > 1e-9f))
+    {
+        float4 proj = mul(vpMat, float4(posW, 1.f));
+        if (all(isfinite(proj)) && proj.w > 0.f)
         {
-            float2 g = uv * float2(giDim) - 0.5f;
-            int2 b = int2(floor(g));
-            float2 f = clamp(g - float2(b), 0.f, 1.f);
-            float wMatch[4] = { 0.f, 0.f, 0.f, 0.f };
-            uint  cLin[4]   = { 0u, 0u, 0u, 0u };
-            float wSum = 0.f;
-            [unroll] for (uint k = 0u; k < 4u; ++k)
+            float3 ndc = proj.xyz / proj.w;
+            float2 uv = ndc.xy * float2(0.5f, -0.5f) + 0.5f;
+            if (ndc.z >= 0.f && ndc.z <= 1.f && all(uv >= 0.f) && all(uv < 1.f))
             {
-                int2 q = b + int2(int(k & 1u), int(k >> 1u));
-                float d2 = 1e30f;
-                if (pureGiMatchScreenCell(q, giDim, posW, normW, arrivalInst, d2))
-                {
-                    float wk = ((k & 1u) ? f.x : (1.f - f.x)) * ((k & 2u) ? f.y : (1.f - f.y));
-                    wk = max(wk, 0.04f);
-                    wMatch[k] = wk;
-                    cLin[k] = uint(q.y) * giDim.x + uint(q.x);
-                    wSum += wk;
-                }
-            }
-            if (wSum > 1e-6f)
-            {
-                float invW = 1.f / wSum;
-                float fLum = 0.2126f * flux.r + 0.7152f * flux.g + 0.0722f * flux.b;
-                float wiLen = length(incomingWi);
-                bool validDir = (fLum > 1e-10f && wiLen > 1e-6f && all(isfinite(incomingWi)));
-                float3 wi = validDir ? (incomingWi / wiLen) : 0.f;
+                float2 g = uv * float2(giDim) - 0.5f;
+                int2 b = int2(floor(g));
+                float2 f = clamp(g - float2(b), 0.f, 1.f);
+                float wMatch[4]  = { 0.f, 0.f, 0.f, 0.f };
+                uint  cLin[4]    = { 0u, 0u, 0u, 0u };
+                bool  useSec[4]  = { false, false, false, false };
+                float wSum = 0.f;
                 [unroll] for (uint k = 0u; k < 4u; ++k)
                 {
-                    if (wMatch[k] > 0.f)
+                    int2 q = b + int2(int(k & 1u), int(k >> 1u));
+                    if (all(q >= 0) && all(q < int2(giDim)))
                     {
-                        float share = wMatch[k] * invW;
-                        // Complementary partition on the last edge only. Sheets retain their full contribution.
-                        if (hasReceiverSample)
+                        bool hitPri = pureGiMatchFacetCell(gScreenGiPosArea[q], gScreenGiNormInst[q], posW, normW, arrivalInst);
+                        bool hitSec = !hitPri && pureGiMatchFacetCell(gScreenGiSecPosArea[q], gScreenGiSecNormInst[q], posW, normW, arrivalInst);
+                        if (hitPri || hitSec)
                         {
-                            uint2 dst=uint2(cLin[k]%giDim.x,cLin[k]/giDim.x);
-                            float projected=gScreenGiPosArea[dst].w*float(giDim.x*giDim.y)*saturate(dot(gScreenGiNormInst[dst].xyz,wi));
-                            float term=projected*0.3183098861837907f;
-                            share*=term/max(edgeLengthSq+term,1e-16f);
+                            float wk = ((k & 1u) ? f.x : (1.f - f.x)) * ((k & 2u) ? f.y : (1.f - f.y));
+                            wMatch[k] = max(wk, 1e-3f);
+                            cLin[k]   = uint(q.y) * giDim.x + uint(q.x);
+                            useSec[k] = hitSec;
+                            wSum += wMatch[k];
                         }
-                        giRecord(cLin[k],flux,wi,share);
+                    }
+                }
+                if (wSum > 1e-6f)
+                {
+                    float invW = 1.f / wSum;
+                    float fLum = 0.2126f * partFlux.r + 0.7152f * partFlux.g + 0.0722f * partFlux.b;
+                    float wiLen = length(incomingWi);
+                    bool validDir = (fLum > 1e-10f && wiLen > 1e-6f && all(isfinite(incomingWi)));
+                    float3 wi = validDir ? (incomingWi / wiLen) : 0.f;
+                    [unroll] for (uint k = 0u; k < 4u; ++k)
+                    {
+                        if (wMatch[k] > 0.f)
+                        {
+                            float share = wMatch[k] * invW;
+                            if (useSec[k])
+                                giRecordToBuffers(gScreenGiSecFlux, gScreenGiSecDirFlux, cLin[k], partFlux, wi, share);
+                            else
+                                giRecordToBuffers(gScreenGiFlux, gScreenGiDirFlux, cLin[k], partFlux, wi, share);
+                        }
                     }
                 }
             }
         }
     }
 
-    // 2. Disoccluded World-Locked 64x64 Tangent-Sheet GI deposit (shared with SS-LPM sslpmSheets)
+    // 2. Disoccluded World-Locked 64x64 Tangent-Sheet GI deposit (retained as backup for unmapped sheets)
     uint ownerBit = 1u << (arrivalInst & 31u);
     if ((gPureGiSheetControl[1] & ownerBit) != 0u)
     {

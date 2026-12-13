@@ -1,0 +1,308 @@
+// Single-frame deterministic 3D multi-scale forward-photon emitter hierarchy.
+// Zero persistent cross-frame GI buffers; rebuilt every frame from current forward photons.
+#pragma once
+
+static const uint kMaxPhotonEmitters    = 1048576u; // 2^20 (20-bit index in Gumbel-Max rep slots)
+static const uint kEmitterLevels        = 8u;       // L = 0..7 (h_L = h0 * 2^L)
+static const uint kVoxelHashSize        = 1048576u; // 2^20 disjoint per-level open-addressed voxel slots across L=0..6
+static const uint kClusterHashSize      = 1048576u; // 2^20 disjoint per-level active (voxel, face) cluster slots
+static const uint kValidClusterSlotLimit= 1041408u; // [0..1040383] L=0..6 + [1040384..1041407] dense L=7 (< 2^20)
+static const uint kFineBrickHashSize    = 262144u;  // 2^18 disjoint per-level 4x4x4 occupancy bricks for L=0..3
+static const uint kMaxCoarseL7Clusters  = 512u;     // Max active L=7 (8x2x8x8) global scene clusters
+static const float kEmitterRadialKappa  = 1.00f;    // Continuous radial scale factor (partition of unity across L=0..7)
+
+// Dense 4x4x4 occupancy bricks for coarse levels L=4, 5, 6, 7:
+// At L=0: grid is 1024 x 256 x 1024 voxels -> 256 x 64 x 256 bricks.
+// At L=4: grid is 64 x 16 x 64 voxels     -> 16 x 4 x 16 = 1024 bricks (base 0).
+// At L=5: grid is 32 x 8 x 32 voxels      -> 8 x 2 x 8   = 128 bricks  (base 1024).
+// At L=6: grid is 16 x 4 x 16 voxels      -> 4 x 1 x 4   = 16 bricks   (base 1152).
+// At L=7: grid is 8 x 2 x 8 voxels        -> 2 x 1 x 2   = 4 bricks    (base 1168).
+static const uint kDenseBricksL4Base    = 0u;
+static const uint kDenseBricksL5Base    = 1024u;
+static const uint kDenseBricksL6Base    = 1152u;
+static const uint kDenseBricksL7Base    = 1168u;
+static const uint kDenseBricksTotal     = 1172u;
+
+// 32-byte cache-aligned forward photon bounce emitter record.
+struct PhotonEmitterVertex
+{
+    float3 posW;            // 12B: exact triangle surface point
+    uint   packedGeoN;      // 4B:  16x2 signed octahedral geometric normal (+faceN)
+    uint   diffPowerRgb9e5; // 4B:  front diffuse exitant intensity Psi_diff = Flux * kd*(1-rSpec)/pi (W/sr)
+    uint   specPowerRgb9e5; // 4B:  front glossy exitant power Psi_spec = Flux * rSpec (W)
+    uint   packedReflRough; // 4B:  12x2 signed octahedral mirror dir reflect(-wi, ns) + 8-bit roughness
+    uint   transPowerRgb9e5;// 4B:  back translucent exitant intensity Psi_trans = Flux * kt/pi (W/sr)
+};
+
+uint emitterPackOctNorm16(float3 n)
+{
+    n /= max(1e-8f, abs(n.x) + abs(n.y) + abs(n.z));
+    float2 oct = n.z >= 0.f ? n.xy : ((1.f - abs(n.yx)) * select(n.xy >= 0.f, float2(1.f), float2(-1.f)));
+    int2 q = clamp(int2(round(oct * 32767.f)), int2(-32767), int2(32767));
+    return (uint(q.x) & 0xFFFFu) | ((uint(q.y) & 0xFFFFu) << 16u);
+}
+
+float3 emitterUnpackOctNorm16(uint p)
+{
+    int qx = int(p << 16u) >> 16;
+    int qy = int(p) >> 16;
+    float2 f = clamp(float2(qx, qy) * (1.f / 32767.f), -1.f, 1.f);
+    float3 n = float3(f.x, f.y, 1.f - abs(f.x) - abs(f.y));
+    float t = saturate(-n.z);
+    n.xy += select(n.xy >= 0.f, float2(-t), float2(t));
+    return normalize(n);
+}
+
+uint emitterPackReflRough(float3 rDir, float roughness)
+{
+    rDir /= max(1e-8f, abs(rDir.x) + abs(rDir.y) + abs(rDir.z));
+    float2 oct = rDir.z >= 0.f ? rDir.xy : ((1.f - abs(rDir.yx)) * select(rDir.xy >= 0.f, float2(1.f), float2(-1.f)));
+    uint2 q = uint2(clamp(int2(round((oct * 0.5f + 0.5f) * 4095.f)), int2(0), int2(4095)));
+    uint r8 = uint(clamp(round(saturate(roughness) * 255.f), 0.f, 255.f));
+    return (q.x & 0xFFFu) | ((q.y & 0xFFFu) << 12u) | (r8 << 24u);
+}
+
+void emitterUnpackReflRough(uint p, out float3 rDir, out float roughness)
+{
+    float2 oct = (float2(p & 0xFFFu, (p >> 12u) & 0xFFFu) * (1.f / 4095.f)) * 2.f - 1.f;
+    float3 n = float3(oct.x, oct.y, 1.f - abs(oct.x) - abs(oct.y));
+    float t = saturate(-n.z);
+    n.xy += select(n.xy >= 0.f, float2(-t), float2(t));
+    rDir = normalize(n);
+    roughness = float(p >> 24u) * (1.f / 255.f);
+}
+
+// Shared RGB9E5 helpers (IEEE/DXGI shared-exponent unsigned HDR format, range [0, 65408]).
+uint emitterPackRgb9e5(float3 rgb)
+{
+    rgb = clamp(select(isfinite(rgb), rgb, float3(0.f)), float3(0.f), float3(65408.f));
+    float maxC = max(rgb.x, max(rgb.y, rgb.z));
+    if (maxC <= 1e-9f) return 0u;
+    int expShared = max(-15, int(floor(log2(maxC))) + 1);
+    float denom = exp2(float(expShared - 9));
+    uint maxM = uint(floor(maxC / denom + 0.5f));
+    if (maxM >= 512u)
+    {
+        ++expShared;
+        denom *= 2.f;
+    }
+    expShared = clamp(expShared, -15, 16);
+    uint3 m = min(uint3(floor(rgb / exp2(float(expShared - 9)) + 0.5f)), uint3(511u));
+    uint e = uint(expShared + 15);
+    return (m.x) | (m.y << 9u) | (m.z << 18u) | (e << 27u);
+}
+
+float3 emitterUnpackRgb9e5(uint p)
+{
+    if (p == 0u) return 0.f;
+    uint3 m = uint3(p & 0x1FFu, (p >> 9u) & 0x1FFu, (p >> 18u) & 0x1FFu);
+    int e = int(p >> 27u) - 15 - 9;
+    return float3(m) * exp2(float(e));
+}
+
+uint emitterDominantFace(float3 n)
+{
+    float3 a = abs(n);
+    if (a.x >= a.y && a.x >= a.z) return n.x >= 0.f ? 0u : 1u;
+    if (a.y >= a.z)               return n.y >= 0.f ? 2u : 3u;
+    return                               n.z >= 0.f ? 4u : 5u;
+}
+
+// Antipodal-symmetric 8-direction normal partition (0..7, 3 bits):
+//   0, 1: near-vertical +X / -X walls (|n.y| <= 0.30, |n.x| >= |n.z|)
+//   2, 3: near-vertical +Z / -Z walls (|n.y| <= 0.30, |n.z| >  |n.x|)
+//   4, 5: horizontal +Y floors/streets & -Y ceilings/soffits (|n.y| > 0.82)
+//   6, 7: pitched +Y sunlit awnings/roofs & -Y shaded overhangs (0.30 < |n.y| <= 0.82)
+// Guarantees emitterNormalOctant(-n) == (emitterNormalOctant(n) ^ 1u) for every unit vector n.
+uint emitterNormalOctant(float3 n)
+{
+    float ay = abs(n.y);
+    if (ay <= 0.30f)
+    {
+        if (abs(n.x) >= abs(n.z))
+            return (n.x >= 0.f) ? 0u : 1u;
+        return (n.z >= 0.f) ? 2u : 3u;
+    }
+    if (ay > 0.82f)
+        return (n.y >= 0.f) ? 4u : 5u;
+    return (n.y >= 0.f) ? 6u : 7u;
+}
+
+uint emitterHash32(uint x)
+{
+    x ^= x >> 16u;
+    x *= 0x7feb352du;
+    x ^= x >> 15u;
+    x *= 0x846ca68bu;
+    x ^= x >> 16u;
+    return x;
+}
+
+// Pack (level L in 0..6, cx in 0..1023, cy in 0..255, cz in 0..1023) into non-zero 32-bit key.
+// Bit 31 is always 1 so 0u is unambiguously the empty sentinel.
+uint emitterPackVoxelKey(uint level, uint3 c)
+{
+    return 0x80000000u | ((level & 7u) << 28u) | ((c.x & 1023u) << 18u) | ((c.y & 255u) << 10u) | (c.z & 1023u);
+}
+
+// Pack fine brick key for L = 0..3 (bx in 0..255, by in 0..63, bz in 0..255).
+uint emitterPackBrickKey(uint level, uint3 b)
+{
+    return 0x80000000u | ((level & 3u) << 22u) | ((b.x & 255u) << 14u) | ((b.y & 63u) << 8u) | (b.z & 255u);
+}
+
+// Disjoint per-level slice layouts preventing fine L=0 insertions from ever colliding with coarser levels:
+// Fine bricks L=0..3 inside 262,144-slot table: L=0 [0..131071], L=1 [131072..196607], L=2 [196608..229375], L=3 [229376..245759].
+uint emitterFineBrickLevelBase(uint level)
+{
+    return 262144u - (262144u >> level);
+}
+
+uint emitterFineBrickLevelMask(uint level)
+{
+    return (131072u >> level) - 1u;
+}
+
+// Voxels L=0..6 inside 1,048,576-slot table: L=0 [0..524287], L=1 [524288..786431], ..., L=6 [1032192..1040383].
+uint emitterVoxelLevelBase(uint level)
+{
+    return 1048576u - (1048576u >> level);
+}
+
+uint emitterVoxelLevelMask(uint level)
+{
+    return (524288u >> level) - 1u;
+}
+
+// Clusters L=0..6 inside 1,048,576-slot table + direct collision-free L=7 in [1040384..1041407].
+uint emitterClusterLevelBase(uint level)
+{
+    return 1048576u - (1048576u >> level);
+}
+
+uint emitterClusterLevelMask(uint level)
+{
+    return (524288u >> level) - 1u;
+}
+
+uint emitterDenseL7ClusterSlot(uint3 c, uint face)
+{
+    return 1040384u + (((((c.z & 7u) * 2u + (c.y & 1u)) * 8u + (c.x & 7u)) * 8u) | (face & 7u));
+}
+
+// Pack (c in [0..1023, 0..255, 0..1023], face in 0..7) into non-zero 32-bit key (level is implicit in slice).
+uint emitterPackClusterKey(uint3 c, uint face)
+{
+    return 0x80000000u | ((face & 7u) << 28u) | ((c.z & 1023u) << 18u) | ((c.y & 255u) << 10u) | (c.x & 1023u);
+}
+
+uint emitterDenseBrickIndex(uint level, uint3 b)
+{
+    if (level == 4u) return kDenseBricksL4Base + ((b.z * 4u + b.y) * 16u + b.x);
+    if (level == 5u) return kDenseBricksL5Base + ((b.z * 2u + b.y) * 8u + b.x);
+    if (level == 6u) return kDenseBricksL6Base + (b.z * 4u + b.x);
+    return                  kDenseBricksL7Base + (b.z * 2u + b.x);
+}
+
+// Quantize positive Gumbel-Max score s > 0 into 12-bit monotonic float (e6m6, range [2^-30, 2^32]) packed above 20-bit index.
+uint emitterPackGumbelRep(float score, uint vplIdx)
+{
+    if (!(score > 0.f) || !isfinite(score)) return 0u;
+    float clamped = clamp(score, exp2(-30.f), exp2(31.9f));
+    uint bits = asuint(clamped);
+    int e = int((bits >> 23u) & 0xFFu) - 127 + 31;
+    uint e6 = uint(clamp(e, 1, 63));
+    uint m6 = (bits >> 17u) & 0x3Fu;
+    uint score12 = (e6 << 6u) | m6;
+    return (score12 << 20u) | (vplIdx & 0xFFFFFu);
+}
+
+// 32-byte L2-resident pre-baked 3-representative voxel-face cluster record:
+// stores 3 independent Gumbel-Max on-triangle positions & outward normals so coarse clusters never collapse to 1 occluded point.
+struct BakedCluster
+{
+    uint2 rep0PosNorm;    // 8B: 16x3 unorm grid pos + 8x2 oct outward normal (+geoN front, -geoN back)
+    uint2 rep1PosNorm;    // 8B: 16x3 unorm grid pos + 8x2 oct outward normal
+    uint2 rep2PosNorm;    // 8B: 16x3 unorm grid pos + 8x2 oct outward normal
+    uint  totalScaled9e5; // 4B: RGB9E5 of (accDiff + accSpecOverPi) * 0.125f (dynamic range [5e-7, 523,264 W/sr])
+    uint  specPack;       // 4B: bits 0..7 specShare8, bits 8..23 reflDir oct8x2, bits 24..31 rough8
+};
+
+uint2 emitterPackGridPosNorm(float3 posW, float3 outwardN, float3 gridOrigin, float3 invGridSpan)
+{
+    float3 posBiased = posW + outwardN * 0.002f; // 2mm outward normal bias prevents quantization behind emitter triangle
+    float3 u = saturate((posBiased - gridOrigin) * invGridSpan);
+    uint3 q = uint3(round(u * 65535.f));
+
+    float3 n = outwardN / max(1e-8f, abs(outwardN.x) + abs(outwardN.y) + abs(outwardN.z));
+    float2 oct = n.z >= 0.f ? n.xy : ((1.f - abs(n.yx)) * select(n.xy >= 0.f, float2(1.f), float2(-1.f)));
+    int2 nq = clamp(int2(round(oct * 127.f)), int2(-127), int2(127));
+    uint norm16 = (uint(nq.x) & 0xFFu) | ((uint(nq.y) & 0xFFu) << 8u);
+
+    return uint2(q.x | (q.y << 16u), q.z | (norm16 << 16u));
+}
+
+float3 emitterUnpackGridPos(uint2 packed, float3 gridOrigin, float3 gridSpan)
+{
+    uint3 q = uint3(packed.x & 0xFFFFu, packed.x >> 16u, packed.y & 0xFFFFu);
+    return gridOrigin + (float3(q) * (1.f / 65535.f)) * gridSpan;
+}
+
+float3 emitterUnpackGridNormRaw(uint2 packed)
+{
+    uint norm16 = packed.y >> 16u;
+    int nx = int(norm16 << 24u) >> 24;
+    int ny = int(norm16 << 16u) >> 24;
+    float2 f = clamp(float2(nx, ny) * (1.f / 127.f), -1.f, 1.f);
+    float3 n = float3(f.x, f.y, 1.f - abs(f.x) - abs(f.y));
+    float t = saturate(-n.z);
+    n.xy += select(n.xy >= 0.f, float2(-t), float2(t));
+    return n;
+}
+
+float3 emitterUnpackGridNorm(uint2 packed)
+{
+    return normalize(emitterUnpackGridNormRaw(packed));
+}
+
+void emitterUnpackGridPosNorm(uint2 packed, float3 gridOrigin, float3 gridSpan, out float3 posW, out float3 outwardN)
+{
+    posW = emitterUnpackGridPos(packed, gridOrigin, gridSpan);
+    outwardN = emitterUnpackGridNorm(packed);
+}
+
+uint emitterPackSpecLobe(float specShare, float3 rDir, float roughness)
+{
+    uint s8 = uint(round(saturate(specShare) * 255.f));
+    if (s8 == 0u) return 0u;
+    rDir /= max(1e-8f, abs(rDir.x) + abs(rDir.y) + abs(rDir.z));
+    float2 oct = rDir.z >= 0.f ? rDir.xy : ((1.f - abs(rDir.yx)) * select(rDir.xy >= 0.f, float2(1.f), float2(-1.f)));
+    uint2 q = uint2(clamp(int2(round((oct * 0.5f + 0.5f) * 255.f)), int2(0), int2(255)));
+    uint r8 = uint(round(saturate(roughness) * 255.f));
+    return s8 | (q.x << 8u) | (q.y << 16u) | (r8 << 24u);
+}
+
+void emitterUnpackSpecLobe(uint p, out float specShare, out float3 rDir, out float roughness)
+{
+    uint s8 = p & 0xFFu;
+    specShare = float(s8) * (1.f / 255.f);
+    if (s8 == 0u)
+    {
+        rDir = float3(0.f, 1.f, 0.f);
+        roughness = 1.f;
+        return;
+    }
+    float2 oct = (float2((p >> 8u) & 0xFFu, (p >> 16u) & 0xFFu) * (1.f / 255.f)) * 2.f - 1.f;
+    float3 n = float3(oct.x, oct.y, 1.f - abs(oct.x) - abs(oct.y));
+    float t = saturate(-n.z);
+    n.xy += select(n.xy >= 0.f, float2(-t), float2(t));
+    rDir = normalize(n);
+    roughness = float(p >> 24u) * (1.f / 255.f);
+}
+
+// Exact VCM world-space connection/merging crossover scale r0(posW):
+// strictly invariant to camera yaw/pitch rotation and focal-length zoom.
+float emitterVcmRadius(float3 posW, float3 camPos)
+{
+    return clamp(0.0024f * length(posW - camPos), 0.005f, 0.016f);
+}

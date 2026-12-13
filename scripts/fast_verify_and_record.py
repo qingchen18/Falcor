@@ -20,6 +20,7 @@ import math
 import os
 import shutil
 import subprocess
+import tempfile
 import threading
 import time
 from pathlib import Path
@@ -111,7 +112,8 @@ def evaluate_flicker_raw(raw_path: Path, n_frames: int) -> dict[str, Any]:
 def main() -> None:
     ap = argparse.ArgumentParser(description="Unified Single-Process Fast Verification & Showcase Video Suite.")
     ap.add_argument("--mode", choices=("quick", "verify", "full"), default="verify")
-    ap.add_argument("--out-dir", type=Path, required=True, help="Directory for verification reports, raw captures, and summary JSON.")
+    ap.add_argument("--out-dir", type=Path, required=True, help="Directory for reports, screenshots, and summary JSON.")
+    ap.add_argument("--keep-raw", action="store_true", help="Retain raw verification frames in a new subdirectory for debugging.")
     ap.add_argument("--gt-root", type=Path, default=None, help="Optional directory holding bistro_wine/pathtracer_gt/desktop-preview.png.")
     ap.add_argument("--out-mp4", type=Path, default=None, help="Output MP4 path (required when --mode full).")
     ap.add_argument("--copy-mp4", type=Path, default=None, help="Optional local copy MP4 path.")
@@ -121,15 +123,27 @@ def main() -> None:
     ap.add_argument("--runtime-dir", type=Path, default=DEFAULT_RUNTIME)
     args = ap.parse_args()
 
-    t_start = time.perf_counter()
     out_dir = args.out_dir.resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
+    if args.mode == "full" and args.out_mp4 is None:
+        ap.error("--mode full requires --out-mp4")
+
+    # Only this run owns the frame directory, even when reusing an output path.
+    if args.keep_raw:
+        raw_dir = Path(tempfile.mkdtemp(prefix="frames-", dir=out_dir))
+        print(f"[FastSuite] Retaining raw frames in {raw_dir}", flush=True)
+        run_suite(args, out_dir, raw_dir)
+    else:
+        with tempfile.TemporaryDirectory(prefix=".hrender-frames-", dir=out_dir) as tmp:
+            run_suite(args, out_dir, Path(tmp))
+
+
+def run_suite(args: argparse.Namespace, out_dir: Path, raw_dir: Path) -> None:
+    t_start = time.perf_counter()
     exe_path = args.runtime_dir / "HRenderNew.exe"
     enc_path = args.runtime_dir / "HRenderEncodeMp4.exe"
 
     want_video = args.mode == "full"
-    if want_video and args.out_mp4 is None:
-        raise ValueError("--mode full requires --out-mp4")
 
     shots: list[ShotSpec] = build_default_shots(None, "full", args.psnr_int, args.psnr_ext) if want_video else []
     tag_seed = f"{os.getpid()}_{int(time.time() * 1000) & 0xFFFFFF}"
@@ -141,11 +155,11 @@ def main() -> None:
         shot_pipes[sh.name] = (sh, pname, hp)
         ordered_video_shots.append((sh, hp))
 
-    wb_raw = out_dir / "waterbox_steady.bgra"
+    wb_raw = raw_dir / "waterbox_steady.bgra"
     rep_int_650 = out_dir / "bistro_int_650k_perf.json"
     rep_int_300 = out_dir / "bistro_int_300k_perf.json"
-    int_flicker_raw = out_dir / "bistro_int_moving.bgra"
-    int_rot_stop_raw = out_dir / "bistro_int_rot_stop.bgra"
+    int_flicker_raw = raw_dir / "bistro_int_moving.bgra"
+    int_rot_stop_raw = raw_dir / "bistro_int_rot_stop.bgra"
     int_conv_png = out_dir / "bistro_int_converged.png"
     rep_ext_650 = out_dir / "bistro_ext_650k_perf.json"
     rep_ext_300 = out_dir / "bistro_ext_300k_perf.json"
@@ -346,6 +360,9 @@ def main() -> None:
         if rc_ren != 0:
             raise RuntimeError(f"HRenderNew batch failed ({rc_ren}):\n" + "\n".join(ren_logs[-40:]))
     finally:
+        if ren_proc.poll() is None:
+            ren_proc.kill()
+            ren_proc.wait()  # Release the raw frame files before cleanup on Windows.
         for rem in range(consumed, len(ordered_video_shots)):
             kernel32.CloseHandle(ordered_video_shots[rem][1])
         if enc_proc is not None:
@@ -353,8 +370,6 @@ def main() -> None:
                 enc_proc.stdin.close()
             if enc_proc.poll() is None:
                 enc_proc.kill()
-        if ren_proc.poll() is None:
-            ren_proc.kill()
 
     if want_video and args.out_mp4 is not None:
         if args.copy_mp4 is not None:

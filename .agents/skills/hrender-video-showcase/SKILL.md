@@ -68,3 +68,11 @@ description: >-
     --copy-mp4 "d:\Thesis\HRenderNew\local_data\sspm_<milestone>_showcase.mp4" `
     --out-storyboard "<ArtifactDir>\sspm_<milestone>_storyboard.png"
   ```
+
+---
+
+## 四、每轮存档与清理
+
+- 在项目的 `output\<课题-日期>` 中保留最终视频、分镜、结论、测量结果、复现配置和对照页实际引用的图片。记录代码版本、场景、机位、种子和采样设置。同一基准图可由多轮实验共用，避免重复复制。按上文约定保留交付视频的 `local_data` 副本。
+- 录屏优先走命名管道。`fast_verify_and_record.py` 默认在本次运行的临时子目录中写入验证帧，统计完成或异常退出时自动清理。仅在需要逐帧排查时使用 `--keep-raw`，排查结束后清理本次生成的 `frames-*` 目录。
+- 自定义批处理也应隔离本轮的原始帧、全幅 BIN/EXR 和调试预览。需要复算时先保存无损裁剪和统计量，核对复算结果、成片及对照页依赖后，按本轮清单清理中间文件。中断后只核查本轮临时目录，不跨实验按扩展名批量删除。

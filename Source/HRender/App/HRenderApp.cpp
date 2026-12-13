@@ -2238,6 +2238,50 @@ void HRenderApp::onGuiRender(Gui* gui)
         std::filesystem::path path;
         if (openFileDialog(Scene::getFileExtensionFilters(), path)) tryLoadScene(path);
     }
+    if (mpScene && mLoadedScene.filename() == "BistroExterior.pyscene")
+    {
+        struct BistroPresetPose { const char* label; float3 pos; float3 target; float3 up; float focal; };
+        static const std::array<BistroPresetPose, 7> kBistroPoses = {{
+            {"1. Shop: Bookcase, Pillars & Gate (35mm)",       {10.814481f, 2.135926f, -43.372235f}, {11.663462f, 2.173274f, -42.845133f}, {-0.031792f, 0.999302f, -0.019601f}, 35.f},
+            {"2. Right: Wooden Cornice Bevel & C V TES (52mm)",{12.671600f, 3.157000f, -46.073700f}, {11.820843f, 3.284100f, -45.548898f}, { 0.000000f, 1.000000f,  0.000000f}, 52.f},
+            {"3. Left: Boulangerie Cyan Storefront (52mm)",    {12.671600f, 3.157000f, -46.073700f}, {12.358043f, 3.196100f, -45.124549f}, { 0.000000f, 1.000000f,  0.000000f}, 52.f},
+            {"4. Windows: Stone Facade & Shutters (35mm)",     {17.886580f, 2.940000f, -55.855990f}, {18.744886f, 2.940000f, -55.342852f}, { 0.000000f, 1.000000f,  0.000000f}, 35.f},
+            {"5. Side: Street Perspective & Doors (35mm)",     {22.005530f, 2.483871f, -66.150004f}, {22.163314f, 2.514335f, -65.163001f}, {-0.004819f, 0.999536f, -0.030081f}, 35.f},
+            {"6. Lintel: Carved Stone Brackets (35mm)",        {21.381000f, 5.672800f, -48.234600f}, {21.673300f, 5.903900f, -47.306600f}, { 0.000300f, 1.000000f,  0.000900f}, 35.f},
+            {"7. Tree: Street Canyon & Foliage (35mm)",        {12.671600f, 3.157000f, -46.073700f}, {12.039900f, 3.129100f, -45.299000f}, { 0.000600f, 1.000000f, -0.000700f}, 35.f},
+        }};
+        auto cam = mpScene->getCamera();
+        uint32_t curView = 0u;
+        if (cam)
+        {
+            for (uint32_t i = 0u; i < uint32_t(kBistroPoses.size()); ++i)
+            {
+                if (length(cam->getPosition() - kBistroPoses[i].pos) < 0.02f &&
+                    length(cam->getTarget() - kBistroPoses[i].target) < 0.02f &&
+                    std::abs(cam->getFocalLength() - kBistroPoses[i].focal) < 0.5f)
+                {
+                    curView = i + 1u;
+                    break;
+                }
+            }
+        }
+        Gui::DropdownList viewList;
+        if (curView == 0u) viewList.push_back({0u, "Free Camera (WASD + Right Mouse)"});
+        for (uint32_t i = 0u; i < uint32_t(kBistroPoses.size()); ++i)
+            viewList.push_back({i + 1u, kBistroPoses[i].label});
+        if (window.dropdown("Bistro View", viewList, curView) && curView >= 1u && curView <= uint32_t(kBistroPoses.size()) && cam)
+        {
+            const auto& vp = kBistroPoses[curView - 1u];
+            cam->setPosition(vp.pos);
+            cam->setTarget(vp.target);
+            cam->setUpVector(vp.up);
+            cam->setFocalLength(vp.focal);
+            if (mpVBuffer) mpVBuffer->resetTemporalState();
+            if (mpSSPM) mpSSPM->resetEpisodeState(false);
+            if (mpFalcorGraph) mpFalcorGraph->notifySceneUpdates(getDevice()->getRenderContext(), IScene::UpdateFlags::CameraSwitched);
+            if (mpResources) mpResources->invalidateHistory();
+        }
+    }
     if (mSceneLoadFailed) window.text("Scene could not be loaded. See the log.");
     if (mOptionsBeforePaperScene) window.text("Paper scene uses classic SSPM.");
     if (mOptions.profileGpu) window.text("GPU benchmark enabled (synchronized)");
@@ -2274,7 +2318,7 @@ void HRenderApp::onGuiRender(Gui* gui)
                 else if (mOptions.gamePhotonWorkMode & 1024u) activeAlgo = kO256NativePreset;
             }
             const Gui::RadioButtonGroup algoButtons = {
-                {kSspmGameGiPreset, "SS-LPM Game GI: Screen + Tangent-Sheet Photon GI + Caustics (Ours)", false},
+                {kSspmGameGiPreset, "SS-LPM Game GI: Dual-Facet Screen VCM + 8-Level Emitter Tree (Ours)", false},
                 {kRestirPtPreset, "ReSTIR PT: Spatiotemporal Path Resampling", false},
                 {kRestirPtNrdPreset, "ReSTIR PT + NRD: Denoised Path Resampling", false},
                 {kPathTracerGtPreset, "PathTracer GT: Progressive Unbiased Reference", false},

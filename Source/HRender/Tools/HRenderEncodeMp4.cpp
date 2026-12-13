@@ -45,10 +45,120 @@ size_t readExact(FILE* fp, uint8_t* dst, size_t totalBytes)
     }
     return got;
 }
+
+int decodeMp4ToRawBgra(const wchar_t* inPath, UINT32 reqW, UINT32 reqH, const wchar_t* outRawPath)
+{
+    const bool useStdout = (std::wcscmp(outRawPath, L"-") == 0);
+    FILE* outFp = nullptr;
+    if (useStdout)
+    {
+        _setmode(_fileno(stdout), _O_BINARY);
+        outFp = stdout;
+    }
+    else
+    {
+        outFp = _wfopen(outRawPath, L"wb");
+        if (!outFp)
+        {
+            std::fprintf(stderr, "HRenderEncodeMp4 --decode: failed to open output '%ls'.\n", outRawPath);
+            return 1;
+        }
+    }
+    std::setvbuf(outFp, nullptr, _IOFBF, 16 * 1024 * 1024);
+
+    checkHr(CoInitializeEx(nullptr, COINIT_MULTITHREADED), "CoInitializeEx");
+    checkHr(MFStartup(MF_VERSION), "MFStartup");
+    {
+        ComPtr<IMFAttributes> attrs;
+        checkHr(MFCreateAttributes(&attrs, 3), "MFCreateAttributes");
+        checkHr(attrs->SetUINT32(MF_READWRITE_ENABLE_HARDWARE_TRANSFORMS, TRUE), "EnableHardwareTransforms");
+        checkHr(attrs->SetUINT32(MF_SOURCE_READER_ENABLE_VIDEO_PROCESSING, TRUE), "EnableVideoProcessing");
+
+        ComPtr<IMFSourceReader> reader;
+        checkHr(MFCreateSourceReaderFromURL(inPath, attrs.Get(), &reader), "MFCreateSourceReaderFromURL");
+
+        ComPtr<IMFMediaType> mediaType;
+        checkHr(MFCreateMediaType(&mediaType), "MFCreateMediaType decode");
+        checkHr(mediaType->SetGUID(MF_MT_MAJOR_TYPE, MFMediaType_Video), "Decode Major");
+        checkHr(mediaType->SetGUID(MF_MT_SUBTYPE, MFVideoFormat_RGB32), "Decode Subtype RGB32");
+        checkHr(reader->SetCurrentMediaType(MF_SOURCE_READER_FIRST_VIDEO_STREAM, nullptr, mediaType.Get()), "SetCurrentMediaType");
+
+        ComPtr<IMFMediaType> actualType;
+        checkHr(reader->GetCurrentMediaType(MF_SOURCE_READER_FIRST_VIDEO_STREAM, &actualType), "GetCurrentMediaType");
+        UINT32 w = 0, h = 0;
+        checkHr(MFGetAttributeSize(actualType.Get(), MF_MT_FRAME_SIZE, &w, &h), "GetFrameSize");
+        if ((reqW > 0 && w != reqW) || (reqH > 0 && h != reqH))
+        {
+            std::fprintf(stderr, "HRenderEncodeMp4 --decode: size mismatch (%ux%u vs expected %ux%u)\n", w, h, reqW, reqH);
+            return 1;
+        }
+        LONG defaultStride = LONG(w * 4u);
+        UINT32 strideAttr = 0;
+        if (SUCCEEDED(actualType->GetUINT32(MF_MT_DEFAULT_STRIDE, &strideAttr)))
+            defaultStride = LONG(int32_t(strideAttr));
+
+        const size_t rowBytes = size_t(w) * 4u;
+        while (true)
+        {
+            DWORD streamFlags = 0;
+            ComPtr<IMFSample> sample;
+            checkHr(reader->ReadSample(MF_SOURCE_READER_FIRST_VIDEO_STREAM, 0, nullptr, &streamFlags, nullptr, &sample), "ReadSample");
+            if (streamFlags & MF_SOURCE_READERF_ENDOFSTREAM)
+                break;
+            if (!sample)
+                continue;
+
+            ComPtr<IMFMediaBuffer> buf;
+            checkHr(sample->ConvertToContiguousBuffer(&buf), "ConvertToContiguousBuffer");
+            ComPtr<IMF2DBuffer> buf2d;
+            BYTE* scan0 = nullptr;
+            LONG pitch = defaultStride;
+            if (SUCCEEDED(buf.As(&buf2d)))
+            {
+                checkHr(buf2d->Lock2D(&scan0, &pitch), "Lock2D");
+                for (UINT32 y = 0; y < h; ++y)
+                {
+                    const BYTE* row = scan0 + LONG(y) * pitch;
+                    std::fwrite(row, 1, rowBytes, outFp);
+                }
+                checkHr(buf2d->Unlock2D(), "Unlock2D");
+            }
+            else
+            {
+                DWORD curLen = 0;
+                BYTE* raw = nullptr;
+                checkHr(buf->Lock(&raw, nullptr, &curLen), "Lock");
+                if (defaultStride < 0)
+                {
+                    const size_t absP = size_t(-defaultStride);
+                    for (UINT32 y = 0; y < h; ++y)
+                        std::fwrite(raw + size_t(h - 1u - y) * absP, 1, rowBytes, outFp);
+                }
+                else
+                {
+                    const size_t absP = size_t(defaultStride);
+                    for (UINT32 y = 0; y < h; ++y)
+                        std::fwrite(raw + size_t(y) * absP, 1, rowBytes, outFp);
+                }
+                checkHr(buf->Unlock(), "Unlock");
+            }
+        }
+        std::fflush(outFp);
+    }
+    if (!useStdout && outFp)
+        std::fclose(outFp);
+    MFShutdown();
+    CoUninitialize();
+    return 0;
+}
 } // namespace
 
 int wmain(int argc, wchar_t** argv)
 {
+    if (argc >= 6 && std::wcscmp(argv[1], L"--decode") == 0)
+    {
+        return decodeMp4ToRawBgra(argv[2], UINT32(_wtoi(argv[3])), UINT32(_wtoi(argv[4])), argv[5]);
+    }
     if (argc < 6)
     {
         std::fprintf(stderr, "Usage: HRenderEncodeMp4.exe <out.mp4> <width> <height> <fps> <raw_bgra_file_or_-> [bitrate_mbps]\n");

@@ -104,9 +104,11 @@ cbuffer PerFrame
 #if HRENDER_PURE_SCREEN_GI
     uint2 gGiDim;
     float3 gPureGiSceneCenter;
+    float3 gPureGiCameraPos;
 #endif
 #if HRENDER_GENERAL_PBR
     float4 gTargetSphere;
+    float4 gOuterTargetSphere;
     float gParallelStandoff;
     uint gEnvLightID;
     uint gGuideEmissiveBase;
@@ -650,60 +652,53 @@ void miss(inout RayData data : SV_RayPayload)
     terminateMiss(data);
 }
 
-#if HRENDER_GENERAL_PBR && HRENDER_PURE_SCREEN_GI
+#if HRENDER_GENERAL_PBR
+// Dual concentric world-anchored parallel emission disks:
+// combines high-density near-camera world-lattice disk with full-scene outer disk via exact balance-heuristic area PDF.
+void sampleDualParallelDisk(
+    float2 diskU, float3 direction, float4 nearSphere, float4 outerSphere, float standoff,
+    out float3 lightPos, out float effectiveArea)
+{
+    float3 uAxis = normalize(cross(direction, abs(direction.z) < 0.9f ? float3(0, 0, 1) : float3(0, 1, 0)));
+    float3 vAxis = cross(direction, uAxis);
+    float nearR = max(0.05f, nearSphere.w);
+    float farR  = max(nearR, outerSphere.w);
 
-// Proxy for continuation importance. For the uniform world-space target ball,
-// the transverse second moment is 2 R^2 / 5. Outgoing rays that face away
-// use the distance to the origin of the ray. Zero weight means zero throughput.
-float continuationScore(float3 toCenter, float3 throughput, BSDFSample s, bool valid)
-{
-    if (!valid) return 0.f;
-    float3 t = throughput * s.weight;
-    float3 offset = toCenter - max(0.f, dot(toCenter, s.wo)) * s.wo;
-    float r2 = gTargetSphere.w * gTargetSphere.w;
-    return max(t.x,max(t.y,t.z)) / (dot(offset,offset) + 0.4f*r2);
+    if (farR <= nearR * 1.05f)
+    {
+        float areaRatio = 2.f * diskU.x;
+        float2 d2 = sample_disk(float2(diskU.x * diskU.x, diskU.y)) * nearR;
+        lightPos = nearSphere.xyz + uAxis * d2.x + vAxis * d2.y - direction * standoff;
+        effectiveArea = (M_PI * nearR * nearR) * areaRatio;
+        return;
+    }
+
+    const float alpha = 0.82f;
+    float3 centerDiff = nearSphere.xyz - outerSphere.xyz;
+    float2 cNear2 = float2(dot(centerDiff, uAxis), dot(centerDiff, vAxis));
+    float2 pFar;
+    if (diskU.x < alpha)
+    {
+        float u = diskU.x / alpha;
+        pFar = cNear2 + sample_disk(float2(u * u, diskU.y)) * nearR;
+    }
+    else
+    {
+        float u = (diskU.x - alpha) / (1.f - alpha);
+        pFar = sample_disk(float2(u, diskU.y)) * farR;
+    }
+
+    float rNear = length(pFar - cNear2);
+    float rFar  = length(pFar);
+
+    float pdfNear = (rNear < nearR) ? (1.f / (M_2PI * nearR * max(rNear, 1e-3f))) : 0.f;
+    float pdfFar  = (rFar  < farR)  ? (1.f / (M_PI * farR * farR)) : 0.f;
+    float pdfMix  = alpha * pdfNear + (1.f - alpha) * pdfFar;
+
+    lightPos = outerSphere.xyz + uAxis * pFar.x + vAxis * pFar.y - direction * standoff;
+    effectiveArea = (pdfMix > 1e-12f) ? (1.f / pdfMix) : 0.f;
 }
 #endif
-#if HRENDER_RECEIVER_CONNECTION
-// One finite forward segment per eligible light vertex. Sampling a
-// receiver cell is uniform in index, not uniform in surface area.
-// The incidence and inverse-square terms convert its area to solid angle.
-void sampleReceiver(inout RayData data, ShadingData sd, const IMaterialInstance material,
-                    BSDFProperties properties, float3 source, float3 face)
-{
-    uint k = pathSequenceHash(data.sg.ordinal ^ pathSequenceHash(gPathShift ^ data.receiverDepth));
-    uint2 q = uint2(float2(k >> 8u,pathSequenceHash(k ^ 0x7d391babu) >> 8u) *
-                    (1.f / 16777216.f) * float2(gGiDim));
-    float4 pa=gScreenGiPosArea[q];
-    if (!(pa.w > 1e-16f)) return;
-    float3 n=gScreenGiNormInst[q].xyz;
-    float3 d=pa.xyz-source;
-    float r2=dot(d,d);
-    if (!(r2>1e-10f)) return;
-    float3 wo=d*rsqrt(r2);
-    float cosR=-dot(wo,n);
-    float cosE=dot(wo,face);
-    if (!(min(cosR,cosE)>0.f)) return;
-    float3 ns=properties.guideNormal;
-    float denom=abs(dot(sd.V,sd.faceN)*dot(wo,ns));
-    if (!(denom>1e-7f)) return;
-    // Apply the same adjoint factor as sampleGeneralPbrPhotonMaterial.
-    float adj=min(abs(dot(sd.V,ns)*dot(wo,sd.faceN))/denom,2.f);
-    HRenderPhotonGenerator local=data.sg;
-    float3 f=material.eval(sd,wo,local)*adj;
-    float projected=pa.w*float(gGiDim.x*gGiDim.y)*cosR;
-    float3 contribution=data.receiverFlux*f*(projected/(r2+projected*M_1_PI));
-    if (!all(isfinite(contribution)) || !any(contribution>0.f)) return;
-    float3 a=computeRayOrigin(source,face);
-    float3 b=computeRayOrigin(pa.xyz,n);
-    float3 ab=b-a;
-    float span=length(ab);
-    if (!(span>0.f) || dot(ab,d)<=0.f) return;
-    if (!traceSceneVisibilityRay<1>(Ray(a,ab/span,0.f,span),RAY_FLAG_NONE,0xffu,false)) return;
-    uint index=q.y*gGiDim.x+q.x;
-    giRecord(index,contribution,-wo,1.f);
-#endif
-}
 
 void shadePhotonHit(inout RayData data, GeometryInstanceID instanceID, uint primitive, BuiltInTriangleIntersectionAttributes attribs, float3 direction, float hitDist = 0.f)
 {
@@ -719,7 +714,11 @@ void shadePhotonHit(inout RayData data, GeometryInstanceID instanceID, uint prim
         uint topMaterialID = data.interiorList.getTopMaterialID();
         let topMtl = gScene.materials.getMaterial(topMaterialID);
         let vp = topMtl.getHomogeneousVolumeProperties(gScene.materials, topMaterialID);
-        data.thp *= exp(-(vp.sigmaA + vp.sigmaS) * hitDist);
+        float3 medAtten = exp(-(vp.sigmaA + vp.sigmaS) * hitDist);
+        data.thp *= medAtten;
+#if HRENDER_RECEIVER_CONNECTION
+        data.receiverFlux *= medAtten;
+#endif
     }
     uint nestedPriority = sd.mtl.getNestedPriority();
     if (!data.interiorList.isTrueIntersection(nestedPriority))
@@ -790,34 +789,22 @@ void shadePhotonHit(inout RayData data, GeometryInstanceID instanceID, uint prim
     bool valid;
 #if HRENDER_GENERAL_PBR
 #if HRENDER_RECEIVER_CONNECTION
-    if (data.receiverDepth>0u && independentReceiver && !properties.isTransmissive && data.interiorList.isEmpty())
-        sampleReceiver(data,sd,material,properties,vertex.posW,data.normal);
-    else data.receiverDepth=0u;
-#endif
-    valid = sampleGeneralPbrPhotonMaterial(sd, material, properties, independentReceiver, data.sg, sample);
-#if HRENDER_PURE_SCREEN_GI
-
-    // Both candidates are drawn from the original BSDF conditional on this
-    // vertex. Keep a single continuation and correct its probability. The
-    // already-arrived flux is untouched. Pilot paths remain independent.
-    if (independentReceiver && gGuidePhase==2u && !properties.isTransmissive)
+    if (data.receiverDepth > 0u && independentReceiver &&
+        all(properties.specularTransmissionAlbedo <= 0.05f) && data.interiorList.isEmpty())
     {
-        BSDFSample other = {};
-        bool found = sampleGeneralPbrPhotonMaterial(sd, material, properties, independentReceiver, data.sg, other);
-        float3 d = gTargetSphere.xyz - vertex.posW;
-        float a = continuationScore(d,data.thp,sample,valid);
-        float b = continuationScore(d,data.thp,other,found);
-        float sum = a+b;
-        float choice = sampleNext1D(data.sg);
-        valid = sum > 0.f;
-        if (valid)
-        {
-            bool takeB = a <= 0.f || (b > 0.f && choice * sum >= a);
-            if (takeB) sample = other;
-            sample.weight *= (0.5f * sum) / (takeB ? b : a);
-        }
+        if (!recordPhotonEmitterVertex(
+                data.receiverFlux, vertex.posW, data.normal, sd.V,
+                properties.guideNormal, properties.diffuseReflectionAlbedo,
+                properties.diffuseTransmissionAlbedo, properties.specularReflectionAlbedo,
+                properties.roughness))
+            data.receiverDepth = 0u;
+    }
+    else
+    {
+        data.receiverDepth = 0u;
     }
 #endif
+    valid = sampleGeneralPbrPhotonMaterial(sd, material, properties, independentReceiver, data.sg, sample);
 #elif HRENDER_CONSISTENT_TRANSPORT
     valid = sampleTransportMaterial(sd, material, data.sg, sample, false);
 #else
@@ -1218,37 +1205,22 @@ void rayGen()
         else if (emitKind == 3u)
         {
             direction = lightDir;
-            float targetR = max(0.05f, gTargetSphere.w);
-            // Uniform distance from the world anchor axis, instead of uniform disk area.
-            // r=R*u, phi=2pi*v.  dA/du/dv=2pi*R^2*u.  Relative area is 2*u.
-            float2 diskU = random.xy;
-            areaRatio = 2.f * diskU.x;
-            float2 d2 = sample_disk(float2(diskU.x * diskU.x, diskU.y)) * targetR;
-            float3 uAxis = normalize(cross(direction, abs(direction.z) < 0.9f ? float3(0, 0, 1) : float3(0, 1, 0)));
-            float3 vAxis = cross(direction, uAxis);
-            lightPos = gTargetSphere.xyz + uAxis * d2.x + vAxis * d2.y - direction * gParallelStandoff;
-            float diskArea = M_PI * targetR * targetR;
-            lightFlux = lightIntensity * (diskArea / float(emitterPhotonQuota));
-            beamSpatialRadius = targetR / sqrt(float(emitterPhotonQuota));
+            float effArea = 0.f;
+            sampleDualParallelDisk(random.xy, direction, gTargetSphere, gOuterTargetSphere, gParallelStandoff, lightPos, effArea);
+            lightFlux = lightIntensity * (effArea / float(emitterPhotonQuota));
+            beamSpatialRadius = sqrt(max(0.f, effArea / (M_PI * float(emitterPhotonQuota))));
             beamSolidAngle = 0.f;
         }
         else if (emitKind == 4u)
         {
             float3 localDir = sample_cone(random.xy, cosSubtendedAngle);
             direction = -normalize(mul((float3x3)lightTrans, localDir));
-            float targetR = max(0.05f, gTargetSphere.w);
-            // Uniform distance from the world anchor axis, instead of uniform disk area.
-            // r=R*u, phi=2pi*v.  dA/du/dv=2pi*R^2*u.  Relative area is 2*u.
             float2 diskU = sampleNext2D(data.sg);
-            areaRatio = 2.f * diskU.x;
-            float2 d2 = sample_disk(float2(diskU.x * diskU.x, diskU.y)) * targetR;
-            float3 uAxis = normalize(cross(direction, abs(direction.z) < 0.9f ? float3(0, 0, 1) : float3(0, 1, 0)));
-            float3 vAxis = cross(direction, uAxis);
-            lightPos = gTargetSphere.xyz + uAxis * d2.x + vAxis * d2.y - direction * gParallelStandoff;
-            float diskArea = M_PI * targetR * targetR;
+            float effArea = 0.f;
+            sampleDualParallelDisk(diskU, direction, gTargetSphere, gOuterTargetSphere, gParallelStandoff, lightPos, effArea);
             float solidAngle = max(1e-20f, M_2PI * (1.f - cosSubtendedAngle));
-            lightFlux = lightIntensity * (diskArea / float(emitterPhotonQuota));
-            beamSpatialRadius = targetR / sqrt(float(emitterPhotonQuota));
+            lightFlux = lightIntensity * (effArea / float(emitterPhotonQuota));
+            beamSpatialRadius = sqrt(max(0.f, effArea / (M_PI * float(emitterPhotonQuota))));
             beamSolidAngle = solidAngle / float(emitterPhotonQuota);
         }
         else if (emitKind == 5u)
@@ -1257,18 +1229,11 @@ void rayGen()
             EnvMapSample envS;
             if (!gEnvMapSampler.sample(random.xy, envS) || envS.pdf <= 0.f) return;
             direction = -envS.dir;
-            float targetR = max(0.05f, gTargetSphere.w);
-            // Uniform distance from the world anchor axis, instead of uniform disk area.
-            // r=R*u, phi=2pi*v.  dA/du/dv=2pi*R^2*u.  Relative area is 2*u.
             float2 diskU = sampleNext2D(data.sg);
-            areaRatio = 2.f * diskU.x;
-            float2 d2 = sample_disk(float2(diskU.x * diskU.x, diskU.y)) * targetR;
-            float3 uAxis = normalize(cross(direction, abs(direction.z) < 0.9f ? float3(0, 0, 1) : float3(0, 1, 0)));
-            float3 vAxis = cross(direction, uAxis);
-            lightPos = gTargetSphere.xyz + uAxis * d2.x + vAxis * d2.y - direction * gParallelStandoff;
-            float diskArea = M_PI * targetR * targetR;
-            lightFlux = envS.Le * diskArea / (float(emitterPhotonQuota) * envS.pdf);
-            beamSpatialRadius = targetR / sqrt(float(emitterPhotonQuota));
+            float effArea = 0.f;
+            sampleDualParallelDisk(diskU, direction, gTargetSphere, gOuterTargetSphere, gParallelStandoff, lightPos, effArea);
+            lightFlux = envS.Le * effArea / (float(emitterPhotonQuota) * envS.pdf);
+            beamSpatialRadius = sqrt(max(0.f, effArea / (M_PI * float(emitterPhotonQuota))));
             beamSolidAngle = 1.f / (float(emitterPhotonQuota) * envS.pdf);
 #else
             return;
@@ -1636,8 +1601,16 @@ void rayGen()
 #if HRENDER_PURE_SCREEN_GI
             if (!wasSpecular && gEnableGlobal && globalSelected)
             {
-                depositPureScreenGI(hasReceiverSample!=0u,dot(data.origin-ray.Origin,data.origin-ray.Origin),data.diffuseHit - 1u, data.origin, data.normal, -ray.Direction, photonFlux / gGlobalRejection,
-                    gGiDim, gPureGiSceneCenter, viewProjMat);
+#if HRENDER_RECEIVER_CONNECTION
+                float3 arrivedGiFlux = data.receiverFlux / gGlobalRejection;
+#else
+                float3 arrivedGiFlux = photonFlux / gGlobalRejection;
+#endif
+                depositPureScreenGI(
+                    hasReceiverSample != 0u,
+                    dot(data.origin - ray.Origin, data.origin - ray.Origin),
+                    data.diffuseHit - 1u, data.origin, data.normal, -ray.Direction,
+                    arrivedGiFlux, gGiDim, gPureGiSceneCenter, gPureGiCameraPos, viewProjMat);
                 storedPlanarGlobal = true;
             }
 #endif

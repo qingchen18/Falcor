@@ -230,6 +230,7 @@ void SSPM::setSettings(const Settings& settings)
     mStabilizeHistoryValid = false;
     mStaticStabilizeFrames = 0u;
     mAnchoredTargetValid = false;
+    mLatticeCamValid = false;
     mGuideHistoryValid = false;
     mQuotaFocusValid = false;
     mSettings = settings;
@@ -296,6 +297,7 @@ void SSPM::setScene(const ref<Scene>& scene)
     mpGenerateVars.reset();
     mpDirectLighting.reset();
     mpDirectSpatialShade.reset();
+    mpDirectFilterStoch.reset();
     mpEnvMapSampler.reset();
     mpEmissiveSampler.reset();
     mpBoundaryGeometryCache.reset();
@@ -306,6 +308,7 @@ void SSPM::setScene(const ref<Scene>& scene)
     mStabilizeHistoryValid = false;
     mStaticStabilizeFrames = 0u;
     mAnchoredTargetValid = false;
+    mLatticeCamValid = false;
     mGuideHistoryValid = false;
     mQuotaFocusValid = false;
     mStaticPhotonOrdinal = 0u;
@@ -372,7 +375,7 @@ void SSPM::updateSurfaceResources()
                                    (useDecoupledDirect && mSettings.fresnelReflection) ? -1 : 1);
     if (useDecoupledDirect)
     {
-        if (any(size != mDiReservoirDim) || !mpDiReservoirs[0] || !mpDiMidReservoirs || !mpDiPrevPosW[0])
+        if (any(size != mDiReservoirDim) || !mpDiReservoirs[0] || !mpDiMidReservoirs || !mpDiPrevPosW[0] || !mpDiStochPing || !mpDiStochPong)
         {
             mDiReservoirDim = size;
             mDiHistoryValid = false;
@@ -385,6 +388,8 @@ void SSPM::updateSurfaceResources()
                 mpDiPrevPosW[i]     = device->createTexture2D(size.x, size.y, ResourceFormat::RGBA32Float, 1, 1, nullptr, texFlags);
                 mpDiPrevNormInst[i] = device->createTexture2D(size.x, size.y, ResourceFormat::RGBA32Float, 1, 1, nullptr, texFlags);
             }
+            mpDiStochPing     = device->createTexture2D(size.x, size.y, ResourceFormat::RGBA16Float, 1, 1, nullptr, texFlags);
+            mpDiStochPong     = device->createTexture2D(size.x, size.y, ResourceFormat::RGBA16Float, 1, 1, nullptr, texFlags);
             mpDiMidReservoirs = mpResources->createStructuredBuffer(32u, pxCount);
         }
     }
@@ -396,6 +401,8 @@ void SSPM::updateSurfaceResources()
             mpDiPrevPosW[i].reset();
             mpDiPrevNormInst[i].reset();
         }
+        mpDiStochPing.reset();
+        mpDiStochPong.reset();
         mpDiMidReservoirs.reset();
         mDiReservoirDim = {0, 0};
         mDiHistoryValid = false;
@@ -406,29 +413,59 @@ void SSPM::updateSurfaceResources()
                                    (usePureGi && mSettings.fresnelReflection) ? -1 : 1);
     if (usePureGi)
     {
-        const uint2 giDim = uint2((size.x + 1u) / 2u, (size.y + 1u) / 2u);
-        if (any(giDim != mPureGiDim) || !mpScreenGiPosArea)
+        const uint2 giDim = uint2((size.x + 2u) / 3u, (size.y + 2u) / 3u);
+        if (any(giDim != mPureGiDim) || !mpScreenGiPosArea || !mpScreenGiSecPosArea)
         {
             mPureGiDim = giDim;
             auto device = mpResources->getDevice();
             const auto texFlags = ResourceBindFlags::ShaderResource | ResourceBindFlags::UnorderedAccess;
-            mpScreenGiPosArea  = device->createTexture2D(giDim.x, giDim.y, ResourceFormat::RGBA32Float, 1, 1, nullptr, texFlags);
-            mpScreenGiNormInst = device->createTexture2D(giDim.x, giDim.y, ResourceFormat::RGBA32Float, 1, 1, nullptr, texFlags);
-            mpScreenGiPing     = device->createTexture2D(giDim.x, giDim.y, ResourceFormat::RGBA32Float, 1, 1, nullptr, texFlags);
-            mpScreenGiPong     = device->createTexture2D(giDim.x, giDim.y, ResourceFormat::RGBA32Float, 1, 1, nullptr, texFlags);
-            mpScreenGiDirPing  = device->createTexture2D(giDim.x, giDim.y, ResourceFormat::RGBA16Float, 1, 1, nullptr, texFlags);
-            mpScreenGiDirPong  = device->createTexture2D(giDim.x, giDim.y, ResourceFormat::RGBA16Float, 1, 1, nullptr, texFlags);
-            mpScreenGiFlux     = mpResources->createBuffer(size_t(giDim.x) * giDim.y * 12u);
-            mpScreenGiDirFlux  = mpResources->createBuffer(size_t(giDim.x) * giDim.y * 16u);
-            mpSheetGiFlux      = mpResources->createBuffer(48u * 4096u * 12u);
-            mpSheetGiIrrad     = mpResources->createStructuredBuffer(16u, 48u * 4096u);
+            mpScreenGiPosArea     = device->createTexture2D(giDim.x, giDim.y, ResourceFormat::RGBA32Float, 1, 1, nullptr, texFlags);
+            mpScreenGiNormInst    = device->createTexture2D(giDim.x, giDim.y, ResourceFormat::RGBA32Float, 1, 1, nullptr, texFlags);
+            mpScreenGiPing        = device->createTexture2D(giDim.x, giDim.y, ResourceFormat::RGBA32Float, 1, 1, nullptr, texFlags);
+            mpScreenGiPong        = device->createTexture2D(giDim.x, giDim.y, ResourceFormat::RGBA32Float, 1, 1, nullptr, texFlags);
+            mpScreenGiDirPing     = device->createTexture2D(giDim.x, giDim.y, ResourceFormat::RGBA16Float, 1, 1, nullptr, texFlags);
+            mpScreenGiDirPong     = device->createTexture2D(giDim.x, giDim.y, ResourceFormat::RGBA16Float, 1, 1, nullptr, texFlags);
+            mpScreenGiSecPosArea  = device->createTexture2D(giDim.x, giDim.y, ResourceFormat::RGBA32Float, 1, 1, nullptr, texFlags);
+            mpScreenGiSecNormInst = device->createTexture2D(giDim.x, giDim.y, ResourceFormat::RGBA32Float, 1, 1, nullptr, texFlags);
+            mpScreenGiSecPing     = device->createTexture2D(giDim.x, giDim.y, ResourceFormat::RGBA32Float, 1, 1, nullptr, texFlags);
+            mpScreenGiSecPong     = device->createTexture2D(giDim.x, giDim.y, ResourceFormat::RGBA32Float, 1, 1, nullptr, texFlags);
+            mpScreenGiSecDirPing  = device->createTexture2D(giDim.x, giDim.y, ResourceFormat::RGBA16Float, 1, 1, nullptr, texFlags);
+            mpScreenGiSecDirPong  = device->createTexture2D(giDim.x, giDim.y, ResourceFormat::RGBA16Float, 1, 1, nullptr, texFlags);
+            mpGiResPick           = device->createTexture2D(giDim.x, giDim.y, ResourceFormat::RGBA32Uint,  1, 1, nullptr, texFlags);
+            mpGiResWeight         = device->createTexture2D(giDim.x, giDim.y, ResourceFormat::RGBA32Float, 1, 1, nullptr, texFlags);
+            mpScreenGiFlux        = mpResources->createBuffer(size_t(giDim.x) * giDim.y * 12u);
+            mpScreenGiDirFlux     = mpResources->createBuffer(size_t(giDim.x) * giDim.y * 16u);
+            mpScreenGiSecFlux     = mpResources->createBuffer(size_t(giDim.x) * giDim.y * 12u);
+            mpScreenGiSecDirFlux  = mpResources->createBuffer(size_t(giDim.x) * giDim.y * 16u);
+            mpSheetGiFlux         = mpResources->createBuffer(48u * 4096u * 12u);
+            mpSheetGiIrrad        = mpResources->createStructuredBuffer(16u, 48u * 4096u);
+        }
+        if (!mpPhotonEmitters)
+        {
+            mpPhotonEmitters     = mpResources->createStructuredBuffer(32u, 1048576u);
+            mpPhotonEmitterCount = mpResources->createBuffer(4u);
+            mpDenseBricksL456    = mpResources->createBuffer(1172u * 8u);
+            mpFineBrickHash      = mpResources->createBuffer(262144u * 16u);
+            mpVoxelHash          = mpResources->createBuffer(1048576u * 8u);
+            mpClusterKeys        = mpResources->createBuffer(1048576u * 4u);
+            mpClusterData        = mpResources->createBuffer(1048576u * 16u);
+            mpBakedClusters      = mpResources->createStructuredBuffer(32u, 1048576u);
+            mpCoarseL7Slots      = mpResources->createStructuredBuffer(4u, 512u);
+            mpCoarseL7Count      = mpResources->createBuffer(4u);
         }
     }
     else
     {
         mpScreenGiPosArea.reset(); mpScreenGiNormInst.reset(); mpScreenGiPing.reset(); mpScreenGiPong.reset();
         mpScreenGiDirPing.reset(); mpScreenGiDirPong.reset();
-        mpScreenGiFlux.reset(); mpScreenGiDirFlux.reset(); mpSheetGiFlux.reset(); mpSheetGiIrrad.reset();
+        mpScreenGiSecPosArea.reset(); mpScreenGiSecNormInst.reset(); mpScreenGiSecPing.reset(); mpScreenGiSecPong.reset();
+        mpScreenGiSecDirPing.reset(); mpScreenGiSecDirPong.reset();
+        mpGiResPick.reset(); mpGiResWeight.reset();
+        mpScreenGiFlux.reset(); mpScreenGiDirFlux.reset(); mpScreenGiSecFlux.reset(); mpScreenGiSecDirFlux.reset();
+        mpSheetGiFlux.reset(); mpSheetGiIrrad.reset();
+        mpPhotonEmitters.reset(); mpPhotonEmitterCount.reset(); mpDenseBricksL456.reset();
+        mpFineBrickHash.reset(); mpVoxelHash.reset(); mpClusterKeys.reset(); mpClusterData.reset(); mpBakedClusters.reset();
+        mpCoarseL7Slots.reset(); mpCoarseL7Count.reset();
         mPureGiDim = {0, 0};
     }
     const bool useShortStabilize = mSettings.gameMode && mSettings.pureScreenGI && mSettings.temporalReuse;
@@ -601,11 +638,15 @@ nlohmann::ordered_json SSPM::getSurfaceResourceUsage() const
     if(mpStructuredCaustics) bytes+=mpStructuredCaustics->storageBytes();
     if(mpFluxField) bytes+=mpFluxField->storageBytes();
     if (mpPlanarGlobalAtlas) bytes += mpPlanarGlobalAtlas->storageBytes();
-    for (const auto& buffer : {mpScreenGiFlux, mpScreenGiDirFlux, mpSheetGiFlux, mpSheetGiIrrad})
+    for (const auto& buffer : {mpScreenGiFlux, mpScreenGiDirFlux, mpScreenGiSecFlux, mpScreenGiSecDirFlux, mpSheetGiFlux, mpSheetGiIrrad,
+                               mpPhotonEmitters, mpPhotonEmitterCount, mpDenseBricksL456, mpFineBrickHash, mpVoxelHash, mpClusterKeys, mpClusterData,
+                               mpBakedClusters, mpCoarseL7Slots, mpCoarseL7Count})
         if (buffer) bytes += buffer->getSize();
-    for (const auto& tex : {mpScreenGiPosArea, mpScreenGiNormInst, mpScreenGiPing, mpScreenGiPong})
+    for (const auto& tex : {mpScreenGiPosArea, mpScreenGiNormInst, mpScreenGiPing, mpScreenGiPong,
+                            mpScreenGiSecPosArea, mpScreenGiSecNormInst, mpScreenGiSecPing, mpScreenGiSecPong,
+                            mpGiResPick, mpGiResWeight})
         if (tex) bytes += uint64_t(tex->getWidth()) * tex->getHeight() * 16u;
-    for (const auto& tex : {mpScreenGiDirPing, mpScreenGiDirPong})
+    for (const auto& tex : {mpScreenGiDirPing, mpScreenGiDirPong, mpScreenGiSecDirPing, mpScreenGiSecDirPong})
         if (tex) bytes += uint64_t(tex->getWidth()) * tex->getHeight() * 8u;
     for (const auto& buffer : {mpBoundaryGeometryCache, mpBoundaryCacheFlags, mpBoundaryCacheCounters})
         if (buffer) bytes += buffer->getSize();
@@ -799,6 +840,7 @@ void SSPM::createPrograms()
 
     mpDirectLighting.reset();
     mpDirectSpatialShade.reset();
+    mpDirectFilterStoch.reset();
     mpEnvMapSampler.reset();
     mDirectLightEnvActive = false;
     mDirectLightEmissiveActive = false;
@@ -844,6 +886,43 @@ void SSPM::createPrograms()
         };
         mpDirectLighting     = makeDiPass("csInitialAndTemporalDI");
         mpDirectSpatialShade = makeDiPass("csSpatialReuseAndShadeDI");
+        mpDirectFilterStoch  = makeDiPass("csFilterStochasticDI");
+    }
+
+    mpPureGiInit.reset(); mpPureGiBinEmitters.reset(); mpPureGiMipClusters.reset(); mpPureGiBakeClusters.reset();
+    mpPureGiSelect.reset(); mpPureGiTrace.reset();
+    mpPureGiAtrous.reset(); mpPureGiResolveSheets.reset(); mpPureGiUpsample.reset();
+    if (pureScreenGi)
+    {
+        DefineList lightGiDefs;
+        lightGiDefs.add("HRENDER_FRESNEL_REFLECTION", mSettings.fresnelReflection ? "1" : "0");
+        lightGiDefs.add("HRENDER_PURE_SCREEN_GI_NATIVE_ATOMIC", nativeFloatAtomic ? "1" : "0");
+        lightGiDefs.add("HRENDER_GI_ENABLE_RAYQUERY", "0");
+        auto makeLightGiPass = [&](const char* entry)
+        {
+            ProgramDesc d;
+            d.addShaderLibrary(std::string(kShaderRoot) + "PureScreenGI.cs.slang").csEntry(entry).setShaderModel(ShaderModel::SM6_6);
+            return ComputePass::create(traceDevice, d, lightGiDefs);
+        };
+        mpPureGiInit          = makeLightGiPass("csInitScreenGiGrid");
+        mpPureGiBinEmitters   = makeLightGiPass("csBinPhotonEmitters");
+        mpPureGiMipClusters   = makeLightGiPass("csMipPhotonClusters");
+        mpPureGiBakeClusters  = makeLightGiPass("csBakeClusters");
+        mpPureGiSelect        = makeLightGiPass("csSelectGiReservoirs");
+        mpPureGiAtrous        = makeLightGiPass("csAtrousScreenGi");
+        mpPureGiResolveSheets = makeLightGiPass("csResolveSheetGi");
+        mpPureGiUpsample      = makeLightGiPass("csUpsamplePureGi");
+
+        auto traceGiDefs = mpScene->getSceneDefines();
+        traceGiDefs.add("HRENDER_FRESNEL_REFLECTION", mSettings.fresnelReflection ? "1" : "0");
+        traceGiDefs.add("HRENDER_PURE_SCREEN_GI_NATIVE_ATOMIC", nativeFloatAtomic ? "1" : "0");
+        traceGiDefs.add("HRENDER_GI_ENABLE_RAYQUERY", "1");
+        ProgramDesc td;
+        td.addShaderModules(mpScene->getShaderModules());
+        td.addShaderLibrary(std::string(kShaderRoot) + "PureScreenGI.cs.slang").csEntry("csTraceGiReservoirs");
+        td.addTypeConformances(sceneConformances);
+        td.setShaderModel(ShaderModel::SM6_6);
+        mpPureGiTrace = ComputePass::create(traceDevice, td, traceGiDefs);
     }
 
     if (mSettings.surfaceBoundary >= 2u && !pureScreenGi)
@@ -905,23 +984,6 @@ void SSPM::createPrograms()
     densityDefines.add("HRENDER_PURE_SCREEN_GI", pureScreenGi ? "1" : "0");
     densityDefines.add("HRENDER_FRESNEL_REFLECTION", (mSettings.gameMode && mSettings.fresnelReflection) ? "1" : "0");
     densityDefines.add("HRENDER_DECOUPLED_DIRECT", (mSettings.gameMode && mSettings.decoupledDirect) ? "1" : "0");
-    mpPureGiInit.reset(); mpPureGiResolve.reset(); mpPureGiAtrous.reset(); mpPureGiResolveSheets.reset(); mpPureGiUpsample.reset();
-    if (pureScreenGi)
-    {
-        DefineList giDefs;
-        giDefs.add("HRENDER_FRESNEL_REFLECTION", mSettings.fresnelReflection ? "1" : "0");
-        auto makeGiPass = [&](const char* entry)
-        {
-            ProgramDesc d;
-            d.addShaderLibrary(std::string(kShaderRoot) + "PureScreenGI.cs.slang").csEntry(entry).setShaderModel(ShaderModel::SM6_6);
-            return ComputePass::create(traceDevice, d, giDefs);
-        };
-        mpPureGiInit          = makeGiPass("csInitScreenGiGrid");
-        mpPureGiResolve       = makeGiPass("csResolveScreenGi");
-        mpPureGiAtrous        = makeGiPass("csAtrousScreenGi");
-        mpPureGiResolveSheets = makeGiPass("csResolveSheetGi");
-        mpPureGiUpsample      = makeGiPass("csUpsamplePureGi");
-    }
     mpShortStabilize.reset();
     if (mSettings.gameMode && pureScreenGi && mSettings.temporalReuse)
     {
@@ -1305,15 +1367,22 @@ void SSPM::estimateBoundaryDensity(RenderContext* context)
         if (mpPlanarGlobalAtlas) mpPlanarGlobalAtlas->bind(var);
     if (mSettings.gameMode && mSettings.pureScreenGI && mpCausticScanline)
     {
+        auto setOpt = [&](const char* k, const auto& val) { if (var.hasMember(k)) var[k] = val; };
         var["PerFrame"]["gGiDim"] = mPureGiDim;
         var["PerFrame"]["gPureGiSceneCenter"] = mpScene->getSceneBounds().center();
-        var["gScreenGiPosArea"] = mpScreenGiPosArea;
-        var["gScreenGiNormInst"] = mpScreenGiNormInst;
-        var["gScreenGiFlux"] = mpScreenGiFlux;
-        var["gScreenGiDirFlux"] = mpScreenGiDirFlux;
-        var["gPureGiSheetControl"] = mpCausticScanline->sslpmSheetControl();
-        var["gPureGiSheets"] = mpCausticScanline->sslpmSheets();
-        var["gSheetGiFlux"] = mpSheetGiFlux;
+        if (var["PerFrame"].hasMember("gPureGiCameraPos"))
+            var["PerFrame"]["gPureGiCameraPos"] = mpScene->getCamera() ? mpScene->getCamera()->getData().posW : float3(0.f);
+        setOpt("gScreenGiPosArea", mpScreenGiPosArea);
+        setOpt("gScreenGiNormInst", mpScreenGiNormInst);
+        setOpt("gScreenGiSecPosArea", mpScreenGiSecPosArea);
+        setOpt("gScreenGiSecNormInst", mpScreenGiSecNormInst);
+        setOpt("gScreenGiFlux", mpScreenGiFlux);
+        setOpt("gScreenGiDirFlux", mpScreenGiDirFlux);
+        setOpt("gScreenGiSecFlux", mpScreenGiSecFlux);
+        setOpt("gScreenGiSecDirFlux", mpScreenGiSecDirFlux);
+        setOpt("gPureGiSheetControl", mpCausticScanline->sslpmSheetControl());
+        setOpt("gPureGiSheets", mpCausticScanline->sslpmSheets());
+        setOpt("gSheetGiFlux", mpSheetGiFlux);
     }
         var["PerFrame"]["screenDim"]=mpResources->getScreenSize();var["PerFrame"]["capacity"]=boundaryCapacity(mSettings);
         var["PerFrame"]["indirectRadius"]=mSettings.indirectRadius;
@@ -1354,6 +1423,7 @@ void SSPM::createLightSamples(RenderContext* context)
     const float diskArea = float(M_PI) * targetR * targetR;
     const auto lum3 = [](const float3& c) { return 0.2126f * c.x + 0.7152f * c.y + 0.0722f * c.z; };
     double analyticPower = 0.0;
+    bool hasGuidedAnalytic = false;
 
     if (mpScene->useAnalyticLights())
     {
@@ -1362,7 +1432,10 @@ void SSPM::createLightSamples(RenderContext* context)
             if (!generalPbr)
             {
                 if (allActive[i]->getType() == LightType::Point && allActive[i]->getPower() > 0.f)
+                {
                     analyticIds.push_back(i);
+                    hasGuidedAnalytic = true;
+                }
             }
             else
             {
@@ -1374,6 +1447,8 @@ void SSPM::createLightSamples(RenderContext* context)
                     ltype == LightType::Rect || ltype == LightType::Disc || ltype == LightType::Sphere)
                 {
                     analyticIds.push_back(i);
+                    if (ltype == LightType::Point || ltype == LightType::Rect || ltype == LightType::Disc)
+                        hasGuidedAnalytic = true;
                     if (ltype == LightType::Point)
                     {
                         const float omega = ld.openingAngle < float(M_PI) * 0.5f
@@ -1431,8 +1506,8 @@ void SSPM::createLightSamples(RenderContext* context)
         updateSurfaceResources();
     }
 
-    // 先导预算从总预算中扣除，主批按自己的真实配额归一化；先导不沉积。
-    mGuidePilotCount = mSettings.surfaceBoundary == 7u && (!analyticIds.empty() || emissiveGuided) ? (mSettings.photonCount / 256u) * 16u : 0u;
+    // 先导预算从总预算中扣除，主批按自己的真实配额归一化；仅当存在带 guideSlot 的光源时才发射先导批。
+    mGuidePilotCount = mSettings.surfaceBoundary == 7u && (hasGuidedAnalytic || emissiveGuided) ? (mSettings.photonCount / 256u) * 16u : 0u;
     const uint32_t photonBudget = mSettings.photonCount - mGuidePilotCount;
 
     uint32_t analyticCount = 0;
@@ -1765,14 +1840,22 @@ void SSPM::generatePhotons(RenderContext* context)
             auto pf = var["PerFrame"];
             if (pf.hasMember("gGiDim")) pf["gGiDim"] = mPureGiDim;
             if (pf.hasMember("gPureGiSceneCenter")) pf["gPureGiSceneCenter"] = mpScene->getSceneBounds().center();
+            if (pf.hasMember("gPureGiCameraPos"))
+                pf["gPureGiCameraPos"] = mpScene->getCamera() ? mpScene->getCamera()->getData().posW : float3(0.f);
         }
         setRoot("gScreenGiPosArea", mpScreenGiPosArea);
         setRoot("gScreenGiNormInst", mpScreenGiNormInst);
+        setRoot("gScreenGiSecPosArea", mpScreenGiSecPosArea);
+        setRoot("gScreenGiSecNormInst", mpScreenGiSecNormInst);
         setRoot("gScreenGiFlux", mpScreenGiFlux);
         setRoot("gScreenGiDirFlux", mpScreenGiDirFlux);
+        setRoot("gScreenGiSecFlux", mpScreenGiSecFlux);
+        setRoot("gScreenGiSecDirFlux", mpScreenGiSecDirFlux);
         setRoot("gPureGiSheetControl", mpCausticScanline->sslpmSheetControl());
         setRoot("gPureGiSheets", mpCausticScanline->sslpmSheets());
         setRoot("gSheetGiFlux", mpSheetGiFlux);
+        setRoot("gPhotonEmitters", mpPhotonEmitters);
+        setRoot("gPhotonEmitterCount", mpPhotonEmitterCount);
     }
     if (mpGlobalReplayRecords)
     {
@@ -1849,24 +1932,29 @@ void SSPM::generatePhotons(RenderContext* context)
     {
         const auto& bounds = mpScene->getSceneBounds();
         const float sceneRadius = std::max(0.5f, 0.5f * length(bounds.extent()));
-        float3 targetCenter = bounds.center();
-        float targetR = sceneRadius * 1.05f;
+        const float3 outerCenter = bounds.center();
+        const float outerR = sceneRadius * 1.05f;
+        float3 targetCenter = outerCenter;
+        float targetR = outerR;
         if (sceneRadius > 34.f && mpScene->getCamera())
         {
-            // World-anchored parallel emission sphere: strictly invariant to camera rotation (cameraW) and local camera motion,
-            // preventing directional Sun & Sky photon rays from sliding across window sills and ledges frame-to-frame.
+            // Purely position-snapped world emission anchor: strictly invariant to camera yaw/pitch (cameraW), focal zoom, and local dolly motion.
             const auto& camData = mpScene->getCamera()->getData();
-            if (!mAnchoredTargetValid || length(camData.posW - mAnchoredTargetCenter) > 20.0f)
+            if (!mAnchoredTargetValid || length(camData.posW - mAnchoredTargetCenter) > 18.0f)
             {
-                float3 fwd = length(camData.cameraW) > 1e-6f ? normalize(camData.cameraW) : float3(0.f, 0.f, -1.f);
-                mAnchoredTargetCenter = clamp(camData.posW + fwd * 14.f, bounds.minPoint, bounds.maxPoint);
+                float3 snapped = float3(
+                    std::round(camData.posW.x / 12.f) * 12.f,
+                    std::round(camData.posW.y / 12.f) * 12.f,
+                    std::round(camData.posW.z / 12.f) * 12.f);
+                mAnchoredTargetCenter = clamp(snapped, bounds.minPoint, bounds.maxPoint);
                 mAnchoredTargetValid = true;
             }
             targetCenter = mAnchoredTargetCenter;
             targetR = 36.f;
         }
         cb["gTargetSphere"] = float4(targetCenter, targetR);
-        cb["gParallelStandoff"] = std::max(2.f * targetR, 2.f * sceneRadius + 1.f);
+        cb["gOuterTargetSphere"] = float4(outerCenter, outerR);
+        cb["gParallelStandoff"] = std::max(2.f * targetR, 2.f * outerR + 1.f);
         cb["gEnvLightID"] = mEnvLightID;
         cb["gGuideEmissiveBase"] = mGuideEmissiveBase;
         if (mGenerateEnvActive)
@@ -1966,23 +2054,44 @@ void SSPM::generatePhotons(RenderContext* context)
     }
     if(mSettings.surfaceBoundary==7u)
     {
-        context->clearUAV(mpGuideHistogram->getUAV().get(),uint4(0));
-        mGuideHistoryValid = true;
-        context->uavBarrier(mpGuideHistogram.get());
         var["gGuideHistogram"]=mpGuideHistogram;var["gGuideCdf"]=mpGuideCdf;
         cb["gGuidePilotCount"]=mGuidePilotCount;cb["gGuideLogicalCount"]=(mSettings.gameMode && mSettings.generalPbrGI) ? mLogicalSampleExtent : mStatistics.analyticPhotons;
-        cb["gGuideMainDispatch"]=mDispatch;cb["gGuidePhase"]=1u;
-        if (mSettings.profile) mPhotonTimers[1]->begin();
-        if(mGuidePilotCount) mpScene->raytrace(context,mpGenerateProgram.get(),mpGenerateVars,uint3((mGuidePilotCount+511u)/512u,512u,1u));
-        if (mSettings.profile) { mPhotonTimers[1]->end(); mPhotonTimers[2]->begin(); }
-        if (mpPhotonPathCounts) context->uavBarrier(mpPhotonPathCounts.get());
-        context->uavBarrier(mpGuideHistogram.get());
-        auto guide=mpGuideBuild->getRootVar();guide["PerFrame"]["lightCount"]=mGuideLightCount;
-        guide["gHistogram"]=mpGuideHistogram;guide["gCdf"]=mpGuideCdf;
-        if(mSettings.adaptiveGuide && !mSettings.causticFootprint) guide["gBoundaryAllocator"]=mpBoundaryAllocator;
-        mpGuideBuild->execute(context,uint3(mGuideLightCount*256u,1u,1u));
-        context->uavBarrier(mpGuideCdf.get());cb["gGuidePhase"]=2u;
-        if (mSettings.profile) mPhotonTimers[2]->end();
+        cb["gGuideMainDispatch"]=mDispatch;
+        if (mGuidePilotCount > 0u)
+        {
+            context->clearUAV(mpGuideHistogram->getUAV().get(),uint4(0));
+            mGuideHistoryValid = true;
+            context->uavBarrier(mpGuideHistogram.get());
+            cb["gGuidePhase"]=1u;
+            if (mSettings.profile) mPhotonTimers[1]->begin();
+            mpScene->raytrace(context,mpGenerateProgram.get(),mpGenerateVars,uint3((mGuidePilotCount+511u)/512u,512u,1u));
+            if (mSettings.profile) { mPhotonTimers[1]->end(); mPhotonTimers[2]->begin(); }
+            if (mpPhotonPathCounts) context->uavBarrier(mpPhotonPathCounts.get());
+            context->uavBarrier(mpGuideHistogram.get());
+            auto guide=mpGuideBuild->getRootVar();guide["PerFrame"]["lightCount"]=mGuideLightCount;
+            guide["gHistogram"]=mpGuideHistogram;guide["gCdf"]=mpGuideCdf;
+            if(mSettings.adaptiveGuide && !mSettings.causticFootprint) guide["gBoundaryAllocator"]=mpBoundaryAllocator;
+            mpGuideBuild->execute(context,uint3(mGuideLightCount*256u,1u,1u));
+            context->uavBarrier(mpGuideCdf.get());
+            if (mSettings.profile) mPhotonTimers[2]->end();
+        }
+        else
+        {
+            if (!mGuideHistoryValid)
+            {
+                context->clearUAV(mpGuideHistogram->getUAV().get(), uint4(0));
+                context->clearUAV(mpGuideCdf->getUAV().get(), uint4(0));
+                context->uavBarrier(mpGuideHistogram.get());
+                context->uavBarrier(mpGuideCdf.get());
+                mGuideHistoryValid = true;
+            }
+            if (mSettings.profile)
+            {
+                mPhotonTimers[1]->begin(); mPhotonTimers[1]->end();
+                mPhotonTimers[2]->begin(); mPhotonTimers[2]->end();
+            }
+        }
+        cb["gGuidePhase"]=2u;
     }
     if (mSettings.profile) mPhotonTimers[3]->begin();
     if (mStatistics.allocatedPhotons) mpScene->raytrace(context, mpGenerateProgram.get(), mpGenerateVars, uint3(mDispatch, 1));
@@ -2420,12 +2529,12 @@ void SSPM::splatPhotons(RenderContext* context)
 void SSPM::preparePureScreenGI(RenderContext* context)
 {
     if (!mpPureGiInit || !mpCausticScanline) return;
-    context->clearUAV(mpScreenGiFlux->getUAV().get(), uint4(0u));
-    context->clearUAV(mpScreenGiDirFlux->getUAV().get(), uint4(0u));
-    context->clearUAV(mpSheetGiFlux->getUAV().get(), uint4(0u));
-    context->uavBarrier(mpScreenGiFlux.get());
-    context->uavBarrier(mpScreenGiDirFlux.get());
-    context->uavBarrier(mpSheetGiFlux.get());
+    for (const auto& buf : {mpScreenGiFlux, mpScreenGiDirFlux, mpScreenGiSecFlux, mpScreenGiSecDirFlux, mpSheetGiFlux,
+                            mpPhotonEmitterCount, mpDenseBricksL456, mpFineBrickHash, mpVoxelHash, mpClusterKeys, mpClusterData, mpCoarseL7Count})
+    {
+        context->clearUAV(buf->getUAV().get(), uint4(0u));
+        context->uavBarrier(buf.get());
+    }
 
     const auto size = mpResources->getScreenSize();
     auto var = mpPureGiInit->getRootVar();
@@ -2435,25 +2544,47 @@ void SSPM::preparePureScreenGI(RenderContext* context)
     var["gReceiverNorm"] = mpResources->getTexture("sspmReceiverNormalArea");
     var["gReceiverSurf"] = mpResources->getTexture("sspmReceiverSurface");
     var["gSslpmLeafArea"] = mpCausticScanline->sslpmArea();
+    var["gCompactMat"] = mpResources->getTexture("gNormalWRoughnessMaterialID");
     var["gScreenGiPosAreaOut"] = mpScreenGiPosArea;
     var["gScreenGiNormInstOut"] = mpScreenGiNormInst;
+    var["gScreenGiSecPosAreaOut"] = mpScreenGiSecPosArea;
+    var["gScreenGiSecNormInstOut"] = mpScreenGiSecNormInst;
     mpPureGiInit->execute(context, uint3(mPureGiDim, 1u));
     context->uavBarrier(mpScreenGiPosArea.get());
     context->uavBarrier(mpScreenGiNormInst.get());
+    context->uavBarrier(mpScreenGiSecPosArea.get());
+    context->uavBarrier(mpScreenGiSecNormInst.get());
 }
 
 void SSPM::resolvePureScreenGI(RenderContext* context)
 {
-    if (!mpPureGiResolve || !mpCausticScanline) return;
+    if (!mpPureGiSelect || !mpPureGiTrace || !mpPureGiBinEmitters || !mpPureGiMipClusters || !mpPureGiBakeClusters || !mpCausticScanline) return;
     if (mSettings.profile) mpPureGiTimer->begin();
+
+    for (const auto& buf : {mpPhotonEmitters, mpPhotonEmitterCount, mpScreenGiFlux, mpScreenGiDirFlux, mpScreenGiSecFlux, mpScreenGiSecDirFlux, mpSheetGiFlux})
+        if (buf) context->uavBarrier(buf.get());
 
     const auto size = mpResources->getScreenSize();
     const auto& camData = mpScene->getCamera()->getData();
     const float lenU = std::sqrt(camData.cameraU.x * camData.cameraU.x + camData.cameraU.y * camData.cameraU.y + camData.cameraU.z * camData.cameraU.z);
     const float lenW = std::max(1e-6f, std::sqrt(camData.cameraW.x * camData.cameraW.x + camData.cameraW.y * camData.cameraW.y + camData.cameraW.z * camData.cameraW.z));
     const float pixelWorldScale = (2.f * lenU) / (lenW * float(std::max(1u, size.x)));
-    const float3 sceneCenter = mpScene->getSceneBounds().center();
+
+    const auto& bounds = mpScene->getSceneBounds();
+    const float3 sceneCenter = bounds.center();
+    const float3 extent = bounds.extent();
+    const float gridH0 = std::max({0.008f, extent.x * 1.08f / 1024.f, extent.y * 1.08f / 256.f, extent.z * 1.08f / 1024.f});
+    const float3 gridOrigin = sceneCenter - 0.5f * float3(1024.f, 256.f, 1024.f) * gridH0;
     const float4x4 vp = mpResources->getFrameState().viewProjection;
+
+    if (!mLatticeCamValid || length(camData.posW - mLatticeCamAnchor) > 8.0f)
+    {
+        mLatticeCamAnchor = float3(
+            std::round(camData.posW.x / 4.f) * 4.f,
+            std::round(camData.posW.y / 4.f) * 4.f,
+            std::round(camData.posW.z / 4.f) * 4.f);
+        mLatticeCamValid = true;
+    }
 
     auto bindGiCB = [&](const ShaderVar& root, uint32_t step = 1u)
     {
@@ -2463,53 +2594,145 @@ void SSPM::resolvePureScreenGI(RenderContext* context)
         cb["gViewProj"] = vp;
         cb["gCameraPos"] = camData.posW;
         cb["gPixelWorldScale"] = pixelWorldScale;
-        cb["gSceneCenter"] = sceneCenter;
+        cb["gLatticeCamAnchor"] = mLatticeCamAnchor;
+        cb["gGridH0"] = gridH0;
+        cb["gGridOrigin"] = gridOrigin;
         cb["gAtrousStep"] = step;
+        cb["gSceneCenter"] = sceneCenter;
         cb["gHasRefl"] = mSettings.fresnelReflection ? 1u : 0u;
+        cb["gRandomSeed"] = mSettings.randomSeed;
     };
 
-    // 1. Resolve raw 1/2-res flux / area + SH1 incident direction -> mpScreenGiPing & mpScreenGiDirPing
+    // 1. Bin current-frame forward photon bounce vertices into 7-level 3D Emitter Tree & pre-bake 32B clusters
     {
-        auto v = mpPureGiResolve->getRootVar();
+        auto v = mpPureGiBinEmitters->getRootVar();
+        bindGiCB(v);
+        v["gPhotonEmittersIn"] = mpPhotonEmitters;
+        v["gPhotonEmitterCountIn"] = mpPhotonEmitterCount;
+        v["gDenseBricksOut"] = mpDenseBricksL456;
+        v["gFineBricksOut"] = mpFineBrickHash;
+        v["gVoxelHashOut"] = mpVoxelHash;
+        v["gClusterKeysOut"] = mpClusterKeys;
+        v["gClusterDataOut"] = mpClusterData;
+        mpPureGiBinEmitters->execute(context, uint3(1048576u, 1u, 1u));
+        for (const auto& buf : {mpDenseBricksL456, mpFineBrickHash, mpVoxelHash, mpClusterKeys, mpClusterData})
+            context->uavBarrier(buf.get());
+
+        // Bottom-up 2x2x2 octree mip reduction from L=0 -> L=1..7 (eliminates 500k-way coarse L2 atomic contention)
+        for (uint32_t srcL = 0u; srcL + 1u < 8u; ++srcL)
+        {
+            auto m = mpPureGiMipClusters->getRootVar();
+            bindGiCB(m, srcL);
+            m["gDenseBricksOut"] = mpDenseBricksL456;
+            m["gFineBricksOut"]  = mpFineBrickHash;
+            m["gVoxelHashOut"]   = mpVoxelHash;
+            m["gClusterKeysOut"] = mpClusterKeys;
+            m["gClusterDataOut"] = mpClusterData;
+            mpPureGiMipClusters->execute(context, uint3(524288u >> srcL, 1u, 1u));
+            for (const auto& buf : {mpDenseBricksL456, mpFineBrickHash, mpVoxelHash, mpClusterKeys, mpClusterData})
+                context->uavBarrier(buf.get());
+        }
+
+        auto b = mpPureGiBakeClusters->getRootVar();
+        bindGiCB(b);
+        b["gPhotonEmittersIn"] = mpPhotonEmitters;
+        b["gClusterKeysIn"] = mpClusterKeys;
+        b["gClusterDataIn"] = mpClusterData;
+        b["gBakedClustersOut"] = mpBakedClusters;
+        b["gCoarseL7SlotsOut"] = mpCoarseL7Slots;
+        b["gCoarseL7CountOut"] = mpCoarseL7Count;
+        mpPureGiBakeClusters->execute(context, uint3(1041408u, 1u, 1u));
+        context->uavBarrier(mpBakedClusters.get());
+        context->uavBarrier(mpCoarseL7Slots.get());
+        context->uavBarrier(mpCoarseL7Count.get());
+    }
+
+    // 2a. Low-VGPR Multi-Scale Baked Emitter Tree Cut & Stratified Reservoir Selection
+    {
+        auto v = mpPureGiSelect->getRootVar();
         bindGiCB(v);
         v["gScreenGiPosArea"] = mpScreenGiPosArea;
         v["gScreenGiNormInst"] = mpScreenGiNormInst;
-        v["gScreenGiFluxIn"] = mpScreenGiFlux;
-        v["gScreenGiDirFluxIn"] = mpScreenGiDirFlux;
-        v["gScreenGiIrradOut"] = mpScreenGiPing;
-        v["gScreenGiDirIrradOut"] = mpScreenGiDirPing;
-        mpPureGiResolve->execute(context, uint3(mPureGiDim, 1u));
-        context->uavBarrier(mpScreenGiPing.get());
-        context->uavBarrier(mpScreenGiDirPing.get());
+        v["gScreenGiSecPosArea"] = mpScreenGiSecPosArea;
+        v["gScreenGiSecNormInst"] = mpScreenGiSecNormInst;
+        v["gDenseBricksIn"] = mpDenseBricksL456;
+        v["gFineBricksIn"] = mpFineBrickHash;
+        v["gVoxelHashIn"] = mpVoxelHash;
+        v["gClusterKeysIn"] = mpClusterKeys;
+        v["gBakedClustersIn"] = mpBakedClusters;
+        v["gCoarseL7SlotsIn"] = mpCoarseL7Slots;
+        v["gCoarseL7CountIn"] = mpCoarseL7Count;
+        v["gGiResPickOut"] = mpGiResPick;
+        v["gGiResWeightOut"] = mpGiResWeight;
+        mpPureGiSelect->execute(context, uint3(mPureGiDim, 1u));
+        context->uavBarrier(mpGiResPick.get());
+        context->uavBarrier(mpGiResWeight.get());
     }
 
-    // 2. Reconnect the interleaved samples after the wide a-trous passes.
-    // Odd strides cross the even grid phases. Keep both schedules even in
-    // length so the resolved irradiance and direction are left in Ping.
-    const bool isManyOrEnv = (mpScene->useEnvLight() && mpScene->getEnvMap() != nullptr) ||
-        mpScene->useEmissiveLights() || (mpScene->useAnalyticLights() && mpScene->getLightCount() > 4u);
-    constexpr uint32_t steps[] = {1u, 2u, 4u, 8u, 16u, 32u, 3u, 1u};
-    const uint32_t atrousPasses = isManyOrEnv ? uint32_t(std::size(steps)) : 4u;
-    for (uint32_t pass = 0u; pass < atrousPasses; ++pass)
+    // 2b. Slim Single-RayQuery Visibility Trace + Short-Range VCM Merge
     {
-        const auto& src = (pass & 1u) == 0u ? mpScreenGiPing : mpScreenGiPong;
-        const auto& dst = (pass & 1u) == 0u ? mpScreenGiPong : mpScreenGiPing;
-        const auto& dSrc = (pass & 1u) == 0u ? mpScreenGiDirPing : mpScreenGiDirPong;
-        const auto& dDst = (pass & 1u) == 0u ? mpScreenGiDirPong : mpScreenGiDirPing;
+        auto v = mpPureGiTrace->getRootVar();
+        bindGiCB(v);
+        mpScene->bindShaderData(v["gScene"]);
+        mpScene->bindShaderDataForRaytracing(context, v["gScene"]);
+        v["gScreenGiPosArea"] = mpScreenGiPosArea;
+        v["gScreenGiNormInst"] = mpScreenGiNormInst;
+        v["gScreenGiSecPosArea"] = mpScreenGiSecPosArea;
+        v["gScreenGiSecNormInst"] = mpScreenGiSecNormInst;
+        v["gGiResPickIn"] = mpGiResPick;
+        v["gGiResWeightIn"] = mpGiResWeight;
+        v["gBakedClustersIn"] = mpBakedClusters;
+        v["gScreenGiFluxIn"] = mpScreenGiFlux;
+        v["gScreenGiDirFluxIn"] = mpScreenGiDirFlux;
+        v["gScreenGiSecFluxIn"] = mpScreenGiSecFlux;
+        v["gScreenGiSecDirFluxIn"] = mpScreenGiSecDirFlux;
+        v["gScreenGiIrradOut"] = mpScreenGiPing;
+        v["gScreenGiDirIrradOut"] = mpScreenGiDirPing;
+        v["gScreenGiSecIrradOut"] = mpScreenGiSecPing;
+        v["gScreenGiSecDirIrradOut"] = mpScreenGiSecDirPing;
+        mpPureGiTrace->execute(context, uint3(mPureGiDim, 1u));
+        context->uavBarrier(mpScreenGiPing.get());
+        context->uavBarrier(mpScreenGiDirPing.get());
+        context->uavBarrier(mpScreenGiSecPing.get());
+        context->uavBarrier(mpScreenGiSecDirPing.get());
+    }
+
+    // 3. Hit-distance (hitT) guided 6-pass strict coplanar two-layer manifold filter (even pass count keeps output in Ping)
+    constexpr uint32_t steps[] = {1u, 2u, 4u, 8u, 12u, 1u};
+    for (uint32_t pass = 0u; pass < uint32_t(std::size(steps)); ++pass)
+    {
+        const bool even = (pass & 1u) == 0u;
+        const auto& src     = even ? mpScreenGiPing       : mpScreenGiPong;
+        const auto& dst     = even ? mpScreenGiPong       : mpScreenGiPing;
+        const auto& dSrc    = even ? mpScreenGiDirPing    : mpScreenGiDirPong;
+        const auto& dDst    = even ? mpScreenGiDirPong    : mpScreenGiDirPing;
+        const auto& secSrc  = even ? mpScreenGiSecPing    : mpScreenGiSecPong;
+        const auto& secDst  = even ? mpScreenGiSecPong    : mpScreenGiSecPing;
+        const auto& secDSrc = even ? mpScreenGiSecDirPing : mpScreenGiSecDirPong;
+        const auto& secDDst = even ? mpScreenGiSecDirPong : mpScreenGiSecDirPing;
+
         auto v = mpPureGiAtrous->getRootVar();
         bindGiCB(v, steps[pass]);
         v["gScreenGiPosArea"] = mpScreenGiPosArea;
         v["gScreenGiNormInst"] = mpScreenGiNormInst;
+        v["gScreenGiSecPosArea"] = mpScreenGiSecPosArea;
+        v["gScreenGiSecNormInst"] = mpScreenGiSecNormInst;
         v["gScreenGiIrradIn"] = src;
         v["gScreenGiDirIrradIn"] = dSrc;
+        v["gScreenGiSecIrradIn"] = secSrc;
+        v["gScreenGiSecDirIrradIn"] = secDSrc;
         v["gScreenGiIrradOut"] = dst;
         v["gScreenGiDirIrradOut"] = dDst;
+        v["gScreenGiSecIrradOut"] = secDst;
+        v["gScreenGiSecDirIrradOut"] = secDDst;
         mpPureGiAtrous->execute(context, uint3(mPureGiDim, 1u));
         context->uavBarrier(dst.get());
         context->uavBarrier(dDst.get());
+        context->uavBarrier(secDst.get());
+        context->uavBarrier(secDDst.get());
     }
 
-    // 3. Smooth 64x64 disoccluded tangent sheets with surface-bounds halo clamping
+    // 4. Smooth 64x64 disoccluded tangent sheets with surface-bounds halo clamping
     {
         auto v = mpPureGiResolveSheets->getRootVar();
         bindGiCB(v);
@@ -2521,14 +2744,25 @@ void SSPM::resolvePureScreenGI(RenderContext* context)
         context->uavBarrier(mpSheetGiIrrad.get());
     }
 
-    // 4. Full-res trust-feathered terminal + SH1 normal-map relief + Fresnel reflection upsample
+    // 5. Full-res dual-facet upsample + directional diffuse/metallic response + behind-glass 3D coarse baked-cluster query
     {
         auto v = mpPureGiUpsample->getRootVar();
         bindGiCB(v);
         v["gScreenGiPosArea"] = mpScreenGiPosArea;
         v["gScreenGiNormInst"] = mpScreenGiNormInst;
+        v["gScreenGiSecPosArea"] = mpScreenGiSecPosArea;
+        v["gScreenGiSecNormInst"] = mpScreenGiSecNormInst;
         v["gScreenGiIrradIn"] = mpScreenGiPing;
         v["gScreenGiDirIrradIn"] = mpScreenGiDirPing;
+        v["gScreenGiSecIrradIn"] = mpScreenGiSecPing;
+        v["gScreenGiSecDirIrradIn"] = mpScreenGiSecDirPing;
+        v["gDenseBricksIn"] = mpDenseBricksL456;
+        v["gFineBricksIn"] = mpFineBrickHash;
+        v["gVoxelHashIn"] = mpVoxelHash;
+        v["gClusterKeysIn"] = mpClusterKeys;
+        v["gBakedClustersIn"] = mpBakedClusters;
+        v["gCoarseL7SlotsIn"] = mpCoarseL7Slots;
+        v["gCoarseL7CountIn"] = mpCoarseL7Count;
         v["gSheetControl"] = mpCausticScanline->sslpmSheetControl();
         v["gSheets"] = mpCausticScanline->sslpmSheets();
         v["gSheetGiIrradIn"] = mpSheetGiIrrad;
@@ -2674,7 +2908,7 @@ void SSPM::evaluateDirectLighting(RenderContext* context, bool sceneDynamic, boo
         var["gCameraPath"] = mpResources->getTexture("gPathInfo");
     };
 
-    if (deterministicOnly || !mpDirectSpatialShade || !mpDiReservoirs[0] || !mpDiMidReservoirs || !mpDiPrevPosW[0])
+    if (deterministicOnly || !mpDirectSpatialShade || !mpDirectFilterStoch || !mpDiReservoirs[0] || !mpDiMidReservoirs || !mpDiPrevPosW[0] || !mpDiStochPing || !mpDiStochPong)
     {
         auto v1 = mpDirectLighting->getRootVar();
         bindCommonDi(v1);
@@ -2726,6 +2960,7 @@ void SSPM::evaluateDirectLighting(RenderContext* context, bool sceneDynamic, boo
             v2["gCurrReservoirsOut"] = mpDiReservoirs[diCurr];
             v2["gCurrPosOut"]        = mpDiPrevPosW[diCurr];
             v2["gCurrNormInstOut"]   = mpDiPrevNormInst[diCurr];
+            v2["gStochDiOut"]        = mpDiStochPing;
             v2["gDirectOut"]         = directTex;
             if (mSettings.fresnelReflection)
             {
@@ -2737,9 +2972,37 @@ void SSPM::evaluateDirectLighting(RenderContext* context, bool sceneDynamic, boo
             context->uavBarrier(mpDiReservoirs[diCurr].get());
             context->uavBarrier(mpDiPrevPosW[diCurr].get());
             context->uavBarrier(mpDiPrevNormInst[diCurr].get());
+            context->uavBarrier(mpDiStochPing.get());
             context->uavBarrier(directTex.get());
-            if (hasIndirectGi && pureIndTex) context->uavBarrier(pureIndTex.get());
             if (reflDirectTex) context->uavBarrier(reflDirectTex.get());
+        }
+
+        // Pass 3: 3-pass (steps = 1, 2, 4) Demodulated Coplanar Manifold Filter on Stochastic Sky/Emissive Direct + Crisp Sun Re-composition
+        {
+            constexpr uint32_t kDiSteps[] = {1u, 2u, 4u};
+            for (uint32_t fp = 0u; fp < 3u; ++fp)
+            {
+                const bool even = (fp & 1u) == 0u;
+                const bool isFinal = (fp == 2u);
+                const auto& sIn  = even ? mpDiStochPing : mpDiStochPong;
+                const auto& sOut = even ? mpDiStochPong : mpDiStochPing;
+
+                auto vf = mpDirectFilterStoch->getRootVar();
+                bindCommonDi(vf);
+                vf["DirectLightingCB"]["gDiFilterStep"]  = kDiSteps[fp];
+                vf["DirectLightingCB"]["gDiFilterFinal"] = isFinal ? 1u : 0u;
+                vf["gTerminalNorm"] = mpResources->getTexture("sspmTerminalNormal");
+                vf["gTerminalSurf"] = mpResources->getTexture("sspmTerminalSurface");
+                vf["gStochDiIn"]    = sIn;
+                vf["gStochDiOut"]   = sOut;
+                vf["gDirectOut"]    = directTex;
+                mpDirectFilterStoch->execute(context, uint3(size, 1u));
+                if (isFinal)
+                    context->uavBarrier(directTex.get());
+                else
+                    context->uavBarrier(sOut.get());
+            }
+            if (hasIndirectGi && pureIndTex) context->uavBarrier(pureIndTex.get());
         }
         mDiHistoryValid = (enableDirect != 0u);
         if (mDiHistoryValid && mDiWarmFrames < 1000u) ++mDiWarmFrames;
@@ -2931,6 +3194,7 @@ void SSPM::execute(RenderContext* context)
         mStaticStabilizeFrames = 0u;
         mQuotaFocusValid = false;
         mAnchoredTargetValid = false;
+        mLatticeCamValid = false;
         mLightsDirty = true;
     }
     if (mSettings.gameMode && mSettings.generalPbrGI && mQuotaFocusValid && mpScene->getCamera())
@@ -3432,6 +3696,7 @@ void SSPM::resetEpisodeState(bool clearTimings)
     mPhotonPrefixReady = false;
     mQuotaFocusValid = false;
     mAnchoredTargetValid = false;
+    mLatticeCamValid = false;
     mLightsDirty = true;
     refresh();
 }

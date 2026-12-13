@@ -27,7 +27,7 @@ param(
     [ValidateRange(1, 64)][int]$MaxBounces = 10,
     [ValidateRange(0, 2)][int]$StatisticsMode = 1,
     [ValidateRange(1, 16000000)][int]$PhotonCount = 3000000,
-    [ValidateSet('Default', 'Lens', 'Curved', 'Ring', 'RingMixed', 'Pool', 'Wall', 'Door', 'Books', 'Lintel', 'Street', 'Interior')][string]$Scene = 'Default',
+    [ValidateSet('Default', 'Lens', 'Curved', 'Ring', 'RingMixed', 'Pool', 'Shop', 'Right', 'Left', 'Windows', 'Side', 'Lintel', 'Tree', 'Wall', 'Door', 'Books', 'Street', 'Interior')][string]$Scene = 'Default',
     [ValidateRange(0, 100000000)][int]$FrameLimit = 0,
     [switch]$Headless,
     [string]$Report = '',
@@ -38,22 +38,33 @@ $projectRoot = Split-Path -Parent $PSScriptRoot
 $runtime = Join-Path $projectRoot 'build/windows-vs2022/bin/Release'
 $exe = Join-Path $runtime 'HRenderNew.exe'
 if (!(Test-Path -LiteralPath $exe -PathType Leaf)) { throw 'Build HRenderNew first.' }
+$srcShaders = Join-Path $projectRoot 'Source/HRender/Shaders/SSPM'
+$dstShaders = Join-Path $runtime 'shaders/HRender/Shaders/SSPM'
+if ((Test-Path -LiteralPath $srcShaders) -and (Test-Path -LiteralPath $dstShaders)) {
+    Copy-Item -Force -Path (Join-Path $srcShaders '*.slang*') -Destination $dstShaders
+}
 $benchmarkScenes = @{ Lens = 'lens-focus.pyscene'; Curved = 'colored-lens-curved-receiver.pyscene'; Ring = 'glass-ring.pyscene'; RingMixed = 'glass-ring-mixed.pyscene'; Pool = 'courtyard-pool.pyscene' }
 
 if ($GameGI) {
     # Cut after scene initialization so the world anchor matches the moving-camera demo.
     $poses = @{
-        Wall   = @{position=@(22.2792,2.7660,-46.3700); target=@(23.1499,2.6810,-45.8855); up=@(0,1,0)}
-        Door   = @{position=@(22.2640,2.9764,-43.9469); target=@(23.1411,2.9977,-43.4671); up=@(-0.0016,1,-0.0009)}
-        Books  = @{position=@(15.4103,3.3095,-40.9863); target=@(16.2649,3.2303,-40.4730); up=@(0,1,0)}
-        Lintel = @{position=@(21.3810,5.6728,-48.2346); target=@(21.6733,5.9039,-47.3066); up=@(0.0003,1,0.0009)}
-        Street = @{position=@(23.5557,2.7794,-62.9660); target=@(23.3112,2.8186,-61.9971); up=@(0,1,0)}
+        Shop    = @{position=@(10.814481,2.135926,-43.372235); target=@(11.663462,2.173274,-42.845133); up=@(-0.031792,0.999302,-0.019601); focal=35}
+        Right   = @{position=@(12.671600,3.157000,-46.073700); target=@(11.820843,3.284100,-45.548898); up=@(0,1,0); focal=52}
+        Left    = @{position=@(12.671600,3.157000,-46.073700); target=@(12.358043,3.196100,-45.124549); up=@(0,1,0); focal=52}
+        Windows = @{position=@(17.886580,2.940000,-55.855990); target=@(18.744886,2.940000,-55.342852); up=@(0,1,0); focal=35}
+        Side    = @{position=@(22.005530,2.483871,-66.150004); target=@(22.163314,2.514335,-65.163001); up=@(-0.004819,0.999536,-0.030081); focal=35}
+        Lintel  = @{position=@(21.381000,5.672800,-48.234600); target=@(21.673300,5.903900,-47.306600); up=@(0.0003,1,0.0009); focal=35}
+        Tree    = @{position=@(12.671600,3.157000,-46.073700); target=@(12.039900,3.129100,-45.299000); up=@(0.0006,1,-0.0007); focal=35}
+        Wall    = @{position=@(22.2792,2.7660,-46.3700); target=@(23.1499,2.6810,-45.8855); up=@(0,1,0); focal=35}
+        Door    = @{position=@(22.2640,2.9764,-43.9469); target=@(23.1411,2.9977,-43.4671); up=@(-0.0016,1,-0.0009); focal=35}
+        Books   = @{position=@(10.814481,2.135926,-43.372235); target=@(11.663462,2.173274,-42.845133); up=@(-0.031792,0.999302,-0.019601); focal=35}
+        Street  = @{position=@(12.671600,3.157000,-46.073700); target=@(12.039900,3.129100,-45.299000); up=@(0.0006,1,-0.0007); focal=35}
     }
     $bistro = $env:HRENDER_BISTRO_DIR
     if (!$bistro) { $bistro = 'D:\Project\Thesis\Unused Scenes\Bistro' }
     $exterior = [IO.Path]::Combine($bistro, 'BistroExterior.pyscene')
     if (!$PSBoundParameters.ContainsKey('Scene')) {
-        if (Test-Path -LiteralPath $exterior -PathType Leaf) { $Scene = 'Wall' }
+        if (Test-Path -LiteralPath $exterior -PathType Leaf) { $Scene = 'Shop' }
         else { Write-Warning 'Bistro not found. Set HRENDER_BISTRO_DIR to use it. Loading the bundled water scene.' }
     }
     if (!$PSBoundParameters.ContainsKey('PhotonCount')) { $PhotonCount = 650000 }
@@ -67,9 +78,10 @@ if ($GameGI) {
         tonemap = $true; cutawayCamera = [bool]$CutawayCamera
     }
     if ($poses.ContainsKey($Scene)) {
+        $p = $poses[$Scene]
         $job.scene = $exterior
-        $job.cameraFocalLength = 35
-        $job.cameraCut = $poses[$Scene] + @{frame = [Math]::Min(3, $jobFrames)}
+        $job.cameraFocalLength = $p.focal
+        $job.cameraCut = @{position = $p.position; target = $p.target; up = $p.up; frame = [Math]::Min(3, $jobFrames)}
     } elseif ($Scene -eq 'Interior') {
         $job.scene = [IO.Path]::Combine($bistro, 'BistroInterior_Wine.pyscene')
     } elseif ($Scene -eq 'Default') {
