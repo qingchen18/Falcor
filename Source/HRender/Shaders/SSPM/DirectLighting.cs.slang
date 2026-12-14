@@ -76,6 +76,7 @@ struct FastPbrSurface
     float  roughness;
     float  footprint;
     uint   instanceID;
+    bool   isPrimary;
     bool   isFoliage;
     bool   isDynamicGeom;
 };
@@ -100,6 +101,10 @@ cbuffer DirectLightingCB
     float3   gCameraPos;
     uint     gDiFilterStep;
     uint     gDiFilterFinal;
+    uint     gNonDirAnalyticCount;
+    uint     gHasSingleDirSun;
+    float3   gSingleSunDir;
+    float3   gSingleSunLi;
 #if !HRENDER_DI_FILTER_ONLY && HRENDER_USE_ENVMAP_SAMPLER
     EnvMapSampler gEnvMapSampler;
 #endif
@@ -291,10 +296,20 @@ bool loadFastPbrSurface(uint2 pixel, out FastPbrSurface s)
     s.posW = pos4.xyz;
     s.geoN = normalize(tn4.xyz);
     s.footprint = max(1e-4f, tn4.w);
+    s.isPrimary = (gCameraPath[pixel].x < 1.5f);
 
-    float3 viewW = gViewWorld[pixel].xyz;
-    float vLen = length(viewW);
-    s.V = vLen > 1e-6f ? (viewW / vLen) : normalize(gScene.camera.data.posW - s.posW);
+    if (s.isPrimary)
+    {
+        float3 toCam = gCameraPos - s.posW;
+        float d2 = dot(toCam, toCam);
+        s.V = (d2 > 1e-12f) ? (toCam * rsqrt(d2)) : s.geoN;
+    }
+    else
+    {
+        float3 viewW = gViewWorld[pixel].xyz;
+        float vLen = length(viewW);
+        s.V = vLen > 1e-6f ? (viewW / vLen) : normalize(gCameraPos - s.posW);
+    }
 
     float4 sn4 = gShadingNormRough[pixel];
     s.N = (dot(sn4.xyz, sn4.xyz) > 1e-8f && all(isfinite(sn4.xyz))) ? normalize(sn4.xyz) : s.geoN;
@@ -476,6 +491,17 @@ float computeEffectiveNeighborM(float mq, float sourcePhat, float targetPhat)
 
 float3 evalDeterministicDirectionalFast(const FastPbrSurface s)
 {
+    if (gAnalyticCount == 0u)
+        return 0.f;
+    if (gHasSingleDirSun != 0u)
+    {
+        if (dot(gSingleSunDir, s.geoN) <= 0.f)
+            return 0.f;
+        float3 contrib = evalFastPbrBrdfCos(s, gSingleSunDir) * gSingleSunLi;
+        if (!any(contrib > 0.f) || !all(isfinite(contrib)))
+            return 0.f;
+        return traceBounce0Shadow(computeRayOrigin(s.posW, s.geoN), gSingleSunDir, kMaxLightDistance) ? contrib : 0.f;
+    }
     float3 sum = 0.f;
     float3 rayOrigin = computeRayOrigin(s.posW, s.geoN);
     [loop] for (uint i = 0u; i < gAnalyticCount; ++i)
@@ -802,9 +828,17 @@ bool prepareSurfaceShading(
     if (!hit.isValid() || hit.getType() != HitType::Triangle) return false;
     TriangleHit triHit = hit.getTriangleHit();
     VertexData v = gScene.getVertexData(triHit);
-    float3 viewW = gViewWorld[pixel].xyz;
-    float viewLen = length(viewW);
-    viewW = viewLen > 1e-6f ? (viewW / viewLen) : normalize(gScene.camera.data.posW - v.posW);
+    float3 viewW;
+    if (gCameraPath[pixel].x < 1.5f)
+    {
+        viewW = normalize(gCameraPos - v.posW);
+    }
+    else
+    {
+        float3 rawVw = gViewWorld[pixel].xyz;
+        float viewLen = length(rawVw);
+        viewW = viewLen > 1e-6f ? (rawVw / viewLen) : normalize(gCameraPos - v.posW);
+    }
     uint materialID = gScene.getMaterialID(triHit.instanceID);
     sd = gScene.materials.prepareShadingData(v, materialID, viewW);
     geoN = sd.getOrientedFaceNormal();
@@ -884,7 +918,7 @@ void csInitialAndTemporalDI(uint3 id : SV_DispatchThreadID)
         return;
     }
 
-    bool isPrimary = gCameraPath[srcPx].x < 1.5f;
+    bool isPrimary = s.isPrimary;
     bool isDynSurf = (gSceneDynamic != 0u) || s.isDynamicGeom;
 
     // Static pose & static surface hold (active only once reservoirs warmed to M_max):
@@ -1066,9 +1100,7 @@ void csInitialAndTemporalDI(uint3 id : SV_DispatchThreadID)
         }
     }
 
-    uint nonDirCount = 0u;
-    [loop] for (uint i = 0u; i < gAnalyticCount; ++i)
-        if (LightType(gScene.getLight(i).type) != LightType::Directional) ++nonDirCount;
+    uint nonDirCount = gNonDirAnalyticCount;
 
     bool hasEnv = false;
 #if HRENDER_USE_ENVMAP_SAMPLER
@@ -1082,9 +1114,11 @@ void csInitialAndTemporalDI(uint3 id : SV_DispatchThreadID)
     const bool hasWarmTemporal = hasTemporalMatch && (mPrevMatched >= 4.0f) && !offscreenEntry;
     const uint M_env = hasEnv ? (offscreenEntry ? 2u : 1u) : 0u;
     const bool useBsdfMis = (hasEnv || hasEmissive) && isPrimary && !s.isFoliage && s.roughness < 0.12f && any(s.specF0 > 0.015f);
-    const uint M_up = hasEnv ? (s.isFoliage ? 2u : ((isPrimary && !useBsdfMis) ? 2u : 1u)) : 0u;
+    const uint M_up = hasEnv ? (s.isFoliage ? 2u : ((isPrimary && !useBsdfMis && !(hasWarmTemporal && mPrevMatched >= 6.0f)) ? 2u : 1u)) : 0u;
     const uint K_emiGroups = hasEmissive ? (isPrimary ? 1u : 2u) : 0u;
-    const uint M_emiGrp = hasEmissive ? (hasWarmTemporal ? 2u : min(max(gRisCandidates >> 1u, 2u), 4u)) : 0u;
+    const uint M_emiGrp = hasEmissive
+        ? ((isPrimary && hasWarmTemporal && mPrevMatched >= 8.0f) ? 1u : (hasWarmTemporal ? 2u : min(max(gRisCandidates >> 1u, 2u), 4u)))
+        : 0u;
 
     float3 rayOrigin = computeRayOrigin(s.posW, s.geoN);
 
@@ -1535,9 +1569,9 @@ void csSpatialReuseAndShadeDI(uint3 id : SV_DispatchThreadID)
     FastPbrSurface s;
     if (loadFastPbrSurface(srcPx, s))
     {
-        bool isPrimary = gCameraPath[srcPx].x < 1.5f;
+        bool isPrimary = s.isPrimary;
         float encodedInst = float(s.instanceID + 1u) * (isPrimary ? 1.f : -1.f);
-        gCurrPosOut[id.xy] = float4(s.posW, 1.f);
+        gCurrPosOut[id.xy] = float4(s.posW, s.isFoliage ? 2.f : 1.f);
         gCurrNormInstOut[id.xy] = float4(s.geoN, encodedInst);
 
         DiReservoir r = gMidReservoirsIn[linearIdx];
@@ -1576,13 +1610,14 @@ void csSpatialReuseAndShadeDI(uint3 id : SV_DispatchThreadID)
         if (isPrimary)
         {
             bool lowHistoryEdge = s.isFoliage || (rM < 2.5f) || (centerW <= 0.f) || any(abs(inwardShiftPx) > 0.5f);
-            const uint numTaps = 4u;
+            uint numTaps = (!lowHistoryEdge && rM >= 10.0f) ? 2u : 4u;
+            float invNumTapsAngle = (numTaps == 2u) ? M_PI : (M_2PI * 0.25f);
             float maxRadPx = s.isFoliage ? 5.5f : (lowHistoryEdge ? 5.0f : 3.6f);
             float planeTol = max(3.5f * s.footprint, 0.025f);
 
-            [unroll] for (uint tap = 0u; tap < numTaps; ++tap)
+            [loop] for (uint tap = 0u; tap < numTaps; ++tap)
             {
-                float ang = baseAngle + float(tap) * (M_2PI / float(numTaps));
+                float ang = baseAngle + float(tap) * invNumTapsAngle;
                 float xiR = interleavedGradientNoise(id.xy + uint2(tap * 17u, tap * 31u), spatSalt);
                 bool fineLocalTap = (tap < 2u) && all(abs(inwardShiftPx) < 0.5f);
                 float rad = fineLocalTap ? (1.0f + 1.4f * xiR) : (1.8f + (maxRadPx - 1.8f) * xiR);
@@ -1737,24 +1772,23 @@ void evalStochDiNeighborTap(
     if (isPriP != isPriQ)
         return;
 
-    uint2 qFull = min(uint2(q) * 2u, gScreenDim - 1u);
-    float4 tnQ4 = gTerminalNorm[qFull];
-    if (tnQ4.w <= 0.f || !all(isfinite(tnQ4.xyz)))
+    float4 niQ = gCurrNormInstIn[q];
+    if (abs(niQ.w) < 0.5f)
         return;
 
-    float3 geoNQ = normalize(tnQ4.xyz);
+    float3 geoNQ = niQ.xyz;
     float nd = dot(geoNP, geoNQ);
     if (nd <= (isFolP ? -0.15f : 0.89f))
         return;
 
-    float4 posQ4 = gPosW[qFull];
-    if (posQ4.w <= 0.5f || !all(isfinite(posQ4.xyz)))
+    float4 posQ4 = gCurrPosIn[q];
+    if (posQ4.w <= 0.5f)
         return;
 
-    uint2 surfQ = gTerminalSurf[qFull];
-    bool isFolQ = (surfQ.y & 0x80000000u) != 0u;
+    bool isFolQ = (posQ4.w > 1.5f);
     if (isFolP != isFolQ)
         return;
+    uint instQ = uint(abs(niQ.w) + 0.5f) - 1u;
 
     float3 d = posQ4.xyz - posP;
     float d2 = dot(d, d);
@@ -1762,7 +1796,7 @@ void evalStochDiNeighborTap(
 
     if (isFolP)
     {
-        bool sameFolInst = (surfQ.x == instP);
+        bool sameFolInst = (instQ == instP);
         if (!sameFolInst && (nd < 0.80f || abs(dot(d, geoNP)) > max(1.5f * pxPitchP, 0.04f))) return;
         float dViewF = dot(d, viewDirP);
         float dEff2F = max(0.f, d2 - 0.85f * dViewF * dViewF);
@@ -1787,7 +1821,7 @@ void evalStochDiNeighborTap(
         float sigP = clamp(1.25f * pxPitchP * sqrt(float(stepScale)), 0.0025f, 0.014f);
         if (planeErr > 3.0f * sigP) return;
 
-        float wInst = (surfQ.x == instP || stepScale <= 3u) ? 1.f : 0.30f;
+        float wInst = (instQ == instP || stepScale <= 3u) ? 1.f : 0.30f;
 
         wGeom = (uN * uN) * exp(-dEff2 / (2.f * sigW * sigW)) * exp(-(planeErr * planeErr) / (2.f * sigP * sigP)) * wInst;
     }
@@ -1801,11 +1835,10 @@ void evalStochDiNeighborTap(
 void csFilterStochasticDI(uint3 id : SV_DispatchThreadID)
 {
     if (any(id.xy >= gDiDim)) return;
-    uint2 srcPx = min(id.xy * 2u, gScreenDim - 1u);
 
-    float4 pos4 = gPosW[srcPx];
-    float4 tn4  = gTerminalNorm[srcPx];
-    if (gEnableDirect == 0u || pos4.w <= 0.5f || tn4.w <= 0.f || !all(isfinite(pos4.xyz)) || !all(isfinite(tn4.xyz)))
+    float4 pos4 = gCurrPosIn[id.xy];
+    float4 ni4  = gCurrNormInstIn[id.xy];
+    if (gEnableDirect == 0u || pos4.w <= 0.5f || abs(ni4.w) < 0.5f)
     {
         gStochDiOut[id.xy] = 0.f;
         return;
@@ -1824,10 +1857,9 @@ void csFilterStochasticDI(uint3 id : SV_DispatchThreadID)
     }
 
     float3 posP = pos4.xyz;
-    float3 geoNP = normalize(tn4.xyz);
-    uint2 surf2 = gTerminalSurf[srcPx];
-    bool isFolP = (surf2.y & 0x80000000u) != 0u;
-    uint instP = surf2.x;
+    float3 geoNP = ni4.xyz;
+    bool isFolP = (pos4.w > 1.5f);
+    uint instP = uint(abs(ni4.w) + 0.5f) - 1u;
 
     float3 toCam = gCameraPos - posP;
     float camDist = max(0.12f, length(toCam));
@@ -1857,8 +1889,8 @@ void csFilterStochasticDI(uint3 id : SV_DispatchThreadID)
         }
     }
 
-    // Targeted 6-tap 1D tangent bridging ONLY on true narrow reveals/sills/scissor-gate gaps (neighW < 0.30):
-    if (neighW < 0.30f)
+    // Targeted 6-tap 1D tangent bridging ONLY at fine steps (effStep <= 3) on true narrow reveals/sills/scissor-gate gaps (neighW < 0.30):
+    if (effStep <= 3u && neighW < 0.30f)
     {
         int hs = max(1, int(effStep) / 2);
         int sMul = (effStep == 1u) ? 1 : hs;
@@ -2073,11 +2105,6 @@ void csCompositeFullResDI(uint3 id : SV_DispatchThreadID)
             }
             else gReflDirectOut[id.xy] = 0.f;
         }
-        else gReflDirectOut[id.xy] = 0.f;
-    }
-    else
-    {
-        gReflDirectOut[id.xy] = 0.f;
     }
 #endif
 
@@ -2088,7 +2115,7 @@ void csCompositeFullResDI(uint3 id : SV_DispatchThreadID)
         return;
     }
 
-    bool isPrimary = gCameraPath[id.xy].x < 1.5f;
+    bool isPrimary = s.isPrimary;
     float3 sunDirect = evalDeterministicDirectionalFast(s);
 
     float3 toCam = gCameraPos - s.posW;
@@ -2163,12 +2190,11 @@ void csCompositeFullResDI(uint3 id : SV_DispatchThreadID)
                     {
                         int2 q = clamp(c + int2(dx, dy) * int(ring), int2(0), int2(gDiDim) - 1);
                         float4 qVal = gStochDiIn[q];
-                        uint2 qFull = min(uint2(q) * 2u, gScreenDim - 1u);
-                        float4 tnQ4 = gTerminalNorm[qFull];
-                        float4 posQ4 = gPosW[qFull];
-                        if (all(isfinite(qVal)) && ((qVal.a >= 0.f) == isPrimary) && posQ4.w > 0.5f && tnQ4.w > 0.f)
+                        float4 niQ4 = gCurrNormInstIn[q];
+                        float4 posQ4 = gCurrPosIn[q];
+                        if (all(isfinite(qVal)) && ((qVal.a >= 0.f) == isPrimary) && posQ4.w > 0.5f && abs(niQ4.w) >= 0.5f)
                         {
-                            float nd = dot(s.geoN, normalize(tnQ4.xyz));
+                            float nd = dot(s.geoN, niQ4.xyz);
                             if (nd > 0.15f && distance(posQ4.xyz, s.posW) <= max(8.0f * halfPitch * float(ring), 0.55f))
                             {
                                 float w = (nd * nd) / float(ring);

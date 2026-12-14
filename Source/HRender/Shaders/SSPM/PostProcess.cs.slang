@@ -16,6 +16,7 @@ cbuffer PerFrame
     float3 chartCenter;
     float chartSide;
     uint gWriteStabilizeGuide;
+    uint gWriteLegacyOutputs;
 };
 Texture2D<float4> gPosW;
 Texture2D<float4> gThp;
@@ -80,6 +81,9 @@ StructuredBuffer<uint> gBoundaryAllocator;
 #endif
 #ifndef HRENDER_PURE_SCREEN_GI
 #define HRENDER_PURE_SCREEN_GI 0
+#endif
+#ifndef HRENDER_SKIP_LEGACY_POST_DENSITY
+#define HRENDER_SKIP_LEGACY_POST_DENSITY 0
 #endif
 #if HRENDER_PURE_SCREEN_GI
 Texture2D<float4> gPureIndirect;
@@ -244,6 +248,7 @@ void main(uint3 id : SV_DispatchThreadID)
             atlasMapped = samplePlanarGlobal(gTerminalSurface[id.xy].x, position.xyz, normal.xyz, planarFlux);
     }
 #endif
+#if !HRENDER_SKIP_LEGACY_POST_DENSITY
     bool needsLegacyFlux = !atlasMapped || !completeTerminalCaustic;
     float4 projected = needsLegacyFlux ? mul(viewProjMat, float4(position.xyz, 1.f)) : float4(0.f);
     if (needsLegacyFlux && position.w > 0.5f && all(isfinite(projected)) && projected.w > 0.f)
@@ -414,6 +419,7 @@ void main(uint3 id : SV_DispatchThreadID)
         else {flux={};status=2u;}
     }
 #endif
+#endif // !HRENDER_SKIP_LEGACY_POST_DENSITY
 #if HRENDER_PLANAR_GLOBAL || HRENDER_PURE_SCREEN_GI
     if (atlasMapped)
     {
@@ -428,20 +434,24 @@ void main(uint3 id : SV_DispatchThreadID)
         status |= 256u;
     }
 #endif
+#if !HRENDER_SKIP_LEGACY_POST_DENSITY
     if (gSurfaceMode >= 2u) gSurfaceStatus[id.xy] = status;
-    gSpecularRadianceHitDist[id.xy] = flux;
+#endif
+    if (gWriteLegacyOutputs != 0u)
+        gSpecularRadianceHitDist[id.xy] = flux;
     // Explicit P4 diagnostic output. Old gPhotonImage writes were commented out.
     // This does not replace or modify the raw-flux input to NRD.
     float4 albedoDepth = gDiffuseRadianceHitDist[id.xy];
+    float3 thp = gThp[id.xy].rgb;
 #if HRENDER_SURFACE_FLUX
-    float3 color = flux.rgb * albedoDepth.rgb * (1.f / 3.14159265358979323846f) * gThp[id.xy].rgb;
+    float3 color = flux.rgb * albedoDepth.rgb * (1.f / 3.14159265358979323846f) * thp;
 #else
-    float3 color = flux.rgb * albedoDepth.rgb * (wGlobal * 0.05f / 3.14159265358979323846f) * gThp[id.xy].rgb;
+    float3 color = flux.rgb * albedoDepth.rgb * (wGlobal * 0.05f / 3.14159265358979323846f) * thp;
 #endif
     float3 rawDirect = 0.f;
 #if HRENDER_DECOUPLED_DIRECT
     if (position.w > .5f) rawDirect = gDirectRadiance[id.xy].rgb;
-    color += rawDirect * gThp[id.xy].rgb;
+    color += rawDirect * thp;
 #endif
     float3 reflRadiance = 0.f;
 #if HRENDER_FRESNEL_REFLECTION
@@ -530,16 +540,19 @@ void main(uint3 id : SV_DispatchThreadID)
     {
         float4 amb4 = gPureIndirect[id.xy];
         if (amb4.a > 0.f && all(isfinite(amb4.rgb)))
-            glassMissFill = amb4.rgb * (1.f / 3.14159265358979323846f) * clamp(gThp[id.xy].rgb, 0.12f, 1.f);
+            glassMissFill = amb4.rgb * (1.f / 3.14159265358979323846f) * clamp(thp, 0.12f, 1.f);
     }
 #endif
     color += reflRadiance + gEmissive[id.xy].rgb + glassMissFill;
+    if (gWriteLegacyOutputs != 0u)
+    {
 #if HRENDER_SURFACE_BOUNDARY
-    // 仅诊断 alpha 保存几何状态；RGB 是本帧辐亮度，不读取历史或邻域最终颜色。
-    gPhotonImage[id.xy] = float4(all(isfinite(color)) ? color : float3(0.f), float(status));
+        // 仅诊断 alpha 保存几何状态；RGB 是本帧辐亮度，不读取历史或邻域最终颜色。
+        gPhotonImage[id.xy] = float4(all(isfinite(color)) ? color : float3(0.f), float(status));
 #else
-    gPhotonImage[id.xy] = float4(all(isfinite(color)) ? color : float3(0.f), 1.f);
+        gPhotonImage[id.xy] = float4(all(isfinite(color)) ? color : float3(0.f), 1.f);
 #endif
+    }
     if (gFuseGame!=0u)
     {
         const float pi=3.14159265358979323846f;
@@ -557,7 +570,7 @@ void main(uint3 id : SV_DispatchThreadID)
 #endif
         float3 radiance=valid ? albedoDepth.rgb*flux.rgb*weight : float3(0.f);
         float3 directTerm=valid ? rawDirect : float3(0.f);
-        if (gWeightedCamera!=0u) radiance=(radiance+directTerm)*gThp[id.xy].rgb+reflRadiance+gEmissive[id.xy].rgb+glassMissFill;
+        if (gWeightedCamera!=0u) radiance=(radiance+directTerm)*thp+reflRadiance+gEmissive[id.xy].rgb+glassMissFill;
         else radiance += directTerm + reflRadiance + glassMissFill;
         // The stabilizer's private input can carry the diffuse texture
         // guide in alpha without a second neighborhood texture fetch.

@@ -60,6 +60,14 @@ float4 sampleHistoryPerceptualCatmullRom(float2 uv, out float3 histYccOut)
     int2 b = int2(basePos);
     int2 maxPx = int2(gScreenDim) - 1;
 
+    if (all(f < 1e-4f))
+    {
+        float4 c0 = gHistIn[clamp(b, int2(0), maxPx)];
+        float3 rgb0 = all(isfinite(c0.rgb)) ? max(0.f, c0.rgb) : 0.f;
+        histYccOut = hdrToSoftYCoCg(rgb0);
+        return float4(rgb0, max(1.f, isfinite(c0.a) ? c0.a : 1.f));
+    }
+
     float4 c00 = gHistIn[clamp(b + int2(0, 0), int2(0), maxPx)];
     float4 c10 = gHistIn[clamp(b + int2(1, 0), int2(0), maxPx)];
     float4 c01 = gHistIn[clamp(b + int2(0, 1), int2(0), maxPx)];
@@ -105,56 +113,87 @@ float4 sampleHistoryPerceptualCatmullRom(float2 uv, out float3 histYccOut)
     return float4(softYCoCgToHdr(histYccOut), max(1.f, isfinite(a) ? a : 1.f));
 }
 
+groupshared float4 gsStabObs[10][10];
+groupshared float2 gsStabMv[10][10];
+
 [numthreads(8, 8, 1)]
-void main(uint3 id : SV_DispatchThreadID)
+void main(uint3 id : SV_DispatchThreadID, uint3 groupId : SV_GroupID, uint3 gtId : SV_GroupThreadID, uint groupIdx : SV_GroupIndex)
 {
-    if (any(id.xy >= gScreenDim)) return;
-
-    float4 curr4 = gCurrIn[id.xy];
-    float3 currRgb = all(isfinite(curr4.rgb)) ? max(0.f, curr4.rgb) : 0.f;
-
+    bool inScreen = all(id.xy < gScreenDim);
     if (gActive == 0u || gHistoryValid == 0u)
     {
-        gHistOut[id.xy] = float4(currRgb, 1.f);
-        gFinalOut[id.xy] = float4(currRgb, 1.f);
+        if (inScreen)
+        {
+            float4 c4 = gCurrIn[id.xy];
+            float3 cRgb = all(isfinite(c4.rgb)) ? max(0.f, c4.rgb) : 0.f;
+            gHistOut[id.xy] = float4(cRgb, 1.f);
+            gFinalOut[id.xy] = float4(cRgb, 1.f);
+        }
         return;
     }
 
-    uint2 surf2 = gTerminalSurf[id.xy];
-    bool isFoliage = (surf2.y & 0x80000000u) != 0u;
-    bool isDynSurf = (surf2.y & 0x40000000u) != 0u;
-
-    // Reuse the settled result while the camera and local geometry are static.
-    if (gStaticLock != 0u && !isDynSurf)
+    if (gStaticLock != 0u)
     {
-        bool nbrMoving = false;
-        [unroll] for (int dy = -1; dy <= 1; ++dy)
+        if (!inScreen) return;
+        uint2 surfStatic = gTerminalSurf[id.xy];
+        if ((surfStatic.y & 0x40000000u) == 0u)
         {
-            [unroll] for (int dx = -1; dx <= 1; ++dx)
+            bool nbrMoving = false;
+            [unroll] for (int dy = -1; dy <= 1; ++dy)
             {
-                int2 q = clamp(int2(id.xy) + int2(dx, dy), int2(0), int2(gScreenDim) - 1);
-                if ((gTerminalSurf[q].y & 0x40000000u) != 0u) nbrMoving = true;
+                [unroll] for (int dx = -1; dx <= 1; ++dx)
+                {
+                    int2 q = clamp(int2(id.xy) + int2(dx, dy), int2(0), int2(gScreenDim) - 1);
+                    if ((gTerminalSurf[q].y & 0x40000000u) != 0u) nbrMoving = true;
+                }
             }
-        }
-        if (!nbrMoving)
-        {
-            float4 prev4 = gHistIn[id.xy];
-            if (prev4.a > 0.f && all(isfinite(prev4.rgb)))
+            if (!nbrMoving)
             {
-                gHistOut[id.xy] = prev4;
-                gFinalOut[id.xy] = float4(prev4.rgb, 1.f);
-                return;
+                float4 prev4 = gHistIn[id.xy];
+                if (prev4.a > 0.f && all(isfinite(prev4.rgb)))
+                {
+                    gHistOut[id.xy] = prev4;
+                    gFinalOut[id.xy] = float4(prev4.rgb, 1.f);
+                    return;
+                }
             }
         }
     }
+
+    // Cooperative 10x10 tile preload: reduces gCurrIn/gMVec reads & hdrToSoftYCoCg evaluations from 9x/pixel to 1.56x/pixel
+    int2 tileOrigin = int2(groupId.xy * 8u) - 1;
+    int2 maxScreenPx = int2(gScreenDim) - 1;
+    [unroll] for (uint ld = 0u; ld < 2u; ++ld)
+    {
+        uint idx100 = groupIdx + ld * 64u;
+        if (idx100 < 100u)
+        {
+            uint ly = idx100 / 10u;
+            uint lx = idx100 - ly * 10u;
+            int2 q = clamp(tileOrigin + int2(int(lx), int(ly)), int2(0), maxScreenPx);
+            float4 qIn = gCurrIn[q];
+            float3 ycc = hdrToSoftYCoCg(all(isfinite(qIn.rgb)) ? qIn.rgb : 0.f);
+            gsStabObs[ly][lx] = float4(ycc, qIn.a);
+            float2 qMv = gMVec[q];
+            gsStabMv[ly][lx] = all(isfinite(qMv)) ? qMv : 0.f;
+        }
+    }
+    GroupMemoryBarrierWithGroupSync();
+
+    if (!inScreen) return;
+
+    float4 curr4 = gCurrIn[id.xy];
+    float3 currRgb = all(isfinite(curr4.rgb)) ? max(0.f, curr4.rgb) : 0.f;
+    uint2 surf2 = gTerminalSurf[id.xy];
+    bool isFoliage = (surf2.y & 0x80000000u) != 0u;
+    bool isDynSurf = (surf2.y & 0x40000000u) != 0u;
 
     bool isPrimary = gCameraPath[id.xy].x < 1.5f;
     float4 norm4 = gTerminalNorm[id.xy];
     bool hasNorm = norm4.w > 0.f && all(isfinite(norm4.xyz));
     float3 currN = hasNorm ? normalize(norm4.xyz) : float3(0.f, 1.f, 0.f);
 
-    float2 mvec = gMVec[id.xy];
-    if (!all(isfinite(mvec))) mvec = 0.f;
+    float2 mvec = gsStabMv[gtId.y + 1u][gtId.x + 1u];
     float2 prevUv = (float2(id.xy) + 0.5f) / float2(gScreenDim) + mvec;
     if (!isPrimary && !isDynSurf)
     {
@@ -173,11 +212,10 @@ void main(uint3 id : SV_DispatchThreadID)
         }
     }
     bool prevUvValid = all(prevUv >= 0.f) && all(prevUv < 1.f);
+    bool needCompat = !prevUvValid || (isPrimary && !isFoliage);
 
     float4 m1All = 0.f, m2All = 0.f;
     float3 crossAll = 0.f;
-    float4 m1Surf = 0.f, m2Surf = 0.f;
-    float3 crossSurf = 0.f;
     float surfWSum = 0.f;
     float mvecSpreadPx = 0.f;
     float3 coplanarYccSum = 0.f;
@@ -189,13 +227,13 @@ void main(uint3 id : SV_DispatchThreadID)
     {
         [unroll] for (int dx = -1; dx <= 1; ++dx)
         {
-            int2 q = clamp(int2(id.xy) + int2(dx, dy), int2(0), int2(gScreenDim) - 1);
-            float4 qIn = gCurrIn[q];
-            float3 ycc = hdrToSoftYCoCg(all(isfinite(qIn.rgb)) ? qIn.rgb : 0.f);
-            float4 obs = float4(ycc, qIn.a);
+            uint ly = uint(int(gtId.y) + 1 + dy);
+            uint lx = uint(int(gtId.x) + 1 + dx);
+            float4 obs = gsStabObs[ly][lx];
+            float3 ycc = obs.xyz;
             m1All += obs;
             m2All += obs * obs;
-            crossAll += ycc * qIn.a;
+            crossAll += ycc * obs.w;
 
             if (gMotionJitter != 0u)
             {
@@ -205,37 +243,41 @@ void main(uint3 id : SV_DispatchThreadID)
                 unjitterWSum += wSub;
             }
 
-            bool isCenter = (dx == 0 && dy == 0);
-            bool qIsPrimary = gCameraPath[q].x < 1.5f;
-            bool compatSurf = isCenter;
-            if (!isCenter && qIsPrimary == isPrimary && hasNorm)
+            if (needCompat)
             {
-                uint2 qSurf = gTerminalSurf[q];
-                float4 qN4 = gTerminalNorm[q];
-                if (qN4.w > 0.f && all(isfinite(qN4.xyz)))
+                bool isCenter = (dx == 0 && dy == 0);
+                bool compatSurf = isCenter;
+                if (!isCenter && hasNorm)
                 {
-                    float nd = dot(normalize(qN4.xyz), currN);
-                    compatSurf = isFoliage ? (qSurf.x == surf2.x && nd >= -0.25f) : (nd >= 0.72f);
+                    int2 q = clamp(int2(id.xy) + int2(dx, dy), int2(0), maxScreenPx);
+                    bool qIsPrimary = gCameraPath[q].x < 1.5f;
+                    if (qIsPrimary == isPrimary)
+                    {
+                        float4 qN4 = gTerminalNorm[q];
+                        if (qN4.w > 0.f && all(isfinite(qN4.xyz)))
+                        {
+                            float nd = dot(normalize(qN4.xyz), currN);
+                            if (isFoliage)
+                                compatSurf = (gTerminalSurf[q].x == surf2.x && nd >= -0.25f);
+                            else
+                                compatSurf = (nd >= 0.72f);
+                        }
+                    }
+                }
+                if (compatSurf)
+                {
+                    surfWSum += 1.f;
+                    if (!prevUvValid)
+                    {
+                        float kw = isCenter ? 2.f : 1.f;
+                        coplanarYccSum += kw * ycc;
+                        coplanarWSum += kw;
+                    }
                 }
             }
-            if (compatSurf)
-            {
-                m1Surf += obs;
-                m2Surf += obs * obs;
-                crossSurf += ycc * qIn.a;
-                surfWSum += 1.f;
-            }
 
-            float2 qMv = gMVec[q];
-            if (all(isfinite(qMv)))
-                mvecSpreadPx = max(mvecSpreadPx, length((qMv - mvec) * float2(gScreenDim)));
-
-            if (!prevUvValid && compatSurf)
-            {
-                float kw = isCenter ? 2.f : 1.f;
-                coplanarYccSum += kw * ycc;
-                coplanarWSum += kw;
-            }
+            float2 qMv = gsStabMv[ly][lx];
+            mvecSpreadPx = max(mvecSpreadPx, length((qMv - mvec) * float2(gScreenDim)));
         }
     }
 

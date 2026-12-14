@@ -188,7 +188,12 @@ void writeTerminal(uint2 pixel, TriangleHit hit, VertexData vertex, ShadingData 
 #endif
 #if !HRENDER_MINIMAL_VBUFFER || HRENDER_WRITE_VBUFFER_HIT
     gVBuffer[pixel] = HitInfo(hit).pack();
+#if HRENDER_GENERAL_PBR
+    if (path.pathLength > 1u)
+        gViewWorld[pixel] = float4(-WorldRayDirection(), 1.f);
+#else
     gViewWorld[pixel] = float4(-WorldRayDirection(), 1.f);
+#endif
 #endif
     gThp[pixel] = float4(path.throughput, 1.f);
     if (gAdaptiveSSPM == 0u && !HRENDER_WEIGHTED_TRANSMISSION) gEmissive[pixel] = float4(properties.emission, 1.f);
@@ -690,7 +695,7 @@ void rayGen()
     if (gAdaptiveSSPM == 0u || gUpdateReceiverAtlas != 0u)
     {
 #if HRENDER_MINIMAL_VBUFFER
-        if (!(path.terminated == 1u && path.pathLength == 1u))
+        if (path.terminated != 2u && !(path.terminated == 1u && path.pathLength == 1u))
 #endif
         {
             DepthData depth = {};
