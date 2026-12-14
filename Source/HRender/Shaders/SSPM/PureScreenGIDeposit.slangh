@@ -150,13 +150,13 @@ bool pureGiMatchFacetCell(float4 pa, float4 ni, float3 posW, float3 normW, uint 
     float3 cNorm = ni.xyz;
     uint packedInst = asuint(ni.w);
     bool cellFoliage = (packedInst & 0x80000000u) != 0u;
-    uint cellInst = (packedInst & 0x00FFFFFFu);
+    uint cellInst = (packedInst & 0x007FFFFFu);
 
     float tileR = sqrt(max(pa.w, 1e-10f));
     float3 d = posW - pa.xyz;
     float dLen2 = dot(d, d);
 
-    if (cellFoliage && cellInst == ((arrivalInst + 1u) & 0x00FFFFFFu))
+    if (cellFoliage && cellInst == ((arrivalInst + 1u) & 0x007FFFFFu))
     {
         float folRange = max(3.5f * tileR, 0.11f);
         return (dLen2 <= folRange * folRange) && (dot(normW, cNorm) >= 0.30f);

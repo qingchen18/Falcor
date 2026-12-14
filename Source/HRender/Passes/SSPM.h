@@ -189,11 +189,11 @@ private:
     Falcor::ref<Falcor::ComputePass> mpSplat;
     Falcor::ref<Falcor::ComputePass> mpIndirectHorizontal;
     Falcor::ref<Falcor::ComputePass> mpPost;
-    Falcor::ref<Falcor::ComputePass> mpDirectLighting, mpDirectSpatialShade, mpDirectFilterStoch, mpDirectComposite;
+    Falcor::ref<Falcor::ComputePass> mpDirectLighting, mpDirectSpatialShade, mpDirectFilterStoch, mpDirectTemporalStoch, mpDirectComposite;
     std::unique_ptr<Falcor::EnvMapSampler> mpEnvMapSampler;
     std::unique_ptr<Falcor::LightBVHSampler> mpEmissiveSampler;
     std::array<Falcor::ref<Falcor::Buffer>, 2> mpDiReservoirs;
-    std::array<Falcor::ref<Falcor::Texture>, 2> mpDiPrevPosW, mpDiPrevNormInst;
+    std::array<Falcor::ref<Falcor::Texture>, 2> mpDiPrevPosW, mpDiPrevNormInst, mpDiStochHist;
     Falcor::ref<Falcor::Texture> mpDiStochPing, mpDiStochPong;
     Falcor::ref<Falcor::Buffer> mpDiMidReservoirs;
     Falcor::uint2 mDiReservoirDim = {0, 0};
@@ -218,9 +218,13 @@ private:
     uint32_t mStabilizePing = 0u;
     uint32_t mStaticStabilizeFrames = 0u;
     bool mStabilizeHistoryValid = false;
-    Falcor::ref<Falcor::ComputePass> mpPureGiInit, mpPureGiBinEmitters, mpPureGiMipClusters, mpPureGiBakeClusters, mpPureGiSelect, mpPureGiTrace, mpPureGiAtrous, mpPureGiResolveSheets, mpPureGiUpsample;
+    Falcor::ref<Falcor::ComputePass> mpPureGiInit, mpPureGiBinEmitters, mpPureGiMipClusters, mpPureGiBakeClusters, mpPureGiSelect, mpPureGiTrace, mpPureGiAtrous, mpPureGiTemporal, mpPureGiResolveSheets, mpPureGiUpsample;
     Falcor::ref<Falcor::Texture> mpScreenGiPosArea, mpScreenGiNormInst, mpScreenGiPing, mpScreenGiPong, mpScreenGiDirPing, mpScreenGiDirPong;
     Falcor::ref<Falcor::Texture> mpScreenGiSecPosArea, mpScreenGiSecNormInst, mpScreenGiSecPing, mpScreenGiSecPong, mpScreenGiSecDirPing, mpScreenGiSecDirPong;
+    std::array<Falcor::ref<Falcor::Texture>, 2> mpGiPrevPosArea, mpGiPrevNormInst, mpGiPrevSecPosArea, mpGiPrevSecNormInst;
+    std::array<Falcor::ref<Falcor::Texture>, 2> mpGiHistIrrad, mpGiHistDir, mpGiHistSecIrrad, mpGiHistSecDir;
+    uint32_t mGiPing = 0u;
+    bool mGiHistoryValid = false;
     Falcor::ref<Falcor::Texture> mpGiResPick, mpGiResWeight, mpGiSecResPick, mpGiSecResWeight;
     Falcor::ref<Falcor::Buffer> mpScreenGiFlux, mpScreenGiDirFlux, mpScreenGiSecFlux, mpScreenGiSecDirFlux, mpSheetGiFlux, mpSheetGiIrrad;
     Falcor::ref<Falcor::Buffer> mpPhotonEmitters, mpPhotonEmitterCount, mpDenseBricksL456, mpFineBrickHash, mpVoxelHash, mpClusterKeys, mpClusterData, mpClusterReps, mpBakedClusters;

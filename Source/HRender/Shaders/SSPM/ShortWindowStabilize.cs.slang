@@ -3,17 +3,20 @@
 
 cbuffer ShortStabilizeCB
 {
-    uint2  gScreenDim;
-    uint   gHistoryValid;
-    uint   gActive;
-    uint   gStaticLock;
-    float  gMaxWindow;
-    float2 gCameraJitter;
-    uint   gMotionJitter;
+    uint2    gScreenDim;
+    uint     gHistoryValid;
+    uint     gActive;
+    uint     gStaticLock;
+    float    gMaxWindow;
+    float2   gCameraJitter;
+    uint     gMotionJitter;
+    float4x4 gPrevViewProj;
 };
 
 Texture2D<float4>   gCurrIn;
 Texture2D<float2>   gMVec;
+Texture2D<float4>   gPosW;
+Texture2D<float4>   gThp;
 Texture2D<float4>   gTerminalNorm;
 Texture2D<uint2>    gTerminalSurf;
 Texture2D<float4>   gCameraPath;
@@ -153,6 +156,22 @@ void main(uint3 id : SV_DispatchThreadID)
     float2 mvec = gMVec[id.xy];
     if (!all(isfinite(mvec))) mvec = 0.f;
     float2 prevUv = (float2(id.xy) + 0.5f) / float2(gScreenDim) + mvec;
+    if (!isPrimary && !isDynSurf)
+    {
+        float4 pos4 = gPosW[id.xy];
+        float3 thp = gThp[id.xy].rgb;
+        if (pos4.w > 0.5f && all(isfinite(pos4.xyz)) && max(thp.r, max(thp.g, thp.b)) >= 0.35f)
+        {
+            float4 prevH = mul(gPrevViewProj, float4(pos4.xyz, 1.f));
+            if (all(isfinite(prevH)) && prevH.w > 1e-5f)
+            {
+                float3 prevNdc = prevH.xyz / prevH.w;
+                float2 prevUvPin = prevNdc.xy * float2(0.5f, -0.5f) + 0.5f;
+                if (prevNdc.z >= 0.f && prevNdc.z <= 1.f && length((prevUvPin - prevUv) * float2(gScreenDim)) <= 28.0f)
+                    prevUv = prevUvPin;
+            }
+        }
+    }
     bool prevUvValid = all(prevUv >= 0.f) && all(prevUv < 1.f);
 
     float4 m1All = 0.f, m2All = 0.f;

@@ -96,6 +96,7 @@ cbuffer DirectLightingCB
     uint     gStaticHold;
     float    gPixelWorldScale;
     float4x4 gViewProj;
+    float4x4 gPrevViewProj;
     float3   gCameraPos;
     uint     gDiFilterStep;
     uint     gDiFilterFinal;
@@ -128,7 +129,11 @@ RWStructuredBuffer<DiReservoir> gCurrReservoirsOut;
 RWTexture2D<float4>             gCurrPosOut;
 RWTexture2D<float4>             gCurrNormInstOut;
 Texture2D<float4>               gStochDiIn;
+Texture2D<float4>               gCurrPosIn;
+Texture2D<float4>               gCurrNormInstIn;
+Texture2D<float4>               gDiStochHistIn;
 RWTexture2D<float4>             gStochDiOut;
+RWTexture2D<float4>             gDiStochHistOut;
 RWTexture2D<float4>             gDirectOut;
 
 #if HRENDER_FRESNEL_REFLECTION
@@ -557,6 +562,40 @@ float3 evalStochasticReflIrrad(uint2 pixel, float3 rPos, float3 rGeoN, inout Uni
     float pHatAnaEnv = 0.f;
     float3 irradAnaEnv = 0.f;
 
+    float2 rPinUv;
+    bool hasRPin = projectWorldToUv(rPos, rPinUv);
+    if (hasRPin)
+    {
+        float2 gHalf = rPinUv * float2(gDiDim) - 0.5f;
+        int2 bHalf = int2(floor(gHalf));
+        float2 fHalf = clamp(gHalf - float2(bHalf), 0.f, 1.f);
+        float3 sumOnScreen = 0.f;
+        float wOnScreen = 0.f;
+        [unroll] for (uint k = 0u; k < 4u; ++k)
+        {
+            int2 qH = clamp(bHalf + int2(int(k & 1u), int(k >> 1u)), int2(0), int2(gDiDim) - 1);
+            float4 qVal = gStochDiIn[qH];
+            if (!all(isfinite(qVal)) || qVal.a < 0.f) continue;
+            uint2 qF = min(uint2(qH) * 2u, gScreenDim - 1u);
+            float4 posQ = gPosW[qF];
+            float4 normQ = gTerminalNorm[qF];
+            if (posQ.w <= 0.5f || normQ.w <= 0.f) continue;
+            uint pf0 = asuint(gCompactMat[qF].w);
+            uint maxF0u = max(pf0 & 255u, max((pf0 >> 8u) & 255u, (pf0 >> 16u) & 255u));
+            if (maxF0u > 16u) continue;
+            float3 nQ = normalize(normQ.xyz);
+            if (dot(nQ, rGeoN) < 0.88f) continue;
+            float3 dQ = rPos - posQ.xyz;
+            if (abs(dot(dQ, rGeoN)) > 0.06f || dot(dQ, dQ) > 0.14f) continue;
+            float wB = ((k & 1u) ? fHalf.x : (1.f - fHalf.x)) * ((k & 2u) ? fHalf.y : (1.f - fHalf.y));
+            float w = max(wB, 0.05f);
+            sumOnScreen += w * max(0.f, qVal.rgb);
+            wOnScreen += w;
+        }
+        if (wOnScreen >= 0.20f)
+            return clampHdrFirefly(totalIrrad + (sumOnScreen / wOnScreen) * M_PI, 16.0f);
+    }
+
     if (nonDirCount > 0u)
     {
         uint mAna = min(nonDirCount, 3u);
@@ -616,56 +655,70 @@ float3 evalStochasticReflIrrad(uint2 pixel, float3 rPos, float3 rGeoN, inout Uni
     float3 irradUpR = 0.f;
 #if HRENDER_USE_ENVMAP_SAMPLER
     {
-        const float3 nUpR = normalize(rGeoN + float3(0.f, 1.15f, 0.f));
-        const uint mEnv = 1u;
-        const uint mUpR = 1u;
-        EnvMapSample els;
-        float cosTh = 0.f;
-        if (gEnvMapSampler.sample(sampleNext2D(sg), els) && els.pdf > 1e-7f && (cosTh = dot(els.dir, rGeoN)) > 0.f)
+        float upLiftR = 1.15f * smoothstep(-0.55f, 0.05f, rGeoN.y);
+        const float3 nUpR = normalize(rGeoN + float3(0.f, upLiftR, 0.f));
+        const uint mEnv = 3u;
+        const uint mUpR = 3u;
+        [unroll] for (uint me = 0u; me < mEnv; ++me)
         {
-            float3 irrad = els.Le * cosTh;
-            float pHat = luminance(irrad);
-            float upPdf = max(0.f, dot(nUpR, els.dir)) * M_1_PI;
-            float denom = float(mEnv) * els.pdf + float(mUpR) * upPdf;
-            float wi = (denom > 1e-12f) ? (pHat / denom) : 0.f;
-            if (wi > 0.f && isfinite(wi))
+            EnvMapSample els;
+            float cosTh = 0.f;
+            if (gEnvMapSampler.sample(sampleNext2D(sg), els) && els.pdf > 1e-7f && (cosTh = dot(els.dir, rGeoN)) > 0.f)
             {
-                wSumAnaEnv += wi;
-                if (sampleNext1D(sg) * wSumAnaEnv < wi)
+                float3 irrad = els.Le * cosTh;
+                float pHat = luminance(irrad);
+                float upPdf = max(0.f, dot(nUpR, els.dir)) * M_1_PI;
+                float denom = float(mEnv) * els.pdf + float(mUpR) * upPdf;
+                float wi = (denom > 1e-12f) ? (pHat / denom) : 0.f;
+                if (wi > 0.f && isfinite(wi))
                 {
-                    candAnaEnv = makeEmptyReservoir();
-                    candAnaEnv.kindAndId = kDiKindEnv;
-                    candAnaEnv.posOrDir = els.dir;
-                    candAnaEnv.packedLe = packHdrRgbE8(els.Le);
-                    pHatAnaEnv = pHat;
-                    irradAnaEnv = irrad;
+                    wSumAnaEnv += wi;
+                    if (sampleNext1D(sg) * wSumAnaEnv < wi)
+                    {
+                        candAnaEnv = makeEmptyReservoir();
+                        candAnaEnv.kindAndId = kDiKindEnv;
+                        candAnaEnv.posOrDir = els.dir;
+                        candAnaEnv.packedLe = packHdrRgbE8(els.Le);
+                        pHatAnaEnv = pHat;
+                        irradAnaEnv = irrad;
+                    }
                 }
             }
         }
 
-        float2 xiUp = frac(sampleNext2D(sg) + float2(pixel & 1u) * 0.5f);
-        xiUp.y = clamp(xiUp.y, 1e-4f, 0.9999f);
         float3 tUp = normalize(cross(abs(nUpR.y) < 0.9f ? float3(0, 1, 0) : float3(1, 0, 0), nUpR));
-        float angUp = M_2PI * xiUp.x;
-        float3 dirUp = sqrt(1.f - xiUp.y) * nUpR + sqrt(xiUp.y) * (cos(angUp) * tUp + sin(angUp) * cross(nUpR, tUp));
-        float cosUp = dot(dirUp, rGeoN);
-        if (cosUp > 0.f)
+        float3 bUp = cross(nUpR, tUp);
+        uint quadR = (pixel.x & 1u) | ((pixel.y & 1u) << 1u);
+        [unroll] for (uint mu = 0u; mu < mUpR; ++mu)
         {
-            float3 leUp = gScene.envMap.eval(dirUp);
-            float3 irradU = leUp * cosUp;
-            float pHatU = luminance(irradU);
-            float envPdfU = gEnvMapSampler.evalPdf(dirUp);
-            float upPdfU = max(0.f, dot(nUpR, dirUp)) * M_1_PI;
-            float denomU = float(mEnv) * envPdfU + float(mUpR) * upPdfU;
-            float wiU = (denomU > 1e-12f) ? (pHatU / denomU) : 0.f;
-            if (wiU > 0.f && isfinite(wiU))
+            float2 uR = sampleNext2D(sg);
+            float2 xiUp = float2(
+                frac((float(mu) + uR.x) / float(mUpR) + 0.25f * float(quadR)),
+                clamp(frac(uR.y + 0.5f * float((quadR ^ mu) & 1u)), 1e-4f, 0.9999f));
+            float angUp = M_2PI * xiUp.x;
+            float3 dirUp = sqrt(1.f - xiUp.y) * nUpR + sqrt(xiUp.y) * (cos(angUp) * tUp + sin(angUp) * bUp);
+            float cosUp = dot(dirUp, rGeoN);
+            if (cosUp > 0.f)
             {
-                candUpR.kindAndId = kDiKindEnv;
-                candUpR.posOrDir = dirUp;
-                candUpR.packedLe = packHdrRgbE8(leUp);
-                wSumUpR = wiU;
-                pHatUpR = pHatU;
-                irradUpR = irradU;
+                float3 leUp = gScene.envMap.eval(dirUp);
+                float3 irradU = leUp * cosUp;
+                float pHatU = luminance(irradU);
+                float envPdfU = gEnvMapSampler.evalPdf(dirUp);
+                float upPdfU = max(0.f, dot(nUpR, dirUp)) * M_1_PI;
+                float denomU = float(mEnv) * envPdfU + float(mUpR) * upPdfU;
+                float wiU = (denomU > 1e-12f) ? (pHatU / denomU) : 0.f;
+                if (wiU > 0.f && isfinite(wiU))
+                {
+                    wSumUpR += wiU;
+                    if (sampleNext1D(sg) * wSumUpR < wiU)
+                    {
+                        candUpR.kindAndId = kDiKindEnv;
+                        candUpR.posOrDir = dirUp;
+                        candUpR.packedLe = packHdrRgbE8(leUp);
+                        pHatUpR = pHatU;
+                        irradUpR = irradU;
+                    }
+                }
             }
         }
     }
@@ -732,72 +785,7 @@ float3 evalStochasticReflIrrad(uint2 pixel, float3 rPos, float3 rGeoN, inout Uni
             selfIrrad += (wSumEmiR / pHatEmiR) * irradEmiR;
     }
 
-    float mSelf = 1.f;
-    float mSpat = 0.f;
-    float wSpatSum = 0.f;
-    float bestSpatPhat = 0.f;
-    float3 bestSpatIrrad = 0.f, bestSpatDir = 0.f;
-    float bestSpatT = 0.f;
-
-    float2 rPinUv;
-    bool hasRPin = projectWorldToUv(rPos, rPinUv);
-    float baseAngR = interleavedGradientNoise(pixel, gFrameSeed) * M_2PI;
-    [unroll] for (uint tap = 0u; tap < 3u; ++tap)
-    {
-        int2 q;
-        if (tap == 0u && hasRPin)
-        {
-            q = reflectScreenPixel(int2(rPinUv * float2(gScreenDim)), gScreenDim);
-        }
-        else
-        {
-            float ang = baseAngR + float(tap) * (M_2PI / 3.f);
-            int2 off = int2(round(float2(cos(ang), sin(ang)) * (3.f + 9.f * sampleNext1D(sg))));
-            q = reflectScreenPixel(int2(pixel) + off, gScreenDim);
-        }
-        uint2 qHalf = min(uint2(q) >> 1u, gDiDim - 1u);
-        uint2 qFull = min(qHalf * 2u, gScreenDim - 1u);
-        float4 posQ = gPosW[qFull];
-        float4 normQ = gTerminalNorm[qFull];
-        if (posQ.w > 0.5f && normQ.w > 0.f && distance(posQ.xyz, rPos) <= 4.0f && dot(normalize(normQ.xyz), rGeoN) >= 0.35f)
-        {
-            DiReservoir rq = gMidReservoirsIn[qHalf.y * gDiDim.x + qHalf.x];
-            float rqM = getResM(rq);
-            if (rqM > 0.f)
-            {
-                float mq = min(rqM, 3.0f);
-                mSpat += mq;
-                float3 dirQ, liQ; float tMaxQ;
-                if (rq.W > 0.f && evalReservoirLightAtPoint(rPos, rq, dirQ, tMaxQ, liQ))
-                {
-                    float cosQ = dot(dirQ, rGeoN);
-                    float3 irradQ = liQ * max(0.f, cosQ);
-                    float pHatQ = luminance(irradQ);
-                    if (cosQ > 0.f && pHatQ > 1e-20f && isfinite(pHatQ))
-                    {
-                        float mqEff = computeEffectiveNeighborM(mq, rq.sourcePhat, pHatQ);
-                        float wq = mqEff * pHatQ * rq.W;
-                        wSpatSum += wq;
-                        if (sampleNext1D(sg) * wSpatSum < wq)
-                        {
-                            bestSpatPhat = pHatQ;
-                            bestSpatIrrad = irradQ;
-                            bestSpatDir = dirQ;
-                            bestSpatT = tMaxQ;
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    float3 spatIrrad = 0.f;
-    if (wSpatSum > 0.f && bestSpatPhat > 1e-20f && traceBounce0Shadow(rayOrigin, bestSpatDir, bestSpatT))
-        spatIrrad = (wSpatSum / bestSpatPhat) * bestSpatIrrad;
-
-    float mTot = mSelf + mSpat;
-    if (mTot > 0.f)
-        totalIrrad += (selfIrrad + spatIrrad) / mTot;
+    totalIrrad += selfIrrad;
     return clampHdrFirefly(totalIrrad, 16.0f);
 }
 #endif
@@ -999,13 +987,52 @@ void csInitialAndTemporalDI(uint3 id : SV_DispatchThreadID)
             }
             else if (!isDynSurf)
             {
-                // Parallax-tolerant 3x3 -> 5x5 3D coplanar search for refracted (!isPrimary) surfaces behind glass panes & moving scissor-gate bars
+                // Exact 3D prevViewProj reprojection for flat architectural shop glass (!isPrimary) first,
+                // falling back to outer-surface mvec search for curved refractive water waves (WaterBox).
+                float grazingScaleG = min(rcp(max(abs(dot(s.geoN, s.V)), 0.12f)), 5.f);
+                float maxDistG = max(3.5f * halfFoot * grazingScaleG, 0.24f);
+                float maxDist2G = maxDistG * maxDistG;
+                float maxPlaneG = max(2.2f * halfFoot, 0.04f);
+
                 int2 bestQG = int2(-1, -1);
                 float bestDist2G = 1e30f;
                 float bestMG = 0.f;
+
+                float4 prevHG = mul(gPrevViewProj, float4(s.posW, 1.f));
+                if (all(isfinite(prevHG)) && prevHG.w > 1e-5f)
+                {
+                    float3 prevNdcG = prevHG.xyz / prevHG.w;
+                    float2 prevUvPin = prevNdcG.xy * float2(0.5f, -0.5f) + 0.5f;
+                    if (prevNdcG.z >= 0.f && prevNdcG.z <= 1.f && all(prevUvPin >= 0.f) && all(prevUvPin < 1.f))
+                    {
+                        int2 pinPx = int2(round((prevUvPin * float2(gScreenDim) - 0.5f) * 0.5f));
+                        [unroll] for (int dy = -1; dy <= 1; ++dy)
+                        {
+                            [unroll] for (int dx = -1; dx <= 1; ++dx)
+                            {
+                                int2 q = clamp(pinPx + int2(dx, dy), int2(0), int2(gDiDim) - 1);
+                                float4 pPos = gPrevPosW[q];
+                                float4 pNI  = gPrevNormInst[q];
+                                if (pPos.w <= 0.5f || pNI.w > -0.5f) continue;
+                                float3 diffG = pPos.xyz - s.posW;
+                                float d2G = dot(diffG, diffG);
+                                if (d2G > maxDist2G || dot(pNI.xyz, s.geoN) < 0.85f || abs(dot(diffG, s.geoN)) > maxPlaneG) continue;
+                                DiReservoir rCand = gPrevReservoirs[uint(q.y) * gDiDim.x + uint(q.x)];
+                                float cM = getResM(rCand);
+                                if ((rCand.kindAndId & kDiPrimaryBit) == 0u && cM > 0.f && d2G < bestDist2G)
+                                {
+                                    bestDist2G = d2G;
+                                    bestMG = cM;
+                                    bestQG = q;
+                                }
+                            }
+                        }
+                    }
+                }
+
                 [unroll] for (int ring = 1; ring <= 2; ++ring)
                 {
-                    if (ring == 2 && bestQG.x >= 0) break;
+                    if (bestQG.x >= 0) break;
                     [loop] for (int dy = -ring; dy <= ring; ++dy)
                     {
                         [loop] for (int dx = -ring; dx <= ring; ++dx)
@@ -1017,7 +1044,7 @@ void csInitialAndTemporalDI(uint3 id : SV_DispatchThreadID)
                             if (pPos.w <= 0.5f || pNI.w > -0.5f) continue;
                             float3 diffG = pPos.xyz - s.posW;
                             float d2G = dot(diffG, diffG);
-                            if (d2G > 0.06f || dot(pNI.xyz, s.geoN) < 0.85f || abs(dot(diffG, s.geoN)) > 0.035f) continue;
+                            if (d2G > maxDist2G || dot(pNI.xyz, s.geoN) < 0.85f || abs(dot(diffG, s.geoN)) > maxPlaneG) continue;
                             DiReservoir rCand = gPrevReservoirs[uint(q.y) * gDiDim.x + uint(q.x)];
                             float cM = getResM(rCand);
                             if ((rCand.kindAndId & kDiPrimaryBit) == 0u && cM > 0.f && d2G < bestDist2G)
@@ -1066,7 +1093,8 @@ void csInitialAndTemporalDI(uint3 id : SV_DispatchThreadID)
     DiReservoir bsdfCand = makeEmptyReservoir();
     float bsdfPhat = 0.f, bsdfWi = 0.f;
 #if HRENDER_USE_ENVMAP_SAMPLER || HRENDER_USE_EMISSIVE_SAMPLER
-    const float3 nUp = normalize(s.geoN + float3(0.f, s.isFoliage ? 1.55f : 1.15f, 0.f));
+    float upLift = s.isFoliage ? 1.55f : (1.15f * smoothstep(-0.55f, 0.05f, s.geoN.y));
+    const float3 nUp = normalize(s.geoN + float3(0.f, upLift, 0.f));
     if (useBsdfMis)
     {
         float3 bsWo;
@@ -1867,6 +1895,163 @@ void csFilterStochasticDI(uint3 id : SV_DispatchThreadID)
     gStochDiOut[id.xy] = float4(outDemod, signedBlend);
 }
 
+void accumulatePrevStochDiTap(
+    int2 q, float wSpatial,
+    float3 currPos, float3 currN, float currEncInst, bool isFol,
+    float planeTol, float worldTol,
+    inout float3 sumDemod, inout float sumM, inout float wSum)
+{
+    if (any(q < 0) || any(q >= int2(gDiDim)))
+        return;
+    float4 pPos  = gPrevPosW[q];
+    float4 pNI   = gPrevNormInst[q];
+    float4 pHist = gDiStochHistIn[q];
+    if (pPos.w <= 0.5f || pHist.a < 0.5f || !all(isfinite(pHist)) || abs(pNI.w - currEncInst) > 0.25f)
+        return;
+
+    float3 diff = currPos - pPos.xyz;
+    float d2 = dot(diff, diff);
+    if (d2 > worldTol * worldTol)
+        return;
+
+    float nd = dot(pNI.xyz, currN);
+    if (isFol)
+    {
+        if (nd < -0.25f) return;
+        float w = max(wSpatial, 1e-3f) * exp(-1.5f * d2 / max(worldTol * worldTol, 1e-5f));
+        sumDemod += w * max(0.f, pHist.rgb);
+        sumM     += w * clamp(pHist.a, 1.f, 6.5f);
+        wSum     += w;
+        return;
+    }
+
+    if (nd < 0.88f)
+        return;
+    float dLen = sqrt(d2);
+    float sinHalf = sqrt(max(0.f, 0.5f * (1.f - min(1.f, nd))));
+    float planeErr = max(0.f, max(abs(dot(diff, currN)), abs(dot(diff, pNI.xyz))) - 1.05f * dLen * sinHalf);
+    if (planeErr > planeTol)
+        return;
+
+    float uN = saturate((nd - 0.88f) * (1.f / 0.12f));
+    float w = max(wSpatial, 1e-3f) * (0.25f + 0.75f * uN * uN) * exp(-1.8f * d2 / max(worldTol * worldTol, 1e-5f));
+    sumDemod += w * max(0.f, pHist.rgb);
+    sumM     += w * clamp(pHist.a, 1.f, 6.5f);
+    wSum     += w;
+}
+
+// Pass 3b (1/2-res 960x540): 3D Geometry-Validated Short-Window (M <= 6.5) Demodulated Sky/Emissive DI Stabilizer
+// Smooths binary foliage needle occlusion & 1-texel narrow lintel-molding sky flicker without touching 1080p sun shadows or albedo.
+[numthreads(8, 8, 1)]
+void csTemporalStabilizeStochDI(uint3 id : SV_DispatchThreadID)
+{
+    if (any(id.xy >= gDiDim))
+        return;
+
+    float4 currVal = gStochDiIn[id.xy];
+    float3 currDemod = all(isfinite(currVal.rgb)) ? max(0.f, currVal.rgb) : 0.f;
+    float signedBlend = isfinite(currVal.a) ? currVal.a : 0.f;
+    float4 currPos4 = gCurrPosIn[id.xy];
+    if (gEnableDirect == 0u || currPos4.w <= 0.5f || abs(signedBlend) <= 1e-6f)
+    {
+        gStochDiOut[id.xy]     = currVal;
+        gDiStochHistOut[id.xy] = 0.f;
+        return;
+    }
+
+    uint2 srcPx = min(id.xy * 2u, gScreenDim - 1u);
+    uint2 surf2 = gTerminalSurf[srcPx];
+    bool isFol = (surf2.y & 0x80000000u) != 0u;
+    bool isDyn = (gSceneDynamic != 0u) || ((surf2.y & 0x40000000u) != 0u);
+    float filtBlend = saturate(abs(signedBlend) - 1e-4f);
+    float maxM = lerp(1.5f, 6.5f, saturate((filtBlend - 0.25f) * 1.6f));
+
+    if (gTemporalValid == 0u || isDyn || maxM <= 1.05f)
+    {
+        gStochDiOut[id.xy]     = float4(currDemod, signedBlend);
+        gDiStochHistOut[id.xy] = float4(currDemod, 1.f);
+        return;
+    }
+
+    float4 currNI = gCurrNormInstIn[id.xy];
+    float3 currPos = currPos4.xyz;
+    float3 currN = normalize(currNI.xyz);
+    float currEncInst = currNI.w;
+
+    float camDist = max(0.12f, length(gCameraPos - currPos));
+    float3 viewDir = (gCameraPos - currPos) / camDist;
+    float cosView = max(0.08f, abs(dot(currN, viewDir)));
+    float halfPitch = 2.0f * max(camDist * max(gPixelWorldScale, 5e-4f), 0.0015f);
+    float planeTol = max(1.85f * halfPitch, 0.026f);
+    float worldTol = isFol ? max(10.0f * halfPitch, 0.50f) : max(3.6f * halfPitch / cosView, 0.085f);
+
+    float3 sumDemod = 0.f;
+    float  sumM = 0.f;
+    float  wSum = 0.f;
+
+    [unroll] for (uint mode = 0u; mode < 2u; ++mode)
+    {
+        if (mode == 1u && (wSum > 1e-5f || currEncInst > 0.f))
+            break;
+
+        float2 prevUv = float2(-1.f, -1.f);
+        if (mode == 0u)
+        {
+            float4 prevH = mul(gPrevViewProj, float4(currPos, 1.f));
+            if (all(isfinite(prevH)) && prevH.w > 1e-5f)
+            {
+                float3 prevNdc = prevH.xyz / prevH.w;
+                if (prevNdc.z >= 0.f && prevNdc.z <= 1.f)
+                    prevUv = prevNdc.xy * float2(0.5f, -0.5f) + 0.5f;
+            }
+        }
+        else
+        {
+            float2 mv = gMVec[srcPx];
+            if (all(isfinite(mv)))
+                prevUv = (float2(srcPx) + 0.5f) / float2(gScreenDim) + mv;
+        }
+
+        if (any(prevUv < 0.f) || any(prevUv >= 1.f))
+            continue;
+
+        float2 g = prevUv * float2(gDiDim) - 0.5f;
+        int2 b = int2(floor(g));
+        float2 f = clamp(g - float2(b), 0.f, 1.f);
+        [unroll] for (uint k = 0u; k < 4u; ++k)
+        {
+            int2 q = b + int2(int(k & 1u), int(k >> 1u));
+            float wB = ((k & 1u) ? f.x : (1.f - f.x)) * ((k & 2u) ? f.y : (1.f - f.y));
+            accumulatePrevStochDiTap(q, wB, currPos, currN, currEncInst, isFol, planeTol, worldTol, sumDemod, sumM, wSum);
+        }
+        if (wSum <= 1e-5f && mode == 0u)
+        {
+            int2 c = int2(round(g));
+            static const int2 kCross4[4] = { int2(1, 0), int2(-1, 0), int2(0, 1), int2(0, -1) };
+            [unroll] for (uint d = 0u; d < 4u; ++d)
+            {
+                accumulatePrevStochDiTap(c + kCross4[d], 0.5f, currPos, currN, currEncInst, isFol, planeTol * 1.2f, worldTol * 1.25f, sumDemod, sumM, wSum);
+            }
+        }
+    }
+
+    if (wSum <= 1e-5f)
+    {
+        gStochDiOut[id.xy]     = float4(currDemod, signedBlend);
+        gDiStochHistOut[id.xy] = float4(currDemod, 1.f);
+        return;
+    }
+
+    float3 histDemod = max(0.f, sumDemod / wSum);
+    float prevM = clamp(sumM / wSum, 1.f, maxM);
+    float nextM = min(prevM + 1.f, maxM);
+    float alpha = 1.f / nextM;
+    float3 outDemod = lerp(histDemod, currDemod, alpha);
+
+    gStochDiOut[id.xy]     = float4(outDemod, signedBlend);
+    gDiStochHistOut[id.xy] = float4(outDemod, nextM);
+}
+
 #if !HRENDER_DI_FILTER_ONLY
 // Pass 4 (Full-res 1920x1080): Exact Per-Pixel Directional Sun Shadow + Normal-Mapped PBR + Coplanar Bilateral Stochastic DI Upsample
 [numthreads(8, 8, 1)]
@@ -2010,7 +2195,8 @@ void csCompositeFullResDI(uint3 id : SV_DispatchThreadID)
     {
         // Isolated 1px sub-cell sliver (<0.5% pixels): decorrelated sky visibility check avoids 0.0 black column flashes
         UniformSampleGenerator sgSliver = UniformSampleGenerator(id.xy, gFrameSeed ^ 0x517cc1b7u);
-        float3 nUpS = normalize(s.geoN + float3(0.f, 0.85f, 0.f));
+        float upLiftS = s.isFoliage ? 1.55f : (0.85f * smoothstep(-0.55f, 0.05f, s.geoN.y));
+        float3 nUpS = normalize(s.geoN + float3(0.f, upLiftS, 0.f));
         float2 xiS = sampleNext2D(sgSliver);
         float3 tS = normalize(cross(abs(nUpS.y) < 0.9f ? float3(0, 1, 0) : float3(1, 0, 0), nUpS));
         float angS = M_2PI * xiS.x;

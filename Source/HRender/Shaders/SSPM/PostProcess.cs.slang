@@ -453,9 +453,39 @@ void main(uint3 id : SV_DispatchThreadID)
         uint rInst = gReflSurface[id.xy].x;
         bool rMapped = false;
 #if HRENDER_PURE_SCREEN_GI
-        float4 rPure = gReflIndirect[id.xy];
-        rIrrad = rPure.rgb;
-        rMapped = rPure.a > 0.f;
+        static const int2 kReflTaps[5] = {
+            int2(0, 0), int2(2, 1), int2(-2, -1), int2(-1, 2), int2(1, -2)
+        };
+        float3 sumReflIrrad = 0.f;
+        float wReflSum = 0.f;
+        float rFoot = max(rNorm.w, 0.012f);
+        [unroll] for (uint rt = 0u; rt < 5u; ++rt)
+        {
+            int2 rq = int2(id.xy) + kReflTaps[rt];
+            if (any(rq < 0) || any(rq >= int2(screenDim))) continue;
+            float4 rqPos = (rt == 0u) ? rPos : gReflPosW[rq];
+            if (rqPos.w <= .5f || !all(isfinite(rqPos.xyz))) continue;
+            if (rt > 0u)
+            {
+                float4 rqNorm = gReflNormal[rq];
+                if (rqNorm.w <= 0.f || !gameSameSurface(rPos.xyz, rNorm.xyz, rInst, rqPos.xyz, rqNorm.xyz, gReflSurface[rq].x, rFoot, 4.5f))
+                    continue;
+            }
+            float3 tapIr = max(0.f, gReflIndirect[rq].rgb);
+#if HRENDER_DECOUPLED_DIRECT
+            tapIr += max(0.f, gReflDirectIrrad[rq].rgb);
+#endif
+#if HRENDER_SSLPM_CAUSTIC
+            float4 rqCaustic = gReflCaustic[rq];
+            if (rqCaustic.w > 0.f && all(isfinite(rqCaustic.rgb)))
+                tapIr += min(max(0.f, rqCaustic.rgb), tapIr * 3.5f + 2.0f);
+#endif
+            float wt = (rt == 0u) ? 2.0f : 1.0f;
+            sumReflIrrad += wt * tapIr;
+            wReflSum += wt;
+        }
+        rIrrad = (wReflSum > 1e-5f) ? (sumReflIrrad / wReflSum) : 0.f;
+        rMapped = true;
 #elif HRENDER_PLANAR_GLOBAL
         if (rNorm.w > 0.f)
             rMapped = samplePlanarGlobal(rInst, rPos.xyz, rNorm.xyz, rIrrad);
@@ -476,12 +506,14 @@ void main(uint3 id : SV_DispatchThreadID)
                 }
             }
         }
+#if !HRENDER_PURE_SCREEN_GI
 #if HRENDER_SSLPM_CAUSTIC
         float4 rCaustic = gReflCaustic[id.xy];
         if (rCaustic.w > 0.f) rIrrad += rCaustic.rgb;
 #endif
 #if HRENDER_DECOUPLED_DIRECT
         rIrrad += gReflDirectIrrad[id.xy].rgb;
+#endif
 #endif
 #if HRENDER_SURFACE_FLUX
         float3 rContrib = rIrrad * gReflThroughput[id.xy].rgb;

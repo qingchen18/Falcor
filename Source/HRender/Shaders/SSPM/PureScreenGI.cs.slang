@@ -46,6 +46,7 @@ cbuffer PureGiCB
     uint2    gScreenDim;
     uint2    gGiDim;
     float4x4 gViewProj;
+    float4x4 gPrevViewProj;
     float3   gCameraPos;
     float    gPixelWorldScale;
     float3   gLatticeCamAnchor;
@@ -55,6 +56,10 @@ cbuffer PureGiCB
     float3   gSceneCenter;
     uint     gHasRefl;
     uint     gRandomSeed;
+    uint     gGiHistoryValid;
+    uint     gGiStaticLock;
+    uint     gGiSceneDynamic;
+    uint     gGiTemporalEnable;
 };
 
 // Receiver & Terminal inputs
@@ -113,6 +118,25 @@ RWTexture2D<float4> gScreenGiIrradOut;
 RWTexture2D<float4> gScreenGiDirIrradOut;
 RWTexture2D<float4> gScreenGiSecIrradOut;
 RWTexture2D<float4> gScreenGiSecDirIrradOut;
+
+// 1/4-res 3D Geometry-Validated Short-Window (M <= 7) Dual-Facet GI Temporal History resources
+Texture2D<float4>   gPrevGiPosArea;
+Texture2D<float4>   gPrevGiNormInst;
+Texture2D<float4>   gPrevGiSecPosArea;
+Texture2D<float4>   gPrevGiSecNormInst;
+Texture2D<float4>   gGiHistIrradIn;
+Texture2D<float4>   gGiHistDirIn;
+Texture2D<float4>   gGiHistSecIrradIn;
+Texture2D<float4>   gGiHistSecDirIn;
+
+RWTexture2D<float4> gCurrGiPosAreaOut;
+RWTexture2D<float4> gCurrGiNormInstOut;
+RWTexture2D<float4> gCurrGiSecPosAreaOut;
+RWTexture2D<float4> gCurrGiSecNormInstOut;
+RWTexture2D<float4> gGiHistIrradOut;
+RWTexture2D<float4> gGiHistDirOut;
+RWTexture2D<float4> gGiHistSecIrradOut;
+RWTexture2D<float4> gGiHistSecDirOut;
 
 // Single-Frame 8-Level 3D Forward Photon Emitter Tree resources
 StructuredBuffer<PhotonEmitterVertex> gPhotonEmittersIn;
@@ -211,23 +235,32 @@ float computeContinuousWorldTentUniform(float3 posR, float invLambda, uint candS
     return clamp(1.f - abs(2.f * s - 1.f), 0.002f, 0.998f);
 }
 
+static const uint kPureGiInstMask = 0x007FFFFFu;
+static const uint kPureGiDynBit   = 0x00800000u;
+static const uint kPureGiGlassBit = 0x40000000u;
+static const uint kPureGiFolBit   = 0x80000000u;
+
 float computeContinuousTentInvLambda(float3 posW, bool isFol)
 {
     float anchorDist = max(0.35f, length(posW - gLatticeCamAnchor));
-    float targetPeriod = (isFol ? 0.010f : 0.012f) * anchorDist;
-    int expPeriod = clamp(int(floor(log2(max(targetPeriod, 0.008f)))), -7, -1);
+    float targetPeriod = (isFol ? 0.014f : 0.020f) * anchorDist;
+    int expPeriod = clamp(int(floor(log2(max(targetPeriod, 0.012f)))), -6, 0);
     return exp2(-float(expPeriod));
 }
 
-uint pureGiPackNormInst(uint instId, bool isFol, float transRatio)
+uint pureGiPackNormInst(uint instId, bool isFol, bool isBehindGlass, bool isDynGeom, float transRatio)
 {
-    uint kt7 = min(127u, uint(round(clamp(transRatio, 0.f, 3.96f) * 32.f)));
-    return ((instId + 1u) & 0x00FFFFFFu) | (kt7 << 24u) | (isFol ? 0x80000000u : 0u);
+    uint kt6 = min(63u, uint(round(clamp(transRatio, 0.f, 3.9375f) * 16.f)));
+    return ((instId + 1u) & kPureGiInstMask)
+         | (isDynGeom ? kPureGiDynBit : 0u)
+         | (kt6 << 24u)
+         | (isBehindGlass ? kPureGiGlassBit : 0u)
+         | (isFol ? kPureGiFolBit : 0u);
 }
 
 float pureGiUnpackTransRatio(uint packedInst)
 {
-    return float((packedInst >> 24u) & 0x7Fu) * (1.f / 32.f);
+    return float((packedInst >> 24u) & 0x3Fu) * (1.f / 16.f);
 }
 
 // ============================================================================
@@ -631,9 +664,11 @@ void csBakeClusters(uint3 id : SV_DispatchThreadID)
 // ============================================================================
 
 bool pureGiSameSubcellFacet(
-    float3 pA, float3 nA, float footA, uint instA, bool folA,
-    float3 pB, float3 nB, uint instB, bool folB)
+    float3 pA, float3 nA, float footA, uint instA, bool folA, bool glassA,
+    float3 pB, float3 nB, uint instB, bool folB, bool glassB)
 {
+    if (glassA != glassB)
+        return false;
     if (folA && folB && instA == instB)
         return distance(pB, pA) <= max(6.5f * footA, 0.45f) && dot(nB, nA) >= -0.25f;
     if (folA != folB)
@@ -664,6 +699,8 @@ void csInitScreenGiGrid(uint3 id : SV_DispatchThreadID)
     float  leafA[16];
     uint   inst[16];
     bool   fol[16];
+    bool   glass[16];
+    bool   dynG[16];
     float  tRatio[16];
     uint   validTotal = 0u;
     int    firstValid = -1;
@@ -677,35 +714,38 @@ void csInitScreenGiGrid(uint3 id : SV_DispatchThreadID)
         leafA[k]  = 0.f;
         inst[k]   = 0u;
         fol[k]    = false;
+        glass[k]  = false;
+        dynG[k]   = false;
         tRatio[k] = 0.f;
 
         uint2 px = basePx + uint2(k & 3u, k >> 2u);
         if (all(px < gScreenDim))
         {
-            float4 n4 = gReceiverNorm[px];
-            float a = gSslpmLeafArea[px.y * gScreenDim.x + px.x];
-            if (n4.w > 0.f && a > 1e-16f && all(isfinite(n4)))
+            float4 pos4 = gTerminalPos[px];
+            float4 n4 = gTerminalNorm[px];
+            if (pos4.w > 0.5f && n4.w > 0.f && all(isfinite(pos4.xyz)) && all(isfinite(n4)))
             {
-                float3 p = gReceiverPos[px].xyz;
-                if (all(isfinite(p)))
+                bool isPriPx = gCameraPath[px].x < 1.5f;
+                float rawLeafA = isPriPx ? gSslpmLeafArea[px.y * gScreenDim.x + px.x] : 0.f;
+                float a = (rawLeafA > 1e-16f && isfinite(rawLeafA)) ? rawLeafA : max(n4.w * n4.w, 1e-12f);
+                uint2 s2 = gTerminalSurf[px];
+                valid[k] = true;
+                pos[k]   = pos4.xyz;
+                norm[k]  = normalize(n4.xyz);
+                foot[k]  = n4.w;
+                leafA[k] = a;
+                inst[k]  = s2.x;
+                fol[k]   = (s2.y & 0x80000000u) != 0u;
+                dynG[k]  = (s2.y & 0x40000000u) != 0u;
+                glass[k] = !isPriPx;
+                if (firstValid < 0) firstValid = int(k);
+                ++validTotal;
                 {
-                    uint2 s2 = gReceiverSurf[px];
-                    valid[k] = true;
-                    pos[k]   = p;
-                    norm[k]  = normalize(n4.xyz);
-                    foot[k]  = n4.w;
-                    leafA[k] = a;
-                    inst[k]  = s2.x;
-                    fol[k]   = (s2.y & 0x80000000u) != 0u;
-                    if (firstValid < 0) firstValid = int(k);
-                    ++validTotal;
-                    {
-                        float4 mat4 = gCompactMat[px];
-                        float ktMax = float(asuint(mat4.w) >> 24u) * (1.f / 255.f);
-                        float kdMax = max(mat4.x, max(mat4.y, mat4.z));
-                        if (ktMax > 1e-3f && kdMax > 1e-3f)
-                            tRatio[k] = clamp(ktMax / kdMax, 0.f, 3.5f);
-                    }
+                    float4 mat4 = gCompactMat[px];
+                    float ktMax = float(asuint(mat4.w) >> 24u) * (1.f / 255.f);
+                    float kdMax = max(mat4.x, max(mat4.y, mat4.z));
+                    if (ktMax > 1e-3f && kdMax > 1e-3f)
+                        tRatio[k] = clamp(ktMax / kdMax, 0.f, 3.5f);
                 }
             }
         }
@@ -730,7 +770,7 @@ void csInitScreenGiGrid(uint3 id : SV_DispatchThreadID)
         uint cnt = 0u;
         [unroll] for (uint k = 0u; k < 16u; ++k)
         {
-            if (valid[k] && pureGiSameSubcellFacet(pos[s], norm[s], foot[s], inst[s], fol[s], pos[k], norm[k], inst[k], fol[k]))
+            if (valid[k] && pureGiSameSubcellFacet(pos[s], norm[s], foot[s], inst[s], fol[s], glass[s], pos[k], norm[k], inst[k], fol[k], glass[k]))
                 ++cnt;
         }
         if (cnt > bestCount)
@@ -742,17 +782,19 @@ void csInitScreenGiGrid(uint3 id : SV_DispatchThreadID)
 
     bool inPri[16];
     uint priCountU = 0u;
+    bool priHasDyn = false;
     float priArea = 0.f, priCnt = 0.f, priTRatio = 0.f;
     float3 priPosSum = 0.f, priNormSum = 0.f;
     [unroll] for (uint k = 0u; k < 16u; ++k)
     {
         inPri[k] = false;
         if (valid[k] && pureGiSameSubcellFacet(
-                pos[bestSeed], norm[bestSeed], foot[bestSeed], inst[bestSeed], fol[bestSeed],
-                pos[k], norm[k], inst[k], fol[k]))
+                pos[bestSeed], norm[bestSeed], foot[bestSeed], inst[bestSeed], fol[bestSeed], glass[bestSeed],
+                pos[k], norm[k], inst[k], fol[k], glass[k]))
         {
             inPri[k] = true;
             ++priCountU;
+            priHasDyn = priHasDyn || dynG[k];
             priArea += leafA[k];
             priPosSum += pos[k];
             priNormSum += norm[k];
@@ -765,7 +807,7 @@ void csInitScreenGiGrid(uint3 id : SV_DispatchThreadID)
     float3 priCentroid = priPosSum / max(1.f, priCnt);
     float priPlaneOff = clamp(dot(priCentroid - pos[bestSeed], priNorm), -foot[bestSeed], foot[bestSeed]);
     float3 priAnchorPos = fol[bestSeed] ? priCentroid : (priCentroid - priNorm * priPlaneOff);
-    uint priPack = pureGiPackNormInst(inst[bestSeed], fol[bestSeed], priTRatio / max(1.f, priCnt));
+    uint priPack = pureGiPackNormInst(inst[bestSeed], fol[bestSeed], glass[bestSeed], priHasDyn, priTRatio / max(1.f, priCnt));
     gScreenGiPosAreaOut[id.xy]  = float4(priAnchorPos, priArea);
     gScreenGiNormInstOut[id.xy] = float4(priNorm, asfloat(priPack));
 
@@ -780,11 +822,11 @@ void csInitScreenGiGrid(uint3 id : SV_DispatchThreadID)
     uint bestSecCount = 0u;
     [loop] for (uint s = 0u; s < 16u; ++s)
     {
-        if (!valid[s] || inPri[s] || (fol[bestSeed] && fol[s] && inst[bestSeed] == inst[s])) continue;
+        if (!valid[s] || inPri[s] || (fol[bestSeed] && fol[s] && glass[bestSeed] == glass[s] && inst[bestSeed] == inst[s])) continue;
         uint cnt = 0u;
         [unroll] for (uint k = 0u; k < 16u; ++k)
         {
-            if (valid[k] && !inPri[k] && pureGiSameSubcellFacet(pos[s], norm[s], foot[s], inst[s], fol[s], pos[k], norm[k], inst[k], fol[k]))
+            if (valid[k] && !inPri[k] && pureGiSameSubcellFacet(pos[s], norm[s], foot[s], inst[s], fol[s], glass[s], pos[k], norm[k], inst[k], fol[k], glass[k]))
                 ++cnt;
         }
         if (cnt > bestSecCount)
@@ -794,21 +836,23 @@ void csInitScreenGiGrid(uint3 id : SV_DispatchThreadID)
         }
     }
 
-    if (secSeed < 0 || bestSecCount < 2u)
+    if (secSeed < 0)
     {
         gScreenGiSecPosAreaOut[id.xy]  = 0.f;
         gScreenGiSecNormInstOut[id.xy] = 0.f;
         return;
     }
 
+    bool secHasDyn = false;
     float secArea = 0.f, secCnt = 0.f, secTRatio = 0.f;
     float3 secPosSum = 0.f, secNormSum = 0.f;
     [unroll] for (uint k = 0u; k < 16u; ++k)
     {
         if (valid[k] && !inPri[k] && pureGiSameSubcellFacet(
-                pos[secSeed], norm[secSeed], foot[secSeed], inst[secSeed], fol[secSeed],
-                pos[k], norm[k], inst[k], fol[k]))
+                pos[secSeed], norm[secSeed], foot[secSeed], inst[secSeed], fol[secSeed], glass[secSeed],
+                pos[k], norm[k], inst[k], fol[k], glass[k]))
         {
+            secHasDyn = secHasDyn || dynG[k];
             secArea += leafA[k];
             secPosSum += pos[k];
             secNormSum += norm[k];
@@ -821,7 +865,7 @@ void csInitScreenGiGrid(uint3 id : SV_DispatchThreadID)
     float3 secCentroid = secPosSum / max(1.f, secCnt);
     float secPlaneOff = clamp(dot(secCentroid - pos[secSeed], secNorm), -foot[secSeed], foot[secSeed]);
     float3 secAnchorPos = fol[secSeed] ? secCentroid : (secCentroid - secNorm * secPlaneOff);
-    uint secPack = pureGiPackNormInst(inst[secSeed], fol[secSeed], secTRatio / max(1.f, secCnt));
+    uint secPack = pureGiPackNormInst(inst[secSeed], fol[secSeed], glass[secSeed], secHasDyn, secTRatio / max(1.f, secCnt));
     gScreenGiSecPosAreaOut[id.xy]  = float4(secAnchorPos, secArea);
     gScreenGiSecNormInstOut[id.xy] = float4(secNorm, asfloat(secPack));
 }
@@ -1585,8 +1629,8 @@ void csSelectGiReservoirs(uint3 id : SV_DispatchThreadID, uint groupIdx : SV_Gro
         priR0Sq = r0 * r0;
         priTR = buildWorldTangentAxis(priNi.xyz);
         uint priPackedInst = asuint(priNi.w);
-        bool priIsFol = (priPackedInst & 0x80000000u) != 0u;
-        uint priInstId = priPackedInst & 0x00FFFFFFu;
+        bool priIsFol = (priPackedInst & kPureGiFolBit) != 0u;
+        uint priInstId = priPackedInst & kPureGiInstMask;
         priInvLambda = computeContinuousTentInvLambda(priPa.xyz, priIsFol);
         priInstSalt = emitterHash32((priInstId * 2654435761u) ^ gRandomSeed);
     }
@@ -1603,8 +1647,8 @@ void csSelectGiReservoirs(uint3 id : SV_DispatchThreadID, uint groupIdx : SV_Gro
         secR0Sq = r0 * r0;
         secTR = buildWorldTangentAxis(secNi.xyz);
         uint secPacked = asuint(secNi.w);
-        bool secIsFol = (secPacked & 0x80000000u) != 0u;
-        uint secInstId = secPacked & 0x00FFFFFFu;
+        bool secIsFol = (secPacked & kPureGiFolBit) != 0u;
+        uint secInstId = secPacked & kPureGiInstMask;
         secInvLambda = computeContinuousTentInvLambda(secPa.xyz, secIsFol);
         secInstSalt = emitterHash32((secInstId * 2654435761u) ^ (gRandomSeed ^ 0x9e3779b9u));
     }
@@ -2224,10 +2268,12 @@ float pureGiPairWeight(
     float3 posP, float3 nP, uint instFlagP, float giPitchP, float3 viewDirP, float cosViewP,
     uint stepScale, float centerHitT, float3 posQ, float3 nQ, uint instFlagQ, float tapHitT)
 {
-    bool folP = (instFlagP & 0x80000000u) != 0u;
-    bool folQ = (instFlagQ & 0x80000000u) != 0u;
-    uint idP = instFlagP & 0x00FFFFFFu;
-    uint idQ = instFlagQ & 0x00FFFFFFu;
+    if (((instFlagP ^ instFlagQ) & kPureGiGlassBit) != 0u)
+        return 0.f;
+    bool folP = (instFlagP & kPureGiFolBit) != 0u;
+    bool folQ = (instFlagQ & kPureGiFolBit) != 0u;
+    uint idP = instFlagP & kPureGiInstMask;
+    uint idQ = instFlagQ & kPureGiInstMask;
 
     if (folP && folQ && idP != 0u)
     {
@@ -2439,6 +2485,261 @@ void csAtrousScreenGi(uint3 id : SV_DispatchThreadID)
 }
 
 // ============================================================================
+// Pass 4b: 1/4-Res 3D Geometry-Validated Short-Window (M <= 7) Dual-Facet GI
+//          Temporal Stabilizer (eliminates post-Atrous panel/soffit/glass waves
+//          with zero 3x3 color-clamp rejection and zero texture blur)
+// ============================================================================
+
+static const float kGiTemporalMaxM = 7.0f;
+
+float evalPrevGiFacetMatch(
+    float3 currPos, float3 currN, uint currPack, bool isFol, bool curvedTrans,
+    float planeTol, float worldTol,
+    float4 pPa, float4 pNi, float4 pHistIr,
+    out float matchErr2Out)
+{
+    matchErr2Out = 1e30f;
+    if (pPa.w <= 1e-16f || pHistIr.a < 0.5f || !all(isfinite(pHistIr)))
+        return 0.f;
+    uint pPack = asuint(pNi.w);
+    if ((pPack & kPureGiDynBit) != 0u)
+        return 0.f;
+    if (((pPack ^ currPack) & (kPureGiFolBit | kPureGiGlassBit)) != 0u)
+        return 0.f;
+    if ((pPack & kPureGiInstMask) != (currPack & kPureGiInstMask))
+        return 0.f;
+
+    float3 diff = currPos - pPa.xyz;
+    float d2 = dot(diff, diff);
+    if (d2 > worldTol * worldTol)
+        return 0.f;
+
+    float nd = dot(pNi.xyz, currN);
+    if (isFol)
+    {
+        if (nd < -0.20f)
+            return 0.f;
+        matchErr2Out = d2;
+        return exp(-1.5f * d2 / max(worldTol * worldTol, 1e-5f));
+    }
+
+    float minNd = curvedTrans ? 0.72f : 0.89f;
+    if (nd < minNd)
+        return 0.f;
+
+    float dLen = sqrt(d2);
+    float sinHalf = sqrt(max(0.f, 0.5f * (1.f - min(1.f, nd))));
+    float planeErr = max(0.f, max(abs(dot(diff, currN)), abs(dot(diff, pNi.xyz))) - 1.05f * dLen * sinHalf);
+    float effPlaneTol = curvedTrans ? (planeTol * 2.2f) : planeTol;
+    if (planeErr > effPlaneTol)
+        return 0.f;
+
+    matchErr2Out = d2 + 4.f * planeErr * planeErr;
+    float uN = saturate((nd - minNd) / max(1.f - minNd, 1e-3f));
+    return (0.25f + 0.75f * uN * uN) * exp(-1.8f * d2 / max(worldTol * worldTol, 1e-5f));
+}
+
+void accumulatePrevGiCell(
+    int2 q, float wSpatial,
+    float3 currPos, float3 currN, uint currPack, bool isFol, bool curvedTrans,
+    float planeTol, float worldTol,
+    inout float3 sumE, inout float4 sumD, inout float sumM, inout float wSum)
+{
+    if (any(q < 0) || any(q >= int2(gGiDim)))
+        return;
+
+    float errPri, errSec;
+    float4 pHistPri = gGiHistIrradIn[q];
+    float wPri = evalPrevGiFacetMatch(
+        currPos, currN, currPack, isFol, curvedTrans, planeTol, worldTol,
+        gPrevGiPosArea[q], gPrevGiNormInst[q], pHistPri, errPri);
+
+    float4 pHistSec = gGiHistSecIrradIn[q];
+    float wSec = evalPrevGiFacetMatch(
+        currPos, currN, currPack, isFol, curvedTrans, planeTol, worldTol,
+        gPrevGiSecPosArea[q], gPrevGiSecNormInst[q], pHistSec, errSec);
+
+    if (wPri <= 1e-5f && wSec <= 1e-5f)
+        return;
+
+    bool pickSec = (wSec > wPri) || (wSec > 1e-5f && errSec < errPri * 0.85f);
+    float wGeom = pickSec ? wSec : wPri;
+    float4 hIr  = pickSec ? pHistSec : pHistPri;
+    float4 hDir = pickSec ? gGiHistSecDirIn[q] : gGiHistDirIn[q];
+    if (!all(isfinite(hDir))) hDir = float4(0.f, 0.f, 0.f, 1.f);
+
+    float w = max(wSpatial, 1e-3f) * wGeom;
+    sumE += w * max(0.f, hIr.rgb);
+    sumD += w * hDir;
+    sumM += w * clamp(hIr.a, 1.f, kGiTemporalMaxM);
+    wSum += w;
+}
+
+void stabilizeGiFacetTemporal(
+    uint2 coord, float4 pa, float4 ni, float4 currIr, float4 currDir,
+    out float4 irradOut, out float4 dirOut, out float4 histIrOut, out float4 histDirOut)
+{
+    if (!(pa.w > 1e-16f))
+    {
+        irradOut   = 0.f;
+        dirOut     = 0.f;
+        histIrOut  = 0.f;
+        histDirOut = 0.f;
+        return;
+    }
+
+    float3 currE = all(isfinite(currIr.rgb)) ? max(0.f, currIr.rgb) : 0.f;
+    float4 safeDir = all(isfinite(currDir)) ? currDir : float4(0.f, 0.f, 0.f, 1.f);
+    uint currPack = asuint(ni.w);
+    bool isFol = (currPack & kPureGiFolBit) != 0u;
+    bool isDyn = (gGiSceneDynamic != 0u) || ((currPack & kPureGiDynBit) != 0u);
+
+    if (gGiTemporalEnable == 0u || gGiHistoryValid == 0u || isDyn)
+    {
+        histIrOut  = float4(currE, 1.f);
+        histDirOut = safeDir;
+        irradOut   = float4(currE, pa.w);
+        dirOut     = safeDir;
+        return;
+    }
+
+    float dist = max(0.12f, length(pa.xyz - gCameraPos));
+    float3 viewDir = (gCameraPos - pa.xyz) / dist;
+    float cosView = max(0.08f, abs(dot(ni.xyz, viewDir)));
+    float giCellScale = float(gScreenDim.x) / float(max(1u, gGiDim.x));
+    float giPitch = max(dist * gPixelWorldScale * giCellScale, 0.004f);
+    float cellR = max(sqrt(max(pa.w, 1e-10f)), giPitch);
+    float planeTol = max(1.65f * giPitch, 0.026f);
+    float worldTol = isFol ? max(8.5f * cellR, 0.45f) : max(3.6f * giPitch / cosView, 0.085f);
+    bool curvedTrans = (pureGiUnpackTransRatio(currPack) > 1e-4f);
+
+    if (gGiStaticLock != 0u)
+    {
+        float3 lockE = 0.f; float4 lockD = 0.f; float lockM = 0.f, lockW = 0.f;
+        accumulatePrevGiCell(int2(coord), 1.f, pa.xyz, ni.xyz, currPack, isFol, curvedTrans, planeTol, worldTol, lockE, lockD, lockM, lockW);
+        if (lockW > 1e-5f)
+        {
+            float3 hE = lockE / lockW;
+            float4 hD = lockD / lockW;
+            float  hM = clamp(lockM / lockW, 1.f, kGiTemporalMaxM);
+            histIrOut  = float4(hE, hM);
+            histDirOut = hD;
+            irradOut   = float4(hE, pa.w);
+            dirOut     = hD;
+            return;
+        }
+    }
+
+    float4 prevH = mul(gPrevViewProj, float4(pa.xyz, 1.f));
+    if (!all(isfinite(prevH)) || prevH.w <= 1e-5f)
+    {
+        histIrOut  = float4(currE, 1.f);
+        histDirOut = safeDir;
+        irradOut   = float4(currE, pa.w);
+        dirOut     = safeDir;
+        return;
+    }
+
+    float3 prevNdc = prevH.xyz / prevH.w;
+    float2 prevUv = prevNdc.xy * float2(0.5f, -0.5f) + 0.5f;
+    if (prevNdc.z < 0.f || prevNdc.z > 1.f || any(prevUv < 0.f) || any(prevUv >= 1.f))
+    {
+        histIrOut  = float4(currE, 1.f);
+        histDirOut = safeDir;
+        irradOut   = float4(currE, pa.w);
+        dirOut     = safeDir;
+        return;
+    }
+
+    float2 g = prevUv * float2(gGiDim) - 0.5f;
+    int2 b = int2(floor(g));
+    float2 f = clamp(g - float2(b), 0.f, 1.f);
+
+    float3 sumE = 0.f;
+    float4 sumD = 0.f;
+    float  sumM = 0.f;
+    float  wSum = 0.f;
+    [unroll] for (uint k = 0u; k < 4u; ++k)
+    {
+        int2 q = b + int2(int(k & 1u), int(k >> 1u));
+        float wBilin = ((k & 1u) ? f.x : (1.f - f.x)) * ((k & 2u) ? f.y : (1.f - f.y));
+        accumulatePrevGiCell(q, wBilin, pa.xyz, ni.xyz, currPack, isFol, curvedTrans, planeTol, worldTol, sumE, sumD, sumM, wSum);
+    }
+
+    if (wSum <= 1e-5f)
+    {
+        int2 c = int2(round(g));
+        [unroll] for (int dy = -1; dy <= 1; ++dy)
+        {
+            [unroll] for (int dx = -1; dx <= 1; ++dx)
+            {
+                accumulatePrevGiCell(c + int2(dx, dy), 0.5f, pa.xyz, ni.xyz, currPack, isFol, curvedTrans, planeTol * 1.2f, worldTol * 1.25f, sumE, sumD, sumM, wSum);
+            }
+        }
+    }
+
+    if (wSum <= 1e-5f)
+    {
+        histIrOut  = float4(currE, 1.f);
+        histDirOut = safeDir;
+        irradOut   = float4(currE, pa.w);
+        dirOut     = safeDir;
+        return;
+    }
+
+    float3 histE = max(0.f, sumE / wSum);
+    float4 histD = sumD / wSum;
+    float prevM  = clamp(sumM / wSum, 1.f, kGiTemporalMaxM);
+    float nextM  = min(prevM + 1.f, kGiTemporalMaxM);
+    float alpha  = 1.f / nextM;
+
+    float3 outE = lerp(histE, currE, alpha);
+    float3 outWi = lerp(histD.xyz, safeDir.xyz, alpha);
+    float  outHitT = clamp(lerp(histD.w, safeDir.w, alpha), 0.04f, 6.0f);
+    float4 outDir = float4(clamp(outWi, -1.f, 1.f), outHitT);
+
+    histIrOut  = float4(outE, nextM);
+    histDirOut = outDir;
+    irradOut   = float4(outE, pa.w);
+    dirOut     = outDir;
+}
+
+[numthreads(8, 8, 1)]
+void csTemporalStabilizeGi(uint3 id : SV_DispatchThreadID)
+{
+    if (any(id.xy >= gGiDim))
+        return;
+
+    float4 priPa = gScreenGiPosArea[id.xy];
+    float4 priNi = gScreenGiNormInst[id.xy];
+    gCurrGiPosAreaOut[id.xy]  = priPa;
+    gCurrGiNormInstOut[id.xy] = priNi;
+
+    float4 priIrOut, priDirOut, priHistIr, priHistDir;
+    stabilizeGiFacetTemporal(
+        id.xy, priPa, priNi, gScreenGiIrradIn[id.xy], gScreenGiDirIrradIn[id.xy],
+        priIrOut, priDirOut, priHistIr, priHistDir);
+    gScreenGiIrradOut[id.xy]    = priIrOut;
+    gScreenGiDirIrradOut[id.xy] = priDirOut;
+    gGiHistIrradOut[id.xy]      = priHistIr;
+    gGiHistDirOut[id.xy]        = priHistDir;
+
+    float4 secPa = gScreenGiSecPosArea[id.xy];
+    float4 secNi = gScreenGiSecNormInst[id.xy];
+    gCurrGiSecPosAreaOut[id.xy]  = secPa;
+    gCurrGiSecNormInstOut[id.xy] = secNi;
+
+    float4 secIrOut, secDirOut, secHistIr, secHistDir;
+    stabilizeGiFacetTemporal(
+        id.xy, secPa, secNi, gScreenGiSecIrradIn[id.xy], gScreenGiSecDirIrradIn[id.xy],
+        secIrOut, secDirOut, secHistIr, secHistDir);
+    gScreenGiSecIrradOut[id.xy]    = secIrOut;
+    gScreenGiSecDirIrradOut[id.xy] = secDirOut;
+    gGiHistSecIrradOut[id.xy]      = secHistIr;
+    gGiHistSecDirOut[id.xy]        = secHistDir;
+}
+
+// ============================================================================
 // Pass 5: 64x64 Disoccluded Sheet GI Smoothing (Retained for Planar Glass Rooms)
 // ============================================================================
 
@@ -2645,7 +2946,8 @@ float3 pureGiSamplePrimarySliverFallback(float3 posW, float3 normT, bool isFol, 
     float inv2SigStrict2 = 1.f / (2.f * max(4.2f * giPitch, 0.22f) * max(4.2f * giPitch, 0.22f));
     float inv2SigHemi2   = 1.f / (2.f * max(6.5f * giPitch, 0.35f) * max(6.5f * giPitch, 0.35f));
     float strictPlaneTol = max(2.0f * giPitch, 0.07f);
-    uint idT = instFlagT & 0x00FFFFFFu;
+    float hemiPlaneTol   = max(4.2f * giPitch, 0.16f);
+    uint idT = instFlagT & kPureGiInstMask;
 
     float3 sumStrict = 0.f, sumHemi = 0.f;
     float wStrict = 0.f, wHemi = 0.f;
@@ -2666,9 +2968,10 @@ float3 pureGiSamplePrimarySliverFallback(float3 posW, float3 normT, bool isFol, 
                     if (qa.w <= 1e-16f || ir.a <= 0.f) continue;
                     float4 ni = (facet == 0u) ? gScreenGiNormInst[q] : gScreenGiSecNormInst[q];
                     uint qPack = asuint(ni.w);
-                    bool folQ = (qPack & 0x80000000u) != 0u;
+                    if (((qPack ^ instFlagT) & kPureGiGlassBit) != 0u) continue;
+                    bool folQ = (qPack & kPureGiFolBit) != 0u;
                     if (folQ != isFol) continue;
-                    uint idQ = qPack & 0x00FFFFFFu;
+                    uint idQ = qPack & kPureGiInstMask;
 
                     float nd = dot(normT, ni.xyz);
                     float3 dv = qa.xyz - posW;
@@ -2690,16 +2993,17 @@ float3 pureGiSamplePrimarySliverFallback(float3 posW, float3 normT, bool isFol, 
                     }
                     else
                     {
-                        if (nd > 0.72f && abs(dot(dv, normT)) <= strictPlaneTol)
+                        float planeDist = abs(dot(dv, normT));
+                        if (nd > 0.72f && planeDist <= strictPlaneTol)
                         {
                             float u = (nd - 0.72f) * (1.f / 0.28f);
                             float w = (u * u) * exp(-d2 * inv2SigStrict2);
                             sumStrict += w * ir.rgb;
                             wStrict += w;
                         }
-                        if (nd > 0.32f)
+                        if (nd > 0.45f && planeDist <= hemiPlaneTol)
                         {
-                            float uH = (nd - 0.32f) * (1.f / 0.68f);
+                            float uH = (nd - 0.45f) * (1.f / 0.55f);
                             float w = (uH * uH) * exp(-d2 * inv2SigHemi2);
                             sumHemi += w * ir.rgb;
                             wHemi += w;
@@ -2718,37 +3022,57 @@ float3 pureGiSamplePrimarySliverFallback(float3 posW, float3 normT, bool isFol, 
     return (wStrict > 1e-6f) ? lerp(eHemi, eStrict, strictBlend) : ((wHemi > 1e-6f) ? eHemi : 0.f);
 }
 
-// Fast contiguous 3D coarse baked-cluster evaluation ONLY for offscreen reflections or deeply occluded behind-glass points.
+// Fast contiguous 3D 3-representative centroid coarse baked-cluster evaluation ONLY for offscreen reflections or deeply occluded points.
+// Averages all 3 baked photon representatives into a single stabilized centroid + normal (1 rsqrt & 1 exitant eval instead of 3).
+float3 evalCoarseCluster3Rep(BakedCluster bc, float3 posW, float3 normT, float3 gridSpan, float h5, float regSq, bool isL7)
+{
+    float3 p0, n0;
+    emitterUnpackGridPosNorm(bc.rep0PosNorm, gGridOrigin, gridSpan, p0, n0);
+    float3 evPos = p0;
+    float3 nSum  = n0;
+    if (bc.rep1PosNorm.x != bc.rep0PosNorm.x || bc.rep1PosNorm.y != bc.rep0PosNorm.y)
+    {
+        float3 p1, n1;
+        emitterUnpackGridPosNorm(bc.rep1PosNorm, gGridOrigin, gridSpan, p1, n1);
+        float3 p2 = p1, n2 = n1;
+        if (bc.rep2PosNorm.x != bc.rep1PosNorm.x || bc.rep2PosNorm.y != bc.rep1PosNorm.y)
+            emitterUnpackGridPosNorm(bc.rep2PosNorm, gGridOrigin, gridSpan, p2, n2);
+        evPos = (p0 + p1 + p2) * (1.f / 3.f);
+        float3 ns = n0 + n1 + n2;
+        nSum = (dot(ns, ns) > 1e-6f) ? normalize(ns) : n0;
+    }
+
+    float3 d = evPos - posW;
+    float r2 = dot(d, d);
+    if (!(r2 > 1e-4f)) return 0.f;
+    float r = sqrt(r2);
+    float wBand = isL7 ? saturate((r - h5) / max(h5, 1e-3f)) : (1.f - saturate((r - h5) / max(h5, 1e-3f)));
+    if (!(wBand > 1e-4f)) return 0.f;
+    float3 wi = d / r;
+    float cosR = dot(normT, wi);
+    if (cosR <= 1e-4f) return 0.f;
+    return evalBakedClusterRepExitant(bc, nSum, -wi) * (wBand * cosR / (r2 + regSq));
+}
+
 float3 evalBehindGlassCoarseField(float3 posW, float3 normT)
 {
     float3 irradL7 = 0.f, irradL5 = 0.f;
     float3 gridSpan = pureGiGridSpan();
     float h5 = gGridH0 * 32.f;
-    float reg5 = 0.24f * h5 * h5;
+    float reg5 = 0.36f * h5 * h5;
     float h7 = gGridH0 * 128.f;
-    float reg7 = 0.16f * h7 * h7;
+    float reg7 = 0.22f * h7 * h7;
 
-    // 1. Linear scan of pre-compacted global L=7 clusters (attenuated to prevent outdoor sunlight leaking through solid shop walls)
+    // 1. Linear scan of pre-compacted global L=7 clusters across all 3 baked representatives
     uint cntL7 = min(gCoarseL7CountIn.Load(0u), kMaxCoarseL7Clusters);
     [loop] for (uint i = 0u; i < cntL7; ++i)
     {
         BakedCluster bc = gBakedClustersIn[gCoarseL7SlotsIn[i]];
         if (bc.totalScaled9e5 == 0u) continue;
-        float3 evPos, evOutN;
-        emitterUnpackGridPosNorm(bc.rep0PosNorm, gGridOrigin, gridSpan, evPos, evOutN);
-        float3 d = evPos - posW;
-        float r2 = dot(d, d);
-        if (!(r2 > 1e-4f)) continue;
-        float r = sqrt(r2);
-        float w7 = saturate((r - h5) / max(h5, 1e-3f));
-        if (!(w7 > 1e-4f)) continue;
-        float3 wi = d / r;
-        float cosR = dot(normT, wi);
-        if (cosR <= 1e-4f) continue;
-        irradL7 += evalBakedClusterRepExitant(bc, evOutN, -wi) * (w7 * cosR / (r2 + reg7));
+        irradL7 += evalCoarseCluster3Rep(bc, posW, normT, gridSpan, h5, reg7, true);
     }
 
-    // 2. Local 5x3x5 L=5 voxels filtered via L2-resident dense L=5 brick bitmask
+    // 2. Local 5x3x5 L=5 voxels filtered via L2-resident dense L=5 brick bitmask across all 3 baked representatives
     int3 cr5 = int3(floor((posW - gGridOrigin) / h5));
     int3 cMin5 = max(cr5 - int3(2, 1, 2), int3(0));
     int3 cMax5 = min(cr5 + int3(2, 1, 2), int3(31, 7, 31));
@@ -2774,18 +3098,7 @@ float3 evalBehindGlassCoarseField(float3 posW, float3 normT)
                     if (!lookupClusterSlot(5u, c, face, cSlot)) continue;
                     BakedCluster bc = gBakedClustersIn[cSlot];
                     if (bc.totalScaled9e5 == 0u) continue;
-                    float3 evPos, evOutN;
-                    emitterUnpackGridPosNorm(bc.rep0PosNorm, gGridOrigin, gridSpan, evPos, evOutN);
-                    float3 d = evPos - posW;
-                    float r2 = dot(d, d);
-                    if (!(r2 > 1e-4f)) continue;
-                    float r = sqrt(r2);
-                    float w5 = 1.f - saturate((r - h5) / max(h5, 1e-3f));
-                    if (!(w5 > 1e-4f)) continue;
-                    float3 wi = d / r;
-                    float cosR = dot(normT, wi);
-                    if (cosR <= 1e-4f) continue;
-                    irradL5 += evalBakedClusterRepExitant(bc, evOutN, -wi) * (w5 * cosR / (r2 + reg5));
+                    irradL5 += evalCoarseCluster3Rep(bc, posW, normT, gridSpan, h5, reg5, false);
                 }
             }
         }
@@ -2864,20 +3177,29 @@ float3 pureGiResolvePoint(uint2 pixel, float3 posW, float3 normT, uint2 surfT, f
     avgWiOut = 0.f;
     uint ownerT = surfT.x;
     bool isFol = (surfT.y & 0x80000000u) != 0u;
-    uint instFlagT = pureGiPackNormInst(ownerT, isFol, transRatio);
-    float2 uvHint = isPrimary ? ((float2(pixel) + 0.5f) / float2(gScreenDim)) : float2(-1.f, -1.f);
+    bool isDyn = (surfT.y & 0x40000000u) != 0u;
+    bool isBehindGlass = (!isPrimary && !isRefl);
+    uint instFlagT = pureGiPackNormInst(ownerT, isFol, isBehindGlass, isDyn, transRatio);
+    float2 uvHint = isRefl ? float2(-1.f, -1.f) : ((float2(pixel) + 0.5f) / float2(gScreenDim));
 
     float matchTrust = 0.f;
     float3 screenE = pureGiSampleScreen(posW, normT, instFlagT, uvHint, avgWiOut, matchTrust);
-    if (isPrimary)
+    if (!isRefl)
     {
         if (matchTrust >= 0.18f)
             return screenE;
-        float dummyTrust = 0.f;
-        float3 sliverE = pureGiSamplePrimarySliverFallback(posW, normT, isFol, instFlagT, dummyTrust);
-        return (matchTrust > 1e-4f) ? lerp(sliverE, screenE, saturate(matchTrust * (1.f / 0.18f))) : sliverE;
+        float sliverTrust = 0.f;
+        float3 sliverE = pureGiSamplePrimarySliverFallback(posW, normT, isFol, instFlagT, sliverTrust);
+        if (matchTrust > 1e-4f)
+            return lerp(sliverTrust > 1e-4f ? sliverE : evalBehindGlassCoarseField(posW, normT), screenE, saturate(matchTrust * (1.f / 0.18f)));
+        if (isPrimary || sliverTrust >= 0.25f)
+            return (sliverTrust > 1e-4f || isPrimary) ? sliverE : evalBehindGlassCoarseField(posW, normT);
+        float3 coarseFallback = evalBehindGlassCoarseField(posW, normT);
+        return lerp(coarseFallback, sliverE, saturate(sliverTrust * 4.f));
     }
 
+    // Fresnel reflection ray (isRefl == true): match exact reflected 3D surface on screen if visible;
+    // NEVER steal unrelated foreground screen GI via sliverFallback when reflected surface is offscreen/occluded!
     float edgeTrust = 0.f;
     float4 proj = mul(gViewProj, float4(posW, 1.f));
     if (all(isfinite(proj)) && proj.w > 1e-5f)
@@ -2890,23 +3212,12 @@ float3 pureGiResolvePoint(uint2 pixel, float3 posW, float3 normT, uint2 surfT, f
         }
     }
 
-    // Bridge across foreground scissor-gate bars and window mullions using wide coplanar shadow-traced screen GI facets first,
-    // falling back smoothly to the coarse 3D field only when truly offscreen or unseen on screen.
     float effScreenTrust = saturate(matchTrust * (1.f / 0.25f)) * edgeTrust;
-    float3 effScreenE = screenE;
-    if (edgeTrust > 1e-3f && matchTrust < 0.25f)
-    {
-        float sliverTrust = 0.f;
-        float3 sliverE = pureGiSamplePrimarySliverFallback(posW, normT, isFol, instFlagT, sliverTrust);
-        float localBlend = saturate(matchTrust * (1.f / 0.25f));
-        effScreenE = (matchTrust > 1e-4f) ? lerp(sliverE, screenE, localBlend) : sliverE;
-        effScreenTrust = max(effScreenTrust, sliverTrust * edgeTrust);
-    }
     if (effScreenTrust >= 0.999f)
-        return effScreenE;
+        return screenE;
 
     float3 coarseE = evalBehindGlassCoarseField(posW, normT);
-    return max(0.f, lerp(coarseE, effScreenE, effScreenTrust));
+    return max(0.f, lerp(coarseE, screenE, effScreenTrust));
 }
 
 [numthreads(8, 8, 1)]
