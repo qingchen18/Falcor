@@ -221,9 +221,9 @@ private:
     Falcor::ref<Falcor::ComputePass> mpPureGiInit, mpPureGiBinEmitters, mpPureGiMipClusters, mpPureGiBakeClusters, mpPureGiSelect, mpPureGiTrace, mpPureGiAtrous, mpPureGiResolveSheets, mpPureGiUpsample;
     Falcor::ref<Falcor::Texture> mpScreenGiPosArea, mpScreenGiNormInst, mpScreenGiPing, mpScreenGiPong, mpScreenGiDirPing, mpScreenGiDirPong;
     Falcor::ref<Falcor::Texture> mpScreenGiSecPosArea, mpScreenGiSecNormInst, mpScreenGiSecPing, mpScreenGiSecPong, mpScreenGiSecDirPing, mpScreenGiSecDirPong;
-    Falcor::ref<Falcor::Texture> mpGiResPick, mpGiResWeight;
+    Falcor::ref<Falcor::Texture> mpGiResPick, mpGiResWeight, mpGiSecResPick, mpGiSecResWeight;
     Falcor::ref<Falcor::Buffer> mpScreenGiFlux, mpScreenGiDirFlux, mpScreenGiSecFlux, mpScreenGiSecDirFlux, mpSheetGiFlux, mpSheetGiIrrad;
-    Falcor::ref<Falcor::Buffer> mpPhotonEmitters, mpPhotonEmitterCount, mpDenseBricksL456, mpFineBrickHash, mpVoxelHash, mpClusterKeys, mpClusterData, mpBakedClusters;
+    Falcor::ref<Falcor::Buffer> mpPhotonEmitters, mpPhotonEmitterCount, mpDenseBricksL456, mpFineBrickHash, mpVoxelHash, mpClusterKeys, mpClusterData, mpClusterReps, mpBakedClusters;
     Falcor::ref<Falcor::Buffer> mpCoarseL7Slots, mpCoarseL7Count;
     Falcor::ref<Falcor::GpuTimer> mpPureGiTimer;
     std::array<Falcor::ref<Falcor::GpuTimer>, 5> mGiSubTimers;

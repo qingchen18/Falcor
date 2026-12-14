@@ -3,11 +3,13 @@
 
 cbuffer ShortStabilizeCB
 {
-    uint2 gScreenDim;
-    uint  gHistoryValid;
-    uint  gActive;
-    uint  gStaticLock;
-    float gMaxWindow;
+    uint2  gScreenDim;
+    uint   gHistoryValid;
+    uint   gActive;
+    uint   gStaticLock;
+    float  gMaxWindow;
+    float2 gCameraJitter;
+    uint   gMotionJitter;
 };
 
 Texture2D<float4>   gCurrIn;
@@ -24,12 +26,12 @@ float stabLum(float3 c)
     return 0.2126f * c.r + 0.7152f * c.g + 0.0722f * c.b;
 }
 
-// Gentle perceptual HDR compression w = 1 / (1 + Y / 3): nearly linear on diffuse midtones (Y <= 1.2)
-// while bounding extreme sub-pixel specular/cutout glints (Y > 8); used identically moving and stationary.
+// ACES-matched Karis perceptual HDR compression w = 1 / (1 + Y): linear on diffuse midtones while preventing
+// 1-pixel Y > 10 sunlit grazing bevels, scissor gates, and foliage glints from overpowering shaded neighbors; used identically moving and stationary.
 float3 hdrToSoftYCoCg(float3 c)
 {
     c = max(0.f, c);
-    float w = 1.f / (1.f + stabLum(c) * (1.f / 3.f));
+    float w = 1.f / (1.f + stabLum(c));
     c *= w;
     return float3(
         0.25f * c.r + 0.5f * c.g + 0.25f * c.b,
@@ -42,22 +44,62 @@ float3 softYCoCgToHdr(float3 ycc)
     float tmp = ycc.x - ycc.z;
     float3 c = max(0.f, float3(tmp + ycc.y, ycc.x + ycc.z, tmp - ycc.y));
     float y = stabLum(c);
-    return c / max(1.f - min(y * (1.f / 3.f), 0.9995f), 5e-4f);
+    return c / max(1.f - min(y, 0.9995f), 5e-4f);
 }
 
-// Strictly non-negative 4-tap bilinear fetch (zero negative lobes -> zero black undershoot dots near high-contrast edges)
-float4 sampleHistoryBilinear(float2 uv)
+// Contrast-adaptive 5-tap Catmull-Rom / bilinear history fetch in perceptual Soft-YCoCg space:
+// sharp bicubic on low-contrast surface textures, smoothly relaxing to band-limited bilinear on high-contrast 1px sub-pixel mullions & bevels.
+float4 sampleHistoryPerceptualCatmullRom(float2 uv, out float3 histYccOut)
 {
-    float2 p = uv * float2(gScreenDim) - 0.5f;
-    int2 b = int2(floor(p));
-    float2 fr = clamp(p - float2(b), 0.f, 1.f);
+    float2 texPos = uv * float2(gScreenDim) - 0.5f;
+    float2 basePos = floor(texPos);
+    float2 f = clamp(texPos - basePos, 0.f, 1.f);
+    int2 b = int2(basePos);
     int2 maxPx = int2(gScreenDim) - 1;
+
     float4 c00 = gHistIn[clamp(b + int2(0, 0), int2(0), maxPx)];
     float4 c10 = gHistIn[clamp(b + int2(1, 0), int2(0), maxPx)];
     float4 c01 = gHistIn[clamp(b + int2(0, 1), int2(0), maxPx)];
     float4 c11 = gHistIn[clamp(b + int2(1, 1), int2(0), maxPx)];
-    float4 res = lerp(lerp(c00, c10, fr.x), lerp(c01, c11, fr.x), fr.y);
-    return float4(max(0.f, res.rgb), max(1.f, res.a));
+
+    float3 y00 = hdrToSoftYCoCg(all(isfinite(c00.rgb)) ? c00.rgb : 0.f);
+    float3 y10 = hdrToSoftYCoCg(all(isfinite(c10.rgb)) ? c10.rgb : 0.f);
+    float3 y01 = hdrToSoftYCoCg(all(isfinite(c01.rgb)) ? c01.rgb : 0.f);
+    float3 y11 = hdrToSoftYCoCg(all(isfinite(c11.rgb)) ? c11.rgb : 0.f);
+
+    float3 min4 = min(min(y00, y10), min(y01, y11));
+    float3 max4 = max(max(y00, y10), max(y01, y11));
+    float3 yBilin = lerp(lerp(y00, y10, f.x), lerp(y01, y11, f.x), f.y);
+
+    float2 w0 = f * (-0.5f + f * (1.0f - 0.5f * f));
+    float2 w1 = 1.0f + f * f * (-2.5f + 1.5f * f);
+    float2 w2 = f * (0.5f + f * (2.0f - 1.5f * f));
+    float2 w3 = f * f * (-0.5f + 0.5f * f);
+
+    float2 w12 = max(w1 + w2, 1e-4f);
+    int2 p12 = b + int2(round(w2 / w12));
+
+    float4 cm1 = gHistIn[clamp(int2(b.x - 1, p12.y), int2(0), maxPx)];
+    float4 cp2 = gHistIn[clamp(int2(b.x + 2, p12.y), int2(0), maxPx)];
+    float4 rm1 = gHistIn[clamp(int2(p12.x, b.y - 1), int2(0), maxPx)];
+    float4 rp2 = gHistIn[clamp(int2(p12.x, b.y + 2), int2(0), maxPx)];
+
+    float3 ym1 = hdrToSoftYCoCg(all(isfinite(cm1.rgb)) ? cm1.rgb : 0.f);
+    float3 yp2 = hdrToSoftYCoCg(all(isfinite(cp2.rgb)) ? cp2.rgb : 0.f);
+    float3 yrm1 = hdrToSoftYCoCg(all(isfinite(rm1.rgb)) ? rm1.rgb : 0.f);
+    float3 yrp2 = hdrToSoftYCoCg(all(isfinite(rp2.rgb)) ? rp2.rgb : 0.f);
+
+    float3 yCenter = lerp(lerp(y00, y10, w2.x / w12.x), lerp(y01, y11, w2.x / w12.x), w2.y / w12.y);
+    float wc = w12.x * w12.y;
+    float wx0 = w0.x * w12.y, wx3 = w3.x * w12.y;
+    float wy0 = w12.x * w0.y, wy3 = w12.x * w3.y;
+    float wTot = wc + wx0 + wx3 + wy0 + wy3;
+    float3 bicubicYcc = clamp((wc * yCenter + wx0 * ym1 + wx3 * yp2 + wy0 * yrm1 + wy3 * yrp2) / max(wTot, 1e-4f), min4, max4);
+
+    float edgeContrast = saturate(((max4.x - min4.x) - 0.08f) * 5.0f);
+    histYccOut = lerp(bicubicYcc, yBilin, edgeContrast);
+    float a = lerp(lerp(c00.a, c10.a, f.x), lerp(c01.a, c11.a, f.x), f.y);
+    return float4(softYCoCgToHdr(histYccOut), max(1.f, isfinite(a) ? a : 1.f));
 }
 
 [numthreads(8, 8, 1)]
@@ -113,11 +155,16 @@ void main(uint3 id : SV_DispatchThreadID)
     float2 prevUv = (float2(id.xy) + 0.5f) / float2(gScreenDim) + mvec;
     bool prevUvValid = all(prevUv >= 0.f) && all(prevUv < 1.f);
 
-    float4 m1 = 0.f, m2 = 0.f;
-    float3 crossMoment = 0.f;
+    float4 m1All = 0.f, m2All = 0.f;
+    float3 crossAll = 0.f;
+    float4 m1Surf = 0.f, m2Surf = 0.f;
+    float3 crossSurf = 0.f;
+    float surfWSum = 0.f;
     float mvecSpreadPx = 0.f;
     float3 coplanarYccSum = 0.f;
     float coplanarWSum = 0.f;
+    float3 unjitterYccSum = 0.f;
+    float unjitterWSum = 0.f;
 
     [unroll] for (int dy = -1; dy <= 1; ++dy)
     {
@@ -127,30 +174,48 @@ void main(uint3 id : SV_DispatchThreadID)
             float4 qIn = gCurrIn[q];
             float3 ycc = hdrToSoftYCoCg(all(isfinite(qIn.rgb)) ? qIn.rgb : 0.f);
             float4 obs = float4(ycc, qIn.a);
-            m1 += obs;
-            m2 += obs * obs;
-            crossMoment += ycc * qIn.a;
+            m1All += obs;
+            m2All += obs * obs;
+            crossAll += ycc * qIn.a;
+
+            if (gMotionJitter != 0u)
+            {
+                float2 subOff = float2(dx, dy) + gCameraJitter;
+                float wSub = exp(-3.3f * dot(subOff, subOff));
+                unjitterYccSum += wSub * ycc;
+                unjitterWSum += wSub;
+            }
+
+            bool isCenter = (dx == 0 && dy == 0);
+            bool qIsPrimary = gCameraPath[q].x < 1.5f;
+            bool compatSurf = isCenter;
+            if (!isCenter && qIsPrimary == isPrimary && hasNorm)
+            {
+                uint2 qSurf = gTerminalSurf[q];
+                float4 qN4 = gTerminalNorm[q];
+                if (qN4.w > 0.f && all(isfinite(qN4.xyz)))
+                {
+                    float nd = dot(normalize(qN4.xyz), currN);
+                    compatSurf = isFoliage ? (qSurf.x == surf2.x && nd >= -0.25f) : (nd >= 0.72f);
+                }
+            }
+            if (compatSurf)
+            {
+                m1Surf += obs;
+                m2Surf += obs * obs;
+                crossSurf += ycc * qIn.a;
+                surfWSum += 1.f;
+            }
 
             float2 qMv = gMVec[q];
             if (all(isfinite(qMv)))
                 mvecSpreadPx = max(mvecSpreadPx, length((qMv - mvec) * float2(gScreenDim)));
 
-            if (!prevUvValid)
+            if (!prevUvValid && compatSurf)
             {
-                bool sameSurf = (dx == 0 && dy == 0);
-                if (!sameSurf && hasNorm)
-                {
-                    uint2 qSurf = gTerminalSurf[q];
-                    float4 qN4 = gTerminalNorm[q];
-                    if (qSurf.x == surf2.x && qN4.w > 0.f && dot(normalize(qN4.xyz), currN) >= (isFoliage ? 0.45f : 0.88f))
-                        sameSurf = true;
-                }
-                if (sameSurf)
-                {
-                    float kw = (dx == 0 && dy == 0) ? 2.f : 1.f;
-                    coplanarYccSum += kw * ycc;
-                    coplanarWSum += kw;
-                }
+                float kw = isCenter ? 2.f : 1.f;
+                coplanarYccSum += kw * ycc;
+                coplanarWSum += kw;
             }
         }
     }
@@ -165,34 +230,40 @@ void main(uint3 id : SV_DispatchThreadID)
         return;
     }
 
-    float4 histSample = sampleHistoryBilinear(prevUv);
-    if (!all(isfinite(histSample.rgb)))
+    float3 histYcc = 0.f;
+    float4 histSample = sampleHistoryPerceptualCatmullRom(prevUv, histYcc);
+    if (!all(isfinite(histSample.rgb)) || !all(isfinite(histYcc)))
     {
         gHistOut[id.xy] = float4(currRgb, 1.f);
         gFinalOut[id.xy] = float4(currRgb, 1.f);
         return;
     }
 
+    // Full 3x3 moments preserve sub-pixel anti-aliasing on thin mullions, scissor gates, and cutouts,
+    // while sub-pixel jitter centering cancels frame-to-frame camera jitter offset during active motion.
+    float4 mean = m1All * (1.f / 9.f);
+    float4 variance = max(0.f, m2All * (1.f / 9.f) - mean * mean);
+    float3 crossMean = crossAll * (1.f / 9.f);
+
     bool shearOrCutout = isDynSurf || (mvecSpreadPx >= 0.65f);
-    float4 mean = m1 * (1.f / 9.f);
-    float4 variance = max(0.f, m2 * (1.f / 9.f) - mean * mean);
     float3 mu = mean.xyz;
     float3 sigma = sqrt(variance.xyz);
-    float gamma = shearOrCutout ? 1.15f : (isPrimary ? 1.65f : 1.35f);
+    float gamma = shearOrCutout ? 1.25f : (isPrimary ? 1.65f : 1.35f);
 
-    float3 clampedHistYcc = clamp(hdrToSoftYCoCg(histSample.rgb), mu - gamma * sigma, mu + gamma * sigma);
-    float3 currYcc = hdrToSoftYCoCg(currRgb);
+    float3 clampedHistYcc = clamp(histYcc, mu - gamma * sigma, mu + gamma * sigma);
+    float3 currYcc = (gMotionJitter != 0u && unjitterWSum > 1e-5f) ? (unjitterYccSum / unjitterWSum) : hdrToSoftYCoCg(currRgb);
 
-    // Predict the local color from the diffuse texture. Bound the fit
-    // between the center and mean so it cannot create a new extremum.
-    float3 cov = crossMoment * (1.f / 9.f) - mu * mean.w;
-    const float guideEps = 1.f / (255.f * 255.f);
-    float offset = isPrimary ? (curr4.a - mean.w) / (variance.w + guideEps) : 0.f;
-    float3 fit = clamp(mu + cov * offset, min(mu, currYcc), max(mu, currYcc));
-    float3 delta = currYcc - clampedHistYcc;
-    float residual = dot(delta, delta);
-    float spatial = residual / (residual + 0.25f * dot(variance.xyz, float3(1.f)) + 1e-6f);
-    currYcc = lerp(currYcc, fit, spatial);
+    if (isPrimary && !isFoliage && surfWSum >= 6.99f)
+    {
+        float3 cov = crossMean - mu * mean.w;
+        const float guideEps = 1.f / (255.f * 255.f);
+        float offset = (curr4.a - mean.w) / (variance.w + guideEps);
+        float3 fit = clamp(mu + cov * offset, min(mu, currYcc), max(mu, currYcc));
+        float3 delta = currYcc - clampedHistYcc;
+        float residual = dot(delta, delta);
+        float spatial = residual / (residual + 0.25f * dot(variance.xyz, float3(1.f)) + 1e-6f);
+        currYcc = lerp(currYcc, fit, spatial);
+    }
 
     float nNext = min(max(histSample.a, 1.f) + 1.f, max(1.f, gMaxWindow));
     float minAlpha = shearOrCutout ? 0.24f : (isPrimary ? (1.f / max(1.f, gMaxWindow)) : 0.22f);

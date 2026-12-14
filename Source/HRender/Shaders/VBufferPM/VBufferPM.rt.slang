@@ -151,10 +151,17 @@ void writeTerminal(uint2 pixel, TriangleHit hit, VertexData vertex, ShadingData 
     float3 receiverAlbedo = properties.diffuseReflectionAlbedo;
     float effRoughness = properties.roughness;
 #if HRENDER_GENERAL_PBR
-    // Ray-cone angular footprint specular anti-aliasing prevents unresolved distant sub-pixel microfacet glints from strobing
-    float coneRough = clamp(path.pathDistance * gPixelSpreadTan * 1.15f, 0.f, 0.14f);
-    effRoughness = saturate(sqrt(effRoughness * effRoughness + coneRough * coneRough));
+    // Ray-cone angular footprint + steep (>77 deg) grazing Toksvig normal-map anti-aliasing prevents 1px grazing glints without dulling close-ups
+    float3 geoFaceN = sd.getOrientedFaceNormal();
+    float absGeoNoV = abs(dot(geoFaceN, sd.V));
+    float grazingFoot = (1.f - saturate(absGeoNoV * 4.5f)) * saturate(path.pathDistance * gPixelSpreadTan * 75.f);
+    float normDev = saturate(1.f - dot(normal, geoFaceN));
+    float toksvigRough = clamp(sqrt(normDev) * grazingFoot * 0.95f, 0.f, 0.24f);
+    float coneRough = clamp(path.pathDistance * gPixelSpreadTan * 1.45f + 0.085f * grazingFoot, 0.f, 0.20f);
+    effRoughness = saturate(sqrt(effRoughness * effRoughness + coneRough * coneRough + toksvigRough * toksvigRough));
     bool isFoliageCard = (sd.mtl.getAlphaMode() == AlphaMode::Mask) || any(properties.diffuseTransmissionAlbedo > 1e-3f);
+    if (!isFoliageCard && grazingFoot > 1e-3f)
+        normal = normalize(lerp(normal, geoFaceN, 0.30f * grazingFoot));
     if (!isFoliageCard && any(properties.specularReflectionAlbedo > 1e-5f))
     {
         float NoV = saturate(dot(normal, sd.V));
@@ -232,7 +239,7 @@ void writeTerminal(uint2 pixel, TriangleHit hit, VertexData vertex, ShadingData 
         float incidence = abs(dot(geometricNormal,normalize(gScene.camera.data.posW-vertex.posW)));
         footprint = max(1e-6f,length(gGamePixelScale*projected.w)/max(incidence,.1f));
 #if HRENDER_GENERAL_PBR
-        if (sd.mtl.getAlphaMode() == AlphaMode::Mask || any(properties.diffuseTransmissionAlbedo > 1e-3f))
+        if (sd.mtl.getAlphaMode() == AlphaMode::Mask)
             matFlags |= 0x80000000u;
         if ((path.transmissions & 0x40000000u) != 0u)
             matFlags |= 0x40000000u;
@@ -687,7 +694,7 @@ void rayGen()
 #endif
         {
             DepthData depth = {};
-            TraceRay(gScene.rtAccel, RAY_FLAG_FORCE_NON_OPAQUE, 0xff, 1, getRayTypeCount(), 1, cameraRay.toRayDesc(), depth);
+            TraceRay(gScene.rtAccel, RAY_FLAG_FORCE_NON_OPAQUE, 0xff, 1, getRayTypeCount(), 1, ray, depth);
             if (gAdaptiveSSPM != 0u) writeReceiverAtlas(pixel, dimensions, depth);
         }
     }

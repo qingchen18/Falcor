@@ -250,34 +250,5 @@ void depositPureScreenGI(
         }
     }
 
-    // 2. Disoccluded World-Locked 64x64 Tangent-Sheet GI deposit (retained as backup for unmapped sheets)
-    uint ownerBit = 1u << (arrivalInst & 31u);
-    if ((gPureGiSheetControl[1] & ownerBit) != 0u)
-    {
-        uint numSheets = gPureGiSheetControl[0];
-        float3 rel = posW - sceneCenter;
-        [loop] for (uint s = 0u; s < numSheets; ++s)
-        {
-            PureGiSheetInfo sh = gPureGiSheets[s];
-            if (sh.owner != arrivalInst) continue;
-            if (dot(sh.normal, normW) < 0.965f) continue;
-            if (abs(dot(rel, sh.normal) - sh.planeD) > sh.planeTol) continue;
-
-            float2 chart64 = ((float2(dot(rel, sh.tu), dot(rel, sh.tv)) - float2(sh.originU, sh.originV)) * sh.invCellSize) * 0.125f;
-            if (any(chart64 < 0.f) || any(chart64 >= float(kPureGiSheetDim))) continue;
-
-            float2 g = chart64 - 0.5f;
-            int2 b = int2(floor(g));
-            float2 f = clamp(g - float2(b), 0.f, 1.f);
-            uint sheetBase = s * kPureGiSheetCells;
-            [unroll] for (uint k = 0u; k < 4u; ++k)
-            {
-                int2 q = clamp(b + int2(int(k & 1u), int(k >> 1u)), int2(0), int(kPureGiSheetDim) - 1);
-                float w = ((k & 1u) ? f.x : (1.f - f.x)) * ((k & 2u) ? f.y : (1.f - f.y));
-                if (w > 1e-4f)
-                    pureGiAtomicAdd3(gSheetGiFlux, (sheetBase + uint(q.y) * kPureGiSheetDim + uint(q.x)) * 12u, flux * w);
-            }
-            break;
-        }
-    }
+    // Behind-glass disoccluded GI resolves via Dual-Facet Screen VCM + deterministic 3D L=5/L=7 baked clusters (zero 48-slot sheet race).
 }

@@ -95,6 +95,9 @@ public:
     uint32_t getWidth() const { return mWidth; }
     uint32_t getHeight() const { return mHeight; }
     Falcor::uint2 getScreenSize() const { return {mWidth, mHeight}; }
+    void setCameraJitter(Falcor::float2 jitterPx, bool motionActive) { mCameraJitter = jitterPx; mMotionJitterActive = motionActive; }
+    Falcor::float2 getCameraJitter() const { return mCameraJitter; }
+    bool isMotionJitterActive() const { return mMotionJitterActive; }
 
 private:
     Falcor::ref<Falcor::Texture> allocate(const TextureContract& contract) const;
@@ -110,5 +113,7 @@ private:
     bool mHaveFrame = false;
     bool mHistoryPendingReset = true;
     FrameState mFrameState;
+    Falcor::float2 mCameraJitter = {0.f, 0.f};
+    bool mMotionJitterActive = false;
 };
 } // namespace hrender

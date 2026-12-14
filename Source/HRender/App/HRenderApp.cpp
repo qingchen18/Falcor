@@ -243,6 +243,8 @@ void HRenderApp::startBatchJob(RenderContext* context, const nlohmann::json& job
     if (next.profileGpu && !mpSceneUpdateTimer)
         mpSceneUpdateTimer = GpuTimer::create(getDevice());
     next.tonemapDisplay = job.value("tonemap", false);
+    if (job.contains("display") && !job.at("display").get<std::string>().empty())
+        next.display = job.at("display").get<std::string>();
     next.exposureStops = job.value("exposureStops", 0.f);
     next.gameCutawayCamera = job.value("cutawayCamera", false);
     next.animateSceneProps = job.value("animateProps", false);
