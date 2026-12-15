@@ -36,15 +36,22 @@ float depositWorldBeam(RayData data,CausticBeam beam,float3 flux,uint sourceSamp
     // Mesh-emitter samples are apportioned over triangles by power. Their total
     // is independent of tessellation and remains defined without analytic lights.
 #if HRENDER_GENERAL_PBR
-    // Bound minimum regularization kernel by local room scale rather than 100m+ city-block AABB
+    // Bound minimum regularization kernel by local room scale rather than 100m+ city-block AABB.
+    // For active ray-differential caustic beams, 2.25*(u^2+v^2) (1.5x linear photon spacing, ~7x 2D overlap)
+    // preserves smooth defocused valleys while letting 1D caustic folds stay sharp at pixel scale without L3/L4 blowup.
     float effChartSide=min(chartSide,8.0f);
-    float radius=min(effChartSide*.002f*pow(2600000.f/max(1.f,float(sourceSamples)),.25f),0.035f);
+    bool hasDiff=beam.active && (dot(u,u)+dot(v,v)>1e-12f);
+    float radCoeff=hasDiff ? 0.00055f : 0.002f;
+    float radCap=hasDiff ? 0.011f : 0.035f;
+    float diffScale=hasDiff ? 2.8f : 8.f;
+    float radius=min(effChartSide*radCoeff*pow(2600000.f/max(1.f,float(sourceSamples)),.25f),radCap);
 #else
+    float diffScale=8.f;
     float radius=chartSide*.002f*pow(2600000.f/max(1.f,float(sourceSamples)),.25f);
 #endif
-    float xx=8.f*(u.x*u.x+v.x*v.x)+radius*radius;
-    float yy=8.f*(u.y*u.y+v.y*v.y)+radius*radius;
-    float xy=8.f*(u.x*u.y+v.x*v.y);
+    float xx=diffScale*(u.x*u.x+v.x*v.x)+radius*radius;
+    float yy=diffScale*(u.y*u.y+v.y*v.y)+radius*radius;
+    float xy=diffScale*(u.x*u.y+v.x*v.y);
     float gap=length(float2(xx-yy,2.f*xy));
     float l1=.5f*(xx+yy+gap);
     float l2=max(radius*radius,(xx*yy-xy*xy)/max(l1,1e-30f));

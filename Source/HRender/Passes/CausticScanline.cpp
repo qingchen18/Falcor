@@ -102,13 +102,14 @@ CausticScanline::CausticScanline(const ResourceManager::SharedPtr& resources, ui
         mpMarkSslpmSheetBlocks = compute("markSslpmSheetBlocks");
         mpCountSslpmPilot = compute("countSslpmPilotHits", mNativeAtomic);
         mpSmoothSslpmPilot = compute("smoothSslpmPilot");
+        mpSmoothSslpmSheetPilot = compute("smoothSslpmSheetPilot");
         mpScatterSslpmBeams = compute("scatterSslpmBeams", mNativeAtomic);
         mpSmoothSslpmCoarse = compute("smoothSslpmCoarseLevel");
         mpSmoothSslpmSheets = compute("smoothSslpmSheetCoarse");
         mpResolveSslpm = compute("resolveSslpm");
         mpDispatchArgs = resources->createBuffer(192u,
             ResourceBindFlags::ShaderResource | ResourceBindFlags::UnorderedAccess | ResourceBindFlags::IndirectArg);
-        mpSslpmAuxArgs = resources->createBuffer(112u,
+        mpSslpmAuxArgs = resources->createBuffer(128u,
             ResourceBindFlags::ShaderResource | ResourceBindFlags::UnorderedAccess | ResourceBindFlags::IndirectArg);
         mpSslpmDummyFloat4 = device->createTexture2D(1u, 1u, ResourceFormat::RGBA32Float, 1, 1, nullptr,
             ResourceBindFlags::ShaderResource | ResourceBindFlags::UnorderedAccess);
@@ -830,6 +831,8 @@ void CausticScanline::prepareLinePyramid(RenderContext* context, bool profile, b
         mpSslpmSheetMonoFlux = mpResources->createBuffer(size_t(kMaxSheets) * kSheetCells * 4u);
         mpSslpmSheetFlux = mpResources->createBuffer(size_t(kMaxSheets) * kSheetCells * 12u);
         mpSslpmSheetCoarseIrrad = mpResources->createStructuredBuffer(16u, kMaxSheets * kSheetCoarseCells);
+        mpSslpmSheetPilotMoments = mpResources->createBuffer(size_t(kMaxSheets) * 16384u * 16u);
+        mpSslpmSheetPilotSmooth = mpResources->createStructuredBuffer(16u, kMaxSheets * 16384u);
 
         // One-time initial zeroing; subsequent frames conditionally clear screen & sheet buffers on GPU only when touched!
         context->clearUAV(mpDispatchArgs->getUAV().get(), uint4(0u));
@@ -841,6 +844,7 @@ void CausticScanline::prepareLinePyramid(RenderContext* context, bool profile, b
         context->clearUAV(mpSslpmSheetControl->getUAV().get(), uint4(0u));
         context->clearUAV(mpSslpmSheetMonoFlux->getUAV().get(), uint4(0u));
         context->clearUAV(mpSslpmSheetFlux->getUAV().get(), uint4(0u));
+        context->clearUAV(mpSslpmSheetPilotMoments->getUAV().get(), uint4(0u));
         context->uavBarrier(mpDispatchArgs.get());
         context->uavBarrier(mpSslpmMonoFlux.get());
         context->uavBarrier(mpSslpmFlux.get());
@@ -849,6 +853,7 @@ void CausticScanline::prepareLinePyramid(RenderContext* context, bool profile, b
         context->uavBarrier(mpSslpmSheetControl.get());
         context->uavBarrier(mpSslpmSheetMonoFlux.get());
         context->uavBarrier(mpSslpmSheetFlux.get());
+        context->uavBarrier(mpSslpmSheetPilotMoments.get());
         if (auto beamTex = mpResources->getTexture("sspmGameIndirectHorizontal"))
             mpResources->clearTexture(context, beamTex, float4(0.f));
         if (auto reflCausticTex = mpResources->getTexture("sspmReflCaustic"))
@@ -896,6 +901,7 @@ void CausticScanline::prepareLinePyramid(RenderContext* context, bool profile, b
     clrSheets["sslpmSheetControl"] = mpSslpmSheetControl;
     clrSheets["sslpmSheetMonoFlux"] = mpSslpmSheetMonoFlux;
     clrSheets["sslpmSheetFlux"] = mpSslpmSheetFlux;
+    clrSheets["sslpmSheetPilotMoments"] = mpSslpmSheetPilotMoments;
     mpClearSslpmDirtySheets->executeIndirect(context, mpSslpmAuxArgs.get(), 16u);
 
     auto init = mpInitSslpmLeaves->getRootVar();
@@ -941,6 +947,7 @@ void CausticScanline::prepareLinePyramid(RenderContext* context, bool profile, b
     context->uavBarrier(mpSslpmFlux.get());
     context->uavBarrier(mpSslpmSheetMonoFlux.get());
     context->uavBarrier(mpSslpmSheetFlux.get());
+    context->uavBarrier(mpSslpmSheetPilotMoments.get());
     if (profile) mTimers[1]->end();
     mSslpmGeometryPrepared = true;
 }
@@ -1027,8 +1034,12 @@ void CausticScanline::renderLinePyramid(RenderContext* context, const ref<Textur
         pilot["beams"] = mpBeams;
         pilot["sslpmMeta"] = mpSslpmMeta;
         pilot["sslpmPilotMoments"] = mpSslpmPilotMoments;
+        pilot["sslpmSheetControl"] = mpSslpmSheetControl;
+        pilot["sslpmSheets"] = mpSslpmSheets;
+        pilot["sslpmSheetPilotMoments"] = mpSslpmSheetPilotMoments;
         mpCountSslpmPilot->executeIndirect(context, mpDispatchArgs.get(), 16u);
         context->uavBarrier(mpSslpmPilotMoments.get());
+        context->uavBarrier(mpSslpmSheetPilotMoments.get());
 
         auto smPilot = mpSmoothSslpmPilot->getRootVar();
         bindSslpm(smPilot);
@@ -1036,7 +1047,16 @@ void CausticScanline::renderLinePyramid(RenderContext* context, const ref<Textur
         smPilot["sslpmPilotMoments"] = mpSslpmPilotMoments;
         smPilot["sslpmPilotSmoothOut"] = mpSslpmPilotSmooth;
         mpSmoothSslpmPilot->executeIndirect(context, mpDispatchArgs.get(), 176u);
+
+        auto smShPilot = mpSmoothSslpmSheetPilot->getRootVar();
+        bindSslpm(smShPilot);
+        smShPilot["sslpmInputArgs"] = mpDrawArgs;
+        smShPilot["sslpmSheetControl"] = mpSslpmSheetControl;
+        smShPilot["sslpmSheetPilotMoments"] = mpSslpmSheetPilotMoments;
+        smShPilot["sslpmSheetPilotSmoothOut"] = mpSslpmSheetPilotSmooth;
+        mpSmoothSslpmSheetPilot->executeIndirect(context, mpSslpmAuxArgs.get(), 112u);
         context->uavBarrier(mpSslpmPilotSmooth.get());
+        context->uavBarrier(mpSslpmSheetPilotSmooth.get());
 
         auto scatter = mpScatterSslpmBeams->getRootVar();
         bindSslpm(scatter);
@@ -1053,6 +1073,7 @@ void CausticScanline::renderLinePyramid(RenderContext* context, const ref<Textur
         scatter["sslpmSheets"] = mpSslpmSheets;
         scatter["sslpmSheetMonoFlux"] = mpSslpmSheetMonoFlux;
         scatter["sslpmSheetFlux"] = mpSslpmSheetFlux;
+        scatter["sslpmSheetPilotSmooth"] = mpSslpmSheetPilotSmooth;
         if (mDiagnostics) scatter["sslpmCounters"] = mpImpactCounters;
         mpScatterSslpmBeams->executeIndirect(context, mpDispatchArgs.get());
         context->uavBarrier(mpSslpmMonoFlux.get());
@@ -1628,6 +1649,7 @@ nlohmann::ordered_json CausticScanline::statistics(RenderContext* context) const
         report["bufferBytes"] = bytes(mpSslpmMeta) + bytes(mpSslpmArea) + bytes(mpSslpmMonoFlux) + bytes(mpSslpmFlux) +
             bytes(mpSslpmPilotMoments) + bytes(mpSslpmCoarseIrrad) + bytes(mpSslpmSheetControl) + bytes(mpSslpmSheets) +
             bytes(mpSslpmSheetMonoFlux) + bytes(mpSslpmSheetFlux) + bytes(mpSslpmSheetCoarseIrrad) +
+            bytes(mpSslpmSheetPilotMoments) + bytes(mpSslpmSheetPilotSmooth) +
             bytes(mpDispatchArgs) + bytes(mpImpactCounters) + pilotTexBytes;
         if (mDiagnostics)
         {

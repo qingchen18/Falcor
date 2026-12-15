@@ -2637,7 +2637,7 @@ void SSPM::preparePureScreenGI(RenderContext* context)
 {
     if (!mpPureGiInit || !mpCausticScanline) return;
     const std::initializer_list<ref<Buffer>> clearBufs = {
-        mpScreenGiFlux, mpScreenGiDirFlux, mpScreenGiSecFlux, mpScreenGiSecDirFlux,
+        mpScreenGiFlux, mpScreenGiDirFlux, mpScreenGiSecFlux, mpScreenGiSecDirFlux, mpSheetGiFlux,
         mpPhotonEmitterCount, mpDenseBricksL456, mpFineBrickHash, mpVoxelHash, mpClusterKeys, mpClusterData, mpClusterReps, mpCoarseL7Count
     };
     for (const auto& buf : clearBufs)
@@ -2671,7 +2671,7 @@ void SSPM::resolvePureScreenGI(RenderContext* context)
     if (!mpPureGiSelect || !mpPureGiTrace || !mpPureGiBinEmitters || !mpPureGiMipClusters || !mpPureGiBakeClusters || !mpCausticScanline) return;
     if (mSettings.profile) mpPureGiTimer->begin();
 
-    for (const auto& buf : {mpPhotonEmitters, mpPhotonEmitterCount, mpScreenGiFlux, mpScreenGiDirFlux, mpScreenGiSecFlux, mpScreenGiSecDirFlux})
+    for (const auto& buf : {mpPhotonEmitters, mpPhotonEmitterCount, mpScreenGiFlux, mpScreenGiDirFlux, mpScreenGiSecFlux, mpScreenGiSecDirFlux, mpSheetGiFlux})
         if (buf) context->uavBarrier(buf.get());
 
     const auto size = mpResources->getScreenSize();
@@ -2813,7 +2813,20 @@ void SSPM::resolvePureScreenGI(RenderContext* context)
     }
     if (mSettings.profile) { mGiSubTimers[1]->end(); mGiSubTimers[2]->begin(); }
 
-    // 2b. Slim Single-RayQuery Visibility Trace + Short-Range VCM Merge
+    // 2a-bis. Resolve 64x64 Cross-Dielectric D-S+-D Sheet GI before reservoir trace so it enters A-Trous + Temporal stabilization
+    if (mpPureGiResolveSheets)
+    {
+        auto vr = mpPureGiResolveSheets->getRootVar();
+        bindGiCB(vr);
+        vr["gSheetControl"] = mpCausticScanline->sslpmSheetControl();
+        vr["gSheets"] = mpCausticScanline->sslpmSheets();
+        vr["gSheetGiFluxIn"] = mpSheetGiFlux;
+        vr["gSheetGiIrradOut"] = mpSheetGiIrrad;
+        mpPureGiResolveSheets->execute(context, uint3(64u, 64u, 64u));
+        context->uavBarrier(mpSheetGiIrrad.get());
+    }
+
+    // 2b. Slim Single-RayQuery Visibility Trace + Short-Range VCM Merge + Cross-Dielectric Sheet GI
     {
         auto v = mpPureGiTrace->getRootVar();
         bindGiCB(v);
@@ -2832,6 +2845,9 @@ void SSPM::resolvePureScreenGI(RenderContext* context)
         v["gScreenGiDirFluxIn"] = mpScreenGiDirFlux;
         v["gScreenGiSecFluxIn"] = mpScreenGiSecFlux;
         v["gScreenGiSecDirFluxIn"] = mpScreenGiSecDirFlux;
+        v["gSheetControl"] = mpCausticScanline->sslpmSheetControl();
+        v["gSheets"] = mpCausticScanline->sslpmSheets();
+        v["gSheetGiIrradIn"] = mpSheetGiIrrad;
         v["gScreenGiIrradOut"] = mpScreenGiPing;
         v["gScreenGiDirIrradOut"] = mpScreenGiDirPing;
         v["gScreenGiSecIrradOut"] = mpScreenGiSecPing;
@@ -3415,8 +3431,13 @@ void SSPM::postProcess(RenderContext* context)
         scb["gCameraJitter"] = mpResources->getCameraJitter();
         scb["gMotionJitter"] = mpResources->isMotionJitterActive() ? 1u : 0u;
         scb["gHasMeshDeform"] = mHasMeshDeformThisFrame ? 1u : 0u;
-        scb["gPrevViewProj"] = mpScene->getCamera() ? mpScene->getCamera()->getData().prevViewProjMatNoJitter : mpResources->getFrameState().viewProjection;
+        const auto camData = mpScene->getCamera() ? mpScene->getCamera()->getData() : CameraData{};
+        scb["gPrevViewProj"] = mpScene->getCamera() ? camData.prevViewProjMatNoJitter : mpResources->getFrameState().viewProjection;
         scb["gViewProj"] = mpResources->getFrameState().viewProjection;
+        scb["gCameraPos"] = camData.posW;
+        scb["gCameraU"] = camData.cameraU;
+        scb["gCameraV"] = camData.cameraV;
+        scb["gCameraW"] = camData.cameraW;
         sv["gCurrIn"] = mpStabilizeInput;
         sv["gMVec"] = mpResources->getTexture("gMVec");
         sv["gPosW"] = mpResources->getTexture("gPosW");

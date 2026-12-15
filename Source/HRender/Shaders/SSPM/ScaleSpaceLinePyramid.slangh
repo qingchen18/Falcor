@@ -21,6 +21,8 @@ static const uint kSslpmSheetBaseDim = 512u;
 static const uint kSslpmSheetCells = 349440u;      // 512^2 + 256^2 + 128^2 + 64^2 + 32^2 + 16^2
 static const uint kSslpmSheetCoarseBase = 262144u; // 512^2
 static const uint kSslpmSheetCoarseCells = 87296u; // 349440 - 262144
+static const uint kSslpmSheetPilotDim = 128u;      // 1/4 of 512 (4x4 L0 sheet cells per pilot tile)
+static const uint kSslpmSheetPilotCells = 16384u;  // 128^2
 
 struct SslpmSheetInfo
 {
@@ -84,6 +86,9 @@ RWStructuredBuffer<SslpmSheetInfo> sslpmSheets;
 RWByteAddressBuffer sslpmSheetMonoFlux;
 RWByteAddressBuffer sslpmSheetFlux;
 RWStructuredBuffer<float4> sslpmSheetCoarseIrrad;
+RWByteAddressBuffer sslpmSheetPilotMoments;
+RWStructuredBuffer<float4> sslpmSheetPilotSmoothOut;
+StructuredBuffer<float4> sslpmSheetPilotSmooth;
 
 #if SCANLINE_STATS
 RWByteAddressBuffer sslpmCounters;
@@ -403,6 +408,8 @@ void clearSslpmDirtySheets(uint3 group : SV_GroupID, uint lane : SV_GroupIndex)
     sslpmSheetMonoFlux.Store(idx * 4u, 0u);
     if ((sslpmSheetControl[2] & 1u) != 0u)
         sslpmSheetFlux.Store3(idx * 12u, uint3(0u, 0u, 0u));
+    if (cell < kSslpmSheetPilotCells)
+        sslpmSheetPilotMoments.Store4((group.y * kSslpmSheetPilotCells + cell) * 16u, uint4(0u, 0u, 0u, 0u));
 }
 
 [numthreads(1, 1, 1)]
@@ -697,7 +704,6 @@ void finalizeSslpmSheets()
         float3 relW = wPos - sceneCenter;
         float2 uvShift = float2(dot(relW, tu - tuQ), dot(relW, tv - tvQ));
 
-        float pad = 0.18f;
         float u0Raw = sslpmUnorderedFloat(b0) + uvShift.x;
         float u1Raw = sslpmUnorderedFloat(b1) + uvShift.x;
         float v0Raw = sslpmUnorderedFloat(b2) + uvShift.y;
@@ -709,6 +715,8 @@ void finalizeSslpmSheets()
         float sheetExtentWeight = smoothstep(0.06f, 0.14f, rawExtentW);
         uint packedWeight16 = uint(clamp(round(sheetExtentWeight * 65535.0f), 1.0f, 65535.0f));
 
+        // Tight active-domain padding maximizes L0 sheet cell density without clipping the 3.2 cm planarity stencil inset
+        float pad = min(0.06f, max(0.025f, 0.03f * rawExtentW));
         float uMin = u0Raw - pad;
         float uMax = u1Raw + pad;
         float vMin = v0Raw - pad;
@@ -716,8 +724,8 @@ void finalizeSslpmSheets()
         float rawPlaneD = dot(relW, wNorm);
 
         float rawSpan = max(max(uMax - uMin, vMax - vMin), 0.25f);
-        // Fine 1/8-octave quantization prevents 2x span / 4x cell-area snapping cliffs (e.g. WaterBox tall box near 1.0 m)
-        float span = exp2(ceil(log2(rawSpan * 1.28f) * 8.f) * 0.125f);
+        // Fine 1/8-octave quantization prevents 2x span / 4x cell-area snapping cliffs while eliminating 28% wasted border margin
+        float span = exp2(ceil(log2(rawSpan * 1.04f) * 8.f) * 0.125f);
         float cellSize = span / float(kSslpmSheetBaseDim);
         float quantum = 2.f * cellSize;
         float midU = 0.5f * (uMin + uMax);
@@ -740,12 +748,12 @@ void finalizeSslpmSheets()
         info.owner = (wOwner & 0xFFFFu) | (packedWeight16 << 16u);
         sslpmSheets[count] = info;
 
-        // Compact unpadded UV bounds in-place (count <= s holds strictly) for PureScreenGI sheet solver
+        // Compact basis-aligned unpadded UV bounds in-place (count <= s holds strictly) for PureScreenGI sheet solver
         uint dstB = kSslpmSheetBoundsBase + count * 4u;
-        sslpmSheetControl[dstB + 0u] = b0;
-        sslpmSheetControl[dstB + 1u] = b1;
-        sslpmSheetControl[dstB + 2u] = b2;
-        sslpmSheetControl[dstB + 3u] = b3;
+        sslpmSheetControl[dstB + 0u] = sslpmOrderedFloat(u0Raw);
+        sslpmSheetControl[dstB + 1u] = sslpmOrderedFloat(u1Raw);
+        sslpmSheetControl[dstB + 2u] = sslpmOrderedFloat(v0Raw);
+        sslpmSheetControl[dstB + 3u] = sslpmOrderedFloat(v1Raw);
 
         ownerMask |= (1u << (wOwner & 31u));
         ++count;
@@ -758,6 +766,8 @@ void finalizeSslpmSheets()
         uint gDim = ((kSslpmSheetBaseDim >> l) + 7u) / 8u;
         sslpmAuxArgs.Store3(32u + (l - 1u) * 16u, count > 0u ? uint3(gDim, gDim, count) : uint3(0u, 0u, 0u));
     }
+    uint pDim = (kSslpmSheetPilotDim + 7u) / 8u;
+    sslpmAuxArgs.Store3(112u, count > 0u ? uint3(pDim, pDim, count) : uint3(0u, 0u, 0u));
 }
 
 void sslpmMarkPointOnSheets(float4 pos4, float4 norm4, uint owner, uint numSheets)
@@ -972,6 +982,50 @@ void countSslpmPilotHits(uint3 group : SV_GroupID, uint lane : SV_GroupIndex)
     uint id = ((group.y * 4096u + group.x) * 64u + lane) * 8u;
     if (id >= sslpmInputArgs.Load(4u)) return;
     CausticBeamRecord beam = beams[id];
+    float pwr = max(beam.flux.x, max(beam.flux.y, beam.flux.z));
+    if (!(pwr > 0.f) || !isfinite(pwr)) return;
+
+    uint fold = ((id * 0x7feb352du) >> 16u) & 1u;
+
+    // 0. 2-fold sheet pilot moment accumulation for active disoccluded/refracted tangent sheets (BEFORE pinhole backface culling)
+    if ((sslpmSheetControl[1] & (1u << (beam.instanceID & 31u))) != 0u)
+    {
+        uint numSheets = sslpmSheetControl[0];
+        float3 relScene = beam.center - sceneCenter;
+        uint bestS = 0xFFFFFFFFu;
+        float bestSc = -1e30f;
+        float2 bestC = 0.f;
+        [loop] for (uint sFind = 0u; sFind < numSheets; ++sFind)
+        {
+            SslpmSheetInfo shF = sslpmSheets[sFind];
+            if ((shF.owner & 0xFFFFu) != beam.instanceID) continue;
+            float nd = dot(shF.normal, beam.normal);
+            if (nd < 0.935f) continue;
+            float pErr = abs(dot(relScene, shF.normal) - shF.planeD);
+            if (pErr > shF.planeTol) continue;
+            float2 cF = (float2(dot(relScene, shF.tu), dot(relScene, shF.tv)) - float2(shF.originU, shF.originV)) * shF.invCellSize;
+            if (any(cF < 0.f) || any(cF >= float(kSslpmSheetBaseDim))) continue;
+            uint maskBase = kSslpmSheetMaskBase + sFind * 8u;
+            int2 b32 = clamp(int2(cF) >> 5, int2(0), int2(15));
+            uint bitPos = (uint(b32.y) & 1u) * 16u + uint(b32.x);
+            if (((sslpmSheetControl[maskBase + (uint(b32.y) >> 1u)] >> bitPos) & 1u) == 0u) continue;
+            float sc = nd - 6.0f * pErr;
+            if (sc > bestSc)
+            {
+                bestSc = sc;
+                bestS = sFind;
+                bestC = cF;
+            }
+        }
+        if (bestS < numSheets)
+        {
+            uint2 sTile = min(uint2(bestC) >> 2u, uint2(kSslpmSheetPilotDim - 1u));
+            uint sAddr = (bestS * kSslpmSheetPilotCells + sTile.y * kSslpmSheetPilotDim + sTile.x) * 16u + fold * 8u;
+            sslpmAtomicAdd(sslpmSheetPilotMoments, sAddr, pwr);
+            sslpmAtomicAdd(sslpmSheetPilotMoments, sAddr + 4u, pwr * pwr);
+        }
+    }
+
     float3 relC = beam.center - cameraPosition;
     if (dot(-relC, beam.normal) <= 0.f) return;
 
@@ -990,11 +1044,7 @@ void countSslpmPilotHits(uint3 group : SV_GroupID, uint lane : SV_GroupIndex)
     if (!sslpmPointMatchesCell(relC, beam.normal, beam.instanceID, tapTol, pix, sslpmMeta[pixelIndex(pix)], 0u))
         return;
 
-    float pwr = max(beam.flux.x, max(beam.flux.y, beam.flux.z));
-    if (!(pwr > 0.f) || !isfinite(pwr)) return;
-
     uint2 tile = min(pix >> 1u, sslpmPilotDim - 1u);
-    uint fold = ((id * 0x7feb352du) >> 16u) & 1u;
     uint addr = (tile.y * sslpmPilotDim.x + tile.x) * 16u + fold * 8u;
     sslpmAtomicAdd(sslpmPilotMoments, addr, pwr);
     sslpmAtomicAdd(sslpmPilotMoments, addr + 4u, pwr * pwr);
@@ -1060,6 +1110,34 @@ void smoothSslpmPilot(uint3 id : SV_DispatchThreadID, uint3 groupId : SV_GroupID
         }
     }
     sslpmPilotSmoothOut[id.xy] = sumM;
+}
+
+[numthreads(8, 8, 1)]
+void smoothSslpmSheetPilot(uint3 id : SV_DispatchThreadID)
+{
+    uint s = id.z;
+    if (s >= sslpmSheetControl[0] || any(id.xy >= kSslpmSheetPilotDim))
+        return;
+    uint sheetBase = s * kSslpmSheetPilotCells;
+    if (sslpmInputArgs.Load(4u) == 0u)
+    {
+        sslpmSheetPilotSmoothOut[sheetBase + id.y * kSslpmSheetPilotDim + id.x] = 0.f;
+        return;
+    }
+
+    static const float kw[3] = { 0.20f, 0.60f, 0.20f };
+    float4 sumM = 0.f;
+    [unroll] for (int dy = -1; dy <= 1; ++dy)
+    {
+        [unroll] for (int dx = -1; dx <= 1; ++dx)
+        {
+            int2 q = clamp(int2(id.xy) + int2(dx, dy), int2(0), int2(kSslpmSheetPilotDim) - 1);
+            float w = kw[dx + 1] * kw[dy + 1];
+            float4 raw = asfloat(sslpmSheetPilotMoments.Load4((sheetBase + uint(q.y) * kSslpmSheetPilotDim + uint(q.x)) * 16u));
+            sumM += float4(w * raw.x, (w * w) * raw.y, w * raw.z, (w * w) * raw.w);
+        }
+    }
+    sslpmSheetPilotSmoothOut[sheetBase + id.y * kSslpmSheetPilotDim + id.x] = sumM;
 }
 
 void sslpmMarkActiveScreenTiles(uint l, int2 base)
@@ -1223,11 +1301,44 @@ void depositSslpmSheetLevel(uint sheetIdx, uint l, float2 chartPos, float3 flx, 
     }
 }
 
-void depositBeamIntoActiveSheet(uint s, SslpmSheetInfo sh, float3 relScene, CausticBeamRecord beam, float3 uw, float3 vw, bool isMono)
+void depositBeamIntoActiveSheet(uint s, SslpmSheetInfo sh, float3 relScene, CausticBeamRecord beam, uint beamId, float3 uw, float3 vw, bool isMono)
 {
     float2 chartC = (float2(dot(relScene, sh.tu), dot(relScene, sh.tv)) - float2(sh.originU, sh.originV)) * sh.invCellSize;
     float2 pu = float2(dot(uw, sh.tu), dot(uw, sh.tv)) * sh.invCellSize;
     float2 pv = float2(dot(vw, sh.tu), dot(vw, sh.tv)) * sh.invCellSize;
+
+    // Cross-fitted 2-fold sheet pilot density: restores crisp L0 direct impact sharpness on dense caustics (WaterBox)
+    // while keeping sparse curved-glass sheets (BistroInterior jars, neff < 30) 100% regularized at 4.2 mm.
+    float neffSheet = 0.f;
+    if (all(chartC >= 0.f) && all(chartC < float(kSslpmSheetBaseDim)))
+    {
+        float2 pCoord = chartC * 0.25f - 0.5f;
+        int2 pb = int2(floor(pCoord));
+        float2 pf = clamp(pCoord - float2(pb), 0.f, 1.f);
+        uint pBase = s * kSslpmSheetPilotCells;
+        float4 pmS = 0.f;
+        [unroll] for (uint pk = 0u; pk < 4u; ++pk)
+        {
+            int2 pq = clamp(pb + int2(int(pk & 1u), int(pk >> 1u)), int2(0), int2(kSslpmSheetPilotDim) - 1);
+            float pw = ((pk & 1u) ? pf.x : (1.f - pf.x)) * ((pk & 2u) ? pf.y : (1.f - pf.y));
+            pmS += pw * sslpmSheetPilotSmooth[pBase + uint(pq.y) * kSslpmSheetPilotDim + uint(pq.x)];
+        }
+        uint fold = ((beamId * 0x7feb352du) >> 16u) & 1u;
+        float2 opp = (fold == 0u) ? pmS.zw : pmS.xy;
+        neffSheet = (opp.y > 1e-30f) ? 16.0f * (opp.x * opp.x / opp.y) : 0.f;
+    }
+
+    float remWeight = 1.f;
+    if (all(chartC >= 0.f) && all(chartC < float(kSslpmSheetBaseDim)))
+    {
+        float dirShare = 0.65f * smoothstep(85.f, 190.f, neffSheet);
+        if (dirShare > 1e-4f)
+        {
+            depositSslpmSheetLevel(s, 0u, chartC, beam.flux * dirShare, isMono);
+            remWeight = 1.f - dirShare;
+        }
+    }
+    if (remWeight <= 1e-4f) return;
 
     float xx = pu.x * pu.x + pv.x * pv.x;
     float yy = pu.y * pu.y + pv.y * pv.y;
@@ -1238,9 +1349,12 @@ void depositBeamIntoActiveSheet(uint s, SslpmSheetInfo sh, float3 relScene, Caus
     float semiA = sqrt(max(l1, 1e-12f));
     float semiB = det / semiA;
 
-    // Enforce a 4 mm minimum physical filter radius so sub-mm micro-cells on small behind-glass objects (cookies/jars)
-    // never amplify single focal-fold photons into 100+ W/m^2 spikes (WaterBox cellSize ~ 7.8 mm keeps 0.55 unchanged).
-    float minCellsB = max(0.55f, 0.0042f * sh.invCellSize);
+    // World-density coupled minimum physical kernel width:
+    // sparse behind-glass surfaces (neffWorld4mm < 30) keep 4.2 mm protection, dense caustics sharpen to 1.6 mm (< 1 px).
+    float cellRefRatio = 0.0042f * sh.invCellSize;
+    float neffWorld4mm = neffSheet * max(1.f, cellRefRatio * cellRefRatio);
+    float physMinB = lerp(0.0042f, 0.0016f, smoothstep(30.f, 100.f, neffWorld4mm));
+    float minCellsB = max(0.55f, physMinB * sh.invCellSize);
     float sb = length(float2(semiB, minCellsB));
     float sa = max(sb, length(float2(semiA, minCellsB)));
     float lineFrac = sqrt(max(0.f, 1.f - (sb * sb) / (sa * sa)));
@@ -1262,9 +1376,12 @@ void depositBeamIntoActiveSheet(uint s, SslpmSheetInfo sh, float3 relScene, Caus
     float varHi = sslpmScaleVariance(hi);
     float wHi = smoothstep(0.14f, 0.86f, saturate((tapVar - varLo) / max(varHi - varLo, 1e-6f)));
     float wLo = 1.f - wHi;
-    // Conserve true physical peak irradiance Phi / A_beam when beam variance exceeds coarsest sheet level L5
-    float sheetScaleAtten = (tapVar > varHi) ? (varHi / max(tapVar, 1e-6f)) : 1.f;
-    float3 sheetBeamFlux = beam.flux * sheetScaleAtten;
+    // Conserve true physical ellipse irradiance Phi / (pi * sa * sb) ONLY when genuinely huge isotropic beams exceed
+    // the coarsest L5 multi-tap area, without artificially dropping flux on thin anisotropic caustic ribbons!
+    float trueAreaVar = sb * sa;
+    float maxCoveredVar = varHi * float(nTaps);
+    float sheetScaleAtten = (trueAreaVar > maxCoveredVar) ? (maxCoveredVar / max(trueAreaVar, 1e-6f)) : 1.f;
+    float3 sheetBeamFlux = beam.flux * (remWeight * sheetScaleAtten);
 
     if (nTaps == 1u)
     {
@@ -1310,7 +1427,7 @@ void depositBeamIntoActiveSheet(uint s, SslpmSheetInfo sh, float3 relScene, Caus
     }
 }
 
-void scatterBeamToDisoccludedSheets(CausticBeamRecord beam, float3 uw, float3 vw, bool isMono)
+void scatterBeamToDisoccludedSheets(CausticBeamRecord beam, uint beamId, float3 uw, float3 vw, bool isMono)
 {
     if ((sslpmSheetControl[1] & (1u << (beam.instanceID & 31u))) == 0u) return;
     uint numSheets = sslpmSheetControl[0];
@@ -1374,9 +1491,9 @@ void scatterBeamToDisoccludedSheets(CausticBeamRecord beam, float3 uw, float3 vw
     }
 
     if (bestS0 < numSheets)
-        depositBeamIntoActiveSheet(bestS0, sslpmSheets[bestS0], relScene, beam, uw, vw, isMono);
+        depositBeamIntoActiveSheet(bestS0, sslpmSheets[bestS0], relScene, beam, beamId, uw, vw, isMono);
     if (bestS1 < numSheets)
-        depositBeamIntoActiveSheet(bestS1, sslpmSheets[bestS1], relScene, beam, uw, vw, isMono);
+        depositBeamIntoActiveSheet(bestS1, sslpmSheets[bestS1], relScene, beam, beamId, uw, vw, isMono);
 }
 
 [numthreads(64, 1, 1)]
@@ -1396,7 +1513,7 @@ void scatterSslpmBeams(uint3 group : SV_GroupID, uint lane : SV_GroupIndex)
     float3 vw = beam.minor * sslpmBeamScale;
 
     // 0. Deposit into any active disoccluded/grazing tangent sheets BEFORE pinhole backface culling!
-    scatterBeamToDisoccludedSheets(beam, uw, vw, isMono);
+    scatterBeamToDisoccludedSheets(beam, id, uw, vw, isMono);
 
     // Primary Screen Pyramid requires positive pinhole orientation
     float3 relCenter = beam.center - cameraPosition;
@@ -1484,8 +1601,10 @@ void scatterSslpmBeams(uint3 group : SV_GroupID, uint lane : SV_GroupIndex)
     float wHi = smoothstep(0.14f, 0.86f, rawHi);
     float wLo = 1.f - wHi;
 
-    // Conserve true physical peak irradiance Phi / A_beam when defocused beam variance exceeds coarsest screen level L6
-    float screenScaleAtten = (tapVar > varHi) ? (varHi / max(tapVar, 1e-6f)) : 1.f;
+    // Conserve true physical ellipse irradiance ONLY when huge isotropic beams exceed coarsest screen level L6 multi-tap area
+    float trueScreenAreaVar = sb * sa;
+    float maxScreenCoveredVar = varHi * float(nTaps);
+    float screenScaleAtten = (trueScreenAreaVar > maxScreenCoveredVar) ? (maxScreenCoveredVar / max(trueScreenAreaVar, 1e-6f)) : 1.f;
     float3 remFlux = beam.flux * (remWeight * screenScaleAtten);
 
 #if SCANLINE_STATS

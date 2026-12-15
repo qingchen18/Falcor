@@ -13,6 +13,14 @@ cbuffer ShortStabilizeCB
     uint     gHasMeshDeform;
     float4x4 gViewProj;
     float4x4 gPrevViewProj;
+    float3   gCameraPos;
+    float    _padCam0;
+    float3   gCameraU;
+    float    _padCam1;
+    float3   gCameraV;
+    float    _padCam2;
+    float3   gCameraW;
+    float    _padCam3;
 };
 
 Texture2D<float4>   gCurrIn;
@@ -202,26 +210,123 @@ void main(uint3 id : SV_DispatchThreadID, uint3 groupId : SV_GroupID, uint3 gtId
     float2 currUv = (float2(id.xy) + 0.5f) / float2(gScreenDim);
     float2 mvec = gsStabMv[gtId.y + 1u][gtId.x + 1u];
     float2 prevUv = currUv + mvec;
+    bool termEdge = false;
+    float lensBlend = isPrimary ? 0.f : 1.f;
     if (!isPrimary && !isDynSurf)
     {
         float4 pos4 = gPosW[id.xy];
         float3 thp = gThp[id.xy].rgb;
-        if (pos4.w > 0.5f && all(isfinite(pos4.xyz)) && max(thp.r, max(thp.g, thp.b)) >= 0.35f)
+        if (pos4.w > 0.5f && all(isfinite(pos4.xyz)) && max(thp.r, max(thp.g, thp.b)) >= 0.05f)
         {
-            float4 prevH = mul(gPrevViewProj, float4(pos4.xyz, 1.f));
-            float4 currH = mul(gViewProj, float4(pos4.xyz, 1.f));
-            if (all(isfinite(prevH)) && prevH.w > 1e-5f && all(isfinite(currH)) && currH.w > 1e-5f)
+            // Paraxial virtual-image reprojection via wavefront vergence d_app = ||dP_perp|| / dTheta_air:
+            // - For flat/gentle refractive media (WaterBox, windows), d_app = d_air + dz / n tracks exact 6-DoF
+            //   Snell parallax (both camera translation and rotation) without hardcoding IoR or pane depth.
+            // - For strongly curved minifying lenses (e.g. cylindrical glass jars, divRatio > 2.2), smoothly
+            //   blends back to glass-pinned currUv + mvec so curved jars remain flicker-free.
+            float2 ndcCurr = currUv * float2(2.f, -2.f) + float2(-1.f, 1.f);
+            float3 rayRaw  = gCameraW + ndcCurr.x * gCameraU + ndcCurr.y * gCameraV;
+            float  rayLen  = max(length(rayRaw), 1e-6f);
+            float3 dAir    = rayRaw / rayLen;
+            float3 drx     = (2.f / float(gScreenDim.x)) * gCameraU;
+            float3 dry     = (-2.f / float(gScreenDim.y)) * gCameraV;
+            float3 drxPerp = drx - dAir * dot(drx, dAir);
+            float3 dryPerp = dry - dAir * dot(dry, dAir);
+            float  drxLen  = max(length(drxPerp), 1e-6f);
+            float  dryLen  = max(length(dryPerp), 1e-6f);
+            float  dThetaX = max(drxLen / rayLen, 1e-6f);
+            float  dThetaY = max(dryLen / rayLen, 1e-6f);
+            float3 ex      = drxPerp / drxLen;
+            float3 ey      = dryPerp / dryLen;
+            float  dPin    = max(length(pos4.xyz - gCameraPos), 1e-3f);
+
+            float coplanarPlaneTol = max(0.025f, 0.015f * dPin);
+            float edgePlaneTol     = max(0.035f, 0.020f * dPin);
+
+            int2 qL = clamp(int2(id.xy) + int2(-1, 0), int2(0), maxScreenPx);
+            int2 qR = clamp(int2(id.xy) + int2( 1, 0), int2(0), maxScreenPx);
+            int2 qU = clamp(int2(id.xy) + int2( 0,-1), int2(0), maxScreenPx);
+            int2 qD = clamp(int2(id.xy) + int2( 0, 1), int2(0), maxScreenPx);
+
+            float4 pL = gPosW[qL], pR = gPosW[qR], pU = gPosW[qU], pD = gPosW[qD];
+            float4 nL = gTerminalNorm[qL], nR = gTerminalNorm[qR], nU = gTerminalNorm[qU], nD = gTerminalNorm[qD];
+            uint   sL = gTerminalSurf[qL].x, sR = gTerminalSurf[qR].x, sU = gTerminalSurf[qU].x, sD = gTerminalSurf[qD].x;
+
+            bool okL = pL.w > 0.5f && all(isfinite(pL.xyz)) && nL.w > 0.f && all(isfinite(nL.xyz));
+            bool okR = pR.w > 0.5f && all(isfinite(pR.xyz)) && nR.w > 0.f && all(isfinite(nR.xyz));
+            bool okU = pU.w > 0.5f && all(isfinite(pU.xyz)) && nU.w > 0.f && all(isfinite(nU.xyz));
+            bool okD = pD.w > 0.5f && all(isfinite(pD.xyz)) && nD.w > 0.f && all(isfinite(nD.xyz));
+
+            float ndL = okL ? dot(normalize(nL.xyz), currN) : -1.f;
+            float ndR = okR ? dot(normalize(nR.xyz), currN) : -1.f;
+            float ndU = okU ? dot(normalize(nU.xyz), currN) : -1.f;
+            float ndD = okD ? dot(normalize(nD.xyz), currN) : -1.f;
+
+            float peL = okL ? abs(dot(pL.xyz - pos4.xyz, currN)) : 1e6f;
+            float peR = okR ? abs(dot(pR.xyz - pos4.xyz, currN)) : 1e6f;
+            float peU = okU ? abs(dot(pU.xyz - pos4.xyz, currN)) : 1e6f;
+            float peD = okD ? abs(dot(pD.xyz - pos4.xyz, currN)) : 1e6f;
+
+            bool edgeL = !okL || sL != surf2.x || ndL < 0.80f || peL > edgePlaneTol;
+            bool edgeR = !okR || sR != surf2.x || ndR < 0.80f || peR > edgePlaneTol;
+            bool edgeU = !okU || sU != surf2.x || ndU < 0.80f || peU > edgePlaneTol;
+            bool edgeD = !okD || sD != surf2.x || ndD < 0.80f || peD > edgePlaneTol;
+            termEdge = edgeL || edgeR || edgeU || edgeD;
+
+            bool copL = okL && sL == surf2.x && ndL >= 0.90f && peL <= coplanarPlaneTol;
+            bool copR = okR && sR == surf2.x && ndR >= 0.90f && peR <= coplanarPlaneTol;
+            bool copU = okU && sU == surf2.x && ndU >= 0.90f && peU <= coplanarPlaneTol;
+            bool copD = okD && sD == surf2.x && ndD >= 0.90f && peD <= coplanarPlaneTol;
+
+            bool hasX = copL || copR;
+            bool hasY = copU || copD;
+            float dAppX = 0.f, dAppY = 0.f;
+            if (hasX)
+            {
+                float3 dxVec = (copL && copR) ? (0.5f * (pR.xyz - pL.xyz)) : (copR ? (pR.xyz - pos4.xyz) : (pos4.xyz - pL.xyz));
+                dAppX = length(dxVec - dAir * dot(dxVec, dAir)) / dThetaX;
+            }
+            if (hasY)
+            {
+                float3 dyVec = (copU && copD) ? (0.5f * (pD.xyz - pU.xyz)) : (copD ? (pD.xyz - pos4.xyz) : (pos4.xyz - pU.xyz));
+                dAppY = length(dyVec - dAir * dot(dyVec, dAir)) / dThetaY;
+            }
+
+            // Weight X/Y apparent depth by orthogonality to surface normal to cancel grazing foreshortening
+            // on floors (ey.N ~ 1) and side walls (ex.N ~ 1) without confusing grazing planes with curved lenses.
+            float exN = abs(dot(ex, currN));
+            float eyN = abs(dot(ey, currN));
+            float wxBase = (1.f - exN * exN); wxBase = wxBase * wxBase + 1e-3f;
+            float wyBase = (1.f - eyN * eyN); wyBase = wyBase * wyBase + 1e-3f;
+            float wx = hasX ? wxBase : 0.f;
+            float wy = hasY ? wyBase : 0.f;
+
+            float dApp = 0.85f * dPin;
+            float divRatio = 0.85f;
+            if (wx + wy > 1e-5f)
+            {
+                dApp = (wx * dAppX + wy * dAppY) / (wx + wy);
+                // Detect curved cylindrical lenses where even a non-grazing axis exhibits large wavefront divergence
+                float cleanDivX = (hasX && exN < 0.72f) ? (dAppX / dPin) : 0.f;
+                float cleanDivY = (hasY && eyN < 0.72f) ? (dAppY / dPin) : 0.f;
+                divRatio = max(dApp / dPin, max(cleanDivX, cleanDivY));
+                lensBlend = smoothstep(1.65f, 2.65f, divRatio);
+            }
+            else
+            {
+                // Isolated 1-pixel behind-glass sliver: keep virtual depth close to physical target while clamping tightly via termEdge
+                lensBlend = 0.f;
+            }
+
+            float dAppSafe = clamp(dApp, 0.30f * dPin, 1.15f * dPin);
+            float3 pVirt = gCameraPos + dAir * dAppSafe;
+            float4 prevH = mul(gPrevViewProj, float4(pVirt, 1.f));
+            if (all(isfinite(prevH)) && prevH.w > 1e-5f)
             {
                 float3 prevNdc = prevH.xyz / prevH.w;
-                float2 prevUvPin = prevNdc.xy * float2(0.5f, -0.5f) + 0.5f;
-                float2 currUvPin = (currH.xy / currH.w) * float2(0.5f, -0.5f) + 0.5f;
-                float refrShiftPx = length((currUvPin - currUv) * float2(gScreenDim));
-                if (prevNdc.z >= 0.f && prevNdc.z <= 1.f && refrShiftPx <= 3.0f)
+                if (prevNdc.z >= 0.f && prevNdc.z <= 1.f)
                 {
-                    // Flat glass window (refrShiftPx <= 3 px, lens magnification M ~ 1): track true 3D background parallax.
-                    // Strongly curved glass jars/lenses (refrShiftPx > 3 px, M << 1) keep prevUv = currUv + mvec (glass-pinned virtual image).
-                    if (length((prevUvPin - prevUv) * float2(gScreenDim)) <= 28.0f)
-                        prevUv = prevUvPin;
+                    float2 prevUvVirt = prevNdc.xy * float2(0.5f, -0.5f) + 0.5f;
+                    prevUv = lerp(prevUvVirt, currUv + mvec, lensBlend);
                 }
             }
         }
@@ -321,16 +426,17 @@ void main(uint3 id : SV_DispatchThreadID, uint3 groupId : SV_GroupID, uint3 gtId
     float4 variance = max(0.f, m2All * (1.f / 9.f) - mean * mean);
     float3 crossMean = crossAll * (1.f / 9.f);
 
-    bool shearOrCutout = isDynSurf || (mvecSpreadPx >= 0.65f);
+    bool cameraMoving = length(mvec * float2(gScreenDim)) > 0.30f;
+    bool shearOrCutout = isDynSurf || termEdge || (mvecSpreadPx >= 0.65f);
+    float lensWeight = (!isPrimary) ? lerp(cameraMoving ? 0.f : 0.45f, 1.f, lensBlend) : 0.f;
     float3 mu = mean.xyz;
     float3 sigma = sqrt(variance.xyz);
-    float gamma = shearOrCutout ? 1.25f : (isPrimary ? 1.65f : 1.55f);
-    // Prevent sigma -> 0 on spatially uniform surfaces (wider than 3x3 px) from collapsing the temporal AABB to a single point
-    // and discarding smooth multi-frame history across coarse caustic/photon updates, while keeping shear/dynamic edges tight (0).
-    float3 lowFreqFloor = (!shearOrCutout && gHasMeshDeform == 0u)
-        ? (float3(abs(mu.x) * (isPrimary ? 0.06f : 0.24f), abs(mu.x) * (isPrimary ? 0.03f : 0.12f), abs(mu.x) * (isPrimary ? 0.03f : 0.12f))
-           + (isPrimary ? float3(0.004f, 0.002f, 0.002f) : float3(0.016f, 0.008f, 0.008f)))
-        : float3(0.f);
+    float gamma = termEdge ? 1.05f : (shearOrCutout ? 1.25f : lerp(isPrimary ? 1.65f : 1.35f, 1.55f, lensWeight));
+    // Prevent sigma -> 0 on spatially uniform surfaces (wider than 3x3 px) from collapsing the temporal AABB,
+    // while gating the wide behind-glass floor strictly to high-divergence curved lenses so moving WaterBox caustics stay razor-sharp.
+    float3 priFloor  = float3(abs(mu.x) * 0.06f, abs(mu.x) * 0.03f, abs(mu.x) * 0.03f) + float3(0.004f, 0.002f, 0.002f);
+    float3 lensFloor = float3(abs(mu.x) * 0.24f, abs(mu.x) * 0.12f, abs(mu.x) * 0.12f) + float3(0.016f, 0.008f, 0.008f);
+    float3 lowFreqFloor = (!shearOrCutout && gHasMeshDeform == 0u) ? lerp(priFloor, lensFloor, lensWeight) : float3(0.f);
     float3 boxHalf = gamma * sigma + lowFreqFloor;
 
     float3 clampedHistYcc = clamp(histYcc, mu - boxHalf, mu + boxHalf);
@@ -348,13 +454,14 @@ void main(uint3 id : SV_DispatchThreadID, uint3 groupId : SV_GroupID, uint3 gtId
         currYcc = lerp(currYcc, fit, spatial);
     }
 
+    float baseBehindWin = lerp(min(gMaxWindow, 4.0f), max(gMaxWindow, 7.5f), lensWeight);
     float effMaxWin = (gHasMeshDeform != 0u)
         ? (isPrimary ? min(gMaxWindow, 3.5f) : 2.0f)
-        : ((!isPrimary && !shearOrCutout) ? max(gMaxWindow, 7.5f) : max(1.f, gMaxWindow));
+        : ((!isPrimary && !shearOrCutout) ? baseBehindWin : max(1.f, gMaxWindow));
     float nNext = min(max(histSample.a, 1.f) + 1.f, effMaxWin);
     float minAlpha = (gHasMeshDeform != 0u && !isPrimary)
         ? 0.50f
-        : (shearOrCutout ? 0.24f : (1.f / effMaxWin));
+        : (termEdge ? 0.38f : (shearOrCutout ? 0.24f : (1.f / effMaxWin)));
     float alpha = max(1.f / nNext, minAlpha);
 
     float3 outRgb = softYCoCgToHdr(lerp(clampedHistYcc, currYcc, alpha));

@@ -62,7 +62,7 @@ void pureGiAtomicAdd3(RWByteAddressBuffer buf, uint byteAddr, float3 val)
     }
 }
 
-void giRecordToBuffers(RWByteAddressBuffer fluxBuf, RWByteAddressBuffer dirBuf, uint cell, float3 flux, float3 wi, float fraction)
+void giRecordToBuffers(RWByteAddressBuffer fluxBuf, RWByteAddressBuffer dirBuf, uint cell, float3 flux, float3 wi, float fraction, bool isUnpairedDsd)
 {
     uint base = cell * 16u;
     float energy = dot(flux, float3(0.2126f, 0.7152f, 0.0722f));
@@ -70,16 +70,17 @@ void giRecordToBuffers(RWByteAddressBuffer fluxBuf, RWByteAddressBuffer dirBuf, 
     pureGiAtomicAdd3(fluxBuf, cell * 12u, flux * fraction);
     float v = energy * fraction;
     pureGiAtomicAdd3(dirBuf, base, saturate(0.5f + 0.5f * wi) * v);
-    float s = energy * v;
-    if (!isfinite(s)) return;
+    if (!isUnpairedDsd) return;
+    // Track unpaired cross-dielectric D-S+-D luminance in unused .w channel so csTraceGiReservoirs
+    // relaxes its short-range VCM merge cap exclusively by true cross-dielectric flux.
 #if HRENDER_PURE_SCREEN_GI_NATIVE_ATOMIC
-    dirBuf.InterlockedAddF32(base + 12u, s);
+    dirBuf.InterlockedAddF32(base + 12u, v);
 #else
     uint old = dirBuf.Load(base + 12u), expected;
     do
     {
         expected = old;
-        dirBuf.InterlockedCompareExchange(base + 12u, expected, asuint(asfloat(expected) + s), old);
+        dirBuf.InterlockedCompareExchange(base + 12u, expected, asuint(asfloat(expected) + v), old);
     } while (old != expected);
 #endif
 }
@@ -185,9 +186,12 @@ void depositPureScreenGI(
 {
     if (!all(isfinite(flux)) || all(flux <= 0.f)) return;
 
-    // Exact VCM short-range merging complement: w_merge(r) = r0^2 / (r^2 + r0^2) when paired with a 3D emitter parent;
-    // unpaired L-...-D-S+-D bounces accumulate smoothly into 64x64 disoccluded sheets without single-cell primary spikes.
-    float partition = 0.f;
+    // Exact path-space partition of unity:
+    // - Paired D->D hops (hasEmitterParent == true): VCM short-range merge complement w_merge = r0^2 / (r^2 + r0^2).
+    // - Unpaired cross-dielectric D-S+-D hops (hasEmitterParent == false): straight emitter visibility rays are
+    //   blocked by the dielectric interface, so 100% (partition = 1) deposits into primary screen GI or tangent-sheet GI.
+    bool isUnpairedDsd = !hasEmitterParent;
+    float partition = 1.f;
     if (hasEmitterParent)
     {
         float r0 = emitterVcmRadius(posW, camPos);
@@ -195,8 +199,9 @@ void depositPureScreenGI(
         partition = r0Sq / max(edgeLengthSq + r0Sq, 1e-16f);
     }
 
-    // 1. Primary & Secondary Dual-Facet 1/2-res Screen Receiver Grid deposit (skip negligible far natural arrivals)
+    // 1. Primary & Secondary Dual-Facet 1/4-res Screen Receiver Grid deposit (skip negligible far natural arrivals)
     float3 partFlux = flux * partition;
+    bool depositedScreen = false;
     if (partition > 5e-4f && any(partFlux > 1e-9f))
     {
         float4 proj = mul(vpMat, float4(posW, 1.f));
@@ -232,6 +237,7 @@ void depositPureScreenGI(
                 }
                 if (wSum > 1e-6f)
                 {
+                    depositedScreen = true;
                     float invW = 1.f / wSum;
                     float fLum = 0.2126f * partFlux.r + 0.7152f * partFlux.g + 0.0722f * partFlux.b;
                     float wiLen = length(incomingWi);
@@ -243,9 +249,9 @@ void depositPureScreenGI(
                         {
                             float share = wMatch[k] * invW;
                             if (useSec[k])
-                                giRecordToBuffers(gScreenGiSecFlux, gScreenGiSecDirFlux, cLin[k], partFlux, wi, share);
+                                giRecordToBuffers(gScreenGiSecFlux, gScreenGiSecDirFlux, cLin[k], partFlux, wi, share, isUnpairedDsd);
                             else
-                                giRecordToBuffers(gScreenGiFlux, gScreenGiDirFlux, cLin[k], partFlux, wi, share);
+                                giRecordToBuffers(gScreenGiFlux, gScreenGiDirFlux, cLin[k], partFlux, wi, share, isUnpairedDsd);
                         }
                     }
                 }
@@ -253,5 +259,65 @@ void depositPureScreenGI(
         }
     }
 
-    // Behind-glass disoccluded GI resolves via Dual-Facet Screen VCM + deterministic 3D L=5/L=7 baked clusters (zero 48-slot sheet race).
+    // 2. Unpaired cross-dielectric D-S+-D arrivals on refracted/reflected planar surfaces (e.g. underwater boxes & walls)
+    // accumulate into the 64x64 canonical tangent-sheet GI grid when not already deposited on the primary screen grid.
+    if (isUnpairedDsd && !depositedScreen && (gPureGiSheetControl[1] & (1u << (arrivalInst & 31u))) != 0u)
+    {
+        uint numSheets = min(gPureGiSheetControl[0], 64u);
+        float3 rel = posW - sceneCenter;
+        uint bestS = 0xFFFFFFFFu;
+        float bestSc = -1e30f;
+        float2 bestC64 = 0.f;
+        [loop] for (uint s = 0u; s < numSheets; ++s)
+        {
+            PureGiSheetInfo sh = gPureGiSheets[s];
+            if ((sh.owner & 0xFFFFu) != arrivalInst) continue;
+            float nd = dot(sh.normal, normW);
+            if (nd < 0.935f) continue;
+            float pErr = abs(dot(rel, sh.normal) - sh.planeD);
+            if (pErr > sh.planeTol) continue;
+            float2 c64 = ((float2(dot(rel, sh.tu), dot(rel, sh.tv)) - float2(sh.originU, sh.originV)) * sh.invCellSize) * 0.125f;
+            if (any(c64 < 0.f) || any(c64 >= float(kPureGiSheetDim))) continue;
+            float sc = nd - 6.0f * pErr;
+            if (sc > bestSc)
+            {
+                bestSc = sc;
+                bestS = s;
+                bestC64 = c64;
+            }
+        }
+        if (bestS < numSheets)
+        {
+            float2 gs = bestC64 - 0.5f;
+            int2 bs = int2(floor(gs));
+            float2 fs = clamp(gs - float2(bs), 0.f, 1.f);
+            float wSh[4] = { 0.f, 0.f, 0.f, 0.f };
+            uint  idxSh[4] = { 0u, 0u, 0u, 0u };
+            float wShSum = 0.f;
+            uint sBase = bestS * kPureGiSheetCells;
+            [unroll] for (uint k = 0u; k < 4u; ++k)
+            {
+                int2 q = bs + int2(int(k & 1u), int(k >> 1u));
+                if (all(q >= 0) && all(q < int(kPureGiSheetDim)))
+                {
+                    float wk = ((k & 1u) ? fs.x : (1.f - fs.x)) * ((k & 2u) ? fs.y : (1.f - fs.y));
+                    if (wk > 1e-3f)
+                    {
+                        wSh[k] = wk;
+                        idxSh[k] = sBase + uint(q.y) * kPureGiSheetDim + uint(q.x);
+                        wShSum += wk;
+                    }
+                }
+            }
+            if (wShSum > 1e-6f)
+            {
+                float invSh = 1.f / wShSum;
+                [unroll] for (uint k = 0u; k < 4u; ++k)
+                {
+                    if (wSh[k] > 0.f)
+                        pureGiAtomicAdd3(gSheetGiFlux, idxSh[k] * 12u, flux * (wSh[k] * invSh));
+                }
+            }
+        }
+    }
 }

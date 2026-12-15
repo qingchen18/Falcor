@@ -2427,6 +2427,67 @@ void csSelectGiReservoirs(uint3 groupId : SV_GroupID, uint groupIdx : SV_GroupIn
     gGiSecResWeightOut[pixXY] = hasSec ? secW : 0.f;
 }
 
+bool pureGiSampleSheet(float3 posW, float3 normT, uint ownerT, out float3 sheetE)
+{
+    sheetE = 0.f;
+    uint numSheets = min(gSheetControl[0], 64u);
+    if (numSheets == 0u) return false;
+    if ((gSheetControl[1] & (1u << (ownerT & 31u))) == 0u) return false;
+
+    float3 rel = posW - gSceneCenter;
+    uint bestS = 0xFFFFFFFFu;
+    float bestSc = -1e30f;
+    float2 bestC64 = 0.f;
+    float bestExtW = 1.f;
+    [loop] for (uint s = 0u; s < numSheets; ++s)
+    {
+        PureGiSheetInfo sh = gSheets[s];
+        if ((sh.owner & 0xFFFFu) != ownerT) continue;
+        float nd = dot(sh.normal, normT);
+        if (nd < 0.935f) continue;
+        float pErr = abs(dot(rel, sh.normal) - sh.planeD);
+        if (pErr > sh.planeTol) continue;
+
+        float2 chart64 = ((float2(dot(rel, sh.tu), dot(rel, sh.tv)) - float2(sh.originU, sh.originV)) * sh.invCellSize) * 0.125f;
+        if (any(chart64 < 0.25f) || any(chart64 >= float(kGiSheetDim) - 0.25f)) continue;
+        float sc = nd - 6.0f * pErr;
+        if (sc > bestSc)
+        {
+            bestSc = sc;
+            bestS = s;
+            bestC64 = chart64;
+            uint w16 = sh.owner >> 16u;
+            bestExtW = (w16 > 0u) ? saturate(float(w16) * (1.f / 65535.f)) : 1.f;
+        }
+    }
+    if (bestS < numSheets)
+    {
+        float2 g = bestC64 - 0.5f;
+        int2 b = int2(floor(g));
+        float2 f = clamp(g - float2(b), 0.f, 1.f);
+        uint baseIdx = bestS * kGiSheetCells;
+        float3 sumE = 0.f;
+        float wSum = 0.f;
+        [unroll] for (uint k = 0u; k < 4u; ++k)
+        {
+            int2 q = clamp(b + int2(int(k & 1u), int(k >> 1u)), int2(0), int(kGiSheetDim) - 1);
+            float4 ir = gSheetGiIrradIn[baseIdx + uint(q.y) * kGiSheetDim + uint(q.x)];
+            if (ir.a > 0.f)
+            {
+                float w = ((k & 1u) ? f.x : (1.f - f.x)) * ((k & 2u) ? f.y : (1.f - f.y));
+                sumE += w * ir.rgb;
+                wSum += w;
+            }
+        }
+        if (wSum > 1e-5f)
+        {
+            sheetE = max(0.f, (sumE / wSum) * bestExtW);
+            return true;
+        }
+    }
+    return false;
+}
+
 // ============================================================================
 // Pass 3b: Slim Single-RayQuery Visibility Trace + Short-Range VCM Merge
 // ============================================================================
@@ -2548,20 +2609,33 @@ void csTraceGiReservoirs(uint3 id : SV_DispatchThreadID)
         }
 
         float3 rawMergeFlux = (facet == 0u) ? pureGiReadFlux3(gScreenGiFluxIn, selfIdx) : pureGiReadFlux3(gScreenGiSecFluxIn, selfIdx);
+        uint4 dirRaw = (facet == 0u) ? gScreenGiDirFluxIn.Load4(16u * selfIdx) : gScreenGiSecDirFluxIn.Load4(16u * selfIdx);
         float3 eMerge = rawMergeFlux / effArea;
         if (!all(isfinite(eMerge))) eMerge = 0.f;
         float yMerge = pureGiLum(eMerge);
-        float mergeCap = max(0.85f * wFacetTotal, 0.18f);
+        float rawDsdLum = asfloat(dirRaw.w);
+        float yDsd = (isfinite(rawDsdLum) && rawDsdLum > 0.f) ? (rawDsdLum / effArea) : 0.f;
+        float mergeCap = max(0.85f * wFacetTotal, 0.18f) + min(yDsd, 16.0f);
         float mergeScale = (yMerge > mergeCap) ? (mergeCap / yMerge) : 1.f;
         eMerge *= mergeScale;
 
-        uint4 dirRaw = (facet == 0u) ? gScreenGiDirFluxIn.Load4(16u * selfIdx) : gScreenGiSecDirFluxIn.Load4(16u * selfIdx);
         float yMergeFlux = pureGiLum(rawMergeFlux);
         float3 mMerge = (yMergeFlux > 1e-18f && all(isfinite(asfloat(dirRaw.xyz))))
             ? (((asfloat(dirRaw.xyz) * 2.f - yMergeFlux) / effArea) * mergeScale)
             : 0.f;
 
-        float3 eTot = max(0.f, eMerge + eConn);
+        // Add complementary cross-dielectric D-S+-D tangent-sheet GI on behind-glass / underwater facets
+        // BEFORE A-Trous manifold filtering and temporal stabilization (zero double-counting with eConn).
+        float3 eSheetDsd = 0.f;
+        uint packedFacet = asuint(normInst4.w);
+        if ((packedFacet & kPureGiGlassBit) != 0u)
+        {
+            uint instPlus1 = packedFacet & kPureGiInstMask;
+            if (instPlus1 > 0u)
+                pureGiSampleSheet(pa.xyz, normR, instPlus1 - 1u, eSheetDsd);
+        }
+
+        float3 eTot = max(0.f, eMerge + eConn + eSheetDsd);
         float yTot = pureGiLum(eTot);
         float3 barWi = (yTot > 1e-18f) ? clamp((mMerge + mConn) / yTot, -1.f, 1.f) : 0.f;
         float meanSqrtT = (hitWSum > 1e-12f) ? (hitSqrtSum / hitWSum) : 2.0f;
@@ -3080,8 +3154,10 @@ void stabilizeGiFacetTemporal(
 
             // Strongly curved minifying glass shoulder (refrShiftPx > 6 px, static dielectric): when a 4x4 cell jumps across
             // distinct background shelves/bottles, stabilize glass-pinned behind-glass GI history within local 3x3 variance bounds.
+            // On low-divergence planar refractions (e.g. WaterBox), require normal/plane consistency so TallBox edges never bleed onto BackWall.
             if (wSum <= 1e-5f && refrShiftPx > 6.0f && gGiHasMeshDeform == 0u)
             {
+                bool highDivLensCell = (pa.w > 9.0f * giPitch * giPitch);
                 float2 gL = prevUvMv * float2(gGiDim) - 0.5f;
                 int2 bL = int2(floor(gL));
                 float2 fL = clamp(gL - float2(bL), 0.f, 1.f);
@@ -3089,9 +3165,12 @@ void stabilizeGiFacetTemporal(
                 [unroll] for (uint kL = 0u; kL < 4u; ++kL)
                 {
                     int2 qL = clamp(bL + int2(int(kL & 1u), int(kL >> 1u)), int2(0), int2(gGiDim) - 1);
-                    uint pPackL = asuint(gPrevGiNormInst[qL].w);
+                    float4 pNiL = gPrevGiNormInst[qL];
+                    float4 pPaL = gPrevGiPosArea[qL];
+                    uint pPackL = asuint(pNiL.w);
                     float4 pHistL = gGiHistIrradIn[qL];
-                    if (gPrevGiPosArea[qL].w > 1e-16f && (pPackL & kPureGiGlassBit) != 0u && pHistL.a >= 0.5f && all(isfinite(pHistL)))
+                    bool geomOkL = highDivLensCell || (dot(pNiL.xyz, ni.xyz) >= 0.65f && abs(dot(pPaL.xyz - pa.xyz, ni.xyz)) <= 0.14f);
+                    if (pPaL.w > 1e-16f && (pPackL & kPureGiGlassBit) != 0u && geomOkL && pHistL.a >= 0.5f && all(isfinite(pHistL)))
                     {
                         float wbL = max(((kL & 1u) ? fL.x : (1.f - fL.x)) * ((kL & 2u) ? fL.y : (1.f - fL.y)), 0.02f);
                         hLensE += wbL * max(0.f, pHistL.rgb);
@@ -3214,7 +3293,8 @@ void csResolveSheetGi(uint3 id : SV_DispatchThreadID)
     float vMinRaw = pureGiUnorderedFloat(gSheetControl[b + 2u]);
     float vMaxRaw = pureGiUnorderedFloat(gSheetControl[b + 3u]);
     float cellWorld64 = 8.f / max(sh.invCellSize, 1e-6f);
-    float margin = 0.25f * cellWorld64;
+    // Cover sslpmIsPlanarPatch's 3.2 cm outer stencil inset so photons near box/wall edges are never clipped
+    float margin = max(0.75f * cellWorld64, 0.045f);
 
     uint sheetBase = s * kGiSheetCells;
     float3 sumFlux = 0.f;
@@ -3246,50 +3326,6 @@ void csResolveSheetGi(uint3 id : SV_DispatchThreadID)
 // ============================================================================
 // Pass 6: Full-Res Dual-Facet Upsample + Directional Diffuse & Metallic Response
 // ============================================================================
-
-bool pureGiSampleSheet(float3 posW, float3 normT, uint ownerT, out float3 sheetE)
-{
-    sheetE = 0.f;
-    uint numSheets = gSheetControl[0];
-    if (numSheets == 0u) return false;
-    if ((gSheetControl[1] & (1u << (ownerT & 31u))) == 0u) return false;
-
-    float3 rel = posW - gSceneCenter;
-    [loop] for (uint s = 0u; s < numSheets; ++s)
-    {
-        PureGiSheetInfo sh = gSheets[s];
-        if ((sh.owner & 0xFFFFu) != ownerT) continue;
-        if (dot(sh.normal, normT) < 0.965f) continue;
-        if (abs(dot(rel, sh.normal) - sh.planeD) > sh.planeTol) continue;
-
-        float2 chart64 = ((float2(dot(rel, sh.tu), dot(rel, sh.tv)) - float2(sh.originU, sh.originV)) * sh.invCellSize) * 0.125f;
-        if (any(chart64 < 0.25f) || any(chart64 >= float(kGiSheetDim) - 0.25f)) continue;
-
-        float2 g = chart64 - 0.5f;
-        int2 b = int2(floor(g));
-        float2 f = clamp(g - float2(b), 0.f, 1.f);
-        uint baseIdx = s * kGiSheetCells;
-        float3 sumE = 0.f;
-        float wSum = 0.f;
-        [unroll] for (uint k = 0u; k < 4u; ++k)
-        {
-            int2 q = clamp(b + int2(int(k & 1u), int(k >> 1u)), int2(0), int(kGiSheetDim) - 1);
-            float4 ir = gSheetGiIrradIn[baseIdx + uint(q.y) * kGiSheetDim + uint(q.x)];
-            if (ir.a > 0.f)
-            {
-                float w = ((k & 1u) ? f.x : (1.f - f.x)) * ((k & 2u) ? f.y : (1.f - f.y));
-                sumE += w * ir.rgb;
-                wSum += w;
-            }
-        }
-        if (wSum > 1e-5f)
-        {
-            sheetE = max(0.f, sumE / wSum);
-            return true;
-        }
-    }
-    return false;
-}
 
 void sampleBestCellFacet(
     int2 q, float wSpatial, float3 posW, float3 normT, uint instFlagT, float giPitch, float3 viewDir, float cosPin, uint stepScale,
@@ -3764,6 +3800,12 @@ float3 pureGiResolvePoint(uint2 pixel, float3 posW, float3 normT, uint2 surfT, f
             return sliverE;
 
         float3 behindFallback = hasGlassLocal ? glassLocalE : evalBehindGlassCoarseField(posW, normT);
+        if (!hasGlassLocal)
+        {
+            float3 sheetFallbackE;
+            if (pureGiSampleSheet(posW, normT, ownerT, sheetFallbackE))
+                behindFallback += sheetFallbackE;
+        }
         return lerp(behindFallback, sliverE, saturate(sliverTrust * 4.f));
     }
 
@@ -3786,6 +3828,9 @@ float3 pureGiResolvePoint(uint2 pixel, float3 posW, float3 normT, uint2 surfT, f
         return screenE;
 
     float3 coarseE = evalBehindGlassCoarseField(posW, normT);
+    float3 reflSheetE;
+    if (pureGiSampleSheet(posW, normT, ownerT, reflSheetE))
+        coarseE += reflSheetE;
     return max(0.f, lerp(coarseE, screenE, effScreenTrust));
 }
 
