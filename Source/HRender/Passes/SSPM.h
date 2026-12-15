@@ -214,10 +214,13 @@ private:
     Falcor::ref<Falcor::ComputePass> mpShortStabilize;
     Falcor::ref<Falcor::Texture> mpStabilizeInput;
     std::array<Falcor::ref<Falcor::Texture>, 2> mpStabilizeHist;
+    std::array<Falcor::ref<Falcor::Texture>, 2> mpReflHist;
     Falcor::uint2 mStabilizeDim = {0, 0};
     uint32_t mStabilizePing = 0u;
+    uint32_t mReflPing = 0u;
     uint32_t mStaticStabilizeFrames = 0u;
     bool mStabilizeHistoryValid = false;
+    bool mReflHistoryValid = false;
     Falcor::ref<Falcor::ComputePass> mpPureGiInit, mpPureGiBinEmitters, mpPureGiMipClusters, mpPureGiBakeClusters, mpPureGiSelect, mpPureGiTrace, mpPureGiAtrous, mpPureGiTemporal, mpPureGiResolveSheets, mpPureGiUpsample;
     Falcor::ref<Falcor::Texture> mpScreenGiPosArea, mpScreenGiNormInst, mpScreenGiPing, mpScreenGiPong, mpScreenGiDirPing, mpScreenGiDirPong;
     Falcor::ref<Falcor::Texture> mpScreenGiSecPosArea, mpScreenGiSecNormInst, mpScreenGiSecPing, mpScreenGiSecPong, mpScreenGiSecDirPing, mpScreenGiSecDirPong;
@@ -233,7 +236,7 @@ private:
     std::array<Falcor::ref<Falcor::GpuTimer>, 5> mGiSubTimers;
     Falcor::uint2 mPureGiDim = {0, 0};
     uint32_t mStaticPhotonOrdinal = 0u;
-    bool mCameraMovedThisFrame = false, mSceneDynamicThisFrame = false;
+    bool mCameraMovedThisFrame = false, mSceneDynamicThisFrame = false, mHasMeshDeformThisFrame = false;
     bool mPrevViewProjValid = false, mLastDeterministicDirect = false;
     Falcor::float4x4 mPrevViewProj = {};
     Falcor::IScene::UpdateFlags mPendingSceneUpdates = Falcor::IScene::UpdateFlags::None;

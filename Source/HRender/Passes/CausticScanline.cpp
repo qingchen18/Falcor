@@ -796,7 +796,7 @@ void CausticScanline::prepareLinePyramid(RenderContext* context, bool profile, b
     if (!mpScatterSslpmBeams) return;
     mSslpmFresnelReflection = fresnelReflection;
     mSslpmPreparedSplit = true;
-    constexpr uint32_t kMaxSheets = 48u;
+    constexpr uint32_t kMaxSheets = 64u;
     constexpr uint32_t kSheetCells = 349440u;
     constexpr uint32_t kSheetCoarseCells = 87296u;
     const auto size = mpResources->getScreenSize();
@@ -825,7 +825,7 @@ void CausticScanline::prepareLinePyramid(RenderContext* context, bool profile, b
         mpSslpmPilotSmooth = device->createTexture2D(mSslpmPilotDim.x, mSslpmPilotDim.y, ResourceFormat::RGBA32Float, 1, 1, nullptr,
             ResourceBindFlags::UnorderedAccess | ResourceBindFlags::ShaderResource);
         mpSslpmCoarseIrrad = mpResources->createStructuredBuffer(16u, coarseCells);
-        mpSslpmSheetControl = mpResources->createStructuredBuffer(4u, 704u);
+        mpSslpmSheetControl = mpResources->createStructuredBuffer(4u, 928u);
         mpSslpmSheets = mpResources->createStructuredBuffer(64u, kMaxSheets);
         mpSslpmSheetMonoFlux = mpResources->createBuffer(size_t(kMaxSheets) * kSheetCells * 4u);
         mpSslpmSheetFlux = mpResources->createBuffer(size_t(kMaxSheets) * kSheetCells * 12u);

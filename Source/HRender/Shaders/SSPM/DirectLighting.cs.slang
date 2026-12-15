@@ -608,11 +608,11 @@ float3 evalStochasticReflIrrad(uint2 pixel, float3 rPos, float3 rGeoN, inout Uni
             if (posQ.w <= 0.5f || normQ.w <= 0.f) continue;
             uint pf0 = asuint(gCompactMat[qF].w);
             uint maxF0u = max(pf0 & 255u, max((pf0 >> 8u) & 255u, (pf0 >> 16u) & 255u));
-            if (maxF0u > 16u) continue;
+            if (maxF0u > 64u) continue;
             float3 nQ = normalize(normQ.xyz);
-            if (dot(nQ, rGeoN) < 0.88f) continue;
+            if (dot(nQ, rGeoN) < 0.84f) continue;
             float3 dQ = rPos - posQ.xyz;
-            if (abs(dot(dQ, rGeoN)) > 0.06f || dot(dQ, dQ) > 0.14f) continue;
+            if (abs(dot(dQ, rGeoN)) > 0.08f || dot(dQ, dQ) > 0.36f) continue;
             float wB = ((k & 1u) ? fHalf.x : (1.f - fHalf.x)) * ((k & 2u) ? fHalf.y : (1.f - fHalf.y));
             float w = max(wB, 0.05f);
             sumOnScreen += w * max(0.f, qVal.rgb);
@@ -750,49 +750,62 @@ float3 evalStochasticReflIrrad(uint2 pixel, float3 rPos, float3 rGeoN, inout Uni
     }
 #endif
 
-    DiReservoir candEmiR = makeEmptyReservoir();
-    float wSumEmiR = 0.f, pHatEmiR = 0.f;
-    float3 irradEmiR = 0.f;
+    float3 emiReflIrrad = 0.f;
 #if HRENDER_USE_EMISSIVE_SAMPLER
     if (!gScene.lightCollection.isEmpty())
     {
-        const uint mEmi = 3u;
-        [loop] for (uint mi = 0u; mi < mEmi; ++mi)
+        // Two independent stratified 4-candidate LightBVH groups with near-field distance regularization
+        // and world-anchored seeding suppress [0 <-> 16] single-filament speckle lottery on curved glass jars.
+        const uint kEmiGroups = 2u;
+        const uint mEmiPerGrp = 4u;
+        [unroll] for (uint g = 0u; g < kEmiGroups; ++g)
         {
-            TriangleLightSample tls;
-            float cosTh = 0.f;
-            if (gEmissiveSampler.sampleLight(rPos, rGeoN, true, sg, tls) && tls.pdf > 1e-7f && (cosTh = dot(tls.dir, rGeoN)) > 0.f)
+            DiReservoir candEmiR = makeEmptyReservoir();
+            float wSumEmiR = 0.f, pHatEmiR = 0.f;
+            float3 irradEmiR = 0.f;
+            [loop] for (uint mi = 0u; mi < mEmiPerGrp; ++mi)
             {
-                float rawCosY = dot(tls.normalW, -tls.dir);
-                if (rawCosY > 1e-4f)
+                TriangleLightSample tls;
+                float cosTh = 0.f;
+                if (gEmissiveSampler.sampleLight(rPos, rGeoN, true, sg, tls) && tls.pdf > 1e-7f && (cosTh = dot(tls.dir, rGeoN)) > 0.f)
                 {
-                    float effCosY = max(rawCosY, kDiMinCosY);
-                    float effDist2 = max(tls.distance * tls.distance, kDiMinDist2);
-                    float3 Le = tls.Le * gEmissiveScale;
-                    float3 irradA = Le * (cosTh * effCosY / effDist2);
-                    float pHatA = luminance(irradA);
-                    float wi = min(luminance(Le * cosTh) / (float(mEmi) * tls.pdf), 6.0f);
-                    if (wi > 0.f && pHatA > 1e-20f && isfinite(wi))
+                    float rawCosY = dot(tls.normalW, -tls.dir);
+                    if (rawCosY > 1e-4f)
                     {
-                        wSumEmiR += wi;
-                        if (sampleNext1D(sg) * wSumEmiR < wi)
+                        float effCosY = max(rawCosY, kDiMinCosY);
+                        float effDist2 = max(tls.distance * tls.distance, 0.08f);
+                        float3 Le = tls.Le * gEmissiveScale;
+                        float3 irradA = Le * (cosTh * effCosY / effDist2);
+                        float pHatA = luminance(irradA);
+                        float wi = min(luminance(Le * cosTh) / (float(mEmiPerGrp) * tls.pdf), 1.6f);
+                        if (wi > 0.f && pHatA > 1e-20f && isfinite(wi))
                         {
-                            candEmiR = makeEmptyReservoir();
-                            candEmiR.kindAndId = kDiKindAreaPt;
-                            candEmiR.posOrDir = tls.posW;
-                            candEmiR.packedLe = packHdrRgbE8(Le);
-                            candEmiR.packedNorm = packOctNorm(tls.normalW);
-                            pHatEmiR = pHatA;
-                            irradEmiR = irradA;
+                            wSumEmiR += wi;
+                            if (sampleNext1D(sg) * wSumEmiR < wi)
+                            {
+                                candEmiR = makeEmptyReservoir();
+                                candEmiR.kindAndId = kDiKindAreaPt;
+                                candEmiR.posOrDir = tls.posW;
+                                candEmiR.packedLe = packHdrRgbE8(Le);
+                                candEmiR.packedNorm = packOctNorm(tls.normalW);
+                                pHatEmiR = pHatA;
+                                irradEmiR = irradA;
+                            }
                         }
                     }
                 }
+            }
+            if (wSumEmiR > 0.f && pHatEmiR > 1e-20f)
+            {
+                float3 dirE, liE; float tMaxE;
+                if (evalReservoirLightAtPoint(rPos, candEmiR, dirE, tMaxE, liE) && traceBounce0Shadow(rayOrigin, dirE, tMaxE))
+                    emiReflIrrad += ((wSumEmiR / pHatEmiR) * irradEmiR) * (1.f / float(kEmiGroups));
             }
         }
     }
 #endif
 
-    float3 selfIrrad = 0.f;
+    float3 selfIrrad = emiReflIrrad;
     if (wSumAnaEnv > 0.f && pHatAnaEnv > 1e-20f)
     {
         float3 dir0, li0; float tMax0;
@@ -804,15 +817,9 @@ float3 evalStochasticReflIrrad(uint2 pixel, float3 rPos, float3 rGeoN, inout Uni
         if (traceBounce0Shadow(rayOrigin, candUpR.posOrDir, kMaxLightDistance))
             selfIrrad += (wSumUpR / pHatUpR) * irradUpR;
     }
-    if (wSumEmiR > 0.f && pHatEmiR > 1e-20f)
-    {
-        float3 dirE, liE; float tMaxE;
-        if (evalReservoirLightAtPoint(rPos, candEmiR, dirE, tMaxE, liE) && traceBounce0Shadow(rayOrigin, dirE, tMaxE))
-            selfIrrad += (wSumEmiR / pHatEmiR) * irradEmiR;
-    }
 
     totalIrrad += selfIrrad;
-    return clampHdrFirefly(totalIrrad, 16.0f);
+    return clampHdrFirefly(totalIrrad, 3.0f);
 }
 #endif
 
@@ -936,6 +943,7 @@ void csInitialAndTemporalDI(uint3 id : SV_DispatchThreadID)
     // Probe temporal reservoir availability first; detect spatially coherent frustum-entry border tiles (prevUv out of [0,1))
     bool hasTemporalMatch = false;
     bool offscreenEntry = (gTemporalValid == 0u);
+    float refrShiftG = 0.f;
     DiReservoir rPrevMatched = makeEmptyReservoir();
     float mPrevMatched = 0.f;
     if (gTemporalValid != 0u)
@@ -1032,11 +1040,20 @@ void csInitialAndTemporalDI(uint3 id : SV_DispatchThreadID)
                 float bestDist2G = 1e30f;
                 float bestMG = 0.f;
 
+                float2 currUvG = (float2(srcPx) + 0.5f) / float2(gScreenDim);
                 float4 prevHG = mul(gPrevViewProj, float4(s.posW, 1.f));
+                float4 currHG = mul(gViewProj, float4(s.posW, 1.f));
                 if (all(isfinite(prevHG)) && prevHG.w > 1e-5f)
                 {
                     float3 prevNdcG = prevHG.xyz / prevHG.w;
                     float2 prevUvPin = prevNdcG.xy * float2(0.5f, -0.5f) + 0.5f;
+                    if (all(isfinite(currHG)) && currHG.w > 1e-5f)
+                    {
+                        float2 currUvPin = (currHG.xy / currHG.w) * float2(0.5f, -0.5f) + 0.5f;
+                        refrShiftG = length((currUvPin - currUvG) * float2(gScreenDim));
+                        if (refrShiftG > 3.5f)
+                            prevUvPin = (refrShiftG > 6.0f) ? prevUv : (prevUvPin + (currUvG - currUvPin));
+                    }
                     if (prevNdcG.z >= 0.f && prevNdcG.z <= 1.f && all(prevUvPin >= 0.f) && all(prevUvPin < 1.f))
                     {
                         int2 pinPx = int2(round((prevUvPin * float2(gScreenDim) - 0.5f) * 0.5f));
@@ -1099,6 +1116,9 @@ void csInitialAndTemporalDI(uint3 id : SV_DispatchThreadID)
             }
         }
     }
+
+    if (!isPrimary && !isDynSurf && !hasTemporalMatch && gSceneDynamic == 0u && refrShiftG > 6.0f)
+        sg = UniformSampleGenerator(id.xy & 3u, 0x9e3779b9u);
 
     uint nonDirCount = gNonDirAnalyticCount;
 
@@ -2021,27 +2041,51 @@ void csTemporalStabilizeStochDI(uint3 id : SV_DispatchThreadID)
     float  sumM = 0.f;
     float  wSum = 0.f;
 
+    float2 currUvS = (float2(srcPx) + 0.5f) / float2(gScreenDim);
+    float refrShiftStoch = 0.f;
+    if (currEncInst < 0.f)
+    {
+        float4 currH0 = mul(gViewProj, float4(currPos, 1.f));
+        if (all(isfinite(currH0)) && currH0.w > 1e-5f)
+        {
+            float2 currPin0 = (currH0.xy / currH0.w) * float2(0.5f, -0.5f) + 0.5f;
+            refrShiftStoch = length((currPin0 - currUvS) * float2(gScreenDim));
+        }
+    }
+
     [unroll] for (uint mode = 0u; mode < 2u; ++mode)
     {
         if (mode == 1u && (wSum > 1e-5f || currEncInst > 0.f))
             break;
 
         float2 prevUv = float2(-1.f, -1.f);
-        if (mode == 0u)
+        if (mode == 0u && !(currEncInst < 0.f && refrShiftStoch > 6.0f))
         {
             float4 prevH = mul(gPrevViewProj, float4(currPos, 1.f));
             if (all(isfinite(prevH)) && prevH.w > 1e-5f)
             {
                 float3 prevNdc = prevH.xyz / prevH.w;
                 if (prevNdc.z >= 0.f && prevNdc.z <= 1.f)
-                    prevUv = prevNdc.xy * float2(0.5f, -0.5f) + 0.5f;
+                {
+                    float2 prevPinUv = prevNdc.xy * float2(0.5f, -0.5f) + 0.5f;
+                    if (currEncInst < 0.f && refrShiftStoch > 3.5f)
+                    {
+                        float4 currH = mul(gViewProj, float4(currPos, 1.f));
+                        if (all(isfinite(currH)) && currH.w > 1e-5f)
+                        {
+                            float2 currPinUv = (currH.xy / currH.w) * float2(0.5f, -0.5f) + 0.5f;
+                            prevPinUv = prevPinUv + (currUvS - currPinUv);
+                        }
+                    }
+                    prevUv = prevPinUv;
+                }
             }
         }
         else
         {
             float2 mv = gMVec[srcPx];
             if (all(isfinite(mv)))
-                prevUv = (float2(srcPx) + 0.5f) / float2(gScreenDim) + mv;
+                prevUv = currUvS + mv;
         }
 
         if (any(prevUv < 0.f) || any(prevUv >= 1.f))
@@ -2056,13 +2100,72 @@ void csTemporalStabilizeStochDI(uint3 id : SV_DispatchThreadID)
             float wB = ((k & 1u) ? f.x : (1.f - f.x)) * ((k & 2u) ? f.y : (1.f - f.y));
             accumulatePrevStochDiTap(q, wB, currPos, currN, currEncInst, isFol, planeTol, worldTol, sumDemod, sumM, wSum);
         }
-        if (wSum <= 1e-5f && mode == 0u)
+        if (wSum <= 1e-5f)
         {
             int2 c = int2(round(g));
             static const int2 kCross4[4] = { int2(1, 0), int2(-1, 0), int2(0, 1), int2(0, -1) };
             [unroll] for (uint d = 0u; d < 4u; ++d)
             {
-                accumulatePrevStochDiTap(c + kCross4[d], 0.5f, currPos, currN, currEncInst, isFol, planeTol * 1.2f, worldTol * 1.25f, sumDemod, sumM, wSum);
+                accumulatePrevStochDiTap(c + kCross4[d], 0.5f, currPos, currN, currEncInst, isFol, planeTol * 1.2f, worldTol * 1.35f, sumDemod, sumM, wSum);
+            }
+        }
+    }
+
+    // Strongly curved minifying glass shoulder (refrShiftStoch > 6 px): stabilize glass-pinned history within local 3x3 bounds
+    // when half-res ray refraction jumps across distinct shelves/bottles behind the curved dielectric.
+    if (wSum <= 1e-5f && currEncInst < 0.f && refrShiftStoch > 6.0f && !isDyn)
+    {
+        float2 mvL = gMVec[srcPx];
+        if (!all(isfinite(mvL))) mvL = 0.f;
+        float2 prevUvL = currUvS + mvL;
+        if (all(prevUvL >= 0.f) && all(prevUvL < 1.f))
+        {
+            float2 gL = prevUvL * float2(gDiDim) - 0.5f;
+            int2 bL = int2(floor(gL));
+            float2 fL = clamp(gL - float2(bL), 0.f, 1.f);
+            float3 hRgbL = 0.f; float hML = 0.f, hWL = 0.f;
+            [unroll] for (uint kL = 0u; kL < 4u; ++kL)
+            {
+                int2 qL = clamp(bL + int2(int(kL & 1u), int(kL >> 1u)), int2(0), int2(gDiDim) - 1);
+                float4 pHistL = gDiStochHistIn[qL];
+                if (gPrevPosW[qL].w > 0.5f && gPrevNormInst[qL].w < -0.5f && pHistL.a >= 0.5f && all(isfinite(pHistL)))
+                {
+                    float wbL = max(((kL & 1u) ? fL.x : (1.f - fL.x)) * ((kL & 2u) ? fL.y : (1.f - fL.y)), 0.02f);
+                    hRgbL += wbL * max(0.f, pHistL.rgb);
+                    hML   += wbL * min(pHistL.a, 5.5f);
+                    hWL   += wbL;
+                }
+            }
+            if (hWL > 1e-4f)
+            {
+                float3 m1D = 0.f, m2D = 0.f; float nD = 0.f;
+                [unroll] for (int dyD = -1; dyD <= 1; ++dyD)
+                {
+                    [unroll] for (int dxD = -1; dxD <= 1; ++dxD)
+                    {
+                        int2 qD = clamp(int2(id.xy) + int2(dxD, dyD), int2(0), int2(gDiDim) - 1);
+                        float4 vD = gStochDiIn[qD];
+                        if (all(isfinite(vD)) && vD.a < 0.f && gCurrPosIn[qD].w > 0.5f)
+                        {
+                            float3 cD = max(0.f, vD.rgb);
+                            m1D += cD;
+                            m2D += cD * cD;
+                            nD  += 1.f;
+                        }
+                    }
+                }
+                float3 clampedD = hRgbL / hWL;
+                if (nD >= 2.f)
+                {
+                    float3 muD = m1D / nD;
+                    float3 sigD = sqrt(max(0.f, m2D / nD - muD * muD));
+                    float3 padD = sigD * 1.45f + muD * 0.25f + 0.04f;
+                    clampedD = clamp(clampedD, max(0.f, muD - padD), muD + padD);
+                }
+                sumDemod = clampedD;
+                sumM = min(hML / hWL, 5.5f);
+                wSum = 1.f;
+                maxM = min(maxM, 5.5f);
             }
         }
     }
@@ -2100,8 +2203,12 @@ void csCompositeFullResDI(uint3 id : SV_DispatchThreadID)
             float4 rNorm = gReflNormal[id.xy];
             if (rNorm.w > 0.f && all(isfinite(rNorm.xyz)))
             {
-                UniformSampleGenerator sgRefl = UniformSampleGenerator(id.xy, gFrameSeed ^ 0x85ebca6bu);
-                gReflDirectOut[id.xy] = float4(evalStochasticReflIrrad(id.xy, rPos.xyz, normalize(rNorm.xyz), sgRefl), 1.f);
+                // Grid-free 2x2 spatially stratified QMC reflection seed: eliminates 1.56 cm world-cell hash jumping
+                // across curved glass jars under camera rotation and completes >2 full spatial strata cycles inside every 3x3 filter.
+                float3 rGeoN = normalize(rNorm.xyz);
+                uint reflSeed = (gSceneDynamic != 0u) ? gFrameSeed : 0x85ebca6bu;
+                UniformSampleGenerator sgRefl = UniformSampleGenerator(id.xy & 1u, reflSeed);
+                gReflDirectOut[id.xy] = float4(evalStochasticReflIrrad(id.xy, rPos.xyz, rGeoN, sgRefl), 1.f);
             }
             else gReflDirectOut[id.xy] = 0.f;
         }
@@ -2204,6 +2311,62 @@ void csCompositeFullResDI(uint3 id : SV_DispatchThreadID)
                         }
                     }
                 }
+            }
+        }
+    }
+
+    // Extreme curved-lens shoulder fallback (!isPrimary): smoothly blend Karis-weighted behind-glass neighbors
+    // whenever geometric match confidence wSum is weak (< 0.35) OR 1-pixel lens divergence exceeds 5.5x halfPitch
+    // (eliminating 2x2 even/odd checkerboard speckle on strongly curved glass shoulders while keeping flat glass crisp).
+    if (!isPrimary)
+    {
+        bool highDivFull = false;
+        if (wSum >= 0.35f)
+        {
+            float2 currUvF = (float2(id.xy) + 0.5f) / float2(gScreenDim);
+            float4 currHF = mul(gViewProj, float4(s.posW, 1.f));
+            if (all(isfinite(currHF)) && currHF.w > 1e-5f)
+            {
+                float2 pinUvF = (currHF.xy / currHF.w) * float2(0.5f, -0.5f) + 0.5f;
+                if (length((pinUvF - currUvF) * float2(gScreenDim)) > 6.0f)
+                {
+                    int2 maxPxF = int2(gScreenDim) - 1;
+                    float4 pxF = gPosW[min(int2(id.xy) + int2(1, 0), maxPxF)];
+                    float4 pyF = gPosW[min(int2(id.xy) + int2(0, 1), maxPxF)];
+                    float divF = 0.f;
+                    if (pxF.w > 0.5f && all(isfinite(pxF.xyz))) divF = max(divF, distance(s.posW, pxF.xyz));
+                    if (pyF.w > 0.5f && all(isfinite(pyF.xyz))) divF = max(divF, distance(s.posW, pyF.xyz));
+                    highDivFull = (divF > 5.5f * halfPitch);
+                }
+            }
+        }
+        if (wSum < 0.35f || highDivFull)
+        {
+            int2 cG = clamp(int2((id.xy + 1u) >> 1u), int2(0), int2(gDiDim) - 1);
+            float3 sumGlassK = 0.f;
+            float wGlassK = 0.f;
+            [unroll] for (int dyG = -1; dyG <= 1; ++dyG)
+            {
+                [unroll] for (int dxG = -1; dxG <= 1; ++dxG)
+                {
+                    int2 qG = clamp(cG + int2(dxG, dyG), int2(0), int2(gDiDim) - 1);
+                    float4 qValG = gStochDiIn[qG];
+                    if (all(isfinite(qValG)) && qValG.a < 0.f && gCurrPosIn[qG].w > 0.5f)
+                    {
+                        float3 rgbG = max(0.f, qValG.rgb);
+                        float wKarisG = 1.f / ((1.f + float(dxG * dxG + dyG * dyG)) * (1.f + luminance(rgbG) * 0.45f));
+                        sumGlassK += wKarisG * rgbG;
+                        wGlassK += wKarisG;
+                    }
+                }
+            }
+            if (wGlassK > 1e-5f)
+            {
+                float3 glassAvg = sumGlassK / wGlassK;
+                float3 curAvg = (wSum > 1e-5f) ? (sumDemod / wSum) : glassAvg;
+                float keepW = highDivFull ? 0.40f : saturate(wSum * (1.f / 0.35f));
+                sumDemod = lerp(glassAvg, curAvg, keepW);
+                wSum = 1.f;
             }
         }
     }

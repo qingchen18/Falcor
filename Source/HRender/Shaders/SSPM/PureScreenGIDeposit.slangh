@@ -149,6 +149,9 @@ bool pureGiMatchFacetCell(float4 pa, float4 ni, float3 posW, float3 normW, uint 
     if (!(pa.w > 0.f)) return false;
     float3 cNorm = ni.xyz;
     uint packedInst = asuint(ni.w);
+    // Refracted behind-glass / underwater facets carry 100% of near-field GI via unbiased K=4 visibility connections (r0 = 0),
+    // preventing misaligned unrefracted pinhole projections mul(vpMat, posW) from intermittently flashing on curved waves/lenses.
+    if ((packedInst & 0x40000000u) != 0u) return false;
     bool cellFoliage = (packedInst & 0x80000000u) != 0u;
     uint cellInst = (packedInst & 0x007FFFFFu);
 

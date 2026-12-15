@@ -35,7 +35,13 @@ float depositWorldBeam(RayData data,CausticBeam beam,float3 flux,uint sourceSamp
     // 固定世界尺度下限随发射预算缩小，不随相机远近变化。
     // Mesh-emitter samples are apportioned over triangles by power. Their total
     // is independent of tessellation and remains defined without analytic lights.
+#if HRENDER_GENERAL_PBR
+    // Bound minimum regularization kernel by local room scale rather than 100m+ city-block AABB
+    float effChartSide=min(chartSide,8.0f);
+    float radius=min(effChartSide*.002f*pow(2600000.f/max(1.f,float(sourceSamples)),.25f),0.035f);
+#else
     float radius=chartSide*.002f*pow(2600000.f/max(1.f,float(sourceSamples)),.25f);
+#endif
     float xx=8.f*(u.x*u.x+v.x*v.x)+radius*radius;
     float yy=8.f*(u.y*u.y+v.y*v.y)+radius*radius;
     float xy=8.f*(u.x*u.y+v.x*v.y);

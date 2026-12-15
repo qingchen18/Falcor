@@ -10,6 +10,8 @@ cbuffer ShortStabilizeCB
     float    gMaxWindow;
     float2   gCameraJitter;
     uint     gMotionJitter;
+    uint     gHasMeshDeform;
+    float4x4 gViewProj;
     float4x4 gPrevViewProj;
 };
 
@@ -50,8 +52,8 @@ float3 softYCoCgToHdr(float3 ycc)
     return c / max(1.f - min(y, 0.9995f), 5e-4f);
 }
 
-// Contrast-adaptive 5-tap Catmull-Rom / bilinear history fetch in perceptual Soft-YCoCg space:
-// sharp bicubic on low-contrast surface textures, smoothly relaxing to band-limited bilinear on high-contrast 1px sub-pixel mullions & bevels.
+// Linear-HDR shift-invariant 5-tap Catmull-Rom / bilinear history resampling (conserving 100% energy across half-pixel shifts
+// of thin specular highlights and caustic ridges without concave Karis Jensen darkening), mapped to Soft-YCoCg for variance clamping.
 float4 sampleHistoryPerceptualCatmullRom(float2 uv, out float3 histYccOut)
 {
     float2 texPos = uv * float2(gScreenDim) - 0.5f;
@@ -73,14 +75,14 @@ float4 sampleHistoryPerceptualCatmullRom(float2 uv, out float3 histYccOut)
     float4 c01 = gHistIn[clamp(b + int2(0, 1), int2(0), maxPx)];
     float4 c11 = gHistIn[clamp(b + int2(1, 1), int2(0), maxPx)];
 
-    float3 y00 = hdrToSoftYCoCg(all(isfinite(c00.rgb)) ? c00.rgb : 0.f);
-    float3 y10 = hdrToSoftYCoCg(all(isfinite(c10.rgb)) ? c10.rgb : 0.f);
-    float3 y01 = hdrToSoftYCoCg(all(isfinite(c01.rgb)) ? c01.rgb : 0.f);
-    float3 y11 = hdrToSoftYCoCg(all(isfinite(c11.rgb)) ? c11.rgb : 0.f);
+    float3 r00 = all(isfinite(c00.rgb)) ? max(0.f, c00.rgb) : 0.f;
+    float3 r10 = all(isfinite(c10.rgb)) ? max(0.f, c10.rgb) : 0.f;
+    float3 r01 = all(isfinite(c01.rgb)) ? max(0.f, c01.rgb) : 0.f;
+    float3 r11 = all(isfinite(c11.rgb)) ? max(0.f, c11.rgb) : 0.f;
 
-    float3 min4 = min(min(y00, y10), min(y01, y11));
-    float3 max4 = max(max(y00, y10), max(y01, y11));
-    float3 yBilin = lerp(lerp(y00, y10, f.x), lerp(y01, y11, f.x), f.y);
+    float3 min4Lin = min(min(r00, r10), min(r01, r11));
+    float3 max4Lin = max(max(r00, r10), max(r01, r11));
+    float3 rBilin  = lerp(lerp(r00, r10, f.x), lerp(r01, r11, f.x), f.y);
 
     float2 w0 = f * (-0.5f + f * (1.0f - 0.5f * f));
     float2 w1 = 1.0f + f * f * (-2.5f + 1.5f * f);
@@ -95,22 +97,26 @@ float4 sampleHistoryPerceptualCatmullRom(float2 uv, out float3 histYccOut)
     float4 rm1 = gHistIn[clamp(int2(p12.x, b.y - 1), int2(0), maxPx)];
     float4 rp2 = gHistIn[clamp(int2(p12.x, b.y + 2), int2(0), maxPx)];
 
-    float3 ym1 = hdrToSoftYCoCg(all(isfinite(cm1.rgb)) ? cm1.rgb : 0.f);
-    float3 yp2 = hdrToSoftYCoCg(all(isfinite(cp2.rgb)) ? cp2.rgb : 0.f);
-    float3 yrm1 = hdrToSoftYCoCg(all(isfinite(rm1.rgb)) ? rm1.rgb : 0.f);
-    float3 yrp2 = hdrToSoftYCoCg(all(isfinite(rp2.rgb)) ? rp2.rgb : 0.f);
+    float3 rm1Rgb  = all(isfinite(cm1.rgb)) ? max(0.f, cm1.rgb) : 0.f;
+    float3 rp2Rgb  = all(isfinite(cp2.rgb)) ? max(0.f, cp2.rgb) : 0.f;
+    float3 rrm1Rgb = all(isfinite(rm1.rgb)) ? max(0.f, rm1.rgb) : 0.f;
+    float3 rrp2Rgb = all(isfinite(rp2.rgb)) ? max(0.f, rp2.rgb) : 0.f;
 
-    float3 yCenter = lerp(lerp(y00, y10, w2.x / w12.x), lerp(y01, y11, w2.x / w12.x), w2.y / w12.y);
+    float3 rCenter = lerp(lerp(r00, r10, w2.x / w12.x), lerp(r01, r11, w2.x / w12.x), w2.y / w12.y);
     float wc = w12.x * w12.y;
     float wx0 = w0.x * w12.y, wx3 = w3.x * w12.y;
     float wy0 = w12.x * w0.y, wy3 = w12.x * w3.y;
     float wTot = wc + wx0 + wx3 + wy0 + wy3;
-    float3 bicubicYcc = clamp((wc * yCenter + wx0 * ym1 + wx3 * yp2 + wy0 * yrm1 + wy3 * yrp2) / max(wTot, 1e-4f), min4, max4);
+    float3 bicubicLin = clamp((wc * rCenter + wx0 * rm1Rgb + wx3 * rp2Rgb + wy0 * rrm1Rgb + wy3 * rrp2Rgb) / max(wTot, 1e-4f), min4Lin, max4Lin);
 
-    float edgeContrast = saturate(((max4.x - min4.x) - 0.08f) * 5.0f);
-    histYccOut = lerp(bicubicYcc, yBilin, edgeContrast);
+    float minLum4 = stabLum(min4Lin);
+    float maxLum4 = stabLum(max4Lin);
+    float relContrast = (maxLum4 - minLum4) / (1.f + maxLum4);
+    float edgeContrast = saturate((relContrast - 0.12f) * 4.0f);
+    float3 outLin = max(0.f, lerp(bicubicLin, rBilin, edgeContrast));
+    histYccOut = hdrToSoftYCoCg(outLin);
     float a = lerp(lerp(c00.a, c10.a, f.x), lerp(c01.a, c11.a, f.x), f.y);
-    return float4(softYCoCgToHdr(histYccOut), max(1.f, isfinite(a) ? a : 1.f));
+    return float4(outLin, max(1.f, isfinite(a) ? a : 1.f));
 }
 
 groupshared float4 gsStabObs[10][10];
@@ -193,8 +199,9 @@ void main(uint3 id : SV_DispatchThreadID, uint3 groupId : SV_GroupID, uint3 gtId
     bool hasNorm = norm4.w > 0.f && all(isfinite(norm4.xyz));
     float3 currN = hasNorm ? normalize(norm4.xyz) : float3(0.f, 1.f, 0.f);
 
+    float2 currUv = (float2(id.xy) + 0.5f) / float2(gScreenDim);
     float2 mvec = gsStabMv[gtId.y + 1u][gtId.x + 1u];
-    float2 prevUv = (float2(id.xy) + 0.5f) / float2(gScreenDim) + mvec;
+    float2 prevUv = currUv + mvec;
     if (!isPrimary && !isDynSurf)
     {
         float4 pos4 = gPosW[id.xy];
@@ -202,12 +209,20 @@ void main(uint3 id : SV_DispatchThreadID, uint3 groupId : SV_GroupID, uint3 gtId
         if (pos4.w > 0.5f && all(isfinite(pos4.xyz)) && max(thp.r, max(thp.g, thp.b)) >= 0.35f)
         {
             float4 prevH = mul(gPrevViewProj, float4(pos4.xyz, 1.f));
-            if (all(isfinite(prevH)) && prevH.w > 1e-5f)
+            float4 currH = mul(gViewProj, float4(pos4.xyz, 1.f));
+            if (all(isfinite(prevH)) && prevH.w > 1e-5f && all(isfinite(currH)) && currH.w > 1e-5f)
             {
                 float3 prevNdc = prevH.xyz / prevH.w;
                 float2 prevUvPin = prevNdc.xy * float2(0.5f, -0.5f) + 0.5f;
-                if (prevNdc.z >= 0.f && prevNdc.z <= 1.f && length((prevUvPin - prevUv) * float2(gScreenDim)) <= 28.0f)
-                    prevUv = prevUvPin;
+                float2 currUvPin = (currH.xy / currH.w) * float2(0.5f, -0.5f) + 0.5f;
+                float refrShiftPx = length((currUvPin - currUv) * float2(gScreenDim));
+                if (prevNdc.z >= 0.f && prevNdc.z <= 1.f && refrShiftPx <= 3.0f)
+                {
+                    // Flat glass window (refrShiftPx <= 3 px, lens magnification M ~ 1): track true 3D background parallax.
+                    // Strongly curved glass jars/lenses (refrShiftPx > 3 px, M << 1) keep prevUv = currUv + mvec (glass-pinned virtual image).
+                    if (length((prevUvPin - prevUv) * float2(gScreenDim)) <= 28.0f)
+                        prevUv = prevUvPin;
+                }
             }
         }
     }
@@ -309,9 +324,16 @@ void main(uint3 id : SV_DispatchThreadID, uint3 groupId : SV_GroupID, uint3 gtId
     bool shearOrCutout = isDynSurf || (mvecSpreadPx >= 0.65f);
     float3 mu = mean.xyz;
     float3 sigma = sqrt(variance.xyz);
-    float gamma = shearOrCutout ? 1.25f : (isPrimary ? 1.65f : 1.35f);
+    float gamma = shearOrCutout ? 1.25f : (isPrimary ? 1.65f : 1.55f);
+    // Prevent sigma -> 0 on spatially uniform surfaces (wider than 3x3 px) from collapsing the temporal AABB to a single point
+    // and discarding smooth multi-frame history across coarse caustic/photon updates, while keeping shear/dynamic edges tight (0).
+    float3 lowFreqFloor = (!shearOrCutout && gHasMeshDeform == 0u)
+        ? (float3(abs(mu.x) * (isPrimary ? 0.06f : 0.24f), abs(mu.x) * (isPrimary ? 0.03f : 0.12f), abs(mu.x) * (isPrimary ? 0.03f : 0.12f))
+           + (isPrimary ? float3(0.004f, 0.002f, 0.002f) : float3(0.016f, 0.008f, 0.008f)))
+        : float3(0.f);
+    float3 boxHalf = gamma * sigma + lowFreqFloor;
 
-    float3 clampedHistYcc = clamp(histYcc, mu - gamma * sigma, mu + gamma * sigma);
+    float3 clampedHistYcc = clamp(histYcc, mu - boxHalf, mu + boxHalf);
     float3 currYcc = (gMotionJitter != 0u && unjitterWSum > 1e-5f) ? (unjitterYccSum / unjitterWSum) : hdrToSoftYCoCg(currRgb);
 
     if (isPrimary && !isFoliage && surfWSum >= 6.99f)
@@ -326,8 +348,13 @@ void main(uint3 id : SV_DispatchThreadID, uint3 groupId : SV_GroupID, uint3 gtId
         currYcc = lerp(currYcc, fit, spatial);
     }
 
-    float nNext = min(max(histSample.a, 1.f) + 1.f, max(1.f, gMaxWindow));
-    float minAlpha = shearOrCutout ? 0.24f : (isPrimary ? (1.f / max(1.f, gMaxWindow)) : 0.22f);
+    float effMaxWin = (gHasMeshDeform != 0u)
+        ? (isPrimary ? min(gMaxWindow, 3.5f) : 2.0f)
+        : ((!isPrimary && !shearOrCutout) ? max(gMaxWindow, 7.5f) : max(1.f, gMaxWindow));
+    float nNext = min(max(histSample.a, 1.f) + 1.f, effMaxWin);
+    float minAlpha = (gHasMeshDeform != 0u && !isPrimary)
+        ? 0.50f
+        : (shearOrCutout ? 0.24f : (1.f / effMaxWin));
     float alpha = max(1.f / nNext, minAlpha);
 
     float3 outRgb = softYCoCgToHdr(lerp(clampedHistYcc, currYcc, alpha));

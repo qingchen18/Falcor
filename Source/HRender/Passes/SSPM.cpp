@@ -229,6 +229,8 @@ void SSPM::setSettings(const Settings& settings)
     mDiWarmFrames = 0u;
     mGiHistoryValid = false;
     mStabilizeHistoryValid = false;
+    mReflHistoryValid = false;
+    mHasMeshDeformThisFrame = false;
     mStaticStabilizeFrames = 0u;
     mAnchoredTargetValid = false;
     mLatticeCamValid = false;
@@ -312,6 +314,8 @@ void SSPM::setScene(const ref<Scene>& scene)
     mDiWarmFrames = 0u;
     mGiHistoryValid = false;
     mStabilizeHistoryValid = false;
+    mReflHistoryValid = false;
+    mHasMeshDeformThisFrame = false;
     mStaticStabilizeFrames = 0u;
     mAnchoredTargetValid = false;
     mLatticeCamValid = false;
@@ -338,6 +342,8 @@ void SSPM::resize(uint32_t width, uint32_t height)
     mDiWarmFrames = 0u;
     mGiHistoryValid = false;
     mStabilizeHistoryValid = false;
+    mReflHistoryValid = false;
+    mHasMeshDeformThisFrame = false;
     mStaticStabilizeFrames = 0u;
     mPrevViewProjValid = false;
     if (width && height && mpResources) createScreenBuffer();
@@ -461,8 +467,8 @@ void SSPM::updateSurfaceResources()
             mpScreenGiDirFlux     = mpResources->createBuffer(size_t(giDim.x) * giDim.y * 16u);
             mpScreenGiSecFlux     = mpResources->createBuffer(size_t(giDim.x) * giDim.y * 12u);
             mpScreenGiSecDirFlux  = mpResources->createBuffer(size_t(giDim.x) * giDim.y * 16u);
-            mpSheetGiFlux         = mpResources->createBuffer(48u * 4096u * 12u);
-            mpSheetGiIrrad        = mpResources->createStructuredBuffer(16u, 48u * 4096u);
+            mpSheetGiFlux         = mpResources->createBuffer(64u * 4096u * 12u);
+            mpSheetGiIrrad        = mpResources->createStructuredBuffer(16u, 64u * 4096u);
         }
         if (!mpPhotonEmitters)
         {
@@ -472,7 +478,7 @@ void SSPM::updateSurfaceResources()
             mpFineBrickHash      = mpResources->createBuffer(262144u * 16u);
             mpVoxelHash          = mpResources->createBuffer(1048576u * 8u);
             mpClusterKeys        = mpResources->createBuffer(1048576u * 4u);
-            mpClusterData        = mpResources->createBuffer(1048576u * 4u);
+            mpClusterData        = mpResources->createBuffer(1048576u * 16u);
             mpClusterReps        = mpResources->createStructuredBuffer(8u, 1048576u * 3u);
             mpBakedClusters      = mpResources->createStructuredBuffer(32u, 1048576u);
             mpCoarseL7Slots      = mpResources->createStructuredBuffer(4u, 1024u);
@@ -509,16 +515,37 @@ void SSPM::updateSurfaceResources()
     const bool useShortStabilize = mSettings.gameMode && mSettings.pureScreenGI && mSettings.temporalReuse;
     if (useShortStabilize)
     {
-        if (any(size != mStabilizeDim) || !mpStabilizeInput || !mpStabilizeHist[0])
+        const bool dimChanged = any(size != mStabilizeDim);
+        if (dimChanged || !mpStabilizeInput || !mpStabilizeHist[0])
         {
             mStabilizeDim = size;
             mStabilizeHistoryValid = false;
+            mReflHistoryValid = false;
             mStaticStabilizeFrames = 0u;
             auto device = mpResources->getDevice();
             const auto texFlags = ResourceBindFlags::ShaderResource | ResourceBindFlags::UnorderedAccess;
             mpStabilizeInput = device->createTexture2D(size.x, size.y, ResourceFormat::RGBA16Float, 1, 1, nullptr, texFlags);
             for (uint32_t i = 0u; i < 2u; ++i)
                 mpStabilizeHist[i] = device->createTexture2D(size.x, size.y, ResourceFormat::RGBA16Float, 1, 1, nullptr, texFlags);
+            mpReflHist[0].reset();
+            mpReflHist[1].reset();
+        }
+        if (mSettings.fresnelReflection)
+        {
+            if (!mpReflHist[0] || !mpReflHist[1])
+            {
+                mReflHistoryValid = false;
+                auto device = mpResources->getDevice();
+                const auto texFlags = ResourceBindFlags::ShaderResource | ResourceBindFlags::UnorderedAccess;
+                for (uint32_t i = 0u; i < 2u; ++i)
+                    mpReflHist[i] = device->createTexture2D(size.x, size.y, ResourceFormat::RGBA16Float, 1, 1, nullptr, texFlags);
+            }
+        }
+        else
+        {
+            mpReflHist[0].reset();
+            mpReflHist[1].reset();
+            mReflHistoryValid = false;
         }
     }
     else
@@ -526,8 +553,11 @@ void SSPM::updateSurfaceResources()
         mpStabilizeInput.reset();
         mpStabilizeHist[0].reset();
         mpStabilizeHist[1].reset();
+        mpReflHist[0].reset();
+        mpReflHist[1].reset();
         mStabilizeDim = {0, 0};
         mStabilizeHistoryValid = false;
+        mReflHistoryValid = false;
         mStaticStabilizeFrames = 0u;
     }
     const size_t boundaryBytes=mSettings.gameMode && mSettings.splitEstimate && mSettings.densityMode==2u ? size_t(size.x)*size.y*12u : 12u;
@@ -1055,6 +1085,7 @@ void SSPM::createPrograms()
     densityDefines.add("HRENDER_SSLPM_CAUSTIC", sslpmCaustic ? "1" : "0");
     densityDefines.add("HRENDER_PURE_SCREEN_GI", pureScreenGi ? "1" : "0");
     densityDefines.add("HRENDER_FRESNEL_REFLECTION", (mSettings.gameMode && mSettings.fresnelReflection) ? "1" : "0");
+    densityDefines.add("HRENDER_REFL_TEMPORAL", (mSettings.gameMode && mSettings.fresnelReflection && pureScreenGi && mSettings.temporalReuse) ? "1" : "0");
     densityDefines.add("HRENDER_DECOUPLED_DIRECT", (mSettings.gameMode && mSettings.decoupledDirect) ? "1" : "0");
     mpShortStabilize.reset();
     if (mSettings.gameMode && pureScreenGi && mSettings.temporalReuse)
@@ -2656,8 +2687,8 @@ void SSPM::resolvePureScreenGI(RenderContext* context)
     const float3 gridOrigin = sceneCenter - 0.5f * float3(1024.f, 256.f, 1024.f) * gridH0;
     const float4x4 vp = mpResources->getFrameState().viewProjection;
     const float4x4 prevVp = camData.prevViewProjMatNoJitter;
-    const bool giTemporalEnable = mSettings.temporalReuse && !mLastDeterministicDirect;
-    const bool giStaticLock = giTemporalEnable && mGiHistoryValid && !mCameraMovedThisFrame && !mSceneDynamicThisFrame && (mStaticStabilizeFrames > 6u);
+    const bool giTemporalEnable = mSettings.temporalReuse && mSettings.enableGlobal;
+    const bool giStaticLock = giTemporalEnable && mGiHistoryValid && !mCameraMovedThisFrame && !mSceneDynamicThisFrame && !mHasMeshDeformThisFrame && (mStaticStabilizeFrames > 6u);
 
     if (!mLatticeCamValid || length(camData.posW - mLatticeCamAnchor) > 8.0f)
     {
@@ -2684,10 +2715,11 @@ void SSPM::resolvePureScreenGI(RenderContext* context)
         cb["gSceneCenter"] = sceneCenter;
         cb["gHasRefl"] = mSettings.fresnelReflection ? 1u : 0u;
         cb["gRandomSeed"] = mSettings.randomSeed;
-        cb["gGiHistoryValid"] = (mGiHistoryValid && mpResources->getFrameState().historyValid) ? 1u : 0u;
+        cb["gGiHistoryValid"] = mGiHistoryValid ? 1u : 0u;
         cb["gGiStaticLock"] = giStaticLock ? 1u : 0u;
         cb["gGiSceneDynamic"] = mSceneDynamicThisFrame ? 1u : 0u;
         cb["gGiTemporalEnable"] = giTemporalEnable ? 1u : 0u;
+        cb["gGiHasMeshDeform"] = mHasMeshDeformThisFrame ? 1u : 0u;
     };
 
     // 1. Bin current-frame forward photon bounce vertices into 7-level 3D Emitter Tree & pre-bake 32B clusters
@@ -2858,6 +2890,7 @@ void SSPM::resolvePureScreenGI(RenderContext* context)
         const uint32_t giCurr = mGiPing;
         auto vt = mpPureGiTemporal->getRootVar();
         bindGiCB(vt);
+        vt["gMVec"]                   = mpResources->getTexture("gMVec");
         vt["gScreenGiPosArea"]        = mpScreenGiPosArea;
         vt["gScreenGiNormInst"]       = mpScreenGiNormInst;
         vt["gScreenGiSecPosArea"]     = mpScreenGiSecPosArea;
@@ -3189,7 +3222,7 @@ void SSPM::evaluateDirectLighting(RenderContext* context, bool sceneDynamic, boo
             auto finalStochDi = mpDiStochPong;
             if (mpDirectTemporalStoch && mpDiStochHist[0] && mpDiStochHist[1])
             {
-                const bool stochTemporalOk = diTemporalValid && mSettings.temporalReuse && mpResources->getFrameState().historyValid;
+                const bool stochTemporalOk = diTemporalValid && mSettings.temporalReuse;
                 auto vt = mpDirectTemporalStoch->getRootVar();
                 auto tcb = vt["DirectLightingCB"];
                 tcb["gScreenDim"]       = size;
@@ -3198,6 +3231,7 @@ void SSPM::evaluateDirectLighting(RenderContext* context, bool sceneDynamic, boo
                 tcb["gTemporalValid"]   = stochTemporalOk ? 1u : 0u;
                 tcb["gSceneDynamic"]    = sceneDynamic ? 1u : 0u;
                 tcb["gPixelWorldScale"] = pixelWorldScale;
+                tcb["gViewProj"]        = mpResources->getFrameState().viewProjection;
                 tcb["gPrevViewProj"]    = camData.prevViewProjMatNoJitter;
                 tcb["gCameraPos"]       = camData.posW;
                 vt["gStochDiIn"]        = mpDiStochPong;
@@ -3306,6 +3340,11 @@ void SSPM::postProcess(RenderContext* context)
         var["gPureIndirect"] = mpResources->getTexture("sspmPureIndirect");
     if (mSettings.gameMode && mSettings.decoupledDirect)
         var["gDirectRadiance"] = mpResources->getTexture("sspmDirectRadiance");
+    const bool runShortStabilize = mSettings.gameMode && mSettings.pureScreenGI && mSettings.temporalReuse &&
+                                   mpShortStabilize != nullptr && mpStabilizeInput != nullptr && mpStabilizeHist[0] != nullptr;
+    const bool runReflTemporal = mSettings.gameMode && mSettings.fresnelReflection && runShortStabilize &&
+                                 mpReflHist[0] != nullptr && mpReflHist[1] != nullptr;
+    var["PerFrame"]["gHasMeshDeform"] = mHasMeshDeformThisFrame ? 1u : 0u;
     if (mSettings.gameMode && mSettings.fresnelReflection)
     {
         var["gReflPosW"] = mpResources->getTexture("sspmReflPosW");
@@ -3318,19 +3357,45 @@ void SSPM::postProcess(RenderContext* context)
             var["gReflCaustic"] = mpResources->getTexture("sspmReflCaustic");
         if (mSettings.decoupledDirect)
             var["gReflDirectIrrad"] = mpResources->getTexture("sspmReflDirectIrrad");
+        if (runReflTemporal)
+        {
+            mReflPing ^= 1u;
+            const uint32_t rPrev = mReflPing ^ 1u;
+            const uint32_t rCurr = mReflPing;
+            var["PerFrame"]["gReflTemporalActive"] = 1u;
+            var["PerFrame"]["gReflHistoryValid"] = mReflHistoryValid ? 1u : 0u;
+            var["gMVec"] = mpResources->getTexture("gMVec");
+            var["gReflHistIn"] = mpReflHist[rPrev];
+            var["gReflHistOut"] = mpReflHist[rCurr];
+        }
+        else
+        {
+            var["PerFrame"]["gReflTemporalActive"] = 0u;
+            var["PerFrame"]["gReflHistoryValid"] = 0u;
+            mReflHistoryValid = false;
+        }
     }
-    const bool runShortStabilize = mSettings.gameMode && mSettings.pureScreenGI && mSettings.temporalReuse &&
-                                   mpShortStabilize != nullptr && mpStabilizeInput != nullptr && mpStabilizeHist[0] != nullptr;
+    else
+    {
+        var["PerFrame"]["gReflTemporalActive"] = 0u;
+        var["PerFrame"]["gReflHistoryValid"] = 0u;
+        mReflHistoryValid = false;
+    }
     const bool writeLegacyOutputs = !skipLegacyPostDensity || mSettings.useBilateralFilter || !runShortStabilize;
     var["PerFrame"]["gWeightedCamera"] = uint32_t(mSettings.weightedCamera);
     var["PerFrame"]["gWriteStabilizeGuide"] = uint32_t(runShortStabilize);
     var["PerFrame"]["gWriteLegacyOutputs"] = uint32_t(writeLegacyOutputs);
     var["finalOutput"] = runShortStabilize ? mpStabilizeInput : mpResources->getTexture("finalOutput");
     mpPost->execute(context, uint3(mpResources->getScreenSize(), 1));
+    if (runReflTemporal)
+    {
+        context->uavBarrier(mpReflHist[mReflPing].get());
+        mReflHistoryValid = true;
+    }
     if (runShortStabilize)
     {
         context->uavBarrier(mpStabilizeInput.get());
-        if (mCameraMovedThisFrame || mSceneDynamicThisFrame || !mStabilizeHistoryValid)
+        if (mCameraMovedThisFrame || mSceneDynamicThisFrame || mHasMeshDeformThisFrame || !mStabilizeHistoryValid)
             mStaticStabilizeFrames = 0u;
         else if (mStaticStabilizeFrames < 100u)
             ++mStaticStabilizeFrames;
@@ -3339,16 +3404,19 @@ void SSPM::postProcess(RenderContext* context)
         const uint32_t sPrev = mStabilizePing ^ 1u;
         const uint32_t sCurr = mStabilizePing;
         const auto size = mpResources->getScreenSize();
+        const bool hasStochasticPhotons = mSettings.enableGlobal || mSettings.enableCaustic;
         auto sv = mpShortStabilize->getRootVar();
         auto scb = sv["ShortStabilizeCB"];
         scb["gScreenDim"] = size;
         scb["gHistoryValid"] = mStabilizeHistoryValid ? 1u : 0u;
-        scb["gActive"] = mLastDeterministicDirect ? 0u : 1u;
-        scb["gStaticLock"] = (!mCameraMovedThisFrame && !mSceneDynamicThisFrame && mStaticStabilizeFrames > 5u) ? 1u : 0u;
+        scb["gActive"] = (!mLastDeterministicDirect || hasStochasticPhotons) ? 1u : 0u;
+        scb["gStaticLock"] = (!mCameraMovedThisFrame && !mSceneDynamicThisFrame && !mHasMeshDeformThisFrame && mStaticStabilizeFrames > 5u) ? 1u : 0u;
         scb["gMaxWindow"] = 5.0f;
         scb["gCameraJitter"] = mpResources->getCameraJitter();
         scb["gMotionJitter"] = mpResources->isMotionJitterActive() ? 1u : 0u;
+        scb["gHasMeshDeform"] = mHasMeshDeformThisFrame ? 1u : 0u;
         scb["gPrevViewProj"] = mpScene->getCamera() ? mpScene->getCamera()->getData().prevViewProjMatNoJitter : mpResources->getFrameState().viewProjection;
+        scb["gViewProj"] = mpResources->getFrameState().viewProjection;
         sv["gCurrIn"] = mpStabilizeInput;
         sv["gMVec"] = mpResources->getTexture("gMVec");
         sv["gPosW"] = mpResources->getTexture("gPosW");
@@ -3427,17 +3495,19 @@ void SSPM::execute(RenderContext* context)
     }
     mPrevViewProj = curVp;
     mPrevViewProjValid = true;
-    const auto globalDynamicFlags = IScene::UpdateFlags::MaterialsChanged | IScene::UpdateFlags::GeometryChanged |
-        IScene::UpdateFlags::MeshesChanged | IScene::UpdateFlags::DisplacementChanged |
+    const auto structuralDynamicFlags = IScene::UpdateFlags::MaterialsChanged | IScene::UpdateFlags::GeometryChanged |
         IScene::UpdateFlags::LightIntensityChanged | IScene::UpdateFlags::LightPropertiesChanged |
         IScene::UpdateFlags::LightCountChanged | IScene::UpdateFlags::EmissiveMaterialsChanged |
         IScene::UpdateFlags::EnvMapChanged | IScene::UpdateFlags::RenderSettingsChanged;
+    const bool hasMeshDeform = is_set(updates, IScene::UpdateFlags::MeshesChanged | IScene::UpdateFlags::DisplacementChanged);
+    mHasMeshDeformThisFrame = hasMeshDeform;
     const bool hasAnyMotionUpdate = is_set(updates, kReceiverGeometryChanges | IScene::UpdateFlags::LightsMoved | IScene::UpdateFlags::LightCollectionChanged);
-    if (is_set(updates, globalDynamicFlags) || hasAnyMotionUpdate)
+    if (is_set(updates, structuralDynamicFlags) || hasMeshDeform || hasAnyMotionUpdate)
         mGuideHistoryValid = false;
-    // In generalPbrGI mode, localized node/prop animations (GeometryMoved / LightsMoved) are tracked per-pixel via
-    // sspmTerminalSurface[px].y bit 30 (0x40000000u), keeping full temporal accumulation and world-coherent dielectric sampling on static geometry.
-    const bool sceneDynamic = is_set(updates, globalDynamicFlags) ||
+    // In generalPbrGI + pureScreenGI mode, localized node/prop animations (GeometryMoved / LightsMoved) and dynamic water/mesh deformations
+    // (MeshesChanged / DisplacementChanged) preserve temporal GI/DI accumulation on static walls while clamping dynamic/refracted history responsively.
+    const bool sceneDynamic = is_set(updates, structuralDynamicFlags) ||
+        (!(mSettings.gameMode && mSettings.generalPbrGI && mSettings.pureScreenGI) && hasMeshDeform) ||
         (!(mSettings.gameMode && mSettings.generalPbrGI) && hasAnyMotionUpdate);
     const bool cameraMoved = vpChanged || is_set(updates, IScene::UpdateFlags::CameraMoved | IScene::UpdateFlags::CameraSwitched);
     mCameraMovedThisFrame = cameraMoved;
@@ -3491,7 +3561,7 @@ void SSPM::execute(RenderContext* context)
         const bool curEnv = mpScene->useEnvLight() && mpScene->getEnvMap() != nullptr;
         if (curEnv != mGenerateEnvActive) mSceneProgramsDirty = true;
     }
-    if (mProgramsDirty || mSceneProgramsDirty) { createPrograms(); mDiHistoryValid = false; mGiHistoryValid = false; mStabilizeHistoryValid = false; refresh(); }
+    if (mProgramsDirty || mSceneProgramsDirty) { createPrograms(); mDiHistoryValid = false; mGiHistoryValid = false; mStabilizeHistoryValid = false; mReflHistoryValid = false; refresh(); }
     const bool skipLegacyDensity = canSkipLegacyScreenDensity();
     if (mSettings.profile) mTimers[6]->begin();
     if (mSettings.gameMode && mSettings.pureScreenGI && mpCausticScanline)
@@ -3956,6 +4026,8 @@ void SSPM::resetEpisodeState(bool clearTimings)
     mDiHistoryValid = false;
     mGiHistoryValid = false;
     mStabilizeHistoryValid = false;
+    mReflHistoryValid = false;
+    mHasMeshDeformThisFrame = false;
     mPrevViewProjValid = false;
     mGuideHistoryValid = false;
     mPhotonPrefixReady = false;

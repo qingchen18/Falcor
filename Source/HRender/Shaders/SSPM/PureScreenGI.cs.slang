@@ -60,6 +60,7 @@ cbuffer PureGiCB
     uint     gGiStaticLock;
     uint     gGiSceneDynamic;
     uint     gGiTemporalEnable;
+    uint     gGiHasMeshDeform;
 };
 
 // Receiver & Terminal inputs
@@ -75,6 +76,7 @@ Texture2D<float4> gCameraPath;
 Texture2D<float4> gShadingNorm;
 Texture2D<float4> gViewWorld;
 Texture2D<float4> gCompactMat;
+Texture2D<float2> gMVec;
 
 #if HRENDER_FRESNEL_REFLECTION
 Texture2D<float4>   gReflPos;
@@ -282,6 +284,15 @@ void clusterAtomicAddWeight(uint byteOffset, float val)
 #endif
 }
 
+void clusterAtomicAddData4(uint clusterSlot, float3 rgbVal, float specLumVal)
+{
+    uint baseAddr = clusterSlot * 16u;
+    clusterAtomicAddWeight(baseAddr + 0u,  rgbVal.x);
+    clusterAtomicAddWeight(baseAddr + 4u,  rgbVal.y);
+    clusterAtomicAddWeight(baseAddr + 8u,  rgbVal.z);
+    clusterAtomicAddWeight(baseAddr + 12u, specLumVal);
+}
+
 void clusterAtomicMaxRep64(uint repSlot, uint64_t val)
 {
     if (val == uint64_t(0)) return;
@@ -370,7 +381,7 @@ void binInsertVoxelAndBrick(uint level, uint3 c, uint faceBit, uint cSlot)
     }
 }
 
-bool binAccumulateCluster(uint level, uint3 c, uint face, float yScaled, uint64_t rep0, uint64_t rep1, uint64_t rep2, out uint cSlotOut)
+bool binAccumulateCluster(uint level, uint3 c, uint face, float3 rgbScaled, float specLumScaled, uint64_t rep0, uint64_t rep1, uint64_t rep2, out uint cSlotOut)
 {
     cSlotOut = 0xFFFFFFFFu;
     uint cKey = emitterPackClusterKey(c, face);
@@ -409,12 +420,28 @@ bool binAccumulateCluster(uint level, uint3 c, uint face, float yScaled, uint64_
         return false;
     cSlotOut = cSlot;
 
-    clusterAtomicAddWeight(cSlot * 4u, yScaled);
+    clusterAtomicAddData4(cSlot, rgbScaled, specLumScaled);
     uint repBase = cSlot * 3u;
     clusterAtomicMaxRep64(repBase + 0u, rep0);
     clusterAtomicMaxRep64(repBase + 1u, rep1);
     clusterAtomicMaxRep64(repBase + 2u, rep2);
     return true;
+}
+
+// Lipschitz C0-continuous, warp-order-invariant 3D tent-wave uniform draw for Gumbel representative selection:
+// varies smoothly under sub-millimeter wave refraction shifts instead of scrambling on raw IEEE-754 mantissa bits.
+float computeContinuousRepUniform(float3 relVoxel, uint repIdx, uint faceSalt)
+{
+    static const float3 kRepFreq[3] = {
+        float3(1.32471795f, 0.99632147f, 1.75487766f),
+        float3(1.61803399f, 1.41421356f, 0.86602540f),
+        float3(0.88320351f, 1.73205081f, 1.22074408f)
+    };
+    uint h = emitterHash32(faceSalt ^ (repIdx * 0x9e3779b9u));
+    float3 sg = float3(((h & 1u) != 0u) ? 1.f : -1.f, ((h & 2u) != 0u) ? 1.f : -1.f, ((h & 4u) != 0u) ? 1.f : -1.f);
+    float phase0 = (float(h >> 8u) + 0.5f) * (1.f / 16777216.f);
+    float s = frac(dot(relVoxel, kRepFreq[repIdx] * sg) + phase0);
+    return clamp(1.f - abs(2.f * s - 1.f), 1e-4f, 0.9999f);
 }
 
 [numthreads(256, 1, 1)]
@@ -432,45 +459,53 @@ void csBinPhotonEmitters(uint3 id : SV_DispatchThreadID)
     float3 psiSpec  = emitterUnpackRgb9e5(ev.specPowerRgb9e5);
     float3 psiTrans = emitterUnpackRgb9e5(ev.transPowerRgb9e5);
 
-    float yFrontRaw = pureGiLum(psiDiff + psiSpec * M_1_PI);
+    float3 frontRgbRaw = psiDiff + psiSpec * M_1_PI;
+    float yFrontRaw = pureGiLum(frontRgbRaw);
+    float ySpecRaw  = pureGiLum(psiSpec * M_1_PI);
     float yBackRaw  = pureGiLum(psiTrans);
     bool hasFront = (yFrontRaw > 1e-9f && isfinite(yFrontRaw));
     bool hasBack  = (yBackRaw  > 1e-9f && isfinite(yBackRaw));
     if (!hasFront && !hasBack)
         return;
 
-    uint geomSeed = emitterHash32(asuint(ev.posW.x) ^ emitterHash32(asuint(ev.posW.y) ^ emitterHash32(asuint(ev.posW.z) ^ ev.packedGeoN ^ gRandomSeed)));
+    float3 rel = (ev.posW - gGridOrigin) / max(gGridH0, 1e-5f);
+    int3 c0 = int3(floor(rel));
+    if (any(c0 < 0) || c0.x >= 1024 || c0.y >= 256 || c0.z >= 1024)
+        return;
+
+    uint faceFront = emitterNormalOctant(geoN);
+    uint faceBack  = faceFront ^ 1u;
+
+    int3 qTie = int3(round(rel * 4.f));
+    uint tieSeed = emitterHash32(uint(qTie.x) ^ emitterHash32(uint(qTie.y) ^ emitterHash32(uint(qTie.z) ^ faceFront ^ gRandomSeed)));
+
     uint64_t repF0 = uint64_t(0), repF1 = uint64_t(0), repF2 = uint64_t(0);
     if (hasFront)
     {
-        float u0 = emitterHashToUnitOpen(geomSeed ^ 0x68bc21ebu);
-        float u1 = emitterHashToUnitOpen(geomSeed ^ 0x02e5be93u);
-        float u2 = emitterHashToUnitOpen(geomSeed ^ 0x967a889bu);
-        repF0 = emitterPackGumbelRep64(yFrontRaw / max(-log(u0), 1e-6f), geomSeed ^ 0x13579bdfu, id.x);
-        repF1 = emitterPackGumbelRep64(yFrontRaw / max(-log(u1), 1e-6f), geomSeed ^ 0x2468ace1u, id.x);
-        repF2 = emitterPackGumbelRep64(yFrontRaw / max(-log(u2), 1e-6f), geomSeed ^ 0x369cf258u, id.x);
+        uint saltF = gRandomSeed ^ (faceFront * 0x85ebca6bu) ^ 0x68bc21ebu;
+        float u0 = computeContinuousRepUniform(rel, 0u, saltF);
+        float u1 = computeContinuousRepUniform(rel, 1u, saltF);
+        float u2 = computeContinuousRepUniform(rel, 2u, saltF);
+        repF0 = emitterPackGumbelRep64(yFrontRaw / max(-log(u0), 1e-6f), tieSeed ^ 0x13579bdfu, id.x);
+        repF1 = emitterPackGumbelRep64(yFrontRaw / max(-log(u1), 1e-6f), tieSeed ^ 0x2468ace1u, id.x);
+        repF2 = emitterPackGumbelRep64(yFrontRaw / max(-log(u2), 1e-6f), tieSeed ^ 0x369cf258u, id.x);
     }
 
     uint64_t repB0 = uint64_t(0), repB1 = uint64_t(0), repB2 = uint64_t(0);
     if (hasBack)
     {
-        float u0 = emitterHashToUnitOpen(geomSeed ^ 0xa511e9b3u);
-        float u1 = emitterHashToUnitOpen(geomSeed ^ 0x63d83595u);
-        float u2 = emitterHashToUnitOpen(geomSeed ^ 0xb5297a4du);
-        repB0 = emitterPackGumbelRep64(yBackRaw / max(-log(u0), 1e-6f), geomSeed ^ 0x97531fdcu, id.x);
-        repB1 = emitterPackGumbelRep64(yBackRaw / max(-log(u1), 1e-6f), geomSeed ^ 0x86420ecbu, id.x);
-        repB2 = emitterPackGumbelRep64(yBackRaw / max(-log(u2), 1e-6f), geomSeed ^ 0x7531fdb9u, id.x);
+        uint saltB = gRandomSeed ^ (faceBack * 0x85ebca6bu) ^ 0xa511e9b3u;
+        float u0 = computeContinuousRepUniform(rel, 0u, saltB);
+        float u1 = computeContinuousRepUniform(rel, 1u, saltB);
+        float u2 = computeContinuousRepUniform(rel, 2u, saltB);
+        repB0 = emitterPackGumbelRep64(yBackRaw / max(-log(u0), 1e-6f), tieSeed ^ 0x97531fdcu, id.x);
+        repB1 = emitterPackGumbelRep64(yBackRaw / max(-log(u1), 1e-6f), tieSeed ^ 0x86420ecbu, id.x);
+        repB2 = emitterPackGumbelRep64(yBackRaw / max(-log(u2), 1e-6f), tieSeed ^ 0x7531fdb9u, id.x);
     }
 
-    uint faceFront = emitterNormalOctant(geoN);
-    uint faceBack  = faceFront ^ 1u;
-    float yFrontScaled = yFrontRaw * overflowScale;
-    float yBackScaled  = yBackRaw  * overflowScale;
-
-    float3 rel = (ev.posW - gGridOrigin) / max(gGridH0, 1e-5f);
-    int3 c0 = int3(floor(rel));
-    if (any(c0 < 0) || c0.x >= 1024 || c0.y >= 256 || c0.z >= 1024)
-        return;
+    float3 rgbFrontScaled = frontRgbRaw * overflowScale;
+    float  specLumScaled  = ySpecRaw * overflowScale;
+    float3 rgbBackScaled  = psiTrans * overflowScale;
 
     // Insert ONLY at finest level L = 0 (with lossless overflow fallback to L = 1);
     // coarser levels L = 1..7 are reduced bottom-up by csMipPhotonClusters (zero coarse L2 atomic contention).
@@ -478,17 +513,17 @@ void csBinPhotonEmitters(uint3 id : SV_DispatchThreadID)
     if (hasFront)
     {
         uint cSlotF;
-        if (binAccumulateCluster(0u, c, faceFront, yFrontScaled, repF0, repF1, repF2, cSlotF))
+        if (binAccumulateCluster(0u, c, faceFront, rgbFrontScaled, specLumScaled, repF0, repF1, repF2, cSlotF))
             binInsertVoxelAndBrick(0u, c, 1u << faceFront, cSlotF);
-        else if (binAccumulateCluster(1u, c >> 1u, faceFront, yFrontScaled, repF0, repF1, repF2, cSlotF))
+        else if (binAccumulateCluster(1u, c >> 1u, faceFront, rgbFrontScaled, specLumScaled, repF0, repF1, repF2, cSlotF))
             binInsertVoxelAndBrick(1u, c >> 1u, 1u << faceFront, cSlotF);
     }
     if (hasBack)
     {
         uint cSlotB;
-        if (binAccumulateCluster(0u, c, faceBack, yBackScaled, repB0, repB1, repB2, cSlotB))
+        if (binAccumulateCluster(0u, c, faceBack, rgbBackScaled, 0.f, repB0, repB1, repB2, cSlotB))
             binInsertVoxelAndBrick(0u, c, 1u << faceBack, cSlotB);
-        else if (binAccumulateCluster(1u, c >> 1u, faceBack, yBackScaled, repB0, repB1, repB2, cSlotB))
+        else if (binAccumulateCluster(1u, c >> 1u, faceBack, rgbBackScaled, 0.f, repB0, repB1, repB2, cSlotB))
             binInsertVoxelAndBrick(1u, c >> 1u, 1u << faceBack, cSlotB);
     }
 }
@@ -507,7 +542,8 @@ void csMipPhotonClusters(uint3 id : SV_DispatchThreadID, uint groupIdx : SV_Grou
             uint slot7 = kDenseL7ClusterBase + groupIdx + k * 256u;
             if (gClusterKeysOut.Load(slot7 * 4u) != 0u)
             {
-                float w7 = asfloat(gClusterDataOut.Load(slot7 * 4u));
+                float3 rgb7 = asfloat(gClusterDataOut.Load3(slot7 * 16u));
+                float w7 = pureGiLum(rgb7);
                 if (w7 > 0.f && isfinite(w7))
                     localSum += w7;
             }
@@ -521,7 +557,7 @@ void csMipPhotonClusters(uint3 id : SV_DispatchThreadID, uint groupIdx : SV_Grou
             GroupMemoryBarrierWithGroupSync();
         }
         if (groupIdx == 0u)
-            gClusterDataOut.Store(kValidClusterSlotLimit * 4u, asuint(gsScenePowSum[0]));
+            gClusterDataOut.Store(kValidClusterSlotLimit * 16u, asuint(gsScenePowSum[0]));
         return;
     }
 
@@ -534,10 +570,11 @@ void csMipPhotonClusters(uint3 id : SV_DispatchThreadID, uint groupIdx : SV_Grou
     if (cKey == 0u)
         return;
 
-    float sumWeight = asfloat(gClusterDataOut.Load(srcSlot * 4u));
+    float4 sumData = asfloat(gClusterDataOut.Load4(srcSlot * 16u));
+    float sumWeight = pureGiLum(sumData.rgb);
     uint repBase = srcSlot * 3u;
     uint64_t rep0 = gClusterRepsOut[repBase + 0u];
-    if (!(sumWeight > 1e-12f) || !isfinite(sumWeight) || rep0 == uint64_t(0))
+    if (!(sumWeight > 1e-12f) || !all(isfinite(sumData)) || rep0 == uint64_t(0))
         return;
     uint64_t rep1 = gClusterRepsOut[repBase + 1u];
     uint64_t rep2 = gClusterRepsOut[repBase + 2u];
@@ -550,7 +587,7 @@ void csMipPhotonClusters(uint3 id : SV_DispatchThreadID, uint groupIdx : SV_Grou
     uint dstLevel = srcLevel + 1u;
     uint3 cParent = uint3(cx, cy, cz) >> 1u;
     uint cSlotParent;
-    if (binAccumulateCluster(dstLevel, cParent, face, sumWeight, rep0, rep1, rep2, cSlotParent))
+    if (binAccumulateCluster(dstLevel, cParent, face, max(0.f, sumData.rgb), max(0.f, sumData.w), rep0, rep1, rep2, cSlotParent))
         binInsertVoxelAndBrick(dstLevel, cParent, 1u << face, cSlotParent);
 }
 
@@ -559,11 +596,9 @@ void csMipPhotonClusters(uint3 id : SV_DispatchThreadID, uint groupIdx : SV_Grou
 //          + Linearly Compact Global L=7 Coarse Cluster Slot List
 // ============================================================================
 
-void loadRepSurfaceAndAccumulate(
-    uint vplIdx, float share, uint clusterFace, float sumWeight,
-    float3 invSpan, out uint2 packedPosNormOut,
-    inout float3 accDiff, inout float3 accSpecOverPi,
-    out bool isBackOut, out uint packedReflRoughOut)
+void loadRepSurfaceGeometry(
+    uint vplIdx, uint clusterFace, float3 invSpan,
+    out uint2 packedPosNormOut, out bool isBackOut, out uint packedReflRoughOut)
 {
     PhotonEmitterVertex ev = gPhotonEmittersIn[vplIdx];
     float3 gN = emitterUnpackOctNorm16(ev.packedGeoN);
@@ -571,26 +606,6 @@ void loadRepSurfaceAndAccumulate(
     float3 outN = isBackOut ? (-gN) : gN;
     packedPosNormOut = emitterPackGridPosNorm(ev.posW, outN, gGridOrigin, invSpan);
     packedReflRoughOut = isBackOut ? 0u : ev.packedReflRough;
-
-    if (isBackOut)
-    {
-        float3 psiTrans = emitterUnpackRgb9e5(ev.transPowerRgb9e5);
-        float yRaw = pureGiLum(psiTrans);
-        if (yRaw > 1e-12f)
-            accDiff += psiTrans * (share * (sumWeight / yRaw));
-    }
-    else
-    {
-        float3 psiDiff = emitterUnpackRgb9e5(ev.diffPowerRgb9e5);
-        float3 psiSpecOverPi = emitterUnpackRgb9e5(ev.specPowerRgb9e5) * M_1_PI;
-        float yRaw = pureGiLum(psiDiff + psiSpecOverPi);
-        if (yRaw > 1e-12f)
-        {
-            float scale = share * (sumWeight / yRaw);
-            accDiff += psiDiff * scale;
-            accSpecOverPi += psiSpecOverPi * scale;
-        }
-    }
 }
 
 [numthreads(256, 1, 1)]
@@ -603,7 +618,16 @@ void csBakeClusters(uint3 id : SV_DispatchThreadID)
     if (cKey == 0u)
         return;
 
-    float sumWeight = asfloat(gClusterDataIn.Load(id.x * 4u));
+    float4 sumData = asfloat(gClusterDataIn.Load4(id.x * 16u));
+    if (!all(isfinite(sumData)))
+    {
+        BakedCluster emptyBc = {};
+        gBakedClustersOut[id.x] = emptyBc;
+        return;
+    }
+    float3 accTotal = max(0.f, sumData.rgb);
+    float specLum = max(0.f, sumData.w);
+    float sumWeight = pureGiLum(accTotal);
     if (!(sumWeight > 1e-12f) || !isfinite(sumWeight))
     {
         BakedCluster emptyBc = {};
@@ -627,7 +651,7 @@ void csBakeClusters(uint3 id : SV_DispatchThreadID)
             1.f / 12288.f,
             1.f / 4096.f
         };
-        float sceneTotalLum = asfloat(gClusterDataIn.Load(kValidClusterSlotLimit * 4u));
+        float sceneTotalLum = asfloat(gClusterDataIn.Load(kValidClusterSlotLimit * 16u));
         float rrThresh = (sceneTotalLum > 1e-9f && isfinite(sceneTotalLum)) ? (sceneTotalLum * kRelRrScale[slotLevel]) : 0.f;
         if (rrThresh > 1e-11f && sumWeight < rrThresh)
         {
@@ -638,6 +662,9 @@ void csBakeClusters(uint3 id : SV_DispatchThreadID)
                 gBakedClustersOut[id.x] = emptyBc;
                 return;
             }
+            float rrBoost = rrThresh / sumWeight;
+            accTotal *= rrBoost;
+            specLum  *= rrBoost;
             sumWeight = rrThresh;
         }
     }
@@ -659,44 +686,19 @@ void csBakeClusters(uint3 id : SV_DispatchThreadID)
     uint idx2 = (r2 != uint64_t(0)) ? (uint(r2) & 0x1FFFFFu) : idx0;
 
     float3 invSpan = pureGiInvGridSpan();
-    float3 accDiff = 0.f, accSpecOverPi = 0.f;
     uint2 pn0 = 0u, pn1 = 0u, pn2 = 0u;
     bool back0 = false, dummyBack = false;
     uint reflRough0 = 0u, dummyRefl = 0u;
 
-    loadRepSurfaceAndAccumulate(idx0, 1.f / 3.f, clusterFace, sumWeight, invSpan, pn0, accDiff, accSpecOverPi, back0, reflRough0);
-    if (idx1 == idx0)
-    {
-        pn1 = pn0;
-        // Double idx0's contribution instead of re-fetching global memory
-        accDiff *= 2.f;
-        accSpecOverPi *= 2.f;
-    }
-    else
-    {
-        loadRepSurfaceAndAccumulate(idx1, 1.f / 3.f, clusterFace, sumWeight, invSpan, pn1, accDiff, accSpecOverPi, dummyBack, dummyRefl);
-    }
+    loadRepSurfaceGeometry(idx0, clusterFace, invSpan, pn0, back0, reflRough0);
+    if (idx1 == idx0) pn1 = pn0;
+    else loadRepSurfaceGeometry(idx1, clusterFace, invSpan, pn1, dummyBack, dummyRefl);
 
-    if (idx2 == idx0)
-    {
-        pn2 = pn0;
-        // Add one more 1/3 share of idx0
-        bool bTmp; uint rTmp; uint2 pnTmp;
-        loadRepSurfaceAndAccumulate(idx0, 1.f / 3.f, clusterFace, sumWeight, invSpan, pnTmp, accDiff, accSpecOverPi, bTmp, rTmp);
-    }
-    else if (idx2 == idx1)
-    {
-        pn2 = pn1;
-        bool bTmp; uint rTmp; uint2 pnTmp;
-        loadRepSurfaceAndAccumulate(idx1, 1.f / 3.f, clusterFace, sumWeight, invSpan, pnTmp, accDiff, accSpecOverPi, bTmp, rTmp);
-    }
-    else
-    {
-        loadRepSurfaceAndAccumulate(idx2, 1.f / 3.f, clusterFace, sumWeight, invSpan, pn2, accDiff, accSpecOverPi, dummyBack, dummyRefl);
-    }
+    if (idx2 == idx0) pn2 = pn0;
+    else if (idx2 == idx1) pn2 = pn1;
+    else loadRepSurfaceGeometry(idx2, clusterFace, invSpan, pn2, dummyBack, dummyRefl);
 
-    float3 accTotal = accDiff + accSpecOverPi;
-    float lumTot = pureGiLum(accTotal);
+    float lumTot = sumWeight;
     BakedCluster bc = {};
     if (lumTot > 1e-12f && isfinite(lumTot))
     {
@@ -704,7 +706,7 @@ void csBakeClusters(uint3 id : SV_DispatchThreadID)
         bc.rep1PosNorm    = pn1;
         bc.rep2PosNorm    = pn2;
         bc.totalScaled9e5 = emitterPackRgb9e5(accTotal * 0.125f);
-        float specShare = saturate(pureGiLum(accSpecOverPi) / lumTot);
+        float specShare = saturate(specLum / lumTot);
         if (specShare > 0.08f && !back0)
         {
             float3 rDir; float rough;
@@ -1876,11 +1878,11 @@ void csSelectGiReservoirs(uint3 groupId : SV_GroupID, uint groupIdx : SV_GroupIn
     uint priInstSalt = 0u;
     if (hasPri)
     {
-        float r0 = emitterVcmRadius(priPa.xyz, gCameraPos);
+        uint priPackedInst = asuint(priNi.w);
+        float r0 = ((priPackedInst & kPureGiGlassBit) != 0u) ? 0.f : emitterVcmRadius(priPa.xyz, gCameraPos);
         priR0Sq = r0 * r0;
         priTR = buildWorldTangentAxis(priNi.xyz);
         priBR = cross(priNi.xyz, priTR);
-        uint priPackedInst = asuint(priNi.w);
         bool priIsFol = (priPackedInst & kPureGiFolBit) != 0u;
         uint priInstId = priPackedInst & kPureGiInstMask;
         priInvLambda = computeContinuousTentInvLambda(priPa.xyz, priIsFol);
@@ -1895,10 +1897,10 @@ void csSelectGiReservoirs(uint3 groupId : SV_GroupID, uint groupIdx : SV_GroupIn
     uint secInstSalt = 0u;
     if (hasSec)
     {
-        float r0 = emitterVcmRadius(secPa.xyz, gCameraPos);
+        uint secPacked = asuint(secNi.w);
+        float r0 = ((secPacked & kPureGiGlassBit) != 0u) ? 0.f : emitterVcmRadius(secPa.xyz, gCameraPos);
         secR0Sq = r0 * r0;
         secTR = buildWorldTangentAxis(secNi.xyz);
-        uint secPacked = asuint(secNi.w);
         bool secIsFol = (secPacked & kPureGiFolBit) != 0u;
         uint secInstId = secPacked & kPureGiInstMask;
         secInvLambda = computeContinuousTentInvLambda(secPa.xyz, secIsFol);
@@ -2950,7 +2952,9 @@ void stabilizeGiFacetTemporal(
     float4 safeDir = all(isfinite(currDir)) ? currDir : float4(0.f, 0.f, 0.f, 1.f);
     uint currPack = asuint(ni.w);
     bool isFol = (currPack & kPureGiFolBit) != 0u;
+    bool isBehindGlass = (currPack & kPureGiGlassBit) != 0u;
     bool isDyn = (gGiSceneDynamic != 0u) || ((currPack & kPureGiDynBit) != 0u);
+    float effMaxM = (gGiHasMeshDeform != 0u) ? (isBehindGlass ? 3.5f : 4.5f) : kGiTemporalMaxM;
 
     if (gGiTemporalEnable == 0u || gGiHistoryValid == 0u || isDyn)
     {
@@ -2979,7 +2983,7 @@ void stabilizeGiFacetTemporal(
         {
             float3 hE = lockE / lockW;
             float4 hD = lockD / lockW;
-            float  hM = clamp(lockM / lockW, 1.f, kGiTemporalMaxM);
+            float  hM = clamp(lockM / lockW, 1.f, effMaxM);
             histIrOut  = float4(hE, hM);
             histDirOut = hD;
             irradOut   = float4(hE, pa.w);
@@ -2988,50 +2992,146 @@ void stabilizeGiFacetTemporal(
         }
     }
 
+    float2 currCellUv = (float2(coord) + 0.5f) / float2(gGiDim);
+    float2 prevUv = float2(-1.f, -1.f);
+    bool hasPrevPin = false;
+    float2 prevPinUv = 0.f;
+    float refrShiftPx = 0.f;
     float4 prevH = mul(gPrevViewProj, float4(pa.xyz, 1.f));
-    if (!all(isfinite(prevH)) || prevH.w <= 1e-5f)
+    if (all(isfinite(prevH)) && prevH.w > 1e-5f)
     {
-        histIrOut  = float4(currE, 1.f);
-        histDirOut = safeDir;
-        irradOut   = float4(currE, pa.w);
-        dirOut     = safeDir;
-        return;
+        float3 prevNdc = prevH.xyz / prevH.w;
+        if (prevNdc.z >= 0.f && prevNdc.z <= 1.f)
+        {
+            prevPinUv = prevNdc.xy * float2(0.5f, -0.5f) + 0.5f;
+            hasPrevPin = true;
+        }
     }
 
-    float3 prevNdc = prevH.xyz / prevH.w;
-    float2 prevUv = prevNdc.xy * float2(0.5f, -0.5f) + 0.5f;
-    if (prevNdc.z < 0.f || prevNdc.z > 1.f || any(prevUv < 0.f) || any(prevUv >= 1.f))
+    if (!isBehindGlass)
     {
-        histIrOut  = float4(currE, 1.f);
-        histDirOut = safeDir;
-        irradOut   = float4(currE, pa.w);
-        dirOut     = safeDir;
-        return;
+        prevUv = hasPrevPin ? prevPinUv : float2(-1.f, -1.f);
     }
-
-    float2 g = prevUv * float2(gGiDim) - 0.5f;
-    int2 b = int2(floor(g));
-    float2 f = clamp(g - float2(b), 0.f, 1.f);
+    else if (hasPrevPin)
+    {
+        // Distinguish thin planar glass (refrShiftPx <= 3.5 px: exact 3D parallax prevPinUv)
+        // from curved lenses / refractive water waves (refrShiftPx > 3.5 px: optical lens-offset-compensated reprojection).
+        float4 currH = mul(gViewProj, float4(pa.xyz, 1.f));
+        if (all(isfinite(currH)) && currH.w > 1e-5f)
+        {
+            float3 currNdc = currH.xyz / currH.w;
+            float2 currPinUv = currNdc.xy * float2(0.5f, -0.5f) + 0.5f;
+            refrShiftPx = length((currPinUv - currCellUv) * float2(gScreenDim));
+            prevUv = (refrShiftPx <= 3.5f) ? prevPinUv : (prevPinUv + (currCellUv - currPinUv));
+        }
+        else
+        {
+            prevUv = prevPinUv;
+        }
+    }
 
     float3 sumE = 0.f;
     float4 sumD = 0.f;
     float  sumM = 0.f;
     float  wSum = 0.f;
-    [unroll] for (uint k = 0u; k < 4u; ++k)
+
+    if (all(prevUv >= 0.f) && all(prevUv < 1.f))
     {
-        int2 q = b + int2(int(k & 1u), int(k >> 1u));
-        float wBilin = ((k & 1u) ? f.x : (1.f - f.x)) * ((k & 2u) ? f.y : (1.f - f.y));
-        accumulatePrevGiCell(q, wBilin, pa.xyz, ni.xyz, currPack, isFol, curvedTrans, planeTol, worldTol, sumE, sumD, sumM, wSum);
+        float2 g = prevUv * float2(gGiDim) - 0.5f;
+        int2 b = int2(floor(g));
+        float2 f = clamp(g - float2(b), 0.f, 1.f);
+        [unroll] for (uint k = 0u; k < 4u; ++k)
+        {
+            int2 q = b + int2(int(k & 1u), int(k >> 1u));
+            float wBilin = ((k & 1u) ? f.x : (1.f - f.x)) * ((k & 2u) ? f.y : (1.f - f.y));
+            accumulatePrevGiCell(q, wBilin, pa.xyz, ni.xyz, currPack, isFol, curvedTrans, planeTol, worldTol, sumE, sumD, sumM, wSum);
+        }
+        if (wSum <= 1e-5f)
+        {
+            int2 c = int2(round(g));
+            [unroll] for (int dy = -1; dy <= 1; ++dy)
+            {
+                [unroll] for (int dx = -1; dx <= 1; ++dx)
+                {
+                    accumulatePrevGiCell(c + int2(dx, dy), 0.5f, pa.xyz, ni.xyz, currPack, isFol, curvedTrans, planeTol * 1.2f, worldTol * 1.25f, sumE, sumD, sumM, wSum);
+                }
+            }
+        }
     }
 
-    if (wSum <= 1e-5f)
+    // Fallback for curved dielectric lensing & deforming water waves: 3D-validated 5x5 search around outer-surface mvec
+    if (isBehindGlass && wSum <= 1e-5f)
     {
-        int2 c = int2(round(g));
-        [unroll] for (int dy = -1; dy <= 1; ++dy)
+        uint2 mPx = min(coord * 4u + 2u, gScreenDim - 1u);
+        float2 mv = gMVec[mPx];
+        if (!all(isfinite(mv))) mv = 0.f;
+        float2 prevUvMv = currCellUv + mv;
+        if (all(prevUvMv >= 0.f) && all(prevUvMv < 1.f))
         {
-            [unroll] for (int dx = -1; dx <= 1; ++dx)
+            int2 cMv = int2(round(prevUvMv * float2(gGiDim) - 0.5f));
+            [loop] for (int dy = -2; dy <= 2; ++dy)
             {
-                accumulatePrevGiCell(c + int2(dx, dy), 0.5f, pa.xyz, ni.xyz, currPack, isFol, curvedTrans, planeTol * 1.2f, worldTol * 1.25f, sumE, sumD, sumM, wSum);
+                [loop] for (int dx = -2; dx <= 2; ++dx)
+                {
+                    float wSp = 1.f / (1.f + float(dx * dx + dy * dy));
+                    accumulatePrevGiCell(cMv + int2(dx, dy), wSp, pa.xyz, ni.xyz, currPack, isFol, curvedTrans, planeTol * 1.35f, worldTol * 1.6f, sumE, sumD, sumM, wSum);
+                }
+            }
+
+            // Strongly curved minifying glass shoulder (refrShiftPx > 6 px, static dielectric): when a 4x4 cell jumps across
+            // distinct background shelves/bottles, stabilize glass-pinned behind-glass GI history within local 3x3 variance bounds.
+            if (wSum <= 1e-5f && refrShiftPx > 6.0f && gGiHasMeshDeform == 0u)
+            {
+                float2 gL = prevUvMv * float2(gGiDim) - 0.5f;
+                int2 bL = int2(floor(gL));
+                float2 fL = clamp(gL - float2(bL), 0.f, 1.f);
+                float3 hLensE = 0.f; float4 hLensD = 0.f; float hLensM = 0.f, hLensW = 0.f;
+                [unroll] for (uint kL = 0u; kL < 4u; ++kL)
+                {
+                    int2 qL = clamp(bL + int2(int(kL & 1u), int(kL >> 1u)), int2(0), int2(gGiDim) - 1);
+                    uint pPackL = asuint(gPrevGiNormInst[qL].w);
+                    float4 pHistL = gGiHistIrradIn[qL];
+                    if (gPrevGiPosArea[qL].w > 1e-16f && (pPackL & kPureGiGlassBit) != 0u && pHistL.a >= 0.5f && all(isfinite(pHistL)))
+                    {
+                        float wbL = max(((kL & 1u) ? fL.x : (1.f - fL.x)) * ((kL & 2u) ? fL.y : (1.f - fL.y)), 0.02f);
+                        hLensE += wbL * max(0.f, pHistL.rgb);
+                        hLensD += wbL * gGiHistDirIn[qL];
+                        hLensM += wbL * min(pHistL.a, 6.0f);
+                        hLensW += wbL;
+                    }
+                }
+                if (hLensW > 1e-4f)
+                {
+                    float3 m1G = 0.f, m2G = 0.f; float nG = 0.f;
+                    [unroll] for (int dyC = -1; dyC <= 1; ++dyC)
+                    {
+                        [unroll] for (int dxC = -1; dxC <= 1; ++dxC)
+                        {
+                            int2 qC = clamp(int2(coord) + int2(dxC, dyC), int2(0), int2(gGiDim) - 1);
+                            float4 irC = gScreenGiIrradIn[qC];
+                            if (irC.w > 1e-16f && (asuint(gScreenGiNormInst[qC].w) & kPureGiGlassBit) != 0u && all(isfinite(irC.rgb)))
+                            {
+                                float3 cVal = max(0.f, irC.rgb);
+                                m1G += cVal;
+                                m2G += cVal * cVal;
+                                nG  += 1.f;
+                            }
+                        }
+                    }
+                    float3 clampedLensE = hLensE / hLensW;
+                    if (nG >= 2.f)
+                    {
+                        float3 muG = m1G / nG;
+                        float3 sigG = sqrt(max(0.f, m2G / nG - muG * muG));
+                        float3 padG = sigG * 1.45f + muG * 0.25f + 0.04f;
+                        clampedLensE = clamp(clampedLensE, max(0.f, muG - padG), muG + padG);
+                    }
+                    sumE = clampedLensE;
+                    sumD = all(isfinite(hLensD)) ? (hLensD / hLensW) : safeDir;
+                    sumM = min(hLensM / hLensW, 5.5f);
+                    wSum = 1.f;
+                    effMaxM = min(effMaxM, 6.0f);
+                }
             }
         }
     }
@@ -3047,8 +3147,8 @@ void stabilizeGiFacetTemporal(
 
     float3 histE = max(0.f, sumE / wSum);
     float4 histD = sumD / wSum;
-    float prevM  = clamp(sumM / wSum, 1.f, kGiTemporalMaxM);
-    float nextM  = min(prevM + 1.f, kGiTemporalMaxM);
+    float prevM  = clamp(sumM / wSum, 1.f, effMaxM);
+    float nextM  = min(prevM + 1.f, effMaxM);
     float alpha  = 1.f / nextM;
 
     float3 outE = lerp(histE, currE, alpha);
@@ -3158,7 +3258,7 @@ bool pureGiSampleSheet(float3 posW, float3 normT, uint ownerT, out float3 sheetE
     [loop] for (uint s = 0u; s < numSheets; ++s)
     {
         PureGiSheetInfo sh = gSheets[s];
-        if (sh.owner != ownerT) continue;
+        if ((sh.owner & 0xFFFFu) != ownerT) continue;
         if (dot(sh.normal, normT) < 0.965f) continue;
         if (abs(dot(rel, sh.normal) - sh.planeD) > sh.planeTol) continue;
 
@@ -3302,13 +3402,21 @@ float3 pureGiSampleScreen(float3 posW, float3 normT, uint instFlagT, float2 uvHi
 }
 
 // Distance-scaled normal- and surface-class-consistent Dual-Facet (Pri + Sec) fallback for subcell bevel/molding/foliage/behind-gate slivers.
-float3 pureGiSamplePrimarySliverFallback(float3 posW, float3 normT, bool isFol, uint instFlagT, out float sliverTrustOut)
+float3 pureGiSamplePrimarySliverFallback(float3 posW, float3 normT, bool isFol, uint instFlagT, float2 uvHint, out float sliverTrustOut)
 {
     sliverTrustOut = 0.f;
-    float4 proj = mul(gViewProj, float4(posW, 1.f));
-    float2 uv = (all(isfinite(proj)) && proj.w > 1e-5f)
-        ? clamp((proj.xy / proj.w) * float2(0.5f, -0.5f) + 0.5f, 0.01f, 0.99f)
-        : float2(0.5f, 0.5f);
+    float2 uv;
+    if (uvHint.x >= 0.f)
+    {
+        uv = clamp(uvHint, 0.01f, 0.99f);
+    }
+    else
+    {
+        float4 proj = mul(gViewProj, float4(posW, 1.f));
+        uv = (all(isfinite(proj)) && proj.w > 1e-5f)
+            ? clamp((proj.xy / proj.w) * float2(0.5f, -0.5f) + 0.5f, 0.01f, 0.99f)
+            : float2(0.5f, 0.5f);
+    }
     int2 c = clamp(int2(uv * float2(gGiDim)), int2(0), int2(gGiDim) - 1);
 
     float dist = max(0.12f, length(posW - gCameraPos));
@@ -3578,21 +3686,85 @@ float3 pureGiResolvePoint(uint2 pixel, float3 posW, float3 normT, uint2 surfT, f
     float3 screenE = pureGiSampleScreen(posW, normT, instFlagT, uvHint, avgWiOut, matchTrust);
     if (!isRefl)
     {
-        if (matchTrust >= 0.18f)
+        bool highDivCurvedLens = false;
+        if (!isPrimary)
+        {
+            float4 currH = mul(gViewProj, float4(posW, 1.f));
+            if (all(isfinite(currH)) && currH.w > 1e-5f)
+            {
+                float2 currPinUv = (currH.xy / currH.w) * float2(0.5f, -0.5f) + 0.5f;
+                if (length((currPinUv - uvHint) * float2(gScreenDim)) > 6.0f)
+                {
+                    float footP = max(gTerminalNorm[pixel].w, 0.004f);
+                    int2 maxPxT = int2(gScreenDim) - 1;
+                    float4 pxPos = gTerminalPos[min(int2(pixel) + int2(1, 0), maxPxT)];
+                    float4 pyPos = gTerminalPos[min(int2(pixel) + int2(0, 1), maxPxT)];
+                    float divT = 0.f;
+                    if (pxPos.w > 0.5f && all(isfinite(pxPos.xyz))) divT = max(divT, distance(posW, pxPos.xyz));
+                    if (pyPos.w > 0.5f && all(isfinite(pyPos.xyz))) divT = max(divT, distance(posW, pyPos.xyz));
+                    highDivCurvedLens = (divT > 5.5f * footP);
+                }
+            }
+        }
+
+        if (matchTrust >= 0.18f && !highDivCurvedLens)
             return screenE;
         float sliverTrust = 0.f;
-        float3 sliverE = pureGiSamplePrimarySliverFallback(posW, normT, isFol, instFlagT, sliverTrust);
+        float3 sliverE = pureGiSamplePrimarySliverFallback(posW, normT, isFol, instFlagT, uvHint, sliverTrust);
+
+        // Curved dielectric lens shoulder fallback: prefer local 3x3 DXR-shadow-traced behind-glass cells
+        // so sub-cell pixels never explode 60x to unshadowed evalBehindGlassCoarseField inside dark cabinets.
+        float3 glassLocalE = 0.f;
+        bool hasGlassLocal = false;
+        if (!isPrimary)
+        {
+            int2 cGlass = clamp(int2(uvHint * float2(gGiDim)), int2(0), int2(gGiDim) - 1);
+            float3 sumGlassLocal = 0.f;
+            float wGlassLocal = 0.f;
+            [unroll] for (int dyG = -1; dyG <= 1; ++dyG)
+            {
+                [unroll] for (int dxG = -1; dxG <= 1; ++dxG)
+                {
+                    int2 qG = clamp(cGlass + int2(dxG, dyG), int2(0), int2(gGiDim) - 1);
+                    [unroll] for (uint fG = 0u; fG < 2u; ++fG)
+                    {
+                        float4 qaG = (fG == 0u) ? gScreenGiPosArea[qG]  : gScreenGiSecPosArea[qG];
+                        float4 irG = (fG == 0u) ? gScreenGiIrradIn[qG]  : gScreenGiSecIrradIn[qG];
+                        if (qaG.w <= 1e-16f || irG.a <= 0.f || !all(isfinite(irG.rgb))) continue;
+                        uint qPackG = asuint(((fG == 0u) ? gScreenGiNormInst[qG] : gScreenGiSecNormInst[qG]).w);
+                        if ((qPackG & kPureGiGlassBit) == 0u) continue;
+                        float3 rgbG = max(0.f, irG.rgb);
+                        float wG = 1.f / ((1.f + float(dxG * dxG + dyG * dyG)) * (1.f + pureGiLum(rgbG) * 0.45f));
+                        sumGlassLocal += wG * rgbG;
+                        wGlassLocal += wG;
+                    }
+                }
+            }
+            if (wGlassLocal > 1e-4f)
+            {
+                glassLocalE = sumGlassLocal / wGlassLocal;
+                hasGlassLocal = true;
+            }
+        }
+
+        if (highDivCurvedLens && hasGlassLocal)
+        {
+            float effLensTrust = min(saturate(matchTrust * (1.f / 0.18f)), 0.45f);
+            return lerp(glassLocalE, screenE, effLensTrust);
+        }
+
         if (matchTrust > 1e-4f)
         {
             float3 baseE = sliverE;
             if (!isPrimary && sliverTrust <= 1e-4f)
-                baseE = evalBehindGlassCoarseField(posW, normT);
+                baseE = hasGlassLocal ? glassLocalE : evalBehindGlassCoarseField(posW, normT);
             return lerp(baseE, screenE, saturate(matchTrust * (1.f / 0.18f)));
         }
         if (isPrimary || sliverTrust >= 0.25f)
             return sliverE;
-        float3 coarseFallback = evalBehindGlassCoarseField(posW, normT);
-        return lerp(coarseFallback, sliverE, saturate(sliverTrust * 4.f));
+
+        float3 behindFallback = hasGlassLocal ? glassLocalE : evalBehindGlassCoarseField(posW, normT);
+        return lerp(behindFallback, sliverE, saturate(sliverTrust * 4.f));
     }
 
     // Fresnel reflection ray (isRefl == true): match exact reflected 3D surface on screen if visible;

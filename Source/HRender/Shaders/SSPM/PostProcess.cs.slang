@@ -17,6 +17,9 @@ cbuffer PerFrame
     float chartSide;
     uint gWriteStabilizeGuide;
     uint gWriteLegacyOutputs;
+    uint gReflTemporalActive;
+    uint gReflHistoryValid;
+    uint gHasMeshDeform;
 };
 Texture2D<float4> gPosW;
 Texture2D<float4> gThp;
@@ -91,11 +94,19 @@ Texture2D<float4> gPureIndirect;
 #if HRENDER_DECOUPLED_DIRECT
 Texture2D<float4> gDirectRadiance;
 #endif
+#ifndef HRENDER_REFL_TEMPORAL
+#define HRENDER_REFL_TEMPORAL 0
+#endif
 #if HRENDER_FRESNEL_REFLECTION
 Texture2D<float4> gReflPosW;
 Texture2D<float4> gReflNormal;
 Texture2D<uint2> gReflSurface;
 Texture2D<float4> gReflThroughput;
+#if HRENDER_REFL_TEMPORAL
+Texture2D<float2> gMVec;
+Texture2D<float4> gReflHistIn;
+RWTexture2D<float4> gReflHistOut;
+#endif
 #if HRENDER_PURE_SCREEN_GI
 Texture2D<float4> gReflIndirect;
 #endif
@@ -463,13 +474,31 @@ void main(uint3 id : SV_DispatchThreadID)
         uint rInst = gReflSurface[id.xy].x;
         bool rMapped = false;
 #if HRENDER_PURE_SCREEN_GI
-        static const int2 kReflTaps[5] = {
-            int2(0, 0), int2(2, 1), int2(-2, -1), int2(-1, 2), int2(1, -2)
-        };
-        float3 sumReflIrrad = 0.f;
-        float wReflSum = 0.f;
+        // Estimate local curved-dielectric mirror divergence so convex glass jars & waves blend co-directional reflection taps
+        // without blurring crisp flat architectural window reflections.
         float rFoot = max(rNorm.w, 0.012f);
-        [unroll] for (uint rt = 0u; rt < 5u; ++rt)
+        float curvSpan = 0.f;
+        int2 maxPxR = int2(screenDim) - 1;
+        float4 rxPos = gReflPosW[min(int2(id.xy) + int2(1, 0), maxPxR)];
+        float4 ryPos = gReflPosW[min(int2(id.xy) + int2(0, 1), maxPxR)];
+        if (rxPos.w > .5f && all(isfinite(rxPos.xyz)))
+            curvSpan = max(curvSpan, min(distance(rPos.xyz, rxPos.xyz), 0.55f));
+        if (ryPos.w > .5f && all(isfinite(ryPos.xyz)))
+            curvSpan = max(curvSpan, min(distance(rPos.xyz, ryPos.xyz), 0.55f));
+        bool isCurvedMirror = (curvSpan > 2.5f * rFoot);
+
+        static const int2 kReflTaps[13] = {
+            int2(0, 0),
+            int2(1, 0), int2(-1, 0), int2(0, 1), int2(0, -1),
+            int2(1, 1), int2(-1, -1), int2(-1, 1), int2(1, -1),
+            int2(2, 0), int2(-2, 0), int2(0, 2), int2(0, -2)
+        };
+        float3 sumReflKaris = 0.f;
+        float wReflKaris = 0.f;
+        float3 m1Refl = 0.f, m2Refl = 0.f;
+        float nReflValid = 0.f;
+        uint nReflTaps = isCurvedMirror ? 13u : 9u;
+        [loop] for (uint rt = 0u; rt < nReflTaps; ++rt)
         {
             int2 rq = int2(id.xy) + kReflTaps[rt];
             if (any(rq < 0) || any(rq >= int2(screenDim))) continue;
@@ -478,7 +507,8 @@ void main(uint3 id : SV_DispatchThreadID)
             if (rt > 0u)
             {
                 float4 rqNorm = gReflNormal[rq];
-                if (rqNorm.w <= 0.f || !gameSameSurface(rPos.xyz, rNorm.xyz, rInst, rqPos.xyz, rqNorm.xyz, gReflSurface[rq].x, rFoot, 4.5f))
+                if (rqNorm.w <= 0.f) continue;
+                if (!isCurvedMirror && !gameSameSurface(rPos.xyz, rNorm.xyz, rInst, rqPos.xyz, rqNorm.xyz, gReflSurface[rq].x, rFoot, 4.5f))
                     continue;
             }
             float3 tapIr = max(0.f, gReflIndirect[rq].rgb);
@@ -490,11 +520,71 @@ void main(uint3 id : SV_DispatchThreadID)
             if (rqCaustic.w > 0.f && all(isfinite(rqCaustic.rgb)))
                 tapIr += min(max(0.f, rqCaustic.rgb), tapIr * 3.5f + 2.0f);
 #endif
-            float wt = (rt == 0u) ? 2.0f : 1.0f;
-            sumReflIrrad += wt * tapIr;
-            wReflSum += wt;
+            float tapLum = dot(tapIr, float3(0.2126f, 0.7152f, 0.0722f));
+            float wKaris = 1.f / (1.f + tapLum * (isCurvedMirror ? 0.70f : 0.30f));
+            float wBase  = isCurvedMirror
+                ? ((rt == 0u) ? 1.5f : (rt < 5u ? 1.25f : (rt < 9u ? 1.0f : 0.75f)))
+                : ((rt == 0u) ? 2.0f : (rt < 5u ? 1.25f : 0.85f));
+            float wt = wBase * wKaris;
+            sumReflKaris += wt * tapIr;
+            wReflKaris += wt;
+            m1Refl += wt * tapIr;
+            m2Refl += wt * tapIr * tapIr;
+            nReflValid += 1.f;
         }
-        rIrrad = (wReflSum > 1e-5f) ? (sumReflIrrad / wReflSum) : 0.f;
+        rIrrad = (wReflKaris > 1e-5f) ? (sumReflKaris / wReflKaris) : 0.f;
+
+#if HRENDER_REFL_TEMPORAL
+        if (gReflTemporalActive != 0u)
+        {
+            float3 outReflIr = rIrrad;
+            float nextReflM = 1.f;
+            if (gReflHistoryValid != 0u)
+            {
+                float2 mvR = gMVec[id.xy];
+                if (!all(isfinite(mvR))) mvR = 0.f;
+                float2 prevUvR = (float2(id.xy) + 0.5f) / float2(screenDim) + mvR;
+                if (all(prevUvR >= 0.f) && all(prevUvR < 1.f))
+                {
+                    float2 gR = prevUvR * float2(screenDim) - 0.5f;
+                    int2 bR = int2(floor(gR));
+                    float2 fR = clamp(gR - float2(bR), 0.f, 1.f);
+                    float3 hIrSum = 0.f;
+                    float hMSum = 0.f, hWSum = 0.f;
+                    [unroll] for (uint k = 0u; k < 4u; ++k)
+                    {
+                        int2 qh = clamp(bR + int2(int(k & 1u), int(k >> 1u)), int2(0), maxPxR);
+                        float4 hv = gReflHistIn[qh];
+                        if (hv.a >= 0.5f && all(isfinite(hv)))
+                        {
+                            float wb = ((k & 1u) ? fR.x : (1.f - fR.x)) * ((k & 2u) ? fR.y : (1.f - fR.y));
+                            float wk = max(wb, 0.02f);
+                            hIrSum += wk * max(0.f, hv.rgb);
+                            hMSum  += wk * hv.a;
+                            hWSum  += wk;
+                        }
+                    }
+                    if (hWSum > 1e-4f)
+                    {
+                        float3 histIr = hIrSum / hWSum;
+                        if (nReflValid >= 3.f && wReflKaris > 1e-5f)
+                        {
+                            float3 muR = m1Refl / wReflKaris;
+                            float3 sigR = sqrt(max(0.f, m2Refl / wReflKaris - muR * muR));
+                            float3 padR = sigR * (isCurvedMirror ? 1.35f : 1.75f) + muR * 0.18f + 0.04f;
+                            histIr = clamp(histIr, max(0.f, muR - padR), muR + padR);
+                        }
+                        float maxMRefl = (gHasMeshDeform != 0u) ? 2.5f : (isCurvedMirror ? 12.0f : 8.0f);
+                        float prevMR = clamp(hMSum / hWSum, 1.f, maxMRefl);
+                        nextReflM = min(prevMR + 1.f, maxMRefl);
+                        outReflIr = lerp(histIr, rIrrad, 1.f / nextReflM);
+                    }
+                }
+            }
+            rIrrad = outReflIr;
+            gReflHistOut[id.xy] = float4(outReflIr, nextReflM);
+        }
+#endif
         rMapped = true;
 #elif HRENDER_PLANAR_GLOBAL
         if (rNorm.w > 0.f)
@@ -532,18 +622,96 @@ void main(uint3 id : SV_DispatchThreadID)
 #endif
         if (all(isfinite(rContrib))) reflRadiance = max(0.f, rContrib);
     }
+#if HRENDER_REFL_TEMPORAL
+    else if (gReflTemporalActive != 0u)
+    {
+        gReflHistOut[id.xy] = 0.f;
+    }
 #endif
+#endif
+    float3 emissiveTerm = gEmissive[id.xy].rgb;
     float3 glassMissFill = 0.f;
 #if HRENDER_PURE_SCREEN_GI
+    // Band-limit sub-Nyquist (<0.1 px) light-bulb filament pinpoints reflected/refracted across curved glass ribs
+    // while preserving 100% of direct primary lights (gCameraPath.x < 1.5) and extended area reflections (e.g. WaterBox ceiling).
+    if (gCameraPath[id.xy].x >= 1.5f)
+    {
+        int2 maxPxE = int2(screenDim) - 1;
+        bool curvedGlassE = false;
+#if HRENDER_FRESNEL_REFLECTION
+        float4 rPosE = gReflPosW[id.xy];
+        if (rPosE.w > 0.5f && all(isfinite(rPosE.xyz)))
+        {
+            float rFootE = max(gReflNormal[id.xy].w, 0.012f);
+            float4 rxE = gReflPosW[min(int2(id.xy) + int2(1, 0), maxPxE)];
+            float4 ryE = gReflPosW[min(int2(id.xy) + int2(0, 1), maxPxE)];
+            float spanE = 0.f;
+            if (rxE.w > 0.5f && all(isfinite(rxE.xyz))) spanE = max(spanE, distance(rPosE.xyz, rxE.xyz));
+            if (ryE.w > 0.5f && all(isfinite(ryE.xyz))) spanE = max(spanE, distance(rPosE.xyz, ryE.xyz));
+            curvedGlassE = (spanE > 2.5f * rFootE);
+        }
+#endif
+        if (!curvedGlassE && position.w > 0.5f && all(isfinite(position.xyz)))
+        {
+            float4 pxE = gPosW[min(int2(id.xy) + int2(1, 0), maxPxE)];
+            float4 pyE = gPosW[min(int2(id.xy) + int2(0, 1), maxPxE)];
+            float divE = 0.f;
+            if (pxE.w > 0.5f && all(isfinite(pxE.xyz))) divE = max(divE, distance(position.xyz, pxE.xyz));
+            if (pyE.w > 0.5f && all(isfinite(pyE.xyz))) divE = max(divE, distance(position.xyz, pyE.xyz));
+            curvedGlassE = (divE > 0.08f);
+        }
+        if (curvedGlassE)
+        {
+            float3 neighSumE = 0.f;
+            float neighCntE = 0.f;
+            [unroll] for (int dyN = -1; dyN <= 1; ++dyN)
+            {
+                [unroll] for (int dxN = -1; dxN <= 1; ++dxN)
+                {
+                    if (dxN == 0 && dyN == 0) continue;
+                    int2 qN = clamp(int2(id.xy) + int2(dxN, dyN), int2(0), maxPxE);
+                    if (gCameraPath[qN].x >= 1.5f)
+                    {
+                        float3 eQ = gEmissive[qN].rgb;
+                        if (all(isfinite(eQ))) { neighSumE += max(0.f, eQ); neighCntE += 1.f; }
+                    }
+                }
+            }
+            float3 neighMeanE = (neighCntE > 0.f) ? (neighSumE / neighCntE) : 0.f;
+            float3 tentSumE = 0.f;
+            float tentWE = 0.f;
+            [unroll] for (int dyT = -1; dyT <= 1; ++dyT)
+            {
+                [unroll] for (int dxT = -1; dxT <= 1; ++dxT)
+                {
+                    int2 qT = clamp(int2(id.xy) + int2(dxT, dyT), int2(0), maxPxE);
+                    if (gCameraPath[qT].x >= 1.5f)
+                    {
+                        float3 eT = gEmissive[qT].rgb;
+                        if (all(isfinite(eT)))
+                        {
+                            float wT = ((dxT == 0) ? 2.f : 1.f) * ((dyT == 0) ? 2.f : 1.f);
+                            float3 eClamped = min(max(0.f, eT), neighMeanE * 2.5f + 0.75f);
+                            tentSumE += wT * eClamped;
+                            tentWE += wT;
+                        }
+                    }
+                }
+            }
+            if (tentWE > 0.f)
+                emissiveTerm = tentSumE / tentWE;
+        }
+    }
+
     // Fill indoor open-window / max-bounce glass refraction misses (where scene has no envMap and gEmissive==0) with soft room ambient instead of 0.0 black holes
-    if (position.w <= 0.5f && gCameraPath[id.xy].x >= 2.5f && all(gEmissive[id.xy].rgb <= 1e-5f))
+    if (position.w <= 0.5f && gCameraPath[id.xy].x >= 2.5f && all(emissiveTerm <= 1e-5f))
     {
         float4 amb4 = gPureIndirect[id.xy];
         if (amb4.a > 0.f && all(isfinite(amb4.rgb)))
             glassMissFill = amb4.rgb * (1.f / 3.14159265358979323846f) * clamp(thp, 0.12f, 1.f);
     }
 #endif
-    color += reflRadiance + gEmissive[id.xy].rgb + glassMissFill;
+    color += reflRadiance + emissiveTerm + glassMissFill;
     if (gWriteLegacyOutputs != 0u)
     {
 #if HRENDER_SURFACE_BOUNDARY
@@ -570,7 +738,7 @@ void main(uint3 id : SV_DispatchThreadID)
 #endif
         float3 radiance=valid ? albedoDepth.rgb*flux.rgb*weight : float3(0.f);
         float3 directTerm=valid ? rawDirect : float3(0.f);
-        if (gWeightedCamera!=0u) radiance=(radiance+directTerm)*thp+reflRadiance+gEmissive[id.xy].rgb+glassMissFill;
+        if (gWeightedCamera!=0u) radiance=(radiance+directTerm)*thp+reflRadiance+emissiveTerm+glassMissFill;
         else radiance += directTerm + reflRadiance + glassMissFill;
         // The stabilizer's private input can carry the diffuse texture
         // guide in alpha without a second neighborhood texture fetch.
