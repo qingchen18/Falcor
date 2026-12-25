@@ -41,9 +41,9 @@ float depositWorldBeam(RayData data,CausticBeam beam,float3 flux,uint sourceSamp
     // preserves smooth defocused valleys while letting 1D caustic folds stay sharp at pixel scale without L3/L4 blowup.
     float effChartSide=min(chartSide,8.0f);
     bool hasDiff=beam.active && (dot(u,u)+dot(v,v)>1e-12f);
-    float radCoeff=hasDiff ? 0.00055f : 0.002f;
+    float radCoeff=hasDiff ? 0.00060f : 0.002f;
     float radCap=hasDiff ? 0.011f : 0.035f;
-    float diffScale=hasDiff ? 2.8f : 8.f;
+    float diffScale=hasDiff ? 2.85f : 8.f;
     float radius=min(effChartSide*radCoeff*pow(2600000.f/max(1.f,float(sourceSamples)),.25f),radCap);
 #else
     float diffScale=8.f;

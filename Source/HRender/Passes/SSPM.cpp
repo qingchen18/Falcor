@@ -2860,8 +2860,8 @@ void SSPM::resolvePureScreenGI(RenderContext* context)
     }
     if (mSettings.profile) { mGiSubTimers[2]->end(); mGiSubTimers[3]->begin(); }
 
-    // 3. Hit-distance (hitT) guided 4-pass gap-free triadic + de-grid manifold filter (even pass count keeps output in Ping)
-    constexpr uint32_t steps[] = {1u, 3u, 9u, 1u};
+    // 3. Hit-distance (hitT) guided 4-pass gap-free dyadic manifold filter (even pass count keeps output in Ping)
+    constexpr uint32_t steps[] = {1u, 2u, 4u, 1u};
     for (uint32_t pass = 0u; pass < uint32_t(std::size(steps)); ++pass)
     {
         const bool even = (pass & 1u) == 0u;

@@ -2465,18 +2465,28 @@ bool pureGiSampleSheet(float3 posW, float3 normT, uint ownerT, out float3 sheetE
         float2 g = bestC64 - 0.5f;
         int2 b = int2(floor(g));
         float2 f = clamp(g - float2(b), 0.f, 1.f);
+        float fx = f.x, itx = 1.f - fx, fx2 = fx * fx, fx3 = fx2 * fx;
+        float wx[4] = { (itx * itx * itx) * (1.f / 6.f), (3.f * fx3 - 6.f * fx2 + 4.f) * (1.f / 6.f), (-3.f * fx3 + 3.f * fx2 + 3.f * fx + 1.f) * (1.f / 6.f), fx3 * (1.f / 6.f) };
+        float fy = f.y, ity = 1.f - fy, fy2 = fy * fy, fy3 = fy2 * fy;
+        float wy[4] = { (ity * ity * ity) * (1.f / 6.f), (3.f * fy3 - 6.f * fy2 + 4.f) * (1.f / 6.f), (-3.f * fy3 + 3.f * fy2 + 3.f * fy + 1.f) * (1.f / 6.f), fy3 * (1.f / 6.f) };
         uint baseIdx = bestS * kGiSheetCells;
         float3 sumE = 0.f;
         float wSum = 0.f;
-        [unroll] for (uint k = 0u; k < 4u; ++k)
+        [unroll] for (int dy = 0; dy < 4; ++dy)
         {
-            int2 q = clamp(b + int2(int(k & 1u), int(k >> 1u)), int2(0), int(kGiSheetDim) - 1);
-            float4 ir = gSheetGiIrradIn[baseIdx + uint(q.y) * kGiSheetDim + uint(q.x)];
-            if (ir.a > 0.f)
+            float wwy = wy[dy];
+            if (wwy <= 1e-4f) continue;
+            [unroll] for (int dx = 0; dx < 4; ++dx)
             {
-                float w = ((k & 1u) ? f.x : (1.f - f.x)) * ((k & 2u) ? f.y : (1.f - f.y));
-                sumE += w * ir.rgb;
-                wSum += w;
+                float w = wwy * wx[dx];
+                if (w <= 1e-4f) continue;
+                int2 q = clamp(b + int2(dx - 1, dy - 1), int2(0), int(kGiSheetDim) - 1);
+                float4 ir = gSheetGiIrradIn[baseIdx + uint(q.y) * kGiSheetDim + uint(q.x)];
+                if (ir.a > 0.f)
+                {
+                    sumE += w * ir.rgb;
+                    wSum += w;
+                }
             }
         }
         if (wSum > 1e-5f)
@@ -2612,10 +2622,63 @@ void csTraceGiReservoirs(uint3 id : SV_DispatchThreadID)
         uint4 dirRaw = (facet == 0u) ? gScreenGiDirFluxIn.Load4(16u * selfIdx) : gScreenGiSecDirFluxIn.Load4(16u * selfIdx);
         float3 eMerge = rawMergeFlux / effArea;
         if (!all(isfinite(eMerge))) eMerge = 0.f;
-        float yMerge = pureGiLum(eMerge);
         float rawDsdLum = asfloat(dirRaw.w);
         float yDsd = (isfinite(rawDsdLum) && rawDsdLum > 0.f) ? (rawDsdLum / effArea) : 0.f;
-        float mergeCap = max(0.85f * wFacetTotal, 0.18f) + min(yDsd, 16.0f);
+
+        uint packedFacet = asuint(normInst4.w);
+        // Close-up underwater primary facets (where screen pixel world size < 1.35 mm and kPureGiGlassBit == 0)
+        // receive sparse unpaired D-S+-D arrivals directly into 4x4 cells; pre-gather an isotropic stride-2 coplanar
+        // Gaussian over unpaired flux & luminance to eliminate single-cell impulses & waffle blocks without touching standard views.
+        if (facet == 0u && (packedFacet & kPureGiGlassBit) == 0u && pxSide < 0.00135f)
+        {
+            float3 smDsdFlux = 0.f;
+            float smDsdLum = 0.f;
+            float smArea = 0.f;
+            float maxPlaneErr = max(1.5f * cellSide, 0.015f);
+            [unroll] for (int gy = -2; gy <= 2; ++gy)
+            {
+                [unroll] for (int gx = -2; gx <= 2; ++gx)
+                {
+                    int2 q = int2(id.xy) + int2(gx * 2, gy * 2);
+                    if (any(q < 0) || any(q >= int2(gGiDim))) continue;
+                    float4 paQ = gScreenGiPosArea[q];
+                    if (paQ.w <= 1e-16f) continue;
+                    float4 niQ = gScreenGiNormInst[q];
+                    if ((asuint(niQ.w) & kPureGiGlassBit) != 0u) continue;
+                    if (dot(niQ.xyz, normR) < 0.88f) continue;
+                    if (abs(dot(paQ.xyz - pa.xyz, normR)) > maxPlaneErr) continue;
+
+                    uint qIdx = uint(q.y) * gGiDim.x + uint(q.x);
+                    float3 qFlux = pureGiReadFlux3(gScreenGiFluxIn, qIdx);
+                    uint qDsdBits = gScreenGiDirFluxIn.Load(16u * qIdx + 12u);
+                    float qDsdLum = asfloat(qDsdBits);
+                    float qEffArea = max(paQ.w, max(pxSide * pxSide, 1e-7f));
+                    float qLumFlux = max(pureGiLum(qFlux), 1e-12f);
+                    float qDsdFrac = (isfinite(qDsdLum) && qDsdLum > 0.f) ? saturate(qDsdLum / qLumFlux) : 0.f;
+
+                    float r2 = float(gx * gx + gy * gy) * 4.0f;
+                    float w = exp(-r2 / 8.0f);
+                    smDsdFlux += w * (qFlux * qDsdFrac);
+                    smDsdLum += w * (isfinite(qDsdLum) && qDsdLum > 0.f ? qDsdLum : 0.f);
+                    smArea += w * qEffArea;
+                }
+            }
+            if (smArea > 1e-12f)
+            {
+                float lumRawF = pureGiLum(rawMergeFlux);
+                float selfDsdFrac = (lumRawF > 1e-12f && isfinite(rawDsdLum) && rawDsdLum > 0.f) ? saturate(rawDsdLum / lumRawF) : 0.f;
+                float3 pairedMergeE = (rawMergeFlux * (1.f - selfDsdFrac)) / effArea;
+                float3 smoothDsdE = smDsdFlux / smArea;
+                if (all(isfinite(pairedMergeE)) && all(isfinite(smoothDsdE)))
+                {
+                    eMerge = pairedMergeE + smoothDsdE;
+                    yDsd = smDsdLum / smArea;
+                }
+            }
+        }
+
+        float yMerge = pureGiLum(eMerge);
+        float mergeCap = max(0.85f * wFacetTotal, 0.18f) + min((pxSide < 0.00135f ? 2.4f : 1.0f) * yDsd, 16.0f);
         float mergeScale = (yMerge > mergeCap) ? (mergeCap / yMerge) : 1.f;
         eMerge *= mergeScale;
 
@@ -2627,7 +2690,6 @@ void csTraceGiReservoirs(uint3 id : SV_DispatchThreadID)
         // Add complementary cross-dielectric D-S+-D tangent-sheet GI on behind-glass / underwater facets
         // BEFORE A-Trous manifold filtering and temporal stabilization (zero double-counting with eConn).
         float3 eSheetDsd = 0.f;
-        uint packedFacet = asuint(normInst4.w);
         if ((packedFacet & kPureGiGlassBit) != 0u)
         {
             uint instPlus1 = packedFacet & kPureGiInstMask;

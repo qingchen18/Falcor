@@ -1328,18 +1328,6 @@ void depositBeamIntoActiveSheet(uint s, SslpmSheetInfo sh, float3 relScene, Caus
         neffSheet = (opp.y > 1e-30f) ? 16.0f * (opp.x * opp.x / opp.y) : 0.f;
     }
 
-    float remWeight = 1.f;
-    if (all(chartC >= 0.f) && all(chartC < float(kSslpmSheetBaseDim)))
-    {
-        float dirShare = 0.65f * smoothstep(85.f, 190.f, neffSheet);
-        if (dirShare > 1e-4f)
-        {
-            depositSslpmSheetLevel(s, 0u, chartC, beam.flux * dirShare, isMono);
-            remWeight = 1.f - dirShare;
-        }
-    }
-    if (remWeight <= 1e-4f) return;
-
     float xx = pu.x * pu.x + pv.x * pv.x;
     float yy = pu.y * pu.y + pv.y * pv.y;
     float xy = pu.x * pu.y + pv.x * pv.y;
@@ -1349,17 +1337,33 @@ void depositBeamIntoActiveSheet(uint s, SslpmSheetInfo sh, float3 relScene, Caus
     float semiA = sqrt(max(l1, 1e-12f));
     float semiB = det / semiA;
 
+    float remWeight = 1.f;
+    if (all(chartC >= 0.f) && all(chartC < float(kSslpmSheetBaseDim)))
+    {
+        float pointFocus = smoothstep(1.35f, 0.65f, semiA);
+        float dirShare = 0.55f * smoothstep(85.f, 190.f, neffSheet) * pointFocus;
+        if (dirShare > 1e-4f)
+        {
+            depositSslpmSheetLevel(s, 0u, chartC, beam.flux * dirShare, isMono);
+            remWeight = 1.f - dirShare;
+        }
+    }
+    if (remWeight <= 1e-4f) return;
+
     // World-density coupled minimum physical kernel width:
-    // sparse behind-glass surfaces (neffWorld4mm < 30) keep 4.2 mm protection, dense caustics sharpen to 1.6 mm (< 1 px).
+    // sparse behind-glass surfaces (neffWorld4mm < 30) keep 4.2 mm protection, dense caustics sharpen to 1.8 mm.
     float cellRefRatio = 0.0042f * sh.invCellSize;
     float neffWorld4mm = neffSheet * max(1.f, cellRefRatio * cellRefRatio);
-    float physMinB = lerp(0.0042f, 0.0016f, smoothstep(30.f, 100.f, neffWorld4mm));
+    float physMinB = lerp(0.0042f, 0.0018f, smoothstep(30.f, 100.f, neffWorld4mm));
     float minCellsB = max(0.55f, physMinB * sh.invCellSize);
     float sb = length(float2(semiB, minCellsB));
     float sa = max(sb, length(float2(semiA, minCellsB)));
     float lineFrac = sqrt(max(0.f, 1.f - (sb * sb) / (sa * sa)));
-    uint nTaps = clamp(uint(ceil(2.f * sa * lineFrac / (1.50f * sb))), 1u, kSslpmMaxTaps);
-    float bEff = max(sb, 0.85f * (2.f * sa * lineFrac) / float(nTaps + 1u));
+    uint maxSheetTaps = (sb < 1.85f && sa > 4.0f) ? 11u : kSslpmMaxTaps;
+    uint nTaps = clamp(uint(ceil(2.16025f * sa * lineFrac / max(1.25f * sb, 1.05f))), 1u, maxSheetTaps);
+    float tapStep = (nTaps > 1u) ? (2.16025f * sa * lineFrac / float(nTaps)) : 0.f;
+    float stepScale = lerp(0.72f, 0.95f, smoothstep(1.40f, 2.25f, tapStep));
+    float bEff = max(sb, stepScale * tapStep);
     float tapVar = bEff * bEff;
 
     uint hi = kSslpmSheetLevels - 1u;
@@ -1376,6 +1380,12 @@ void depositBeamIntoActiveSheet(uint s, SslpmSheetInfo sh, float3 relScene, Caus
     float varHi = sslpmScaleVariance(hi);
     float wHi = smoothstep(0.14f, 0.86f, saturate((tapVar - varLo) / max(varHi - varLo, 1e-6f)));
     float wLo = 1.f - wHi;
+    if (lo == 0u && nTaps > 1u)
+    {
+        float l0Overlap = 1.f - smoothstep(1.50f, 2.25f, tapStep);
+        wLo *= l0Overlap;
+        wHi = 1.f - wLo;
+    }
     // Conserve true physical ellipse irradiance Phi / (pi * sa * sb) ONLY when genuinely huge isotropic beams exceed
     // the coarsest L5 multi-tap area, without artificially dropping flux on thin anisotropic caustic ribbons!
     float trueAreaVar = sb * sa;
@@ -1399,26 +1409,16 @@ void depositBeamIntoActiveSheet(uint s, SslpmSheetInfo sh, float3 relScene, Caus
     float alpha = 0.5f * atan2(2.f * uvDot, uu - vv);
     float sAng, cAng;
     sincos(alpha, sAng, cAng);
-    float2 step2D = (cAng * pu + sAng * pv) * lineFrac;
-    float invChebNorm = (nTaps >= 3u) ? (8.f / (3.f * float(nTaps + 1u))) : 1.f;
+    float2 step2D = (cAng * pu + sAng * pv) * (lineFrac * 1.080123f);
+    float fn = float(nTaps);
+    float fn2 = fn * fn;
+    float invQuarticNorm = (15.f * fn2 * fn) / (8.f * fn2 * fn2 + 7.f);
 
     [loop] for (uint j = 1u; j <= nTaps; ++j)
     {
-        float tj = 0.f, wj = 1.f;
-        if (nTaps == 2u)
-        {
-            tj = (j == 1u) ? -0.40824829f : 0.40824829f;
-            wj = 0.5f;
-        }
-        else
-        {
-            float theta = kSslpmPi * float(j) / float(nTaps + 1u);
-            float st, ct;
-            sincos(theta, st, ct);
-            tj = ct;
-            float st2 = st * st;
-            wj = st2 * st2 * invChebNorm;
-        }
+        float tj = (2.f * float(j) - fn - 1.f) / fn;
+        float omt2 = 1.f - tj * tj;
+        float wj = (omt2 * omt2) * invQuarticNorm;
         float2 chartT = chartC + step2D * tj;
         if (any(chartT < 0.f) || any(chartT >= float(kSslpmSheetBaseDim))) continue;
         float3 tapFlx = sheetBeamFlux * wj;
@@ -1563,7 +1563,8 @@ void scatterSslpmBeams(uint3 group : SV_GroupID, uint lane : SV_GroupIndex)
             uint fold = ((id * 0x7feb352du) >> 16u) & 1u;
             float2 opp = (fold == 0u) ? pm.zw : pm.xy;
             float neff = (opp.y > 1e-30f) ? 16.0f * (opp.x * opp.x / opp.y) : 0.f;
-            float dirShare = smoothstep(140.f, 280.f, neff) * smoothstep(0.16f, 0.34f, rawCosC);
+            float pointFocus = smoothstep(1.35f, 0.65f, semiA);
+            float dirShare = smoothstep(140.f, 280.f, neff) * smoothstep(0.16f, 0.34f, rawCosC) * pointFocus;
             if (dirShare > 1e-4f)
             {
                 depositSslpmLevel(0u, filmCenter, relCenter, beam.normal, beam.instanceID, baseTapTol, beam.flux * dirShare, isMono);
@@ -1574,15 +1575,20 @@ void scatterSslpmBeams(uint3 group : SV_GroupID, uint lane : SV_GroupIndex)
     if (remWeight <= 1e-4f) return;
     float2 filmC = filmCenter;
 
-    // P2.1: Grazing-angle Nyquist prefilter suppresses vertical row aliasing on foreshortened floors
-    // while keeping steep surfaces (BackWall, Lens, Sphere) at exact 0.55 px sharpness.
-    float minFilterB = lerp(1.08f, 0.55f, smoothstep(0.12f, 0.34f, rawCosC));
+    // P2.1 + close-up world spacing floor: grazing Nyquist prefilter + 2.2 mm physical minor floor (capped at 4.5 px)
+    // eliminates isolated dots & 7-bead dashes at 4x close-up while keeping steep standard views sharp.
+    float pxWorld = max(distC * sslpmPixelWorldScale / cosThC, 1e-5f);
+    float physFloorPx = clamp(0.0022f / pxWorld, 0.f, 4.5f);
+    float minFilterB = max(lerp(1.08f, 0.56f, smoothstep(0.12f, 0.34f, rawCosC)), physFloorPx);
     float sb = length(float2(semiB, minFilterB));
-    float sa = max(sb, length(float2(semiA, 0.55f)));
+    float sa = max(sb, length(float2(semiA, minFilterB)));
 
     float lineFrac = sqrt(max(0.f, 1.f - (sb * sb) / (sa * sa)));
-    uint nTaps = clamp(uint(ceil(2.f * sa * lineFrac / (1.50f * sb))), 1u, kSslpmMaxTaps);
-    float bEff = max(sb, 0.85f * (2.f * sa * lineFrac) / float(nTaps + 1u));
+    uint maxScreenTaps = (sb < 2.2f && sa > 4.0f) ? 11u : kSslpmMaxTaps;
+    uint nTaps = clamp(uint(ceil(2.16025f * sa * lineFrac / max(1.25f * sb, 1.05f))), 1u, maxScreenTaps);
+    float tapStep = (nTaps > 1u) ? (2.16025f * sa * lineFrac / float(nTaps)) : 0.f;
+    float stepScale = lerp(0.72f, 0.95f, smoothstep(1.40f, 2.25f, tapStep));
+    float bEff = max(sb, stepScale * tapStep);
     float tapVar = bEff * bEff;
 
     uint hi = kSslpmLevels - 1u;
@@ -1600,6 +1606,12 @@ void scatterSslpmBeams(uint3 group : SV_GroupID, uint lane : SV_GroupIndex)
     float rawHi = saturate((tapVar - varLo) / max(varHi - varLo, 1e-6f));
     float wHi = smoothstep(0.14f, 0.86f, rawHi);
     float wLo = 1.f - wHi;
+    if (lo == 0u && nTaps > 1u)
+    {
+        float l0Overlap = 1.f - smoothstep(1.50f, 2.25f, tapStep);
+        wLo *= l0Overlap;
+        wHi = 1.f - wLo;
+    }
 
     // Conserve true physical ellipse irradiance ONLY when huge isotropic beams exceed coarsest screen level L6 multi-tap area
     float trueScreenAreaVar = sb * sa;
@@ -1634,27 +1646,17 @@ void scatterSslpmBeams(uint3 group : SV_GroupID, uint lane : SV_GroupIndex)
     float sAng, cAng;
     sincos(alpha, sAng, cAng);
     float3 major3D = cAng * uw + sAng * vw;
-    float invChebNorm = (nTaps >= 3u) ? (8.f / (3.f * float(nTaps + 1u))) : 1.f;
+    float fn = float(nTaps);
+    float fn2 = fn * fn;
+    float invQuarticNorm = (15.f * fn2 * fn) / (8.f * fn2 * fn2 + 7.f);
 
     [loop] for (uint j = 1u; j <= nTaps; ++j)
     {
-        float tj = 0.f, wj = 1.f;
-        if (nTaps == 2u)
-        {
-            tj = (j == 1u) ? -0.40824829f : 0.40824829f;
-            wj = 0.5f;
-        }
-        else
-        {
-            float theta = kSslpmPi * float(j) / float(nTaps + 1u);
-            float st, ct;
-            sincos(theta, st, ct);
-            tj = ct;
-            float st2 = st * st;
-            wj = st2 * st2 * invChebNorm;
-        }
+        float tj = (2.f * float(j) - fn - 1.f) / fn;
+        float omt2 = 1.f - tj * tj;
+        float wj = (omt2 * omt2) * invQuarticNorm;
 
-        float3 offset3D = major3D * (lineFrac * tj);
+        float3 offset3D = major3D * (lineFrac * 1.080123f * tj);
         float3 ptW = beam.center + offset3D;
         float4 clipT = mul(viewProj, float4(ptW, 1.f));
         if (clipT.w <= 1e-4f) continue;
@@ -1804,6 +1806,32 @@ void smoothSslpmSheetCoarse(uint3 id : SV_DispatchThreadID)
     sslpmSheetCoarseIrrad[outIdx] = float4((denom > 1e-18f) ? (smFlux / denom) : float3(0.f), denom > 1e-18f ? 1.f : 0.f);
 }
 
+// Keys / Mitchell-Netravali cubic spline family (C = 0.5*(1 - B)):
+// B = 0 -> exact interpolating Catmull-Rom (zero L0 peak blur); B = 1 -> non-negative C^2 Uniform Cubic B-Spline (zero grid creases).
+void sslpmKeysCubicWeights(float t, float B, out float w[4])
+{
+    float C = 0.5f * (1.f - B);
+    float t2 = t * t;
+    float t3 = t2 * t;
+    w[0] = ((-B / 6.f - C) * t3 + (B + 2.f * C) * t2 + (-0.5f * B - C) * t + (B / 6.f));
+    w[1] = ((2.f - 1.5f * B - C) * t3 + (-3.f + 2.f * B + C) * t2 + (1.f - B / 3.f));
+    w[2] = ((-2.f + 1.5f * B + C) * t3 + (3.f - 2.5f * B - 2.f * C) * t2 + (0.5f * B + C) * t + (B / 6.f));
+    w[3] = ((B / 6.f + C) * t3 + (-C) * t2);
+}
+
+// Non-negative, energy-conserving (sum == 1), C^2-continuous Uniform Cubic B-Spline weights at offsets {-1, 0, +1, +2}.
+// Eliminates C^0 piecewise-bilinear Mach-band grid lines when magnifying 512x512 tangent sheets and coarse pyramid levels.
+void sslpmCubicBSplineWeights(float t, out float w[4])
+{
+    float it = 1.f - t;
+    float t2 = t * t;
+    float t3 = t2 * t;
+    w[0] = (it * it * it) * (1.f / 6.f);
+    w[1] = (3.f * t3 - 6.f * t2 + 4.f) * (1.f / 6.f);
+    w[2] = (-3.f * t3 + 3.f * t2 + 3.f * t + 1.f) * (1.f / 6.f);
+    w[3] = t3 * (1.f / 6.f);
+}
+
 float3 sslpmSamplePrimaryPyramid(float2 filmPos, float3 relT, float3 normT, uint ownerT, float tapTol, bool exactPixelCenter, uint2 directPx, bool hasColor, out bool validOut)
 {
     validOut = false;
@@ -1858,23 +1886,58 @@ float3 sslpmSamplePrimaryPyramid(float2 filmPos, float3 relT, float3 normT, uint
 
         float3 lvlE = 0.f;
         float wSum = 0.f;
-        [unroll] for (uint k = 0u; k < 4u; ++k)
+        if (l <= 2u)
         {
-            int2 q = clamp(base + int2(int(k & 1u), int(k >> 1u)), int2(0), int2(dim) - 1);
-            uint cIdx = off + uint(q.y) * dim.x + uint(q.x);
-            uint cOwner; float3 cNorm; float cH;
-            if (!sslpmUnpackKey(sslpmMeta[cIdx], cOwner, cNorm, cH)) continue;
-            float3 cRel = sslpmReconstructRelPos(uint2(q), l, cNorm, cH);
-            float cTol = sslpmCellTol(cRel, cNorm, l);
-
-            if (sslpmCellsSameSheet(ownerT, relT, normT, tapTol * 1.5f, cOwner, cRel, cNorm, cTol * 1.5f))
+            [unroll] for (uint k = 0u; k < 4u; ++k)
             {
-                float4 ir = sslpmCoarseIrrad[cIdx - coarseBase];
-                if (ir.w > 0.f)
+                int2 q = clamp(base + int2(int(k & 1u), int(k >> 1u)), int2(0), int2(dim) - 1);
+                uint cIdx = off + uint(q.y) * dim.x + uint(q.x);
+                uint cOwner; float3 cNorm; float cH;
+                if (!sslpmUnpackKey(sslpmMeta[cIdx], cOwner, cNorm, cH)) continue;
+                float3 cRel = sslpmReconstructRelPos(uint2(q), l, cNorm, cH);
+                float cTol = sslpmCellTol(cRel, cNorm, l);
+
+                if (sslpmCellsSameSheet(ownerT, relT, normT, tapTol * 1.5f, cOwner, cRel, cNorm, cTol * 1.5f))
                 {
-                    float w = ((k & 1u) ? f.x : (1.f - f.x)) * ((k & 2u) ? f.y : (1.f - f.y));
-                    lvlE += w * ir.rgb;
-                    wSum += w;
+                    float4 ir = sslpmCoarseIrrad[cIdx - coarseBase];
+                    if (ir.w > 0.f)
+                    {
+                        float w = ((k & 1u) ? f.x : (1.f - f.x)) * ((k & 2u) ? f.y : (1.f - f.y));
+                        lvlE += w * ir.rgb;
+                        wSum += w;
+                    }
+                }
+            }
+        }
+        else
+        {
+            float wx[4], wy[4];
+            sslpmCubicBSplineWeights(f.x, wx);
+            sslpmCubicBSplineWeights(f.y, wy);
+            [unroll] for (int dy = 0; dy < 4; ++dy)
+            {
+                float wwy = wy[dy];
+                if (wwy <= 1e-4f) continue;
+                [unroll] for (int dx = 0; dx < 4; ++dx)
+                {
+                    float w = wwy * wx[dx];
+                    if (w <= 1e-4f) continue;
+                    int2 q = clamp(base + int2(dx - 1, dy - 1), int2(0), int2(dim) - 1);
+                    uint cIdx = off + uint(q.y) * dim.x + uint(q.x);
+                    uint cOwner; float3 cNorm; float cH;
+                    if (!sslpmUnpackKey(sslpmMeta[cIdx], cOwner, cNorm, cH)) continue;
+                    float3 cRel = sslpmReconstructRelPos(uint2(q), l, cNorm, cH);
+                    float cTol = sslpmCellTol(cRel, cNorm, l);
+
+                    if (sslpmCellsSameSheet(ownerT, relT, normT, tapTol * 2.2f, cOwner, cRel, cNorm, cTol * 2.2f))
+                    {
+                        float4 ir = sslpmCoarseIrrad[cIdx - coarseBase];
+                        if (ir.w > 0.f)
+                        {
+                            lvlE += w * ir.rgb;
+                            wSum += w;
+                        }
+                    }
                 }
             }
         }
@@ -1932,12 +1995,37 @@ bool sslpmSampleSheetPyramid(float3 posW, float3 normT, uint ownerT, bool hasCol
         int2 b0 = int2(floor(g0));
         float2 f0 = clamp(g0 - float2(b0), 0.f, 1.f);
         uint base0 = s * kSslpmSheetCells;
+        float pxWorld = max(length(posW - cameraPosition) * sslpmPixelWorldScale, 1e-5f);
+        float l0TexelPx = (1.f / max(sh.invCellSize, 1e-6f)) / pxWorld;
         float3 e0 = 0.f;
-        [unroll] for (uint k = 0u; k < 4u; ++k)
+        if (l0TexelPx <= 2.35f)
         {
-            uint2 q = uint2(clamp(b0 + int2(int(k & 1u), int(k >> 1u)), int2(0), int(kSslpmSheetBaseDim) - 1));
-            float w = ((k & 1u) ? f0.x : (1.f - f0.x)) * ((k & 2u) ? f0.y : (1.f - f0.y));
-            e0 += w * sslpmReadSheetCellFlux(base0 + q.y * kSslpmSheetBaseDim + q.x, hasColor);
+            [unroll] for (uint k = 0u; k < 4u; ++k)
+            {
+                uint2 q = uint2(clamp(b0 + int2(int(k & 1u), int(k >> 1u)), int2(0), int(kSslpmSheetBaseDim) - 1));
+                float w = ((k & 1u) ? f0.x : (1.f - f0.x)) * ((k & 2u) ? f0.y : (1.f - f0.y));
+                e0 += w * sslpmReadSheetCellFlux(base0 + q.y * kSslpmSheetBaseDim + q.x, hasColor);
+            }
+        }
+        else
+        {
+            float B = saturate((l0TexelPx - 2.35f) * 0.55f);
+            float wx0[4], wy0[4];
+            sslpmKeysCubicWeights(f0.x, B, wx0);
+            sslpmKeysCubicWeights(f0.y, B, wy0);
+            [unroll] for (int dy = 0; dy < 4; ++dy)
+            {
+                float wy = wy0[dy];
+                if (abs(wy) <= 1e-4f) continue;
+                [unroll] for (int dx = 0; dx < 4; ++dx)
+                {
+                    float w = wy * wx0[dx];
+                    if (abs(w) <= 1e-4f) continue;
+                    uint2 q = uint2(clamp(b0 + int2(dx - 1, dy - 1), int2(0), int(kSslpmSheetBaseDim) - 1));
+                    e0 += w * sslpmReadSheetCellFlux(base0 + q.y * kSslpmSheetBaseDim + q.x, hasColor);
+                }
+            }
+            e0 = max(0.f, e0);
         }
         float3 totalE = e0 / max(sh.cellArea, 1e-18f);
 
@@ -1948,17 +2036,26 @@ bool sslpmSampleSheetPyramid(float3 posW, float3 normT, uint ownerT, bool hasCol
             float2 g = chartPos / float(1u << l) - 0.5f;
             int2 b = int2(floor(g));
             float2 f = clamp(g - float2(b), 0.f, 1.f);
+            float wx[4], wy[4];
+            sslpmCubicBSplineWeights(f.x, wx);
+            sslpmCubicBSplineWeights(f.y, wy);
             float3 lvlE = 0.f;
             float wSum = 0.f;
-            [unroll] for (uint k = 0u; k < 4u; ++k)
+            [unroll] for (int dy = 0; dy < 4; ++dy)
             {
-                uint2 q = uint2(clamp(b + int2(int(k & 1u), int(k >> 1u)), int2(0), int(dim) - 1));
-                float4 ir = sslpmSheetCoarseIrrad[cBase + q.y * dim + q.x];
-                if (ir.w > 0.f)
+                float wwy = wy[dy];
+                if (wwy <= 1e-4f) continue;
+                [unroll] for (int dx = 0; dx < 4; ++dx)
                 {
-                    float w = ((k & 1u) ? f.x : (1.f - f.x)) * ((k & 2u) ? f.y : (1.f - f.y));
-                    lvlE += w * ir.rgb;
-                    wSum += w;
+                    float w = wwy * wx[dx];
+                    if (w <= 1e-4f) continue;
+                    uint2 q = uint2(clamp(b + int2(dx - 1, dy - 1), int2(0), int(dim) - 1));
+                    float4 ir = sslpmSheetCoarseIrrad[cBase + q.y * dim + q.x];
+                    if (ir.w > 0.f)
+                    {
+                        lvlE += w * ir.rgb;
+                        wSum += w;
+                    }
                 }
             }
             if (wSum > 1e-5f) totalE += lvlE / wSum;
